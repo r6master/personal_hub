@@ -54,7 +54,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
           y: 0,
         },
         is_play: false,
-        timeline: 0
+        timeline: 0,
       },
     };
 
@@ -207,12 +207,8 @@ const spaceScreenShare = async (space_id, user_id, data) => {
 const spaceContentActivate = async (data) => {
   const { content_id } = data;
   try {
-    await query.get_space_content_controls(
-      content_id
-    );
-    await query.get_space_content_markups(
-      content_id
-    );
+    await query.get_space_content_controls(content_id);
+    await query.get_space_content_markups(content_id);
     await query.get_space_content_by_id(content_id);
 
     const result = {
@@ -295,7 +291,10 @@ const spaceNoteAdd = async (data) => {
     //make all read to unread status
     await query.unread_note_all_user(data.note_id);
 
-    let addedNote = await query.get_note_item_by_id(item.rows[0].id, data.creator_id);
+    let addedNote = await query.get_note_item_by_id(
+      item.rows[0].id,
+      data.creator_id
+    );
 
     const result = {
       description: addedNote.rows[0].description,
@@ -308,14 +307,14 @@ const spaceNoteAdd = async (data) => {
         id: addedNote.rows[0].creator_id,
         name: `${addedNote.rows[0].first_name} ${addedNote.rows[0].last_name}`,
         profile_url: await storage.convertResourceAddress(
-            addedNote.rows[0].profile_url
+          addedNote.rows[0].profile_url
         ),
       },
       thread: {
-        data:[],
+        data: [],
         count: 0,
         count_unread: 0,
-        time_last_read: null,
+        time_last_thread: null,
       },
       is_read: false,
     };
@@ -334,12 +333,11 @@ const spaceNoteAdd = async (data) => {
 
 const spaceNoteEdit = async (data, user_id) => {
   try {
-    
     const note = await query.update_note_edit(data.description, data.id);
-    await query.delete_note_read(note.rows[0].id, user_id)
+    await query.delete_note_read(note.rows[0].id, user_id);
     const result = {
       ...note.rows[0],
-      is_read: false
+      is_read: false,
     };
     return result;
   } catch (error) {
@@ -356,10 +354,9 @@ const spaceNoteEdit = async (data, user_id) => {
 
 const spaceNoteDelete = async (data) => {
   try {
-    
     const note = await query.delete_note_edit(data.id);
     const result = {
-      ...note.rows[0]
+      ...note.rows[0],
     };
     return result;
   } catch (error) {
@@ -375,43 +372,49 @@ const spaceNoteDelete = async (data) => {
 };
 
 const spaceNoteThreadAdd = async (data) => {
-    try {
-      //data = {note_item_id, creator_id, reply}
-  
-      // store thread
-      const addedThread = await query.add_note_thread(
-        data.note_item_id,
-        data.creator_id,
-        data.reply
-      );
-  
-      const result = {
-        id: addedThread.rows[0].id,
-        note_item_id: addedThread.rows[0].item_id,
-        time_created: addedThread.rows[0].time_created,
-        reply: addedThread.rows[0].reply,
-        is_read: false,
-        create_by: {
-          id: addedThread.rows[0].creator_id,
-          first_name: addedThread.rows[0].first_name,
-          last_name: addedThread.rows[0].last_name,
-          profileUrl: await storage.convertResourceAddress(
-            addedThread.rows[0].profile_url
-          ),
-        }
-      };
-      return result;
-    } catch (error) {
-      console.log(error.message);
-      return {
-        [commonTypes.NOTE_THREAD_ADD]: {
-          is_success: false,
-          result: null,
-          message: error.message,
-        },
-      };
-    }
-  };
+  try {
+    //data = {note_item_id, creator_id, reply}
+
+    // store thread
+    const addedThread = await query.add_note_thread(
+      data.note_item_id,
+      data.creator_id,
+      data.reply
+    );
+
+    await query.insert_note_thread_read(
+      `'${addedThread.rows[0].id}'`,
+      data.creator_id
+    );
+
+    const result = {
+      id: addedThread.rows[0].id,
+      note_item_id: addedThread.rows[0].item_id,
+      time_created: addedThread.rows[0].time_created,
+      reply: addedThread.rows[0].reply,
+      time_last_thread: addedThread.rows[0].time_created,
+      is_read: false,
+      create_by: {
+        id: addedThread.rows[0].creator_id,
+        first_name: addedThread.rows[0].first_name,
+        last_name: addedThread.rows[0].last_name,
+        profileUrl: await storage.convertResourceAddress(
+          addedThread.rows[0].profile_url
+        ),
+      },
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_THREAD_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
 
 module.exports = {
   spaceContentOpen,
@@ -426,5 +429,5 @@ module.exports = {
   spaceNoteAdd,
   spaceNoteThreadAdd,
   spaceNoteEdit,
-  spaceNoteDelete
+  spaceNoteDelete,
 };

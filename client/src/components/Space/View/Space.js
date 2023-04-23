@@ -65,10 +65,10 @@ import {
     updateSpaceLocalDevice,
     setSpace,
     updateSpaceSplitScreen,
-    removeSpaceTempSelectNote,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
     setSpaceActivatedContent,
+    resetSpaceSelectedNote,
 } from '../../../actions';
 import SplitViewer from './Viewer/SplitViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
@@ -121,14 +121,11 @@ const Space = props => {
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
     const [splitContents, setSplitContents] = React.useState(null);
 
-    // 임시 Splitview 코드 //
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
             setIsSplitView(true);
         }
     }, [space.space_option]);
-
-    const [newNotes, setNewNotes] = React.useState(false);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -143,11 +140,6 @@ const Space = props => {
         border: 'none',
         cursor: 'pointer',
     });
-
-    React.useEffect(() => {
-        const newNoteList = space.notes?.filter(el => el.isRead === false);
-        setNewNotes(newNoteList);
-    }, [space, space?.notes]);
 
     React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
@@ -321,8 +313,8 @@ const Space = props => {
                     },
                     thread: {
                         ...result.notes[key].thread,
-                        countUnread: result.notes[key].countUnread,
-                        timeLastRead: result.notes[key].timeLastRead,
+                        count_unread: result.notes[key].thread.count_unread,
+                        time_last_thread: result.notes[key].thread.time_last_thread,
                         data: threads,
                     },
                 };
@@ -331,6 +323,11 @@ const Space = props => {
                 delete result.notes[key].time_updated;
                 delete result.notes[key].is_read;
             }
+
+            result.notes = {
+                selectedNote: {},
+                data: result.notes,
+            };
 
             dispatch(setSpace(result));
             if (space.contents.length === 0) {
@@ -528,7 +525,8 @@ const Space = props => {
         if (!isNotes) {
             setIsChat(false);
         }
-        if (newNotes.length > 0) {
+        const newNotes = space.notes.data?.filter(element => element.isRead === false);
+        if (newNotes && newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
             const request = await axios.put(
                 `/api/note_read`,
@@ -660,12 +658,9 @@ const Space = props => {
     };
 
     const renderNoteScreen = () => {
-        if (activatedContent && activatedContent.tempData?.selectedObject) {
-            const obj = activatedContent.tempData.selectedObject;
-            let note = obj.threadNote ? obj.threadNote : obj.selectedNote;
-            if (note) return <img className="NoteImage" src={note.url} />;
+        if (space.notes.selectedNote && space.notes.selectedNote.id) {
+            return <img className="NoteImage" src={space.notes.selectedNote.url} />;
         }
-        return null;
     };
 
     const renderContents = () => {
@@ -803,6 +798,7 @@ const Space = props => {
                 }
                 onClick={() => {
                     handleContentOpen();
+                    dispatch(resetSpaceSelectedNote());
                 }}
             >
                 <CloudIcon size={24} color={'#000000'} />
@@ -819,6 +815,7 @@ const Space = props => {
                 onClick={() => {
                     requestPermissionSafari();
                     handleOpenShareVideoSteam(true);
+                    dispatch(resetSpaceSelectedNote());
                 }}
             >
                 {isMobile ? (
@@ -872,9 +869,9 @@ const Space = props => {
                     <div
                         className="ContentListBox"
                         ref={contentListRef}
-                        onClick={() =>
-                            dispatch(removeSpaceTempSelectNote(space.activatedContent.id))
-                        }
+                        onClick={() => {
+                            dispatch(resetSpaceSelectedNote());
+                        }}
                     >
                         {space &&
                             space.contents &&
@@ -916,21 +913,27 @@ const Space = props => {
                             <SideToolButton
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
-                                disabled={space.contents?.length === 0 && space.notes?.length === 0}
+                                disabled={
+                                    space.contents?.length === 0 &&
+                                    (!space.notes.data || space.notes.data?.length === 0)
+                                }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
                                             space.contents?.length === 0 &&
-                                            space.notes?.length === 0
+                                            (!space.notes.data || space.notes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
                                         }
                                     />
                                 }
                                 isNotification={
-                                    newNotes.length > 0 ||
-                                    space.notes.some(note => parseInt(note.thread.count_unread) > 0)
+                                    space.notes.data?.filter(note => note.isRead === false).length >
+                                        0 ||
+                                    space.notes.data?.some(
+                                        note => parseInt(note.thread.count_unread) > 0,
+                                    )
                                         ? true
                                         : false
                                 }
@@ -966,7 +969,7 @@ const Space = props => {
                                     onClick={() => {
                                         dispatch(
                                             setSpaceContentIsFollow(
-                                                activatedContent.id,
+                                                activatedContent.info.id,
                                                 !activatedContent.isFollow,
                                             ),
                                         );
@@ -1224,7 +1227,8 @@ const Space = props => {
                         <div ref={ref} className="ContentsScreen">
                             {space.activatedContent &&
                                 (!space.activatedContent.info ||
-                                    !space.activatedContent.info.id) && (
+                                    !space.activatedContent.info.id ||
+                                    space.activatedContent.info.id === null) && (
                                     <>
                                         <img
                                             alt="temp-screen"
@@ -1279,7 +1283,7 @@ const Space = props => {
                                                         type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
-                                                    {space.activatedContent.info.title}
+                                                    {space.activatedContent?.info?.title}
                                                 </span>
                                             ) : null}
                                             {isContentTabMenu ? (
@@ -1300,8 +1304,6 @@ const Space = props => {
                                     </>
                                 )}
                                 {renderNoteScreen()}
-                                {/* {renderContents()} */}
-
                                 {space && space.info.id && (
                                     <WebRTC
                                         isMute={isMute}

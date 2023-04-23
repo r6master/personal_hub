@@ -4207,7 +4207,7 @@ const query = {
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
             LEFT OUTER JOIN note_read AS NR
-            	ON NR.note_id = NI.note_id AND NR.user_id = $2
+            	ON NR.note_id = NI.id AND NR.user_id = $2
             WHERE NI.id = $1
         `,
       [id, user_id]
@@ -4288,6 +4288,16 @@ const query = {
       WHERE note_id = $1
       `,
       [note_id]
+    );
+  },
+
+  unread_note_thread_all_user: (note_thread_id) => {
+    return pool.query(
+      `
+      DELETE FROM note_thread_read
+      WHERE thread_id = $1
+      `,
+      [note_thread_id]
     );
   },
 

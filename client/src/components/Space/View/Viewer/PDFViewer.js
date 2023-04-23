@@ -103,6 +103,7 @@ const PDFViewer = props => {
                 tempDiv[value].id.replace('page-' + content.info.id + '-').replace(/[^0-9]/g, ''),
             );
 
+            if (!originImages.current[pageNum] || !originImages.current[pageNum].width) return;
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
 
             tempDiv[value].style.transform = `translateY(${
@@ -628,21 +629,24 @@ const PDFViewer = props => {
                     if (document.getElementById('page-' + content.info.id + '-' + num)) {
                         document.getElementById('page-' + content.info.id + '-' + num).style.width =
                             image.width * ratio + 'px';
-                        document.getElementById('page-' + content.info.id + '-' + num).style.height =
-                            image.height * ratio + 'px';
+                        document.getElementById(
+                            'page-' + content.info.id + '-' + num,
+                        ).style.height = image.height * ratio + 'px';
                         document.getElementById(
                             'page-' + content.info.id + '-' + num,
                         ).style.transform = `translateY(${
                             (num - 1) * image.height * ratio + num
                         }px)`;
                         if (width < image.width * ratio) {
-                            document.getElementById('page-' + content.info.id + '-' + num).style.left =
-                                '0px';
+                            document.getElementById(
+                                'page-' + content.info.id + '-' + num,
+                            ).style.left = '0px';
                         }
 
                         if (width >= image.width * ratio) {
-                            document.getElementById('page-' + content.info.id + '-' + num).style.left =
-                                '50%';
+                            document.getElementById(
+                                'page-' + content.info.id + '-' + num,
+                            ).style.left = '50%';
                             document.getElementById(
                                 'page-' + content.info.id + '-' + num,
                             ).style.transform =
@@ -1012,8 +1016,10 @@ const PDFViewer = props => {
 
                 if (tool.mode === types.HAND_TOOL) {
                     fCanvas.discardActiveObject();
-                    document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
-                    document.getElementById(`scroll-${content.info.id}`).ontouchstart = handleMouseDown;
+                    document.getElementById(`scroll-${content.info.id}`).onmousedown =
+                        handleMouseDown;
+                    document.getElementById(`scroll-${content.info.id}`).ontouchstart =
+                        handleMouseDown;
                 }
                 if (tool.mode === types.PEN_TOOL) {
                     fCanvas.isDrawingMode = true;
@@ -1922,7 +1928,9 @@ const PDFViewer = props => {
             let scrollHeight = 0;
             Object.keys(tempDiv).map((key, value) => {
                 let pageNum = Number(
-                    tempDiv[value].id.replace('page-' + content.info.id + '-').replace(/[^0-9]/g, ''),
+                    tempDiv[value].id
+                        .replace('page-' + content.info.id + '-')
+                        .replace(/[^0-9]/g, ''),
                 );
 
                 const width = originImages.current[pageNum].width * (result * 0.01);
@@ -2208,27 +2216,30 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >
-                {Object.keys(toolbar).length !== 0 && !isNoteCapture && !isQuickCapture && isControl && (
-                    <div className="BottomFrame">
-                        <ToolBar
-                            toolType={types.PDF_TOOL}
-                            content={content}
-                            zoom={printZoom}
-                            totalPage={pageInfo.current.totalPage}
-                            currentPage={pageInfo.current.currentPage}
-                            onPage={handleControlPage}
-                            onZoom={handleZoom}
-                            onUndo={handleUndo}
-                            onRedo={handleRedo}
-                            onReset={handleReset}
-                            orginWidth={
-                                document.getElementsByClassName('ContentsScreen')[0] &&
-                                document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                            }
-                            activeObject={activeFabricObject}
-                        />
-                    </div>
-                )}
+                {Object.keys(toolbar).length !== 0 &&
+                    !isNoteCapture &&
+                    !isQuickCapture &&
+                    isControl && (
+                        <div className="BottomFrame">
+                            <ToolBar
+                                toolType={types.PDF_TOOL}
+                                content={content}
+                                zoom={printZoom}
+                                totalPage={pageInfo.current.totalPage}
+                                currentPage={pageInfo.current.currentPage}
+                                onPage={handleControlPage}
+                                onZoom={handleZoom}
+                                onUndo={handleUndo}
+                                onRedo={handleRedo}
+                                onReset={handleReset}
+                                orginWidth={
+                                    document.getElementsByClassName('ContentsScreen')[0] &&
+                                    document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                                }
+                                activeObject={activeFabricObject}
+                            />
+                        </div>
+                    )}
             </div>
             {isLoading && <PageLoading />}
         </>

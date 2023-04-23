@@ -21,21 +21,21 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    SET_SPACE_NOTES,
-    UPDATE_SPACE_NOTE,
-    UPDATE_SPACE_TEMP_NOTE,
-    REMOVE_SPACE_TEMP_NOTE,
-    UPDATE_SPACE_TEMP_SELECT_NOTE,
-    REMOVE_SPACE_TEMP_SELECT_NOTE,
     UPDATE_SPACE_AGORA_USER,
     REMOVE_SPACE_AGORA_USER,
     UPDATE_SPACE_SPLIT_SCREEN,
     REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
+    SET_SPACE_NOTES,
+    UPDATE_SPACE_NOTE,
+    UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_NOTE,
     UPDATE_SPACE_NOTE_READ,
     UPDATE_SPACE_NOTE_THREAD,
     UPDATE_SPACE_NOTE_THREAD_READ,
+    RESET_SPACE_TEMP_NOTE,
+    SET_SPACE_SELECTED_NOTE,
+    RESET_SPACE_SELECTED_NOTE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -182,14 +182,6 @@ const INITIAL_STATE = {
                 //page,
                 //data
             },
-            note: {
-                //contentId,
-                //url,
-            },
-            selectedObject: {
-                selectedNote: {}, // object
-                threadNote: {}, // object
-            },
         },
         isFollow: true,
     },
@@ -203,19 +195,23 @@ const INITIAL_STATE = {
             // stamp
         },
     },
-    notes: [
-        //     {
-        //     id: null,
-        //     title: null,
-        //     description: null,
-        //     timeCreated: null,
-        //     url: null,
-        //     openBy:{
-        //         id: null,
-        //         name: null
-        //     },
-        // }
-    ],
+    notes: {
+        tempData: {},
+        selectedNote: {},
+        data: [
+            //     {
+            //     id: null,
+            //     title: null,
+            //     description: null,
+            //     timeCreated: null,
+            //     url: null,
+            //     openBy:{
+            //         id: null,
+            //         name: null
+            //     },
+            // }
+        ],
+    },
     space_option: {},
     agora: {
         // agora_channel_name: text,
@@ -232,7 +228,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 ...payload,
-                activatedContent: activated,
+                activatedContent: activated ? activated : {},
             };
 
         case RESET_SPACE:
@@ -303,6 +299,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state,
                     contents: contents,
                     activatedContent: payload,
+                    isFollow: true,
                 };
             } else {
                 contents[isNew] = {
@@ -328,7 +325,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     : null;
 
             if (activateContent || contents[contents.length - 1]) {
-                const last_content = { ...contents[contents.length - 1], isActivated: true };
+                let last_content = {};
+                if (!contents[contents.length - 1]) {
+                    last_content = {};
+                } else {
+                    last_content = { ...contents[contents.length - 1], isActivated: true };
+                }
+
                 contents =
                     contents !== null
                         ? contents.filter(
@@ -336,7 +339,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                           )
                         : null;
 
-                contents = [...contents, last_content];
+                contents =
+                    last_content && last_content.info && last_content.info.id
+                        ? [...contents, last_content]
+                        : [];
                 return {
                     ...state,
                     contents: contents,
@@ -458,7 +464,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.spaceContentId === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -603,7 +609,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_CONTENT_MARKUP: {
             if (!payload || !payload.content_id) return;
             let contents = state.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.info.id === payload.content_id);
             let content = contents[idx];
 
             let markups = content.markups
@@ -638,7 +644,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
             let contents = state.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.info.id === payload.content_id);
             let content = contents[idx];
             let markups = content.markups.filter(element => element.id !== payload.id);
             content = {
@@ -670,7 +676,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case CLEAN_SPACE_CONTENT_MARKUP: {
             let contents = state.contents;
-            const idx = contents.findIndex(element => element.id === payload);
+            const idx = contents.findIndex(element => element.info.id === payload);
             let content = contents[idx];
             content = {
                 ...content,
@@ -771,14 +777,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_IS_FOLLOW: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 isFollow: payload.isFollow,
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     isFollow: payload.isFollow,
@@ -802,42 +808,82 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_NOTES: {
             return {
                 ...state,
-                notes: payload,
+                notes: {
+                    ...state.notes,
+                    data: payload,
+                },
+            };
+        }
+
+        case SET_SPACE_SELECTED_NOTE: {
+            const note = state.notes.data.find(element => element.id === payload);
+            return {
+                ...state,
+                notes: {
+                    ...state.notes,
+                    selectedNote: note,
+                },
+            };
+        }
+
+        case RESET_SPACE_SELECTED_NOTE: {
+            return {
+                ...state,
+                notes: {
+                    ...state.notes,
+                    selectedNote: null,
+                },
             };
         }
 
         case UPDATE_SPACE_NOTE: {
-            let notes = state.notes ? state.notes : [];
+            let notes = state.notes.data ? state.notes.data : [];
             const idx = notes.findIndex(content => content.id === payload.id);
             if (idx === -1) {
                 notes.unshift(payload);
                 return {
                     ...state,
-                    notes: [...notes],
+                    notes: { ...state.notes, data: [...notes] },
                 };
             } else {
                 notes[idx] = {
                     ...notes[idx],
                     ...payload,
                 };
+                let selectedNote = state.notes.selectedNote;
+
+                if (selectedNote && selectedNote.id === payload.id) {
+                    selectedNote = notes[idx];
+                }
+
                 return {
                     ...state,
-                    notes: [...notes],
+                    notes: { ...state.notes, data: [...notes], selectedNote: selectedNote },
                 };
             }
         }
 
         case REMOVE_SPACE_NOTE: {
-            let notes = state.notes;
+            let notes = state.notes.data;
             notes = notes.filter(el => el.id !== payload.id);
+
+            let selectedNote = state.notes.selectedNote;
+            if (selectedNote && selectedNote.id === payload.id) {
+                selectedNote = null;
+            }
+
             return {
                 ...state,
-                notes: notes,
+                notes: {
+                    ...state.notes,
+                    data: notes,
+                    selectedNote: selectedNote,
+                },
             };
         }
 
         case UPDATE_SPACE_NOTE_READ: {
-            let notes = state.notes;
+            let notes = state.notes.data;
             for (let noteId of payload) {
                 const idx = notes.findIndex(el => el.id === noteId);
                 notes[idx] = {
@@ -847,83 +893,95 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             return {
                 ...state,
-                notes: [...notes],
+                notes: { ...state.notes, data: [...notes] },
             };
         }
 
         case UPDATE_SPACE_NOTE_THREAD: {
-            let notes = state.notes;
+            let notes = state.notes.data;
             const idx = notes.findIndex(el => el.id === payload.noteItemId);
             notes[idx] = {
                 ...notes[idx],
                 thread: {
                     ...notes[idx].thread,
-                    data: [...notes[idx].thread.data, { ...payload }],
+                    time_last_thread: payload.time_last_thread,
+                    data: [{ ...payload }, ...notes[idx].thread.data],
                     count: parseInt(notes[idx].thread.count) + 1,
-                    count_unread: parseInt(notes[idx].thread.countUnread) + 1,
+                    count_unread: payload.isRead
+                        ? parseInt(notes[idx].thread.count_unread)
+                        : parseInt(notes[idx].thread.count_unread) + 1,
                 },
             };
+
+            let selectedNote = state.notes.selectedNote;
+            if (selectedNote && selectedNote.id === payload.noteItemId) {
+                selectedNote = {
+                    ...selectedNote,
+                    thread: notes[idx].thread,
+                };
+            }
+
             return {
                 ...state,
-                notes: [...notes],
+                notes: { ...state.notes, selectedNote: selectedNote, data: [...notes] },
             };
         }
 
         case UPDATE_SPACE_NOTE_THREAD_READ: {
-            let notes = state.notes;
+            let notes = state.notes.data;
             let idx = notes.findIndex(el => el.id === payload);
             let threads = notes[idx].thread.data;
             for (let i in threads) {
-                notes[idx] = {
-                    ...notes[idx],
-                    thread: {
-                        ...notes[idx].thread,
-                        data: [...threads, { ...threads[i], isRead: true }],
-                        count: notes[idx].thread.count,
-                        count_unread: 0,
-                    },
+                threads[i] = { ...threads[i], isRead: true };
+            }
+            notes[idx] = {
+                ...notes[idx],
+                thread: {
+                    ...notes[idx].thread,
+                    data: [...threads],
+                    count: notes[idx].thread.count,
+                    count_unread: 0,
+                },
+            };
+
+            let selectedNote = state.notes.selectedNote;
+            if (selectedNote.id === payload.noteItemId) {
+                selectedNote = {
+                    ...selectedNote,
+                    thread: notes[idx].thread,
                 };
             }
+
             return {
                 ...state,
-                notes: [...notes],
+                notes: { ...state.notes, selectedNote: selectedNote, data: [...notes] },
             };
         }
 
         case UPDATE_SPACE_TEMP_NOTE: {
-            let contents = state.contents;
-            const idx = contents.findIndex(content => content.info.id === payload.contentId);
-            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
-            contents[idx] = {
-                ...contents[idx],
-                tempData: {
-                    ...contents[idx].tempData,
-                    note: {
+            const content = state.contents.find(element => element.info.id === payload.contentId);
+            return {
+                ...state,
+                notes: {
+                    ...state.notes,
+                    tempData: {
+                        ...content,
                         contentId: payload.imageContentId,
                         url: payload.url,
                     },
+                    UPDATE_SPACE_NOTE_READ,
                 },
             };
+        }
 
-            let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.info.id === payload.contentId) {
-                activatedContent = {
-                    ...contents[idx],
-                };
-            }
-
-            if (activatedContent) {
-                return {
-                    ...state,
-                    contents: [...contents],
-                    activatedContent: activatedContent,
-                };
-            } else {
-                return {
-                    ...state,
-                    contents: [...contents],
-                };
-            }
+        case RESET_SPACE_TEMP_NOTE: {
+            return {
+                ...state,
+                notes: {
+                    ...state.notes,
+                    tempData: {},
+                },
+            };
         }
 
         case UPDATE_SPACE_AGORA_USER: {
@@ -961,70 +1019,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state.agora,
                     users: users,
                 },
-            };
-        }
-
-        case REMOVE_SPACE_TEMP_NOTE: {
-            let contents = state.contents;
-            const idx = contents.findIndex(content => content.info.id === payload.contentId);
-            delete contents[idx]?.tempData.note;
-            return {
-                ...state,
-                contents: contents,
-            };
-        }
-
-        case UPDATE_SPACE_TEMP_SELECT_NOTE: {
-            let contents = state.contents;
-            const idx = contents.findIndex(content => content.info.id === payload.contentId);
-            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
-            let selectedNote = payload.selectedNote;
-            let threadNote = payload.threadNote;
-            if (selectedNote === undefined) {
-                selectedNote = contents[idx].tempData?.selectedObject?.selectedNote;
-            }
-            if (threadNote === undefined) {
-                threadNote = contents[idx].tempData?.selectedObject?.threadNote;
-            }
-            contents[idx] = {
-                ...contents[idx],
-                tempData: {
-                    ...contents[idx].tempData,
-                    selectedObject: {
-                        selectedNote: selectedNote,
-                        threadNote: threadNote,
-                    },
-                },
-            };
-
-            let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.info.id === payload.contentId) {
-                activatedContent = {
-                    ...contents[idx],
-                };
-            }
-
-            if (activatedContent) {
-                return {
-                    ...state,
-                    contents: contents,
-                    activatedContent: activatedContent,
-                };
-            } else {
-                return {
-                    ...state,
-                    contents: contents,
-                };
-            }
-        }
-
-        case REMOVE_SPACE_TEMP_SELECT_NOTE: {
-            let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.contentId);
-            delete contents[idx]?.tempData?.selectedObject;
-            return {
-                ...state,
-                contents: contents,
             };
         }
 
