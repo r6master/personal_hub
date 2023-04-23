@@ -77,7 +77,7 @@ import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
 
 const Space = props => {
     let restAPIPingResult = [];
-    const splitContentsRef = React.useRef(null);
+    // const splitContentsRef = React.useRef(null);
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
@@ -1076,14 +1076,16 @@ const Space = props => {
     };
 
     const handleSplitView = content => {
+        setIsContentTabMenu(false);
+        setIsSplitView(!isSplitView);
+
         const split_screen = [
             { id: content.info.id, screen_ratio: 0.5, type: content.info.type },
             { id: null, screen_ratio: 0.5, type: null },
         ];
-        splitContentsRef.current = split_screen;
-        setSplitContents(split_screen);
-        notifySplitContent(JSON.stringify(split_screen));
+
         if (space.users.controller === currentUser.data.id) {
+            notifySplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
         }
     };
@@ -1244,8 +1246,6 @@ const Space = props => {
                                 {isSplitView ? (
                                     <SplitViewer
                                         isControl={space.users.controller === currentUser.data.id}
-                                        setSplitContents={setSplitContents}
-                                        splitContents={splitContents}
                                         setIsSplitView={setIsSplitView}
                                         isSplitView={isSplitView}
                                         isFollow={activatedContent.isFollow}
@@ -1287,8 +1287,6 @@ const Space = props => {
                                                     <div
                                                         className="ContentTabMenuButton"
                                                         onClick={() => {
-                                                            setIsContentTabMenu(false);
-                                                            setIsSplitView(!isSplitView);
                                                             handleSplitView(space.activatedContent);
                                                         }}
                                                     >
