@@ -3138,8 +3138,9 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .ThreadContent {
-    height: 100%;
-    overflow-y: scroll;
+    overflow-y: auto;
+    max-height: 406px;
+    flex: initial;
 }
 
 .ThreadContent::-webkit-scrollbar {
@@ -3279,6 +3280,7 @@ button.PenSizeFrame:nth-last-child {
     cursor: default;
     height: 100%;
     overflow-y: scroll;
+    max-height: 280px;
 }
 
 .NoteDescription::-webkit-scrollbar {
@@ -3293,6 +3295,10 @@ button.PenSizeFrame:nth-last-child {
 
 .CursorDefault {
     cursor: default;
+}
+
+.CursorPointer {
+    cursor: pointer;
 }
 
 .Note .ThreadReplyContainer {
@@ -3459,7 +3465,6 @@ gap: 10px;
 }
 
 .Notes .NoteReplyContainer .NoteReplyInputBox .ReplySendIcon {
-    cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
