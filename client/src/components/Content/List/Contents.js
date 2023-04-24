@@ -515,6 +515,7 @@ const Contents = props => {
                         getPrivacyLevelUUID={getPrivacyLevelUUID}
                         privacyLevelItem={privacyLevel}
                         fetchContentAccess={fetchContentAccess}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 </div>
             ) : null}

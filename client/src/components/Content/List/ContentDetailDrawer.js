@@ -16,7 +16,6 @@ import ContentIcon from '../../Common/ETC/ContentIcon';
 import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
 
-import InfoNotification from '../../Common/ETC/InfoNotification';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 
 import axios from 'axios';
@@ -33,6 +32,7 @@ function ContentDetailDrawer(props) {
         getPrivacyLevelUUID,
         privacyLevelItem,
         fetchContentAccess,
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
 
@@ -42,11 +42,6 @@ function ContentDetailDrawer(props) {
     const privacyLevelList = useSelector(state => state.privacy_level.privacy_level);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const [isEditing, setIsEditing] = React.useState(false);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        success: undefined,
-        text: '',
-    });
     const [descriptionData, setDescriptionData] = React.useState('');
     const [isAccessSettingOpen, setIsAccessSettingOpen] = React.useState(false);
     const [isEditPossible, setIsEditPossible] = React.useState(false);
@@ -128,7 +123,7 @@ function ContentDetailDrawer(props) {
                 failText: 'Access setting change Failed!',
             });
         } else if (isAccessEdit === true) {
-            setNotification({ open: true, success: true, text: 'Access setting changed' });
+            setNotificationStatus({ open: true, success: true, text: 'Access setting changed' });
         }
         setIsAccessSettingOpen(false);
         initAccessSettingModal();
@@ -436,9 +431,9 @@ function ContentDetailDrawer(props) {
             const { is_success } = request.data;
             if (is_success) {
                 onItemClick({ id: content.id, type: 'bundle' });
-                setNotification({ open: true, success: true, text: successText });
+                setNotificationStatus({ open: true, success: true, text: successText });
             } else {
-                setNotification({ open: true, success: false, text: failText });
+                setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
             }
         } else {
@@ -471,16 +466,12 @@ function ContentDetailDrawer(props) {
 
             if (is_success) {
                 onItemClick(result);
-                setNotification({ open: true, success: true, text: successText });
+                setNotificationStatus({ open: true, success: true, text: successText });
             } else {
-                setNotification({ open: true, success: false, text: failText });
+                setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
             }
         }
-    };
-
-    const handleNotificationOpen = value => {
-        setNotification({ ...notification, open: value });
     };
 
     const handleFocusEvent = e => {
@@ -636,12 +627,6 @@ function ContentDetailDrawer(props) {
                     </div>
                 </>
             )}
-            <InfoNotification
-                text={notification.text}
-                isOpen={notification.open}
-                isSuccess={notification.success}
-                onOpen={handleNotificationOpen}
-            />
             <ModalFrame
                 isOpen={isAccessSettingOpen}
                 title={'Access Setting'}
