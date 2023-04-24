@@ -146,6 +146,12 @@ const Space = props => {
     }, [currentUser]);
 
     React.useEffect(() => {
+        if (space.users.controller !== currentUser.data.id && isSplitView) {
+            setIsContentList(false);
+        }
+    }, [space.users.controller]);
+
+    React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
         // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);

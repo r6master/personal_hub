@@ -10,17 +10,11 @@ import {
 import PDFViewer from './PDFViewer';
 import { Allotment } from 'allotment';
 import 'allotment/dist/style.css';
-import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import {
-    notifyActivateContent,
-    notifyRemoveSplitContent,
-    notifySplitContent,
-    isChapterOpen,
-} from '../../socket';
+import { notifyActivateContent, notifyRemoveSplitContent, notifySplitContent } from '../../socket';
 import VideoViewer from './VideoViewer/VideoViewer';
 import BundleViewer from './BundleViewer';
 
@@ -48,6 +42,8 @@ const SplitViewer = props => {
     const resizeRef = React.useRef(null);
     const splitContentsRef = React.useRef(null);
     const webRtcRef = React.useRef(null);
+
+    const isControlRef = React.useRef(null);
 
     const [activeScreen, setActiveScreen] = React.useState(null);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
@@ -78,6 +74,10 @@ const SplitViewer = props => {
             }
         };
     }, [isSplitView]);
+
+    React.useEffect(() => {
+        isControlRef.current = isControl;
+    }, [isControl]);
 
     React.useEffect(() => {
         // 분할화면 첫 시작시 한 쪽이 빈화면일 때 처리
@@ -186,19 +186,19 @@ const SplitViewer = props => {
     React.useEffect(() => {
         if (splitViewer.current) {
             resizeRef.current = document.querySelector('.sash-container');
+
             if (resizeRef.current) {
                 resizeRef.current.addEventListener('click', handleResizeWindow);
             }
         }
-    }, [splitViewer.current, resizeRef.current, isControl]);
+    }, [splitViewer.current, isControl, resizeRef.current]);
 
     React.useEffect(() => {
         handleWebRTCResize();
     }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
 
     const handleResizeWindow = () => {
-        // if (splitContents[1].id === null) return;
-        console.log('window resize');
+        if (!isControlRef.current) return;
         const splitViewerWidth = splitViewer.current?.clientWidth;
 
         const leftWindow = leftRef.current?.clientWidth;
