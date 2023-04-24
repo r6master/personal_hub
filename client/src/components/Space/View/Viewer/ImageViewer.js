@@ -122,7 +122,7 @@ const ImageViewer = props => {
                         fill: toolbar.option.color.colorCode,
                         textAlign: toolbar.option.align,
                     });
-                    fabricObject.renderAll();
+                    fabricObject.current.renderAll();
                     handleObjectTransform({ target: textSubToolOption.object });
                 }
             }
@@ -945,6 +945,7 @@ const ImageViewer = props => {
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());
+
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
@@ -1083,11 +1084,11 @@ const ImageViewer = props => {
         object.setCoords();
 
         object.set({
-            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            scaleX: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
 
         object.set({
-            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
 
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
