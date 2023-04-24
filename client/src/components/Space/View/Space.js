@@ -914,15 +914,18 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
-                                    space.contents?.length === 0 &&
-                                    (!space.notes.data || space.notes.data?.length === 0)
+                                    (space.contents?.length === 0 &&
+                                        (!space.notes.data || space.notes.data?.length === 0)) ||
+                                    isSplitView
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            space.contents?.length === 0 &&
-                                            (!space.notes.data || space.notes.data?.length === 0)
+                                            (space.contents?.length === 0 &&
+                                                (!space.notes.data ||
+                                                    space.notes.data?.length === 0)) ||
+                                            isSplitView
                                                 ? '0.6'
                                                 : null
                                         }
@@ -946,13 +949,15 @@ const Space = props => {
                                 activeColor={'#2D3E60'}
                                 disabled={
                                     space.users.controller !== currentUser.data.id ||
-                                    space.contents?.length === 0
+                                    space.contents?.length === 0 ||
+                                    isSplitView
                                 }
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
                                             space.users.controller !== currentUser.data.id ||
-                                            space.contents?.length === 0
+                                            space.contents?.length === 0 ||
+                                            isSplitView
                                                 ? '0.6'
                                                 : null
                                         }
