@@ -189,7 +189,7 @@ const TriggerMention = props => {
                 input.__CUSTOM_UI = null;
             }
 
-            if (input.__IS_SHOWING_CUSTOM_UI) {
+            if (input.__IS_SHOWING_CUSTOM_UI && input.__CUSTOM_UI) {
                 await filterList();
                 const { x, y } = getCursorXY(input, selectionStart);
                 const newLeft = Math.min(

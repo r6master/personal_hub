@@ -292,7 +292,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return element;
             });
 
-            const isNew = contents.findIndex(content => content.info.id === payload.id);
+            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
             if (isNew === -1) {
                 contents.push(payload);
                 return {

@@ -125,6 +125,7 @@ const Notes = props => {
     };
 
     const handleNoteReplyRead = async data => {
+        if (!data) return;
         const id = data.id;
         const note = notes.data.filter(el => el.id === id)[0];
         const threads = note.thread.data;
@@ -387,6 +388,7 @@ const Notes = props => {
     };
 
     const handleSaveReply = async note => {
+        if (!reply) return;
         let tmpData = reply;
         const li = mentionList.reduce((acc, cur) => {
             const x = acc.find(item => item.key === cur.key);
@@ -517,7 +519,7 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)}>
+                        <div className={"ReplySendIcon " + (reply.length === 0 ? "CursorDefault" : "CursorPointer") } onClick={() => handleSaveReply(note)}>
                             <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
