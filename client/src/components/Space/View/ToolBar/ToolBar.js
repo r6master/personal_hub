@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useSelector } from 'react-redux';
 import '../../Style/Space.css';
 import * as types from '../../type';
 import Tool from './Tool';
@@ -23,6 +24,7 @@ const ToolBar = props => {
     } = props;
 
     const toolBarRef = React.useRef();
+    const notes = useSelector(state => state.space.notes);
 
     const renderRemoteCam = () => {
         let result = [];
@@ -331,9 +333,7 @@ const ToolBar = props => {
     return (
         <>
             {content &&
-            content.tempData?.selectedObject &&
-            (content.tempData.selectedObject.selectedNote ||
-                content.tempData.selectedObject.threadNote) ? null : (
+            notes?.selectedNote?.id ? null : (
                 <div
                     className="ToolBarContainer"
                     ref={toolBarRef}
