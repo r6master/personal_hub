@@ -944,6 +944,7 @@ const VideoViewer = props => {
                         }}
                     />
                 ) : null}
+                </div>
                 <div className="BottomFrame">
                     {content.subContents && content.subContents.length > 0 ? (
                         <>
@@ -988,7 +989,6 @@ const VideoViewer = props => {
                         </>
                     ) : null}
                 </div>
-            </div>
             {isLoading && <PageLoading />}
         </div>
     );
