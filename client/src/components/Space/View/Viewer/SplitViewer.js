@@ -115,6 +115,23 @@ const SplitViewer = props => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
         if (space.activatedContent.spaceContentId === null || !splitContents) return;
 
+        if (splitContentsRef) {
+            const leftContentType = splitContentsRef.current[0].type;
+            const rightContentType = splitContentsRef.current[1].type;
+
+            if (
+                space.activatedContent.info.type === 'camera' &&
+                (leftContentType === 'camera' || rightContentType === 'camera')
+            ) {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'Cannot open two cameras',
+                });
+                return;
+            }
+        }
+
         const activatedContent = space.activatedContent;
 
         const leftContent = splitContents[0];
