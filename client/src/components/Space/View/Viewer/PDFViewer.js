@@ -1439,14 +1439,15 @@ const PDFViewer = props => {
             object.setCoords();
 
             object.set({
-                scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+                scaleX: !markup.data.pt ? 1 : markup.data.pt / 40,
             });
 
             object.set({
-                scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+                scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
             });
 
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
+                if (markup.mode !== types.TEXT_TOOL) return;
                 object.set('selectable', true);
                 renderObjectConrol(object);
                 canvas.setActiveObject(object);

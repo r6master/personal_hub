@@ -873,122 +873,124 @@ const VideoViewer = props => {
                     activeChapter={activeChapter}
                 />
             )}
-            <div className="VideoViewer">
-                <div
-                    className="Video"
-                    ref={videoViewerRef}
-                    onClick={e => {
-                        handleVideoPlay(!isPlay);
-                    }}
-                >
-                    {!isQuickCapture && isControl && isPlay && isControlIcon && (
-                        <button
-                            className="VideoControlButton Play"
-                            onClick={e => {
-                                handleVideoPlay(false);
-                                e.stopPropagation();
-                            }}
-                        >
-                            <Play size={50} color="#FFFFFF" />
-                        </button>
-                    )}
-                    {!isQuickCapture && isControl && !isPlay && isControlIcon && (
-                        <button
-                            className="VideoControlButton Pause"
-                            onClick={e => {
-                                handleVideoPlay(true);
-                                e.stopPropagation();
-                            }}
-                        >
-                            <PauseIcon size={50} color="#FFFFFF" />
-                        </button>
-                    )}
-                    <video
-                        id={'VideoViewer_' + content.info.id}
-                        crossOrigin="anonymous"
-                        ref={ref}
-                        onTimeUpdate={addTimeUpdate}
-                        onLoadedData={initVideo}
-                        onEnded={handleEnded}
-                        playsInline
-                    >
-                        <source src={content.info.url} type="video/mp4" />
-                    </video>
-                </div>
-                {isTimeDisplay === true || !isPlay ? (
-                    <div className="ButtonText3 TimeLine">
-                        {timeLine.currentTime === 0 ? (
-                            <div className="current">00:00</div>
-                        ) : (
-                            <div className="current">
-                                {handleTimeToIsoString(timeLine.currentTime)}
-                            </div>
-                        )}
-                        <div>/</div>
-                        {timeLine.totalTime && (
-                            <div className="duration">
-                                {handleTimeToIsoString(timeLine.totalTime)}
-                            </div>
-                        )}
-                    </div>
-                ) : null}
-                {isTimeDisplay === true || !isPlay ? (
-                    <VideoSiderBar
-                        isControl={isControl}
-                        isThumb={true}
-                        onPlayChange={handlePlayChange}
-                        onPlayChangeCommitted={handlePlayChangeCommitted}
-                        value={videoSidebarValue()}
+            <div className="VideoViewerBox">
+                <div className="VideoViewer">
+                    <div
+                        className="Video"
+                        ref={videoViewerRef}
                         onClick={e => {
-                            e.stopPropagation();
+                            handleVideoPlay(!isPlay);
                         }}
-                    />
-                ) : null}
-                <div className="BottomFrame">
-                    {content.subContents && content.subContents.length > 0 ? (
-                        <>
-                            {isControl === true && (
-                                <button
-                                    className="Button"
-                                    onClick={e => {
-                                        handlePreviousChapter();
-                                        e.stopPropagation();
-                                    }}
-                                    disabled={
-                                        activeChapter &&
-                                        activeChapter.id === content.subContents[0]?.id
-                                    }
-                                >
-                                    <PreviousIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Previous</label>
-                                </button>
+                    >
+                        {!isQuickCapture && isControl && isPlay && isControlIcon && (
+                            <button
+                                className="VideoControlButton Play"
+                                onClick={e => {
+                                    handleVideoPlay(false);
+                                    e.stopPropagation();
+                                }}
+                            >
+                                <Play size={50} color="#FFFFFF" />
+                            </button>
+                        )}
+                        {!isQuickCapture && isControl && !isPlay && isControlIcon && (
+                            <button
+                                className="VideoControlButton Pause"
+                                onClick={e => {
+                                    handleVideoPlay(true);
+                                    e.stopPropagation();
+                                }}
+                            >
+                                <PauseIcon size={50} color="#FFFFFF" />
+                            </button>
+                        )}
+                        <video
+                            id={'VideoViewer_' + content.info.id}
+                            crossOrigin="anonymous"
+                            ref={ref}
+                            onTimeUpdate={addTimeUpdate}
+                            onLoadedData={initVideo}
+                            onEnded={handleEnded}
+                            playsInline
+                        >
+                            <source src={content.info.url} type="video/mp4" />
+                        </video>
+                    </div>
+                    {isTimeDisplay === true || !isPlay ? (
+                        <div className="ButtonText3 TimeLine">
+                            {timeLine.currentTime === 0 ? (
+                                <div className="current">00:00</div>
+                            ) : (
+                                <div className="current">
+                                    {handleTimeToIsoString(timeLine.currentTime)}
+                                </div>
                             )}
-
-                            <label className="Body1 ChapterTitle">
-                                {activeChapter && activeChapter.title}
-                            </label>
-
-                            {isControl === true && (
-                                <button
-                                    className="Button"
-                                    onClick={e => {
-                                        handleNextChapter();
-                                        e.stopPropagation();
-                                    }}
-                                    disabled={
-                                        activeChapter &&
-                                        activeChapter.id ===
-                                            content.subContents[content.subContents.length - 1]?.id
-                                    }
-                                >
-                                    <NextIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Next</label>
-                                </button>
+                            <div>/</div>
+                            {timeLine.totalTime && (
+                                <div className="duration">
+                                    {handleTimeToIsoString(timeLine.totalTime)}
+                                </div>
                             )}
-                        </>
+                        </div>
                     ) : null}
+                    {isTimeDisplay === true || !isPlay ? (
+                        <VideoSiderBar
+                            isControl={isControl}
+                            isThumb={true}
+                            onPlayChange={handlePlayChange}
+                            onPlayChangeCommitted={handlePlayChangeCommitted}
+                            value={videoSidebarValue()}
+                            onClick={e => {
+                                e.stopPropagation();
+                            }}
+                        />
+                    ) : null}
+                    </div>
+                    <div className="BottomFrame">
+                        {content.subContents && content.subContents.length > 0 ? (
+                            <>
+                                {isControl === true && (
+                                    <button
+                                        className="Button"
+                                        onClick={e => {
+                                            handlePreviousChapter();
+                                            e.stopPropagation();
+                                        }}
+                                        disabled={
+                                            activeChapter &&
+                                            activeChapter.id === content.subContents[0]?.id
+                                        }
+                                    >
+                                        <PreviousIcon size={32} color="#FFFFFF" />
+                                        <label className="ButtonText3">Previous</label>
+                                    </button>
+                                )}
+
+                                <label className="Body1 ChapterTitle">
+                                    {activeChapter && activeChapter.title}
+                                </label>
+
+                                {isControl === true && (
+                                    <button
+                                        className="Button"
+                                        onClick={e => {
+                                            handleNextChapter();
+                                            e.stopPropagation();
+                                        }}
+                                        disabled={
+                                            activeChapter &&
+                                            activeChapter.id ===
+                                                content.subContents[content.subContents.length - 1]?.id
+                                        }
+                                    >
+                                        <NextIcon size={32} color="#FFFFFF" />
+                                        <label className="ButtonText3">Next</label>
+                                    </button>
+                                )}
+                            </>
+                        ) : null}
+                    </div>
                 </div>
-            </div>
             {isLoading && <PageLoading />}
         </div>
     );

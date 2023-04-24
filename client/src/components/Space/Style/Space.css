@@ -2044,6 +2044,12 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
 }
 
+.VideoViewerContainer .VideoViewerBox {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
 .VideoViewer {
     position: relative;
     display: flex;
@@ -2051,6 +2057,7 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     background: #000000;
+    padding-bottom: 64px;
 }
 
 .VideoViewer .Video {
@@ -2109,8 +2116,9 @@ button.PenSizeFrame:nth-last-child {
     top: 0;
 }
 
-.VideoViewer .BottomFrame {
-    position: relative;
+.VideoViewerContainer .BottomFrame {
+    position: absolute;
+    bottom: 0;
     display: flex;
     width: 100%;
     height: 64px;
@@ -2118,9 +2126,10 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     padding: 16px 24px;
+    background-color: #000000;
 }
 
-.VideoViewer .BottomFrame .ChapterTitle {
+.VideoViewerContainer .BottomFrame .ChapterTitle {
     position: absolute;
     color: #FFFFFF;
     top: 50%;
@@ -2128,7 +2137,7 @@ button.PenSizeFrame:nth-last-child {
     transform: translate(-50%, -50%);
 }
 
-.VideoViewer .BottomFrame .Button {
+.VideoViewerContainer .BottomFrame .Button {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -2140,16 +2149,16 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .BottomFrame .Button:disabled {
+.VideoViewerContainer .BottomFrame .Button:disabled {
     opacity: 0.3;
     cursor: default;
 }
 
-.VideoViewer .BottomFrame .Button:disabled label {
+.VideoViewerContainer .BottomFrame .Button:disabled label {
     cursor: default;
 }
 
-.VideoViewer .BottomFrame .Button label {
+.VideoViewerContainer .BottomFrame .Button label {
     cursor: pointer;
 }
 
