@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ImageViewer from './ImageViewer';
 import {
+    removeSpaceSplitScreen,
     resetSpaceActivatedContent,
     setSpaceActivatedContent,
     updateSpaceSplitScreen,
@@ -10,17 +11,11 @@ import {
 import PDFViewer from './PDFViewer';
 import { Allotment } from 'allotment';
 import 'allotment/dist/style.css';
-import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import {
-    notifyActivateContent,
-    notifyRemoveSplitContent,
-    notifySplitContent,
-    isChapterOpen,
-} from '../../socket';
+import { notifyActivateContent, notifyRemoveSplitContent, notifySplitContent } from '../../socket';
 import VideoViewer from './VideoViewer/VideoViewer';
 import BundleViewer from './BundleViewer';
 
@@ -33,7 +28,6 @@ const SplitViewer = props => {
         notificationStatus,
         setIsVideoChapterOpen,
         isChapterOpen,
-
         isControl,
     } = props;
     const dispatch = useDispatch();
@@ -48,6 +42,7 @@ const SplitViewer = props => {
     const resizeRef = React.useRef(null);
     const splitContentsRef = React.useRef(null);
     const webRtcRef = React.useRef(null);
+    const isControlRef = React.useRef(null);
 
     const [activeScreen, setActiveScreen] = React.useState(null);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
@@ -57,19 +52,27 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         if (split_screen) {
-            endSplitOnCameraStop();
+            endSplitOnContentClose();
 
             splitContentsRef.current =
                 split_screen !== null ? split_screen : splitContentsRef.current;
+
             setSplitContents(split_screen);
         }
     }, [split_screen, space.contents]);
 
+    // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
-        return () => {
-            setIsSplitView(false);
-        };
-    }, [split_screen]);
+        if (space.contents.length === 0 && isSplitView) {
+            dispatch(removeSpaceSplitScreen());
+        }
+    }, [space.contents]);
+
+    // React.useEffect(() => {
+    //     return () => {
+    //         setIsSplitView(false);
+    //     };
+    // }, [split_screen]);
 
     React.useEffect(() => {
         return () => {
@@ -78,6 +81,10 @@ const SplitViewer = props => {
             }
         };
     }, [isSplitView]);
+
+    React.useEffect(() => {
+        isControlRef.current = isControl;
+    }, [isControl]);
 
     React.useEffect(() => {
         // 분할화면 첫 시작시 한 쪽이 빈화면일 때 처리
@@ -90,10 +97,13 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         if (windowRef.current && splitContentsRef.current && splitViewer.current) {
-            windowRef.current.resize([
-                splitContentsRef.current[0]?.screen_ratio * splitViewer.current?.clientWidth,
-                splitContentsRef.current[1]?.screen_ratio * splitViewer.current?.clientWidth,
-            ]);
+            if (!split_screen) return;
+            const totalWidth =
+                splitViewer.current?.clientWidth === 0 ? 100 : splitViewer.current?.clientWidth;
+            const leftContentWidth = splitContentsRef.current[0]?.screen_ratio * totalWidth;
+            const rightContentWidth = splitContentsRef.current[1]?.screen_ratio * totalWidth;
+
+            windowRef.current.resize([leftContentWidth, rightContentWidth]);
         }
     }, [split_screen, windowRef.current]);
 
@@ -113,16 +123,93 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
-        if (space.activatedContent.spaceContentId === null || !splitContents) return;
 
+        const activatedContent = space.activatedContent;
+        const leftContent = splitContentsRef.current[0];
+        const rightContent = splitContentsRef.current[1];
+
+        const isSameAsLeftContent = activatedContent.spaceContentId === leftContent?.id;
+        const isSameAsRightContent = activatedContent.spaceContentId === rightContent?.id;
+
+        if (
+            !activatedContent.spaceContentId ||
+            !splitContents ||
+            isSameAsLeftContent ||
+            isSameAsRightContent
+        )
+            return;
+
+        handleTwoWebRTCError();
+
+        if (
+            leftRef.current?.className === 'activatedSplitPane' &&
+            activatedContent.spaceContentId !== rightContent?.id &&
+            isControl
+        ) {
+            const newContents = [
+                {
+                    id: activatedContent.spaceContentId,
+                    screen_ratio: leftContent.screen_ratio,
+                    type: activatedContent.info.type,
+                },
+                rightContent,
+            ];
+
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
+            splitContentsRef.current = newContents;
+        }
+        if (
+            rightRef.current?.className === 'activatedSplitPane' &&
+            activatedContent.spaceContentId !== leftContent?.id &&
+            isControl
+        ) {
+            const newContents = [
+                leftContent,
+                {
+                    id: activatedContent.spaceContentId,
+                    screen_ratio: rightContent.screen_ratio,
+                    type: activatedContent.info.type,
+                },
+            ];
+
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
+            splitContentsRef.current = newContents;
+        }
+    }, [space.activatedContent]);
+
+    React.useEffect(() => {
+        if (splitViewer.current) {
+            resizeRef.current = document.querySelector('.sash-container');
+
+            if (resizeRef.current) {
+                resizeRef.current.addEventListener('click', handleResizeWindow);
+            }
+        }
+    }, [splitViewer.current, isControl, resizeRef.current]);
+
+    React.useEffect(() => {
+        handleWebRTCResize();
+    }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
+
+    const handleTwoWebRTCError = () => {
         if (splitContentsRef) {
             const leftContentType = splitContentsRef.current[0].type;
             const rightContentType = splitContentsRef.current[1].type;
 
-            if (
-                space.activatedContent.info.type === 'camera' &&
-                (leftContentType === 'camera' || rightContentType === 'camera')
-            ) {
+            const isWebRTCActivatedContent =
+                space.activatedContent.info?.type === 'camera' ||
+                space.activatedContent.info?.type === 'screen_share';
+
+            const isLeftWebRTCContents =
+                leftContentType === 'camera' || leftContentType === 'screen_share';
+            const isRightWebRTCContents =
+                rightContentType === 'camera' || rightContentType === 'screen_share';
+
+            if (isWebRTCActivatedContent && (isLeftWebRTCContents || isRightWebRTCContents)) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -131,74 +218,10 @@ const SplitViewer = props => {
                 return;
             }
         }
-
-        const activatedContent = space.activatedContent;
-
-        const leftContent = splitContents[0];
-        const rightContent = splitContents[1];
-        if (
-            activatedContent.spaceContentId === leftContent?.id ||
-            activatedContent.spaceContentId === rightContent?.id
-        )
-            return;
-
-        if (
-            leftRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== rightContent?.id
-        ) {
-            const newContents = [
-                {
-                    id: activatedContent.spaceContentId,
-                    screen_ratio: leftContent.screen_ratio,
-                    type: activatedContent.info.type,
-                },
-                { ...rightContent },
-            ];
-            if (isControl) {
-                notifySplitContent(JSON.stringify(newContents));
-                dispatch(updateSpaceSplitScreen(newContents));
-            }
-            splitContentsRef.current = newContents;
-            // setSplitContents(newContents);
-        }
-        if (
-            rightRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== leftContent?.id
-        ) {
-            const newContents = [
-                { ...leftContent },
-                {
-                    id: activatedContent.spaceContentId,
-                    screen_ratio: rightContent.screen_ratio,
-                    type: activatedContent.info.type,
-                },
-            ];
-
-            if (isControl) {
-                notifySplitContent(JSON.stringify(newContents));
-                dispatch(updateSpaceSplitScreen(newContents));
-            }
-            splitContentsRef.current = newContents;
-            // setSplitContents(newContents);
-        }
-    }, [space.activatedContent]);
-
-    React.useEffect(() => {
-        if (splitViewer.current) {
-            resizeRef.current = document.querySelector('.sash-container');
-            if (resizeRef.current) {
-                resizeRef.current.addEventListener('click', handleResizeWindow);
-            }
-        }
-    }, [splitViewer.current, resizeRef.current, isControl]);
-
-    React.useEffect(() => {
-        handleWebRTCResize();
-    }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
+    };
 
     const handleResizeWindow = () => {
-        // if (splitContents[1].id === null) return;
-        console.log('window resize');
+        if (!isControlRef.current) return;
         const splitViewerWidth = splitViewer.current?.clientWidth;
 
         const leftWindow = leftRef.current?.clientWidth;
@@ -215,52 +238,46 @@ const SplitViewer = props => {
             notifySplitContent(JSON.stringify(newContents));
             dispatch(updateSpaceSplitScreen(newContents));
         }
-        // setSplitContents([
-        //     { ...splitContentsRef.current[0], screen_ratio: leftRatio },
-        //     { ...splitContentsRef.current[1], screen_ratio: rightRatio },
-        // ]);
     };
 
     const handleWebRTCResize = () => {
         webRtcRef.current = document.getElementById('WebRTC');
+        const WebRTCElement = webRtcRef.current;
         const resizeObserver = new ResizeObserver(() => {
             {
                 split_screen.forEach((content, index) => {
-                    if (content.type === 'camera') {
+                    if (content.type === 'camera' || content.type === 'screen_share') {
                         if (index === 0) {
-                            webRtcRef.current.style.width = `${leftRef.current?.clientWidth}px`;
+                            WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
                         } else {
-                            webRtcRef.current.style.width = `${rightRef.current?.clientWidth}px`;
+                            WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
                         }
                     }
                 });
             }
         });
 
-        if (webRtcRef.current && split_screen) {
-            webRtcRef.current.style.position = 'absolute';
+        if (WebRTCElement && split_screen) {
+            WebRTCElement.style.position = 'absolute';
 
             split_screen.forEach((content, index) => {
-                if (content.type === 'camera') {
+                if (content.type === 'camera' || content.type === 'screen_share') {
                     if (index === 0) {
-                        webRtcRef.current.style.left = '0';
-                        webRtcRef.current.style.right = 'unset';
+                        WebRTCElement.style.left = '0';
+                        WebRTCElement.style.right = 'unset';
 
-                        webRtcRef.current.style.width = `${leftRef.current?.clientWidth}px`;
+                        WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
                         if (!leftRef.current) return;
                         resizeObserver.observe(leftRef.current);
                     } else {
-                        webRtcRef.current.style.right = '0';
-                        webRtcRef.current.style.left = 'unset';
-                        webRtcRef.current.style.width = `${rightRef.current?.clientWidth}px`;
+                        WebRTCElement.style.right = '0';
+                        WebRTCElement.style.left = 'unset';
+                        WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
                         if (!rightRef.current) return;
                         resizeObserver.observe(rightRef.current);
                     }
                 }
             });
-
-            // if (!leftRef.current) return;
-            // resizeObserver.observe(leftRef.current);
         }
     };
 
@@ -323,20 +340,26 @@ const SplitViewer = props => {
     //     }
     // };
 
-    const endSplitOnCameraStop = () => {
-        const splitCamera = split_screen.find(content => {
-            return content.type === 'camera';
-        });
-        const spaceCamera = space.contents.find(spaceContent => {
-            return spaceContent.info.type === 'camera';
-        });
+    const endSplitOnContentClose = () => {
+        if (split_screen && split_screen[0].id && split_screen[1].id) {
+            const leftContent = split_screen[0];
+            const rightContent = split_screen[1];
 
-        if (splitCamera && !spaceCamera) {
-            handleEndSplit();
+            const checkLeftContent = space.contents.find(
+                spaceContent => leftContent.id === spaceContent.info.id,
+            );
+            const checkRightContent = space.contents.find(
+                spaceContent => rightContent.id === spaceContent.info.id,
+            );
+
+            if (!checkLeftContent || !checkRightContent) {
+                handleEndSplit();
+            }
         }
     };
 
     const renderContents = content => {
+        if (!content) return;
         if (
             content.info?.type === types.IMAGE_TOOL ||
             content.info?.type === types.QUICK_CAPTURE_TOOL
@@ -346,7 +369,7 @@ const SplitViewer = props => {
                     content={content}
                     isControl={
                         space.users.controller === currentUser.data.id &&
-                        content.info.id === space.activatedContent.spaceContentId
+                        content.info.id === space.activatedContent.info.id
                     }
                     isFollow={isFollow}
                     currentUserID={currentUser.data.id}
@@ -436,12 +459,12 @@ const SplitViewer = props => {
 
         notifyRemoveSplitContent();
 
-        if (splitContents && splitContents[nonActiveScreen]?.id !== null) {
+        if (splitContents && splitContents[nonActiveScreen]?.id && space.contents.length !== 0) {
             const content = space.contents.find(content => {
                 return content.spaceContentId === splitContents[nonActiveScreen]?.id;
             });
 
-            notifyActivateContent(splitContents[nonActiveScreen].id);
+            // notifyActivateContent(splitContents[nonActiveScreen].id);
             dispatch(setSpaceActivatedContent(content));
         } else {
             resetSpaceActivatedContent();
@@ -459,10 +482,10 @@ const SplitViewer = props => {
                 <Allotment ref={windowRef}>
                     {splitContents?.map((splitContent, index) => {
                         const content = space.contents.find(content => {
+                            if (!content?.info) return;
                             return content.info.id === splitContent?.id;
                         });
 
-                        // if (!content) return;
                         return (
                             <Allotment.Pane
                                 key={`split-${content?.info?.id ? content.info.id : index}`}
@@ -501,15 +524,19 @@ const SplitViewer = props => {
                                                 >
                                                     <MeatBallsMenu color="#E6E6E6" />
                                                 </div>
-                                                <span className="Body2 ContentTabTitle">
+                                                <div className="Body2 ContentTabTitle">
                                                     <ContentIcon
                                                         type={content.info?.type}
                                                         size={24}
                                                     />
-                                                    {content.info.type === 'camera'
-                                                        ? `${content.openBy.name}'s Cam`
-                                                        : content.info?.title}
-                                                </span>
+                                                    <span>
+                                                        {content.info.type === 'camera'
+                                                            ? `${content.openBy.name}'s Cam`
+                                                            : content.info.type === 'screen_share'
+                                                            ? `${content.openBy.name}'s Screen`
+                                                            : content.info?.title}
+                                                    </span>
+                                                </div>
                                                 {activeScreen === index && isContentTabMenu ? (
                                                     <div className="ContentTabMenu">
                                                         <div
