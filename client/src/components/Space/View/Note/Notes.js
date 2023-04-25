@@ -390,24 +390,33 @@ const Notes = props => {
     const handleSaveReply = async note => {
         if (!reply) return;
         let tmpData = reply;
-        const li = mentionList.reduce((acc, cur) => {
-            const x = acc.find(item => item.key === cur.key);
-            if (!x) {
-                return acc.concat([cur]);
-            } else {
-                return acc;
+        if (mentionList) {
+            const li = mentionList.reduce((acc, cur) => {
+                const x = acc.find(item => item.key === cur.key);
+                if (!x) {
+                    return acc.concat([cur]);
+                } else {
+                    return acc;
+                }
+            }, []);
+            for (let mention of li) {
+                let regexAll = new RegExp(mention.value, 'g');
+                tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
             }
-        }, []);
-        for (let mention of li) {
-            let regexAll = new RegExp(mention.value, 'g');
-            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+            let userList = mentionList.map(el => el.key);
+            if (userList) {
+                const request = await axios.post(
+                    '/api/note_mention',
+                    { space_id: space.info.id, users: userList },
+                    await checkTokenExpire(),
+                    );
+                const { is_success } = request.data;
+                if (!is_success) {
+                    setReply('');
+                    return;
+                }
+            }
         }
-        let userList = mentionList.map(el => el.key);
-        await axios.post(
-            '/api/note_mention',
-            { space_id: space.info.id, users: userList },
-            await checkTokenExpire(),
-        );
 
         notifyAddNoteThread({
             note_item_id: note.id,
