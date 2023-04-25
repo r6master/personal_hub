@@ -108,11 +108,12 @@ const TriggerMention = props => {
             if (is_success) {
                 filteredSuggestions = result.users;
             }
+            const suggestedList = document.createElement('div');
+            suggestedList.classList.add('MentionListBox');
+
             if (!filteredSuggestions.length) {
                 suggestedList.style.visibility = 'hidden';
             }
-            const suggestedList = document.createElement('div');
-            suggestedList.classList.add('MentionListBox');
 
             filteredSuggestions.forEach(entry => {
                 const entryItem = document.createElement('div');
@@ -216,7 +217,8 @@ const TriggerMention = props => {
 
                 const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
                 // gap 8px, paddingRight 8px, paddingLeft 8px, send icon width 24px
-                if (newLeft + Math.floor(mentionBoxPos?.width) > (offsetWidth + 48)) {
+                let gap = isAutoSize ? 48 : 32;
+                if (newLeft + Math.floor(mentionBoxPos?.width) > (offsetWidth + gap)) {
                     input.__CUSTOM_UI.style.right = '32px';
                 } else {
                     input.__CUSTOM_UI.style.left = `${newLeft}px`;
