@@ -23,6 +23,7 @@ import {
     nofityCloseSpace,
     notifyActivateContent,
     notifySplitContent,
+    notifyRemoveSplitContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -69,6 +70,7 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
+    removeSpaceSplitScreen,
 } from '../../../actions';
 import SplitViewer from './Viewer/SplitViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
@@ -81,6 +83,7 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
+    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const currentUser = useSelector(state => state.current_user);
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
@@ -563,6 +566,19 @@ const Space = props => {
 
     const handleContentCloseClick = async content_id => {
         notifyCloseContent(content_id);
+
+        // 화면 분할 중인 콘텐츠를 닫을 때 처리
+        if (split_screen) {
+            const deletedSplitContent = split_screen.find(splitContent => {
+                return content_id === splitContent.id;
+            });
+
+            if (deletedSplitContent) {
+                setIsSplitView(false);
+                // dispatch(removeSpaceSplitScreen());
+                notifyRemoveSplitContent();
+            }
+        }
     };
 
     const handleExitSpace = async () => {
@@ -880,15 +896,18 @@ const Space = props => {
                         }}
                     >
                         {space &&
-                            space.contents &&
-                            space.contents.map(element => (
-                                <ContentListItem
-                                    key={element.info.id}
-                                    content={element}
-                                    onClick={handleContentCloseClick}
-                                    isControl={space.users.controller === currentUser.data.id}
-                                />
-                            ))}
+                            space.contents.length !== 0 &&
+                            space.contents.map(element => {
+                                if (!element?.info) return;
+                                return (
+                                    <ContentListItem
+                                        key={element.info.id}
+                                        content={element}
+                                        onClick={handleContentCloseClick}
+                                        isControl={space.users.controller === currentUser.data.id}
+                                    />
+                                );
+                            })}
                     </div>
                 )}
             </div>,
@@ -1263,7 +1282,7 @@ const Space = props => {
                                         isControl={space.users.controller === currentUser.data.id}
                                         setIsSplitView={setIsSplitView}
                                         isSplitView={isSplitView}
-                                        isFollow={activatedContent.isFollow}
+                                        isFollow={activatedContent?.isFollow}
                                         isChapterOpen={isVideoChapterOpen}
                                         setIsVideoChapterOpen={setIsVideoChapterOpen}
                                         setNotificationStatus={setNotificationStatus}
