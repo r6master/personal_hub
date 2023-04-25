@@ -3,6 +3,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    height: 100%;
 }
 
 #ContentsButton {
@@ -39,6 +40,8 @@
     position: relative;
     flex: 1;
     overflow-x: none;
+    height: 100%;
+    max-height : calc(100% - 88px);
 }
 
 .SpaceContainer .ContentsContainer .ContentsScreen {
