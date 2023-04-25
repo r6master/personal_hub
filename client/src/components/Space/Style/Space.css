@@ -3115,6 +3115,12 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
+.AddNote .Footer .SaveButton:disabled,
+.AddNote .Footer .SaveButton[disabled] {
+    cursor: default;
+    background: #B2B2B2;
+}
+
 .Notes .NoteContainer {
     display: flex;
     width: 100%;
@@ -3314,8 +3320,12 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
-.Note .ThreadReplyContainer .ReplyCount {
+.Note .ThreadReplyContainer .DefaultCount {
     color: #4C4C4C;
+}
+
+.Note .ThreadReplyContainer .UnreadCount {
+    color: #3E7BFA;
 }
 
 .Note .ThreadReplyContainer .ReplyLastTime {
