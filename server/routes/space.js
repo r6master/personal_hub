@@ -268,7 +268,7 @@ module.exports = (app) => {
       );
 
       // 2. make agora token
-      const tokenInfo = agora.issueToken(space_id, id);
+      const tokenInfo = await agora.issueToken(space_id, id);
 
       // 3. get sync data
       const space = await query.get_space_by_id(space_id);
@@ -309,6 +309,9 @@ module.exports = (app) => {
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
+          },
+          agora: {
+            uid: parseInt(element.uid),
           },
         };
       }
@@ -443,14 +446,16 @@ module.exports = (app) => {
             id: item.id,
             time_created: item.time_created,
             reply: item.reply,
-            create_by:{
+            create_by: {
               id: item.user_id,
               first_name: item.first_name,
               last_name: item.last_name,
-              profile_url: await storage.convertResourceAddress(item.profile_url)
+              profile_url: await storage.convertResourceAddress(
+                item.profile_url
+              ),
             },
-            is_read: item.is_read
-          })
+            is_read: item.is_read,
+          });
         }
 
         resultNotes.push({
