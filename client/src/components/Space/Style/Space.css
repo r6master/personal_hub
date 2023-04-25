@@ -3524,6 +3524,7 @@ gap: 10px;
     box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
     border-radius: 12px;
     min-width: 172px;
+    min-height: 56px;
 }
 
 .Notes .MentionListBox--active {

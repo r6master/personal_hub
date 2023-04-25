@@ -109,7 +109,7 @@ const TriggerMention = props => {
                 filteredSuggestions = result.users;
             }
             if (!filteredSuggestions.length) {
-                toggleCustomUI();
+                suggestedList.style.visibility = 'hidden';
             }
             const suggestedList = document.createElement('div');
             suggestedList.classList.add('MentionListBox');
@@ -204,6 +204,7 @@ const TriggerMention = props => {
             }
 
             if (input.__IS_SHOWING_CUSTOM_UI && input.__CUSTOM_UI) {
+                input.__CUSTOM_UI.style.visibility = 'hidden';
                 // 초기 위치 선정
                 await filterList();
                 const { x, y } = getCursorXY(input, selectionStart);
@@ -213,20 +214,14 @@ const TriggerMention = props => {
                     offsetLeft + offsetWidth - parseInt(paddingRight, 10),
                 );
 
-                let newTop = Math.min(
-                    y - scrollTop,
-                    offsetTop + offsetHeight - parseInt(lineHeight, 10),
-                );
                 const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
-                if (newTop + mentionBoxPos?.height >= offsetHeight + offsetTop + 32) {
-                    newTop = newTop - mentionBoxPos?.height - 32;
-                }
                 // gap 8px, paddingRight 8px, paddingLeft 8px, send icon width 24px
                 if (newLeft + Math.floor(mentionBoxPos?.width) > (offsetWidth + 48)) {
-                    input.__CUSTOM_UI.setAttribute('style', `right: 32px; top: ${newTop}px`);
+                    input.__CUSTOM_UI.style.right = '32px';
                 } else {
-                    input.__CUSTOM_UI.setAttribute('style', `left: ${newLeft}px; top: ${newTop}px`);
+                    input.__CUSTOM_UI.style.left = `${newLeft}px`;
                 }
+                if (mentionBoxPos?.height) input.__CUSTOM_UI.style.visibility = 'visible';
             } else return;
         };
         const previousChar = value.charAt(selectionStart - 1).trim();
