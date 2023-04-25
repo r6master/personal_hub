@@ -2010,11 +2010,12 @@ export const setSpaceContentControlPage = (contentID, page) => ({
     },
 });
 
-export const setSpaceContentControlPan = (contentID, pan) => ({
+export const setSpaceContentControlPan = (contentID, pan, syncRatio) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_PAN,
     payload: {
         id: contentID,
         pan: pan,
+        syncRatio
     },
 });
 

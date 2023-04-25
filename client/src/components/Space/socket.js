@@ -188,7 +188,7 @@ export const subscribeHubSocket = (
                 dispatch(setSpaceContentControlZoom(data.content_id, data.data.ratio * 100));
             }
             if (transaction.data.mode === types.PAN) {
-                dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio));
+                dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio, data.data.sync_ratio));
             }
             if (transaction.data.mode === types.TIMELINE_TOOL) {
                 const content_id = transaction.data.content_id;
@@ -234,7 +234,7 @@ export const subscribeHubSocket = (
 };
 
 const socketSender = (isExceptSender, event, data, target_id) => {
-    console.log(`send socket request (${Date.now()}) : ${event}`);
+    // console.log(`send socket request (${Date.now()}) : ${event}`);
 
     socket.emit('zinno_event', {
         sender_id: sender_id,

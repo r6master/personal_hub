@@ -430,6 +430,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 control: {
                     ...contents[idx].control,
                     pan: payload.pan,
+                    syncRatio: payload.syncRatio,
                 },
             };
 
@@ -440,6 +441,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     control: {
                         ...contents[idx].control,
                         pan: payload.pan,
+                        syncRatio: payload.syncRatio,
                     },
                 };
             }

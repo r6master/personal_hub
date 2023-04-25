@@ -11,7 +11,7 @@ function issueToken(channelName, userID) {
         const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds;
         const appID = process.env.AGORA_APP_ID;
         const cert = process.env.AGORA_CERT;
-    
+        
         const token = RtcTokenBuilder.buildTokenWithUid(appID, cert, channelName, uid, role, privilegeExpiredTs);
         logger.info('Token with integer number Uid: ' + token);
     
