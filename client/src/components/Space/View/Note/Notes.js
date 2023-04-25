@@ -530,7 +530,7 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <div className={"ReplySendIcon " + (isSend === false ? "CursorDefault" : "CursorPointer") } onClick={() => handleSaveReply(note)}>
+                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)} disabled={!isSend}>
                             <Send size={24} color={isSend === true ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
