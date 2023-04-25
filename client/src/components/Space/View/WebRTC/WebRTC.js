@@ -9,10 +9,8 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import {
     notifyOpenScreenShare,
     notifyOpenCam,
-    notifyUpdateNavigation,
     notifyCloseContent,
     notifyOpenContent,
-    notifyAgora,
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
@@ -27,7 +25,6 @@ const WebRTC = props => {
     const {
         currentUserID,
         isMute,
-        onNotificationOpen,
         onOpenShareVideoSteam,
         isShareVideoStream,
         isComponentReset,
@@ -35,15 +32,13 @@ const WebRTC = props => {
         setIsQuickCapture,
         isNoteCapture,
         isSound,
-        isControl,
         isSplitView,
     } = props;
     const space = useSelector(state => state.space);
+    const agoraUser = useSelector(state => state.space.agora.users);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
     const attendees = useSelector(state => state.space.users.attendees);
-    const agoraUser = useSelector(state => state.space.agora.users);
-    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const [isCAM, setIsCAM] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -59,7 +54,6 @@ const WebRTC = props => {
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
-    const camSplitWindow = React.useRef();
 
     const leaveAgoraService = async () => {
         await agoraEngine.current.leave();
@@ -76,32 +70,6 @@ const WebRTC = props => {
         };
     }, []);
 
-    React.useEffect(() => {
-        if (!agoraUser) return;
-        for (let key of Object.keys(agoraUser)) {
-            if (agoraUser[key].userId === currentUserID) continue;
-
-            if (agoraUser[key].videoTrack) {
-                agoraUser[key].videoTrack.play('AgoraViwer_' + agoraUser[key].userId, {
-                    fit: 'revert',
-                });
-                updateVideoTag({
-                    isActivated: true,
-                    openBy: {
-                        id: agoraUser[key].userId,
-                    },
-                });
-            } else if (!agoraUser[key].videoTrack) {
-                updateVideoTag({
-                    isActivated: false,
-                    openBy: {
-                        id: agoraUser[key].userId,
-                    },
-                });
-            }
-        }
-    }, [agoraUser]);
-
     React.useEffect(async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
@@ -109,20 +77,27 @@ const WebRTC = props => {
             const agoraAppid = decrypt(space.agora.agoraAppid);
             const agoraChannelName = space.agora.agoraChannelName;
             const token = space.agora.token;
-            const uid = null;
-            const zinnospace_userid = space.agora.zinnospace_userid;
+            const uid = space.agora.uid;
 
             await getAudio();
 
-            const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
-
-            notifyAgora({ uid: agora });
+            await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
-                // Subscribe to the remote user when the SDK triggers the "user-published" event.
+                let spaceUserId = null;
+                for (let key of Object.keys(attendees)) {
+                    if (attendees[key].agora.uid === user.uid) {
+                        spaceUserId = key;
+                    }
+                }
+
                 await agoraEngine.current.subscribe(user, mediaType);
                 console.log('subscribe success');
                 if (mediaType == 'video') {
+                    // user.videoTrack.play('AgoraViwer_' + spaceUserId, {
+                    //     fit: 'revert',
+                    //     mirror: false,
+                    // });
                     dispatch(
                         updateSpaceAgoraUser({
                             [user.uid]: { videoTrack: user.videoTrack },
@@ -392,6 +367,7 @@ const WebRTC = props => {
                     if (localTracks.current.videoTrack) {
                         localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
                             fit: 'revert',
+                            mirror: false,
                         });
                     }
                     notifyOpenCam({
@@ -414,6 +390,7 @@ const WebRTC = props => {
                         await agoraEngine.current.publish(localTracks.current.videoTrack);
                         localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
                             fit: 'revert',
+                            mirror: false,
                         });
 
                         notifyOpenScreenShare({
@@ -431,6 +408,24 @@ const WebRTC = props => {
             console.log(e);
         }
     }, [isShareVideoStream]);
+
+    React.useEffect(() => {
+        if (!agoraUser || !attendees) return;
+        for (let key of Object.keys(attendees)) {
+            if (key === currentUserID) continue;
+
+            if (attendees[key].agora.uid) {
+                if (
+                    agoraUser[attendees[key].agora.uid] &&
+                    agoraUser[attendees[key].agora.uid].videoTrack
+                )
+                    agoraUser[attendees[key].agora.uid].videoTrack.play('AgoraViwer_' + key, {
+                        fit: 'revert',
+                        mirror: false,
+                    });
+            }
+        }
+    }, [attendees, agoraUser]);
 
     React.useEffect(async () => {
         try {
@@ -464,12 +459,13 @@ const WebRTC = props => {
             for (let content of contents) {
                 updateVideoTag(content);
                 if (content.openBy.id === currentUserID) {
-                    if (!isMobile) {
-                        if (localTracks.current.videoTrack)
-                            localTracks.current.videoTrack.on('track-ended', () => {
+                    if (localTracks.current.videoTrack)
+                        localTracks.current.videoTrack.on('track-ended', () => {
+                            onOpenShareVideoSteam(false);
+                            if (!isMobile) {
                                 notifyCloseContent(content.info.id);
-                            });
-                    }
+                            }
+                        });
                 }
             }
         } catch (e) {
