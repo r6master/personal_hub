@@ -21,8 +21,6 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER,
     UPDATE_SPACE_SPLIT_SCREEN,
     REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
@@ -36,6 +34,8 @@ import {
     RESET_SPACE_TEMP_NOTE,
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
+    UPDATE_SPACE_AGORA_USER,
+    REMOVE_SPACE_AGORA_USER
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -905,7 +905,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 thread: {
                     ...notes[idx].thread,
                     time_last_thread: payload.time_last_thread,
-                    data: [{ ...payload }, ...notes[idx].thread.data],
+                    data: [...notes[idx].thread.data, { ...payload }],
                     count: parseInt(notes[idx].thread.count) + 1,
                     count_unread: payload.isRead
                         ? parseInt(notes[idx].thread.count_unread)

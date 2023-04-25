@@ -39,6 +39,7 @@ body {
   display: flex;
   flex: 1;
   background-color: #FFFFFF;
+  height: 100%;
 }
 
 /* For pdf */

@@ -180,7 +180,7 @@ const query = {
     pool.query(
       `
       SELECT
-          SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name
+          SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name, ROW_NUMBER() OVER (ORDER BY SU.seq) as uid
       FROM space_users AS SU
       JOIN users AS US
           ON US.id = SU.user_id
@@ -3597,8 +3597,8 @@ const query = {
       [space_content_id]
     ),
 
-  upsert_content_history: (id, time_start, time_finish) =>
-    pool.query(
+  upsert_content_history: (id, time_start, time_finish) =>{
+    return pool.query(
       `INSERT INTO content_history
             (
                 space_content_id,
@@ -3613,7 +3613,7 @@ const query = {
             ON CONSTRAINT uq_space_content_id do update SET time_finish = $3
             RETURNING space_content_id as id`,
       [id, time_start, time_finish]
-    ),
+    )},
 
   force_end_content_history: (space_id) =>
     pool.query(
@@ -4262,7 +4262,7 @@ const query = {
         LEFT OUTER JOIN note_thread_read AS NTR
             ON NTR.thread_id = NT.id AND NTR.user_id = $2
         WHERE NT.item_id = $1
-        ORDER BY NT.time_created DESC;
+        ORDER BY NT.time_created ASC;
       `,
       [item_id, user_id]
     );
@@ -4360,6 +4360,27 @@ const query = {
       WHERE thread_id = $1 AND user_id = $2
       `,
       [thread_id, user_id]
+    );
+  },
+
+  unread_note_thread: (thread_id, user_id) => {
+    return pool.query(
+      `
+      DELETE FROM note_thread_read
+      WHERE thread_id = $1 AND user_id = $2
+      `,
+      [thread_id, user_id]
+    );
+  },
+
+  get_agora_uid: (space_id) => {
+    return pool.query(
+      `
+      SELECT ROW_NUMBER() OVER (ORDER BY seq) as uid, user_id
+      FROM space_users
+      WHERE space_id = $1
+      `,
+      [space_id]
     );
   },
 };

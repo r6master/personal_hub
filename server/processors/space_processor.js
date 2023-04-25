@@ -12,6 +12,10 @@ const spaceJoin = async (space_id, user_id) => {
       space_id,
       user_id
     );
+    const uidList = await query.get_agora_uid(space_id);
+    const uid = parseInt(
+      uidList.rows.find((element) => element.user_id === user_id).uid
+    );
 
     let user = {
       info: {
@@ -21,6 +25,9 @@ const spaceJoin = async (space_id, user_id) => {
         profile_url: await storage.convertResourceAddress(
           space_user.rows[0].profile_url
         ),
+      },
+      agora:{
+        uid: uid
       },
       status: {
         network_stream: null,

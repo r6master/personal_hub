@@ -84,26 +84,6 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceUser(users.user));
         }
 
-        if (transaction.event === types.AGORA_JOIN) {
-            let uid = transaction.data.uid;
-            dispatch(
-                updateSpaceAgoraUser({
-                    [uid]: { userId: transaction.sender_id },
-                }),
-            );
-        }
-
-        if (transaction.event === types.AGORA_JOINED) {
-            for (let key of Object.keys(transaction.data)) {
-                let uid = transaction.data[key].uid;
-                dispatch(
-                    updateSpaceAgoraUser({
-                        [uid]: { userId: key },
-                    }),
-                );
-            }
-        }
-
         if (transaction.event === types.SPACE_EXIT) {
             dispatch(removeSpaceUser(transaction.sender_id));
         }
@@ -148,6 +128,7 @@ export const subscribeHubSocket = (
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
+                isFollow: true
             };
             delete content.space_content_id;
             delete content.info.content_id;
@@ -270,7 +251,7 @@ export const subscribeHubSocket = (
                         id: transaction.data.create_by.id,
                         firstName: transaction.data.create_by.first_name,
                         lastName: transaction.data.create_by.last_name,
-                        profileUrl: transaction.data.create_by.profile_url,
+                        profileUrl: transaction.data.create_by.profileUrl,
                     },
                     isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
@@ -395,10 +376,6 @@ export const notifyDeleteNote = data => {
 
 export const notifyAddNoteThread = data => {
     socketSender(false, types.NOTE_THREAD_ADD, { ...data });
-};
-
-export const notifyAgora = data => {
-    socketSender(true, types.AGORA_JOIN, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {
