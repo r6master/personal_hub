@@ -56,6 +56,7 @@ const SplitViewer = props => {
 
             splitContentsRef.current =
                 split_screen !== null ? split_screen : splitContentsRef.current;
+
             setSplitContents(split_screen);
         }
     }, [split_screen, space.contents]);
@@ -67,11 +68,11 @@ const SplitViewer = props => {
         }
     }, [space.contents]);
 
-    React.useEffect(() => {
-        return () => {
-            setIsSplitView(false);
-        };
-    }, [split_screen]);
+    // React.useEffect(() => {
+    //     return () => {
+    //         setIsSplitView(false);
+    //     };
+    // }, [split_screen]);
 
     React.useEffect(() => {
         return () => {
@@ -124,36 +125,26 @@ const SplitViewer = props => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
 
         const activatedContent = space.activatedContent;
-        const leftContentType = splitContentsRef.current[0].type;
-        const rightContentType = splitContentsRef.current[1].type;
         const leftContent = splitContentsRef.current[0];
         const rightContent = splitContentsRef.current[1];
+
+        const isSameAsLeftContent = activatedContent.spaceContentId === leftContent?.id;
+        const isSameAsRightContent = activatedContent.spaceContentId === rightContent?.id;
 
         if (
             !activatedContent.spaceContentId ||
             !splitContents ||
-            activatedContent.spaceContentId === leftContent?.id ||
-            activatedContent.spaceContentId === rightContent?.id
+            isSameAsLeftContent ||
+            isSameAsRightContent
         )
             return;
 
-        if (splitContentsRef) {
-            if (
-                activatedContent.info?.type === 'camera' &&
-                (leftContentType === 'camera' || rightContentType === 'camera')
-            ) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'Cannot open two cameras',
-                });
-                return;
-            }
-        }
+        handleTwoWebRTCError();
 
         if (
             leftRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== rightContent?.id
+            activatedContent.spaceContentId !== rightContent?.id &&
+            isControl
         ) {
             const newContents = [
                 {
@@ -163,15 +154,16 @@ const SplitViewer = props => {
                 },
                 rightContent,
             ];
-            if (isControl) {
-                notifySplitContent(JSON.stringify(newContents));
-                dispatch(updateSpaceSplitScreen(newContents));
-            }
+
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
             splitContentsRef.current = newContents;
         }
         if (
             rightRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== leftContent?.id
+            activatedContent.spaceContentId !== leftContent?.id &&
+            isControl
         ) {
             const newContents = [
                 leftContent,
@@ -182,10 +174,9 @@ const SplitViewer = props => {
                 },
             ];
 
-            if (isControl) {
-                notifySplitContent(JSON.stringify(newContents));
-                dispatch(updateSpaceSplitScreen(newContents));
-            }
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
             splitContentsRef.current = newContents;
         }
     }, [space.activatedContent]);
@@ -203,6 +194,31 @@ const SplitViewer = props => {
     React.useEffect(() => {
         handleWebRTCResize();
     }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
+
+    const handleTwoWebRTCError = () => {
+        if (splitContentsRef) {
+            const leftContentType = splitContentsRef.current[0].type;
+            const rightContentType = splitContentsRef.current[1].type;
+
+            const isWebRTCActivatedContent =
+                space.activatedContent.info?.type === 'camera' ||
+                space.activatedContent.info?.type === 'screen_share';
+
+            const isLeftWebRTCContents =
+                leftContentType === 'camera' || leftContentType === 'screen_share';
+            const isRightWebRTCContents =
+                rightContentType === 'camera' || rightContentType === 'screen_share';
+
+            if (isWebRTCActivatedContent && (isLeftWebRTCContents || isRightWebRTCContents)) {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'Cannot open two cameras',
+                });
+                return;
+            }
+        }
+    };
 
     const handleResizeWindow = () => {
         if (!isControlRef.current) return;
@@ -230,11 +246,12 @@ const SplitViewer = props => {
         const resizeObserver = new ResizeObserver(() => {
             {
                 split_screen.forEach((content, index) => {
-                    if (content.type !== 'camera') return;
-                    if (index === 0) {
-                        WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
-                    } else {
-                        WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
+                    if (content.type === 'camera' || content.type === 'screen_share') {
+                        if (index === 0) {
+                            WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
+                        } else {
+                            WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
+                        }
                     }
                 });
             }
@@ -244,20 +261,21 @@ const SplitViewer = props => {
             WebRTCElement.style.position = 'absolute';
 
             split_screen.forEach((content, index) => {
-                if (content.type !== 'camera') return;
-                if (index === 0) {
-                    WebRTCElement.style.left = '0';
-                    WebRTCElement.style.right = 'unset';
+                if (content.type === 'camera' || content.type === 'screen_share') {
+                    if (index === 0) {
+                        WebRTCElement.style.left = '0';
+                        WebRTCElement.style.right = 'unset';
 
-                    WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
-                    if (!leftRef.current) return;
-                    resizeObserver.observe(leftRef.current);
-                } else {
-                    WebRTCElement.style.right = '0';
-                    WebRTCElement.style.left = 'unset';
-                    WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
-                    if (!rightRef.current) return;
-                    resizeObserver.observe(rightRef.current);
+                        WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
+                        if (!leftRef.current) return;
+                        resizeObserver.observe(leftRef.current);
+                    } else {
+                        WebRTCElement.style.right = '0';
+                        WebRTCElement.style.left = 'unset';
+                        WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
+                        if (!rightRef.current) return;
+                        resizeObserver.observe(rightRef.current);
+                    }
                 }
             });
         }
@@ -514,6 +532,8 @@ const SplitViewer = props => {
                                                     <span>
                                                         {content.info.type === 'camera'
                                                             ? `${content.openBy.name}'s Cam`
+                                                            : content.info.type === 'screen_share'
+                                                            ? `${content.openBy.name}'s Screen`
                                                             : content.info?.title}
                                                     </span>
                                                 </div>
