@@ -19,6 +19,7 @@ const AddNote = props => {
     const currentUser = useSelector(state => state.current_user);
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
+    const [isSave, setIsSave] = React.useState(true);
 
     React.useEffect(() => {
         let title = '';
@@ -44,20 +45,26 @@ const AddNote = props => {
 
     const handleSave = async () => {
         let tmpData = description;
-        const li = mentionList.reduce((acc, cur) => {
-            const x = acc.find(item => item.key === cur.key);
-            if (!x) {
-                return acc.concat([cur]);
-            } else {
-                return acc;
+        if (mentionList) {
+            const li = mentionList.reduce((acc, cur) => {
+                const x = acc.find(item => item.key === cur.key);
+                if (!x) {
+                    return acc.concat([cur]);
+                } else {
+                    return acc;
+                }
+            }, []);
+            for (let mention of li) {
+                let regexAll = new RegExp(mention.value, "g");
+                tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
             }
-        }, []);
-        for (let mention of li) {
-            let regexAll = new RegExp(mention.value, "g");
-            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+            let userList = mentionList.map(el => el.key);
+            if (userList) {
+                setIsSave(false);
+                await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
+            }
         }
-        let userList = mentionList.map(el => el.key);
-        await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
+
         notifyNote({
             note_id: space.info.id,
             company_id: space.info.companyId,
@@ -120,7 +127,7 @@ const AddNote = props => {
                 <button className="ButtonText4 CancelButton" onClick={handleCancel}>
                     Cancel
                 </button>
-                <button className="ButtonText3 SaveButton" onClick={handleSave}>
+                <button className="ButtonText3 SaveButton" onClick={handleSave} disabled={!isSave}>
                     Save
                 </button>
             </div>

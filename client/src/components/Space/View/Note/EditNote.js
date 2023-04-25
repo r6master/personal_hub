@@ -16,6 +16,7 @@ const EditNote = props => {
     const [mentionList, setMentionList] = React.useState([]);
     const [mentions, setMentions] = React.useState([]);
     const space = useSelector(state => state.space);
+    const [isSave, setIsSave] = React.useState(true);
 
     React.useEffect(() => {
         if(!note) return;
@@ -60,11 +61,14 @@ const EditNote = props => {
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
         let userList = mentionList.map(el => el.key);
-        const request = await axios.post(
-            '/api/note_mention',
-            { space_id: space.info.id, users: userList },
-            await checkTokenExpire(),
-        );
+        if (userList) {
+            setIsSave(false);
+            await axios.post(
+                '/api/note_mention',
+                { space_id: space.info.id, users: userList },
+                await checkTokenExpire(),
+            );
+        }
         notifyEditNote({
             id: note.id,
             description: tmpData,
@@ -124,7 +128,7 @@ const EditNote = props => {
                         <button className="ButtonText4 CancelButton" onClick={handleCancel}>
                             Cancel
                         </button>
-                        <button className="ButtonText3 SaveButton" onClick={handleSave}>
+                        <button className="ButtonText3 SaveButton" onClick={handleSave} disabled={!isSave}>
                             Save
                         </button>
                     </div>

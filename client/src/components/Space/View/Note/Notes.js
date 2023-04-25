@@ -46,6 +46,7 @@ const Notes = props => {
     const [reply, setReply] = React.useState('');
     const [mentionList, setMentionList] = React.useState([]);
     const space = useSelector(state => state.space);
+    const [isSend, setIsSend] = React.useState(false);
 
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
@@ -362,7 +363,7 @@ const Notes = props => {
                             ) : (
                                 <Reply color={'#4C4C4C'} size={20} />
                             )}
-                            <span className="ReplyCount Body1">{note.thread.count} reply</span>
+                            <span className={"Body1 " + (note.thread.count_unread > 0 ? "UnreadCount" : "DefaultCount")}>{note.thread.count} reply</span>
                             <span className="ReplyLastTime Body2">
                                 {getLocalTime(note.thread.time_last_thread).daysAgo}
                             </span>
@@ -387,27 +388,37 @@ const Notes = props => {
         }
     };
 
+    React.useEffect(() => {
+        if (reply.length === 0) setIsSend(false)
+        else setIsSend(true);
+    }, [reply])
+
     const handleSaveReply = async note => {
-        if (!reply) return;
+        if (!reply || isSend === false) return;
         let tmpData = reply;
-        const li = mentionList.reduce((acc, cur) => {
-            const x = acc.find(item => item.key === cur.key);
-            if (!x) {
-                return acc.concat([cur]);
-            } else {
-                return acc;
+        if (mentionList) {
+            const li = mentionList.reduce((acc, cur) => {
+                const x = acc.find(item => item.key === cur.key);
+                if (!x) {
+                    return acc.concat([cur]);
+                } else {
+                    return acc;
+                }
+            }, []);
+            for (let mention of li) {
+                let regexAll = new RegExp(mention.value, 'g');
+                tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
             }
-        }, []);
-        for (let mention of li) {
-            let regexAll = new RegExp(mention.value, 'g');
-            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+            let userList = mentionList.map(el => el.key);
+            if (userList) {
+                setIsSend(false);
+                await axios.post(
+                    '/api/note_mention',
+                    { space_id: space.info.id, users: userList },
+                    await checkTokenExpire(),
+                    );
+            }
         }
-        let userList = mentionList.map(el => el.key);
-        await axios.post(
-            '/api/note_mention',
-            { space_id: space.info.id, users: userList },
-            await checkTokenExpire(),
-        );
 
         notifyAddNoteThread({
             note_item_id: note.id,
@@ -519,8 +530,8 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <div className={"ReplySendIcon " + (reply.length === 0 ? "CursorDefault" : "CursorPointer") } onClick={() => handleSaveReply(note)}>
-                            <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} />
+                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)} disabled={!isSend}>
+                            <Send size={24} color={isSend === true ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
                 </div>

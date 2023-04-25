@@ -109,7 +109,7 @@ const TriggerMention = props => {
                 filteredSuggestions = result.users;
             }
             if (!filteredSuggestions.length) {
-                toggleCustomUI();
+                suggestedList.style.visibility = 'hidden';
             }
             const suggestedList = document.createElement('div');
             suggestedList.classList.add('MentionListBox');
@@ -143,6 +143,19 @@ const TriggerMention = props => {
                 else {
                     input.__CUSTOM_UI.appendChild(suggestedList);
                 }
+                // 필터에 따라 top 위치 수정
+                const { y } = getCursorXY(input, selectionStart);
+
+                let newTop = Math.min(
+                    y - scrollTop,
+                    offsetTop + offsetHeight - parseInt(lineHeight, 10),
+                );
+
+                const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
+                if (newTop + mentionBoxPos?.height >= offsetHeight + offsetTop + 32) {
+                    newTop = newTop - mentionBoxPos?.height - 32;
+                }
+                input.__CUSTOM_UI.style.top = `${newTop}px`;
             }
         };
 
@@ -150,9 +163,10 @@ const TriggerMention = props => {
             if (!selected) return;
             const name = selected.childNodes[1].wholeText;
             const key = selected.getAttribute('key');
+            const searchKeyword = input.value.substr(selectionStart) || '';
             const start = input.value.slice(0, input.__EDIT_START);
             const end = input.value.slice(
-                click ? selectionStart + 1 : selectionStart,
+                click ? selectionStart + searchKeyword.length : selectionStart,
                 input.value.length,
             );
             if (start.length + end.length + name.length + 1 > limit) return null;
@@ -190,27 +204,24 @@ const TriggerMention = props => {
             }
 
             if (input.__IS_SHOWING_CUSTOM_UI && input.__CUSTOM_UI) {
+                input.__CUSTOM_UI.style.visibility = 'hidden';
+                // 초기 위치 선정
                 await filterList();
                 const { x, y } = getCursorXY(input, selectionStart);
+                const paddingRight = '8';
                 const newLeft = Math.min(
                     x - scrollLeft,
                     offsetLeft + offsetWidth - parseInt(paddingRight, 10),
                 );
 
-                let newTop = Math.min(
-                    y - scrollTop,
-                    offsetTop + offsetHeight - parseInt(lineHeight, 10),
-                );
                 const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
-                if (newTop + mentionBoxPos?.height >= offsetHeight + offsetTop + 32) {
-                    newTop = newTop - mentionBoxPos?.height - 32;
-                }
-
-                if (newLeft + mentionBoxPos?.width >= offsetWidth) {
-                    input.__CUSTOM_UI.setAttribute('style', `right: 32px; top: ${newTop}px`);
+                // gap 8px, paddingRight 8px, paddingLeft 8px, send icon width 24px
+                if (newLeft + Math.floor(mentionBoxPos?.width) > (offsetWidth + 48)) {
+                    input.__CUSTOM_UI.style.right = '32px';
                 } else {
-                    input.__CUSTOM_UI.setAttribute('style', `left: ${newLeft}px; top: ${newTop}px`);
+                    input.__CUSTOM_UI.style.left = `${newLeft}px`;
                 }
+                if (mentionBoxPos?.height) input.__CUSTOM_UI.style.visibility = 'visible';
             } else return;
         };
         const previousChar = value.charAt(selectionStart - 1).trim();
