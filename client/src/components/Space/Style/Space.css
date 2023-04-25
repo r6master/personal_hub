@@ -183,6 +183,21 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    width: 90%;
+    justify-content: center;
+    /* display: block; */
+    /* text-align: center; */
+}
+.Contents .ContentTab .ContentTabTitle span{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
 }
 
 .ContentsContainer .Contents .ContentOn {
@@ -1931,6 +1946,7 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
     touch-action: auto;
     touch-action: pinch-zoom;
+    background-color: white;
 }
 
 /* .PDFViewer::-webkit-scrollbar{

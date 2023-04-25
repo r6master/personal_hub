@@ -416,7 +416,7 @@ const WebRTC = props => {
                             fit: 'revert',
                         });
 
-                        notifyOpenCam({
+                        notifyOpenScreenShare({
                             width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                                 .width,
                             height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
