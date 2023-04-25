@@ -574,16 +574,19 @@ module.exports = (app) => {
   app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
     try {
       const { id, is_system_admin, is_company_admin } = req.user;
-
-      //space 정보
       let { space_id } = req.body;
 
+      const space_user = await query.get_space_user_by_space_id_user_id(
+        space_id,
+        user_id
+      );
       const space = await query.get_space_info_by_space_id(space_id);
       if (
         space.rows.length < 0 ||
         (space.rows[0].creator_id !== id &&
           !is_system_admin &&
-          !is_company_admin)
+          !is_company_admin &&
+          !space_user.rows[0].has_control)
       ) {
         return res.status(200).send({
           is_success: false,

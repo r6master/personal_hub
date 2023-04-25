@@ -94,9 +94,10 @@ const WebRTC = props => {
                 await agoraEngine.current.subscribe(user, mediaType);
                 console.log('subscribe success');
                 if (mediaType == 'video') {
-                    user.videoTrack.play('AgoraViwer_' + spaceUserId, {
-                        fit: 'revert',
-                    });
+                    // user.videoTrack.play('AgoraViwer_' + spaceUserId, {
+                    //     fit: 'revert',
+                    //     mirror: false,
+                    // });
                     dispatch(
                         updateSpaceAgoraUser({
                             [user.uid]: { videoTrack: user.videoTrack },
@@ -366,6 +367,7 @@ const WebRTC = props => {
                     if (localTracks.current.videoTrack) {
                         localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
                             fit: 'revert',
+                            mirror: false,
                         });
                     }
                     notifyOpenCam({
@@ -388,6 +390,7 @@ const WebRTC = props => {
                         await agoraEngine.current.publish(localTracks.current.videoTrack);
                         localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
                             fit: 'revert',
+                            mirror: false,
                         });
 
                         notifyOpenScreenShare({
@@ -405,6 +408,24 @@ const WebRTC = props => {
             console.log(e);
         }
     }, [isShareVideoStream]);
+
+    React.useEffect(() => {
+        if (!agoraUser || !attendees) return;
+        for (let key of Object.keys(attendees)) {
+            if (key === currentUserID) continue;
+
+            if (attendees[key].agora.uid) {
+                if (
+                    agoraUser[attendees[key].agora.uid] &&
+                    agoraUser[attendees[key].agora.uid].videoTrack
+                )
+                    agoraUser[attendees[key].agora.uid].videoTrack.play('AgoraViwer_' + key, {
+                        fit: 'revert',
+                        mirror: false,
+                    });
+            }
+        }
+    }, [attendees, agoraUser]);
 
     React.useEffect(async () => {
         try {
@@ -438,12 +459,13 @@ const WebRTC = props => {
             for (let content of contents) {
                 updateVideoTag(content);
                 if (content.openBy.id === currentUserID) {
-                    if (!isMobile) {
-                        if (localTracks.current.videoTrack)
-                            localTracks.current.videoTrack.on('track-ended', () => {
+                    if (localTracks.current.videoTrack)
+                        localTracks.current.videoTrack.on('track-ended', () => {
+                            onOpenShareVideoSteam(false);
+                            if (!isMobile) {
                                 notifyCloseContent(content.info.id);
-                            });
-                    }
+                            }
+                        });
                 }
             }
         } catch (e) {
