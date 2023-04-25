@@ -4262,7 +4262,7 @@ const query = {
         LEFT OUTER JOIN note_thread_read AS NTR
             ON NTR.thread_id = NT.id AND NTR.user_id = $2
         WHERE NT.item_id = $1
-        ORDER BY NT.time_created DESC;
+        ORDER BY NT.time_created ASC;
       `,
       [item_id, user_id]
     );

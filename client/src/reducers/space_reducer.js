@@ -905,7 +905,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 thread: {
                     ...notes[idx].thread,
                     time_last_thread: payload.time_last_thread,
-                    data: [{ ...payload }, ...notes[idx].thread.data],
+                    data: [...notes[idx].thread.data, { ...payload }],
                     count: parseInt(notes[idx].thread.count) + 1,
                     count_unread: payload.isRead
                         ? parseInt(notes[idx].thread.count_unread)
