@@ -59,6 +59,9 @@ const SplitViewer = props => {
 
             setSplitContents(split_screen);
         }
+        if (!split_screen) {
+            setIsSplitView(false);
+        }
     }, [split_screen, space.contents]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
@@ -88,12 +91,22 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         // 분할화면 첫 시작시 한 쪽이 빈화면일 때 처리
-
-        if (splitContents && splitContents[1].id === null) {
-            setActiveScreen(1);
-            // dispatch(resetSpaceActivatedContent());
+        if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id === null) {
+            setActiveScreen(RIGHT_SCREEN_NUMBER);
         }
-    }, [splitContents]);
+    }, []);
+
+    React.useEffect(() => {
+        if (space.activatedContent.spaceContentId === null) return;
+        // 분할화면 사용중 새로고침 될때 & CL에서 콘텐츠 선택할 때 처리
+        if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id !== null) {
+            split_screen.forEach((splitContent, index) => {
+                if (splitContent.id === space.activatedContent.spaceContentId) {
+                    setActiveScreen(index);
+                }
+            });
+        }
+    }, [space.activatedContent]);
 
     React.useEffect(() => {
         if (windowRef.current && splitContentsRef.current && splitViewer.current) {
@@ -106,20 +119,6 @@ const SplitViewer = props => {
             windowRef.current.resize([leftContentWidth, rightContentWidth]);
         }
     }, [split_screen, windowRef.current]);
-
-    React.useEffect(() => {
-        if (space.activatedContent.spaceContentId === null) return;
-        // 분할화면 사용중 새로고침 될때 처리
-        if (split_screen && split_screen[1].id !== null) {
-            split_screen.forEach((content, index) => {
-                if (content.id === space.activatedContent.spaceContentId) {
-                    setActiveScreen(index);
-
-                    // notifyActivateContent(content.id);
-                }
-            });
-        }
-    }, [space.activatedContent]);
 
     React.useEffect(() => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
@@ -187,6 +186,7 @@ const SplitViewer = props => {
 
             if (resizeRef.current) {
                 resizeRef.current.addEventListener('click', handleResizeWindow);
+                resizeRef.current.addEventListener('touchend', handleResizeWindow);
             }
         }
     }, [splitViewer.current, isControl, resizeRef.current]);
@@ -284,11 +284,15 @@ const SplitViewer = props => {
     // 클릭된 콘텐츠 활성화
     const handleClickContent = contentOrder => {
         if (space.users.controller !== currentUser.data.id) return;
-        const leftContentID = splitContents[0]?.id;
-        const rightContentID = splitContents[1]?.id;
+        const leftContentID = splitContentsRef.current[0]?.id;
+        const rightContentID = splitContentsRef.current[1]?.id;
+
+        // if (splitContentsRef.current[contentOrder]?.id === null) {
+        //     dispatch(resetSpaceActivatedContent());
+        // }
 
         const content = space.contents.find(content => {
-            return content.info.id === splitContents[contentOrder]?.id;
+            return content.info.id === splitContentsRef.current[contentOrder]?.id;
         });
 
         if (contentOrder === LEFT_SCREEN_NUMBER && content?.spaceContentId) {
@@ -497,6 +501,7 @@ const SplitViewer = props => {
                             >
                                 <div
                                     onClick={e => handleClickContent(index)}
+                                    onTouchStart={e => handleClickContent(index)}
                                     id={
                                         index === LEFT_SCREEN_NUMBER
                                             ? types.SPLIT_SCREEN_LEFT
@@ -513,17 +518,23 @@ const SplitViewer = props => {
                                     {content && content.info.id !== null ? (
                                         <>
                                             <div className="ContentTab">
-                                                <div
-                                                    className={`ContentTabButton ${
-                                                        isContentTabMenu ? 'ContentTabMenuOn' : ''
-                                                    }`}
-                                                    onClick={() => {
-                                                        if (!isControl) return;
-                                                        setIsContentTabMenu(!isContentTabMenu);
-                                                    }}
-                                                >
-                                                    <MeatBallsMenu color="#E6E6E6" />
-                                                </div>
+                                                {isControl ? (
+                                                    <div
+                                                        className={`ContentTabButton ${
+                                                            isContentTabMenu
+                                                                ? 'ContentTabMenuOn'
+                                                                : ''
+                                                        }`}
+                                                        onClick={() => {
+                                                            if (!isControl) return;
+                                                            setIsContentTabMenu(!isContentTabMenu);
+                                                        }}
+                                                    >
+                                                        <MeatBallsMenu color="#E6E6E6" />
+                                                    </div>
+                                                ) : (
+                                                    <div style={{ height: '24px' }}></div>
+                                                )}
                                                 <div className="Body2 ContentTabTitle">
                                                     <ContentIcon
                                                         type={content.info?.type}
