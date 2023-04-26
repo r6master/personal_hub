@@ -156,6 +156,12 @@ const PDFViewer = props => {
         };
     }, []);
 
+    React.useEffect(() => {
+        for(let key of Object.keys(fabricObjects)){
+            fabricObjects[key].discardActiveObject();
+        }
+    }, [isControl]);
+
     //control 동기화
     React.useEffect(() => {
         if (!content.isFollow || isControl) return;
@@ -165,6 +171,7 @@ const PDFViewer = props => {
             changeZoom(content.control.zoom * stdRatio);
         }
     }, [content.control.zoom]);
+
     React.useEffect(() => {
         if (!content.isFollow || isControl) return;
 
@@ -1445,7 +1452,7 @@ const PDFViewer = props => {
             object.set({
                 scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
             });
-
+            canvas.discardActiveObject();
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
                 if (markup.mode !== types.TEXT_TOOL) return;
                 object.set('selectable', true);
@@ -1455,8 +1462,7 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-
-            canvas.renderAll();
+            
         } catch (error) {
             console.log(error);
         }

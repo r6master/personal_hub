@@ -11,6 +11,7 @@ import {
     notifyOpenCam,
     notifyCloseContent,
     notifyOpenContent,
+    socketDisconnect
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
@@ -56,6 +57,7 @@ const WebRTC = props => {
     const ref = React.useRef();
 
     const leaveAgoraService = async () => {
+        if (localTracks.current.videoTrack) localTracks.current.videoTrack.stop();
         await agoraEngine.current.leave();
     };
 
@@ -169,12 +171,17 @@ const WebRTC = props => {
         try {
             return history.listen(async location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
+                    socketDisconnect();
+                    
                     if (localTracks.current.audioTrack) {
-                        localTracks.current.audioTrack.stop();
+                        localTracks.current.audioTrack.close();
+                    }
+                    if (localTracks.current.videoTrack) {
+                        localTracks.current.videoTrack.close();
                     }
                     if (agoraUser) {
                         for (let key of Object.keys(agoraUser)) {
-                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
+                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.close();
                         }
                     }
 
@@ -308,20 +315,6 @@ const WebRTC = props => {
         }
     };
 
-    const getVideo = async () => {
-        try {
-            if (!localTracks.current.videoTrack) {
-                localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
-                    encoderConfig: '1080p',
-                    facingMode: 'environment',
-                });
-                await agoraEngine.current.publish(localTracks.current.audioTrack);
-            }
-        } catch (e) {
-            console.log(e);
-        }
-    };
-
     React.useEffect(async () => {
         let contents = space.contents.filter(
             element =>
@@ -362,7 +355,13 @@ const WebRTC = props => {
         try {
             if (isShareVideoStream) {
                 if (isMobile) {
-                    await getVideo();
+                    if (localTracks.current.videoTrack) {
+                        localTracks.current.videoTrack.stop();
+                    }
+                    localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
+                        encoderConfig: '1080p',
+                        facingMode: 'environment',
+                    });
                     await agoraEngine.current.publish(localTracks.current.videoTrack);
                     if (localTracks.current.videoTrack) {
                         localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
@@ -450,10 +449,17 @@ const WebRTC = props => {
             }
 
             if (contents.filter(element => element.openBy.id !== currentUserID).length <= 0) {
-                if (!agoraUser) return;
-                for (let key of Object.keys(agoraUser)) {
-                    if (agoraUser[key].videoTrack) agoraUser[key].videoTrack.stop();
-                }
+                if (agoraUser)
+                    for (let key of Object.keys(attendees)) {
+                        updateVideoTag({
+                            isActivated: false,
+                            openBy: {
+                                id: key,
+                            },
+                        });
+                        if (agoraUser[attendees[key].uid].videoTrack)
+                            agoraUser[attendees[key].uid].videoTrack.stop();
+                    }
             }
 
             for (let content of contents) {
@@ -576,12 +582,12 @@ const WebRTC = props => {
         if (content.isActivated) {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
             if (video) {
-                video.style.display = 'block';
+                video.className = 'Video';
             }
         } else {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
             if (isSplitView) return;
-            if (video) video.style.display = 'none';
+            if (video) video.className = 'VideoNone';
         }
     };
 

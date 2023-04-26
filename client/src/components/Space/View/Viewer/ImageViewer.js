@@ -110,6 +110,10 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
+        if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+    }, [isControl]);
+
+    React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
             return;
         try {
@@ -483,7 +487,8 @@ const ImageViewer = props => {
             if (tool.mode === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
                 document.getElementById(`scroll-${content.info.id}`).onmousedown = mouseDownHandler;
-                document.getElementById(`scroll-${content.info.id}`).ontouchstart = mouseDownHandler;
+                document.getElementById(`scroll-${content.info.id}`).ontouchstart =
+                    mouseDownHandler;
             }
 
             if (tool.mode === types.PEN_TOOL) {
@@ -1071,7 +1076,6 @@ const ImageViewer = props => {
                     temporary: true,
                 });
                 renderObjectConrol(object);
-                canvas.discardActiveObject();
             }
             canvas.add(object);
         }
@@ -1090,7 +1094,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-
+        canvas.discardActiveObject();
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
@@ -1457,7 +1461,7 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
         ) {
-            if(!imageRef.current || !imageRef.current.style) return
+            if (!imageRef.current || !imageRef.current.style) return;
             document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
             imageRef.current.style.justifyContent = 'flex-start';
         }
@@ -1498,20 +1502,23 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isNoteCapture && !isQuickCapture && isControl && (
-                    <div className="BottomFrame">
-                        <ToolBar
-                            toolType={content.info.type}
-                            content={content}
-                            zoom={printZoom}
-                            onZoom={handleZoom}
-                            onUndo={handleUndo}
-                            onRedo={handleRedo}
-                            onReset={handleReset}
-                            activeObject={activeFabricObject}
-                        />
-                    </div>
-                )}
+                {Object.keys(toolbar).length !== 0 &&
+                    !isNoteCapture &&
+                    !isQuickCapture &&
+                    isControl && (
+                        <div className="BottomFrame">
+                            <ToolBar
+                                toolType={content.info.type}
+                                content={content}
+                                zoom={printZoom}
+                                onZoom={handleZoom}
+                                onUndo={handleUndo}
+                                onRedo={handleRedo}
+                                onReset={handleReset}
+                                activeObject={activeFabricObject}
+                            />
+                        </div>
+                    )}
             </div>
             {isLoading && <PageLoading />}
         </>

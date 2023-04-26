@@ -578,7 +578,7 @@ module.exports = (app) => {
 
       const space_user = await query.get_space_user_by_space_id_user_id(
         space_id,
-        user_id
+        id
       );
       const space = await query.get_space_info_by_space_id(space_id);
       if (
