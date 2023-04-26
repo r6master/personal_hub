@@ -342,7 +342,7 @@ const Space = props => {
             if (space.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
-            if (result.contents.length > 0) {
+            if (result.contents.length > 0 && !result.space_option?.split_screen) {
                 dispatch(
                     setSpaceActivatedContent({
                         ...result.contents[result.contents.length - 1],
@@ -905,6 +905,7 @@ const Space = props => {
                                         content={element}
                                         onClick={handleContentCloseClick}
                                         isControl={space.users.controller === currentUser.data.id}
+                                        isSplitView={isSplitView}
                                     />
                                 );
                             })}
@@ -1117,6 +1118,7 @@ const Space = props => {
             { id: null, screen_ratio: 0.5, type: null },
         ];
 
+        dispatch(resetSpaceActivatedContent());
         if (space.users.controller === currentUser.data.id) {
             notifySplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
