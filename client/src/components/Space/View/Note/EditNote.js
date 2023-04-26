@@ -36,6 +36,7 @@ const EditNote = props => {
     }, [note]);
 
     const handleCancel = async () => {
+        if (!isSave) return;
         if (beforeHistoryNote && beforeHistoryNote.id) {
             dispatch(setSpaceSelectedNote(beforeHistoryNote.id));
         } else {
@@ -126,7 +127,7 @@ const EditNote = props => {
                     />
 
                     <div className="Footer">
-                        <button className="ButtonText4 CancelButton" onClick={handleCancel}>
+                        <button className="ButtonText4 CancelButton" onClick={handleCancel} disabled={!isSave}>
                             Cancel
                         </button>
                         <button className="ButtonText3 SaveButton" onClick={handleSave} disabled={!isSave}>

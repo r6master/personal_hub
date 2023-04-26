@@ -34,6 +34,7 @@ const AddNote = props => {
     }, [editingNote]);
 
     const handleCancel = async () => {
+        if (!isSave) return;
         await axios.delete('/api/resource', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
             data: { id: editingNote.spaceContentId },
@@ -125,7 +126,7 @@ const AddNote = props => {
             />
             
             <div className="Footer">
-                <button className="ButtonText4 CancelButton" onClick={handleCancel}>
+                <button className="ButtonText4 CancelButton" onClick={handleCancel} disabled={!isSave}>
                     Cancel
                 </button>
                 <button className="ButtonText3 SaveButton" onClick={handleSave} disabled={!isSave}>

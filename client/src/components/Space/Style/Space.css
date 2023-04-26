@@ -3136,6 +3136,11 @@ button.PenSizeFrame:nth-last-child {
     color: #7F7F7F;
 }
 
+.AddNote .Footer .CancelButton:disabled,
+.AddNote .Footer .CancelButton[disabled] {
+    cursor: default;
+}
+
 .AddNote .Footer .SaveButton {
     width: 63px;
     height: 32px;
