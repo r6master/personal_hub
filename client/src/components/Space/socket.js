@@ -128,13 +128,15 @@ export const subscribeHubSocket = (
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
-                isFollow: true
+                subContents: content.sub_contents,
+                isFollow: true,
             };
             delete content.space_content_id;
             delete content.info.content_id;
             delete content.control.is_play;
             delete content.info.thumbnail_url;
             delete content.open_by;
+            delete content.sub_contents;
             dispatch(updateSpaceContent({ ...content, isActivated: true }));
         }
 
@@ -295,9 +297,9 @@ const socketSender = (isExceptSender, event, data, target_id) => {
     });
 };
 
-export const socketDisconnect = () =>{
+export const socketDisconnect = () => {
     socket.disconnect();
-}
+};
 
 const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
