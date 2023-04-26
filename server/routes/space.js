@@ -351,6 +351,7 @@ module.exports = (app) => {
                     y: 0,
                   },
             zoom: zoom && zoom.data.ratio * 100,
+            sync_ratio: pan && pan.data.sync_ratio
           },
           markups: markups,
           is_activated: false,

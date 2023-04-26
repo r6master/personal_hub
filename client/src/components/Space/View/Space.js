@@ -251,8 +251,14 @@ const Space = props => {
                     },
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents
+                    subContents: result.contents[key].sub_contents,
                 }
+
+                if(result.contents[key].control.sync_ratio) {
+                    result.contents[key].control.syncRatio = result.contents[key].control.sync_ratio;
+                    delete result.contents[key].sync_ratio;
+                }
+                
                 delete result.contents[key].open_by;
                 delete result.contents[key].is_activated;
                 delete result.contents[key].sub_contents;

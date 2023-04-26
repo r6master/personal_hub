@@ -97,6 +97,14 @@ const PDFViewer = props => {
     React.useEffect(async () => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         await initPdfInfo();
+        if(content.control.syncRatio) {
+            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage + 1);
+            const maxWidth = getMaxWidth(pageInfo.current.totalPage + 1);
+    
+            const syncData = calculateAudienceCoordSync('ContentsScreen',{width: maxWidth, height: totalHeight},  content.control.syncRatio);
+            applyScroll(syncData);
+        }
+        
         garbageCollector();
 
         return () => {
@@ -177,6 +185,8 @@ const PDFViewer = props => {
                 option: null,
             }),
         );
+
+        resizePosition();
     }, [isControl]);
 
     //markup 변경이 일어났을때
