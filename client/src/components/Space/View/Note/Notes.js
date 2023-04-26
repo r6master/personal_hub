@@ -46,39 +46,8 @@ const Notes = props => {
     const [reply, setReply] = React.useState('');
     const [mentionList, setMentionList] = React.useState([]);
     const space = useSelector(state => state.space);
-    const [isSend, setIsSend] = React.useState(false);
-
-    const [searchParam, setSearchParam] = React.useState({
-        company_id: null,
-        status: 'all',
-        keyword: '',
-        sort_key: 'first_name',
-        sort_order: 'asc',
-    });
-    const [userList, setUserList] = React.useState([]);
-
-    React.useEffect(async () => {
-        if (currentUser.company_id) {
-            setSearchParam({ ...searchParam, company_id: currentUser.company_id });
-        }
-        await fetchUsers(searchParam);
-    }, []);
-
-    const fetchUsers = async searchOption => {
-        const request = await axios.get(
-            `/api/company_user?company_id=${searchOption.company_id}&status=${
-                searchOption.status.type
-            }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
-                searchOption.sort_order
-            }&page=${0}&limit=${5}`,
-            await checkTokenExpire(),
-        );
-
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setUserList(result.users);
-        }
-    };
+    const [isSend, setIsSend] = React.useState(true);
+    const replyScrollRef = React.useRef(null);
 
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.isRead === false);
@@ -96,7 +65,8 @@ const Notes = props => {
         }
 
         if(isThreadMode){
-            handleNoteReplyRead(notes.selectedNote)
+            handleNoteReplyRead(notes.selectedNote);
+            replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
         }
 
     }, [notes?.data]);
@@ -388,11 +358,6 @@ const Notes = props => {
         }
     };
 
-    React.useEffect(() => {
-        if (reply.length === 0) setIsSend(false)
-        else setIsSend(true);
-    }, [reply])
-
     const handleSaveReply = async note => {
         if (!reply || isSend === false) return;
         let tmpData = reply;
@@ -416,7 +381,7 @@ const Notes = props => {
                     '/api/note_mention',
                     { space_id: space.info.id, users: userList },
                     await checkTokenExpire(),
-                    );
+                );
             }
         }
 
@@ -426,13 +391,15 @@ const Notes = props => {
             reply: tmpData,
         });
         setReply('');
+        setMentionList([]);
+        setIsSend(true);
     };
 
     const renderThreadReply = threads => {
         let result = [];
         for (let thread of threads) {
             result.push(
-                <div className="ReplyListItem">
+                <div className="ReplyListItem" key={thread.id}>
                     <div className="ReplyListItemInfo">
                         <div>
                             <UserAvatar
@@ -511,11 +478,11 @@ const Notes = props => {
                     </div>
                     {renderDescription(note)}
                 </div>
-                <div className="ReplyListContainer">{renderThreadReply(note.thread.data)}</div>
+                <div className="ReplyListContainer" ref={replyScrollRef}>{renderThreadReply(note.thread.data)}</div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
-                            users={userList}
+                            isSavePossible={isSend}
                             value={reply}
                             setValue={setReply}
                             placeholder="Add reply..."
@@ -530,8 +497,12 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)} disabled={!isSend}>
-                            <Send size={24} color={isSend === true ? '#3E7BFA' : '#B2B2B2'} />
+                        <div
+                            className="ReplySendIcon"
+                            onClick={() => handleSaveReply(note)}
+                            disabled={!isSend}
+                        >
+                            <Send size={24} color={(isSend === true && reply.length > 0) ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
                 </div>
@@ -552,13 +523,11 @@ const Notes = props => {
                                 setIsAddMode={setIsAddMode}
                                 editingNote={notes.tempData}
                                 setNotificationStatus={setNotificationStatus}
-                                users={userList}
                             />
                         ) : (
                             <>
                                 {isEditMode === true ? (
                                     <EditNote
-                                        users={userList}
                                         setIsEditMode={setIsEditMode}
                                         note={notes.selectedNote}
                                         setNotificationStatus={setNotificationStatus}

@@ -10,7 +10,7 @@ import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 
 const AddNote = props => {
-    const { users, setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
+    const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
         props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
@@ -77,6 +77,7 @@ const AddNote = props => {
         });
         setIsAddMode(false);
         setisNoteCapture(false);
+        setIsSave(true);
         dispatch(resetSpaceTempNote(editingNote.spaceContentId));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
@@ -111,7 +112,7 @@ const AddNote = props => {
                 ></img>
             </div>
             <TriggerMention
-            users={users}
+                isSavePossible={isSave}
                 value={description} 
                 setValue={setDescription}
                 placeholder={"Add note..."}

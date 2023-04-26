@@ -2988,16 +2988,32 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
+.ControlButton .MuiBadge-badge {
+    border: 2px solid white;
+}
+
 .ControlButton:hover {
     background-color: #F2F2F2;
+}
+
+.ControlButton:hover .MuiBadge-badge {
+    border: 2px solid #f2f2f2
 }
 
 .ControlButton:active {
     background-color: #B2B2B2;
 }
 
+.ControlButton:active .MuiBadge-badge {
+    border: 2px solid #b2b2b2;
+}
+
 .ControlButtonActive {
     background-color: #2D3E60;
+}
+
+.ControlButtonActive .MuiBadge-badge {
+    border : 2px solid #2D3E60;
 }
 
 /* EndSpace Right Sidebar */
