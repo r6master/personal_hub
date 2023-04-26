@@ -18,6 +18,7 @@ const TriggerMention = props => {
         nameList,
         setNameList,
         mentions,
+        isSavePossible,
     } = props;
 
     const inputRef = React.useRef(null);
@@ -186,48 +187,57 @@ const TriggerMention = props => {
         };
 
         const toggleCustomUI = async () => {
-            input.__EDIT_START = selectionStart;
-            input.__IS_SHOWING_CUSTOM_UI = !input.__IS_SHOWING_CUSTOM_UI;
+            try {
+                input.__EDIT_START = selectionStart;
+                input.__IS_SHOWING_CUSTOM_UI = !input.__IS_SHOWING_CUSTOM_UI;
 
-            if (input.__IS_SHOWING_CUSTOM_UI && !input.__CUSTOM_UI) {
-                input.__CUSTOM_UI = document.createElement('div');
-                input.__CUSTOM_UI.classList.add('MentionList');
-                let el = document.getElementsByClassName('Notes')[0];
-                el.appendChild(input.__CUSTOM_UI);
-                input.__CUSTOM_UI.addEventListener('click', clickItem);
-                document.addEventListener('click', processClick);
-            } else {
-                input.__CUSTOM_UI.removeEventListener('click', clickItem);
-                let el = document.getElementsByClassName('Notes')[0];
-                el.removeChild(input.__CUSTOM_UI);
-                document.removeEventListener('click', processClick);
-                input.__CUSTOM_UI = null;
-            }
-
-            if (input.__IS_SHOWING_CUSTOM_UI && input.__CUSTOM_UI) {
-                input.__CUSTOM_UI.style.visibility = 'hidden';
-                // 초기 위치 선정
-                await filterList();
-                const { x, y } = getCursorXY(input, selectionStart);
-                const paddingRight = '8';
-                const newLeft = Math.min(
-                    x - scrollLeft,
-                    offsetLeft + offsetWidth - parseInt(paddingRight, 10),
-                );
-
-                const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
-                // gap 8px, paddingRight 8px, paddingLeft 8px, send icon width 24px
-                let gap = isAutoSize ? 48 : 32;
-                if (newLeft + Math.floor(mentionBoxPos?.width) > (offsetWidth + gap)) {
-                    input.__CUSTOM_UI.style.right = '32px';
+                if (input.__IS_SHOWING_CUSTOM_UI && !input.__CUSTOM_UI) {
+                    input.__CUSTOM_UI = document.createElement('div');
+                    input.__CUSTOM_UI.classList.add('MentionList');
+                    let el = document.getElementsByClassName('Notes')[0];
+                    el.appendChild(input.__CUSTOM_UI);
+                    input.__CUSTOM_UI.addEventListener('click', clickItem);
+                    document.addEventListener('click', processClick);
                 } else {
-                    input.__CUSTOM_UI.style.left = `${newLeft}px`;
+                    input.__CUSTOM_UI.removeEventListener('click', clickItem);
+                    let el = document.getElementsByClassName('Notes')[0];
+                    el.removeChild(input.__CUSTOM_UI);
+                    document.removeEventListener('click', processClick);
+                    input.__CUSTOM_UI = null;
                 }
-                if (mentionBoxPos?.height) input.__CUSTOM_UI.style.visibility = 'visible';
-            } else return;
+
+                if (input.__IS_SHOWING_CUSTOM_UI && input.__CUSTOM_UI) {
+                    input.__CUSTOM_UI.style.visibility = 'hidden';
+                    // 초기 위치 선정
+                    await filterList();
+                    const { x, y } = getCursorXY(input, selectionStart);
+                    const paddingRight = '8';
+                    const newLeft = Math.min(
+                        x - scrollLeft,
+                        offsetLeft + offsetWidth - parseInt(paddingRight, 10),
+                    );
+
+                    const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
+                    if (mentionBoxPos) {
+                        // gap 8px, paddingRight 8px, paddingLeft 8px, send icon width 24px
+                        let gap = isAutoSize ? 48 : 32;
+                        if (newLeft + Math.floor(mentionBoxPos?.width) > offsetWidth + gap) {
+                            input.__CUSTOM_UI.style.right = '32px';
+                        } else {
+                            input.__CUSTOM_UI.style.left = `${newLeft}px`;
+                        }
+                        if (mentionBoxPos?.height) input.__CUSTOM_UI.style.visibility = 'visible';
+                    }
+                } else return;
+            } catch (e) {
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('[ERROR] ' + e.message);
+                }
+            }
         };
+
         const previousChar = value.charAt(selectionStart - 1).trim();
-        if (which === 50 && previousChar === '') {
+        if ((which === 50 && e.key === '@') && previousChar === '') {
             toggleCustomUI();
         } else if (input.__IS_SHOWING_CUSTOM_UI) {
             switch (which) {
@@ -324,6 +334,7 @@ const TriggerMention = props => {
     };
 
     const handleInputClick = () => {
+        if (isSavePossible === false) return;
         if (!inputRef.current) return;
         inputRef.current.focus();
     };
