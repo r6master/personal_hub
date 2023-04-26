@@ -77,6 +77,7 @@ const AddNote = props => {
         });
         setIsAddMode(false);
         setisNoteCapture(false);
+        setIsSave(true);
         dispatch(resetSpaceTempNote(editingNote.spaceContentId));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
@@ -111,6 +112,7 @@ const AddNote = props => {
                 ></img>
             </div>
             <TriggerMention
+                isSavePossible={isSave}
                 value={description} 
                 setValue={setDescription}
                 placeholder={"Add note..."}

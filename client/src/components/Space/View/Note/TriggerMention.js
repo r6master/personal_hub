@@ -18,6 +18,7 @@ const TriggerMention = props => {
         nameList,
         setNameList,
         mentions,
+        isSavePossible,
     } = props;
 
     const inputRef = React.useRef(null);
@@ -333,6 +334,7 @@ const TriggerMention = props => {
     };
 
     const handleInputClick = () => {
+        if (isSavePossible === false) return;
         if (!inputRef.current) return;
         inputRef.current.focus();
     };

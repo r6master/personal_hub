@@ -46,7 +46,7 @@ const Notes = props => {
     const [reply, setReply] = React.useState('');
     const [mentionList, setMentionList] = React.useState([]);
     const space = useSelector(state => state.space);
-    const [isSend, setIsSend] = React.useState(false);
+    const [isSend, setIsSend] = React.useState(true);
 
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.isRead === false);
@@ -356,11 +356,6 @@ const Notes = props => {
         }
     };
 
-    React.useEffect(() => {
-        if (reply.length === 0) setIsSend(false)
-        else setIsSend(true);
-    }, [reply])
-
     const handleSaveReply = async note => {
         if (!reply || isSend === false) return;
         let tmpData = reply;
@@ -394,6 +389,8 @@ const Notes = props => {
             reply: tmpData,
         });
         setReply('');
+        setMentionList([]);
+        setIsSend(true);
     };
 
     const renderThreadReply = threads => {
@@ -483,6 +480,7 @@ const Notes = props => {
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
+                            isSavePossible={isSend}
                             value={reply}
                             setValue={setReply}
                             placeholder="Add reply..."
@@ -502,7 +500,7 @@ const Notes = props => {
                             onClick={() => handleSaveReply(note)}
                             disabled={!isSend}
                         >
-                            <Send size={24} color={isSend === true ? '#3E7BFA' : '#B2B2B2'} />
+                            <Send size={24} color={(isSend === true && reply.length > 0) ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
                 </div>

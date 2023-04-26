@@ -73,6 +73,7 @@ const EditNote = props => {
             id: note.id,
             description: tmpData,
         });
+        setIsSave(true);
         if (beforeHistoryNote && beforeHistoryNote.id) {
             dispatch(setSpaceSelectedNote(beforeHistoryNote.id));
         } else {
@@ -109,6 +110,7 @@ const EditNote = props => {
                         ></img>
                     </div>
                     <TriggerMention
+                        isSavePossible={isSave}
                         value={description}
                         setValue={setDescription}
                         limit={500}
