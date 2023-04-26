@@ -59,9 +59,13 @@ const Chat = props => {
                 <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
             </div>
             <div className="SpaceChatContainer" ref={scrollRef}>
-                {spaceChat?.messages.map(element => {
-                    return <ChatBox key={element.id} messageInfo={element} />;
-                })}
+                    {spaceChat?.messages.map(element => {
+                        return (
+                            <div key={`${current_user.id} ${element.time}`}>
+                                <ChatBox messageInfo={element} />
+                            </div>
+                        );
+                    })}
             </div>
             <div className="SendLayout">
                 <div className="SendContainer">

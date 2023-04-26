@@ -416,7 +416,7 @@ const Notes = props => {
                     '/api/note_mention',
                     { space_id: space.info.id, users: userList },
                     await checkTokenExpire(),
-                    );
+                );
             }
         }
 
@@ -432,7 +432,7 @@ const Notes = props => {
         let result = [];
         for (let thread of threads) {
             result.push(
-                <div className="ReplyListItem">
+                <div className="ReplyListItem" key={thread.id}>
                     <div className="ReplyListItemInfo">
                         <div>
                             <UserAvatar
@@ -530,7 +530,11 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)} disabled={!isSend}>
+                        <div
+                            className="ReplySendIcon"
+                            onClick={() => handleSaveReply(note)}
+                            disabled={!isSend}
+                        >
                             <Send size={24} color={isSend === true ? '#3E7BFA' : '#B2B2B2'} />
                         </div>
                     </div>
