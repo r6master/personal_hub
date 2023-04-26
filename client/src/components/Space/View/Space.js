@@ -342,7 +342,7 @@ const Space = props => {
             if (space.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
-            if (result.contents.length > 0) {
+            if (result.contents.length > 0 && !result.space_option?.split_screen) {
                 dispatch(
                     setSpaceActivatedContent({
                         ...result.contents[result.contents.length - 1],
@@ -905,6 +905,7 @@ const Space = props => {
                                         content={element}
                                         onClick={handleContentCloseClick}
                                         isControl={space.users.controller === currentUser.data.id}
+                                        isSplitView={isSplitView}
                                     />
                                 );
                             })}
@@ -1117,6 +1118,7 @@ const Space = props => {
             { id: null, screen_ratio: 0.5, type: null },
         ];
 
+        dispatch(resetSpaceActivatedContent());
         if (space.users.controller === currentUser.data.id) {
             notifySplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
@@ -1291,29 +1293,38 @@ const Space = props => {
                                 ) : (
                                     <>
                                         <div className="ContentTab">
-                                            <div
-                                                className={`ContentTabButton ${
-                                                    isContentTabMenu ? 'ContentTabMenuOn' : null
-                                                }`}
-                                                onClick={() => {
-                                                    if (
-                                                        space.users.controller !==
-                                                        currentUser.data.id
-                                                    )
-                                                        return;
+                                            {space.users.controller === currentUser.data.id ? (
+                                                <div
+                                                    className={`ContentTabButton ${
+                                                        isContentTabMenu ? 'ContentTabMenuOn' : null
+                                                    }`}
+                                                    onClick={() => {
+                                                        if (
+                                                            space.users.controller !==
+                                                            currentUser.data.id
+                                                        )
+                                                            return;
 
-                                                    setIsContentTabMenu(!isContentTabMenu);
-                                                }}
-                                            >
-                                                <MeatBallsMenu color="#E6E6E6" />
-                                            </div>
+                                                        setIsContentTabMenu(!isContentTabMenu);
+                                                    }}
+                                                >
+                                                    <MeatBallsMenu color="#E6E6E6" />
+                                                </div>
+                                            ) : (
+                                                <div style={{ height: '24px' }}></div>
+                                            )}
                                             {space.contents.length !== 0 ? (
                                                 <span className="Body2 ContentTabTitle">
                                                     <ContentIcon
                                                         type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
-                                                    {space.activatedContent?.info?.title}
+                                                    {space.activatedContent.info.type === 'camera'
+                                                        ? `${space.activatedContent.openBy.name}'s Cam`
+                                                        : space.activatedContent.info.type ===
+                                                          'screen_share'
+                                                        ? `${space.activatedContent.openBy.name}'s Screen`
+                                                        : space.activatedContent.info?.title}
                                                 </span>
                                             ) : null}
                                             {isContentTabMenu ? (
