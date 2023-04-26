@@ -47,6 +47,7 @@ const Notes = props => {
     const [mentionList, setMentionList] = React.useState([]);
     const space = useSelector(state => state.space);
     const [isSend, setIsSend] = React.useState(true);
+    const replyScrollRef = React.useRef(null);
 
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.isRead === false);
@@ -64,7 +65,8 @@ const Notes = props => {
         }
 
         if(isThreadMode){
-            handleNoteReplyRead(notes.selectedNote)
+            handleNoteReplyRead(notes.selectedNote);
+            replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
         }
 
     }, [notes?.data]);
@@ -476,7 +478,7 @@ const Notes = props => {
                     </div>
                     {renderDescription(note)}
                 </div>
-                <div className="ReplyListContainer">{renderThreadReply(note.thread.data)}</div>
+                <div className="ReplyListContainer" ref={replyScrollRef}>{renderThreadReply(note.thread.data)}</div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
