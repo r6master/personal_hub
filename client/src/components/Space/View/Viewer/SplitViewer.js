@@ -468,7 +468,7 @@ const SplitViewer = props => {
                 return content.spaceContentId === splitContents[nonActiveScreen]?.id;
             });
 
-            // notifyActivateContent(splitContents[nonActiveScreen].id);
+            notifyActivateContent(splitContents[nonActiveScreen].id);
             dispatch(setSpaceActivatedContent(content));
         } else {
             resetSpaceActivatedContent();
