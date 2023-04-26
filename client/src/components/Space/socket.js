@@ -295,6 +295,10 @@ const socketSender = (isExceptSender, event, data, target_id) => {
     });
 };
 
+export const socketDisconnect = () =>{
+    socket.disconnect();
+}
+
 const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
 };
