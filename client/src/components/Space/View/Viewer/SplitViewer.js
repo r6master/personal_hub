@@ -59,6 +59,9 @@ const SplitViewer = props => {
 
             setSplitContents(split_screen);
         }
+        if (!split_screen) {
+            setIsSplitView(false);
+        }
     }, [split_screen, space.contents]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
@@ -187,6 +190,7 @@ const SplitViewer = props => {
 
             if (resizeRef.current) {
                 resizeRef.current.addEventListener('click', handleResizeWindow);
+                resizeRef.current.addEventListener('touchend', handleResizeWindow);
             }
         }
     }, [splitViewer.current, isControl, resizeRef.current]);
@@ -497,6 +501,7 @@ const SplitViewer = props => {
                             >
                                 <div
                                     onClick={e => handleClickContent(index)}
+                                    onTouchStart={e => handleClickContent(index)}
                                     id={
                                         index === LEFT_SCREEN_NUMBER
                                             ? types.SPLIT_SCREEN_LEFT
@@ -513,17 +518,23 @@ const SplitViewer = props => {
                                     {content && content.info.id !== null ? (
                                         <>
                                             <div className="ContentTab">
-                                                <div
-                                                    className={`ContentTabButton ${
-                                                        isContentTabMenu ? 'ContentTabMenuOn' : ''
-                                                    }`}
-                                                    onClick={() => {
-                                                        if (!isControl) return;
-                                                        setIsContentTabMenu(!isContentTabMenu);
-                                                    }}
-                                                >
-                                                    <MeatBallsMenu color="#E6E6E6" />
-                                                </div>
+                                                {isControl ? (
+                                                    <div
+                                                        className={`ContentTabButton ${
+                                                            isContentTabMenu
+                                                                ? 'ContentTabMenuOn'
+                                                                : ''
+                                                        }`}
+                                                        onClick={() => {
+                                                            if (!isControl) return;
+                                                            setIsContentTabMenu(!isContentTabMenu);
+                                                        }}
+                                                    >
+                                                        <MeatBallsMenu color="#E6E6E6" />
+                                                    </div>
+                                                ) : (
+                                                    <div style={{ height: '24px' }}></div>
+                                                )}
                                                 <div className="Body2 ContentTabTitle">
                                                     <ContentIcon
                                                         type={content.info?.type}

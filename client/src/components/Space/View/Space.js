@@ -1291,29 +1291,38 @@ const Space = props => {
                                 ) : (
                                     <>
                                         <div className="ContentTab">
-                                            <div
-                                                className={`ContentTabButton ${
-                                                    isContentTabMenu ? 'ContentTabMenuOn' : null
-                                                }`}
-                                                onClick={() => {
-                                                    if (
-                                                        space.users.controller !==
-                                                        currentUser.data.id
-                                                    )
-                                                        return;
+                                            {space.users.controller === currentUser.data.id ? (
+                                                <div
+                                                    className={`ContentTabButton ${
+                                                        isContentTabMenu ? 'ContentTabMenuOn' : null
+                                                    }`}
+                                                    onClick={() => {
+                                                        if (
+                                                            space.users.controller !==
+                                                            currentUser.data.id
+                                                        )
+                                                            return;
 
-                                                    setIsContentTabMenu(!isContentTabMenu);
-                                                }}
-                                            >
-                                                <MeatBallsMenu color="#E6E6E6" />
-                                            </div>
+                                                        setIsContentTabMenu(!isContentTabMenu);
+                                                    }}
+                                                >
+                                                    <MeatBallsMenu color="#E6E6E6" />
+                                                </div>
+                                            ) : (
+                                                <div style={{ height: '24px' }}></div>
+                                            )}
                                             {space.contents.length !== 0 ? (
                                                 <span className="Body2 ContentTabTitle">
                                                     <ContentIcon
                                                         type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
-                                                    {space.activatedContent?.info?.title}
+                                                    {space.activatedContent.info.type === 'camera'
+                                                        ? `${space.activatedContent.openBy.name}'s Cam`
+                                                        : space.activatedContent.info.type ===
+                                                          'screen_share'
+                                                        ? `${space.activatedContent.openBy.name}'s Screen`
+                                                        : space.activatedContent.info?.title}
                                                 </span>
                                             ) : null}
                                             {isContentTabMenu ? (
