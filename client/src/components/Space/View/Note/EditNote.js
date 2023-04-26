@@ -10,7 +10,7 @@ import { setSpaceSelectedNote } from '../../../../actions';
 
 const EditNote = props => {
     const dispatch = useDispatch();
-    const { setIsEditMode, note, setNotificationStatus, users, beforeHistoryNote, resetBeforeHistoryNote } = props;
+    const { setIsEditMode, note, setNotificationStatus, beforeHistoryNote, resetBeforeHistoryNote } = props;
     const [description, setDescription] = React.useState('');
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
@@ -109,7 +109,6 @@ const EditNote = props => {
                         ></img>
                     </div>
                     <TriggerMention
-                        users={users}
                         value={description}
                         setValue={setDescription}
                         limit={500}

@@ -48,38 +48,6 @@ const Notes = props => {
     const space = useSelector(state => state.space);
     const [isSend, setIsSend] = React.useState(false);
 
-    const [searchParam, setSearchParam] = React.useState({
-        company_id: null,
-        status: 'all',
-        keyword: '',
-        sort_key: 'first_name',
-        sort_order: 'asc',
-    });
-    const [userList, setUserList] = React.useState([]);
-
-    React.useEffect(async () => {
-        if (currentUser.company_id) {
-            setSearchParam({ ...searchParam, company_id: currentUser.company_id });
-        }
-        await fetchUsers(searchParam);
-    }, []);
-
-    const fetchUsers = async searchOption => {
-        const request = await axios.get(
-            `/api/company_user?company_id=${searchOption.company_id}&status=${
-                searchOption.status.type
-            }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
-                searchOption.sort_order
-            }&page=${0}&limit=${5}`,
-            await checkTokenExpire(),
-        );
-
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setUserList(result.users);
-        }
-    };
-
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.isRead === false);
         if (newNoteList.length > 0) {
@@ -515,7 +483,6 @@ const Notes = props => {
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
-                            users={userList}
                             value={reply}
                             setValue={setReply}
                             placeholder="Add reply..."
@@ -556,13 +523,11 @@ const Notes = props => {
                                 setIsAddMode={setIsAddMode}
                                 editingNote={notes.tempData}
                                 setNotificationStatus={setNotificationStatus}
-                                users={userList}
                             />
                         ) : (
                             <>
                                 {isEditMode === true ? (
                                     <EditNote
-                                        users={userList}
                                         setIsEditMode={setIsEditMode}
                                         note={notes.selectedNote}
                                         setNotificationStatus={setNotificationStatus}

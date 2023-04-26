@@ -10,7 +10,7 @@ import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 
 const AddNote = props => {
-    const { users, setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
+    const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
         props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
@@ -111,7 +111,6 @@ const AddNote = props => {
                 ></img>
             </div>
             <TriggerMention
-            users={users}
                 value={description} 
                 setValue={setDescription}
                 placeholder={"Add note..."}
