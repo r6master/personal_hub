@@ -29,7 +29,6 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     updateSpaceTempNote,
-    setSpaceContentControlTimeline
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
@@ -630,7 +629,6 @@ const VideoViewer = props => {
                     data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
                 };
                 notifyUpdateNavigation(control_data);
-                dispatch(setSpaceContentControlTimeline(control_data.content_id, control_data.data.isPlay, control_data.data.timeline));
             }
 
             setTimeLine({
@@ -667,7 +665,6 @@ const VideoViewer = props => {
             data: { isPlay: value, timeline: timeLine.currentTime },
         };
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlTimeline(control_data.content_id, control_data.data.isPlay, control_data.data.timeline));
         applyControl({ isPlay: value, timeline: timeLine.currentTime });
     };
 
@@ -719,7 +716,6 @@ const VideoViewer = props => {
             };
 
             notifyUpdateNavigation(control_data);
-            dispatch(setSpaceContentControlTimeline(control_data.content_id, control_data.data.isPlay, control_data.data.timeline));
         }
     };
 
@@ -776,7 +772,6 @@ const VideoViewer = props => {
                 },
             };
             notifyUpdateNavigation(control_data);
-            dispatch(setSpaceContentControlTimeline(control_data.content_id, control_data.data.isPlay, control_data.data.timeline));
             applyControl(control_data);
         }
     };
