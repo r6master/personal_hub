@@ -57,7 +57,10 @@ const WebRTC = props => {
     const ref = React.useRef();
 
     const leaveAgoraService = async () => {
-        if (localTracks.current.videoTrack) localTracks.current.videoTrack.stop();
+        if (localTracks.current.videoTrack) {
+            localTracks.current.videoTrack.stop();
+            localTracks.current.videoTrack.close();
+        }
         await agoraEngine.current.leave();
     };
 
@@ -155,6 +158,11 @@ const WebRTC = props => {
                     localTracks.current.audioTrack.stop();
                 }
 
+                if (localTracks.current.videoTrack) {
+                    localTracks.current.videoTrack.close();
+                    localTracks.current.videoTrack.stop();
+                }
+
                 if (agoraUser && Object.keys(agoraUser).length > 0)
                     for (let key of Object.keys(agoraUser)) {
                         if (!agoraUser[key].audioTrack) continue;
@@ -174,14 +182,15 @@ const WebRTC = props => {
                     socketDisconnect();
 
                     if (localTracks.current.audioTrack) {
-                        localTracks.current.audioTrack.close();
+                        localTracks.current.audioTrack.stop();
                     }
                     if (localTracks.current.videoTrack) {
                         localTracks.current.videoTrack.close();
+                        localTracks.current.videoTrack.stop();
                     }
                     if (agoraUser) {
                         for (let key of Object.keys(agoraUser)) {
-                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.close();
+                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
                         }
                     }
 
@@ -356,6 +365,7 @@ const WebRTC = props => {
             if (isShareVideoStream) {
                 if (isMobile) {
                     if (localTracks.current.videoTrack) {
+                        localTracks.current.videoTrack.close();
                         localTracks.current.videoTrack.stop();
                     }
                     localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
@@ -380,6 +390,7 @@ const WebRTC = props => {
 
                     if (stream) {
                         if (localTracks.current.videoTrack) {
+                            localTracks.current.videoTrack.close();
                             localTracks.current.videoTrack.stop();
                         }
                         var videoTracks = stream.getVideoTracks();
@@ -436,8 +447,9 @@ const WebRTC = props => {
             const localContent = contents.find(element => element.openBy.id === currentUserID);
             if (!localContent) {
                 onOpenShareVideoSteam(false);
-                if (localTracks.current.videoTrack) {;
+                if (localTracks.current.videoTrack) {
                     localTracks.current.videoTrack.close();
+                    localTracks.current.videoTrack.stop();
                     await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                     updateVideoTag({
                         isActivated: false,
@@ -447,15 +459,24 @@ const WebRTC = props => {
                     });
                 }
             }
+            else{
+                updateVideoTag({
+                    isActivated: true,
+                    openBy: {
+                        id: currentUserID,
+                    },
+                });
+            }
 
             if (agoraUser)
                 for (let key of Object.keys(attendees)) {
-                    updateVideoTag({
-                        isActivated: false,
-                        openBy: {
-                            id: key,
-                        },
-                    });
+                    if (agoraUser[attendees[key].agora.uid])
+                        updateVideoTag({
+                            isActivated: false,
+                            openBy: {
+                                id: key,
+                            },
+                        });
                 }
 
             for (let content of contents) {
@@ -590,7 +611,7 @@ const WebRTC = props => {
     const renderViewer = () => {
         let result = [];
         for (let key of Object.keys(attendees)) {
-            result.push(<div id={'AgoraViwer_' + key} className="Video"></div>);
+            result.push(<div id={'AgoraViwer_' + key} className="VideoNone"></div>);
         }
         return result;
     };

@@ -128,7 +128,7 @@ export const subscribeHubSocket = (
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
-                subContents: content.sub_contents,
+                subContents: content.subContents,
                 isFollow: true,
             };
             delete content.space_content_id;
@@ -307,10 +307,12 @@ const notifyJoinSpace = () => {
 
 export const nofityExitSpace = () => {
     socketSender(false, types.SPACE_EXIT);
+    if (socket) socket.disconnect();
 };
 
 export const nofityCloseSpace = () => {
     socketSender(false, types.SPACE_CLOSE);
+    if (socket) socket.disconnect();
 };
 
 export const nofityTakeControl = () => {
