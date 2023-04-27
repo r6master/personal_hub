@@ -1108,7 +1108,6 @@ const ImageViewer = props => {
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
         
-        canvas.discardActiveObject();
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
@@ -1118,6 +1117,7 @@ const ImageViewer = props => {
         } else {
             canvas.renderAll();
         }
+        canvas.discardActiveObject();
     };
 
     const removeObject = id => {
