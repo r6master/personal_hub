@@ -208,7 +208,7 @@ const WebRTC = props => {
                 if (content.openBy.id === currentUserID) {
                     video = document.getElementById('video_' + localTracks.current.videoTrack._ID);
                 } else {
-                    const user = agoraUser.find(element => element.userId === content.openBy.id);
+                    const user = agoraUser[attendees[content.openBy.id].agora.uid];
                     video = document.getElementById('video_' + user.videoTrack._ID);
                 }
 
