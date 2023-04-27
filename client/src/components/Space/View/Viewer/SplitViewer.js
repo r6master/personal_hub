@@ -45,13 +45,11 @@ const SplitViewer = props => {
     const splitContentsRef = React.useRef(null);
     const webRtcRef = React.useRef(null);
     const isControlRef = React.useRef(null);
-    const activeSpaceContent = React.useRef(null);
+    const activeSpaceContentRef = React.useRef(null);
 
     const [activeScreen, setActiveScreen] = React.useState(null);
-    const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
     const [splitContents, setSplitContents] = React.useState(null);
     const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
-    // const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
 
     const LEFT_SCREEN_NUMBER = 0;
     const RIGHT_SCREEN_NUMBER = 1;
@@ -63,6 +61,10 @@ const SplitViewer = props => {
             splitContentsRef.current =
                 split_screen !== null ? split_screen : splitContentsRef.current;
 
+            activeSpaceContentRef.current = space.contents?.find(spaceContent => {
+                return spaceContent.isActivated === true;
+            });
+
             setSplitContents(split_screen);
         }
 
@@ -70,6 +72,10 @@ const SplitViewer = props => {
             setIsSplitView(false);
         }
     }, [split_screen, space.contents]);
+
+    React.useEffect(() => {
+        console.log(activeSpaceContentRef.current);
+    }, [activeSpaceContentRef.current]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
@@ -102,26 +108,16 @@ const SplitViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (space.activatedContent.spaceContentId === null) return;
+        if (activeSpaceContentRef.current?.info.id === null) return;
         // 분할화면 사용중 새로고침 될때 & CL에서 콘텐츠 선택할 때 처리
-        const newActivatedSpaceContent = space.contents.find(spaceContent => {
-            return spaceContent.isActivated === true;
-        });
-        split_screen.forEach((splitContent, index) => {
-            if (splitContent.id === newActivatedSpaceContent?.info.id) {
-                setActiveScreen(index);
-            }
-        });
-
-        // if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id !== null) {
-        //     split_screen.forEach((splitContent, index) => {
-        //         if (splitContent.id === space.activatedContent.spaceContentId) {
-        //             setActiveScreen(index);
-        //         }
-        //     });
-        // }
-        console.log(newActivatedSpaceContent);
-    }, [space.contents]);
+        if (split_screen) {
+            split_screen.forEach((splitContent, index) => {
+                if (splitContent.id === activeSpaceContentRef.current?.info.id) {
+                    setActiveScreen(index);
+                }
+            });
+        }
+    }, [space.contents, split_screen]);
 
     React.useEffect(() => {
         if (windowRef.current && splitContentsRef.current && splitViewer.current) {
@@ -137,58 +133,24 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
+        if (!splitContentsRef.current) return;
 
-        // const activatedContent = space.activatedContent;
-        const leftContent = splitContentsRef.current[0];
-        const rightContent = splitContentsRef.current[1];
-
-        const newActivatedSpaceContent = space.contents.find(spaceContent => {
-            return spaceContent.isActivated === true;
-        });
-        if (!newActivatedSpaceContent) return;
-        const isSameAsLeftContent = newActivatedSpaceContent?.spaceContentId === leftContent?.id;
-        const isSameAsRightContent = newActivatedSpaceContent?.spaceContentId === rightContent?.id;
+        if (!activeSpaceContentRef.current) return;
+        const isSameAsLeftContent =
+            activeSpaceContentRef.current?.spaceContentId === splitContentsRef.current[0]?.id;
+        const isSameAsRightContent =
+            activeSpaceContentRef.current?.spaceContentId === splitContentsRef.current[1]?.id;
 
         if (
-            !newActivatedSpaceContent.spaceContentId ||
+            !activeSpaceContentRef.current.spaceContentId ||
             !splitContents ||
             isSameAsLeftContent ||
             isSameAsRightContent
         )
             return;
 
+        activeContentOnSplitWindow();
         handleTwoWebRTCError();
-
-        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
-            const newContents = [
-                {
-                    id: newActivatedSpaceContent.spaceContentId,
-                    screen_ratio: leftContent.screen_ratio,
-                    type: newActivatedSpaceContent.info.type,
-                },
-                rightContent,
-            ];
-
-            notifySplitContent(JSON.stringify(newContents));
-            dispatch(updateSpaceSplitScreen(newContents));
-
-            splitContentsRef.current = newContents;
-        }
-        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
-            const newContents = [
-                leftContent,
-                {
-                    id: newActivatedSpaceContent.spaceContentId,
-                    screen_ratio: rightContent.screen_ratio,
-                    type: newActivatedSpaceContent.info.type,
-                },
-            ];
-
-            notifySplitContent(JSON.stringify(newContents));
-            dispatch(updateSpaceSplitScreen(newContents));
-
-            splitContentsRef.current = newContents;
-        }
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -205,6 +167,42 @@ const SplitViewer = props => {
     React.useEffect(() => {
         handleWebRTCResize();
     }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
+
+    const activeContentOnSplitWindow = () => {
+        const leftContent = splitContentsRef.current[0];
+        const rightContent = splitContentsRef.current[1];
+
+        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
+            const newContents = [
+                {
+                    id: activeSpaceContentRef.current.spaceContentId,
+                    screen_ratio: leftContent.screen_ratio,
+                    type: activeSpaceContentRef.current.info.type,
+                },
+                rightContent,
+            ];
+
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
+            splitContentsRef.current = newContents;
+        }
+        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
+            const newContents = [
+                leftContent,
+                {
+                    id: activeSpaceContentRef.current.spaceContentId,
+                    screen_ratio: rightContent.screen_ratio,
+                    type: activeSpaceContentRef.current.info.type,
+                },
+            ];
+
+            notifySplitContent(JSON.stringify(newContents));
+            dispatch(updateSpaceSplitScreen(newContents));
+
+            splitContentsRef.current = newContents;
+        }
+    };
 
     const handleTwoWebRTCError = () => {
         if (splitContentsRef) {
@@ -458,7 +456,6 @@ const SplitViewer = props => {
             notifySplitContent(JSON.stringify(newContents));
         }
 
-        setIsContentTabMenu(false);
         setActiveScreen(prev => {
             return prev === 0 ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
         });
@@ -480,7 +477,7 @@ const SplitViewer = props => {
         if (!checkIfContentExist) {
             splitContentsRef.current = null;
             setIsSplitView(false);
-            return resetSpaceActivatedContent();
+            return dispatch(resetSpaceActivatedContent());
         }
 
         if (splitContents && splitContents[nonActiveScreen]?.id && space.contents.length !== 0) {
@@ -491,9 +488,8 @@ const SplitViewer = props => {
             notifyActivateContent(splitContents[nonActiveScreen].id);
             dispatch(setSpaceActivatedContent(content));
         } else {
-            resetSpaceActivatedContent();
+            return dispatch(resetSpaceActivatedContent());
         }
-        setIsContentTabMenu(false);
 
         splitContentsRef.current = null;
 

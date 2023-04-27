@@ -343,7 +343,7 @@ const Space = props => {
             };
 
             dispatch(setSpace(result));
-            if (space.contents.length === 0) {
+            if (contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
             if (result.contents.length > 0 && !result.space_option?.split_screen) {
