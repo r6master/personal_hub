@@ -116,6 +116,7 @@ const ImageViewer = props => {
         isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
         dispatch(ActionCreators.clearHistory());
+        dispatch(resetContentMarkUps());
     }, [isControl]);
 
     React.useEffect(() => {
@@ -691,6 +692,7 @@ const ImageViewer = props => {
         };
         notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
     };
 
     /** text transform control ui mapping */
