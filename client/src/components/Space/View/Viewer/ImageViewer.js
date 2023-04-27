@@ -24,6 +24,7 @@ import {
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
+    cleanSpaceContentMarkup,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -57,6 +58,7 @@ const ImageViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
 
+    const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
@@ -87,6 +89,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
+        isEventControl.current = isControl
         return () => {
             clearIntervals();
         };
@@ -110,6 +113,7 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
+        isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
     }, [isControl]);
 
@@ -969,9 +973,14 @@ const ImageViewer = props => {
                     },
                 };
 
-                notifyAddMarkup(markup_data);
-                dispatch(addContentMarkUps(markup_data));
-                // setActiveFabricObject(null);
+                if(isEventControl.current){
+                    notifyAddMarkup(markup_data);
+                    dispatch(addContentMarkUps(markup_data));
+                    dispatch(updateSpaceContentMarkup(markup_data));
+                }
+                else{
+                    fabricObject.current.remove(target);
+                }
             } else {
                 fabricObject.current.remove(target);
             }
@@ -1152,6 +1161,7 @@ const ImageViewer = props => {
                     mode: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
+                dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: element.id }));
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
@@ -1183,6 +1193,7 @@ const ImageViewer = props => {
 
     const handleReset = () => {
         cleanObject();
+        dispatch(cleanSpaceContentMarkup(content.info.id));
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({
