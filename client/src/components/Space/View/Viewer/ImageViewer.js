@@ -1107,6 +1107,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
+        
         canvas.discardActiveObject();
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
