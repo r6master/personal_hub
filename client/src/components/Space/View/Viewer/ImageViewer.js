@@ -19,12 +19,13 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
+    setSpaceContentControlZoom,
+    setSpaceContentControlPan
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -115,8 +116,8 @@ const ImageViewer = props => {
     React.useEffect(() => {
         isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
-        dispatch(ActionCreators.clearHistory());
         dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     React.useEffect(() => {
@@ -1220,6 +1221,7 @@ const ImageViewer = props => {
         };
 
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
 
         if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
@@ -1374,6 +1376,7 @@ const ImageViewer = props => {
             },
         };
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
     };
 
     const mouseUpHandler = function () {

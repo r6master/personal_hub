@@ -21,7 +21,9 @@ import {
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
-    cleanSpaceContentMarkup
+    cleanSpaceContentMarkup,
+    setSpaceContentControlPan,
+    setSpaceContentControlZoom
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -163,6 +165,7 @@ const PDFViewer = props => {
         for(let key of Object.keys(fabricObjects)){
             fabricObjects[key].discardActiveObject();
         }
+        dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
@@ -1651,6 +1654,7 @@ const PDFViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
     };
 
     const handleMouseUp = function () {
@@ -1908,6 +1912,7 @@ const PDFViewer = props => {
             };
 
             notifyUpdateNavigation(control_data);
+            dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
 
             if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);
