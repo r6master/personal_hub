@@ -115,6 +115,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     React.useEffect(() => {
@@ -1152,6 +1153,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
@@ -1169,6 +1171,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         }
         fabricObject.current.on('object:added', handleAddedObject);

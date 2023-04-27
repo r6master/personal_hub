@@ -163,6 +163,7 @@ const PDFViewer = props => {
         for(let key of Object.keys(fabricObjects)){
             fabricObjects[key].discardActiveObject();
         }
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     //control 동기화
@@ -2097,6 +2098,7 @@ const PDFViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
 
                 notifyAddMarkup(element);
+                dispatch(updateSpaceContentMarkup(element));
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element, element.data.page);
             }
@@ -2115,6 +2117,7 @@ const PDFViewer = props => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
+                dispatch(updateSpaceContentMarkup(element));
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             }
         }
