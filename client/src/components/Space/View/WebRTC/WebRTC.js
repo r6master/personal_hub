@@ -11,7 +11,7 @@ import {
     notifyOpenCam,
     notifyCloseContent,
     notifyOpenContent,
-    socketDisconnect
+    socketDisconnect,
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
@@ -172,7 +172,7 @@ const WebRTC = props => {
             return history.listen(async location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
                     socketDisconnect();
-                    
+
                     if (localTracks.current.audioTrack) {
                         localTracks.current.audioTrack.close();
                     }
@@ -448,7 +448,7 @@ const WebRTC = props => {
                 }
             }
 
-            if (contents.filter(element => element.openBy.id !== currentUserID).length <= 0) {
+            if (contents.filter(element => element.openBy.id !== currentUserID).length > 0) {
                 if (agoraUser)
                     for (let key of Object.keys(attendees)) {
                         updateVideoTag({

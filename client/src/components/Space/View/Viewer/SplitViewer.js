@@ -18,6 +18,8 @@ import EndSplit from '../../../Common/Icon/EndSplit';
 import { notifyActivateContent, notifyRemoveSplitContent, notifySplitContent } from '../../socket';
 import VideoViewer from './VideoViewer/VideoViewer';
 import BundleViewer from './BundleViewer';
+import { Popover } from '@mui/material';
+import { contentTapMenuStyle } from '../../Style/SpaceStyle';
 
 const SplitViewer = props => {
     const {
@@ -43,22 +45,27 @@ const SplitViewer = props => {
     const splitContentsRef = React.useRef(null);
     const webRtcRef = React.useRef(null);
     const isControlRef = React.useRef(null);
+    const activeSpaceContent = React.useRef(null);
 
     const [activeScreen, setActiveScreen] = React.useState(null);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
     const [splitContents, setSplitContents] = React.useState(null);
+    const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
+    // const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
+
     const LEFT_SCREEN_NUMBER = 0;
     const RIGHT_SCREEN_NUMBER = 1;
 
     React.useEffect(() => {
         if (split_screen) {
-            endSplitOnContentClose();
+            // endSplitOnContentClose();
 
             splitContentsRef.current =
                 split_screen !== null ? split_screen : splitContentsRef.current;
 
             setSplitContents(split_screen);
         }
+
         if (!split_screen) {
             setIsSplitView(false);
         }
@@ -69,13 +76,11 @@ const SplitViewer = props => {
         if (space.contents.length === 0 && isSplitView) {
             dispatch(removeSpaceSplitScreen());
         }
-    }, [space.contents]);
 
-    // React.useEffect(() => {
-    //     return () => {
-    //         setIsSplitView(false);
-    //     };
-    // }, [split_screen]);
+        if (space.contents) {
+            endSplitOnContentClose();
+        }
+    }, [space.contents]);
 
     React.useEffect(() => {
         return () => {
@@ -99,14 +104,24 @@ const SplitViewer = props => {
     React.useEffect(() => {
         if (space.activatedContent.spaceContentId === null) return;
         // 분할화면 사용중 새로고침 될때 & CL에서 콘텐츠 선택할 때 처리
-        if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id !== null) {
-            split_screen.forEach((splitContent, index) => {
-                if (splitContent.id === space.activatedContent.spaceContentId) {
-                    setActiveScreen(index);
-                }
-            });
-        }
-    }, [space.activatedContent]);
+        const newActivatedSpaceContent = space.contents.find(spaceContent => {
+            return spaceContent.isActivated === true;
+        });
+        split_screen.forEach((splitContent, index) => {
+            if (splitContent.id === newActivatedSpaceContent?.info.id) {
+                setActiveScreen(index);
+            }
+        });
+
+        // if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id !== null) {
+        //     split_screen.forEach((splitContent, index) => {
+        //         if (splitContent.id === space.activatedContent.spaceContentId) {
+        //             setActiveScreen(index);
+        //         }
+        //     });
+        // }
+        console.log(newActivatedSpaceContent);
+    }, [space.contents]);
 
     React.useEffect(() => {
         if (windowRef.current && splitContentsRef.current && splitViewer.current) {
@@ -123,15 +138,19 @@ const SplitViewer = props => {
     React.useEffect(() => {
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
 
-        const activatedContent = space.activatedContent;
+        // const activatedContent = space.activatedContent;
         const leftContent = splitContentsRef.current[0];
         const rightContent = splitContentsRef.current[1];
 
-        const isSameAsLeftContent = activatedContent.spaceContentId === leftContent?.id;
-        const isSameAsRightContent = activatedContent.spaceContentId === rightContent?.id;
+        const newActivatedSpaceContent = space.contents.find(spaceContent => {
+            return spaceContent.isActivated === true;
+        });
+        if (!newActivatedSpaceContent) return;
+        const isSameAsLeftContent = newActivatedSpaceContent?.spaceContentId === leftContent?.id;
+        const isSameAsRightContent = newActivatedSpaceContent?.spaceContentId === rightContent?.id;
 
         if (
-            !activatedContent.spaceContentId ||
+            !newActivatedSpaceContent.spaceContentId ||
             !splitContents ||
             isSameAsLeftContent ||
             isSameAsRightContent
@@ -140,16 +159,12 @@ const SplitViewer = props => {
 
         handleTwoWebRTCError();
 
-        if (
-            leftRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== rightContent?.id &&
-            isControl
-        ) {
+        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
             const newContents = [
                 {
-                    id: activatedContent.spaceContentId,
+                    id: newActivatedSpaceContent.spaceContentId,
                     screen_ratio: leftContent.screen_ratio,
-                    type: activatedContent.info.type,
+                    type: newActivatedSpaceContent.info.type,
                 },
                 rightContent,
             ];
@@ -159,17 +174,13 @@ const SplitViewer = props => {
 
             splitContentsRef.current = newContents;
         }
-        if (
-            rightRef.current?.className === 'activatedSplitPane' &&
-            activatedContent.spaceContentId !== leftContent?.id &&
-            isControl
-        ) {
+        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
             const newContents = [
                 leftContent,
                 {
-                    id: activatedContent.spaceContentId,
+                    id: newActivatedSpaceContent.spaceContentId,
                     screen_ratio: rightContent.screen_ratio,
-                    type: activatedContent.info.type,
+                    type: newActivatedSpaceContent.info.type,
                 },
             ];
 
@@ -178,7 +189,7 @@ const SplitViewer = props => {
 
             splitContentsRef.current = newContents;
         }
-    }, [space.activatedContent]);
+    }, [space.contents]);
 
     React.useEffect(() => {
         if (splitViewer.current) {
@@ -283,39 +294,36 @@ const SplitViewer = props => {
 
     // 클릭된 콘텐츠 활성화
     const handleClickContent = contentOrder => {
-        if (space.users.controller !== currentUser.data.id) return;
+        if (!isControl) return;
         const leftContentID = splitContentsRef.current[0]?.id;
         const rightContentID = splitContentsRef.current[1]?.id;
+        const clickedContentID = splitContentsRef.current[contentOrder]?.id;
 
-        // if (splitContentsRef.current[contentOrder]?.id === null) {
-        //     dispatch(resetSpaceActivatedContent());
-        // }
+        if (!clickedContentID) {
+            setActiveScreen(1);
+            return dispatch(resetSpaceActivatedContent());
+        }
 
-        const content = space.contents.find(content => {
-            return content.info.id === splitContentsRef.current[contentOrder]?.id;
+        const clickedContent = space.contents.find(spaceContent => {
+            return spaceContent.info.id === clickedContentID;
         });
+        if (!clickedContent) return;
 
-        if (contentOrder === LEFT_SCREEN_NUMBER && content?.spaceContentId) {
+        if (contentOrder === LEFT_SCREEN_NUMBER && clickedContent?.spaceContentId) {
             setActiveScreen(LEFT_SCREEN_NUMBER);
-
             if (space.activatedContent.spaceContentId === leftContentID) return;
-            notifyActivateContent(content.spaceContentId);
+            notifyActivateContent(clickedContent.spaceContentId);
+
             if (isControl) {
-                dispatch(setSpaceActivatedContent(content));
+                dispatch(setSpaceActivatedContent(clickedContent));
             }
         } else {
             setActiveScreen(RIGHT_SCREEN_NUMBER);
 
-            if (
-                space.activatedContent.spaceContentId === rightContentID ||
-                !rightContentID ||
-                !content
-            )
-                return;
-
-            notifyActivateContent(content.spaceContentId);
+            if (space.activatedContent.spaceContentId === rightContentID) return;
+            notifyActivateContent(clickedContent.spaceContentId);
             if (isControl) {
-                dispatch(setSpaceActivatedContent(content));
+                dispatch(setSpaceActivatedContent(clickedContent));
             }
         }
     };
@@ -349,12 +357,12 @@ const SplitViewer = props => {
             const leftContent = split_screen[0];
             const rightContent = split_screen[1];
 
-            const checkLeftContent = space.contents.find(
-                spaceContent => leftContent.id === spaceContent.info.id,
-            );
-            const checkRightContent = space.contents.find(
-                spaceContent => rightContent.id === spaceContent.info.id,
-            );
+            const checkLeftContent = space.contents.find(spaceContent => {
+                return leftContent.id === spaceContent?.info.id;
+            });
+            const checkRightContent = space.contents.find(spaceContent => {
+                return rightContent.id === spaceContent?.info.id;
+            });
 
             if (!checkLeftContent || !checkRightContent) {
                 handleEndSplit();
@@ -363,7 +371,7 @@ const SplitViewer = props => {
     };
 
     const renderContents = content => {
-        if (!content) return;
+        if (!content || !space.activatedContent) return;
         if (
             content.info?.type === types.IMAGE_TOOL ||
             content.info?.type === types.QUICK_CAPTURE_TOOL
@@ -449,11 +457,12 @@ const SplitViewer = props => {
             dispatch(updateSpaceSplitScreen(newContents));
             notifySplitContent(JSON.stringify(newContents));
         }
-        // setSplitContents(newContents);
+
         setIsContentTabMenu(false);
         setActiveScreen(prev => {
-            return LEFT_SCREEN_NUMBER ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
+            return prev === 0 ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
         });
+        setContentTabMenuAnchor(null);
     };
 
     const handleEndSplit = e => {
@@ -463,12 +472,23 @@ const SplitViewer = props => {
 
         notifyRemoveSplitContent();
 
+        const checkIfContentExist = space.contents?.find(spaceContent => {
+            return spaceContent.info.id === splitContents[nonActiveScreen]?.id;
+        });
+
+        // spllit contents가 둘다 null
+        if (!checkIfContentExist) {
+            splitContentsRef.current = null;
+            setIsSplitView(false);
+            return resetSpaceActivatedContent();
+        }
+
         if (splitContents && splitContents[nonActiveScreen]?.id && space.contents.length !== 0) {
             const content = space.contents.find(content => {
                 return content.spaceContentId === splitContents[nonActiveScreen]?.id;
             });
 
-            // notifyActivateContent(splitContents[nonActiveScreen].id);
+            notifyActivateContent(splitContents[nonActiveScreen].id);
             dispatch(setSpaceActivatedContent(content));
         } else {
             resetSpaceActivatedContent();
@@ -479,6 +499,25 @@ const SplitViewer = props => {
 
         setIsSplitView(false);
     };
+
+    const handleOpenTabMenu = e => {
+        if (!isControl) return;
+
+        setContentTabMenuAnchor(e.currentTarget);
+    };
+
+    const emptyScreen = (
+        <div className="SelectionScreen">
+            <span className="Title3">
+                Click this screen, choose the content from contents list or open a new contents.
+            </span>
+            <img
+                alt="temp-screen"
+                className="SelectionScreenBackground"
+                src="/icon/SelectionBackground.png"
+            />
+        </div>
+    );
 
     return (
         <div className="SplitViewer" ref={splitViewer}>
@@ -520,15 +559,8 @@ const SplitViewer = props => {
                                             <div className="ContentTab">
                                                 {isControl ? (
                                                     <div
-                                                        className={`ContentTabButton ${
-                                                            isContentTabMenu
-                                                                ? 'ContentTabMenuOn'
-                                                                : ''
-                                                        }`}
-                                                        onClick={() => {
-                                                            if (!isControl) return;
-                                                            setIsContentTabMenu(!isContentTabMenu);
-                                                        }}
+                                                        className={`ContentTabButton `}
+                                                        onClick={handleOpenTabMenu}
                                                     >
                                                         <MeatBallsMenu color="#E6E6E6" />
                                                     </div>
@@ -548,7 +580,25 @@ const SplitViewer = props => {
                                                             : content.info?.title}
                                                     </span>
                                                 </div>
-                                                {activeScreen === index && isContentTabMenu ? (
+
+                                                <Popover
+                                                    open={contentTabMenuAnchor ? true : false}
+                                                    anchorEl={contentTabMenuAnchor}
+                                                    PaperProps={{
+                                                        sx: contentTapMenuStyle,
+                                                    }}
+                                                    onClose={() => {
+                                                        setContentTabMenuAnchor(null);
+                                                    }}
+                                                    anchorOrigin={{
+                                                        vertical: 'bottom',
+                                                        horizontal: 'center',
+                                                    }}
+                                                    transformOrigin={{
+                                                        vertical: 'top',
+                                                        horizontal: 'center',
+                                                    }}
+                                                >
                                                     <div className="ContentTabMenu">
                                                         <div
                                                             className={`ContentTabMenuButton ${
@@ -569,22 +619,12 @@ const SplitViewer = props => {
                                                             <span className="Body1">End Split</span>
                                                         </div>
                                                     </div>
-                                                ) : null}
+                                                </Popover>
                                             </div>
                                             {renderContents(content)}
                                         </>
                                     ) : (
-                                        <div className="SelectionScreen">
-                                            <span className="Title3">
-                                                Click this screen, choose the content from contents
-                                                list or open a new contents.
-                                            </span>
-                                            <img
-                                                alt="temp-screen"
-                                                className="SelectionScreenBackground"
-                                                src="/icon/SelectionBackground.png"
-                                            />
-                                        </div>
+                                        emptyScreen
                                     )}
                                 </div>
                             </Allotment.Pane>

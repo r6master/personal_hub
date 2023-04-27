@@ -28,3 +28,14 @@ export const resetButtonStyle = {
 export const LobbyTableStyle = {
     margin: '0 auto',
 };
+
+export const contentTapMenuStyle = {
+    // cursor: 'pointer',
+    // position: 'absolute',
+    background: 'white',
+    padding: '8px',
+    color: 'black',
+    borderRadius: '10px',
+    // top: '23px',
+    boxShadow: '0px 4px 30px 3px rgba(0, 0, 0, 0.1)',
+};
