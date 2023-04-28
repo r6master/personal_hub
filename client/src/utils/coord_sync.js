@@ -80,8 +80,8 @@ export const getTargetScreenSize = (dom) => {
     } catch(error) {
         console.log(error.message);
 
-        size.width = document.width();
-        size.height = document.height();
+        size.width = document.body.clientWidth;
+        size.height = document.body.clientHeight;
     }
 
     return size;

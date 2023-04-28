@@ -355,33 +355,6 @@ const ImageViewer = props => {
                     localZoom.current = 1.00;
                 }
 
-                let ratio = 1;
-                let width = !splitScreenId
-                    ? document.getElementsByClassName('ContentsScreen')[0] &&
-                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                    : document.getElementById(`${splitScreenId}`) &&
-                      document.getElementById(`${splitScreenId}`).clientWidth;
-
-                let height = !splitScreenId
-                    ? document.getElementsByClassName('ContentsScreen')[0] &&
-                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                    : document.getElementById(`${splitScreenId}`) &&
-                      document.getElementById(`${splitScreenId}`).clientHeight;
-
-                if (image.width > width || image.height > height) {
-                    if (image.width > image.height) {
-                        ratio = width / image.width;
-                        if (image.height * ratio > height) {
-                            ratio = height / image.height;
-                        }
-                    }
-                    if (image.height > image.width) {
-                        ratio = height / image.height;
-                        if (image.width * ratio > width) {
-                            ratio = width / image.width;
-                        }
-                    }
-                }
                 setZoomDisplay(localZoom.current);
 
                 //set pan
@@ -394,15 +367,20 @@ const ImageViewer = props => {
                     height: image.height,
                 };
 
-                canvas.setWidth(image.width * localZoom.current);
-                canvas.setHeight(image.height * localZoom.current);
+                const renderinsSize = {
+                    width: image.width * localZoom.current,
+                    height: image.height * localZoom.current,
+                }
+
+                canvas.setWidth(renderinsSize.width);
+                canvas.setHeight(renderinsSize.height);
                 canvas.add(image);
 
-                updateCanvasTranslate(div, {width: image.width, height: image.height}, screenSize);
-                updateFabricSize(fabricObject.current, {width: image.width, height: image.height}, localZoom.current);    
+                updateCanvasTranslate(div, renderinsSize, screenSize);
+                updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);    
 
-                scrollDiv.style.width = image.width * localZoom.current + 'px';
-                scrollDiv.style.height = image.height * localZoom.current + 'px';
+                scrollDiv.style.width = renderinsSize.width + 'px';
+                scrollDiv.style.height = renderinsSize.height + 'px';
                 scrollDiv.style.zIndex = 0;
 
 
