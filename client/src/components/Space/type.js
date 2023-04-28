@@ -157,12 +157,12 @@ export const USER_SPACE_CLOSE = 'user_space_close';
 export const USER_INVITE = 'user_invite';
 export const USER_INVITED = 'user_invited';
 
-export const NOTE_ADD='note_add';
-export const NOTE_ADDED='note_added';
-export const USER_NOTE_ADD='user_note_add';
-export const NOTE_EDIT='note_edit';
-export const NOTE_DELETE='note_delete';
-export const NOTE_THREAD_ADD='note_thread_add';
+export const NOTE_ADD = 'note_add';
+export const NOTE_ADDED = 'note_added';
+export const USER_NOTE_ADD = 'user_note_add';
+export const NOTE_EDIT = 'note_edit';
+export const NOTE_DELETE = 'note_delete';
+export const NOTE_THREAD_ADD = 'note_thread_add';
 
 export const CHAT = 'chat';
 export const CONTENT_REQUEST = 'content_request';
@@ -183,3 +183,16 @@ export const REMOVE_SPACE_SPLIT_SCREEN = 'remove_space_split_screen';
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
 export const SPLIT_SCREEN_RIGHT = 'SplitScreenRight';
+export const CONTENT_TITLE = content => {
+    console.log(content);
+    switch (content.info.type) {
+        case 'camera':
+            return `${content.openBy.name}'s Cam`;
+
+        case 'screen_share':
+            return `${content.openBy.name}'s Screen`;
+
+        default:
+            return content.info.title;
+    }
+};

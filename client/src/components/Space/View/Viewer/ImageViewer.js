@@ -54,6 +54,8 @@ const ImageViewer = props => {
         isNoteCapture,
         setNotificationStatus,
         notificationStatus,
+        splitScreenId,
+        isActiveSplitContent,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -94,7 +96,8 @@ const ImageViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, []);
+    }, [imageRef.current]);
+    // }, [imageRef.current]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -350,6 +353,34 @@ const ImageViewer = props => {
                     localZoom.current = screenSize.width / image.width;
                 } else {
                     localZoom.current = 1.00;
+                }
+
+                let ratio = 1;
+                let width = !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth;
+
+                let height = !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientHeight;
+
+                if (image.width > width || image.height > height) {
+                    if (image.width > image.height) {
+                        ratio = width / image.width;
+                        if (image.height * ratio > height) {
+                            ratio = height / image.height;
+                        }
+                    }
+                    if (image.height > image.width) {
+                        ratio = height / image.height;
+                        if (image.width * ratio > width) {
+                            ratio = width / image.width;
+                        }
+                    }
                 }
                 setZoomDisplay(localZoom.current);
 
