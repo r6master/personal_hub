@@ -330,13 +330,13 @@ module.exports = (app) => {
       for (let element of contents.rows) {
         let content = {};
         const zoom = contents_control.rows.find(
-          (element) => element.mode === 'zoom'
+          (item) => item.content_id === element.id && item.mode === 'zoom'
         );
         const pan = contents_control.rows.find(
-          (element) => element.mode === 'pan'
+          (item) => item.content_id === element.id && item.mode === 'pan'
         );
         const timeline = contents_control.rows.find(
-          (element) => element.mode === 'timeline'
+          (item) => item.content_id === element.id && item.mode === 'timeline'
         );
         const markups = contents_markup.rows.filter(
           (item) => item.content_id === element.id
@@ -368,6 +368,7 @@ module.exports = (app) => {
                     y: 0,
                   },
             zoom: zoom && zoom.data.ratio * 100,
+            sync_ratio: pan && pan.data.sync_ratio,
             is_play: timeline && timeline.data.isPlay,
             timeline: timeline && timeline.data.timeline,
           },

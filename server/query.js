@@ -3339,6 +3339,7 @@ const query = {
                    SELECT updated.id as id, 
                         updated.space_id,
                         updated.resource_id,
+                        updated.user_id,
                         CT.name as type,
                         R.title,
                         R.description,
@@ -3884,12 +3885,14 @@ const query = {
            SELECT updated.id as id, 
                 updated.space_id,
                 updated.resource_id,
+                updated.user_id,
                 CT.name as type,
                 bc.title,
                 bc.description,
                 bc.privacy_level,
                 NULL AS url,
                 bc.thumbnail_url,
+                updated.user_id as user_id, 
                 U.first_name,
                 U.last_name,
                 updated.time_last_use,
@@ -3898,7 +3901,7 @@ const query = {
            INNER JOIN bundle_content AS bc
            ON updated.resource_id = bc.id
            INNER JOIN users AS U
-           ON bc.creator_id = U.id
+           ON updated.user_id = U.id
            INNER JOIN content_type AS CT
                ON updated.type = CT.id`,
       [space_id, user_id, resource_id, option]

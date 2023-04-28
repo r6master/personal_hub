@@ -66,7 +66,9 @@ const ToolBar = props => {
     const [isOptionTool, setIsOptionTool] = React.useState(false);
 
     React.useEffect(() => {
-        setCurrentZoom(zoom);
+        if(zoom) {
+            setCurrentZoom(zoom);
+        }
     }, [zoom]);
 
     React.useEffect(() => {
@@ -258,17 +260,6 @@ const ToolBar = props => {
         );
     };
 
-    const handleClickZoomChange = event => {
-        let onlyNumber = event.target.value.replace(/[^0-9]/g, '');
-        if (onlyNumber >= 250) {
-            onlyNumber = 250;
-        }
-        if (onlyNumber < 50) {
-            onlyNumber = 50;
-        }
-        setCurrentZoom(onlyNumber);
-    };
-
     const handleKeyPress = e => {
         if (e.key === 'Enter') {
             onZoom(currentZoom);
@@ -280,31 +271,20 @@ const ToolBar = props => {
     };
 
     const handleClickZoom = prop => () => {
-        let result = currentZoom;
+        //set 10% as zoom increment value
+        const increment = currentZoom * 0.1;
+        let result;
+
         if (prop === 'in') {
-            result += 10;
+            result = currentZoom + currentZoom * increment;
         } else if (prop === 'out') {
-            result -= 10;
+            result = currentZoom - currentZoom * increment;
         }
 
-        if (toolType === types.PDF_TOOL) {
-            if (result >= 190) {
-                result = 190;
-            }
-        } else {
-            if (result >= 250) {
-                result = 250;
-            }
-        }
-
-        if (toolType === types.AR_CAM_TOOL) {
-            if (result < 100) {
-                result = 100;
-            }
-        } else {
-            if (result < 50) {
-                result = 50;
-            }
+        if (result >= 5) {
+            result = 5.00;
+        } else if (result < 0.25) {
+            result = 0.25;
         }
 
         onZoom(result);
@@ -810,10 +790,9 @@ const ToolBar = props => {
             {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
                 <div className="ZoomFrame">
                     <input
-                        value={currentZoom ? parseInt(currentZoom, 10) : 0}
+                        value={parseInt(zoom * 100)}
                         onKeyPress={handleKeyPress}
                         onBlur={handleBlurZoom}
-                        onChange={handleClickZoomChange}
                         readOnly
                     ></input>
                     <label>%</label>
@@ -822,7 +801,7 @@ const ToolBar = props => {
                 <button
                     className="ButtonText3 FitButton"
                     onClick={() => {
-                        onZoom(100);
+                        onZoom(1.00);
                     }}
                 >
                     Fit
