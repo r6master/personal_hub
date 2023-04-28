@@ -23,7 +23,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlPan,
-    setSpaceContentControlZoom
+    setSpaceContentControlZoom,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -137,7 +137,7 @@ const PDFViewer = props => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
@@ -161,8 +161,8 @@ const PDFViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
-        for(let key of Object.keys(fabricObjects)){
+        isEventControl.current = isControl;
+        for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
         }
         dispatch(resetContentMarkUps());
@@ -1253,6 +1253,7 @@ const PDFViewer = props => {
 
         notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
     };
     const handleTextTransform = event => {
         setTextSubToolOption({
@@ -1333,12 +1334,11 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObjects[page].remove(target);
                 }
             } else {
@@ -1451,11 +1451,6 @@ const PDFViewer = props => {
                 canvas.add(object);
             }
 
-            if (toolbar.mode === types.TEXT_TOOL) {
-                object.set('selectable', true);
-                canvas.setActiveObject(object);
-            }
-
             object.setCoords();
 
             object.set({
@@ -1465,7 +1460,7 @@ const PDFViewer = props => {
             object.set({
                 scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
             });
-            canvas.discardActiveObject();
+
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
                 if (markup.mode !== types.TEXT_TOOL) return;
                 object.set('selectable', true);
@@ -1475,7 +1470,7 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-            
+            canvas.discardActiveObject();
         } catch (error) {
             console.log(error);
         }
@@ -1912,7 +1907,9 @@ const PDFViewer = props => {
             };
 
             notifyUpdateNavigation(control_data);
-            dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
+            dispatch(
+                setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100),
+            );
 
             if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);

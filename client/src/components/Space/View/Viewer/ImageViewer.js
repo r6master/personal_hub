@@ -1093,11 +1093,6 @@ const ImageViewer = props => {
             canvas.add(object);
         }
 
-        if (toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
         object.setCoords();
 
         object.set({
@@ -1107,7 +1102,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-        
+
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
