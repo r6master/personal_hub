@@ -154,24 +154,28 @@
     gap: 10px;
     padding: 10px;
 } */
- .ContentTab .ContentTabMenu .ContentTabMenuButton {
+
+.ContentTabMenuButton {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px;
-    /* pointer-events: ; */
+    padding: 10px 8px;
 }
 
-.Contents .ContentTab .Disabled {
+ .ContentTabMenu .Disabled {
     background: #F2F2F2;
     color: gainsboro;
     pointer-events: none;
 }
 
- .ContentTab .ContentTabMenu .ContentTabMenuButton:hover {
-    background: #F2F2F2;
+ .ContentTabMenuButton:hover {
+    background-color: #F2F2F2;
     border-radius: 10px;
     cursor: pointer;
+}
+
+.ContentTabMenuButtonVisible{
+    display: black;
 }
 
 .ContentTabMenuOn svg {

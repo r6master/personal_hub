@@ -458,8 +458,7 @@ const WebRTC = props => {
                         },
                     });
                 }
-            }
-            else{
+            } else {
                 updateVideoTag({
                     isActivated: true,
                     openBy: {

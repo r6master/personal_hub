@@ -57,6 +57,7 @@ import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
+import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import {
@@ -75,13 +76,16 @@ import {
 import SplitViewer from './Viewer/SplitViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
+
+import { Menu, MenuItem, Popover } from '@mui/material';
+import { contentTapMenuStyle } from '../Style/SpaceStyle';
 
 const Space = props => {
     let restAPIPingResult = [];
     // const splitContentsRef = React.useRef(null);
     const dispatch = useDispatch();
     const history = useHistory();
+
     const space = useSelector(state => state.space);
     const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const currentUser = useSelector(state => state.current_user);
@@ -122,8 +126,8 @@ const Space = props => {
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
-    const [splitContents, setSplitContents] = React.useState(null);
-
+    const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
+    const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
             setIsSplitView(true);
@@ -339,7 +343,7 @@ const Space = props => {
             };
 
             dispatch(setSpace(result));
-            if (space.contents.length === 0) {
+            if (contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
             if (result.contents.length > 0 && !result.space_option?.split_screen) {
@@ -1298,14 +1302,8 @@ const Space = props => {
                                                     className={`ContentTabButton ${
                                                         isContentTabMenu ? 'ContentTabMenuOn' : null
                                                     }`}
-                                                    onClick={() => {
-                                                        if (
-                                                            space.users.controller !==
-                                                            currentUser.data.id
-                                                        )
-                                                            return;
-
-                                                        setIsContentTabMenu(!isContentTabMenu);
+                                                    onMouseDown={e => {
+                                                        setContentTabMenuAnchor(e.currentTarget);
                                                     }}
                                                 >
                                                     <MeatBallsMenu color="#E6E6E6" />
@@ -1327,19 +1325,36 @@ const Space = props => {
                                                         : space.activatedContent.info?.title}
                                                 </span>
                                             ) : null}
-                                            {isContentTabMenu ? (
-                                                <div className="ContentTabMenu">
-                                                    <div
-                                                        className="ContentTabMenuButton"
-                                                        onClick={() => {
-                                                            handleSplitView(space.activatedContent);
-                                                        }}
-                                                    >
-                                                        <SplitViewIcon />
-                                                        <span className="Body1">Split view</span>
-                                                    </div>
+
+                                            <Popover
+                                                open={isContentTabMenuOpen}
+                                                anchorEl={contentTabMenuAnchor}
+                                                PaperProps={{
+                                                    sx: contentTapMenuStyle,
+                                                }}
+                                                onClose={() => {
+                                                    setContentTabMenuAnchor(null);
+                                                }}
+                                                anchorOrigin={{
+                                                    vertical: 'bottom',
+                                                    horizontal: 'center',
+                                                }}
+                                                transformOrigin={{
+                                                    vertical: 'top',
+                                                    horizontal: 'center',
+                                                }}
+                                            >
+                                                <div
+                                                    className="ContentTabMenuButton"
+                                                    onClick={() => {
+                                                        handleSplitView(space.activatedContent);
+                                                        setContentTabMenuAnchor(null);
+                                                    }}
+                                                >
+                                                    <SplitViewIcon />
+                                                    <span className="Body1">Split view</span>
                                                 </div>
-                                            ) : null}
+                                            </Popover>
                                         </div>
                                         {renderContents()}
                                     </>
