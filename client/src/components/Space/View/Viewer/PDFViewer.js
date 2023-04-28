@@ -1553,7 +1553,7 @@ const PDFViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio, control_data.data.sync_ratio));
     };
 
     const handleMouseUp = function () {
