@@ -51,6 +51,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
           x: 0,
           y: 0,
         },
+        sync_ratio:{top:0, left:0, width:1, height:1}
       },
     };
 

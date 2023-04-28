@@ -23,36 +23,11 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
 
     console.log(`presenter coord sync : top,left(${areaOfInterestRatioTop.toFixed(2)},${areaOfInterestRatioLeft.toFixed(2)}), width*height(${areaOfInterestRatioWidth.toFixed(2)}*${areaOfInterestRatioHeight.toFixed(2)})`);
     return  {left: areaOfInterestRatioLeft, top: areaOfInterestRatioTop, width: areaOfInterestRatioWidth, height: areaOfInterestRatioHeight};
-    // let areaOfInterestCenter = 0;
-    // let panRatioLeft = 0
-    // let panRatioRight = 0;
-
-    // try {
-    //     let screenSize = getTargetScreenSize(screenDom);
-
-    //     //calculate pan ratio top
-    //     if (screenSize.height != 0) {
-    //         // panRatioTop = pan.top / screenSize.height;
-    //         areaOfInterestCenter = (pan.top + (screenSize.height / 2)) / renderSize.height;
-    //     }
-        
-    //     //calculate pan ratio left/right
-    //     if (screenSize.width != 0) {
-    //         panRatioLeft = pan.left / screenSize.width;
-    //         panRatioRight = (renderSize.width-(pan.left+screenSize.width))/screenSize.width;
-    //     }
-    // } catch (error) {
-    //     console.log(error.message);
-    // }
-
-    // console.log(`presenter coord sync : pan top(${pan.top}), AoI(${areaOfInterestCenter.toFixed(2)}), pan margin ratio(${panRatioLeft.toFixed(2)}, ${panRatioRight.toFixed(2)})`);
-    // return  {center: areaOfInterestCenter, left: panRatioLeft, right: panRatioRight};
 }
 
 export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) => {
     let panTop = 0;
     let panLeft = 0;
-    let panRight = 0;
     let zoomRatio = 1;
 
     try {
@@ -90,39 +65,6 @@ export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) =>
 
     console.log(`audience coord sync : top, left(${panTop}, ${panLeft}) `);
     return  {top: panTop, left: panLeft, zoom: zoomRatio};
-    // let panTop = 0;
-    // let panLeft = 0;
-    // let panRight = 0;
-    // let zoomRatio = 1;
-
-    // try {
-    //     let screenSize = getTargetScreenSize(screenDom);
-
-    //     //calculate actual pan as pixel
-    //     const renderMarginLeft = screenSize.width * syncRatio.left;
-    //     const renderMarginRight = screenSize.width * syncRatio.right;
-
-    //     // calculate rendering content size
-    //     const renderSizeWidth = screenSize.width + (renderMarginLeft + renderMarginRight);
-
-    //     //calculate zoom ratio
-    //     if (screenSize.width != 0) {
-    //         zoomRatio = renderSizeWidth / contentSize.width;
-    //     }
-
-    //     const renderSizeHeight = contentSize.height * zoomRatio;
-       
-    //     //calculate pan values
-    //     panTop = syncRatio.center * renderSizeHeight - (screenSize.height / 2);
-    //     panLeft = screenSize.width * syncRatio.left;
-    //     panRight = screenSize.width * syncRatio.right;
-
-    // } catch (error) {
-    //     console.log(error.message);
-    // }
-
-    // console.log(`audience coord sync : Pan top(${panTop.toFixed(0)}) AOI(${syncRatio.center}), pan margin(${panLeft.toFixed(0)}, ${panRight.toFixed(0)})-> estimated zoom : ${zoomRatio}`);
-    // return  {top: panTop, left: panLeft, right: panRight, zoom: zoomRatio};
 }
 
 export const getTargetScreenSize = (dom) => {
@@ -143,4 +85,55 @@ export const getTargetScreenSize = (dom) => {
     }
 
     return size;
+}
+
+
+export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjustment) => {
+    try {    
+        //dom size
+        canvas.style.width = renderingSize.width + 'px';
+        canvas.style.height = renderingSize.height + 'px';
+    
+        //transform
+        if (yAdjustment) {
+            canvas.style.transform = `translateY(${yAdjustment}px)`;
+
+            if (renderingSize.width > screenSize.width) {
+                canvas.style.left = '0px';
+        
+                canvas.style.transform =
+                canvas.style.transform + ' translateX(0%)';
+            } else {
+                canvas.style.left = '50%';
+        
+                canvas.style.transform =
+                canvas.style.transform + ' translateX(-50%)';
+            }
+        } else {
+            canvas.style.left = '0px';
+        
+            canvas.style.transform =
+            canvas.style.transform + ' translateX(0%)';
+        }
+
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+
+export const updateFabricSize = (fabricObject, renderingSize, zoom) => {
+    try {
+        //fabric resize
+        if (fabricObject.lowerCanvasEl) {
+            fabricObject.zoomToPoint(
+                { x: 0, y: 0 },
+                zoom,
+            );
+            fabricObject.setWidth(renderingSize.width);
+            fabricObject.setHeight(renderingSize.height);
+            fabricObject.renderAll.bind(fabricObject);
+        }
+    } catch (error) {
+        console.log(error.message);
+    }
 }
