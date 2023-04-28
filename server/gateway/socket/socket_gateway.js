@@ -99,6 +99,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.CHAT) {
+      
         const result = await spaceProcessor.spaceChat(transaction.sender_id);
         data = {
           ...transaction.data,
@@ -176,6 +177,23 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
+      if (transaction.event === commonTypes.UPDATE_SPACE_SPLIT_SCREEN) {
+       
+        const result = await spaceProcessor.updateSpaceSplitScreen(
+          transaction.space_id,
+          transaction.data
+        );
+       
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.REMOVE_SPACE_SPLIT_SCREEN) {
+        await spaceProcessor.removeSpaceSplitScreen(
+          transaction.space_id
+        );
+        data = null;
+      }
+
       if (transaction.event === commonTypes.NOTE_ADD) {
         const result = await spaceContentProcessor.spaceNoteAdd(
           transaction.data
@@ -184,31 +202,29 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
-      if (transaction.event === commonTypes.AGORA_JOIN) {
-        state.setUserState(
-          'UPDATE',
-          transaction.space_id,
-          transaction.sender_id,
-          'agora_uid',
-          transaction.data.uid
-        );
-
-        const user = state.getUserState(
-          transaction.space_id,
+      if (transaction.event === commonTypes.NOTE_EDIT) {
+        const result = await spaceContentProcessor.spaceNoteEdit(
+          transaction.data,
           transaction.sender_id
         );
 
-        responseRequester(
-          user.socket_id,
-          transaction.space_id,
-          transaction.sender_id,
-          commonTypes.AGORA_JOINED,
-          state.getAgoraUserList(
-            transaction.space_id
-          )
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_DELETE) {
+        const result = await spaceContentProcessor.spaceNoteDelete(
+          transaction.data
         );
 
-        data = transaction.data;
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_THREAD_ADD) {
+        const result = await spaceContentProcessor.spaceNoteThreadAdd(
+          transaction.data
+        );
+
+        data = result;
       }
 
       if (transaction.target_id) {

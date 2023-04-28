@@ -113,9 +113,9 @@ export const MARKUP_STAMP = 'markup_stamp';
 export const D3_MARKUP_LINE = '3d_markup_line';
 export const D3_MARKUP_STAMP = '3d_markup_stamp';
 export const MARKUP_3D_REMOVE_ALL = 'markup_3d_remove_all';
-export const MARKUP_3D_REMOVE = 'markup_3d_remove'
+export const MARKUP_3D_REMOVE = 'markup_3d_remove';
 
-export const CONTENT_NAVIGATION ='content_navigation';
+export const CONTENT_NAVIGATION = 'content_navigation';
 export const ZOOM = 'zoom';
 export const PAN = 'pan';
 export const PLAY = 'play';
@@ -127,21 +127,21 @@ export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';
 export const AGORA_UID = 'agora_uid';
 
-export const CONTENT_OPEN ='content_open';
-export const CONTENT_OPENED ='content_opened';
-export const USER_CONTENT_OPEN ='user_content_open';
+export const CONTENT_OPEN = 'content_open';
+export const CONTENT_OPENED = 'content_opened';
+export const USER_CONTENT_OPEN = 'user_content_open';
 
-export const CAM_OPEN ='cam_open';
-export const CAM_OPENED ='cam_opened';
-export const USER_CAM_OPEN ='user_cam_open';
+export const CAM_OPEN = 'cam_open';
+export const CAM_OPENED = 'cam_opened';
+export const USER_CAM_OPEN = 'user_cam_open';
 
-export const CONTENT_ACTIVATE ='content_activate';
-export const CONTENT_ACTIVATED ='content_activated';
-export const USER_CONTENT_ACTIVATE ='user_content_activate';
+export const CONTENT_ACTIVATE = 'content_activate';
+export const CONTENT_ACTIVATED = 'content_activated';
+export const USER_CONTENT_ACTIVATE = 'user_content_activate';
 
-export const CONTROL_TAKE ='control_take';
-export const CONTROL_TAKEN ='control_taken';
-export const USER_CONTROL_TAKE ='user_control_take';
+export const CONTROL_TAKE = 'control_take';
+export const CONTROL_TAKEN = 'control_taken';
+export const USER_CONTROL_TAKE = 'user_control_take';
 
 export const CONTENT_CLOSE = 'content_close';
 export const CONTENT_CLOSED = 'content_closed';
@@ -159,21 +159,27 @@ export const USER_INVITED = 'user_invited';
 
 export const NOTE_ADD='note_add';
 export const NOTE_ADDED='note_added';
-export const USER_NOTE_ADD='user_note_add'
+export const USER_NOTE_ADD='user_note_add';
+export const NOTE_EDIT='note_edit';
+export const NOTE_DELETE='note_delete';
+export const NOTE_THREAD_ADD='note_thread_add';
 
-export const CHAT='chat';
-export const CONTENT_REQUEST='content_request';
-export const ACK_CONTENT_REQUEST='ack_content_request';
+export const CHAT = 'chat';
+export const CONTENT_REQUEST = 'content_request';
+export const ACK_CONTENT_REQUEST = 'ack_content_request';
 
-export const PROCESSED_USER_SPACE_JOIN='processed_user_space_join';
-export const PROCESSED_USER_CONTENT_OPEN='processed_user_content_open';
+export const PROCESSED_USER_SPACE_JOIN = 'processed_user_space_join';
+export const PROCESSED_USER_CONTENT_OPEN = 'processed_user_content_open';
 
 export const SCREEN_SHARE = 'screen_share';
 export const SCREEN_SHARED = 'screen_shared';
 export const USER_SCREEN_SHARE = 'user_screen_share';
 
 export const SCREEN_SHOT = 'screen_shot';
+export const UPDATE_SPACE_SPLIT_SCREEN = 'update_space_split_screen';
+export const REMOVE_SPACE_SPLIT_SCREEN = 'remove_space_split_screen';
 
+// SplitViewer
 
-export const AGORA_JOIN = 'agora_join';
-export const AGORA_JOINED = 'agora_joined';
+export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
+export const SPLIT_SCREEN_RIGHT = 'SplitScreenRight';

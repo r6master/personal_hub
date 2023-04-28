@@ -59,12 +59,16 @@
  const USER_INVITE = 'user_invite';
  const USER_INVITED = 'user_invited';
 
- const AGORA_JOIN = 'agora_join';
- const AGORA_JOINED = 'agora_joined';
-
  const NOTE_ADD = 'note_add';
+ const NOTE_THREAD_ADD = 'note_thread_add';
+ const NOTE_EDIT = 'note_edit';
+ const NOTE_DELETE = 'note_delete';
+ const NOTE_MENTION = 'note_mention';
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
+
+ const UPDATE_SPACE_SPLIT_SCREEN='update_space_split_screen';
+ const REMOVE_SPACE_SPLIT_SCREEN='remove_space_split_screen';
 
  module.exports = {
      REQUEST,
@@ -110,6 +114,8 @@
      USER_INVITE,
      USER_INVITED,
      NOTE_ADD,
+     NOTE_EDIT,
+     NOTE_THREAD_ADD,
      BROADCAST_SIMPLE,
      SCREEN_SHARE,
      SCREEN_SHARED,
@@ -117,6 +123,8 @@
      SCREEN_SHOT,
      CHAT,
      CONTENT_NAVIGATION,
-     AGORA_JOIN,
-     AGORA_JOINED
+     UPDATE_SPACE_SPLIT_SCREEN,
+     REMOVE_SPACE_SPLIT_SCREEN,
+     NOTE_DELETE,
+     NOTE_MENTION
  };

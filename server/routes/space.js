@@ -268,10 +268,11 @@ module.exports = (app) => {
       );
 
       // 2. make agora token
-      const tokenInfo = agora.issueToken(space_id, id);
+      const tokenInfo = await agora.issueToken(space_id, id);
 
       // 3. get sync data
       const space = await query.get_space_by_id(space_id);
+      const space_option = await query.get_space_option(space_id);
       const users = await query.get_space_users(space_id);
 
       result = {
@@ -284,7 +285,15 @@ module.exports = (app) => {
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
         },
+        space_option: {},
       };
+
+      for (let row of space_option.rows) {
+        result.space_option = {
+          ...result.space_option,
+          [row.type]: row.data,
+        };
+      }
 
       let presenter = null;
       let attendees = {};
@@ -300,6 +309,9 @@ module.exports = (app) => {
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
+          },
+          agora: {
+            uid: parseInt(element.uid),
           },
         };
       }
@@ -323,13 +335,18 @@ module.exports = (app) => {
         const pan = contents_control.rows.find(
           (element) => element.mode === 'pan'
         );
+        const timeline = contents_control.rows.find(
+          (element) => element.mode === 'timeline'
+        );
         const markups = contents_markup.rows.filter(
           (item) => item.content_id === element.id
         );
 
         content = {
-          id: element.id,
+          space_content_id: element.id,
           info: {
+            id: element.id,
+            content_id: element.resource_id,
             type: element.type,
             title: element.title,
             description: element.description,
@@ -351,7 +368,9 @@ module.exports = (app) => {
                     y: 0,
                   },
             zoom: zoom && zoom.data.ratio * 100,
-            sync_ratio: pan && pan.data.sync_ratio
+            sync_ratio: pan && pan.data.sync_ratio,
+            is_play: timeline && timeline.data.isPlay,
+            timeline: timeline && timeline.data.timeline,
           },
           markups: markups,
           is_activated: false,
@@ -413,13 +432,38 @@ module.exports = (app) => {
         contentsResult[contentsResult.length - 1].is_activated = true;
       result.contents = contentsResult;
 
-      let notes = await query.get_note_items_by_id(space_id);
+      let notes = await query.get_note_items_by_id(space_id, id);
       let resultNotes = [];
       for (let element of notes.rows) {
+        let resultNoteThreads = [];
+        //get note thread summary
+        const threadSummary = await query.get_note_thread_summary(
+          element.id,
+          id
+        );
+        const threads = await query.get_note_thread(element.id, id);
+        for (let item of threads.rows) {
+          resultNoteThreads.push({
+            id: item.id,
+            time_created: item.time_created,
+            reply: item.reply,
+            create_by: {
+              id: item.user_id,
+              first_name: item.first_name,
+              last_name: item.last_name,
+              profile_url: await storage.convertResourceAddress(
+                item.profile_url
+              ),
+            },
+            is_read: item.is_read,
+          });
+        }
+
         resultNotes.push({
           description: element.description,
           id: element.id,
           time_created: element.time_created,
+          time_updated: element.time_updated,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
           type: element.type,
@@ -429,6 +473,13 @@ module.exports = (app) => {
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
+          },
+          is_read: element.is_read,
+          thread: {
+            data: resultNoteThreads,
+            count: threadSummary.rows[0].count,
+            count_unread: threadSummary.rows[0].count_unread,
+            time_last_thread: threadSummary.rows[0].time_last_thread,
           },
         });
       }
@@ -524,16 +575,19 @@ module.exports = (app) => {
   app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
     try {
       const { id, is_system_admin, is_company_admin } = req.user;
-
-      //space 정보
       let { space_id } = req.body;
 
+      const space_user = await query.get_space_user_by_space_id_user_id(
+        space_id,
+        id
+      );
       const space = await query.get_space_info_by_space_id(space_id);
       if (
         space.rows.length < 0 ||
         (space.rows[0].creator_id !== id &&
           !is_system_admin &&
-          !is_company_admin)
+          !is_company_admin &&
+          !space_user.rows[0].has_control)
       ) {
         return res.status(200).send({
           is_success: false,
@@ -629,6 +683,50 @@ module.exports = (app) => {
         is_success: true,
         space_id: space_id,
         message: '',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_note', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { note_id } = req.body;
+
+      await query.read_note(note_id, id);
+
+      logger.info(`user(${id}) read note(${note_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_thread', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { thread_id } = req.body;
+
+      await query.read_note_thread(thread_id, id);
+
+      logger.info(`user(${id}) read thread(${thread_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
       });
     } catch (error) {
       logger.error(error.message);

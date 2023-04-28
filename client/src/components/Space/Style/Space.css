@@ -3,6 +3,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    height: 100%;
 }
 
 #ContentsButton {
@@ -25,7 +26,7 @@
     left: 0;
     top: 0;
     object-fit: scale-down;
-    background: white;
+    background: #f4f4f4;
 }
 
 #ContentsButton label {
@@ -39,6 +40,8 @@
     position: relative;
     flex: 1;
     overflow-x: none;
+    height: 100%;
+    max-height : calc(100% - 88px);
 }
 
 .SpaceContainer .ContentsContainer .ContentsScreen {
@@ -115,6 +118,92 @@
     overflow: hidden;
 }
 
+.Contents .ContentTab {
+    background: #2D3E60;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-direction: column;
+
+    min-height: 36px;
+    color: white;
+    padding-bottom: 4px;
+}
+
+.Contents .ContentTab .ContentTabButton {
+    cursor: pointer;
+}
+.Contents .ContentTab .ContentTabMenu {
+    cursor: pointer;
+    position: absolute;
+    background: white;
+    padding: 8px;
+    color: black;
+    border-radius: 10px;
+    top: 23px;
+    box-shadow: 0px 4px 30px 3px rgba(0, 0, 0, 0.1);
+}
+ /* .ContentTab .ContentTabMenu .SplitViewButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+} */
+
+.ContentTabMenuButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+}
+
+ .ContentTabMenu .Disabled {
+    background: #F2F2F2;
+    color: gainsboro;
+    pointer-events: none;
+}
+
+ .ContentTabMenuButton:hover {
+    background-color: #F2F2F2;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.ContentTabMenuButtonVisible{
+    display: black;
+}
+
+.ContentTabMenuOn svg {
+    background: rgba(217, 217, 217, 0.3);
+    border-radius: 99px;
+}
+
+.Contents .ContentTab .ContentTabTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    width: 90%;
+    justify-content: center;
+    /* display: block; */
+    /* text-align: center; */
+}
+.Contents .ContentTab .ContentTabTitle span{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
+}
+
 .ContentsContainer .Contents .ContentOn {
     position: absolute;
     width: 100%;
@@ -179,6 +268,11 @@
     background: #FFFFFF;
     border-radius: 20px;
     padding: 12px;
+}
+
+.TopBarContainer .LeftContainer .SideButton:disabled{
+    background-color: #e4e4e4;
+    cursor: unset;
 }
 
 .TopBarContainer .LeftContainer .SideButtonOn {
@@ -651,7 +745,6 @@
 
 .SpaceChat .TitleContainer label {
     font-family: Noto Sans, Inter, Arial;
-    ;
     font-style: normal;
     font-weight: bold;
     font-size: 1rem;
@@ -661,7 +754,6 @@
 
 .SpaceChat .TitleContainer #ParticipantsCount {
     font-family: Noto Sans, Inter, Arial;
-    ;
     font-style: normal;
     font-weight: bold;
     font-size: 1rem;
@@ -1051,15 +1143,14 @@
 }
 
 .Video {
-    display: none;
+    display: block;
     position: relative;
     width: 100%;
     height: 100%;
 }
 
 .VideoNone {
-    display: flex;
-
+    display: none;
 }
 
 /*End Space WebRTC Style*/
@@ -1858,7 +1949,14 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
     touch-action: auto;
     touch-action: pinch-zoom;
+    background-color: white;
 }
+
+/* .PDFViewer::-webkit-scrollbar{
+    display: none;
+} */
+
+
 
 .PDFViewer .canvas-container {
     position: absolute !important;
@@ -1925,6 +2023,10 @@ button.PenSizeFrame:nth-last-child {
     touch-action: pinch-zoom;
 }
 
+/* .ImageViewer::-webkit-scrollbar{
+    display: none;
+} */
+
 .ImageViewer .canvas-container {
     display: block;
     width: 100%;
@@ -1964,6 +2066,12 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
 }
 
+.VideoViewerContainer .VideoViewerBox {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
 .VideoViewer {
     position: relative;
     display: flex;
@@ -1971,6 +2079,7 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     background: #000000;
+    padding-bottom: 64px;
 }
 
 .VideoViewer .Video {
@@ -1984,7 +2093,7 @@ button.PenSizeFrame:nth-last-child {
 .VideoViewer .Video .VideoControlButton {
     background-color: transparent;
     border: none;
-    /* position: absolute; */
+    position: absolute;
     top: 50%;
     left: 50%;
     /* transform: translate(-50%, -50%); */
@@ -2029,8 +2138,9 @@ button.PenSizeFrame:nth-last-child {
     top: 0;
 }
 
-.VideoViewer .BottomFrame {
-    position: relative;
+.VideoViewerContainer .BottomFrame {
+    position: absolute;
+    bottom: 0;
     display: flex;
     width: 100%;
     height: 64px;
@@ -2038,9 +2148,10 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     padding: 16px 24px;
+    background-color: #000000;
 }
 
-.VideoViewer .BottomFrame .ChapterTitle {
+.VideoViewerContainer .BottomFrame .ChapterTitle {
     position: absolute;
     color: #FFFFFF;
     top: 50%;
@@ -2048,7 +2159,7 @@ button.PenSizeFrame:nth-last-child {
     transform: translate(-50%, -50%);
 }
 
-.VideoViewer .BottomFrame .Button {
+.VideoViewerContainer .BottomFrame .Button {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -2060,16 +2171,16 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .BottomFrame .Button:disabled {
+.VideoViewerContainer .BottomFrame .Button:disabled {
     opacity: 0.3;
     cursor: default;
 }
 
-.VideoViewer .BottomFrame .Button:disabled label {
+.VideoViewerContainer .BottomFrame .Button:disabled label {
     cursor: default;
 }
 
-.VideoViewer .BottomFrame .Button label {
+.VideoViewerContainer .BottomFrame .Button label {
     cursor: pointer;
 }
 
@@ -2697,7 +2808,7 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    overflow-x: hidden
+    overflow-x: hidden;
 }
 
 .BundleViewer .Viewer .BoxContainer div:first-child {
@@ -2773,7 +2884,7 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox] {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox'] {
     -moz-appearance: none;
     -webkit-appearance: none;
     -o-appearance: none;
@@ -2781,7 +2892,7 @@ button.PenSizeFrame:nth-last-child {
     content: none;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:before {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox']:before {
     content: "✓";
     font-size: 15px;
     color: transparent !important;
@@ -2792,7 +2903,7 @@ button.PenSizeFrame:nth-last-child {
     border-radius: 2px;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:checked:before {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox']:checked:before {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2849,12 +2960,15 @@ button.PenSizeFrame:nth-last-child {
 
 /* Space Right Sidebar */
 .RightSidebarContainer {
-    position: absolute;
-    right: 0;
-    top: 0;
     display: flex;
     flex-direction: row;
     z-index: 100;
+}
+
+.RightSidebarContainerOpen {
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 
 .ControlButtonsContainer {
@@ -2878,16 +2992,32 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
+.ControlButton .MuiBadge-badge {
+    border: 2px solid white;
+}
+
 .ControlButton:hover {
     background-color: #F2F2F2;
+}
+
+.ControlButton:hover .MuiBadge-badge {
+    border: 2px solid #f2f2f2
 }
 
 .ControlButton:active {
     background-color: #B2B2B2;
 }
 
+.ControlButton:active .MuiBadge-badge {
+    border: 2px solid #b2b2b2;
+}
+
 .ControlButtonActive {
     background-color: #2D3E60;
+}
+
+.ControlButtonActive .MuiBadge-badge {
+    border : 2px solid #2D3E60;
 }
 
 /* EndSpace Right Sidebar */
@@ -2921,6 +3051,10 @@ button.PenSizeFrame:nth-last-child {
     border-bottom: 1px solid #E6E6E6;
 }
 
+.Notes .BorderNone {
+    border: none;
+}
+
 .Notes .Header .AddButton {
     display: flex;
     gap: 0.5rem;
@@ -2943,6 +3077,7 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
     background: #FFFFFF;
     flex-direction: column;
+    z-index: 10;
 }
 
 .AddNote .Header {
@@ -2973,6 +3108,7 @@ button.PenSizeFrame:nth-last-child {
     position: relative;
     max-width: 386px;
     height: 100%;
+    object-fit: contain;
 }
 
 .AddNote .Thumbnail button {
@@ -2982,20 +3118,6 @@ button.PenSizeFrame:nth-last-child {
     border: 0;
     background: none;
     cursor: pointer;
-}
-
-.AddNote .Description {
-    display: flex;
-    flex: 1;
-    margin: 1rem;
-    border: none;
-    resize: none;
-    color: #000000;
-    outline: none;
-}
-
-.AddNote .Description::placeholder {
-    color: #B2B2B2;
 }
 
 .AddNote .Footer {
@@ -3018,6 +3140,11 @@ button.PenSizeFrame:nth-last-child {
     color: #7F7F7F;
 }
 
+.AddNote .Footer .CancelButton:disabled,
+.AddNote .Footer .CancelButton[disabled] {
+    cursor: default;
+}
+
 .AddNote .Footer .SaveButton {
     width: 63px;
     height: 32px;
@@ -3028,6 +3155,12 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
+.AddNote .Footer .SaveButton:disabled,
+.AddNote .Footer .SaveButton[disabled] {
+    cursor: default;
+    background: #B2B2B2;
+}
+
 .Notes .NoteContainer {
     display: flex;
     width: 100%;
@@ -3035,24 +3168,32 @@ button.PenSizeFrame:nth-last-child {
     overflow-y: auto;
     overflow-x: hidden;
     flex-direction: column;
+    -ms-overflow-style: none;
+}
+
+.Notes .NoteContainer::-webkit-scrollbar {
+    display: none;
 }
 
 .Note {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     padding: 1rem;
-    gap: 11px;
+    gap: 8px;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ActiveNote {
-    background-color: #3E7BFA;
+.ThreadContent {
+    overflow-y: auto;
+    max-height: 406px;
+    flex: initial;
 }
 
-.Note .ActiveNoteColor {
-    color: white;
+.ThreadContent::-webkit-scrollbar {
+    display: none;
 }
 
 .Note .Header {
@@ -3062,17 +3203,23 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     width: 100%;
     height: 56px;
-    border-bottom: 1px solid #E6E6E6;
+    border-bottom: 1px solid #e6e6e6;
 }
 
 .Note .Title {
+    width: 100%;
     display: flex;
-    width: auto;
-    justify-content: flex-start;
+    flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    color: #7F7F7F;
-    border: none;
+    padding: 0px;
+    gap: 4px;
+    border-radius: 8px;
+}
+
+.Note .Title label {
+    width: 100%;
+    color: #000000;
+    word-break: break-all;
 }
 
 .Note .Info {
@@ -3080,6 +3227,33 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     flex-direction: row;
     gap: 0.5rem;
+    align-items: center;
+}
+
+.NoteOption {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.NoteOptionSeparation {
+    box-sizing: border-box;
+    width: 156px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.NoteOption .OptionText {
+    color: #4c4c4c;
+}
+
+.NoteOption .DeleteText {
+    color: #ff6565;
+}
+
+.NoteDeleteBtnText {
+    color: #ff6565;
 }
 
 .Note .InfoText {
@@ -3089,18 +3263,39 @@ button.PenSizeFrame:nth-last-child {
     gap: 2px;
 }
 
-.NoteName {
+.Note .InfoText .NoteName {
     color: #000000;
 }
 
-.NoteDate {
-    color: #7F7F7F;
+.Note .InfoText .NoteDate {
+    color: #7f7f7f;
+}
+
+.Note .ThumbnailNone {
+    background-color: #f2f2f2;
+    height: 214px;
+}
+
+.Note .SelectNote {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.5);
+    border: 4px solid #3e7bfa;
+}
+
+.Note .SelectNote .CheckIcon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 .Note .Thumbnail {
+    box-sizing: content-box;
     position: relative;
     width: 100%;
-    height: 200px;
     padding: 0;
     display: flex;
     justify-content: center;
@@ -3113,18 +3308,363 @@ button.PenSizeFrame:nth-last-child {
     max-width: 386px;
     height: 100%;
     border-radius: 4px;
-    background: #F2F2F2;
+    background: #f2f2f2;
     cursor: pointer;
     aspect-ratio: 16/9;
+    object-fit: contain;
 }
 
 .NoteDescription {
-    display: flex;
+    display: inline;
     width: 100%;
     height: auto;
-    white-space: pre;
+    white-space: pre-wrap;
     word-wrap: break-word;
+    word-break: break-all;
     color: #000000;
+    cursor: pointer;
+}
+
+.ThreadContent .NoteDescription {
+    cursor: default;
+    height: 100%;
+    overflow-y: scroll;
+    max-height: 280px;
+}
+
+.NoteDescription::-webkit-scrollbar {
+    display: none;
+}
+
+.NoteDescription .NameDisplay {
+    display: inline;
+    color: #3E7BFA;
+    background-color: transparent;
+}
+
+.CursorDefault {
+    cursor: default;
+}
+
+.CursorPointer {
+    cursor: pointer;
+}
+
+.Note .ThreadReplyContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    width: 100%;
+    cursor: pointer;
+}
+
+.Note .ThreadReplyContainer .DefaultCount {
+    color: #4C4C4C;
+}
+
+.Note .ThreadReplyContainer .UnreadCount {
+    color: #3E7BFA;
+}
+
+.Note .ThreadReplyContainer .ReplyLastTime {
+    color: #7f7f7f;
+}
+
+
+/* Note Reply Textarea */
+
+.Notes .ReplyListContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    overflow-y: scroll;
+}
+
+.Notes .ReplyListContainer::-webkit-scrollbar {
+    display: none;
+}
+
+.Notes .ReplyListContainer .ReplyListItem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px 16px;
+    gap: 8px;
+    width: 100%;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.Notes .ReplyListContainer .ReplyListItem .ReplyContent {
+    color: #000000;
+}
+
+.Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo {
+    display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 0px;
+gap: 10px;
+}
+
+.Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText .NoteName {
+    color: #000000;
+}
+
+.Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText .NoteDate {
+    color: #7f7f7f;
+}
+
+.Notes .NoteReplyContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.Notes .NoteReplyContainer .NoteReplyInputBox {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 8px;
+    gap: 8px;
+    width: 386px;
+    min-height: 40px;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+}
+
+.Notes .ReplyInputContainer {
+    display: flex;
+}
+
+.Notes .ReplyInputContainer .ReplyInput {
+    color: #ffffff;
+    caret-color: #000000;
+    border: none;
+    outline: none;
+    position: relative;
+    text-align: left;
+    width: 338px;
+    resize: none;
+    overflow-y: scroll;
+    max-height: 160px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    margin: 0;
+    padding: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-all;
+    vertical-align: middle;
+}
+
+.Notes .ReplyInputContainer .ReplyInput::-webkit-scrollbar {
+    display: none;
+}
+
+.Notes .ReplyInputContainer .ReplyInput::-moz-placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+
+.Notes .ReplyInputContainer .ReplyInput:-ms-input-placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+.Notes .ReplyInputContainer .ReplyInput::placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+
+.Notes .ReplyInputDisplay {
+    position: absolute;
+    color: #000000;
+    border: none;
+    outline: none;
+    text-align: left;
+
+    width: 338px;
+    resize: none;
+    max-height: 160px;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    margin: 0;
+    padding: 0;
+
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.Notes .ReplyInputDisplay::-webkit-scrollbar {
+    display: none;
+}
+
+.Notes .NoteReplyContainer .NoteReplyInputBox .ReplySendIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.Notes .NoteReplyContainer .NoteReplyInputBox .ReplySendIcon:disabled,
+.Notes .NoteReplyContainer .NoteReplyInputBox .ReplySendIcon[disabled] {
+    cursor: default;
+}
+
+
+/* Note Mention List Box */
+
+.Notes .MentionList {
+    position: absolute;
+    /* transform: translate(5%, -70%); */
+    transform: translate(16px, 16px);
+    transition: top 0.1s ease 0s, left 0.1s ease 0s;
+    white-space: nowrap;
+    z-index: 9999;
+    margin-left: -16px;
+    margin-top: 8px;
+}
+
+.Notes .MentionList::after {
+    background-color: #FFFFFF;
+    content: '';
+    height: 10px;
+    position: absolute;
+    width: 15px;
+    z-index: -1;
+    display: none;
+}
+
+.Notes .MentionListBox {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px;
+    gap: 4px;
+    background: #FFFFFF;
+    box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+    border-radius: 12px;
+    min-width: 172px;
+    min-height: 56px;
+}
+
+.Notes .MentionListBox--active {
+    background-color: #F2F2F2;
+    border-radius: 10px;
+}
+
+.Notes .MentionListBox .MentionListItem {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 10px;
+    color: #4C4C4C;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.Notes .MentionListBox .MentionListItem:hover {
+    background: #F2F2F2;
+    border-radius: 10px;
+}
+
+/* Add Note textarea  */
+
+.Notes .CustomInputContainer {
+    display: flex;
+    flex: 1;
+    margin: 1rem;
+}
+
+.Notes .CustomInputContainer .NoteMentioninput {
+    color: #ffffff;
+    caret-color: #000000;
+    border: none;
+    outline: none;
+    position: relative;
+    text-align: left;
+    width: 386px;
+    resize: none;
+    max-height: 652px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    margin: 0;
+    padding: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.Notes .CustomInputContainer .NoteMentioninput::-webkit-scrollbar {
+    display: none;
+}
+
+.Notes .CustomInputContainer .NoteMentioninput::-moz-placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+
+.Notes .CustomInputContainer .NoteMentioninput:-ms-input-placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+.Notes .CustomInputContainer .NoteMentioninput::placeholder {
+    color: #B2B2B2;
+    text-align: left;
+}
+
+.Notes .NoteInputDisplay {
+    position: absolute;
+    color: #000000;
+    border: none;
+    outline: none;
+    text-align: left;
+    width: 100%;
+    max-width: 386px;
+    resize: none;
+    height: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin: 0;
+    padding: 0;
+
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.Notes .NoteInputDisplay::-webkit-scrollbar {
+    display: none;
+}
+
+.Notes .MentionDisplay {
+    color: #3E7BFA;
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
 }
 
 /*End Notes Style*/
@@ -3244,3 +3784,71 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /* End Invite User Modal */
+
+.SplitViewer{
+    display: flex;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+.SplitViewer .sash{
+  width: 16px !important;
+  background-color: #515151;
+}
+
+.SplitViewer .sash::before{
+    
+    height: 50px;
+    top: 50%;
+    background: #87898D;
+    border-radius: 20px;
+    width: 8px !important;
+    left: 23.5% !important;
+}
+
+.SplitViewer .activatedSplitPane {
+    /* border: 1px solid blue */
+}
+
+.SplitViewer .deactivatedSplitPane .ContentTab{
+    opacity: 0.7;
+    ;
+}
+
+
+#SplitScreenLeft {
+   height: 100%;
+   transition:all .5s ease-in-out
+}
+
+
+#SplitScreenRight {
+   height: 100%;
+   transition:all .5s ease-in-out
+}
+
+
+
+.SplitViewer .SelectionScreen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    position: relative;
+    background-color: black;
+}
+
+.SplitViewer .SelectionScreen span {
+    color: white;
+    max-width: 337px;
+    text-align: center;
+}
+
+.SelectionScreenBackground{
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+    position: absolute;
+    z-index: 0;
+
+}

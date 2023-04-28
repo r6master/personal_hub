@@ -30,8 +30,10 @@ const spaceContentOpen = async (space_id, user_id, data) => {
     );
 
     let content = {
-      id: space_content.rows[0].id,
+      space_content_id: space_content.rows[0].id,
       info: {
+        id: space_content.rows[0].id,
+        content_id: space_content.rows[0].resource_id,
         type: space_content.rows[0].type,
         title: space_content.rows[0].title,
         description: space_content.rows[0].description,
@@ -51,7 +53,9 @@ const spaceContentOpen = async (space_id, user_id, data) => {
           x: 0,
           y: 0,
         },
-        sync_ratio:{top:0, left:0, width:1, height:1}
+        sync_ratio:{top:0, left:0, width:1, height:1},
+        is_play: false,
+        timeline: 0,
       },
     };
 
@@ -139,8 +143,9 @@ const spaceCamOpen = async (space_id, user_id, data) => {
     );
 
     let result = {
-      id: content.rows[0].id,
+      space_content_id: content.rows[0].id,
       info: {
+        id: content.rows[0].id,
         type: content.rows[0].type,
         title: content.rows[0].title,
         description: content.rows[0].description,
@@ -178,8 +183,9 @@ const spaceScreenShare = async (space_id, user_id, data) => {
     );
 
     let result = {
-      id: content.rows[0].id,
+      space_content_id: content.rows[0].id,
       info: {
+        id: content.rows[0].id,
         type: content.rows[0].type,
         title: content.rows[0].title,
         description: content.rows[0].description,
@@ -202,12 +208,8 @@ const spaceScreenShare = async (space_id, user_id, data) => {
 const spaceContentActivate = async (data) => {
   const { content_id } = data;
   try {
-    await query.get_space_content_controls(
-      content_id
-    );
-    await query.get_space_content_markups(
-      content_id
-    );
+    await query.get_space_content_controls(content_id);
+    await query.get_space_content_markups(content_id);
     await query.get_space_content_by_id(content_id);
 
     const result = {
@@ -287,20 +289,118 @@ const spaceNoteAdd = async (data) => {
       data.description
     );
 
-    let items = await query.get_note_items_by_id(data.note_id);
+    //make all read to unread status
+    await query.unread_note_all_user(data.note_id);
+
+    let addedNote = await query.get_note_item_by_id(
+      item.rows[0].id,
+      data.creator_id
+    );
 
     const result = {
-      description: items.rows[0].description,
-      id: items.rows[0].id,
-      time_created: items.rows[0].time_created,
-      title: items.rows[0].title,
-      url: await storage.convertResourceAddress(items.rows[0].url),
-      type: items.rows[0].type,
+      description: addedNote.rows[0].description,
+      id: addedNote.rows[0].id,
+      time_created: addedNote.rows[0].time_created,
+      title: addedNote.rows[0].title,
+      url: await storage.convertResourceAddress(addedNote.rows[0].url),
+      type: addedNote.rows[0].type,
       open_by: {
-        id: items.rows[0].creator_id,
-        name: `${items.rows[0].first_name} ${items.rows[0].last_name}`,
+        id: addedNote.rows[0].creator_id,
+        name: `${addedNote.rows[0].first_name} ${addedNote.rows[0].last_name}`,
         profile_url: await storage.convertResourceAddress(
-          items.rows[0].profile_url
+          addedNote.rows[0].profile_url
+        ),
+      },
+      thread: {
+        data: [],
+        count: 0,
+        count_unread: 0,
+        time_last_thread: null,
+      },
+      is_read: false,
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
+
+const spaceNoteEdit = async (data, user_id) => {
+  try {
+    const note = await query.update_note_edit(data.description, data.id);
+    await query.delete_note_read(note.rows[0].id, user_id);
+    const result = {
+      ...note.rows[0],
+      is_read: false,
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
+
+const spaceNoteDelete = async (data) => {
+  try {
+    const note = await query.delete_note_edit(data.id);
+    const result = {
+      ...note.rows[0],
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
+
+const spaceNoteThreadAdd = async (data) => {
+  try {
+    //data = {note_item_id, creator_id, reply}
+
+    // store thread
+    const addedThread = await query.add_note_thread(
+      data.note_item_id,
+      data.creator_id,
+      data.reply
+    );
+
+    await query.insert_note_thread_read(
+      `'${addedThread.rows[0].id}'`,
+      data.creator_id
+    );
+
+    const result = {
+      id: addedThread.rows[0].id,
+      note_item_id: addedThread.rows[0].item_id,
+      time_created: addedThread.rows[0].time_created,
+      reply: addedThread.rows[0].reply,
+      time_last_thread: addedThread.rows[0].time_created,
+      is_read: false,
+      create_by: {
+        id: addedThread.rows[0].creator_id,
+        first_name: addedThread.rows[0].first_name,
+        last_name: addedThread.rows[0].last_name,
+        profileUrl: await storage.convertResourceAddress(
+          addedThread.rows[0].profile_url
         ),
       },
     };
@@ -308,7 +408,7 @@ const spaceNoteAdd = async (data) => {
   } catch (error) {
     console.log(error.message);
     return {
-      [commonTypes.NOTE_ADD]: {
+      [commonTypes.NOTE_THREAD_ADD]: {
         is_success: false,
         result: null,
         message: error.message,
@@ -328,4 +428,7 @@ module.exports = {
   spaceContentClose,
   spaceScreenShare,
   spaceNoteAdd,
+  spaceNoteThreadAdd,
+  spaceNoteEdit,
+  spaceNoteDelete,
 };

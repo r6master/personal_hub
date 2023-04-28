@@ -19,11 +19,13 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
+    cleanSpaceContentMarkup,
+    setSpaceContentControlZoom,
+    setSpaceContentControlPan
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -58,6 +60,7 @@ const ImageViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
 
+    const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
@@ -87,6 +90,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
+        isEventControl.current = isControl
         return () => {
             clearIntervals();
         };
@@ -111,7 +115,10 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
+        isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     React.useEffect(() => {
@@ -264,7 +271,7 @@ const ImageViewer = props => {
                         if (isNoteCapture) {
                             dispatch(
                                 updateSpaceTempNote({
-                                    contentId: content.id,
+                                    contentId: content.info.id,
                                     imageContentId: result.imageContentId,
                                     url: result.url,
                                 }),
@@ -297,22 +304,22 @@ const ImageViewer = props => {
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
         setIsLoading(true);
-        if (document.getElementById('image-' + content.id)) {
-            document.getElementById('image-' + content.id).remove();
+        if (document.getElementById('image-' + content.info.id)) {
+            document.getElementById('image-' + content.info.id).remove();
         }
 
         let scrollDiv = document.createElement('div');
         scrollDiv.className = `ScrollFrame`;
-        scrollDiv.id = `scroll-${content.id}`;
+        scrollDiv.id = `scroll-${content.info.id}`;
         imageRef.current.appendChild(scrollDiv);
 
         let div = document.createElement('div');
         div.className = `image-canvas`;
-        div.id = 'image-' + content.id;
+        div.id = 'image-' + content.info.id;
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
-        originCanvas.id = 'image-' + content.id + '-canvas';
+        originCanvas.id = 'image-' + content.info.id + '-canvas';
         div.appendChild(originCanvas);
 
         const canvas = new fabric.Canvas(originCanvas.id);
@@ -415,7 +422,7 @@ const ImageViewer = props => {
             if (!isControl) return;
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
-            document.getElementById(`scroll-${content.id}`).style.zIndex =
+            document.getElementById(`scroll-${content.info.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             // if (tool.mode !== types.TEXT_TOOL) {
@@ -435,8 +442,8 @@ const ImageViewer = props => {
 
             if (tool.mode === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
-                document.getElementById(`scroll-${content.id}`).ontouchstart =
+                document.getElementById(`scroll-${content.info.id}`).onmousedown = mouseDownHandler;
+                document.getElementById(`scroll-${content.info.id}`).ontouchstart =
                     mouseDownHandler;
             }
 
@@ -619,7 +626,7 @@ const ImageViewer = props => {
         if (!target.text) return;
 
         let markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: target.id,
             mode: toolbar.mode,
             attribute: {
@@ -635,6 +642,7 @@ const ImageViewer = props => {
         };
         notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
     };
 
     /** text transform control ui mapping */
@@ -701,13 +709,13 @@ const ImageViewer = props => {
     const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: e.target.id,
             mode: types.ERASER_TOOL,
             attribute: null,
             data: null,
         };
-        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
+        dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
@@ -716,7 +724,7 @@ const ImageViewer = props => {
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -734,7 +742,7 @@ const ImageViewer = props => {
         }
         if (e.target.type === types.HIGHLIGHT_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -837,7 +845,7 @@ const ImageViewer = props => {
 
         drawLaserStart(x, y);
 
-        startLaserBufferSender(content.id, types.POINTING_TOOL);
+        startLaserBufferSender(content.info.id, types.POINTING_TOOL);
     };
 
     const handleLaser = event => {
@@ -903,7 +911,7 @@ const ImageViewer = props => {
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: target.id,
                     mode: toolbar.mode,
                     attribute: {
@@ -918,9 +926,14 @@ const ImageViewer = props => {
                     },
                 };
 
-                notifyAddMarkup(markup_data);
-                dispatch(addContentMarkUps(markup_data));
-                // setActiveFabricObject(null);
+                if(isEventControl.current){
+                    notifyAddMarkup(markup_data);
+                    dispatch(addContentMarkUps(markup_data));
+                    dispatch(updateSpaceContentMarkup(markup_data));
+                }
+                else{
+                    fabricObject.current.remove(target);
+                }
             } else {
                 fabricObject.current.remove(target);
             }
@@ -1043,7 +1056,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-        canvas.discardActiveObject();
+        
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
@@ -1053,6 +1066,7 @@ const ImageViewer = props => {
         } else {
             canvas.renderAll();
         }
+        canvas.discardActiveObject();
     };
 
     const removeObject = id => {
@@ -1092,6 +1106,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
@@ -1101,6 +1116,7 @@ const ImageViewer = props => {
                     mode: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
+                dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: element.id }));
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
@@ -1108,6 +1124,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         }
         fabricObject.current.on('object:added', handleAddedObject);
@@ -1132,10 +1149,11 @@ const ImageViewer = props => {
 
     const handleReset = () => {
         cleanObject();
+        dispatch(cleanSpaceContentMarkup(content.info.id));
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.CLEAN_TOOL,
             attribute: null,
@@ -1188,7 +1206,7 @@ const ImageViewer = props => {
     }
 
     const mouseDownHandler = function (e) {
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grabbing';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
             pos.current = {
@@ -1245,7 +1263,7 @@ const ImageViewer = props => {
 
         const control_data = {
             content_id: content.id,
-            mode: types.PAN,
+            mode: types.PAN_TOOL,
             data: {
                 point_ratio: {
                     x: scrollLeftRatio,
@@ -1257,6 +1275,7 @@ const ImageViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
     };
 
     const mouseUpHandler = function () {
@@ -1265,7 +1284,7 @@ const ImageViewer = props => {
         document.removeEventListener('touchmove', mouseMoveHandler);
         document.removeEventListener('touchend', mouseUpHandler);
 
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grab';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grab';
     };
 
     const handleScroll = e => {

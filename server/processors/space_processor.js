@@ -12,6 +12,10 @@ const spaceJoin = async (space_id, user_id) => {
       space_id,
       user_id
     );
+    const uidList = await query.get_agora_uid(space_id);
+    const uid = parseInt(
+      uidList.rows.find((element) => element.user_id === user_id).uid
+    );
 
     let user = {
       info: {
@@ -21,6 +25,9 @@ const spaceJoin = async (space_id, user_id) => {
         profile_url: await storage.convertResourceAddress(
           space_user.rows[0].profile_url
         ),
+      },
+      agora:{
+        uid: uid
       },
       status: {
         network_stream: null,
@@ -151,7 +158,7 @@ const spaceChat = async (user_id) => {
     const result = {
       first_name: user.rows[0].first_name,
       last_name: user.rows[0].last_name,
-      profile_url: user.rows[0].profile_url,
+      profile_url: await storage.convertResourceAddress(user.rows[0].profile_url),
     };
 
     return result;
@@ -165,10 +172,41 @@ const spaceChat = async (user_id) => {
   }
 };
 
+const updateSpaceSplitScreen = async (space_id, data) => {
+  try {
+    const option = await query.upsert_space_option(
+      space_id,
+      'split_screen',
+      data
+    );
+
+    const result = [
+      ...option.rows[0].data,
+    ];
+
+    return result;
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const removeSpaceSplitScreen = async (space_id) => {
+  try {
+    await query.delete_space_option(space_id, 'split_screen');
+
+    return true;
+  } catch (e) {
+    console.log(e.message);
+    return false;
+  }
+};
+
 module.exports = {
   spaceJoin,
   spaceTakeControl,
   spaceClose,
   spaceConnectionDisconnect,
   spaceChat,
+  updateSpaceSplitScreen,
+  removeSpaceSplitScreen,
 };

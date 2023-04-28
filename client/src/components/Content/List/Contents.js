@@ -39,6 +39,7 @@ const initParam = {
 };
 
 const Contents = props => {
+    const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
     // const [isRefreshing, setIsRefreshing] = React.useState(false);
     // const abortControllerRef = React.useRef();
@@ -79,6 +80,26 @@ const Contents = props => {
             // }
         };
     }, []);
+
+    React.useEffect(() => {
+        dispatch(
+            fetchContents(
+                initParam.searchParam.type,
+                initParam.searchParam.keyword,
+                initParam.searchParam.creator_name,
+                initParam.searchParam.company_name,
+                initParam.searchParam.privacy_level,
+                initParam.searchParam.duration,
+                initParam.searchParam.sort_key,
+                initParam.searchParam.sort_order,
+                0,
+                contents.page.limit,
+            ),
+        );
+        dispatch(setContentsPage(0));
+        setIsRefresh(false);
+        setKeyword('');
+    }, [isRefresh]);
 
     React.useEffect(() => {
         const { company_id } = current_user.data;
@@ -439,11 +460,13 @@ const Contents = props => {
                             title="Type"
                             item={commonTypes.CONTENT_TYPE}
                             onChange={handleChangeTypeOption}
+                            isRefresh={isRefresh}
                         />
                         <BaseSelectBox
                             title="Privacy level"
                             item={privacyLevel}
                             onChange={handleChangePrivacyLevelOption}
+                            isRefresh={isRefresh}
                         />
                     </div>
                     <SearchBox
@@ -492,6 +515,7 @@ const Contents = props => {
                         getPrivacyLevelUUID={getPrivacyLevelUUID}
                         privacyLevelItem={privacyLevel}
                         fetchContentAccess={fetchContentAccess}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 </div>
             ) : null}

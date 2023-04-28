@@ -18,7 +18,11 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    updateSpaceSplitScreen,
+    removeSpaceSplitScreen,
+    removeSpaceNote,
     updateSpaceAgoraUser,
+    updateSpaceNoteThread,
 } from '../../actions';
 import * as types from './type';
 
@@ -80,26 +84,6 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceUser(users.user));
         }
 
-        if (transaction.event === types.AGORA_JOIN) {
-            let uid = transaction.data.uid;
-            dispatch(
-                updateSpaceAgoraUser({
-                    [uid]: { userId: transaction.sender_id },
-                }),
-            );
-        }
-
-        if (transaction.event === types.AGORA_JOINED) {
-            for (let key of Object.keys(transaction.data)) {
-                let uid = transaction.data[key].uid;
-                dispatch(
-                    updateSpaceAgoraUser({
-                        [uid]: { userId: key },
-                    }),
-                );
-            }
-        }
-
         if (transaction.event === types.SPACE_EXIT) {
             dispatch(removeSpaceUser(transaction.sender_id));
         }
@@ -126,17 +110,33 @@ export const subscribeHubSocket = (
             let content = transaction.data;
             content = {
                 ...content,
+                spaceContentId: content.space_content_id && content.space_content_id,
                 info: {
                     ...content.info,
+                    id: content.info.id,
+                    contentId: content.info.content_id,
                     thumbnailUrl: content.info.thumbnail_url,
+                },
+                control: {
+                    ...content.control,
+                    isPlay:
+                        content.control && content.control.is_play
+                            ? content.control.is_play
+                            : false,
                 },
                 openBy: {
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
+                subContents: content.subContents,
+                isFollow: true,
             };
+            delete content.space_content_id;
+            delete content.info.content_id;
+            delete content.control.is_play;
             delete content.info.thumbnail_url;
             delete content.open_by;
+            delete content.sub_contents;
             dispatch(updateSpaceContent({ ...content, isActivated: true }));
         }
 
@@ -147,7 +147,7 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CONTENT_ACTIVATE) {
             const activateContent = store
                 .getState()
-                .space.contents.find(element => element.id === transaction.data.content_id);
+                .space.contents.find(element => element.info.id === transaction.data.content_id);
             dispatch(setSpaceActivatedContent(activateContent));
         }
 
@@ -208,12 +208,63 @@ export const subscribeHubSocket = (
                     url: transaction.data.url,
                     type: transaction.data.type,
                     openBy: {
-                        id:transaction.data.open_by.id,
+                        id: transaction.data.open_by.id,
                         name: transaction.data.open_by.name,
-                        profileUrl: transaction.data.open_by.profile_url
+                        profileUrl: transaction.data.open_by.profile_url,
                     },
+                    thread: {
+                        data: [],
+                        count: transaction.data.thread.count,
+                        count_unread: transaction.data.thread.count_unread,
+                        time_last_thread: transaction.data.time_last_thread,
+                    },
+                    isRead: transaction.data.is_read,
                 }),
             );
+        }
+        if (transaction.event === types.NOTE_EDIT) {
+            dispatch(
+                updateSpaceNote({
+                    id: transaction.data.id,
+                    timeUpdated: transaction.data.time_updated,
+                    description: transaction.data.description,
+                    isRead: transaction.sender_id === sender_id ? true : false,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_DELETE) {
+            dispatch(
+                removeSpaceNote({
+                    id: transaction.data.id,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_THREAD_ADD) {
+            dispatch(
+                updateSpaceNoteThread({
+                    id: transaction.data.id,
+                    noteItemId: transaction.data.note_item_id,
+                    timeCreated: transaction.data.time_created,
+                    reply: transaction.data.reply,
+                    time_last_thread: transaction.data.time_last_thread,
+                    createBy: {
+                        id: transaction.data.create_by.id,
+                        firstName: transaction.data.create_by.first_name,
+                        lastName: transaction.data.create_by.last_name,
+                        profileUrl: transaction.data.create_by.profileUrl,
+                    },
+                    isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
+                }),
+            );
+        }
+
+        if (transaction.event === types.UPDATE_SPACE_SPLIT_SCREEN) {
+            dispatch(updateSpaceSplitScreen(transaction.data));
+        }
+        if (transaction.event === types.REMOVE_SPACE_SPLIT_SCREEN) {
+            dispatch(removeSpaceSplitScreen(transaction.data));
         }
     });
 
@@ -234,8 +285,8 @@ export const subscribeHubSocket = (
 };
 
 const socketSender = (isExceptSender, event, data, target_id) => {
-    // console.log(`send socket request (${Date.now()}) : ${event}`);
-
+    if (!socket) return;
+    console.log(`send socket request (${Date.now()}) : ${event}`);
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,
@@ -246,16 +297,22 @@ const socketSender = (isExceptSender, event, data, target_id) => {
     });
 };
 
+export const socketDisconnect = () => {
+    socket.disconnect();
+};
+
 const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
 };
 
 export const nofityExitSpace = () => {
     socketSender(false, types.SPACE_EXIT);
+    if (socket) socket.disconnect();
 };
 
 export const nofityCloseSpace = () => {
     socketSender(false, types.SPACE_CLOSE);
+    if (socket) socket.disconnect();
 };
 
 export const nofityTakeControl = () => {
@@ -283,6 +340,7 @@ export const notifyCloseContent = content_id => {
 };
 
 export const notifyActivateContent = content_id => {
+    // socketSender(false, types.CONTENT_ACTIVATE, { content_id });
     socketSender(true, types.CONTENT_ACTIVATE, { content_id });
 };
 
@@ -310,8 +368,22 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
-export const notifyAgora = data => {
-    socketSender(true, types.AGORA_JOIN, { ...data });
+export const notifySplitContent = split_screen => {
+    socketSender(true, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
+};
+export const notifyRemoveSplitContent = () => {
+    socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
+};
+export const notifyEditNote = data => {
+    socketSender(false, types.NOTE_EDIT, { ...data });
+};
+
+export const notifyDeleteNote = data => {
+    socketSender(false, types.NOTE_DELETE, { ...data });
+};
+
+export const notifyAddNoteThread = data => {
+    socketSender(false, types.NOTE_THREAD_ADD, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {
