@@ -116,6 +116,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+        dispatch(resetContentMarkUps());
         for (let markup of content.markups) {
             dispatch(updateContentMarkUps(markup));
         }

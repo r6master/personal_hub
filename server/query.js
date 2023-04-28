@@ -3879,6 +3879,7 @@ const query = {
                 $4 as option
          FROM bundle_content AS bc
          where bc.id = $3
+         Returning *
         )
            SELECT updated.id as id, 
                 updated.space_id,
@@ -3889,6 +3890,7 @@ const query = {
                 bc.privacy_level,
                 NULL AS url,
                 bc.thumbnail_url,
+                updated.user_id as user_id, 
                 U.first_name,
                 U.last_name,
                 updated.time_last_use,
