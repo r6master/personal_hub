@@ -23,7 +23,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlPan,
-    setSpaceContentControlZoom
+    setSpaceContentControlZoom,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -104,7 +104,7 @@ const PDFViewer = props => {
         initPdfInfo();
         
         garbageCollector();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
@@ -128,11 +128,14 @@ const PDFViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
-        for(let key of Object.keys(fabricObjects)){
+        isEventControl.current = isControl;
+        for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
         }
         dispatch(resetContentMarkUps());
+        for(let markup of content.markups){
+            dispatch(updateContentMarkUps(markup))
+        }
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
@@ -1126,6 +1129,7 @@ const PDFViewer = props => {
 
         notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
     };
     const handleTextTransform = event => {
         setTextSubToolOption({
@@ -1206,12 +1210,11 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObjects[page].remove(target);
                 }
             } else {
@@ -1324,11 +1327,6 @@ const PDFViewer = props => {
                 canvas.add(object);
             }
 
-            if (toolbar.mode === types.TEXT_TOOL) {
-                object.set('selectable', true);
-                canvas.setActiveObject(object);
-            }
-
             object.setCoords();
 
             object.set({
@@ -1338,7 +1336,7 @@ const PDFViewer = props => {
             object.set({
                 scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
             });
-            canvas.discardActiveObject();
+
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
                 if (markup.mode !== types.TEXT_TOOL) return;
                 object.set('selectable', true);
@@ -1348,7 +1346,7 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-            
+            canvas.discardActiveObject();
         } catch (error) {
             console.log(error);
         }

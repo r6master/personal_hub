@@ -25,7 +25,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlZoom,
-    setSpaceContentControlPan
+    setSpaceContentControlPan,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -90,7 +90,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
@@ -115,9 +115,12 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
         dispatch(resetContentMarkUps());
+        for (let markup of content.markups) {
+            dispatch(updateContentMarkUps(markup));
+        }
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
@@ -926,12 +929,11 @@ const ImageViewer = props => {
                     },
                 };
 
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObject.current.remove(target);
                 }
             } else {
@@ -1042,11 +1044,6 @@ const ImageViewer = props => {
             canvas.add(object);
         }
 
-        if (toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
         object.setCoords();
 
         object.set({
@@ -1056,7 +1053,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-        
+
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
