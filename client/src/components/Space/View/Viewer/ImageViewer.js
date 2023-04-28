@@ -117,6 +117,11 @@ const ImageViewer = props => {
     React.useEffect(() => {
         isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+        setTextSubToolOption({
+            isView: false,
+            object: null
+        })
+        setActiveFabricObject(null);
         dispatch(resetContentMarkUps());
         for (let markup of content.markups) {
             dispatch(updateContentMarkUps(markup));
@@ -1187,7 +1192,7 @@ const ImageViewer = props => {
 
     const updateContentSize = () => {
         try {
-            let canvasDOM = document.getElementById('image-' + content.id);
+            let canvasDOM = document.getElementById('image-' + content.info.id);
             const screenSize = getTargetScreenSize('ContentsScreen');
      
             const width = originImage.current.width * localZoom.current;
@@ -1259,7 +1264,7 @@ const ImageViewer = props => {
         coordSyncRatio.current = calculatePresenterCoordSync('ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
 
         const control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PAN_TOOL,
             data: {
                 point_ratio: {
@@ -1272,7 +1277,7 @@ const ImageViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio, control_data.data.sync_ratio));
     };
 
     const mouseUpHandler = function () {

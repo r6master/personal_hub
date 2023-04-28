@@ -129,6 +129,11 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         isEventControl.current = isControl;
+        setActiveFabricObject(null);
+        setTextSubToolOption({
+            isView: false,
+            object: null
+        })
         for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
         }
@@ -579,7 +584,7 @@ const PDFViewer = props => {
                     const yAdjustment = (num - 1) * image.height * zoomRatio + num;
 
                     updateFabricSize(canvas, size, zoomRatio);    
-                    updateCanvasTranslate(document.getElementById('page-' + content.id + '-' + num), size, screenSize, yAdjustment);
+                    updateCanvasTranslate(document.getElementById('page-' + content.info.id + '-' + num), size, screenSize, yAdjustment);
 
                     if (content.markups && content.markups.length > 0) {
                         let markups = content.markups.filter(element => element.data.page === num);
@@ -639,7 +644,7 @@ const PDFViewer = props => {
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
                 //request to update page number on toolbar
-                dispatch(setSpaceContentControlPage(content.id, page));
+                dispatch(setSpaceContentControlPage(content.info.id, page));
 
                 //render page
                 renderPages(page);
@@ -1535,7 +1540,7 @@ const PDFViewer = props => {
         coordSyncRatio.current = calculatePresenterCoordSync('ContentsScreen', {width: maxRenderWidth, height: totalRenderHeight}, {left: localPan.current.left, top: localPan.current.top});
 
         const control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PAN,
             data: {
                 point_ratio: {
@@ -1824,14 +1829,14 @@ const PDFViewer = props => {
     };
 
     const updateContentSize = () => {
-        let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.id);
+        let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
         const screenSize = getTargetScreenSize('ContentsScreen');
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {
             try {
                 const pageNum = Number(
-                    canvasDOM[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+                    canvasDOM[value].id.replace('page-' + content.info.id + '-').replace(/[^0-9]/g, ''),
                 );
 
                 const width = originImages.current[pageNum].width * localZoom.current;
