@@ -21,6 +21,9 @@ import {
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
+    cleanSpaceContentMarkup,
+    setSpaceContentControlPan,
+    setSpaceContentControlZoom
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -77,6 +80,7 @@ const PDFViewer = props => {
         x: 0,
         y: 0,
     });
+    const isEventControl = React.useRef(false);
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
     const isRendering = React.useRef(false);
@@ -133,7 +137,7 @@ const PDFViewer = props => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-
+        isEventControl.current = isControl
         return () => {
             clearIntervals();
         };
@@ -157,9 +161,12 @@ const PDFViewer = props => {
     }, []);
 
     React.useEffect(() => {
+        isEventControl.current = isControl
         for(let key of Object.keys(fabricObjects)){
             fabricObjects[key].discardActiveObject();
         }
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     //control 동기화
@@ -1326,8 +1333,14 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                notifyAddMarkup(markup_data);
-                dispatch(addContentMarkUps(markup_data));
+                if(isEventControl.current){
+                    notifyAddMarkup(markup_data);
+                    dispatch(addContentMarkUps(markup_data));
+                    dispatch(updateSpaceContentMarkup(markup_data));
+                }
+                else{
+                    fabricObjects[page].remove(target);
+                }
             } else {
                 fabricObjects[page].remove(target);
             }
@@ -1641,6 +1654,7 @@ const PDFViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
     };
 
     const handleMouseUp = function () {
@@ -1898,6 +1912,7 @@ const PDFViewer = props => {
             };
 
             notifyUpdateNavigation(control_data);
+            dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
 
             if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);
@@ -2088,6 +2103,7 @@ const PDFViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
 
                 notifyAddMarkup(element);
+                dispatch(updateSpaceContentMarkup(element));
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element, element.data.page);
             }
@@ -2099,12 +2115,14 @@ const PDFViewer = props => {
                     mode: types.ERASER_TOOL,
                 });
                 removeObject(element.id, element.data.page);
+                dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: element.id }));
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
+                dispatch(updateSpaceContentMarkup(element));
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             }
         }
@@ -2132,6 +2150,7 @@ const PDFViewer = props => {
 
     const handleReset = () => {
         cleanObject();
+        dispatch(cleanSpaceContentMarkup(content.info.id));
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({

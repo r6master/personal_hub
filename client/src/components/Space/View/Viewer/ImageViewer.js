@@ -19,11 +19,13 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
+    cleanSpaceContentMarkup,
+    setSpaceContentControlZoom,
+    setSpaceContentControlPan
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -57,6 +59,7 @@ const ImageViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
 
+    const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
@@ -87,6 +90,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
+        isEventControl.current = isControl
         return () => {
             clearIntervals();
         };
@@ -110,7 +114,10 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
+        isEventControl.current = isControl
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
     React.useEffect(() => {
@@ -686,6 +693,7 @@ const ImageViewer = props => {
         };
         notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
     };
 
     /** text transform control ui mapping */
@@ -969,9 +977,14 @@ const ImageViewer = props => {
                     },
                 };
 
-                notifyAddMarkup(markup_data);
-                dispatch(addContentMarkUps(markup_data));
-                // setActiveFabricObject(null);
+                if(isEventControl.current){
+                    notifyAddMarkup(markup_data);
+                    dispatch(addContentMarkUps(markup_data));
+                    dispatch(updateSpaceContentMarkup(markup_data));
+                }
+                else{
+                    fabricObject.current.remove(target);
+                }
             } else {
                 fabricObject.current.remove(target);
             }
@@ -1094,7 +1107,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-        canvas.discardActiveObject();
+        
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
@@ -1104,6 +1117,7 @@ const ImageViewer = props => {
         } else {
             canvas.renderAll();
         }
+        canvas.discardActiveObject();
     };
 
     const removeObject = id => {
@@ -1143,6 +1157,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
@@ -1152,6 +1167,7 @@ const ImageViewer = props => {
                     mode: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
+                dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: element.id }));
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
@@ -1159,6 +1175,7 @@ const ImageViewer = props => {
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
+                dispatch(updateSpaceContentMarkup(element));
             }
         }
         fabricObject.current.on('object:added', handleAddedObject);
@@ -1183,6 +1200,7 @@ const ImageViewer = props => {
 
     const handleReset = () => {
         cleanObject();
+        dispatch(cleanSpaceContentMarkup(content.info.id));
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({
@@ -1204,6 +1222,7 @@ const ImageViewer = props => {
         };
 
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
 
         if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
@@ -1358,6 +1377,7 @@ const ImageViewer = props => {
             },
         };
         notifyUpdateNavigation(control_data);
+        dispatch(setSpaceContentControlPan(control_data.content_id, control_data.data.point_ratio));
     };
 
     const mouseUpHandler = function () {

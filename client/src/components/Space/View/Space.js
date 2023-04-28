@@ -288,7 +288,7 @@ const Space = props => {
                     },
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents,
+                    subContents: result.contents[key].subContents,
                     isFollow: true,
                 };
                 delete result.contents[key].control.is_play;
