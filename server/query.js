@@ -3884,6 +3884,7 @@ const query = {
            SELECT updated.id as id, 
                 updated.space_id,
                 updated.resource_id,
+                updated.user_id,
                 CT.name as type,
                 bc.title,
                 bc.description,
