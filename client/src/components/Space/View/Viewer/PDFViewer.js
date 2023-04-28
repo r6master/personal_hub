@@ -165,7 +165,9 @@ const PDFViewer = props => {
         for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
         }
-        dispatch(resetContentMarkUps());
+        for(let markup of content.markups){
+            dispatch(updateContentMarkUps(markup))
+        }
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 

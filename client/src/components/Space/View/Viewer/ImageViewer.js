@@ -25,7 +25,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlZoom,
-    setSpaceContentControlPan
+    setSpaceContentControlPan,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -90,7 +90,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
@@ -114,9 +114,11 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
-        dispatch(resetContentMarkUps());
+        for (let markup of content.markups) {
+            dispatch(updateContentMarkUps(markup));
+        }
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
@@ -977,12 +979,11 @@ const ImageViewer = props => {
                     },
                 };
 
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObject.current.remove(target);
                 }
             } else {
@@ -1217,7 +1218,9 @@ const ImageViewer = props => {
         };
 
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
+        dispatch(
+            setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100),
+        );
 
         if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
