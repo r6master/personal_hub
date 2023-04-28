@@ -79,6 +79,7 @@ const PDFViewer = props => {
     const isRendering = React.useRef(false);
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
+    const isEventControl = React.useRef(false);
 
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
     const localZoom = React.useRef(1.00);
@@ -137,7 +138,7 @@ const PDFViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl || !content.control.syncRatio) return;
+        if (content.isFollow == false || isControl || !content.control.syncRatio) return;
 
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage + 1);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage + 1);
@@ -1799,7 +1800,7 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = targetZoom => {
-        if (isControl || (!isControl && !isFollow)) {
+        if (isControl || (!isControl && content.isFollow == false)) {
             applyZoom(targetZoom);
 
             sendPan();
