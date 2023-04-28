@@ -580,6 +580,9 @@ const Space = props => {
             if (deletedSplitContent) {
                 setIsSplitView(false);
                 // dispatch(removeSpaceSplitScreen());
+                if (space.users.controller === currentUser.data.id) {
+                    dispatch(setSpaceActivatedContent(space.contents[space.contents.length - 1]));
+                }
                 notifyRemoveSplitContent();
             }
         }
@@ -1317,12 +1320,13 @@ const Space = props => {
                                                         type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
-                                                    {space.activatedContent.info.type === 'camera'
+                                                    {/* {space.activatedContent.info.type === 'camera'
                                                         ? `${space.activatedContent.openBy.name}'s Cam`
                                                         : space.activatedContent.info.type ===
                                                           'screen_share'
                                                         ? `${space.activatedContent.openBy.name}'s Screen`
-                                                        : space.activatedContent.info?.title}
+                                                        : space.activatedContent.info?.title} */}
+                                                    {types.CONTENT_TITLE(space.activatedContent)}
                                                 </span>
                                             ) : null}
 

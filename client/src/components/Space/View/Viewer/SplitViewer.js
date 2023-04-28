@@ -143,13 +143,12 @@ const SplitViewer = props => {
 
         if (
             !activeSpaceContentRef.current.spaceContentId ||
-            !splitContents ||
             isSameAsLeftContent ||
             isSameAsRightContent
         )
             return;
 
-        activeContentOnSplitWindow();
+        activateContentOnSplitWindow();
         handleTwoWebRTCError();
     }, [space.contents]);
 
@@ -168,39 +167,33 @@ const SplitViewer = props => {
         handleWebRTCResize();
     }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
 
-    const activeContentOnSplitWindow = () => {
+    const activateContentOnSplitWindow = () => {
         const leftContent = splitContentsRef.current[0];
         const rightContent = splitContentsRef.current[1];
-
+        const newContent = splitWindowRatio => {
+            return {
+                id: activeSpaceContentRef.current.spaceContentId,
+                screen_ratio: splitWindowRatio,
+                type: activeSpaceContentRef.current.info.type,
+            };
+        };
+        // 왼쪽 화면 처리
         if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
-            const newContents = [
-                {
-                    id: activeSpaceContentRef.current.spaceContentId,
-                    screen_ratio: leftContent.screen_ratio,
-                    type: activeSpaceContentRef.current.info.type,
-                },
-                rightContent,
-            ];
+            const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
-            notifySplitContent(JSON.stringify(newContents));
-            dispatch(updateSpaceSplitScreen(newContents));
+            notifySplitContent(JSON.stringify(updatedSplitContents));
+            dispatch(updateSpaceSplitScreen(updatedSplitContents));
 
-            splitContentsRef.current = newContents;
+            splitContentsRef.current = updatedSplitContents;
         }
+        // 오른쪽 화면 처리
         if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
-            const newContents = [
-                leftContent,
-                {
-                    id: activeSpaceContentRef.current.spaceContentId,
-                    screen_ratio: rightContent.screen_ratio,
-                    type: activeSpaceContentRef.current.info.type,
-                },
-            ];
+            const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
-            notifySplitContent(JSON.stringify(newContents));
-            dispatch(updateSpaceSplitScreen(newContents));
+            notifySplitContent(JSON.stringify(updatedSplitContents));
+            dispatch(updateSpaceSplitScreen(updatedSplitContents));
 
-            splitContentsRef.current = newContents;
+            splitContentsRef.current = updatedSplitContents;
         }
     };
 
@@ -368,7 +361,7 @@ const SplitViewer = props => {
         }
     };
 
-    const renderContents = content => {
+    const renderContents = (content, windowNumber) => {
         if (!content || !space.activatedContent) return;
         if (
             content.info?.type === types.IMAGE_TOOL ||
@@ -385,6 +378,12 @@ const SplitViewer = props => {
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
+                    splitScreenId={
+                        windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
+                    }
+                    isActiveSplitContent={
+                        activeSpaceContentRef.current?.info.id === content?.info.id
+                    }
                 />
             );
         }
@@ -401,6 +400,12 @@ const SplitViewer = props => {
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
+                    splitScreenId={
+                        windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
+                    }
+                    isActiveSplitContent={
+                        activeSpaceContentRef.current?.info.id === content?.info.id
+                    }
                 />
             );
         }
@@ -473,11 +478,17 @@ const SplitViewer = props => {
             return spaceContent.info.id === splitContents[nonActiveScreen]?.id;
         });
 
-        // spllit contents가 둘다 null
+        // split contents가 둘다 null
         if (!checkIfContentExist) {
             splitContentsRef.current = null;
             setIsSplitView(false);
-            return dispatch(resetSpaceActivatedContent());
+            if (isControl) {
+                dispatch(setSpaceActivatedContent(space.contents[space.contents.length - 1]));
+                notifyActivateContent(space.contents[space.contents.length - 1].info.id);
+            }
+            return;
+
+            // return dispatch(resetSpaceActivatedContent());
         }
 
         if (splitContents && splitContents[nonActiveScreen]?.id && space.contents.length !== 0) {
@@ -515,13 +526,63 @@ const SplitViewer = props => {
         </div>
     );
 
+    const renderContentTabMenu = content => (
+        <div className="ContentTab">
+            {isControl ? (
+                <div className={`ContentTabButton `} onClick={handleOpenTabMenu}>
+                    <MeatBallsMenu color="#E6E6E6" />
+                </div>
+            ) : (
+                <div style={{ height: '24px' }}></div>
+            )}
+            <div className="Body2 ContentTabTitle">
+                <ContentIcon type={content.info?.type} size={24} />
+                <span>{types.CONTENT_TITLE(content)}</span>
+            </div>
+
+            <Popover
+                open={contentTabMenuAnchor ? true : false}
+                anchorEl={contentTabMenuAnchor}
+                PaperProps={{
+                    sx: contentTapMenuStyle,
+                }}
+                onClose={() => {
+                    setContentTabMenuAnchor(null);
+                }}
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'center',
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'center',
+                }}
+            >
+                <div className="ContentTabMenu">
+                    <div
+                        className={`ContentTabMenuButton ${
+                            splitContents[1]?.id === null ? 'Disabled' : ''
+                        }`}
+                        onClick={handleScreenSwitch}
+                    >
+                        <Switch />
+                        <span className="Body1">Switch</span>
+                    </div>
+                    <div className="ContentTabMenuButton" onClick={handleEndSplit}>
+                        <EndSplit />
+                        <span className="Body1">End Split</span>
+                    </div>
+                </div>
+            </Popover>
+        </div>
+    );
+
     return (
         <div className="SplitViewer" ref={splitViewer}>
             {splitContents && split_screen !== null && splitContentsRef.current !== null ? (
                 <Allotment ref={windowRef}>
                     {splitContents?.map((splitContent, index) => {
                         const content = space.contents.find(content => {
-                            if (!content?.info) return;
                             return content.info.id === splitContent?.id;
                         });
 
@@ -552,72 +613,8 @@ const SplitViewer = props => {
                                 >
                                     {content && content.info.id !== null ? (
                                         <>
-                                            <div className="ContentTab">
-                                                {isControl ? (
-                                                    <div
-                                                        className={`ContentTabButton `}
-                                                        onClick={handleOpenTabMenu}
-                                                    >
-                                                        <MeatBallsMenu color="#E6E6E6" />
-                                                    </div>
-                                                ) : (
-                                                    <div style={{ height: '24px' }}></div>
-                                                )}
-                                                <div className="Body2 ContentTabTitle">
-                                                    <ContentIcon
-                                                        type={content.info?.type}
-                                                        size={24}
-                                                    />
-                                                    <span>
-                                                        {content.info.type === 'camera'
-                                                            ? `${content.openBy.name}'s Cam`
-                                                            : content.info.type === 'screen_share'
-                                                            ? `${content.openBy.name}'s Screen`
-                                                            : content.info?.title}
-                                                    </span>
-                                                </div>
-
-                                                <Popover
-                                                    open={contentTabMenuAnchor ? true : false}
-                                                    anchorEl={contentTabMenuAnchor}
-                                                    PaperProps={{
-                                                        sx: contentTapMenuStyle,
-                                                    }}
-                                                    onClose={() => {
-                                                        setContentTabMenuAnchor(null);
-                                                    }}
-                                                    anchorOrigin={{
-                                                        vertical: 'bottom',
-                                                        horizontal: 'center',
-                                                    }}
-                                                    transformOrigin={{
-                                                        vertical: 'top',
-                                                        horizontal: 'center',
-                                                    }}
-                                                >
-                                                    <div className="ContentTabMenu">
-                                                        <div
-                                                            className={`ContentTabMenuButton ${
-                                                                splitContents[1]?.id === null
-                                                                    ? 'Disabled'
-                                                                    : ''
-                                                            }`}
-                                                            onClick={handleScreenSwitch}
-                                                        >
-                                                            <Switch />
-                                                            <span className="Body1">Switch</span>
-                                                        </div>
-                                                        <div
-                                                            className="ContentTabMenuButton"
-                                                            onClick={handleEndSplit}
-                                                        >
-                                                            <EndSplit />
-                                                            <span className="Body1">End Split</span>
-                                                        </div>
-                                                    </div>
-                                                </Popover>
-                                            </div>
-                                            {renderContents(content)}
+                                            {renderContentTabMenu(content)}
+                                            {renderContents(content, index)}
                                         </>
                                     ) : (
                                         emptyScreen

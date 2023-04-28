@@ -25,7 +25,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlZoom,
-    setSpaceContentControlPan
+    setSpaceContentControlPan,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -53,6 +53,8 @@ const ImageViewer = props => {
         isNoteCapture,
         setNotificationStatus,
         notificationStatus,
+        splitScreenId,
+        isActiveSplitContent,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -90,11 +92,12 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
-    }, []);
+    }, [imageRef.current]);
+    // }, [imageRef.current]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -114,7 +117,7 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
@@ -361,12 +364,17 @@ const ImageViewer = props => {
                 }
 
                 let ratio = 1;
-                let width =
-                    document.getElementsByClassName('ContentsScreen')[0] &&
-                    document.getElementsByClassName('ContentsScreen')[0].clientWidth;
-                let height =
-                    document.getElementsByClassName('ContentsScreen')[0] &&
-                    document.getElementsByClassName('ContentsScreen')[0].clientHeight;
+                let width = !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth;
+
+                let height = !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientHeight;
 
                 if (image.width > width || image.height > height) {
                     if (image.width > image.height) {
@@ -977,12 +985,11 @@ const ImageViewer = props => {
                     },
                 };
 
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObject.current.remove(target);
                 }
             } else {
@@ -1107,7 +1114,7 @@ const ImageViewer = props => {
         object.set({
             scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
         });
-        
+
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
             if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
@@ -1222,7 +1229,9 @@ const ImageViewer = props => {
         };
 
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
+        dispatch(
+            setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100),
+        );
 
         if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
@@ -1264,16 +1273,22 @@ const ImageViewer = props => {
             document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
             let transform = '';
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth <= width
             ) {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
                 imageRef.current.style.justifyContent = 'flex-start';
             }
 
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth > width
             ) {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
                 transform += 'translateX(-50%) ';
@@ -1281,16 +1296,22 @@ const ImageViewer = props => {
             }
 
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
+                !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth <= height
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth <= height
             ) {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
                 imageRef.current.style.alignItem = 'flex-start';
             }
 
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
+                !splitScreenId
+                    ? document.getElementsByClassName('ContentsScreen')[0] &&
+                      document.getElementsByClassName('ContentsScreen')[0].clientWidth > height
+                    : document.getElementById(`${splitScreenId}`) &&
+                      document.getElementById(`${splitScreenId}`).clientWidth > height
             ) {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
                 transform += 'translateY(-50%)';
@@ -1478,8 +1499,8 @@ const ImageViewer = props => {
         let height = originImage.current?.height * zoom.current * 0.01;
         let transform = '';
         if (
-            document.getElementsByClassName('ContentsScreen')[0] &&
-            document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+            document.getElementById(`imageViewer_${content.info.id}`) &&
+            document.getElementById(`imageViewer_${content.info.id}`).clientWidth <= width
         ) {
             if (!imageRef.current || !imageRef.current.style) return;
             document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
@@ -1487,8 +1508,8 @@ const ImageViewer = props => {
         }
 
         if (
-            document.getElementsByClassName('ContentsScreen')[0] &&
-            document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+            document.getElementById(`imageViewer_${content.info.id}`) &&
+            document.getElementById(`imageViewer_${content.info.id}`).clientWidth > width
         ) {
             document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
             transform += 'translateX(-50%) ';
@@ -1496,16 +1517,16 @@ const ImageViewer = props => {
         }
 
         if (
-            document.getElementsByClassName('ContentsScreen')[0] &&
-            document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
+            document.getElementById(`imageViewer_${content.info.id}`) &&
+            document.getElementById(`imageViewer_${content.info.id}`).clientHeight <= height
         ) {
             document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
             imageRef.current.style.alignItem = 'flex-start';
         }
 
         if (
-            document.getElementsByClassName('ContentsScreen')[0] &&
-            document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
+            document.getElementById(`imageViewer_${content.info.id}`) &&
+            document.getElementById(`imageViewer_${content.info.id}`).clientHeight > height
         ) {
             document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
             transform += 'translateY(-50%)';
@@ -1521,7 +1542,13 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
+            <div
+                className="ImageViewer"
+                id={`imageViewer_${content.info.id}`}
+                ref={imageRef}
+                onScroll={handleScrollPage}
+                style={!isActiveSplitContent ? { overflow: 'hidden' } : null}
+            >
                 {Object.keys(toolbar).length !== 0 &&
                     !isNoteCapture &&
                     !isQuickCapture &&

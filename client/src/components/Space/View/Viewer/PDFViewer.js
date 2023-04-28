@@ -23,7 +23,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlPan,
-    setSpaceContentControlZoom
+    setSpaceContentControlZoom,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -54,6 +54,8 @@ const PDFViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
+        splitScreenId,
+        isActiveSplitContent,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -134,10 +136,11 @@ const PDFViewer = props => {
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
+        console.log(document.getElementById(`${splitScreenId}`));
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-        isEventControl.current = isControl
+        isEventControl.current = isControl;
         return () => {
             clearIntervals();
         };
@@ -161,8 +164,8 @@ const PDFViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isEventControl.current = isControl
-        for(let key of Object.keys(fabricObjects)){
+        isEventControl.current = isControl;
+        for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
         }
         dispatch(resetContentMarkUps());
@@ -424,12 +427,16 @@ const PDFViewer = props => {
                             originImages.current = { ...images };
 
                             let ratio = 1;
-                            let width =
-                                document.getElementsByClassName('ContentsScreen')[0] &&
-                                document.getElementsByClassName('ContentsScreen')[0].clientWidth;
-                            let height =
-                                document.getElementsByClassName('ContentsScreen')[0] &&
-                                document.getElementsByClassName('ContentsScreen')[0].clientHeight;
+                            let width = !splitScreenId
+                                ? document.getElementsByClassName('ContentsScreen')[0] &&
+                                  document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                                : document.getElementById(`${splitScreenId}`) &&
+                                  document.getElementById(`${splitScreenId}`).clientWidth;
+                            let height = !splitScreenId
+                                ? document.getElementsByClassName('ContentsScreen')[0] &&
+                                  document.getElementsByClassName('ContentsScreen')[0].clientHeight
+                                : document.getElementById(`${splitScreenId}`) &&
+                                  document.getElementById(`${splitScreenId}`).clientHeight;
 
                             if (originImages.current[1].width > originImages.current[1].height) {
                                 ratio = width / originImages.current[1].width;
@@ -609,10 +616,13 @@ const PDFViewer = props => {
     const initFabric = (num, object, url, ratio) => {
         try {
             let result = fabricObjects;
-            let width =
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth;
+            let width = !splitScreenId
+                ? document.getElementsByClassName('ContentsScreen')[0] &&
+                  document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                : document.getElementById(`${splitScreenId}`) &&
+                  document.getElementById(`${splitScreenId}`).clientWidth;
 
+            console.log(width);
             let canvas = new fabric.Canvas(object.id, {
                 width: width,
             });
@@ -1333,12 +1343,11 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                if(isEventControl.current){
+                if (isEventControl.current) {
                     notifyAddMarkup(markup_data);
                     dispatch(addContentMarkUps(markup_data));
                     dispatch(updateSpaceContentMarkup(markup_data));
-                }
-                else{
+                } else {
                     fabricObjects[page].remove(target);
                 }
             } else {
@@ -1475,7 +1484,6 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-            
         } catch (error) {
             console.log(error);
         }
@@ -1904,6 +1912,12 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = result => {
+        console.log(
+            'split screen',
+            document.getElementById(`${splitScreenId}`)?.clientWidth,
+            'contentscreen',
+            document.getElementsByClassName('ContentsScreen')[0].clientWidth,
+        );
         if (result != zoom.current) {
             let control_data = {
                 content_id: content.info.id,
@@ -1912,7 +1926,9 @@ const PDFViewer = props => {
             };
 
             notifyUpdateNavigation(control_data);
-            dispatch(setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100));
+            dispatch(
+                setSpaceContentControlZoom(control_data.content_id, control_data.data.ratio * 100),
+            );
 
             if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);
@@ -1966,15 +1982,21 @@ const PDFViewer = props => {
                 }px)`;
 
                 if (
-                    document.getElementsByClassName('ContentsScreen')[0] &&
-                    document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                    !splitScreenId
+                        ? document.getElementsByClassName('ContentsScreen')[0] &&
+                          document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                        : document.getElementById(`${splitScreenId}`) &&
+                          document.getElementById(`${splitScreenId}`).clientWidth <= width
                 ) {
                     tempDiv[value].style.left = '0px';
                 }
 
                 if (
-                    document.getElementsByClassName('ContentsScreen')[0] &&
-                    document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                    !splitScreenId
+                        ? document.getElementsByClassName('ContentsScreen')[0] &&
+                          document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                        : document.getElementById(`${splitScreenId}`) &&
+                          document.getElementById(`${splitScreenId}`).clientWidth > width
                 ) {
                     tempDiv[value].style.left = '50%';
                     tempDiv[value].style.transform =
@@ -2241,6 +2263,7 @@ const PDFViewer = props => {
                 id={`pdfViewer_${content.info.id}`}
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
+                style={!isActiveSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
                     !isNoteCapture &&
@@ -2259,8 +2282,12 @@ const PDFViewer = props => {
                                 onRedo={handleRedo}
                                 onReset={handleReset}
                                 orginWidth={
-                                    document.getElementsByClassName('ContentsScreen')[0] &&
-                                    document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                                    !splitScreenId
+                                        ? document.getElementsByClassName('ContentsScreen')[0] &&
+                                          document.getElementsByClassName('ContentsScreen')[0]
+                                              .clientWidth
+                                        : document.getElementById(`${splitScreenId}`) &&
+                                          document.getElementById(`${splitScreenId}`).clientWidth
                                 }
                                 activeObject={activeFabricObject}
                             />
