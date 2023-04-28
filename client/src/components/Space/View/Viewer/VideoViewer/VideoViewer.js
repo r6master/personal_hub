@@ -155,7 +155,6 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
-            // // initFabric();
         } else {
             if (document.getElementById('video-' + content.info.id)) {
                 document.getElementById('video-' + content.info.id).remove();
@@ -669,13 +668,15 @@ const VideoViewer = props => {
     };
 
     const applyControl = element => {
-        try{
+        try {
             const observedVideoElement = ref && ref.current;
             if (element.isPlay === true) {
                 if (
-                    element.timeline - observedVideoElement.currentTime > 0.5
-                )
+                    element.timeline - observedVideoElement.currentTime > 0.5 ||
+                    element.timeline - observedVideoElement.currentTime < -0.5
+                ) {
                     observedVideoElement.currentTime = element.timeline;
+                }
                 observedVideoElement.play();
                 setIsPlay(true);
             } else if (element.isPlay === false) {
@@ -683,10 +684,7 @@ const VideoViewer = props => {
                 observedVideoElement.pause();
                 setIsPlay(false);
             }
-        }
-        catch(e){
-
-        }
+        } catch (e) {}
     };
 
     const handlePlayChange = timeline => {
@@ -945,52 +943,52 @@ const VideoViewer = props => {
                             }}
                         />
                     ) : null}
-                    </div>
-                    <div className="BottomFrame">
-                        {content.subContents && content.subContents.length > 0 ? (
-                            <>
-                                {isControl === true && (
-                                    <button
-                                        className="Button"
-                                        onClick={e => {
-                                            handlePreviousChapter();
-                                            e.stopPropagation();
-                                        }}
-                                        disabled={
-                                            activeChapter &&
-                                            activeChapter.id === content.subContents[0]?.id
-                                        }
-                                    >
-                                        <PreviousIcon size={32} color="#FFFFFF" />
-                                        <label className="ButtonText3">Previous</label>
-                                    </button>
-                                )}
-
-                                <label className="Body1 ChapterTitle">
-                                    {activeChapter && activeChapter.title}
-                                </label>
-
-                                {isControl === true && (
-                                    <button
-                                        className="Button"
-                                        onClick={e => {
-                                            handleNextChapter();
-                                            e.stopPropagation();
-                                        }}
-                                        disabled={
-                                            activeChapter &&
-                                            activeChapter.id ===
-                                                content.subContents[content.subContents.length - 1]?.id
-                                        }
-                                    >
-                                        <NextIcon size={32} color="#FFFFFF" />
-                                        <label className="ButtonText3">Next</label>
-                                    </button>
-                                )}
-                            </>
-                        ) : null}
-                    </div>
                 </div>
+                <div className="BottomFrame">
+                    {content.subContents && content.subContents.length > 0 ? (
+                        <>
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handlePreviousChapter();
+                                        e.stopPropagation();
+                                    }}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id === content.subContents[0]?.id
+                                    }
+                                >
+                                    <PreviousIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Previous</label>
+                                </button>
+                            )}
+
+                            <label className="Body1 ChapterTitle">
+                                {activeChapter && activeChapter.title}
+                            </label>
+
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleNextChapter();
+                                        e.stopPropagation();
+                                    }}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id ===
+                                            content.subContents[content.subContents.length - 1]?.id
+                                    }
+                                >
+                                    <NextIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Next</label>
+                                </button>
+                            )}
+                        </>
+                    ) : null}
+                </div>
+            </div>
             {isLoading && <PageLoading />}
         </div>
     );

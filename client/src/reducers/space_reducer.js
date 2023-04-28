@@ -607,7 +607,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
-            if (!payload || !payload.content_id) return;
+            if (!payload || !payload.content_id) return state;
             let contents = state.contents;
             const idx = contents.findIndex(element => element.info.id === payload.content_id);
             let content = contents[idx];
@@ -1029,7 +1029,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_SPLIT_SCREEN: {
-            // let split_screen = state.space_option?.split_screen;
             return {
                 ...state,
                 space_option: {
