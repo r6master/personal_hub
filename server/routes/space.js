@@ -368,6 +368,7 @@ module.exports = (app) => {
                     y: 0,
                   },
             zoom: zoom && zoom.data.ratio * 100,
+            sync_ratio: pan && pan.data.sync_ratio,
             is_play: timeline && timeline.data.isPlay,
             timeline: timeline && timeline.data.timeline,
           },
