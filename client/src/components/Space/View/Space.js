@@ -149,14 +149,14 @@ const Space = props => {
     });
 
     React.useEffect(() => {
-        setIsMute(space.users.attendees[currentUser.id]?.status.mute);
+        setIsMute(space.attendees[currentUser.id]?.status.mute);
     }, [currentUser]);
 
     React.useEffect(() => {
-        if (space.users.controller !== currentUser.data.id && isSplitView) {
+        if (space.controller !== currentUser.data.id && isSplitView) {
             setIsContentList(false);
         }
-    }, [space.users.controller]);
+    }, [space.controller]);
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
@@ -227,141 +227,23 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            // console.log(result.contents);
-            const contents = result.contents?.map(content => {
-                const { space_content_id, ...spaceContent } = content;
-                spaceContent['spaceContentId'] = space_content_id;
-                return spaceContent;
-            });
-            console.log('============', contents);
-            result = {
-                info: {
-                    ...result.info,
-                    companyId: result.info.company_id,
-                    privacyLevel: result.info.privacy_level,
-                },
-                users: result.users,
-                contents: contents,
-                notes: result.notes,
-                space_option: result.space_option,
-                agora: {
-                    ...result.agora,
-                    agoraAppid: result.agora.agora_appid,
-                    agoraChannelName: result.agora.agora_channel_name,
-                },
-            };
-
-            delete result.info.company_id;
-            delete result.info.privacy_level;
-            delete result.agora.agora_appid;
-            delete result.agora.agora_channel_name;
-
-            for (let id of Object.keys(result.users.attendees)) {
-                result.users.attendees[id] = {
-                    ...result.users.attendees[id],
-                    info: {
-                        firstName: result.users.attendees[id].info.first_name,
-                        lastName: result.users.attendees[id].info.last_name,
-                        email: result.users.attendees[id].info.email,
-                        profileUrl: result.users.attendees[id].info.profile_url,
-                    },
-                    status: {
-                        networkStream: null,
-                        speaking: null,
-                        mute: false,
-                        videoTrack: null,
-                        audioTrack: null,
-                    },
-                };
-            }
-
-            for (let key in result.contents) {
-                result.contents[key] = {
-                    ...result.contents[key],
-                    info: {
-                        ...result.contents[key].info,
-                        thumbnailUrl: result.contents[key].info.thumbnail_url,
-                    },
-                    control: {
-                        ...result.contents[key].control,
-                        isPlay: result.contents[key].control.is_play,
-                    },
-                    openBy: result.contents[key].open_by,
-                    isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents,
-                    isFollow: true,
-                }
-
-                if(result.contents[key].control.sync_ratio) {
-                    result.contents[key].control.syncRatio = result.contents[key].control.sync_ratio;
-                    delete result.contents[key].sync_ratio;
-                }
-                
-                delete result.contents[key].control.is_play;
-                delete result.contents[key].open_by;
-                delete result.contents[key].is_activated;
-                delete result.contents[key].sub_contents;
-            }
-
-            for (let key in result.notes) {
-                let threads = [];
-                for (let thread of result.notes[key].thread.data) {
-                    threads.push({
-                        id: thread.id,
-                        noteItemId: thread.note_item_id,
-                        timeCreated: thread.time_created,
-                        reply: thread.reply,
-                        createBy: {
-                            id: thread.create_by.id,
-                            firstName: thread.create_by.first_name,
-                            lastName: thread.create_by.last_name,
-                            profileUrl: thread.create_by.profile_url,
-                        },
-                        isRead: thread.is_read,
-                    });
-                }
-
-                result.notes[key] = {
-                    ...result.notes[key],
-                    timeCreated: result.notes[key].time_created,
-                    timeUpdated: result.notes[key].time_updated,
-                    isRead: result.notes[key].is_read,
-                    openBy: {
-                        ...result.notes[key].open_by,
-                        profileUrl: result.notes[key].open_by.profile_url,
-                    },
-                    thread: {
-                        ...result.notes[key].thread,
-                        count_unread: result.notes[key].thread.count_unread,
-                        time_last_thread: result.notes[key].thread.time_last_thread,
-                        data: threads,
-                    },
-                };
-                delete result.notes[key].time_created;
-                delete result.notes[key].open_by;
-                delete result.notes[key].time_updated;
-                delete result.notes[key].is_read;
-            }
-
             result.notes = {
                 selectedNote: {},
                 data: result.notes,
             };
 
             dispatch(setSpace(result));
-            if (contents.length === 0) {
+            if (result.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
             if (result.contents.length > 0 && !result.space_option?.split_screen) {
-                dispatch(
-                    setSpaceActivatedContent({
-                        ...result.contents[result.contents.length - 1],
-                        isActivated: true,
-                    }),
-                );
+                let content = null;
+                if (result.active_content) {
+                    content = result.contents.find(element => element.info.id === result.active_content);
+                }
+                dispatch(setSpaceActivatedContent(content));
             }
 
-            // dispatch(resetSpaceActivatedContent());
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -448,22 +330,22 @@ const Space = props => {
     };
 
     const renderAvatar = space => {
-        if (Object.keys(space.users.attendees).length === 0) return;
+        if (Object.keys(space.attendees).length === 0) return;
 
         try {
             const result = [];
 
-            if (Object.keys(space.users.attendees).indexOf(space.users.controller) >= 0) {
+            if (Object.keys(space.attendees).indexOf(space.controller) >= 0) {
                 result.push(
-                    <div key={space.users.controller} className="Avatar">
+                    <div key={space.controller} className="Avatar">
                         <UserAvatar
                             user={{
                                 first_name:
-                                    space.users.attendees[space.users.controller].info.firstName,
+                                    space.attendees[space.controller].info.first_name,
                                 last_name:
-                                    space.users.attendees[space.users.controller].info.lastName,
+                                    space.attendees[space.controller].info.last_name,
                                 profile_url:
-                                    space.users.attendees[space.users.controller].info.profileUrl,
+                                    space.attendees[space.controller].info.profile_url,
                             }}
                             size={50}
                             isController={true}
@@ -473,16 +355,16 @@ const Space = props => {
             }
 
             let ncUser = [];
-            for (let key in space.users.attendees) {
-                if (key !== space.users.controller) {
-                    ncUser.push({ ...space.users.attendees[key].info, id: key });
+            for (let key in space.attendees) {
+                if (key !== space.controller) {
+                    ncUser.push({ ...space.attendees[key].info, id: key });
                 }
             }
 
             const ncUserLimit = 4;
             const tmp = ncUser.slice(ncUserLimit - 1);
             const userTitle = tmp.map((t, i) => (
-                <div key={i}>{`${t.firstName} ${t.lastName} \n`}</div>
+                <div key={i}>{`${t.first_name} ${t.last_name} \n`}</div>
             ));
 
             for (let i = 0; i < ncUser.length; i++) {
@@ -504,9 +386,9 @@ const Space = props => {
                 let tempAvatar = (
                     <UserAvatar
                         user={{
-                            first_name: ncUser[i].firstName,
-                            last_name: ncUser[i].lastName,
-                            profile_url: ncUser[i].profileUrl,
+                            first_name: ncUser[i].first_name,
+                            last_name: ncUser[i].last_name,
+                            profile_url: ncUser[i].profile_url,
                         }}
                         size={50}
                     />
@@ -560,7 +442,7 @@ const Space = props => {
     };
 
     const handleMicClick = value => {
-        let attendees = space.users.attendees;
+        let attendees = space.attendees;
         let user = {
             [currentUser.data.id]: {
                 ...attendees[currentUser.data.id],
@@ -586,7 +468,7 @@ const Space = props => {
             if (deletedSplitContent) {
                 setIsSplitView(false);
                 // dispatch(removeSpaceSplitScreen());
-                if (space.users.controller === currentUser.data.id) {
+                if (space.controller === currentUser.data.id) {
                     dispatch(setSpaceActivatedContent(space.contents[space.contents.length - 1]));
                 }
                 notifyRemoveSplitContent();
@@ -718,7 +600,7 @@ const Space = props => {
                     >
                         <ImageViewer
                             content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
+                            isControl={space.controller === currentUser.data.id}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             isNoteCapture={isNoteCapture}
@@ -738,7 +620,7 @@ const Space = props => {
                     >
                         <PDFViewer
                             content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
+                            isControl={space.controller === currentUser.data.id}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             isNoteCapture={isNoteCapture}
@@ -758,7 +640,7 @@ const Space = props => {
                     >
                         <VideoViewer
                             content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
+                            isControl={space.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             isQuickCapture={isQuickCapture}
@@ -771,23 +653,6 @@ const Space = props => {
                     </div>,
                 );
             }
-            // if (space.contents[i].info.type === types.AR_CAM_TOOL) {
-            //     result.push(
-            //         <WebRTC
-            //             isMute={isMute}
-            //             setNotificationStatus={setNotificationStatus}
-            //             currentUserID={currentUser.data.id}
-            //             onOpenShareVideoSteam={handleOpenShareVideoSteam}
-            //             isShareVideoStream={isShareVideoStream}
-            //             isComponentReset={isComponentReset}
-            //             isQuickCapture={isQuickCapture}
-            //             isNoteCapture={isNoteCapture}
-            //             setIsQuickCapture={setIsQuickCapture}
-            //             isSound={isSound}
-            //             isControl={space.users.controller === currentUser.data.id}
-            //         />,
-            //     );
-            // }
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
@@ -797,29 +662,12 @@ const Space = props => {
                     >
                         <BundleViewer
                             content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
+                            isControl={space.controller === currentUser.data.id}
                             spaceID={space.info.id}
                         />
                     </div>,
                 );
             }
-
-            // if (
-            //     space.contents[i].info.module_name !== 'zinnoGLASS' &&
-            //     space.contents[i].info.type === types.AR_CAM_TOOL
-            // ) {
-            //     result.push(
-            //         <div
-            //             className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
-            //             key={space.contents[i].id}
-            //         >
-            //             <CamImageViewer
-            //                 content={space.contents[i]}
-            //                 isControl={space.users.controller === currentUser.data.id}
-            //             />
-            //         </div>,
-            //     );
-            // }
         }
 
         return result;
@@ -880,7 +728,7 @@ const Space = props => {
                 }
                 key={space.info.id}
             >
-                {space.users.controller === currentUser.data.id ? (
+                {space.controller === currentUser.data.id ? (
                     <div
                         className={
                             isContentList
@@ -917,7 +765,7 @@ const Space = props => {
                                         key={element.info.id}
                                         content={element}
                                         onClick={handleContentCloseClick}
-                                        isControl={space.users.controller === currentUser.data.id}
+                                        isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
                                     />
                                 );
@@ -987,14 +835,14 @@ const Space = props => {
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
-                                    space.users.controller !== currentUser.data.id ||
+                                    space.controller !== currentUser.data.id ||
                                     space.contents?.length === 0 ||
                                     isSplitView
                                 }
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
-                                            space.users.controller !== currentUser.data.id ||
+                                            space.controller !== currentUser.data.id ||
                                             space.contents?.length === 0 ||
                                             isSplitView
                                                 ? '0.6'
@@ -1005,7 +853,7 @@ const Space = props => {
                             />
                         }
                         {activatedContent?.isActivated &&
-                            space.users.controller !== currentUser.data.id &&
+                            space.controller !== currentUser.data.id &&
                             (activatedContent.info.type === types.IMAGE_TOOL ||
                                 activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
                                 activatedContent.info.type === types.PDF_TOOL) && (
@@ -1059,7 +907,7 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsNotes}
                         setisNoteCapture={setisNoteCapture}
-                        isControl={space.users.controller === currentUser.data.id}
+                        isControl={space.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
                     />
                 )}
@@ -1132,7 +980,7 @@ const Space = props => {
         ];
 
         dispatch(resetSpaceActivatedContent());
-        if (space.users.controller === currentUser.data.id) {
+        if (space.controller === currentUser.data.id) {
             notifySplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
         }
@@ -1148,7 +996,7 @@ const Space = props => {
                                 className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
                                 onClick={handleContentListOpen}
                                 disabled={
-                                    isSplitView && space.users.controller !== currentUser.data.id
+                                    isSplitView && space.controller !== currentUser.data.id
                                 }
                             >
                                 {isContentList ? (
@@ -1166,11 +1014,11 @@ const Space = props => {
                                     className="Body2 AttendeesButton"
                                     onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                 >
-                                    {space.users.attendees &&
-                                        (Object.keys(space.users.attendees).length === 1
+                                    {space.attendees &&
+                                        (Object.keys(space.attendees).length === 1
                                             ? '1 Participant'
                                             : `${
-                                                  Object.keys(space.users.attendees).length
+                                                  Object.keys(space.attendees).length
                                               } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
@@ -1180,7 +1028,7 @@ const Space = props => {
                             <button
                                 className="SpaceControlButton"
                                 onClick={handleTakeControlClick}
-                                disabled={space.users.controller === currentUser.data.id}
+                                disabled={space.controller === currentUser.data.id}
                             >
                                 <span className="ButtonText2">Control</span>
                             </button>
@@ -1294,7 +1142,7 @@ const Space = props => {
                             >
                                 {isSplitView ? (
                                     <SplitViewer
-                                        isControl={space.users.controller === currentUser.data.id}
+                                        isControl={space.controller === currentUser.data.id}
                                         setIsSplitView={setIsSplitView}
                                         isSplitView={isSplitView}
                                         isFollow={activatedContent?.isFollow}
@@ -1306,7 +1154,7 @@ const Space = props => {
                                 ) : (
                                     <>
                                         <div className="ContentTab">
-                                            {space.users.controller === currentUser.data.id ? (
+                                            {space.controller === currentUser.data.id ? (
                                                 <div
                                                     className={`ContentTabButton ${
                                                         isContentTabMenu ? 'ContentTabMenuOn' : null
@@ -1326,12 +1174,6 @@ const Space = props => {
                                                         type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
-                                                    {/* {space.activatedContent.info.type === 'camera'
-                                                        ? `${space.activatedContent.openBy.name}'s Cam`
-                                                        : space.activatedContent.info.type ===
-                                                          'screen_share'
-                                                        ? `${space.activatedContent.openBy.name}'s Screen`
-                                                        : space.activatedContent.info?.title} */}
                                                     {types.CONTENT_TITLE(space.activatedContent)}
                                                 </span>
                                             ) : null}
@@ -1382,7 +1224,7 @@ const Space = props => {
                                         isNoteCapture={isNoteCapture}
                                         setIsQuickCapture={setIsQuickCapture}
                                         isSound={isSound}
-                                        isControl={space.users.controller === currentUser.data.id}
+                                        isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
                                     />
                                 )}
@@ -1419,7 +1261,7 @@ const Space = props => {
                     handleExitSpace();
                 }}
             />
-            {space.users.controller !== currentUser.data.id && (
+            {space.controller !== currentUser.data.id && (
                 <MessageBox
                     title="Leave Space"
                     description="Would you like to leave the space?"
@@ -1432,7 +1274,7 @@ const Space = props => {
                     onCancel={toggleExitModal}
                 />
             )}
-            {space.users.controller === currentUser.data.id && (
+            {space.controller === currentUser.data.id && (
                 <MessageBox
                     title="End Space"
                     description="Would you like to end the space? If you don’t want, you can just leave the space."

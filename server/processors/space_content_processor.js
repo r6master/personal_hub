@@ -44,7 +44,12 @@ const spaceContentOpen = async (space_id, user_id, data) => {
       },
       open_by: {
         id: space_content.rows[0].user_id,
-        name: `${space_content.rows[0].first_name} ${space_content.rows[0].last_name}`,
+        first_name: space_content.rows[0].first_name,
+        last_name: space_content.rows[0].last_name,
+        email: space_content.rows[0].email,
+        profileUrl: await storage.convertResourceAddress(
+          space_content.rows[0].profile_url
+        ),
       },
       markups: space_content_markups.rows,
       control: {
@@ -154,7 +159,12 @@ const spaceCamOpen = async (space_id, user_id, data) => {
       },
       open_by: {
         id: content.rows[0].user_id,
-        name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
+        first_name: content.rows[0].first_name,
+        last_name: content.rows[0].last_name,
+        email: content.rows[0].email,
+        profileUrl: await storage.convertResourceAddress(
+          content.rows[0].profile_url
+        ),
       },
       option: content.rows[0].option,
     };
@@ -194,7 +204,12 @@ const spaceScreenShare = async (space_id, user_id, data) => {
       },
       open_by: {
         id: content.rows[0].user_id,
-        name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
+        first_name: content.rows[0].first_name,
+        last_name: content.rows[0].last_name,
+        email: content.rows[0].email,
+        profileUrl: await storage.convertResourceAddress(
+          content.rows[0].profile_url
+        ),
       },
       option: content.rows[0].option,
     };
@@ -206,17 +221,17 @@ const spaceScreenShare = async (space_id, user_id, data) => {
 };
 
 const spaceContentActivate = async (data) => {
-  const { content_id } = data;
+  const { space_content_id } = data;
   try {
-    await query.get_space_content_controls(content_id);
-    await query.get_space_content_markups(content_id);
-    await query.get_space_content_by_id(content_id);
+    await query.get_space_content_controls(space_content_id);
+    await query.get_space_content_markups(space_content_id);
+    await query.get_space_content_by_id(space_content_id);
 
     const result = {
-      content_id,
+      space_content_id,
     };
 
-    await query.update_last_use_content(content_id);
+    await query.update_last_use_content(space_content_id);
 
     return result;
   } catch (e) {
@@ -228,7 +243,7 @@ const spaceContentAddMarkup = async (data) => {
   if (data) {
     await query.upsert_content_markup(
       data.id,
-      data.content_id,
+      data.space_content_id,
       data.mode,
       data.attribute,
       data.data
@@ -241,24 +256,24 @@ const spaceContentRemove = async (data) => {
 };
 
 const spaceContentRemoveAllMarkup = async (data) => {
-  await query.delete_content_markups(data.content_id);
+  await query.delete_content_markups(data.space_content_id);
 };
 
 const spaceContentAddControl = async (data) => {
-  await query.insert_content_cotrol(data.content_id, data.mode, data.data);
+  await query.insert_content_cotrol(data.space_content_id, data.type, data.data);
 };
 
 const spaceContentClose = async (user_id, data) => {
   try {
     const content = await query.upsert_content_history(
-      data.content_id,
+      data.space_content_id,
       null,
       new Date().toUTCString()
     );
 
     await query.update_last_use_content(content.rows[0].id);
 
-    const result = { content_id: content.rows[0].id };
+    const result = { space_content_id: content.rows[0].id };
     return result;
   } catch (e) {
     console.log(e.message);
@@ -306,7 +321,9 @@ const spaceNoteAdd = async (data) => {
       type: addedNote.rows[0].type,
       open_by: {
         id: addedNote.rows[0].creator_id,
-        name: `${addedNote.rows[0].first_name} ${addedNote.rows[0].last_name}`,
+        first_name: addedNote.rows[0].first_name,
+        last_name:addedNote.rows[0].last_name,
+        email: addedNote.rows[0].email,
         profile_url: await storage.convertResourceAddress(
           addedNote.rows[0].profile_url
         ),
@@ -399,6 +416,7 @@ const spaceNoteThreadAdd = async (data) => {
         id: addedThread.rows[0].creator_id,
         first_name: addedThread.rows[0].first_name,
         last_name: addedThread.rows[0].last_name,
+        email: addedThread.rows[0].email,
         profileUrl: await storage.convertResourceAddress(
           addedThread.rows[0].profile_url
         ),

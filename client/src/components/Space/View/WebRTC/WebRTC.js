@@ -39,7 +39,7 @@ const WebRTC = props => {
     const agoraUser = useSelector(state => state.space.agora.users);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
-    const attendees = useSelector(state => state.space.users.attendees);
+    const attendees = useSelector(state => state.space.attendees);
     const [isCAM, setIsCAM] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,

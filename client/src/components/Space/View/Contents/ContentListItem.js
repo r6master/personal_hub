@@ -13,7 +13,6 @@ const ContentListItem = props => {
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
-    const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -22,11 +21,9 @@ const ContentListItem = props => {
 
     const handleCloseModalOpen = event => {
         event.preventDefault();
-        // event.stopPropagation();
         setAnchorEl(event.currentTarget);
     };
     const handleClose = e => {
-        // e.preventDefault();
         setAnchorEl(null);
     };
 
@@ -49,10 +46,6 @@ const ContentListItem = props => {
     }, [title, content]);
 
     React.useEffect(() => {
-        setIsCloseDropDown(false);
-    }, [content]);
-
-    React.useEffect(() => {
         setIsActivate(false);
     }, [content && content.isActivated]);
 
@@ -70,10 +63,6 @@ const ContentListItem = props => {
         dispatch(setSpaceActivatedContent(content));
     };
 
-    const handleOpenCloseModal = e => {
-        e.preventDefault();
-        setIsCloseDropDown(true);
-    };
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -97,10 +86,10 @@ const ContentListItem = props => {
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
                         value={`opened by ${
-                            content.openBy.id === currentUserID ? 'you' : content.openBy.name
+                            content.open_by.id === currentUserID ? 'you' : `${content.openBy.first_name} ${content.openBy.last_name}`
                         }`}
                         className={
-                            'Caption2 ' + (content.isActivated === true ? 'UserSelect' : 'User')
+                            'Caption2 ' + (content.info.key === space.active_content)
                         }
                     />
                 </div>
@@ -130,7 +119,7 @@ const ContentListItem = props => {
                             {renderThumbnail}
                             <div className="Body1 TitleFrame">{title}</div>
                         </div>
-                        {space.users.controller === currentUserID ? (
+                        {space.controller === currentUserID ? (
                             <>
                                 <div className="CloseDivider"></div>
                                 <div

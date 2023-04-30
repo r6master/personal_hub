@@ -19,6 +19,7 @@ const spaceJoin = async (space_id, user_id) => {
 
     let user = {
       info: {
+        id: space_user.rows[0].user_id,
         first_name: space_user.rows[0].first_name,
         last_name: space_user.rows[0].last_name,
         email: space_user.rows[0].email,
@@ -26,8 +27,8 @@ const spaceJoin = async (space_id, user_id) => {
           space_user.rows[0].profile_url
         ),
       },
-      agora:{
-        uid: uid
+      agora: {
+        uid: uid,
       },
       status: {
         network_stream: null,
@@ -65,8 +66,7 @@ const spaceTakeControl = async (space_id, user_id) => {
     );
 
     const result = {
-      target: receiver.rows[0],
-      giver: giver,
+      controller: user_id,
     };
 
     return result;
@@ -180,9 +180,7 @@ const updateSpaceSplitScreen = async (space_id, data) => {
       data
     );
 
-    const result = [
-      ...option.rows[0].data,
-    ];
+    const result = [...option.rows[0].data];
 
     return result;
   } catch (e) {

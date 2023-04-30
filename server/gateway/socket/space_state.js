@@ -20,7 +20,7 @@ spaces = {
             }
         },
         active_content: uuid,
-        active_window: uuid,
+        controller: uuid,
         contents: [{id, 
             control: {},
             markups:[{ }]

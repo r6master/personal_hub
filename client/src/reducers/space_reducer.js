@@ -44,33 +44,13 @@ const INITIAL_STATE = {
         title: null, //text
         description: null, //text
         address: null, //undefined
-        privacyLevel: null, //uuid
-        host: null, //uuid,
-        privacyLevel: null,
-        companyId: null,
+        privacy_level: null, //uuid
+        company_id: null,
     },
-    users: {
-        controller: null, //uuid
-        attendees: {
-            // id:{ // uuid
-            //     info:{
-            //         firstName,
-            //         lastName,
-            //         email,
-            //         thumbnailUrl
-            //     },
-            //     status:{
-            //         networkSpace:(connected | discronnected | connecting),
-            //         networkWebrtc:(connected | discronnected | connecting),
-            //         networkStream:(connected | discronnected | connecting),
-            //         speaking: double,
-            //         mute: bool,
-            //         videoTrack: MediaStream,
-            //         audioTrack: MediaStream
-            //     }
-            // }
-        },
-    },
+    host: null,
+    controller:null,
+    active_content:null,
+    attendees:{},
     localDevice: {
         mic: {}, // object
         cam: {}, // object
@@ -78,26 +58,40 @@ const INITIAL_STATE = {
     },
     contents: [
         // {
-        //     id: uuid,
+        //     space_content_id: uuid, //space_content table에 등록된 고유 id
         //     info: {
-        //         type,
-        //         title,
-        //         description,
-        //         url,
-        //         thumbnailUrl,
+        //         id: uuid, //space_content table에 등록된 고유 id
+        //         content_id: uuid, //original resource id
+        //         type: text,
+        //         title: text,
+        //         description: text,
+        //         url: text,
+        //         thumbnail_url: text,
+        //         extension
         //     },
-        //     subContents, //bundle, chapter,
-        //     openBy: {
-        //          id: uuid,
-        //          name: text
+        //     option:{
+        //         //content에 따라 상이
+        //         width: integer,
+        //         height: integer,
+        //         is_ar: bool
+        //     }
+        //     sub_contents:[],
+        //     open_by: {
+        //         id: uuid,
+        //         first_name: text
+        //         last_name: text,
+        //         email,
+        //         profile_url
         //     },
-        //     isActivated: bool,
         //     control: {
-        //         page,
-        //         zoom,
-        //         pan,
-        //         isPlay,
-        //         timeline
+        //         page: integer,
+        //         zoom: double,
+        //         pan:{
+        //           x: double,
+        //           y: double
+        //         },
+        //         is_play: bool,
+        //         timeline: string
         //     },
         //     markups: [
         //         {
@@ -121,8 +115,7 @@ const INITIAL_STATE = {
         //             },
         //         },
         //     ],
-        //     isFollow:true
-        // },
+        // }
     ],
     activatedContent: {
         space_content_id: null, //uuid
@@ -132,14 +125,16 @@ const INITIAL_STATE = {
             title: null, //text
             description: null, //text
             url: null, //text
-            thumbnailUrl: null, //text
+            thumbnail_url: null, //text
         },
-        subContents: null, //bundle, chapter
-        openBy: {
+        sub_contents: null, //bundle, chapter
+        open_by: {
             id: null, //uuid
-            name: null,
+            email: null, //text
+            first_name: null, //text
+            last_name: null, //text
+            profile_url: null //text
         },
-        isActivated: false, //bool
         option: {
             //width,
             //height,
@@ -152,7 +147,7 @@ const INITIAL_STATE = {
                 x: 0.5,
                 y: 0,
             },
-            isPlay: null,
+            is_play: null,
             timeline: null,
         },
         markups: [
@@ -224,11 +219,9 @@ const INITIAL_STATE = {
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case SET_SPACE:
-            let activated = payload.contents?.find(el => el.isActivated === true);
             return {
                 ...state,
                 ...payload,
-                activatedContent: activated ? activated : {},
             };
 
         case RESET_SPACE:
@@ -237,10 +230,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_CONTROLLER: {
             return {
                 ...state,
-                users: {
-                    ...state.users,
-                    controller: payload,
-                },
+                controller: payload,
             };
         }
 
@@ -254,29 +244,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_USER: {
-            let users = state.users;
+            let attendees = state.attendees;
             let key = Object.keys(payload)[0];
-            users.attendees = {
-                ...users.attendees,
+            attendees = {
+                ...attendees,
                 [key]: {
-                    ...users.attendees[key],
+                    ...attendees[key],
                     ...payload[key],
                 },
             };
 
             return {
                 ...state,
-                users: users,
+                attendees: attendees,
             };
         }
 
         case REMOVE_SPACE_USER: {
-            let users = state.users;
-            delete users.attendees[payload];
+            let attendees = state.attendees;
+            delete attendees[payload];
 
             return {
                 ...state,
-                users: users,
+                attendees: attendees,
             };
         }
 
