@@ -87,7 +87,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
 
       content.info.title = bundle.rows[0].title;
       content.info.description = bundle.rows[0].description;
-      content.subContents = resources;
+      content.sub_contents = resources;
     } else if (space_content.rows[0].type === 'video') {
       let chapters = [];
       const chapter = await query.get_video_chapter_list(
@@ -244,7 +244,7 @@ const spaceContentAddMarkup = async (data) => {
     await query.upsert_content_markup(
       data.id,
       data.space_content_id,
-      data.mode,
+      data.type,
       data.attribute,
       data.data
     );

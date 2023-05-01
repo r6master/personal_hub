@@ -121,7 +121,6 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const contentListRef = React.useRef(null);
-    const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
@@ -160,7 +159,6 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
-        // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);
 
     // initialize space
@@ -228,7 +226,7 @@ const Space = props => {
 
         if (is_success) {
             result.notes = {
-                selectedNote: {},
+                selected_note: {},
                 data: result.notes,
             };
 
@@ -239,7 +237,9 @@ const Space = props => {
             if (result.contents.length > 0 && !result.space_option?.split_screen) {
                 let content = null;
                 if (result.active_content) {
-                    content = result.contents.find(element => element.info.id === result.active_content);
+                    content = result.contents.find(
+                        element => element.info.id === result.active_content,
+                    );
                 }
                 dispatch(setSpaceActivatedContent(content));
             }
@@ -312,7 +312,7 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true);
-        const content = space.contents.find(element => element.isActivated === true);
+        const content = space.contents.find(element => element.info.id === space.active_content);
         nofityTakeControl();
         if (content) {
             notifyActivateContent(content.info.id);
@@ -340,12 +340,9 @@ const Space = props => {
                     <div key={space.controller} className="Avatar">
                         <UserAvatar
                             user={{
-                                first_name:
-                                    space.attendees[space.controller].info.first_name,
-                                last_name:
-                                    space.attendees[space.controller].info.last_name,
-                                profile_url:
-                                    space.attendees[space.controller].info.profile_url,
+                                first_name: space.attendees[space.controller].info.first_name,
+                                last_name: space.attendees[space.controller].info.last_name,
+                                profile_url: space.attendees[space.controller].info.profile_url,
                             }}
                             size={50}
                             isController={true}
@@ -426,7 +423,7 @@ const Space = props => {
         if (!isNotes) {
             setIsChat(false);
         }
-        const newNotes = space.notes.data?.filter(element => element.isRead === false);
+        const newNotes = space.notes.data?.filter(element => element.is_read === false);
         if (newNotes && newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
             const request = await axios.put(
@@ -456,13 +453,13 @@ const Space = props => {
         setIsMute(value);
     };
 
-    const handleContentCloseClick = async content_id => {
-        notifyCloseContent(content_id);
+    const handleContentCloseClick = async space_content_id => {
+        notifyCloseContent(space_content_id);
 
         // 화면 분할 중인 콘텐츠를 닫을 때 처리
         if (split_screen) {
             const deletedSplitContent = split_screen.find(splitContent => {
-                return content_id === splitContent.id;
+                return space_content_id === splitContent.id;
             });
 
             if (deletedSplitContent) {
@@ -575,8 +572,8 @@ const Space = props => {
     };
 
     const renderNoteScreen = () => {
-        if (space.notes.selectedNote && space.notes.selectedNote.id) {
-            return <img className="NoteImage" src={space.notes.selectedNote.url} />;
+        if (space.notes.selected_note && space.notes.selected_note.id) {
+            return <img className="NoteImage" src={space.notes.selected_note.url} />;
         }
     };
 
@@ -595,8 +592,12 @@ const Space = props => {
             ) {
                 result.push(
                     <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
-                        key={space.contents[i].id}
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
                     >
                         <ImageViewer
                             content={space.contents[i]}
@@ -607,6 +608,7 @@ const Space = props => {
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
+                            isActivated={space.contents[i].info.id === space.active_content}
                         />
                     </div>,
                 );
@@ -615,7 +617,11 @@ const Space = props => {
             if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
                     <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
                         key={space.contents[i].id}
                     >
                         <PDFViewer
@@ -627,6 +633,7 @@ const Space = props => {
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
+                            isActivated={space.contents[i].info.id === space.active_content}
                         />
                     </div>,
                 );
@@ -635,7 +642,11 @@ const Space = props => {
             if (space.contents[i].info.type === types.VIDEO_TOOL) {
                 result.push(
                     <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
                         key={space.contents[i].id}
                     >
                         <VideoViewer
@@ -649,6 +660,7 @@ const Space = props => {
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
+                            isActivated={space.contents[i].info.id === space.active_content}
                         />
                     </div>,
                 );
@@ -657,13 +669,18 @@ const Space = props => {
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
                     <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
                         key={space.contents[i].id}
                     >
                         <BundleViewer
                             content={space.contents[i]}
                             isControl={space.controller === currentUser.data.id}
                             spaceID={space.info.id}
+                            isActivated={space.contents[i].info.id === space.active_content}
                         />
                     </div>,
                 );
@@ -777,6 +794,49 @@ const Space = props => {
         return result;
     };
 
+    const renderFollowButton = () => {
+        let result = [];
+        const content = space.contents.find(element => element.info.id === space.active_content);
+        if (
+            content &&
+            space.controller !== currentUser.data.id &&
+            (content.info.type === types.IMAGE_TOOL ||
+                content.info.type === types.QUICK_CAPTURE_TOOL ||
+                content.info.type === types.PDF_TOOL)
+        ) {
+            result.push(
+                <SideToolButton
+                    onClick={() => {
+                        dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
+                    }}
+                    isActive={content?.is_follow}
+                    activeColor={'#FF6565'}
+                    icon={<FollowIcon color={content?.is_follow ? '#ffffff' : null} />}
+                />,
+            );
+        }
+        return result;
+    };
+
+    const renderTagButton = () => {
+        let result = [];
+        const content = space.contents.find(element => element.info.id === space.active_content);
+        if (content?.sub_contents && content?.sub_contents.length > 0) {
+            result.push(
+                <SideToolButton
+                    onClick={e => {
+                        handleChapterFrameOpen();
+                        e.stopPropagation();
+                    }}
+                    isActive={isVideoChapterOpen}
+                    activeColor={'#3E7BFA'}
+                    icon={<Bookmark color={isVideoChapterOpen ? '#ffffff' : null} />}
+                />,
+            );
+        }
+        return result;
+    };
+
     const renderRightSideToolList = () => {
         return (
             <div
@@ -819,8 +879,8 @@ const Space = props => {
                                     />
                                 }
                                 isNotification={
-                                    space.notes.data?.filter(note => note.isRead === false).length >
-                                        0 ||
+                                    space.notes.data?.filter(note => note.is_read === false)
+                                        .length > 0 ||
                                     space.notes.data?.some(
                                         note => parseInt(note.thread.count_unread) > 0,
                                     )
@@ -852,43 +912,8 @@ const Space = props => {
                                 }
                             />
                         }
-                        {activatedContent?.isActivated &&
-                            space.controller !== currentUser.data.id &&
-                            (activatedContent.info.type === types.IMAGE_TOOL ||
-                                activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
-                                activatedContent.info.type === types.PDF_TOOL) && (
-                                <SideToolButton
-                                    onClick={() => {
-                                        dispatch(
-                                            setSpaceContentIsFollow(
-                                                activatedContent.info.id,
-                                                !activatedContent.isFollow,
-                                            ),
-                                        );
-                                    }}
-                                    isActive={activatedContent?.isFollow}
-                                    activeColor={'#FF6565'}
-                                    icon={
-                                        <FollowIcon
-                                            color={activatedContent?.isFollow ? '#ffffff' : null}
-                                        />
-                                    }
-                                />
-                            )}
-                        {activatedContent?.subContents &&
-                            activatedContent?.subContents.length > 0 && (
-                                <SideToolButton
-                                    onClick={e => {
-                                        handleChapterFrameOpen();
-                                        e.stopPropagation();
-                                    }}
-                                    isActive={isVideoChapterOpen}
-                                    activeColor={'#3E7BFA'}
-                                    icon={
-                                        <Bookmark color={isVideoChapterOpen ? '#ffffff' : null} />
-                                    }
-                                />
-                            )}
+                        {renderFollowButton()}
+                        {renderTagButton()}
                     </div>
                 )}
 
@@ -970,7 +995,8 @@ const Space = props => {
         }
     };
 
-    const handleSplitView = content => {
+    const handleSplitView = () => {
+        const content = space.contents.find(element => element.info.id === space.active_content);
         setIsContentTabMenu(false);
         setIsSplitView(!isSplitView);
 
@@ -986,6 +1012,35 @@ const Space = props => {
         }
     };
 
+    const renderSplitViewer = () => {
+        const content = space.contents.find(element => element.info.id === space.active_content);
+        return (
+            <SplitViewer
+                isControl={space.controller === currentUser.data.id}
+                setIsSplitView={setIsSplitView}
+                isSplitView={isSplitView}
+                is_follow={content?.is_follow}
+                isChapterOpen={isVideoChapterOpen}
+                setIsVideoChapterOpen={setIsVideoChapterOpen}
+                setNotificationStatus={setNotificationStatus}
+                notificationStatus={notificationStatus}
+            />
+        );
+    };
+
+    const renderTabTitle = () => {
+        const content = space.contents.find(element => element.info.id === space.active_content);
+
+        if (content) {
+            return (
+                <span className="Body2 ContentTabTitle">
+                    <ContentIcon type={content?.info.type} size={24} />
+                    {types.CONTENT_TITLE(content)}
+                </span>
+            );
+        }
+    };
+
     return (
         <>
             {space && space !== {} && (
@@ -995,9 +1050,7 @@ const Space = props => {
                             <button
                                 className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
                                 onClick={handleContentListOpen}
-                                disabled={
-                                    isSplitView && space.controller !== currentUser.data.id
-                                }
+                                disabled={isSplitView && space.controller !== currentUser.data.id}
                             >
                                 {isContentList ? (
                                     <SidebarLeftIcon size={32} color={'#2D3E60'} />
@@ -1118,19 +1171,16 @@ const Space = props => {
                     <div className="ContentsContainer">
                         {renderContentContainer()}
                         <div ref={ref} className="ContentsScreen">
-                            {space.activatedContent &&
-                                (!space.activatedContent.info ||
-                                    !space.activatedContent.info.id ||
-                                    space.activatedContent.info.id === null) && (
-                                    <>
-                                        <img
-                                            alt="temp-screen"
-                                            id="EmptyScreen"
-                                            src="/icon/EmptySpace.png"
-                                        />
-                                        {renderNoteScreen()}
-                                    </>
-                                )}
+                            {!isSplitView && !space.active_content && (
+                                <>
+                                    <img
+                                        alt="temp-screen"
+                                        id="EmptyScreen"
+                                        src="/icon/EmptySpace.png"
+                                    />
+                                    {renderNoteScreen()}
+                                </>
+                            )}
                             <div
                                 className="Contents"
                                 style={{
@@ -1138,19 +1188,17 @@ const Space = props => {
                                         space && space.contents && space.contents.length > 0
                                             ? 'flex'
                                             : 'none',
+                                    flexDirection:
+                                        space &&
+                                        space.contents &&
+                                        space.contents.length > 0 &&
+                                        !isSplitView
+                                            ? 'column'
+                                            : 'none',
                                 }}
                             >
                                 {isSplitView ? (
-                                    <SplitViewer
-                                        isControl={space.controller === currentUser.data.id}
-                                        setIsSplitView={setIsSplitView}
-                                        isSplitView={isSplitView}
-                                        isFollow={activatedContent?.isFollow}
-                                        isChapterOpen={isVideoChapterOpen}
-                                        setIsVideoChapterOpen={setIsVideoChapterOpen}
-                                        setNotificationStatus={setNotificationStatus}
-                                        notificationStatus={notificationStatus}
-                                    />
+                                    <>{renderSplitViewer()}</>
                                 ) : (
                                     <>
                                         <div className="ContentTab">
@@ -1168,16 +1216,7 @@ const Space = props => {
                                             ) : (
                                                 <div style={{ height: '24px' }}></div>
                                             )}
-                                            {space.contents.length !== 0 ? (
-                                                <span className="Body2 ContentTabTitle">
-                                                    <ContentIcon
-                                                        type={space.activatedContent?.info.type}
-                                                        size={24}
-                                                    />
-                                                    {types.CONTENT_TITLE(space.activatedContent)}
-                                                </span>
-                                            ) : null}
-
+                                            {renderTabTitle()}
                                             <Popover
                                                 open={isContentTabMenuOpen}
                                                 anchorEl={contentTabMenuAnchor}
@@ -1199,7 +1238,7 @@ const Space = props => {
                                                 <div
                                                     className="ContentTabMenuButton"
                                                     onClick={() => {
-                                                        handleSplitView(space.activatedContent);
+                                                        handleSplitView();
                                                         setContentTabMenuAnchor(null);
                                                     }}
                                                 >

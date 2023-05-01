@@ -24,14 +24,14 @@ const AttendeesModal = props => {
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
-        if (Object.keys(space.users.attendees).length === 0) return;
+        if (Object.keys(space.attendees).length === 0) return;
         setKeyword('');
-        setParticipantList(space.users.attendees);
+        setParticipantList(space.attendees);
         let users = [];
-        for (let key in space.users.attendees) {
+        for (let key in space.attendees) {
             users.push({
                 id: key,
-                ...space.users.attendees[key],
+                ...space.attendees[key],
             });
         }
         return () => {};
@@ -42,12 +42,12 @@ const AttendeesModal = props => {
     };
 
     const searchParticipant = () => {
-        const participantsArray = Object.keys(space.users.attendees);
+        const participantsArray = Object.keys(space.attendees);
         let searchResultObj = {};
 
         participantsArray.filter(participantID => {
-            const { firstName, lastName } = space.users.attendees[participantID].info;
-            const userName = `${firstName} ${lastName}`;
+            const { first_name, last_name } = space.attendees[participantID].info;
+            const userName = `${first_name} ${last_name}`;
             if (userName.toLowerCase().includes(keyword)) {
                 searchResultObj = {
                     ...searchResultObj,
@@ -61,7 +61,7 @@ const AttendeesModal = props => {
     const handleKeyDown = e => {
         if (e.key === 'Enter') {
             if (keyword === '' || keyword === null) {
-                return setParticipantList(space.users.attendees);
+                return setParticipantList(space.attendees);
             }
 
             searchParticipant();
@@ -73,13 +73,7 @@ const AttendeesModal = props => {
     };
 
     const renderUsers = () => {
-        if (
-            !space ||
-            !space.users ||
-            !space.users.attendees ||
-            Object.keys(space.users.attendees).length <= 0
-        )
-            return;
+        if (!space || !space.attendees || Object.keys(space.attendees).length <= 0) return;
 
         let result = [];
         for (let key of Object.keys(participantList)) {
@@ -87,87 +81,88 @@ const AttendeesModal = props => {
             let status = null;
 
             if (key === currentUser.data.id) {
-                if (
-                    space.users.attendees[currentUser.data.id].status.networkSpace ===
-                        'connected' ||
-                    space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
-                ) {
-                    color = '#14B474;';
-                } else {
-                    color = '#FF3B3B';
-                }
+                // if (
+                //     space.attendees[currentUser.data.id].status &&
+                //     (space.attendees[currentUser.data.id].status.networkSpace === 'connected' ||
+                //         space.attendees[currentUser.data.id].status.networkWebrtc === 'connected')
+                // ) {
+                //     color = '#14B474;';
+                // } else {
+                //     color = '#FF3B3B';
+                // }
 
-                if (
-                    space.users.attendees[currentUser.data.id].status.networkSpace === 'connected'
-                ) {
-                    status = 'SpaceSocketConnected';
-                } else {
-                    status = 'SpaceSocketDisconnected';
-                }
+                // if (
+                //     space.attendees[currentUser.data.id].status &&
+                //     space.attendees[currentUser.data.id].status.networkSpace === 'connected'
+                // ) {
+                //     status = 'SpaceSocketConnected';
+                // } else {
+                //     status = 'SpaceSocketDisconnected';
+                // }
 
-                if (
-                    space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
-                ) {
-                    status += ' WebRTCConnected';
-                } else {
-                    status += ' WebRTCDisconnected';
-                }
+                // if (
+                //     space.attendees[currentUser.data.id].status &&
+                //     space.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
+                // ) {
+                //     status += ' WebRTCConnected';
+                // } else {
+                //     status += ' WebRTCDisconnected';
+                // }
 
-                if (space.users.attendees[key] === undefined) return;
+                if (space.attendees[key] === undefined) return;
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
                             size={50}
                             user={{
-                                first_name: space.users.attendees[key].info.firstName,
-                                last_name: space.users.attendees[key].info.lastName,
-                                profile_url: space.users.attendees[key].info.profileUrl,
+                                first_name: space.attendees[key].info.first_name,
+                                last_name: space.attendees[key].info.last_name,
+                                profile_url: space.attendees[key].info.profile_url,
                             }}
                             color={color}
                         />
                         <div className="InfoText">
                             <label className="Body1 Name">
-                                {`${space.users.attendees[key].info.firstName} ${space.users.attendees[key].info.lastName}`}
+                                {`${space.attendees[key].info.first_name} ${space.attendees[key].info.last_name}`}
                                 <label className="Body1">{'(You)'}</label>
                             </label>
-                            <label className="Caption1">{`${space.users.attendees[key].info.email}`}</label>
+                            <label className="Caption1">{`${space.attendees[key].info.email}`}</label>
                         </div>
                     </div>,
                 );
             } else {
-                if (space.users.attendees[key] === undefined) return;
-                if (space.users.attendees[key]?.status.networkStream === 'connected') {
-                    color = '#14B474;';
-                    status = 'StreamConnected';
-                } else {
-                    color = '#FF3B3B';
-                    status = 'StreamDisconnected';
-                }
+                if (space.attendees[key] === undefined) return;
+                // if (space.attendees[currentUser.data.id].status && space.attendees[key]?.status.networkStream === 'connected') {
+                //     color = '#14B474;';
+                //     status = 'StreamConnected';
+                // } else {
+                //     color = '#FF3B3B';
+                //     status = 'StreamDisconnected';
+                // }
 
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
                             size={50}
                             user={{
-                                first_name: space.users.attendees[key].info.firstName,
-                                last_name: space.users.attendees[key].info.lastName,
-                                profile_url: space.users.attendees[key].info.profileUrl,
+                                first_name: space.attendees[key].info.first_name,
+                                last_name: space.attendees[key].info.last_name,
+                                profile_url: space.attendees[key].info.profile_url,
                             }}
                             color={color}
                         />
                         <div className="InfoText">
                             <label className="Body1 Name">
-                                {`${space.users.attendees[key].info.firstName} ${space.users.attendees[key].info.lastName}`}
+                                {`${space.attendees[key].info.first_name} ${space.attendees[key].info.last_name}`}
                             </label>
                             <label className="Caption1">{status}</label>
                         </div>
-                        <div className="LeftFrame">
+                        {/* <div className="LeftFrame">
                             <button
                                 className="DropdownButtonText ReconnectButton"
                                 onClick={() => testDatachannelPing(sampleData, key)}
                             >
-                                {space.users.attendees[key].status.networkStream ===
-                                'connecting' ? (
+                                {space.attendees[key].status.networkStream === 'connecting' ? (
                                     <InfiniteProgress size={20} />
                                 ) : (
                                     'Ping'
@@ -177,14 +172,13 @@ const AttendeesModal = props => {
                                 className="DropdownButtonText ReconnectButton"
                                 onClick={() => reconnectWebrtc(dispatch, space.info.id, key)}
                             >
-                                {space.users.attendees[key].status.networkStream ===
-                                'connecting' ? (
+                                {space.attendees[key].status.networkStream === 'connecting' ? (
                                     <InfiniteProgress size={20} />
                                 ) : (
                                     'Reconnect'
                                 )}
                             </button>
-                        </div>
+                        </div> */}
                     </div>,
                 );
             }

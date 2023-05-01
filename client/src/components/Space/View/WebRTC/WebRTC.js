@@ -79,8 +79,8 @@ const WebRTC = props => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
-            const agoraAppid = decrypt(space.agora.agoraAppid);
-            const agoraChannelName = space.agora.agoraChannelName;
+            const agoraAppid = decrypt(space.agora.agora_appid);
+            const agoraChannelName = space.agora.agora_channel_name;
             const token = space.agora.token;
             const uid = space.agora.uid;
 
@@ -99,10 +99,6 @@ const WebRTC = props => {
                 await agoraEngine.current.subscribe(user, mediaType);
                 console.log('subscribe success');
                 if (mediaType == 'video') {
-                    // user.videoTrack.play('AgoraViwer_' + spaceUserId, {
-                    //     fit: 'revert',
-                    //     mirror: false,
-                    // });
                     dispatch(
                         updateSpaceAgoraUser({
                             [user.uid]: { videoTrack: user.videoTrack },
@@ -111,7 +107,7 @@ const WebRTC = props => {
                 }
 
                 if (mediaType == 'audio') {
-                    if (space.localDevice.speaker) {
+                    if (space.local_device.speaker) {
                         user.audioTrack.play();
                     } else {
                         user.audioTrack.stop();
@@ -206,22 +202,22 @@ const WebRTC = props => {
         try {
             let content = space.contents.find(
                 element =>
-                    element.isActivated &&
+                    element.info.id === space.active_content &&
                     (element.info.type === types.SCREEN_SHARE_TOOL ||
                         element.info.type === types.AR_CAM_TOOL),
             );
 
-            if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
+            if (content && content.info.id === space.active_content && (isQuickCapture || isNoteCapture)) {
                 let video = null;
 
-                if (content.openBy.id === currentUserID) {
+                if (content.open_by.id === currentUserID) {
                     video = document.getElementById('video_' + localTracks.current.videoTrack._ID);
                 } else {
-                    const user = agoraUser[attendees[content.openBy.id].agora.uid];
+                    const user = agoraUser[attendees[content.open_by.id].agora.uid];
                     video = document.getElementById('video_' + user.videoTrack._ID);
                 }
 
-                if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
+                if (content && content.info.id === space.active_content && (isQuickCapture || isNoteCapture)) {
                     const ratio = getRatio(
                         video.videoWidth,
                         video.videoHeight,
@@ -236,9 +232,9 @@ const WebRTC = props => {
                         const date = new Date();
                         let title = '';
                         if (content.info.type === types.AR_CAM_TOOL) {
-                            title = `${content.openBy.name}'s Cam`;
+                            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
                         } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
-                            title = `${content.openBy.name}'s Screen`;
+                            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
                         }
 
                         const result = await handleUploadContent({
@@ -327,7 +323,7 @@ const WebRTC = props => {
     React.useEffect(async () => {
         let contents = space.contents.filter(
             element =>
-                element.isActivated &&
+                element.info.id === space.active_content &&
                 (element.info.type === types.SCREEN_SHARE_TOOL ||
                     element.info.type === types.AR_CAM_TOOL),
         );
@@ -336,7 +332,7 @@ const WebRTC = props => {
         } else {
             setIsCAM(false);
         }
-    }, [space.contents]);
+    }, [space.active_content]);
 
     React.useEffect(async () => {
         if (!agoraUser) return;
@@ -444,7 +440,7 @@ const WebRTC = props => {
                     element.info.type === types.SCREEN_SHARE_TOOL ||
                     element.info.type === types.AR_CAM_TOOL,
             );
-            const localContent = contents.find(element => element.openBy.id === currentUserID);
+            const localContent = contents.find(element => element.open_by.id === currentUserID);
             if (!localContent) {
                 onOpenShareVideoSteam(false);
                 if (localTracks.current.videoTrack) {
@@ -453,7 +449,7 @@ const WebRTC = props => {
                     await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                     updateVideoTag({
                         isActivated: false,
-                        openBy: {
+                        open_by: {
                             id: currentUserID,
                         },
                     });
@@ -461,7 +457,7 @@ const WebRTC = props => {
             } else {
                 updateVideoTag({
                     isActivated: true,
-                    openBy: {
+                    open_by: {
                         id: currentUserID,
                     },
                 });
@@ -472,15 +468,15 @@ const WebRTC = props => {
                     if (agoraUser[attendees[key].agora.uid])
                         updateVideoTag({
                             isActivated: false,
-                            openBy: {
+                            open_by: {
                                 id: key,
                             },
                         });
                 }
 
             for (let content of contents) {
-                updateVideoTag(content);
-                if (content.openBy.id === currentUserID) {
+                updateVideoTag({...content, isActivated: content.info.id === space.active_content});
+                if (content.open_by.id === currentUserID) {
                     if (localTracks.current.videoTrack)
                         localTracks.current.videoTrack.on('track-ended', () => {
                             onOpenShareVideoSteam(false);
@@ -493,7 +489,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [space && space.contents]);
+    }, [space && space.active_content]);
 
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
@@ -520,8 +516,8 @@ const WebRTC = props => {
             const DBrequest = await axios.post(
                 '/api/resource',
                 {
-                    company_id: space.info.companyId,
-                    privacy_level: space.info.privacyLevel,
+                    company_id: space.info.company_id,
+                    privacy_level: space.info.privacy_level,
                     size: values.size,
                     title: values.title,
                     type: types.QUICK_CAPTURE_TOOL,
@@ -596,12 +592,12 @@ const WebRTC = props => {
     const updateVideoTag = async content => {
         let video = null;
         if (content.isActivated) {
-            video = document.getElementById('AgoraViwer_' + content.openBy.id);
+            video = document.getElementById('AgoraViwer_' + content.open_by.id);
             if (video) {
                 video.className = 'Video';
             }
         } else {
-            video = document.getElementById('AgoraViwer_' + content.openBy.id);
+            video = document.getElementById('AgoraViwer_' + content.open_by.id);
             if (isSplitView) return;
             if (video) video.className = 'VideoNone';
         }

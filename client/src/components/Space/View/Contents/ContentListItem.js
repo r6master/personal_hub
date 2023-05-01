@@ -36,9 +36,9 @@ const ContentListItem = props => {
     React.useEffect(() => {
         let title = '';
         if (content.info.type === types.AR_CAM_TOOL) {
-            title = `${content.openBy.name}'s Cam`;
+            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
         } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
-            title = `${content.openBy.name}'s Screen`;
+            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
         } else {
             title = content.info.title;
         }
@@ -77,7 +77,7 @@ const ContentListItem = props => {
         <>
             <div
                 key={content.info.id}
-                className={'ContentListItemBox ' + (content.isActivated ? 'ContentActivate' : '')}
+                className={'ContentListItemBox ' + (content.info.id === space.active_content ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
             >
@@ -86,10 +86,10 @@ const ContentListItem = props => {
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
                         value={`opened by ${
-                            content.open_by.id === currentUserID ? 'you' : `${content.openBy.first_name} ${content.openBy.last_name}`
+                            content.open_by.id === currentUserID ? 'you' : `${content.open_by.first_name} ${content.open_by.last_name}`
                         }`}
                         className={
-                            'Caption2 ' + (content.info.key === space.active_content)
+                            'Caption2 ' + (content.info.id === space.active_content)
                         }
                     />
                 </div>

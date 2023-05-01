@@ -333,18 +333,18 @@ module.exports = (app) => {
       for (let element of contents.rows) {
         let content = {};
         const zoom = contents_control.rows.find(
-          (item) => item.space_content_id === element.id && item.mode === 'zoom'
+          (item) => item.space_content_id === element.id && item.type === 'zoom'
         );
         const pan = contents_control.rows.find(
-          (item) => item.space_content_id === element.id && item.mode === 'pan'
+          (item) => item.space_content_id === element.id && item.type === 'pan'
         );
         const timeline = contents_control.rows.find(
           (item) =>
-            item.space_content_id === element.id && item.mode === 'timeline'
+            item.space_content_id === element.id && item.type === 'timeline'
         );
         const parts = contents_control.rows.find(
           (item) =>
-            item.space_content_id === element.id && item.mode === 'parts'
+            item.space_content_id === element.id && item.type === 'parts'
         );
         const markups = contents_markup.rows.filter(
           (item) => item.space_content_id === element.id
@@ -372,7 +372,7 @@ module.exports = (app) => {
             first_name: element.first_name,
             last_name: element.last_name,
             email: element.email,
-            profile_url: element.profile_url,
+            profile_url:  await storage.convertResourceAddress(element.profile_url),
           },
           control: {
             page: pan && pan.data.page,
@@ -413,7 +413,7 @@ module.exports = (app) => {
 
           content.info.title = bundle.rows[0].title;
           content.info.description = bundle.rows[0].description;
-          content.subContents = resources;
+          content.sub_contents = resources;
         } else if (element.type === 'video') {
           let chapters = [];
           const chapter = await query.get_video_chapter_list(

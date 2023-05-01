@@ -110,6 +110,7 @@
 /* End Chat */
 
 .ContentsContainer .Contents {
+    display: flex;
     position: absolute;
     left: 0;
     top: 0;
@@ -120,17 +121,13 @@
 
 .Contents .ContentTab {
     background: #2D3E60;
-    position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
     z-index: 3;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     flex-direction: column;
-
-    min-height: 36px;
+    height: 36px;
     color: white;
     padding-bottom: 4px;
 }
@@ -3788,6 +3785,7 @@ gap: 10px;
 .SplitViewer{
     display: flex;
     width: 100%;
+    height: 100%;
     position: relative;
     z-index: 1;
 }

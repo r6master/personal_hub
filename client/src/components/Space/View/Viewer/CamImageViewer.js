@@ -42,9 +42,9 @@ const CamImageViewer = props => {
                     data: { path: imageUrl.slice(1) },
                 });
                 notifyClearMarkups({
-                    content_id: content.info.id,
+                    space_content_id: content.info.id,
                     id: null,
-                    mode: types.CLEAN_TOOL,
+                    type: types.CLEAN_TOOL,
                     attribute: null,
                     data: null,
                 });
@@ -118,7 +118,7 @@ const CamImageViewer = props => {
             let control_play =
                 content.controls !== null
                     ? content.controls.find(element => {
-                          if (element && element.mode === types.PLAY_TOOL) return element;
+                          if (element && element.type === types.PLAY_TOOL) return element;
                       })
                     : {};
 
@@ -149,7 +149,7 @@ const CamImageViewer = props => {
                                 if (isControl) {
                                     let control_data = {
                                         content_id: content.info.id,
-                                        mode: types.PLAY_TOOL,
+                                        type: types.PLAY_TOOL,
                                         data: {
                                             isPlay: true,
                                         },
@@ -168,7 +168,7 @@ const CamImageViewer = props => {
                                 if (isControl) {
                                     let control_data = {
                                         content_id: content.info.id,
-                                        mode: types.PLAY_TOOL,
+                                        type: types.PLAY_TOOL,
                                         data: {
                                             isPlay: false,
                                             url: null,
@@ -194,7 +194,7 @@ const CamImageViewer = props => {
                                 },
                                 markups: content.markups ? content.markups : [],
                                 control: content.control,
-                                tempData: content.tempData,
+                                temp_data: content.temp_data,
                             }}
                             isControl={isControl}
                             width={

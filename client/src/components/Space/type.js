@@ -184,13 +184,12 @@ export const REMOVE_SPACE_SPLIT_SCREEN = 'remove_space_split_screen';
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
 export const SPLIT_SCREEN_RIGHT = 'SplitScreenRight';
 export const CONTENT_TITLE = content => {
-    console.log(content);
     switch (content.info.type) {
         case 'camera':
-            return `${content.openBy.name}'s Cam`;
+            return `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
 
         case 'screen_share':
-            return `${content.openBy.name}'s Screen`;
+            return `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
 
         default:
             return content.info.title;

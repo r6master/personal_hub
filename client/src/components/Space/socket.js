@@ -74,8 +74,8 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTROL_TAKE) {
-            if (transaction.data.target !== undefined) {
-                dispatch(setSpaceController(transaction.data.target));
+            if (transaction.data.controller !== undefined) {
+                dispatch(setSpaceController(transaction.data.controller));
             }
         }
 
@@ -105,16 +105,16 @@ export const subscribeHubSocket = (
 
         if (
             transaction.event === types.MARKUP_ADD &&
-            (transaction.data.mode === types.PEN_TOOL ||
-                transaction.data.mode === types.HIGHLIGHT_TOOL ||
-                transaction.data.mode === types.TEXT_TOOL)
+            (transaction.data.type === types.PEN_TOOL ||
+                transaction.data.type === types.HIGHLIGHT_TOOL ||
+                transaction.data.type === types.TEXT_TOOL)
         ) {
             dispatch(updateSpaceContentMarkup(transaction.data));
         }
 
         if (
             transaction.event === types.MARKUP_ADD &&
-            transaction.data.mode === types.POINTING_TOOL
+            transaction.data.type === types.POINTING_TOOL
         ) {
             dispatch(
                 setSpaceContentMarkupLaser({
@@ -136,13 +136,13 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CONTENT_NAVIGATION) {
             const data = transaction.data;
 
-            if (transaction.data.mode === types.ZOOM) {
+            if (transaction.data.type === types.ZOOM) {
                 dispatch(setSpaceContentControlZoom(data.space_content_id, data.data.ratio * 100));
             }
-            if (transaction.data.mode === types.PAN) {
+            if (transaction.data.type === types.PAN) {
                 dispatch(setSpaceContentControlPan(data.space_content_id, data.data.point_ratio, data.data.sync_ratio));
             }
-            if (transaction.data.mode === types.TIMELINE_TOOL) {
+            if (transaction.data.type === types.TIMELINE_TOOL) {
                 const space_content_id = transaction.data.space_content_id;
                 const isPlay = transaction.data.data.isPlay;
                 const timeline = transaction.data.data.timeline;
@@ -157,12 +157,7 @@ export const subscribeHubSocket = (
         }
         if (transaction.event === types.NOTE_EDIT) {
             dispatch(
-                updateSpaceNote({
-                    id: transaction.data.id,
-                    timeUpdated: transaction.data.time_updated,
-                    description: transaction.data.description,
-                    isRead: transaction.sender_id === sender_id ? true : false,
-                }),
+                updateSpaceNote(transaction.data),
             );
         }
 
@@ -177,18 +172,8 @@ export const subscribeHubSocket = (
         if (transaction.event === types.NOTE_THREAD_ADD) {
             dispatch(
                 updateSpaceNoteThread({
-                    id: transaction.data.id,
-                    noteItemId: transaction.data.note_item_id,
-                    timeCreated: transaction.data.time_created,
-                    reply: transaction.data.reply,
-                    time_last_thread: transaction.data.time_last_thread,
-                    createBy: {
-                        id: transaction.data.create_by.id,
-                        firstName: transaction.data.create_by.first_name,
-                        lastName: transaction.data.create_by.last_name,
-                        profileUrl: transaction.data.create_by.profileUrl,
-                    },
-                    isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
+                    ...transaction.data,
+                    is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
             );
         }
@@ -268,13 +253,12 @@ export const notifyOpenCam = option => {
     socketSender(false, types.CAM_OPEN, { option });
 };
 
-export const notifyCloseContent = content_id => {
-    socketSender(false, types.CONTENT_CLOSE, { content_id });
+export const notifyCloseContent = space_content_id => {
+    socketSender(false, types.CONTENT_CLOSE, { space_content_id });
 };
 
-export const notifyActivateContent = content_id => {
-    // socketSender(false, types.CONTENT_ACTIVATE, { content_id });
-    socketSender(true, types.CONTENT_ACTIVATE, { content_id });
+export const notifyActivateContent = space_content_id => {
+    socketSender(true, types.CONTENT_ACTIVATE, { space_content_id });
 };
 
 export const notifyOpenRequestContent = (content_id, target_id) => {
