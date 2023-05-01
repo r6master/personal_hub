@@ -39,7 +39,7 @@ import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize } from '../../../../utils/coord_sync';
+import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize, calculateScrollArea } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -95,7 +95,7 @@ const ImageViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, [imageRef.current]);
+    }, []);
     
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -317,6 +317,11 @@ const ImageViewer = props => {
             document.getElementById('image-' + content.info.id).remove();
         }
 
+        let scrollDiv = document.createElement('div');
+        scrollDiv.className = `ScrollFrame`;
+        scrollDiv.id = `scroll-${content.info.id}`;
+        imageRef.current.appendChild(scrollDiv);
+
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
@@ -355,6 +360,12 @@ const ImageViewer = props => {
                 localPan.current.left = 0;
                 localPan.current.right = 0;
 
+                //make scroll area
+                const scrollArea = calculateScrollArea(image.width, image.height, localZoom.current);
+                scrollDiv.style.width = scrollArea.width;
+                scrollDiv.style.height = scrollArea.height;
+                scrollDiv.style.zIndex = 0;
+                
                 originImage.current = {
                     width: image.width,
                     height: image.height,
@@ -433,6 +444,9 @@ const ImageViewer = props => {
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
 
+            document.getElementById(`scroll-${content.info.id}`).style.zIndex =
+            tool.type === types.HAND_TOOL ? 2 : 0;
+
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
                 fCanvas.selection = false;
@@ -446,6 +460,9 @@ const ImageViewer = props => {
 
             if (tool.type === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
+                document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
+                document.getElementById(`scroll-${content.info.id}`).ontouchstart =
+                handleMouseDown;
             }
 
             if (tool.type === types.PEN_TOOL) {

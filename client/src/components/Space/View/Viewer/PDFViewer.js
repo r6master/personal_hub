@@ -40,7 +40,7 @@ import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize } from '../../../../utils/coord_sync';
+import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize, calculateScrollArea } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -350,10 +350,10 @@ const PDFViewer = props => {
         if (!UrlExists(content.info.url)) return;
         setIsLoading(true);
 
-        let div = document.createElement('div');
-        div.className = `ScrollFrame`;
-        div.id = `scroll-${content.info.id}`;
-        pdfViewerRef.current.appendChild(div);
+        let scrollDiv = document.createElement('div');
+        scrollDiv.className = `ScrollFrame`;
+        scrollDiv.id = `scroll-${content.info.id}`;
+        pdfViewerRef.current.appendChild(scrollDiv);
 
         const pdfjsLib = getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.info.url);
@@ -385,8 +385,8 @@ const PDFViewer = props => {
                             //calcuate zoom ratio
                             const screenSize = getTargetScreenSize('ContentsScreen');
                             //get original content size
-                            const maxWidth = getMaxWidth(pdf.numPages, true);
-                            const totalHeight = getCumulatedHeight(pdf.numPages, true);
+                            const maxWidth = getMaxWidth(pdf.numPages);
+                            const totalHeight = getCumulatedHeight(pdf.numPages);
 
                             //set zoom
                             if (maxWidth > 0) {
@@ -394,24 +394,7 @@ const PDFViewer = props => {
                             } else {
                                 localZoom.current = 1.00;
                             }
-                            // let ratio = 1;
-                            // let width = !splitScreenId
-                            //     ? document.getElementsByClassName('ContentsScreen')[0] &&
-                            //       document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                            //     : document.getElementById(`${splitScreenId}`) &&
-                            //       document.getElementById(`${splitScreenId}`).clientWidth;
-                            // let height = !splitScreenId
-                            //     ? document.getElementsByClassName('ContentsScreen')[0] &&
-                            //       document.getElementsByClassName('ContentsScreen')[0].clientHeight
-                            //     : document.getElementById(`${splitScreenId}`) &&
-                            //       document.getElementById(`${splitScreenId}`).clientHeight;
 
-                            // if (originImages.current[1].width > originImages.current[1].height) {
-                            //     ratio = width / originImages.current[1].width;
-                            //     if (originImages.current[1].height * ratio > height) {
-                            //         ratio = height / originImages.current[1].height;
-                            //     }
-                            // }
                             setZoomDisplay(localZoom.current);
 
                             //set pan
@@ -419,13 +402,11 @@ const PDFViewer = props => {
                             localPan.current.left = 0;
                             localPan.current.right = 0;
 
-                            console.log(`init pdf with zoom(${localZoom.current}), pan(${JSON.stringify(localPan.current)})`)
-
                             //make scroll area
-                            const scrollArea = calculateScrollArea(maxWidth, totalHeight);
-                            div.style.width = scrollArea.width;
-                            div.style.height = scrollArea.height;
-                            div.style.zIndex = 0;
+                            const scrollArea = calculateScrollArea(maxWidth, totalHeight, localZoom.current);
+                            scrollDiv.style.width = scrollArea.width;
+                            scrollDiv.style.height = scrollArea.height;
+                            scrollDiv.style.zIndex = 0;
 
                             const scrollPage = getScrollPage(pdfViewerRef.current);
                             renderPages(scrollPage);
@@ -933,7 +914,7 @@ const PDFViewer = props => {
     const setToolEvent = (tool, fCanvas) => {
         try {
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
-                toolbar.type === types.HAND_TOOL ? 2 : 0;
+            tool.type === types.HAND_TOOL ? 2 : 0;
 
             if (isControl) {
                 eventOff(fCanvas);
@@ -1514,25 +1495,6 @@ const PDFViewer = props => {
 
         return width;
     };
-
-    const calculateScrollArea = (maxWidth, totalHeight) => {
-        let scrollWidth;
-        let scrollHeight;
-
-        try {
-            scrollWidth = maxWidth * localZoom.current;
-            scrollHeight = totalHeight * localZoom.current;
-
-            console.log(`scroll area: ${scrollWidth}*${scrollHeight}`);
-        } catch(error) {
-            scrollWidth = maxWidth;
-            scrollHeight = totalHeight;
-
-            console.log(`calculating scroll area failed: ${error.message}`);
-        }
-
-        return {width: scrollWidth + 'px', height: scrollHeight + 'px'};
-    }
 
     const handleScrollPage = () => {
         if (!isSendPan) {

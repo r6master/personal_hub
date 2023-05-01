@@ -137,3 +137,22 @@ export const updateFabricSize = (fabricObject, renderingSize, zoom) => {
         console.log(error.message);
     }
 }
+
+export const calculateScrollArea = (maxWidth, totalHeight, zommRatio) => {
+    let scrollWidth;
+    let scrollHeight;
+
+    try {
+        scrollWidth = maxWidth * zommRatio;
+        scrollHeight = totalHeight * zommRatio;
+
+        console.log(`scroll area: ${scrollWidth}*${scrollHeight}`);
+    } catch(error) {
+        scrollWidth = maxWidth;
+        scrollHeight = totalHeight;
+
+        console.log(`calculating scroll area failed: ${error.message}`);
+    }
+
+    return {width: scrollWidth + 'px', height: scrollHeight + 'px'};
+}
