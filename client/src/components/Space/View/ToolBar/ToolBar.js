@@ -333,7 +333,7 @@ const ToolBar = props => {
     return (
         <>
             {content &&
-            notes?.selectedNote?.id ? null : (
+            notes?.selected_note?.id ? null : (
                 <div
                     className="ToolBarContainer"
                     ref={toolBarRef}

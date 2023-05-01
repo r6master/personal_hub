@@ -50,7 +50,7 @@ const Notes = props => {
     const replyScrollRef = React.useRef(null);
 
     React.useEffect(async () => {
-        const newNoteList = notes?.data?.filter(el => el.isRead === false);
+        const newNoteList = notes?.data?.filter(el => el.is_read === false);
         if (newNoteList.length > 0) {
             const notes = newNoteList.map(el => el.id);
             const request = await axios.put(
@@ -65,7 +65,7 @@ const Notes = props => {
         }
 
         if(isThreadMode){
-            handleNoteReplyRead(notes.selectedNote);
+            handleNoteReplyRead(notes.selected_note);
             replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
         }
 
@@ -85,7 +85,7 @@ const Notes = props => {
     };
 
     const handleNoteEditClick = note => {
-        if (notes.selectedNote) beforeHistoryNote.current = notes.selectedNote;
+        if (notes.selected_note) beforeHistoryNote.current = notes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
         setIsEditMode(true);
@@ -100,7 +100,7 @@ const Notes = props => {
         const id = data.id;
         const note = notes.data.filter(el => el.id === id)[0];
         const threads = note.thread.data;
-        const newReplyList = threads.filter(thread => thread.isRead === false);
+        const newReplyList = threads.filter(thread => thread.is_read === false);
         if (newReplyList.length > 0) {
             const reply = newReplyList.map(el => el.id);
             const request = await axios.put(
@@ -117,14 +117,14 @@ const Notes = props => {
 
     const handleThreadOpen = note => {
         setIsThreadMode(true);
-        beforeHistoryNote.current = notes.selectedNote;
+        beforeHistoryNote.current = notes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         handleNoteReplyRead(note);
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
     };
 
     const handleThumbnailClick = note => {
-        if (notes.selectedNote && notes.selectedNote.id && notes.selectedNote.id === note.id) {
+        if (notes.selected_note && notes.selected_note.id && notes.selected_note.id === note.id) {
             dispatch(resetSpaceSelectedNote());
         } else {
             dispatch(setSpaceSelectedNote(note.id));
@@ -133,7 +133,7 @@ const Notes = props => {
 
     const renderMoreOption = (note, isThread) => {
         const isEditPossible =
-            currentUser.id === note.openBy.id ||
+            currentUser.id === note.create_by.id ||
             currentUser.is_system_admin ||
             currentUser.is_company_admin;
         let result = [];
@@ -269,24 +269,24 @@ const Notes = props => {
     const renderList = () => {
         let result = [];
         result = notes.data.map(note => {
-            const { fullDateTime } = getLocalTime(note.timeCreated);
+            const { fullDateTime } = getLocalTime(note.time_created);
             return (
                 <div key={note.id} className="Note">
                     <div className="Info">
                         <div>
                             <UserAvatar
                                 user={{
-                                    first_name: note.openBy.name.split(' ')[0],
-                                    last_name: note.openBy.name.split(' ')[1],
-                                    profile_url: note.openBy.profileUrl,
+                                    first_name: note.create_by.first_name,
+                                    last_name: note.create_by.last_name,
+                                    profile_url: note.create_by.profile_url,
                                 }}
                                 size={38}
                             />
                         </div>
                         <div className="InfoText">
-                            <label className="Caption1 NoteName">{note.openBy.name}</label>
+                            <label className="Caption1 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
                             <label className="Caption2 NoteDate">
-                                {fullDateTime} {note.timeUpdated ? '(Edited)' : null}
+                                {fullDateTime} {note.time_updated ? '(Edited)' : null}
                             </label>
                         </div>
                         <MoreOptionDropDown
@@ -314,7 +314,7 @@ const Notes = props => {
                                 e.target.style = 'display: none';
                             }}
                         />
-                        {note.id === notes.selectedNote?.id ? (
+                        {note.id === notes.selected_note?.id ? (
                             <div className="SelectNote">
                                 <div className="CheckIcon">
                                     <CheckCircle />
@@ -404,19 +404,19 @@ const Notes = props => {
                         <div>
                             <UserAvatar
                                 user={{
-                                    first_name: thread.createBy.firstName,
-                                    last_name: thread.createBy.lastName,
-                                    profile_url: thread.createBy.profileUrl,
+                                    first_name: thread.create_by.first_name,
+                                    last_name: thread.create_by.last_name,
+                                    profile_url: thread.create_by.profile_url,
                                 }}
                                 size={38}
                             />
                         </div>
                         <div className="InfoText">
                             <label className="Caption1 NoteName">
-                                {thread.createBy.firstName} {thread.createBy.lastName}
+                                {thread.create_by.first_name} {thread.create_by.last_name}
                             </label>
                             <label className="Caption2 NoteDate">
-                                {getLocalTime(thread.timeCreated).fullDateTime}
+                                {getLocalTime(thread.time_created).fullDateTime}
                             </label>
                         </div>
                     </div>
@@ -428,7 +428,7 @@ const Notes = props => {
     };
 
     const renderNoteThread = note => {
-        const { fullDateTime } = getLocalTime(note.timeCreated);
+        const { fullDateTime } = getLocalTime(note.time_created);
         return (
             <>
                 <div className="Header BorderNone">
@@ -451,18 +451,18 @@ const Notes = props => {
                         <div>
                             <UserAvatar
                                 user={{
-                                    first_name: note.openBy.name.split(' ')[0],
-                                    last_name: note.openBy.name.split(' ')[1],
-                                    profile_url: note.openBy.profileUrl,
+                                    first_name: note.create_by.first_name,
+                                    last_name: note.create_by.last_name,
+                                    profile_url: note.create_by.profile_url,
                                 }}
                                 size={38}
                             />
                         </div>
                         <div className="InfoText">
-                            <label className="Caption1 NoteName">{note.openBy.name}</label>
+                            <label className="Caption1 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
                             <label className="Caption2 NoteDate">{fullDateTime}</label>
                         </div>
-                        {(currentUser.id === note.openBy.id ||
+                        {(currentUser.id === note.create_by.id ||
                             currentUser.is_system_admin ||
                             currentUser.is_company_admin) && (
                             <MoreOptionDropDown
@@ -513,15 +513,15 @@ const Notes = props => {
     return (
         <>
             <div className="Notes">
-                {!isEditMode && isThreadMode === true && notes.selectedNote ? (
-                    <>{renderNoteThread(notes.selectedNote)}</>
+                {!isEditMode && isThreadMode === true && notes.selected_note ? (
+                    <>{renderNoteThread(notes.selected_note)}</>
                 ) : (
                     <>
-                        {isAddMode && notes.tempData && notes.tempData && notes.tempData.url ? (
+                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.url ? (
                             <AddNote
                                 setisNoteCapture={setisNoteCapture}
                                 setIsAddMode={setIsAddMode}
-                                editingNote={notes.tempData}
+                                editingNote={notes.temp_data}
                                 setNotificationStatus={setNotificationStatus}
                             />
                         ) : (
@@ -529,7 +529,7 @@ const Notes = props => {
                                 {isEditMode === true ? (
                                     <EditNote
                                         setIsEditMode={setIsEditMode}
-                                        note={notes.selectedNote}
+                                        note={notes.selected_note}
                                         setNotificationStatus={setNotificationStatus}
                                         beforeHistoryNote={beforeHistoryNote.current}
                                         resetBeforeHistoryNote={() => {

@@ -13,7 +13,6 @@ const ContentListItem = props => {
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
-    const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -22,11 +21,9 @@ const ContentListItem = props => {
 
     const handleCloseModalOpen = event => {
         event.preventDefault();
-        // event.stopPropagation();
         setAnchorEl(event.currentTarget);
     };
     const handleClose = e => {
-        // e.preventDefault();
         setAnchorEl(null);
     };
 
@@ -39,18 +36,14 @@ const ContentListItem = props => {
     React.useEffect(() => {
         let title = '';
         if (content.info.type === types.AR_CAM_TOOL) {
-            title = `${content.openBy.name}'s Cam`;
+            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
         } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
-            title = `${content.openBy.name}'s Screen`;
+            title = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
         } else {
             title = content.info.title;
         }
         setTitle(title);
     }, [title, content]);
-
-    React.useEffect(() => {
-        setIsCloseDropDown(false);
-    }, [content]);
 
     React.useEffect(() => {
         setIsActivate(false);
@@ -70,10 +63,6 @@ const ContentListItem = props => {
         dispatch(setSpaceActivatedContent(content));
     };
 
-    const handleOpenCloseModal = e => {
-        e.preventDefault();
-        setIsCloseDropDown(true);
-    };
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -88,7 +77,7 @@ const ContentListItem = props => {
         <>
             <div
                 key={content.info.id}
-                className={'ContentListItemBox ' + (content.isActivated ? 'ContentActivate' : '')}
+                className={'ContentListItemBox ' + (content.info.id === space.active_content ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
             >
@@ -97,10 +86,10 @@ const ContentListItem = props => {
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
                         value={`opened by ${
-                            content.openBy.id === currentUserID ? 'you' : content.openBy.name
+                            content.open_by.id === currentUserID ? 'you' : `${content.open_by.first_name} ${content.open_by.last_name}`
                         }`}
                         className={
-                            'Caption2 ' + (content.isActivated === true ? 'UserSelect' : 'User')
+                            'Caption2 ' + (content.info.id === space.active_content)
                         }
                     />
                 </div>
@@ -130,7 +119,7 @@ const ContentListItem = props => {
                             {renderThumbnail}
                             <div className="Body1 TitleFrame">{title}</div>
                         </div>
-                        {space.users.controller === currentUserID ? (
+                        {space.controller === currentUserID ? (
                             <>
                                 <div className="CloseDivider"></div>
                                 <div

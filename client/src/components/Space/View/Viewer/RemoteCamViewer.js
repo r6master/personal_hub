@@ -72,7 +72,7 @@ const RemoveCamViewer = props => {
 
     const handle2DModeDone = () => {
         let control_data = {
-            content_id: content.info.id,
+            space_content_id: content.info.id,
             mode: types.PLAY_TOOL,
             data: {
                 isPlay: true,
@@ -83,7 +83,7 @@ const RemoveCamViewer = props => {
 
     const handle2DModeStart = () => {
         let control_data = {
-            content_id: content.info.id,
+            space_content_id: content.info.id,
             mode: types.PLAY_TOOL,
             data: {
                 isPlay: false,

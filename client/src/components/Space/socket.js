@@ -59,25 +59,6 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         if (transaction.event === types.SPACE_JOIN) {
             const users = transaction.data;
-            for (let id of Object.keys(users.user)) {
-                users.user[id] = {
-                    ...users.user[id],
-                    info: {
-                        firstName: users.user[id].info.first_name,
-                        lastName: users.user[id].info.last_name,
-                        email: users.user[id].info.email,
-                        profileUrl: users.user[id].info.profile_url,
-                    },
-                    status: {
-                        networkStream: null,
-                        speaking: null,
-                        mute: false,
-                        videoTrack: null,
-                        audioTrack: null,
-                    },
-                };
-            }
-
             if (users.controller) {
                 dispatch(setSpaceController(users.controller));
             }
@@ -93,8 +74,8 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTROL_TAKE) {
-            if (transaction.data.target !== undefined) {
-                dispatch(setSpaceController(transaction.data.target));
+            if (transaction.data.controller !== undefined) {
+                dispatch(setSpaceController(transaction.data.controller));
             }
         }
 
@@ -108,65 +89,36 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-            content = {
-                ...content,
-                spaceContentId: content.space_content_id && content.space_content_id,
-                info: {
-                    ...content.info,
-                    id: content.info.id,
-                    contentId: content.info.content_id,
-                    thumbnailUrl: content.info.thumbnail_url,
-                },
-                control: {
-                    ...content.control,
-                    isPlay:
-                        content.control && content.control.is_play
-                            ? content.control.is_play
-                            : false,
-                },
-                openBy: {
-                    ...content.open_by,
-                    profileUrl: content.open_by.profile_url,
-                },
-                subContents: content.subContents,
-                isFollow: true,
-            };
-            delete content.space_content_id;
-            delete content.info.content_id;
-            delete content.control.is_play;
-            delete content.info.thumbnail_url;
-            delete content.open_by;
-            delete content.sub_contents;
-            dispatch(updateSpaceContent({ ...content, isActivated: true }));
+            dispatch(updateSpaceContent({ ...content }));
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeSpaceContent(transaction.data.content_id));
+            dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
             const activateContent = store
                 .getState()
-                .space.contents.find(element => element.info.id === transaction.data.content_id);
+                .space.contents.find(element => element.info.id === transaction.data.space_content_id);
             dispatch(setSpaceActivatedContent(activateContent));
         }
 
         if (
             transaction.event === types.MARKUP_ADD &&
-            (transaction.data.mode === types.PEN_TOOL ||
-                transaction.data.mode === types.HIGHLIGHT_TOOL ||
-                transaction.data.mode === types.TEXT_TOOL)
+            (transaction.data.type === types.PEN_TOOL ||
+                transaction.data.type === types.HIGHLIGHT_TOOL ||
+                transaction.data.type === types.TEXT_TOOL)
         ) {
             dispatch(updateSpaceContentMarkup(transaction.data));
         }
 
         if (
             transaction.event === types.MARKUP_ADD &&
-            transaction.data.mode === types.POINTING_TOOL
+            transaction.data.type === types.POINTING_TOOL
         ) {
             dispatch(
                 setSpaceContentMarkupLaser({
-                    content_id: transaction.data.content_id,
+                    space_content_id: transaction.data.space_content_id,
                     page: transaction.data.page,
                     data: transaction.data.data,
                 }),
@@ -178,58 +130,34 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.MARKUP_REMOVE_ALL) {
-            dispatch(cleanSpaceContentMarkup(transaction.data.content_id));
+            dispatch(cleanSpaceContentMarkup(transaction.data.space_content_id));
         }
 
         if (transaction.event === types.CONTENT_NAVIGATION) {
             const data = transaction.data;
 
-            if (transaction.data.mode === types.ZOOM) {
-                dispatch(setSpaceContentControlZoom(data.content_id, data.data.ratio * 100));
+            if (transaction.data.type === types.ZOOM) {
+                dispatch(setSpaceContentControlZoom(data.space_content_id, data.data.ratio * 100));
             }
-            if (transaction.data.mode === types.PAN) {
-                dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio, data.data.sync_ratio));
+            if (transaction.data.type === types.PAN) {
+                dispatch(setSpaceContentControlPan(data.space_content_id, data.data.point_ratio, data.data.sync_ratio));
             }
-            if (transaction.data.mode === types.TIMELINE_TOOL) {
-                const content_id = transaction.data.content_id;
+            if (transaction.data.type === types.TIMELINE_TOOL) {
+                const space_content_id = transaction.data.space_content_id;
                 const isPlay = transaction.data.data.isPlay;
                 const timeline = transaction.data.data.timeline;
-                dispatch(setSpaceContentControlTimeline(content_id, isPlay, timeline));
+                dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
             }
         }
 
         if (transaction.event === types.NOTE_ADD) {
             dispatch(
-                updateSpaceNote({
-                    description: transaction.data.description,
-                    id: transaction.data.id,
-                    timeCreated: transaction.data.time_created,
-                    title: transaction.data.title,
-                    url: transaction.data.url,
-                    type: transaction.data.type,
-                    openBy: {
-                        id: transaction.data.open_by.id,
-                        name: transaction.data.open_by.name,
-                        profileUrl: transaction.data.open_by.profile_url,
-                    },
-                    thread: {
-                        data: [],
-                        count: transaction.data.thread.count,
-                        count_unread: transaction.data.thread.count_unread,
-                        time_last_thread: transaction.data.time_last_thread,
-                    },
-                    isRead: transaction.data.is_read,
-                }),
+                updateSpaceNote(transaction.data),
             );
         }
         if (transaction.event === types.NOTE_EDIT) {
             dispatch(
-                updateSpaceNote({
-                    id: transaction.data.id,
-                    timeUpdated: transaction.data.time_updated,
-                    description: transaction.data.description,
-                    isRead: transaction.sender_id === sender_id ? true : false,
-                }),
+                updateSpaceNote(transaction.data),
             );
         }
 
@@ -244,18 +172,8 @@ export const subscribeHubSocket = (
         if (transaction.event === types.NOTE_THREAD_ADD) {
             dispatch(
                 updateSpaceNoteThread({
-                    id: transaction.data.id,
-                    noteItemId: transaction.data.note_item_id,
-                    timeCreated: transaction.data.time_created,
-                    reply: transaction.data.reply,
-                    time_last_thread: transaction.data.time_last_thread,
-                    createBy: {
-                        id: transaction.data.create_by.id,
-                        firstName: transaction.data.create_by.first_name,
-                        lastName: transaction.data.create_by.last_name,
-                        profileUrl: transaction.data.create_by.profileUrl,
-                    },
-                    isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
+                    ...transaction.data,
+                    is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
             );
         }
@@ -335,13 +253,12 @@ export const notifyOpenCam = option => {
     socketSender(false, types.CAM_OPEN, { option });
 };
 
-export const notifyCloseContent = content_id => {
-    socketSender(false, types.CONTENT_CLOSE, { content_id });
+export const notifyCloseContent = space_content_id => {
+    socketSender(false, types.CONTENT_CLOSE, { space_content_id });
 };
 
-export const notifyActivateContent = content_id => {
-    // socketSender(false, types.CONTENT_ACTIVATE, { content_id });
-    socketSender(true, types.CONTENT_ACTIVATE, { content_id });
+export const notifyActivateContent = space_content_id => {
+    socketSender(true, types.CONTENT_ACTIVATE, { space_content_id });
 };
 
 export const notifyOpenRequestContent = (content_id, target_id) => {

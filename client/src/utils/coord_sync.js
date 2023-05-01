@@ -71,8 +71,14 @@ export const getTargetScreenSize = (dom) => {
     let size = {}
     
     try {
-        const width = document.getElementsByClassName(dom)[0].clientWidth;
-        const height = document.getElementsByClassName(dom)[0].clientHeight;
+        let width, height;
+        if (document.getElementsByClassName(dom).length) {
+            width = document.getElementsByClassName(dom)[0].clientWidth;
+            height = document.getElementsByClassName(dom)[0].clientHeight;
+        } else {
+            width = document.getElementById(dom).clientWidth;
+            height = document.getElementById(dom).clientHeight;
+        }
 
         size = {};
         size.width = width;
@@ -111,9 +117,7 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
             }
         } else {
             canvas.style.left = '0px';
-        
-            canvas.style.transform =
-            canvas.style.transform + ' translateX(0%)';
+            canvas.style.transform = 'translateX(0%)';
         }
 
     } catch (error) {
@@ -136,4 +140,23 @@ export const updateFabricSize = (fabricObject, renderingSize, zoom) => {
     } catch (error) {
         console.log(error.message);
     }
+}
+
+export const calculateScrollArea = (maxWidth, totalHeight, zommRatio) => {
+    let scrollWidth;
+    let scrollHeight;
+
+    try {
+        scrollWidth = maxWidth * zommRatio;
+        scrollHeight = totalHeight * zommRatio;
+
+        console.log(`scroll area: ${scrollWidth}*${scrollHeight}`);
+    } catch(error) {
+        scrollWidth = maxWidth;
+        scrollHeight = totalHeight;
+
+        console.log(`calculating scroll area failed: ${error.message}`);
+    }
+
+    return {width: scrollWidth + 'px', height: scrollHeight + 'px'};
 }

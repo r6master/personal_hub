@@ -17,7 +17,9 @@ const ContentOpenRequest = props => {
         return (
             <div
                 className={
-                    selectUser && selectUser.user_id === user.user_id ? 'UserBox FrameActivate' : 'UserBox'
+                    selectUser && selectUser.info.id === user.info.id
+                        ? 'UserBox FrameActivate'
+                        : 'UserBox'
                 }
                 onClick={
                     isClick
@@ -33,37 +35,35 @@ const ContentOpenRequest = props => {
                 onDoubleClick={isClick ? () => onDoubleClick(user) : null}
             >
                 <UserAvatar user={user} />
-                <label className="Name Body1">{`${user.first_name} ${user.last_name}`}</label>
-                <label className="Email Body1">{user.email}</label>
+                <label className="Name Body1">{`${user.info.first_name} ${user.info.last_name}`}</label>
+                <label className="Email Body1">{user.info.email}</label>
             </div>
         );
+    };
+
+    const renderUserBoxList = isZinnoVIEW => {
+        let result = [];
+        for (let key of Object.keys(space.attendees)) {
+            if (isZinnoVIEW && space.attendees[key].module_name.includes('zinnoVIEW')) {
+                result.push(renderUserBox(space.attendees[key], isZinnoVIEW));
+            }
+
+            if (!isZinnoVIEW && space.attendees[key].module_name.includes('zinnoVIEW')) {
+                result.push(renderUserBox(space.attendees[key], isZinnoVIEW));
+            }
+        }
+        return result;
     };
 
     return (
         <div className="SpaceOpenRequestLayout">
             <div className="UserLayout">
                 <label className="Title Body2">Requestable User</label>
-                <div className="UserList">
-                    {space &&
-                        space.users &&
-                        space.users
-                            .filter(element => element.module_name && element.module_name.includes('zinnoVIEW'))
-                            .map(element => {
-                                return renderUserBox(element, true);
-                            })}
-                </div>
+                <div className="UserList">{renderUserBoxList(true)}</div>
             </div>
             <div className="UserLayout">
                 <label className="Title Body2">Non-requestable User</label>
-                <div className="NonRequestable UserList">
-                    {space &&
-                        space.users &&
-                        space.users
-                            .filter(element => element.module_name && !element.module_name.includes('zinnoVIEW'))
-                            .map(element => {
-                                return renderUserBox(element, false);
-                            })}
-                </div>
+                <div className="NonRequestable UserList">{renderUserBoxList(false)}</div>
             </div>
         </div>
     );

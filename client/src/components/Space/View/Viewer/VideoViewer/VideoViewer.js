@@ -51,6 +51,7 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
+        isActivated
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -74,8 +75,8 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {
-        if (activeChapter === null && content.subContents) setActiveChapter(content.subContents[0]);
-    }, [content.subContents]);
+        if (activeChapter === null && content.sub_contents) setActiveChapter(content.sub_contents[0]);
+    }, [content.sub_contents]);
 
     const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
@@ -98,7 +99,7 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        if (!content.isActivated) {
+        if (!isActivated) {
             setIsControlIcon(false);
             if (document.getElementById('video-' + content.info.id)) {
                 fabricObject.current = null;
@@ -109,7 +110,7 @@ const VideoViewer = props => {
         } else {
             initVideo();
         }
-    }, [content.isActivated]);
+    }, [isActivated]);
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
@@ -164,7 +165,7 @@ const VideoViewer = props => {
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (content.isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture)) {
             handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
@@ -230,7 +231,7 @@ const VideoViewer = props => {
             fCanvas.on('object:added', handleAddedObject);
             fCanvas.on('object:removed', handleRemoveObject);
 
-            if (tool.mode === types.PEN_TOOL) {
+            if (tool.type === types.PEN_TOOL) {
                 fCanvas.isDrawingMode = true;
                 fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
                 let brush = fCanvas.freeDrawingBrush;
@@ -238,7 +239,7 @@ const VideoViewer = props => {
                 brush.width = tool.option.weight * 4 + 5;
             }
 
-            if (tool.mode === types.HIGHLIGHT_TOOL) {
+            if (tool.type === types.HIGHLIGHT_TOOL) {
                 fCanvas.isDrawingMode = true;
                 fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
                 let brush = fCanvas.freeDrawingBrush;
@@ -246,7 +247,7 @@ const VideoViewer = props => {
                 brush.width = tool.option.weight * 4 + 15;
             }
 
-            if (tool.mode === types.ERASER_TOOL) {
+            if (tool.type === types.ERASER_TOOL) {
                 fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
                 fCanvas.freeDrawingBrush.width = 5;
                 fCanvas.isDrawingMode = true;
@@ -290,7 +291,7 @@ const VideoViewer = props => {
     const handleAddedObject = e => {
         e.target.set({
             id: uuid_v4(),
-            type: toolbar.mode,
+            type: toolbar.type,
             selectable: false,
             selectionLineWidth: 3,
             defaultCursor: 'default',
@@ -308,9 +309,9 @@ const VideoViewer = props => {
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {
-                content_id: content.info.id,
+                space_content_id: content.info.id,
                 id: e.target.id,
-                mode: toolbar.mode,
+                type: toolbar.type,
                 attribute: {
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -326,9 +327,9 @@ const VideoViewer = props => {
         }
         if (e.target.type === types.HIGHLIGHT_TOOL) {
             result = {
-                content_id: content.info.id,
+                space_content_id: content.info.id,
                 id: e.target.id,
-                mode: toolbar.mode,
+                type: toolbar.type,
                 attribute: {
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -355,7 +356,7 @@ const VideoViewer = props => {
         });
 
         if (object === null) {
-            if (markup.mode === types.PEN_TOOL) {
+            if (markup.type === types.PEN_TOOL) {
                 object = new fabric.Path(
                     coordinateToPathRatio(
                         markup.data.points,
@@ -364,7 +365,7 @@ const VideoViewer = props => {
                     ),
                     {
                         id: markup.id,
-                        type: markup.mode,
+                        type: markup.type,
                         strokeWidth: markup.attribute.weight * 4 + 5,
                         stroke: colorTypeToColor(markup.attribute.color).colorCode,
                         strokeLineCap: 'round',
@@ -375,7 +376,7 @@ const VideoViewer = props => {
                 );
             }
 
-            if (markup.mode === types.HIGHLIGHT_TOOL) {
+            if (markup.type === types.HIGHLIGHT_TOOL) {
                 object = new fabric.Path(
                     coordinateToPathRatio(
                         markup.data.points,
@@ -384,7 +385,7 @@ const VideoViewer = props => {
                     ),
                     {
                         id: markup.id,
-                        type: markup.mode,
+                        type: markup.type,
                         strokeWidth: markup.attribute.weight * 4 + 15,
                         stroke: colorTypeToColor(markup.attribute.color).colorACode,
                         strokeLineCap: 'round',
@@ -472,7 +473,7 @@ const VideoViewer = props => {
             canvas.renderAll();
             setToolEventHandler(
                 {
-                    mode: types.PEN_TOOL,
+                    type: types.PEN_TOOL,
                     option: {
                         weight: types.SIZE_MIDDLE,
                         color: types.MARK_UP_COLOR_BLUE,
@@ -536,7 +537,7 @@ const VideoViewer = props => {
         ) {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
-                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
@@ -545,14 +546,14 @@ const VideoViewer = props => {
             for (let element of removeArray) {
                 notifyRemoveMarkup({
                     ...element,
-                    mode: types.ERASER_TOOL,
+                    type: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
-                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
@@ -581,9 +582,9 @@ const VideoViewer = props => {
     const handleReset = () => {
         cleanObject();
         notifyClearMarkups({
-            content_id: content.info.id,
+            space_content_id: content.info.id,
             id: null,
-            mode: types.CLEAN_TOOL,
+            type: types.CLEAN_TOOL,
             attribute: null,
             data: null,
         });
@@ -615,7 +616,7 @@ const VideoViewer = props => {
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.subContents);
+            checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.sub_contents);
 
             if (
                 isControl &&
@@ -623,8 +624,8 @@ const VideoViewer = props => {
                     timeLine.totalTime === observedVideoElement.currentTime)
             ) {
                 let control_data = {
-                    content_id: content.info.id,
-                    mode: types.TIMELINE_TOOL,
+                    space_content_id: content.info.id,
+                    type: types.TIMELINE_TOOL,
                     data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
                 };
                 notifyUpdateNavigation(control_data);
@@ -640,9 +641,9 @@ const VideoViewer = props => {
     const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
-            content_id: content.info.id,
+            space_content_id: content.info.id,
             id: e.target.id,
-            mode: types.ERASER_TOOL,
+            type: types.ERASER_TOOL,
             attribute: null,
             data: null,
         };
@@ -659,8 +660,8 @@ const VideoViewer = props => {
         });
 
         let control_data = {
-            content_id: content.info.id,
-            mode: types.TIMELINE_TOOL,
+            space_content_id: content.info.id,
+            type: types.TIMELINE_TOOL,
             data: { isPlay: value, timeline: timeLine.currentTime },
         };
         notifyUpdateNavigation(control_data);
@@ -705,8 +706,8 @@ const VideoViewer = props => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
-                content_id: content.info.id,
-                mode: types.TIMELINE_TOOL,
+                space_content_id: content.info.id,
+                type: types.TIMELINE_TOOL,
                 data: {
                     isPlay: isPlay,
                     timeline: timeLine.currentTime,
@@ -719,7 +720,7 @@ const VideoViewer = props => {
 
     const handlePreviousChapter = e => {
         if (!timeLine.totalTime) return;
-        let chapters = content.subContents;
+        let chapters = content.sub_contents;
         let idx = chapters.findIndex(el => el.id === activeChapter.id);
         if (idx === 0) return;
         let time = chapters[idx - 1].timestamp.split(':');
@@ -731,7 +732,7 @@ const VideoViewer = props => {
 
     const handleNextChapter = e => {
         if (!timeLine.totalTime) return;
-        let chapters = content.subContents;
+        let chapters = content.sub_contents;
         let idx = chapters.findIndex(el => el.id === activeChapter.id);
         if (idx === chapters.length - 1) return;
         let time = chapters[idx + 1].timestamp.split(':');
@@ -757,13 +758,13 @@ const VideoViewer = props => {
     const handleChangeTime = seconds => {
         if (!timeLine.totalTime) return;
         if (seconds > timeLine.totalTime)
-            setActiveChapter(content.subContents[content.subContents.length - 1]);
+            setActiveChapter(content.sub_contents[content.sub_contents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
         if (isControl && observedVideoElement) {
             let control_data = {
-                content_id: content.info.id,
-                mode: types.TIMELINE_TOOL,
+                space_content_id: content.info.id,
+                type: types.TIMELINE_TOOL,
                 data: {
                     state: true,
                     timeline: observedVideoElement.currentTime,
@@ -786,8 +787,8 @@ const VideoViewer = props => {
             const DBrequest = await axios.post(
                 '/api/resource',
                 {
-                    company_id: space.companyId,
-                    privacy_level: space.privacyLevel,
+                    company_id: space.company_id,
+                    privacy_level: space.privacy_level,
                     size: values.size,
                     title: values.title,
                     type: types.QUICK_CAPTURE_TOOL,
@@ -859,7 +860,7 @@ const VideoViewer = props => {
         >
             {ref && ref.current && isChapterOpen && (
                 <ChapterViewer
-                    chapterInfo={content?.subContents}
+                    chapterInfo={content?.sub_contents}
                     isControl={isControl}
                     onChangeTime={handleChangeTime}
                     onClose={onClickChapterButton}
@@ -945,7 +946,7 @@ const VideoViewer = props => {
                     ) : null}
                 </div>
                 <div className="BottomFrame">
-                    {content.subContents && content.subContents.length > 0 ? (
+                    {content.sub_contents && content.sub_contents.length > 0 ? (
                         <>
                             {isControl === true && (
                                 <button
@@ -956,7 +957,7 @@ const VideoViewer = props => {
                                     }}
                                     disabled={
                                         activeChapter &&
-                                        activeChapter.id === content.subContents[0]?.id
+                                        activeChapter.id === content.sub_contents[0]?.id
                                     }
                                 >
                                     <PreviousIcon size={32} color="#FFFFFF" />
@@ -978,7 +979,7 @@ const VideoViewer = props => {
                                     disabled={
                                         activeChapter &&
                                         activeChapter.id ===
-                                            content.subContents[content.subContents.length - 1]?.id
+                                            content.sub_contents[content.sub_contents.length - 1]?.id
                                     }
                                 >
                                     <NextIcon size={32} color="#FFFFFF" />

@@ -70,12 +70,24 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.SPACE_EXIT) {
+        socket.leave(transaction.space_id);
+        if (socket.user_id) {
+          //remove user from state
+          state.setUserState('REMOVE', socket.space_id, socket.user_id);
+        }
+
         logger.info(
           `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
       }
 
       if (transaction.event === commonTypes.SPACE_CLOSE) {
+        socket.leave(transaction.space_id);
+        if (socket.user_id) {
+          //remove user from state
+          state.setUserState('REMOVE', socket.space_id, socket.user_id);
+        }
+
         logger.info(
           `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
@@ -90,16 +102,15 @@ io.on('connection', async (socket) => {
         state.setSpaceState(
           transaction.space_id,
           'controller',
-          result.target.user_id
+          result.controller
         );
 
         data = {
-          target: result.target.user_id,
+          controller: result.controller,
         };
       }
 
       if (transaction.event === commonTypes.CHAT) {
-      
         const result = await spaceProcessor.spaceChat(transaction.sender_id);
         data = {
           ...transaction.data,
@@ -155,7 +166,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.MARKUP_ADD) {
-        if (transaction.data.mode !== commonTypes.POINTING_TOOL)
+        if (transaction.data.type !== commonTypes.POINTING_TOOL)
           await spaceContentProcessor.spaceContentAddMarkup(transaction.data);
         data = transaction.data;
       }
@@ -178,19 +189,16 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.UPDATE_SPACE_SPLIT_SCREEN) {
-       
         const result = await spaceProcessor.updateSpaceSplitScreen(
           transaction.space_id,
           transaction.data
         );
-       
+
         data = result;
       }
 
       if (transaction.event === commonTypes.REMOVE_SPACE_SPLIT_SCREEN) {
-        await spaceProcessor.removeSpaceSplitScreen(
-          transaction.space_id
-        );
+        await spaceProcessor.removeSpaceSplitScreen(transaction.space_id);
         data = null;
       }
 

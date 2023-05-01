@@ -24,9 +24,9 @@ const AddNote = props => {
     React.useEffect(() => {
         let title = '';
         if (editingNote.info.type === types.AR_CAM_TOOL) {
-            title = `${editingNote.openBy.name}'s Cam`;
+            title = `${editingNote.open_by.first_name} ${editingNote.open_by.last_name}'s Cam`;
         } else if (editingNote.info.type === types.SCREEN_SHARE_TOOL) {
-            title = `${editingNote.openBy.name}'s Screen`;
+            title = `${editingNote.open_by.first_name} ${editingNote.open_by.last_name}'s Screen`;
         } else {
             title = editingNote.info.title;
         }
@@ -68,10 +68,10 @@ const AddNote = props => {
 
         notifyNote({
             note_id: space.info.id,
-            company_id: space.info.companyId,
+            company_id: space.info.company_id,
             creator_id: currentUser.data.id,
-            privacy_level: space.info.privacyLevel,
-            space_content_id: editingNote.spaceContentId,
+            privacy_level: space.info.privacy_level,
+            space_content_id: editingNote.space_content_id,
             title: title,
             resource_id: editingNote.contentId,
             description: tmpData,

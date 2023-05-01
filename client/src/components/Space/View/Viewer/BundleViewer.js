@@ -27,13 +27,13 @@ const BundleViewer = props => {
                             </div>
                             <div className="TitleDescription">
                                 <label className="Body1">{content.info.title}</label>
-                                <label className="Caption1 Name">{content.openBy.name}</label>
+                                <label className="Caption1 Name">{`${content.open_by.first_name} ${content.open_by.last_name}`}</label>
                             </div>
                         </div>
 
                         <div className="BoxContainer">
-                            {content.subContents &&
-                                content.subContents.map(element => {
+                            {content.sub_contents &&
+                                content.sub_contents.map(element => {
                                     return (
                                         <div key={element.id} className="Box">
                                             <div className={'Item'}>
@@ -126,7 +126,7 @@ const BundleViewer = props => {
                                         className="AllOpenButton ButtonText3"
                                         onClick={() => {
                                             handleOpenContent(
-                                                content.subContents
+                                                content.sub_contents
                                                     .filter(
                                                         a =>
                                                             a.type !== types.AR_CAM_TOOL &&

@@ -3164,6 +3164,8 @@ const query = {
             sc.option,
             u.first_name,
             u.last_name,
+            u.email,
+            u.profile_url,
             sc.resource_id AS resource_id,
             rl.title,
             rl.description,
@@ -3238,17 +3240,37 @@ const query = {
   },
   get_space_contents_markup: (space_id) =>
     pool.query(
-      `select cm.id, cm.space_content_id as content_id, cm.mode, cm."attribute", cm."data"
+      `select cm.id, cm.space_content_id, cm.mode as type, cm."attribute", cm."data"
             from content_markup as cm
             INNER JOIN space_contents sc
             ON sc.id = cm.space_content_id
             where sc.space_id = $1`,
       [space_id]
     ),
-  get_space_contents_control: (space_id) =>
-    pool.query(
+  get_space_contents_control: (space_id) => {
+    console.log(`SELECT id,
+    space_content_id,
+    data,
+    mode as type,
+    time_updated
+FROM   (SELECT Row_number()
+            OVER (
+                partition BY mode, space_content_id
+                ORDER BY time_updated DESC) AS ROW,
+            cc.id,
+            space_content_id,
+            data,
+            mode,
+            time_updated
+    FROM   content_control as cc
+    INNER JOIN space_contents sc
+    ON sc.id = cc.space_content_id
+    where sc.space_id = ${space_id}
+    ) T
+WHERE  row = 1 `);
+    return pool.query(
       `SELECT id,
-                    space_content_id as content_id,
+                    space_content_id,
                     data,
                     mode,
                     time_updated
@@ -3268,12 +3290,13 @@ const query = {
                     ) T
             WHERE  row = 1 `,
       [space_id]
-    ),
+    );
+  },
   get_space_content_markups: (space_content_id) =>
     pool.query(
       `SELECT cm.id,
             cm.space_content_id,
-            cm.mode,
+            cm.mode as type,
             cm."attribute",
             cm."data"
       FROM   content_markup AS cm
@@ -3338,6 +3361,7 @@ const query = {
                 )
                    SELECT updated.id as id, 
                         updated.space_id,
+                        updated.user_id,
                         updated.resource_id,
                         updated.user_id,
                         CT.name as type,
@@ -3348,6 +3372,8 @@ const query = {
                         CASE WHEN R.thumbnail_name IS NOT NULL THEN CONCAT(R.folder, '/', R.id, '/', R.thumbnail_name) ELSE NULL END AS thumbnail_url,
                         U.first_name,
                         U.last_name,
+                        U.email,
+                        U.profile_url,
                         updated.time_last_use,
                         updated.option
                    FROM updated
@@ -3383,7 +3409,7 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option, updated.user_id as user_id
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option, updated.user_id as user_id, users.email, users.profile_url
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
@@ -3598,7 +3624,7 @@ const query = {
       [space_content_id]
     ),
 
-  upsert_content_history: (id, time_start, time_finish) =>{
+  upsert_content_history: (id, time_start, time_finish) => {
     return pool.query(
       `INSERT INTO content_history
             (
@@ -3614,7 +3640,8 @@ const query = {
             ON CONSTRAINT uq_space_content_id do update SET time_finish = $3
             RETURNING space_content_id as id`,
       [id, time_start, time_finish]
-    )},
+    );
+  },
 
   force_end_content_history: (space_id) =>
     pool.query(
@@ -3884,6 +3911,7 @@ const query = {
         )
            SELECT updated.id as id, 
                 updated.space_id,
+                updated.user_id,
                 updated.resource_id,
                 updated.user_id,
                 CT.name as type,
@@ -3895,6 +3923,8 @@ const query = {
                 updated.user_id as user_id, 
                 U.first_name,
                 U.last_name,
+                U.email,
+                U.profile_url,
                 updated.time_last_use,
                 updated.option
            FROM updated
@@ -4172,7 +4202,8 @@ const query = {
     return pool.query(
       `
         SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url,
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, 
+            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
@@ -4197,7 +4228,7 @@ const query = {
     return pool.query(
       `
         SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
