@@ -39,7 +39,7 @@ import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize } from '../../../../utils/coord_sync';
+import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize, calculateScrollArea } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -52,6 +52,7 @@ const ImageViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
+        splitScreenId,
         setNotificationStatus,
         notificationStatus,
         isActivated
@@ -95,9 +96,8 @@ const ImageViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, [imageRef.current]);
-    // }, [imageRef.current]);
-
+    }, []);
+    
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
@@ -162,7 +162,7 @@ const ImageViewer = props => {
         const width = originImage.current.width;
         const height = originImage.current.height;
 
-        const syncData = calculateAudienceCoordSync('ContentsScreen',{width, height},  content.control.sync_ratio);
+        const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width, height},  content.control.sync_ratio);
 
         //apply zoom
         applyZoom(syncData.zoom)
@@ -189,7 +189,7 @@ const ImageViewer = props => {
             syncMarkups(fabricObject.current);
 
             if (isControl) {
-                setToolEventHandler({ type: types.WAND_TOOL }, fabricObject.current);
+                setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
             }
         } else {
             clearIntervals();
@@ -200,7 +200,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current || !toolbar.type) return;
         //1.event handler
-        setToolEventHandler(toolbar, fabricObject.current);
+        setToolEvent(toolbar, fabricObject.current);
     }, [toolbar]);
 
     //markup 변경이 일어났을때
@@ -235,7 +235,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current) return;
         if (isControl) {
-            setToolEventHandler({ type: types.WAND_TOOL }, fabricObject.current);
+            setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
             dispatch(
                 setSpaceToolBar({
                     type: types.WAND_TOOL,
@@ -345,7 +345,7 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize('ContentsScreen');
+                const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
                 
                 //set zoom
                 if (image.width > 0) {
@@ -361,6 +361,12 @@ const ImageViewer = props => {
                 localPan.current.left = 0;
                 localPan.current.right = 0;
 
+                //make scroll area
+                const scrollArea = calculateScrollArea(image.width, image.height, localZoom.current);
+                scrollDiv.style.width = scrollArea.width;
+                scrollDiv.style.height = scrollArea.height;
+                scrollDiv.style.zIndex = 0;
+                
                 originImage.current = {
                     width: image.width,
                     height: image.height,
@@ -378,17 +384,12 @@ const ImageViewer = props => {
                 updateCanvasTranslate(div, renderinsSize, screenSize);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);    
 
-                scrollDiv.style.width = renderinsSize.width + 'px';
-                scrollDiv.style.height = renderinsSize.height + 'px';
-                scrollDiv.style.zIndex = 0;
-
-
                 canvas.on('object:added', handleAddedObject);
                 canvas.on('object:removed', handleRemoveObject);
                 canvas.renderAll();
 
                 if(content.control.sync_ratio) {
-                    const syncData = calculateAudienceCoordSync('ContentsScreen',{width: image.width, height: image.height},  content.control.sync_ratio);
+                    const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: image.width, height: image.height},  content.control.sync_ratio);
                     applyScroll(syncData);
                 }
 
@@ -401,7 +402,7 @@ const ImageViewer = props => {
                             option: null,
                         }),
                     );
-                    setToolEventHandler({ type: types.WAND_TOOL }, canvas);
+                    setToolEvent({ type: types.WAND_TOOL }, canvas);
                 }
 
                 setIsLoading(false);
@@ -433,13 +434,14 @@ const ImageViewer = props => {
         canvas.on('object:removed', handleRemoveObject);
     };
 
-    const setToolEventHandler = (tool, fCanvas) => {
+    const setToolEvent = (tool, fCanvas) => {
         try {
             if (!isControl) return;
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
+
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
-                toolbar.type === types.HAND_TOOL ? 2 : 0;
+            tool.type === types.HAND_TOOL ? 2 : 0;
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -454,9 +456,9 @@ const ImageViewer = props => {
 
             if (tool.type === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.info.id}`).onmousedown = mouseDownHandler;
+                document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
                 document.getElementById(`scroll-${content.info.id}`).ontouchstart =
-                    mouseDownHandler;
+                handleMouseDown;
             }
 
             if (tool.type === types.PEN_TOOL) {
@@ -1196,8 +1198,9 @@ const ImageViewer = props => {
 
     const updateContentSize = () => {
         try {
+            console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize('ContentsScreen');
+            const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
      
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1211,7 +1214,7 @@ const ImageViewer = props => {
         }
     }
 
-    const mouseDownHandler = function (e) {
+    const handleMouseDown = function (e) {
         document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
@@ -1265,7 +1268,7 @@ const ImageViewer = props => {
         const scrollLeftRatio = imageRef.current.scrollLeft / renderingWidth;
 
         // calculate sync ratio
-        coordSyncRatio.current = calculatePresenterCoordSync('ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
+        coordSyncRatio.current = calculatePresenterCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
 
         const control_data = {
             space_content_id: content.info.id,
@@ -1289,8 +1292,6 @@ const ImageViewer = props => {
         document.removeEventListener('mouseup', mouseUpHandler);
         document.removeEventListener('touchmove', mouseMoveHandler);
         document.removeEventListener('touchend', mouseUpHandler);
-
-        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grab';
     };
 
     const handleScroll = e => {
