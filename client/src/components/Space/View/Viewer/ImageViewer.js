@@ -52,6 +52,7 @@ const ImageViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
+        splitScreenId,
         setNotificationStatus,
         notificationStatus,
         isActivated
@@ -161,7 +162,7 @@ const ImageViewer = props => {
         const width = originImage.current.width;
         const height = originImage.current.height;
 
-        const syncData = calculateAudienceCoordSync('ContentsScreen',{width, height},  content.control.sync_ratio);
+        const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width, height},  content.control.sync_ratio);
 
         //apply zoom
         applyZoom(syncData.zoom)
@@ -344,7 +345,7 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize('ContentsScreen');
+                const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
                 
                 //set zoom
                 if (image.width > 0) {
@@ -383,17 +384,12 @@ const ImageViewer = props => {
                 updateCanvasTranslate(div, renderinsSize, screenSize);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);    
 
-                // scrollDiv.style.width = renderinsSize.width + 'px';
-                // scrollDiv.style.height = renderinsSize.height + 'px';
-                // scrollDiv.style.zIndex = 0;
-
-
                 canvas.on('object:added', handleAddedObject);
                 canvas.on('object:removed', handleRemoveObject);
                 canvas.renderAll();
 
                 if(content.control.sync_ratio) {
-                    const syncData = calculateAudienceCoordSync('ContentsScreen',{width: image.width, height: image.height},  content.control.sync_ratio);
+                    const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: image.width, height: image.height},  content.control.sync_ratio);
                     applyScroll(syncData);
                 }
 
@@ -1202,8 +1198,9 @@ const ImageViewer = props => {
 
     const updateContentSize = () => {
         try {
+            console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize('ContentsScreen');
+            const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
      
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1271,7 +1268,7 @@ const ImageViewer = props => {
         const scrollLeftRatio = imageRef.current.scrollLeft / renderingWidth;
 
         // calculate sync ratio
-        coordSyncRatio.current = calculatePresenterCoordSync('ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
+        coordSyncRatio.current = calculatePresenterCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
 
         const control_data = {
             space_content_id: content.info.id,
