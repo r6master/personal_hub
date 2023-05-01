@@ -150,7 +150,7 @@ const PDFViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (content.is_follow == false || isControl || !content.control.sync_ratio) return;
+        if (content.is_follow == false || isControl || !content.control.sync_ratio || !pageInfo.current.totalPage) return;
 
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage + 1);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage + 1);
@@ -394,24 +394,24 @@ const PDFViewer = props => {
                             } else {
                                 localZoom.current = 1.00;
                             }
-                            let ratio = 1;
-                            let width = !splitScreenId
-                                ? document.getElementsByClassName('ContentsScreen')[0] &&
-                                  document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                                : document.getElementById(`${splitScreenId}`) &&
-                                  document.getElementById(`${splitScreenId}`).clientWidth;
-                            let height = !splitScreenId
-                                ? document.getElementsByClassName('ContentsScreen')[0] &&
-                                  document.getElementsByClassName('ContentsScreen')[0].clientHeight
-                                : document.getElementById(`${splitScreenId}`) &&
-                                  document.getElementById(`${splitScreenId}`).clientHeight;
+                            // let ratio = 1;
+                            // let width = !splitScreenId
+                            //     ? document.getElementsByClassName('ContentsScreen')[0] &&
+                            //       document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                            //     : document.getElementById(`${splitScreenId}`) &&
+                            //       document.getElementById(`${splitScreenId}`).clientWidth;
+                            // let height = !splitScreenId
+                            //     ? document.getElementsByClassName('ContentsScreen')[0] &&
+                            //       document.getElementsByClassName('ContentsScreen')[0].clientHeight
+                            //     : document.getElementById(`${splitScreenId}`) &&
+                            //       document.getElementById(`${splitScreenId}`).clientHeight;
 
-                            if (originImages.current[1].width > originImages.current[1].height) {
-                                ratio = width / originImages.current[1].width;
-                                if (originImages.current[1].height * ratio > height) {
-                                    ratio = height / originImages.current[1].height;
-                                }
-                            }
+                            // if (originImages.current[1].width > originImages.current[1].height) {
+                            //     ratio = width / originImages.current[1].width;
+                            //     if (originImages.current[1].height * ratio > height) {
+                            //         ratio = height / originImages.current[1].height;
+                            //     }
+                            // }
                             setZoomDisplay(localZoom.current);
 
                             //set pan
@@ -605,11 +605,11 @@ const PDFViewer = props => {
 
                     canvas.add(image);
 
-                    const size = {width: image.width, height: image.height};
-                    const yAdjustment = (num - 1) * image.height * zoomRatio + num;
+                    const renderSize = {width: image.width * localZoom.current, height: image.height * localZoom.current};
+                    const yAdjustment = (num - 1) * renderSize.height + num;
 
-                    updateFabricSize(canvas, size, zoomRatio);    
-                    updateCanvasTranslate(document.getElementById('page-' + content.info.id + '-' + num), size, screenSize, yAdjustment);
+                    updateFabricSize(canvas, renderSize, zoomRatio);    
+                    updateCanvasTranslate(document.getElementById('page-' + content.info.id + '-' + num), renderSize, screenSize, yAdjustment);
 
                     if (content.markups && content.markups.length > 0) {
                         let markups = content.markups.filter(element => element.data.page === num);
@@ -656,28 +656,47 @@ const PDFViewer = props => {
             sendPan();
         }
     };
-    
+    const applyZoom = async targetZoom => {
+        if (targetZoom == localZoom.current) return;
+        if (!originImages.current || Object.keys(originImages.current).length === 0 || pageInfo.current.currentPage === 0) return;
+
+        try {
+            //update local zoom value
+            localZoom.current = targetZoom;
+            setZoomDisplay(localZoom.current);
+
+            // scroll area adjust
+            updateContentSize();
+            
+            console.log(`zoom changed : ${localZoom.current}`);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+
     const applyScroll = syncData => {
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             //scroll to position
-            // setScrollPosition(syncData);
+            setScrollPosition(syncData);
+
+            //update local pan data
+            localPan.current.top = syncData.top;
+            localPan.current.left = syncData.left;
 
             //get current page
             const page = getScrollPage(pdfViewerRef.current);
 
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
+                console.log(`page updated!!`)
                 //request to update page number on toolbar
                 dispatch(setSpaceContentControlPage(content.info.id, page));
 
                 //render page
                 renderPages(page);
             }
-
-            //update local pan data
-            localPan.current.top = syncData.top;
-            localPan.current.left = syncData.left;
 
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
         }
@@ -1633,8 +1652,9 @@ const PDFViewer = props => {
             dy = e.clientY - pos.y;
         }
 
+        console.log(`grab event (${dx},${dy}), pos: ${JSON.stringify(pos)}`)
         // Scroll the element
-        setScrollPosition({top: pos.current.top - dy, left: pos.current.left - dx});
+        setScrollPosition({top: pos.top - dy, left: pos.left - dx});
 
         pageInfo.current = {
             ...pageInfo.current,
@@ -1834,24 +1854,6 @@ const PDFViewer = props => {
         }        
     };
 
-    const applyZoom = async targetZoom => {
-        if (targetZoom == localZoom.current) return;
-        if (!originImages.current || Object.keys(originImages.current).length === 0 || pageInfo.current.currentPage === 0) return;
-
-        try {
-            //update local zoom value
-            localZoom.current = targetZoom;
-            setZoomDisplay(localZoom.current);
-
-            // scroll area adjust
-            updateContentSize();
-            
-            console.log(`zoom changed : ${localZoom.current}`);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
         const screenSize = getTargetScreenSize('ContentsScreen');
@@ -1866,11 +1868,11 @@ const PDFViewer = props => {
                 const width = originImages.current[pageNum].width * localZoom.current;
                 const height = originImages.current[pageNum].height * localZoom.current;
                 const renderingSize = {height, width};
-                const yAdjustment = (pageNum - 1) * originImages.current[pageNum].height * localZoom.current;
+                const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
         
                 //update fabric size and translate
-                updateCanvasTranslate(canvasDOM[value], renderingSize, screenSize, localZoom.current, yAdjustment);
                 updateFabricSize(fabricObjects[pageNum], renderingSize, localZoom.current);
+                updateCanvasTranslate(canvasDOM[value], renderingSize, screenSize, yAdjustment);
             } catch (error) {
                 console.log(error.message);
             }
@@ -2073,7 +2075,6 @@ const PDFViewer = props => {
                 id={`pdfViewer_${content.info.id}`}
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
-                style={!isActiveSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
                     !isNoteCapture &&

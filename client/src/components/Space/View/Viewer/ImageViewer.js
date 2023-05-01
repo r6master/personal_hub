@@ -96,8 +96,7 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, [imageRef.current]);
-    // }, [imageRef.current]);
-
+    
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
@@ -318,11 +317,6 @@ const ImageViewer = props => {
             document.getElementById('image-' + content.info.id).remove();
         }
 
-        let scrollDiv = document.createElement('div');
-        scrollDiv.className = `ScrollFrame`;
-        scrollDiv.id = `scroll-${content.info.id}`;
-        imageRef.current.appendChild(scrollDiv);
-
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
@@ -378,9 +372,9 @@ const ImageViewer = props => {
                 updateCanvasTranslate(div, renderinsSize, screenSize);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);    
 
-                scrollDiv.style.width = renderinsSize.width + 'px';
-                scrollDiv.style.height = renderinsSize.height + 'px';
-                scrollDiv.style.zIndex = 0;
+                // scrollDiv.style.width = renderinsSize.width + 'px';
+                // scrollDiv.style.height = renderinsSize.height + 'px';
+                // scrollDiv.style.zIndex = 0;
 
 
                 canvas.on('object:added', handleAddedObject);
@@ -438,8 +432,6 @@ const ImageViewer = props => {
             if (!isControl) return;
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
-            document.getElementById(`scroll-${content.info.id}`).style.zIndex =
-                toolbar.type === types.HAND_TOOL ? 2 : 0;
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -454,9 +446,6 @@ const ImageViewer = props => {
 
             if (tool.type === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.info.id}`).onmousedown = mouseDownHandler;
-                document.getElementById(`scroll-${content.info.id}`).ontouchstart =
-                    mouseDownHandler;
             }
 
             if (tool.type === types.PEN_TOOL) {
@@ -1211,7 +1200,7 @@ const ImageViewer = props => {
         }
     }
 
-    const mouseDownHandler = function (e) {
+    const handleMouseDown = function (e) {
         document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
@@ -1289,8 +1278,6 @@ const ImageViewer = props => {
         document.removeEventListener('mouseup', mouseUpHandler);
         document.removeEventListener('touchmove', mouseMoveHandler);
         document.removeEventListener('touchend', mouseUpHandler);
-
-        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grab';
     };
 
     const handleScroll = e => {
