@@ -941,8 +941,9 @@ const PDFViewer = props => {
                     document.getElementById(`scroll-${content.info.id}`).ontouchstart =
                         handleMouseDown;
                 }
+
                 if (tool.type === types.PEN_TOOL) {
-                    fCanvas.isDrawingtype = true;
+                    fCanvas.isDrawingMode = true;
                     fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
                     let brush = fCanvas.freeDrawingBrush;
                     brush.color = tool.option.color.colorCode;

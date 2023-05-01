@@ -188,7 +188,7 @@ const ImageViewer = props => {
             syncMarkups(fabricObject.current);
 
             if (isControl) {
-                setToolEventHandler({ type: types.WAND_TOOL }, fabricObject.current);
+                setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
             }
         } else {
             clearIntervals();
@@ -199,7 +199,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current || !toolbar.type) return;
         //1.event handler
-        setToolEventHandler(toolbar, fabricObject.current);
+        setToolEvent(toolbar, fabricObject.current);
     }, [toolbar]);
 
     //markup 변경이 일어났을때
@@ -234,7 +234,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current) return;
         if (isControl) {
-            setToolEventHandler({ type: types.WAND_TOOL }, fabricObject.current);
+            setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
             dispatch(
                 setSpaceToolBar({
                     type: types.WAND_TOOL,
@@ -406,7 +406,7 @@ const ImageViewer = props => {
                             option: null,
                         }),
                     );
-                    setToolEventHandler({ type: types.WAND_TOOL }, canvas);
+                    setToolEvent({ type: types.WAND_TOOL }, canvas);
                 }
 
                 setIsLoading(false);
@@ -438,7 +438,7 @@ const ImageViewer = props => {
         canvas.on('object:removed', handleRemoveObject);
     };
 
-    const setToolEventHandler = (tool, fCanvas) => {
+    const setToolEvent = (tool, fCanvas) => {
         try {
             if (!isControl) return;
             fCanvas.discardActiveObject();
