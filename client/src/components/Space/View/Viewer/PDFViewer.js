@@ -1026,6 +1026,7 @@ const PDFViewer = props => {
             setIsSendPan(false);
             const renderScrolTop = getCumulatedHeight(value) * localZoom.current;
 
+            localPan.current.top = renderScrolTop;
             updatePageInfo({ currentScrollTop: renderScrolTop });
             renderPages(parseInt(value));
 
