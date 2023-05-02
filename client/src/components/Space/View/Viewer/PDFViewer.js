@@ -572,9 +572,6 @@ const PDFViewer = props => {
                 if (rightWindow > maxPage) {
                     //adjust right
                     rightWindow = maxPage;
-
-                    //calculate left
-                    // leftWindow = rightWindow - RENDER_WINDOW_SIZE + 1;
                 }
             }
 
@@ -602,13 +599,7 @@ const PDFViewer = props => {
             const screenSize = getTargetScreenSize(
                 splitScreenId ? splitScreenId : 'ContentsScreen',
             );
-            // let width = !splitScreenId
-            //     ? document.getElementsByClassName('ContentsScreen')[0] &&
-            //       document.getElementsByClassName('ContentsScreen')[0].clientWidth
-            //     : document.getElementById(`${splitScreenId}`) &&
-            //       document.getElementById(`${splitScreenId}`).clientWidth;
 
-            // console.log(width);
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
             });
@@ -683,6 +674,7 @@ const PDFViewer = props => {
             sendPan();
         }
     };
+
     const applyZoom = async targetZoom => {
         if (targetZoom == localZoom.current) return;
         if (
@@ -734,7 +726,6 @@ const PDFViewer = props => {
 
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
-                console.log(`page updated!!`);
                 //request to update page number on toolbar
                 dispatch(setSpaceContentControlPage(content.info.id, page));
 
@@ -755,7 +746,7 @@ const PDFViewer = props => {
 
             //update local page
             updatePageInfo({ currentPage: targetPage });
-            console.log(`current page updated : ${JSON.stringify(pageInfo.current)}`);
+            console.log(`render page updated : ${pageInfo.current.currentPage}`);
 
             //1. get windows
             const newWindow = calculateRenderWindow(maxPage, targetPage);
@@ -773,7 +764,7 @@ const PDFViewer = props => {
             //2. render pages
             if (renderQueue.current.length > 0) {
                 console.log(
-                    `rendering pages for target page ${targetPage} and QUEUE : ${renderQueue.current.toString()}`,
+                    `initiate render queue for page ${targetPage} and QUEUE : ${renderQueue.current.toString()}`,
                 );
                 await addPages();
             }
@@ -784,7 +775,7 @@ const PDFViewer = props => {
             //remove
             if (destroyQueue.current.length > 0) {
                 console.log(
-                    `removing pages for target page ${targetPage} and QUEUE : ${destroyQueue.current.toString()}`,
+                    `initiate delete queue for page ${targetPage} and QUEUE : ${destroyQueue.current.toString()}`,
                 );
                 await removePages();
             }
@@ -800,7 +791,8 @@ const PDFViewer = props => {
             return;
         }
 
-        const page = renderQueue.current.shift();
+        // const page = renderQueue.current.shift();
+        const page = renderQueue.current[0];
 
         //add page
         await addPage(page);
@@ -823,7 +815,14 @@ const PDFViewer = props => {
     const addPage = async page => {
         if (!pdfDoc.current) return;
 
-        isRendering.current = true;
+        if (isRendering.current) {
+            console.log(`page rendering busy, wait for rendering ${page}`)
+        } else {
+            isRendering.current = true;
+            renderQueue.current.shift();
+            console.log(`start rendering ${page}`)
+        }
+
         let isRendered;
 
         await pdfDoc.current
@@ -1548,43 +1547,6 @@ const PDFViewer = props => {
         }
 
         return width;
-    };
-
-    const handleScrollPage = () => {
-        if (!isSendPan) {
-            setIsSendPan(true);
-            return;
-        }
-
-        const scrollPage = getScrollPage(pdfViewerRef.current);
-
-        if (scrollPage && pdfViewerRef.current.scrollTop != 1) {
-            console.log(
-                `scroll updated previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`,
-            );
-
-            if (scrollPage != pageInfo.current.currentPage) {
-                //update page info
-                pageInfo.current = {
-                    ...pageInfo.current,
-                    currentScrollTop: pdfViewerRef.current.scrollTop,
-                };
-
-                //request to render
-                dispatch(setSpaceContentControlPage(content.info.id, scrollPage));
-                renderPages(scrollPage);
-            } else if (pageInfo.current.currentScrollTop != pdfViewerRef.current.scrollTop) {
-                // update scroll info
-                pageInfo.current = {
-                    ...pageInfo.current,
-                    currentScrollTop: pdfViewerRef.current.scrollTop,
-                };
-            }
-
-            if (isControl) {
-                sendPan();
-            }
-        }
     };
 
     const sendPan = () => {

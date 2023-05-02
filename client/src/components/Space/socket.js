@@ -201,7 +201,7 @@ export const subscribeHubSocket = (
 
 const socketSender = (isExceptSender, event, data, target_id) => {
     if (!socket) return;
-    console.log(`send socket request (${Date.now()}) : ${event}`);
+    // console.log(`send socket request (${Date.now()}) : ${event}`);
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,

@@ -10,7 +10,6 @@ const state = require('./space_state');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
 const { v4: uuidv4 } = require('uuid');
-const userGarbageCollector = require('../../utils/user_garbage_collector')();
 
 /* export include requester */
 exports.exportBroadcastIncludeRequester = (space_id, sender_id, event, data) => {
