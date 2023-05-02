@@ -47,7 +47,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
         first_name: space_content.rows[0].first_name,
         last_name: space_content.rows[0].last_name,
         email: space_content.rows[0].email,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           space_content.rows[0].profile_url
         ),
       },
@@ -162,7 +162,7 @@ const spaceCamOpen = async (space_id, user_id, data) => {
         first_name: content.rows[0].first_name,
         last_name: content.rows[0].last_name,
         email: content.rows[0].email,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           content.rows[0].profile_url
         ),
       },
@@ -207,7 +207,7 @@ const spaceScreenShare = async (space_id, user_id, data) => {
         first_name: content.rows[0].first_name,
         last_name: content.rows[0].last_name,
         email: content.rows[0].email,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           content.rows[0].profile_url
         ),
       },
@@ -417,7 +417,7 @@ const spaceNoteThreadAdd = async (data) => {
         first_name: addedThread.rows[0].first_name,
         last_name: addedThread.rows[0].last_name,
         email: addedThread.rows[0].email,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           addedThread.rows[0].profile_url
         ),
       },

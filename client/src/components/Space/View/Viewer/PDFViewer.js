@@ -23,7 +23,6 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlPan,
-    setSpaceContentControlZoom,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -47,7 +46,7 @@ import {
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
-    setScrollPosition
+    setScrollPosition,
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -198,7 +197,7 @@ const PDFViewer = props => {
             }
 
             //re-adjust scroll, when pdf is initialized in background
-            if(pdfViewerRef.current.clientTop != localPan.current.top) {
+            if (pdfViewerRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(pdfViewerRef.current, localPan.current);
             }
 
@@ -816,11 +815,11 @@ const PDFViewer = props => {
         if (!pdfDoc.current) return;
 
         if (isRendering.current) {
-            console.log(`page rendering busy, wait for rendering ${page}`)
+            console.log(`page rendering busy, wait for rendering ${page}`);
         } else {
             isRendering.current = true;
             renderQueue.current.shift();
-            console.log(`start rendering ${page}`)
+            console.log(`start rendering ${page}`);
         }
 
         let isRendered;
@@ -1226,23 +1225,9 @@ const PDFViewer = props => {
     const handleAddText = event => {
         if (!event.absolutePointer) return;
         if (event.target && event.target.type !== 'text') return;
-        if (fabricObjects[pageInfo.current.currentPage]) {
-            fabricObjects[pageInfo.current.currentPage].off('object:modified');
-        }
         if (event.target !== null) {
-            fabricObjects[pageInfo.current.currentPage].on('object:modified', e => {
-                handleObjectTransform(e.transform);
-            });
             handleTextTransform(event);
-            dispatch(
-                setSpaceToolBar({
-                    type: toolbar.type,
-                    option: {
-                        align: event.target.textAlign,
-                        color: colorCodeToColor(event.target.fill),
-                    },
-                }),
-            );
+            handleObjectTransform(event);
             return;
         }
 
