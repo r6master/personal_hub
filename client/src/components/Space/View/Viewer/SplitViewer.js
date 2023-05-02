@@ -349,6 +349,7 @@ const SplitViewer = props => {
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
                     isDisabledSplitContent={isDisabledSplitContent}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -366,6 +367,7 @@ const SplitViewer = props => {
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
                     isDisabledSplitContent={isDisabledSplitContent}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -380,6 +382,7 @@ const SplitViewer = props => {
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -456,7 +459,7 @@ const SplitViewer = props => {
             return dispatch(resetSpaceActivatedContent());
         }
 
-        splitContentsRef.current = null;
+        // splitContentsRef.current = null;
 
         setIsSplitView(false);
     };
