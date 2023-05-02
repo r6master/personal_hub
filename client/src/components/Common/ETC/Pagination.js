@@ -71,7 +71,7 @@ const Pagination = props => {
         if (lastPresentPage + 1 > page.totalPage) return;
 
         // 다음 페이지가 5장 미만 일 때
-        if (lastPresentPage + 5 >= page.totalPage) {
+        if (lastPresentPage + 5 > page.totalPage) {
             setLastPresentPage(page.totalPage);
             return onChangePage(page.totalPage - (page.totalPage % 5));
         }

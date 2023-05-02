@@ -93,7 +93,10 @@ const ContentListItem = props => {
                                 ? 'you'
                                 : `${content.open_by.first_name} ${content.open_by.last_name}`
                         }`}
-                        className={'Caption2 ' + (content.info.id === space.active_content)}
+                        className={
+                            'Caption2 ' +
+                            (content.info.id === space.active_content ? 'UserSelect' : 'User')
+                        }
                     />
                 </div>
                 <Popover
