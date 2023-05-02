@@ -56,7 +56,6 @@ const PDFViewer = props => {
         notificationStatus,
         setNotificationStatus,
         splitScreenId,
-        isActiveSplitContent,
         isActivated
     } = props;
     const dispatch = useDispatch();
