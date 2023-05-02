@@ -39,7 +39,14 @@ import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-import { calculatePresenterCoordSync, calculateAudienceCoordSync, getTargetScreenSize, updateCanvasTranslate, updateFabricSize, calculateScrollArea } from '../../../../utils/coord_sync';
+import {
+    calculatePresenterCoordSync,
+    calculateAudienceCoordSync,
+    getTargetScreenSize,
+    updateCanvasTranslate,
+    updateFabricSize,
+    calculateScrollArea,
+} from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -55,7 +62,8 @@ const ImageViewer = props => {
         splitScreenId,
         setNotificationStatus,
         notificationStatus,
-        isActivated
+        isActivated,
+        isDisabledSplitContent,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -81,7 +89,7 @@ const ImageViewer = props => {
     const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
-    const localZoom = React.useRef(1.00);
+    const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
     const coordSyncRatio = React.useRef({});
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
@@ -97,12 +105,12 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
-    
+
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
             // resizePosition();
-            updateContentSize()
+            updateContentSize();
         });
 
         if (imageRef.current) {
@@ -121,8 +129,8 @@ const ImageViewer = props => {
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
         setTextSubToolOption({
             isView: false,
-            object: null
-        })
+            object: null,
+        });
         setActiveFabricObject(null);
         dispatch(resetContentMarkUps());
         for (let markup of content.markups) {
@@ -157,16 +165,26 @@ const ImageViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (content.is_follow == false || isControl || !fabricObject.current || !originImage.current) return;
+        if (
+            content.is_follow == false ||
+            isControl ||
+            !fabricObject.current ||
+            !originImage.current
+        )
+            return;
 
         const width = originImage.current.width;
         const height = originImage.current.height;
 
-        const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width, height},  content.control.sync_ratio);
+        const syncData = calculateAudienceCoordSync(
+            splitScreenId ? splitScreenId : 'ContentsScreen',
+            { width, height },
+            content.control.sync_ratio,
+        );
 
         //apply zoom
-        applyZoom(syncData.zoom)
-        
+        applyZoom(syncData.zoom);
+
         // apply scroll related data
         applyScroll(syncData);
     }, [content.control.sync_ratio]);
@@ -345,13 +363,15 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
-                
+                const screenSize = getTargetScreenSize(
+                    splitScreenId ? splitScreenId : 'ContentsScreen',
+                );
+
                 //set zoom
                 if (image.width > 0) {
                     localZoom.current = screenSize.width / image.width;
                 } else {
-                    localZoom.current = 1.00;
+                    localZoom.current = 1.0;
                 }
 
                 setZoomDisplay(localZoom.current);
@@ -362,11 +382,15 @@ const ImageViewer = props => {
                 localPan.current.right = 0;
 
                 //make scroll area
-                const scrollArea = calculateScrollArea(image.width, image.height, localZoom.current);
+                const scrollArea = calculateScrollArea(
+                    image.width,
+                    image.height,
+                    localZoom.current,
+                );
                 scrollDiv.style.width = scrollArea.width;
                 scrollDiv.style.height = scrollArea.height;
                 scrollDiv.style.zIndex = 0;
-                
+
                 originImage.current = {
                     width: image.width,
                     height: image.height,
@@ -375,21 +399,25 @@ const ImageViewer = props => {
                 const renderinsSize = {
                     width: image.width * localZoom.current,
                     height: image.height * localZoom.current,
-                }
+                };
 
                 canvas.setWidth(renderinsSize.width);
                 canvas.setHeight(renderinsSize.height);
                 canvas.add(image);
 
                 updateCanvasTranslate(div, renderinsSize, screenSize);
-                updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);    
+                updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
 
                 canvas.on('object:added', handleAddedObject);
                 canvas.on('object:removed', handleRemoveObject);
                 canvas.renderAll();
 
-                if(content.control.sync_ratio) {
-                    const syncData = calculateAudienceCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: image.width, height: image.height},  content.control.sync_ratio);
+                if (content.control.sync_ratio) {
+                    const syncData = calculateAudienceCoordSync(
+                        splitScreenId ? splitScreenId : 'ContentsScreen',
+                        { width: image.width, height: image.height },
+                        content.control.sync_ratio,
+                    );
                     applyScroll(syncData);
                 }
 
@@ -441,7 +469,7 @@ const ImageViewer = props => {
             eventOff(fCanvas);
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
-            tool.type === types.HAND_TOOL ? 2 : 0;
+                tool.type === types.HAND_TOOL ? 2 : 0;
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -457,8 +485,7 @@ const ImageViewer = props => {
             if (tool.type === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
                 document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
-                document.getElementById(`scroll-${content.info.id}`).ontouchstart =
-                handleMouseDown;
+                document.getElementById(`scroll-${content.info.id}`).ontouchstart = handleMouseDown;
             }
 
             if (tool.type === types.PEN_TOOL) {
@@ -1124,7 +1151,9 @@ const ImageViewer = props => {
                     type: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
-                dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: element.id }));
+                dispatch(
+                    removeSpaceContentMarkup({ space_content_id: content.info.id, id: element.id }),
+                );
             }
         } else if (sourceArray.length === targetArray.length) {
             for (let element of targetArray) {
@@ -1176,10 +1205,10 @@ const ImageViewer = props => {
             applyZoom(targetZoom);
 
             sendPan();
-        }        
+        }
     };
 
-    const applyZoom = (targetZoom) => {
+    const applyZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
 
         try {
@@ -1202,7 +1231,7 @@ const ImageViewer = props => {
 
             // scroll area adjust
             updateContentSize();
-            
+
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
@@ -1213,11 +1242,13 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+            const screenSize = getTargetScreenSize(
+                splitScreenId ? splitScreenId : 'ContentsScreen',
+            );
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
-            const renderingSize = {height, width};
+            const renderingSize = { height, width };
 
             if (screenSize.width <= renderingSize.width) {
                 imageRef.current.style.justifyContent = 'flex-start';
@@ -1236,7 +1267,7 @@ const ImageViewer = props => {
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
     const handleMouseDown = function (e) {
         document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
@@ -1277,7 +1308,7 @@ const ImageViewer = props => {
             dx = e.clientX - pos.current.x;
             dy = e.clientY - pos.current.y;
         }
-        setScrollPosition({top: pos.current.top - dy, left: pos.current.left - dx});
+        setScrollPosition({ top: pos.current.top - dy, left: pos.current.left - dx });
 
         // Scroll the element
         sendPan();
@@ -1285,14 +1316,18 @@ const ImageViewer = props => {
 
     const sendPan = () => {
         const renderingHeight = originImage.current.height * localZoom.current;
-        const renderingWidth =  originImage.current.width * localZoom.current;
+        const renderingWidth = originImage.current.width * localZoom.current;
 
         //FIXME: DELETE those 2 params
         const scrollTopRatio = imageRef.current.scrollTop / renderingHeight;
         const scrollLeftRatio = imageRef.current.scrollLeft / renderingWidth;
 
         // calculate sync ratio
-        coordSyncRatio.current = calculatePresenterCoordSync(splitScreenId ? splitScreenId : 'ContentsScreen', {width: renderingWidth, height: renderingHeight}, {left: localPan.current.left, top: localPan.current.top});
+        coordSyncRatio.current = calculatePresenterCoordSync(
+            splitScreenId ? splitScreenId : 'ContentsScreen',
+            { width: renderingWidth, height: renderingHeight },
+            { left: localPan.current.left, top: localPan.current.top },
+        );
 
         const control_data = {
             space_content_id: content.info.id,
@@ -1302,13 +1337,19 @@ const ImageViewer = props => {
                     x: scrollLeftRatio,
                     y: scrollTopRatio,
                 },
-                sync_ratio: coordSyncRatio.current       
+                sync_ratio: coordSyncRatio.current,
             },
         };
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
-        dispatch(setSpaceContentControlPan(control_data.space_content_id, control_data.data.point_ratio, control_data.data.sync_ratio));
+        dispatch(
+            setSpaceContentControlPan(
+                control_data.space_content_id,
+                control_data.data.point_ratio,
+                control_data.data.sync_ratio,
+            ),
+        );
     };
 
     const mouseUpHandler = function () {
@@ -1327,7 +1368,7 @@ const ImageViewer = props => {
 
             const top = imageRef.current.scrollTop;
             const left = imageRef.current.scrollLeft;
-            
+
             // apply scroll related data
             applyScroll({ top, left });
 
@@ -1335,11 +1376,10 @@ const ImageViewer = props => {
         }
     };
 
-
     const applyScroll = syncData => {
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
-            setScrollPosition({top: syncData.top, left: syncData.left});
+            setScrollPosition({ top: syncData.top, left: syncData.left });
             //update local pan data
             localPan.current.top = syncData.top;
             localPan.current.left = syncData.left;
@@ -1348,12 +1388,11 @@ const ImageViewer = props => {
         }
     };
 
-    const setScrollPosition = (scroll) => {
+    const setScrollPosition = scroll => {
         // update scroll position
         imageRef.current.scrollTop = scroll.top;
         imageRef.current.scrollLeft = scroll.left;
     };
-
 
     const handleUploadContent = async values => {
         try {
@@ -1429,7 +1468,12 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div className="ImageViewer" ref={imageRef} onScroll={handleScroll}>
+            <div
+                className="ImageViewer"
+                ref={imageRef}
+                onScroll={handleScroll}
+                style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
+            >
                 {Object.keys(toolbar).length !== 0 &&
                     !isNoteCapture &&
                     !isQuickCapture &&
