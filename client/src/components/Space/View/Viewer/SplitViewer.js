@@ -328,6 +328,11 @@ const SplitViewer = props => {
 
     const renderContents = (content, windowNumber) => {
         if (!content) return;
+        const isContentControl =
+            space.controller === currentUser.data.id && content.info.id === space.active_content;
+
+        const isDisabledSplitContent =
+            isSplitView && activeSpaceContentRef.current?.info.id !== content?.info.id;
         if (
             content.info?.type === types.IMAGE_TOOL ||
             content.info?.type === types.QUICK_CAPTURE_TOOL
@@ -335,10 +340,7 @@ const SplitViewer = props => {
             return (
                 <ImageViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isFollow={isFollow}
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
@@ -346,9 +348,7 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
-                        activeSpaceContentRef.current?.info.id === content?.info.id
-                    }
+                    isDisabledSplitContent={isDisabledSplitContent}
                 />
             );
         }
@@ -357,10 +357,7 @@ const SplitViewer = props => {
             return (
                 <PDFViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isFollow={isFollow}
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
@@ -368,9 +365,7 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
-                        activeSpaceContentRef.current?.info.id === content?.info.id
-                    }
+                    isDisabledSplitContent={isDisabledSplitContent}
                 />
             );
         }
@@ -379,10 +374,7 @@ const SplitViewer = props => {
             return (
                 <VideoViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isChapterOpen={isChapterOpen}
                     onClickChapterButton={() => setIsVideoChapterOpen(false)}
                     currentUserID={currentUser.data.id}
@@ -396,10 +388,7 @@ const SplitViewer = props => {
             return (
                 <BundleViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     spaceID={space.info.id}
                 />
             );
