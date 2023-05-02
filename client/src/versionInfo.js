@@ -1,16 +1,12 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.5.2';
+const version = '0.9.6.0';
 const note = `
-As of 03242023
+As of 05022023
 
 Enhancements / Features
--applied UX/UI 1.5
--added note
--added note thumbnail expand
-
-Bug fixes
--fixed note bug
--fixed tool bar error
+-added note advanced function
+-added split screen
+-coord system updated
 `
 export const getVersion = () => {
     return version;

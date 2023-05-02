@@ -46,6 +46,7 @@ import {
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
+    setScrollPosition
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -202,6 +203,11 @@ const ImageViewer = props => {
                         option: null,
                     }),
                 );
+            }
+
+            //re-adjust scroll, when pdf is initialized in background
+            if(imageRef.current.clientTop != localPan.current.top) {
+                setScrollPosition(imageRef.current, localPan.current);
             }
 
             syncMarkups(fabricObject.current);
@@ -1308,7 +1314,7 @@ const ImageViewer = props => {
             dx = e.clientX - pos.current.x;
             dy = e.clientY - pos.current.y;
         }
-        setScrollPosition({ top: pos.current.top - dy, left: pos.current.left - dx });
+        setScrollPosition(imageRef.current, { top: pos.current.top - dy, left: pos.current.left - dx });
 
         // Scroll the element
         sendPan();
@@ -1379,19 +1385,13 @@ const ImageViewer = props => {
     const applyScroll = syncData => {
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
-            setScrollPosition({ top: syncData.top, left: syncData.left });
+            setScrollPosition(imageRef.current, { top: syncData.top, left: syncData.left });
             //update local pan data
             localPan.current.top = syncData.top;
             localPan.current.left = syncData.left;
 
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
         }
-    };
-
-    const setScrollPosition = scroll => {
-        // update scroll position
-        imageRef.current.scrollTop = scroll.top;
-        imageRef.current.scrollLeft = scroll.left;
     };
 
     const handleUploadContent = async values => {

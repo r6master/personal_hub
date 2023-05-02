@@ -1,3 +1,6 @@
+/*
+Sync Part
+*/
 export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
     let areaOfInterestRatioTop = 0;
     let areaOfInterestRatioLeft = 0
@@ -67,6 +70,10 @@ export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) =>
     return  {top: panTop, left: panLeft, zoom: zoomRatio};
 }
 
+/*
+DOM Part
+FIXME -> 이부분 나중에 분리
+*/
 export const getTargetScreenSize = (dom) => {
     let size = {}
     
@@ -160,3 +167,13 @@ export const calculateScrollArea = (maxWidth, totalHeight, zommRatio) => {
 
     return {width: scrollWidth + 'px', height: scrollHeight + 'px'};
 }
+
+export const setScrollPosition = (targetDOM, targetPosition) => {
+    try {
+        // update scroll position
+        targetDOM.scrollTop = targetPosition.top;
+        targetDOM.scrollLeft = targetPosition.left;
+    } catch(error) {
+        console.log(`can not adjust scroll position ${error.message}`);
+    }
+};
