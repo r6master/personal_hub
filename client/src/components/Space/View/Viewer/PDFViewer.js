@@ -641,6 +641,19 @@ const PDFViewer = props => {
         if (!originImages.current || Object.keys(originImages.current).length === 0 || pageInfo.current.currentPage === 0) return;
 
         try {
+            let width = originImages.current[pageInfo.current.currentPage].width * targetZoom;
+            let height = originImages.current[pageInfo.current.currentPage].height * targetZoom;
+            if (
+                isMobile &&
+                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+            ) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: 'The maximum zoom size has been exceeded.',
+                });
+                return;
+            }
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);

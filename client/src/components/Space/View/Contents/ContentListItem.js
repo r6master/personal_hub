@@ -89,7 +89,7 @@ const ContentListItem = props => {
                             content.open_by.id === currentUserID ? 'you' : `${content.open_by.first_name} ${content.open_by.last_name}`
                         }`}
                         className={
-                            'Caption2 ' + (content.info.id === space.active_content)
+                            'Caption2 ' + (content.info.id === space.active_content ? 'UserSelect' : 'User')
                         }
                     />
                 </div>

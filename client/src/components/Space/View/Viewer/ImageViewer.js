@@ -1183,6 +1183,19 @@ const ImageViewer = props => {
         if (targetZoom == localZoom.current) return;
 
         try {
+            let width = originImage.current.width * targetZoom;
+            let height = originImage.current.height * targetZoom;
+            if (
+                isMobile &&
+                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+            ) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: 'The maximum zoom size has been exceeded.',
+                });
+                return;
+            }
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -1201,11 +1214,22 @@ const ImageViewer = props => {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
-     
+
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = {height, width};
-          
+
+            if (screenSize.width <= renderingSize.width) {
+                imageRef.current.style.justifyContent = 'flex-start';
+            } else {
+                imageRef.current.style.justifyContent = 'center';
+            }
+            if (screenSize.height <= renderingSize.height) {
+                imageRef.current.style.alignItem = 'flex-start';
+            } else {
+                imageRef.current.style.alignItem = 'center';
+            }
+
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
             updateFabricSize(fabricObject.current, renderingSize, localZoom.current);
