@@ -9,8 +9,7 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
 
     try {
         let screenSize = getTargetScreenSize(screenDom);
-        console.log(`presenter zoom ratio: ${renderSize.width / screenSize.width}`);
-
+        
         //calculate pan ratio top
         if (renderSize.width != 0) {
             areaOfInterestRatioLeft = pan.left / renderSize.width;
