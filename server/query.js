@@ -3252,7 +3252,7 @@ const query = {
       `SELECT id,
                     space_content_id,
                     data,
-                    mode,
+                    mode as type,
                     time_updated
             FROM   (SELECT Row_number()
                             OVER (
