@@ -190,9 +190,6 @@ export const subscribeHubSocket = (
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
         }
-
-        if (store.getState().space) {
-        }
     });
 
     socket.on('error', error => {

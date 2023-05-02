@@ -346,7 +346,7 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
+                    isActivated={
                         activeSpaceContentRef.current?.info.id === content?.info.id
                     }
                 />
@@ -368,7 +368,7 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
+                    isActivated={
                         activeSpaceContentRef.current?.info.id === content?.info.id
                     }
                 />
@@ -388,6 +388,9 @@ const SplitViewer = props => {
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
+                    isActivated={
+                        activeSpaceContentRef.current?.info.id === content?.info.id
+                    }
                 />
             );
         }
