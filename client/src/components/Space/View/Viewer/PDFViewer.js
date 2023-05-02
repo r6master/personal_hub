@@ -47,6 +47,7 @@ import {
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
+    setScrollPosition
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -165,8 +166,8 @@ const PDFViewer = props => {
         )
             return;
 
-        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage + 1);
-        const maxWidth = getMaxWidth(pageInfo.current.totalPage + 1);
+        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+        const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
         const syncData = calculateAudienceCoordSync(
             splitScreenId ? splitScreenId : 'ContentsScreen',
@@ -194,6 +195,11 @@ const PDFViewer = props => {
                         option: null,
                     }),
                 );
+            }
+
+            //re-adjust scroll, when pdf is initialized in background
+            if(pdfViewerRef.current.clientTop != localPan.current.top) {
+                setScrollPosition(pdfViewerRef.current, localPan.current);
             }
 
             garbageCollector();
@@ -717,7 +723,7 @@ const PDFViewer = props => {
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             //scroll to position
-            setScrollPosition(syncData);
+            setScrollPosition(pdfViewerRef.current, syncData);
 
             //update local pan data
             localPan.current.top = syncData.top;
@@ -915,8 +921,8 @@ const PDFViewer = props => {
     const calculateScrollPosition = scrollRatio => {
         try {
             const totalRenderHeight =
-                getCumulatedHeight(pageInfo.current.totalPage + 1) * localZoom.current;
-            const maxRenderWidth = getMaxWidth(pageInfo.current.totalPage + 1) * localZoom.current;
+                getCumulatedHeight(pageInfo.current.totalPage) * localZoom.current;
+            const maxRenderWidth = getMaxWidth(pageInfo.current.totalPage) * localZoom.current;
 
             //calculate scroll position
             const top = totalRenderHeight * scrollRatio.y;
@@ -947,12 +953,6 @@ const PDFViewer = props => {
                 );
             }
         }
-    };
-
-    const setScrollPosition = scroll => {
-        // update scroll position
-        pdfViewerRef.current.scrollTop = scroll.top;
-        pdfViewerRef.current.scrollLeft = scroll.left;
     };
 
     const setToolEvents = toolbar => {
@@ -1526,7 +1526,7 @@ const PDFViewer = props => {
         // 컨텐트의 높이 합
         let height = 0;
 
-        for (let i = 1; i < page; i++) {
+        for (let i = 1; i <= page; i++) {
             if (originImages.current[i]) {
                 const targetPageSize = originImages.current[i].height;
                 height += targetPageSize;
@@ -1540,7 +1540,7 @@ const PDFViewer = props => {
         // 컨텐트의 최대 가로 값
         let width = 0;
 
-        for (let i = 1; i < page; i++) {
+        for (let i = 1; i <= page; i++) {
             if (originImages.current[i]) {
                 const targetPageSize = originImages.current[i].width;
                 width = targetPageSize >= width ? targetPageSize : width;
@@ -1589,8 +1589,8 @@ const PDFViewer = props => {
 
     const sendPan = () => {
         const totalRenderHeight =
-            getCumulatedHeight(pageInfo.current.totalPage + 1) * localZoom.current;
-        const maxRenderWidth = getMaxWidth(pageInfo.current.totalPage + 1) * localZoom.current;
+            getCumulatedHeight(pageInfo.current.totalPage) * localZoom.current;
+        const maxRenderWidth = getMaxWidth(pageInfo.current.totalPage) * localZoom.current;
 
         //FIXME: DELETE those 2 params
         const scrollTopRatio = pdfViewerRef.current.scrollTop / totalRenderHeight;
@@ -1681,7 +1681,7 @@ const PDFViewer = props => {
 
         console.log(`grab event (${dx},${dy}), pos: ${JSON.stringify(pos)}`);
         // Scroll the element
-        setScrollPosition({ top: pos.top - dy, left: pos.left - dx });
+        setScrollPosition(pdfViewerRef.current, { top: pos.top - dy, left: pos.left - dx });
 
         pageInfo.current = {
             ...pageInfo.current,
