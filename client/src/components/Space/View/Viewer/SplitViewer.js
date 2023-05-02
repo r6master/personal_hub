@@ -2,6 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ImageViewer from './ImageViewer';
+import CamViewer from './CamViewer';
 import {
     removeSpaceSplitScreen,
     resetSpaceActivatedContent,
@@ -31,6 +32,7 @@ const SplitViewer = props => {
         setIsVideoChapterOpen,
         isChapterOpen,
         isControl,
+        onOpenShareVideoSteam,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -136,7 +138,6 @@ const SplitViewer = props => {
         if (!content.info.id || isSameAsLeftContent || isSameAsRightContent) return;
 
         activateContentOnSplitWindow();
-        handleTwoWebRTCError();
     }, [space.active_content]);
 
     React.useEffect(() => {
@@ -181,33 +182,6 @@ const SplitViewer = props => {
             dispatch(updateSpaceSplitScreen(updatedSplitContents));
 
             splitContentsRef.current = updatedSplitContents;
-        }
-    };
-
-    const handleTwoWebRTCError = () => {
-        if (splitContentsRef) {
-            const leftContentType = splitContentsRef.current[0].type;
-            const rightContentType = splitContentsRef.current[1].type;
-
-            const content = space.contents.find(
-                element => element.info.id === space.active_content,
-            );
-            const isWebRTCActivatedContent =
-                content.info?.type === 'camera' || content.info?.type === 'screen_share';
-
-            const isLeftWebRTCContents =
-                leftContentType === 'camera' || leftContentType === 'screen_share';
-            const isRightWebRTCContents =
-                rightContentType === 'camera' || rightContentType === 'screen_share';
-
-            if (isWebRTCActivatedContent && (isLeftWebRTCContents || isRightWebRTCContents)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'Cannot open two cameras',
-                });
-                return;
-            }
         }
     };
 
@@ -328,6 +302,11 @@ const SplitViewer = props => {
 
     const renderContents = (content, windowNumber) => {
         if (!content) return;
+        const isContentControl =
+            space.controller === currentUser.data.id && content.info.id === space.active_content;
+
+        const isDisabledSplitContent =
+            isSplitView && activeSpaceContentRef.current?.info.id !== content?.info.id;
         if (
             content.info?.type === types.IMAGE_TOOL ||
             content.info?.type === types.QUICK_CAPTURE_TOOL
@@ -335,10 +314,7 @@ const SplitViewer = props => {
             return (
                 <ImageViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isFollow={isFollow}
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
@@ -346,9 +322,8 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
-                        activeSpaceContentRef.current?.info.id === content?.info.id
-                    }
+                    isDisabledSplitContent={isDisabledSplitContent}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -357,10 +332,7 @@ const SplitViewer = props => {
             return (
                 <PDFViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isFollow={isFollow}
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
@@ -368,9 +340,8 @@ const SplitViewer = props => {
                     splitScreenId={
                         windowNumber === 0 ? types.SPLIT_SCREEN_LEFT : types.SPLIT_SCREEN_RIGHT
                     }
-                    isActiveSplitContent={
-                        activeSpaceContentRef.current?.info.id === content?.info.id
-                    }
+                    isDisabledSplitContent={isDisabledSplitContent}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -379,15 +350,13 @@ const SplitViewer = props => {
             return (
                 <VideoViewer
                     content={content}
-                    isControl={
-                        space.controller === currentUser.data.id &&
-                        content.info.id === space.active_content
-                    }
+                    isControl={isContentControl}
                     isChapterOpen={isChapterOpen}
                     onClickChapterButton={() => setIsVideoChapterOpen(false)}
                     currentUserID={currentUser.data.id}
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
                 />
             );
         }
@@ -396,11 +365,28 @@ const SplitViewer = props => {
             return (
                 <BundleViewer
                     content={content}
+                    isControl={isContentControl}
+                    spaceID={space.info.id}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
+                />
+            );
+        }
+
+        if (
+            content.info.type === types.AR_CAM_TOOL ||
+            content.info.type === types.MODEL_TOOL ||
+            content.info.type === types.SCREEN_SHARE_TOOL
+        ) {
+            return (
+                <CamViewer
+                    content={content}
                     isControl={
                         space.controller === currentUser.data.id &&
                         content.info.id === space.active_content
                     }
                     spaceID={space.info.id}
+                    isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
+                    onOpenShareVideoSteam={onOpenShareVideoSteam}
                 />
             );
         }
@@ -447,7 +433,7 @@ const SplitViewer = props => {
         if (!checkIfContentExist) {
             splitContentsRef.current = null;
             setIsSplitView(false);
-            if (isControl) {
+            if (space.contents.length > 0 && isControl) {
                 dispatch(setSpaceActivatedContent(space.contents[space.contents.length - 1]));
                 notifyActivateContent(space.contents[space.contents.length - 1].info.id);
             }
@@ -467,7 +453,7 @@ const SplitViewer = props => {
             return dispatch(resetSpaceActivatedContent());
         }
 
-        splitContentsRef.current = null;
+        // splitContentsRef.current = null;
 
         setIsSplitView(false);
     };

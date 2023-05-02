@@ -12,6 +12,11 @@ const spaceContentProcessor = require('../../processors/space_content_processor'
 const { v4: uuidv4 } = require('uuid');
 const userGarbageCollector = require('../../utils/user_garbage_collector')();
 
+/* export include requester */
+exports.exportBroadcastIncludeRequester = (space_id, sender_id, event, data) => {
+  io.in(space_id).emit('zinno_event', { space_id, sender_id, event, data });
+};
+
 /* exclude requester*/
 const broadcastExcludeRequester = (
   socket,
@@ -286,7 +291,7 @@ io.on('connection', async (socket) => {
             socket.space_id,
             socket.user_id,
             commonTypes.CONTENT_CLOSE,
-            { content_id: element.space_content_id }
+            { space_content_id: element.space_content_id }
           );
         })
       );

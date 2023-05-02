@@ -38,7 +38,7 @@ import {
     testReconnectWebrtc,
 } from '../webrtcSocket';
 import ImageViewer from './Viewer/ImageViewer';
-import CamImageViewer from './Viewer/CamImageViewer';
+import CamViewer from './Viewer/CamViewer';
 import BundleViewer from './Viewer/BundleViewer';
 import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
@@ -335,7 +335,7 @@ const Space = props => {
         try {
             const result = [];
 
-            if (Object.keys(space.attendees).indexOf(space.controller) >= 0) {
+            if (space && Object.keys(space.attendees).indexOf(space.controller) >= 0) {
                 result.push(
                     <div key={space.controller} className="Avatar">
                         <UserAvatar
@@ -685,6 +685,37 @@ const Space = props => {
                     </div>,
                 );
             }
+
+            if (
+                space.contents[i].info.type === types.AR_CAM_TOOL ||
+                space.contents[i].info.type === types.MODEL_TOOL ||
+                space.contents[i].info.type === types.SCREEN_SHARE_TOOL
+            ) {
+                result.push(
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].id}
+                    >
+                        <CamViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.data.id}
+                            spaceID={space.info.id}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                            onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
+                        />
+                    </div>,
+                );
+            }
         }
 
         return result;
@@ -1024,6 +1055,7 @@ const Space = props => {
                 setIsVideoChapterOpen={setIsVideoChapterOpen}
                 setNotificationStatus={setNotificationStatus}
                 notificationStatus={notificationStatus}
+                onOpenShareVideoSteam={handleOpenShareVideoSteam}
             />
         );
     };

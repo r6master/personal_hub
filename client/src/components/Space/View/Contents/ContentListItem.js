@@ -51,7 +51,7 @@ const ContentListItem = props => {
 
     const handleActivateContent = async e => {
         if (open) return;
-        if (content.isActivated) {
+        if (content.info.id === space.active_content) {
             if (isIOS) {
                 handleCloseModalOpen(e);
             }
@@ -77,7 +77,10 @@ const ContentListItem = props => {
         <>
             <div
                 key={content.info.id}
-                className={'ContentListItemBox ' + (content.info.id === space.active_content ? 'ContentActivate' : '')}
+                className={
+                    'ContentListItemBox ' +
+                    (content.info.id === space.active_content ? 'ContentActivate' : '')
+                }
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
             >
@@ -86,10 +89,13 @@ const ContentListItem = props => {
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
                         value={`opened by ${
-                            content.open_by.id === currentUserID ? 'you' : `${content.open_by.first_name} ${content.open_by.last_name}`
+                            content.open_by.id === currentUserID
+                                ? 'you'
+                                : `${content.open_by.first_name} ${content.open_by.last_name}`
                         }`}
                         className={
-                            'Caption2 ' + (content.info.id === space.active_content)
+                            'Caption2 ' +
+                            (content.info.id === space.active_content ? 'UserSelect' : 'User')
                         }
                     />
                 </div>

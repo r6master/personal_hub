@@ -9,6 +9,7 @@ const url = require('url');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
 const agora = require('../utils/agora');
+const {exportBroadcastIncludeRequester} = require('../gateway/socket/socket_gateway');
 
 module.exports = (app) => {
   app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
@@ -490,7 +491,9 @@ module.exports = (app) => {
           type: element.type,
           create_by: {
             id: element.creator_id,
-            name: `${element.first_name} ${element.last_name}`,
+            first_name: element.first_name,
+            last_name: element.last_name,
+            email: element.email,
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
@@ -619,6 +622,8 @@ module.exports = (app) => {
       await query.force_end_content_history(space_id);
 
       await query.quit_space(space_id);
+
+      exportBroadcastIncludeRequester(space_id, id, commonTypes.SPACE_CLOSE, null)
 
       return res.status(201).send({
         is_success: true,

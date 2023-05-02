@@ -16,7 +16,6 @@
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    overflow: hidden;
     min-width: 768px;
     transition: min-width 2s;
 }
