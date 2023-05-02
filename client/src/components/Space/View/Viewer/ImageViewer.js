@@ -1183,6 +1183,19 @@ const ImageViewer = props => {
         if (targetZoom == localZoom.current) return;
 
         try {
+            let width = originImage.current.width * targetZoom;
+            let height = originImage.current.height * targetZoom;
+            if (
+                isMobile &&
+                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+            ) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: 'The maximum zoom size has been exceeded.',
+                });
+                return;
+            }
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
