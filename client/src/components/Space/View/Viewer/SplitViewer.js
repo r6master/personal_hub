@@ -2,6 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ImageViewer from './ImageViewer';
+import CamViewer from './CamViewer';
 import {
     removeSpaceSplitScreen,
     resetSpaceActivatedContent,
@@ -136,7 +137,6 @@ const SplitViewer = props => {
         if (!content.info.id || isSameAsLeftContent || isSameAsRightContent) return;
 
         activateContentOnSplitWindow();
-        handleTwoWebRTCError();
     }, [space.active_content]);
 
     React.useEffect(() => {
@@ -181,33 +181,6 @@ const SplitViewer = props => {
             dispatch(updateSpaceSplitScreen(updatedSplitContents));
 
             splitContentsRef.current = updatedSplitContents;
-        }
-    };
-
-    const handleTwoWebRTCError = () => {
-        if (splitContentsRef) {
-            const leftContentType = splitContentsRef.current[0].type;
-            const rightContentType = splitContentsRef.current[1].type;
-
-            const content = space.contents.find(
-                element => element.info.id === space.active_content,
-            );
-            const isWebRTCActivatedContent =
-                content.info?.type === 'camera' || content.info?.type === 'screen_share';
-
-            const isLeftWebRTCContents =
-                leftContentType === 'camera' || leftContentType === 'screen_share';
-            const isRightWebRTCContents =
-                rightContentType === 'camera' || rightContentType === 'screen_share';
-
-            if (isWebRTCActivatedContent && (isLeftWebRTCContents || isRightWebRTCContents)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'Cannot open two cameras',
-                });
-                return;
-            }
         }
     };
 
@@ -404,8 +377,29 @@ const SplitViewer = props => {
                         content.info.id === space.active_content
                     }
                     spaceID={space.info.id}
+                    isActivated={
+                        activeSpaceContentRef.current?.info.id === content?.info.id
+                    }
                 />
             );
+        }
+
+        if (
+            content.info.type === types.AR_CAM_TOOL ||
+            content.info.type === types.MODEL_TOOL ||
+            content.info.type === types.SCREEN_SHARE_TOOL
+        ) {
+            return(<CamViewer
+                content={content}
+                isControl={
+                    space.controller === currentUser.data.id &&
+                    content.info.id === space.active_content
+                }
+                spaceID={space.info.id}
+                isActivated={
+                    activeSpaceContentRef.current?.info.id === content?.info.id
+                }
+            />)
         }
     };
 

@@ -38,7 +38,7 @@ import {
     testReconnectWebrtc,
 } from '../webrtcSocket';
 import ImageViewer from './Viewer/ImageViewer';
-import CamImageViewer from './Viewer/CamImageViewer';
+import CamViewer from './Viewer/CamViewer';
 import BundleViewer from './Viewer/BundleViewer';
 import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
@@ -677,6 +677,30 @@ const Space = props => {
                         key={space.contents[i].id}
                     >
                         <BundleViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.data.id}
+                            spaceID={space.info.id}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                        />
+                    </div>,
+                );
+            }
+
+            if (
+                space.contents[i].info.type === types.AR_CAM_TOOL ||
+                space.contents[i].info.type === types.MODEL_TOOL ||
+                space.contents[i].info.type === types.SCREEN_SHARE_TOOL
+            ) {
+                result.push(
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].id}
+                    >
+                        <CamViewer
                             content={space.contents[i]}
                             isControl={space.controller === currentUser.data.id}
                             spaceID={space.info.id}
