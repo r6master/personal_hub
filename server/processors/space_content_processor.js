@@ -319,7 +319,7 @@ const spaceNoteAdd = async (data) => {
       title: addedNote.rows[0].title,
       url: await storage.convertResourceAddress(addedNote.rows[0].url),
       type: addedNote.rows[0].type,
-      open_by: {
+      create_by: {
         id: addedNote.rows[0].creator_id,
         first_name: addedNote.rows[0].first_name,
         last_name:addedNote.rows[0].last_name,

@@ -705,6 +705,13 @@ const Space = props => {
                             isControl={space.controller === currentUser.data.id}
                             spaceID={space.info.id}
                             isActivated={space.contents[i].info.id === space.active_content}
+                            onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -1048,6 +1055,7 @@ const Space = props => {
                 setIsVideoChapterOpen={setIsVideoChapterOpen}
                 setNotificationStatus={setNotificationStatus}
                 notificationStatus={notificationStatus}
+                onOpenShareVideoSteam={handleOpenShareVideoSteam}
             />
         );
     };

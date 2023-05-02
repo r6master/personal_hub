@@ -291,7 +291,7 @@ io.on('connection', async (socket) => {
             socket.space_id,
             socket.user_id,
             commonTypes.CONTENT_CLOSE,
-            { content_id: element.space_content_id }
+            { space_content_id: element.space_content_id }
           );
         })
       );

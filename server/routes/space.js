@@ -491,7 +491,9 @@ module.exports = (app) => {
           type: element.type,
           create_by: {
             id: element.creator_id,
-            name: `${element.first_name} ${element.last_name}`,
+            first_name: element.first_name,
+            last_name: element.last_name,
+            email: element.email,
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
