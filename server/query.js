@@ -3248,26 +3248,6 @@ const query = {
       [space_id]
     ),
   get_space_contents_control: (space_id) => {
-    console.log(`SELECT id,
-    space_content_id,
-    data,
-    mode as type,
-    time_updated
-FROM   (SELECT Row_number()
-            OVER (
-                partition BY mode, space_content_id
-                ORDER BY time_updated DESC) AS ROW,
-            cc.id,
-            space_content_id,
-            data,
-            mode,
-            time_updated
-    FROM   content_control as cc
-    INNER JOIN space_contents sc
-    ON sc.id = cc.space_content_id
-    where sc.space_id = ${space_id}
-    ) T
-WHERE  row = 1 `);
     return pool.query(
       `SELECT id,
                     space_content_id,

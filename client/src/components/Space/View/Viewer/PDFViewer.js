@@ -1030,13 +1030,8 @@ const PDFViewer = props => {
             updatePageInfo({ currentScrollTop: renderScrolTop });
             renderPages(parseInt(value));
 
-            if (document.getElementById('page-' + content.info.id + '-' + value)) {
-                //move to header of page directly
-                window.location.href = '#page-' + content.info.id + '-' + value;
-            } else {
-                //scroll to page
-                pdfViewerRef.current.scrollTop = renderScrolTop;
-            }
+            //scroll to page
+            pdfViewerRef.current.scrollTop = renderScrolTop;
 
             if (isControl) sendPan();
         } catch (e) {
