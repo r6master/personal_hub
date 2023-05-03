@@ -844,6 +844,7 @@ const PDFViewer = props => {
 
         if (isRendering.current) {
             console.log(`page rendering busy, wait for rendering ${page}`);
+            return;
         } else {
             isRendering.current = true;
             renderQueue.current.shift();
