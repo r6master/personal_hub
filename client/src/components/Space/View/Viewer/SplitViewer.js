@@ -94,6 +94,9 @@ const SplitViewer = props => {
 
     React.useEffect(() => {
         isControlRef.current = isControl;
+        if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id === null) {
+            setActiveScreen(RIGHT_SCREEN_NUMBER);
+        }
     }, [isControl]);
 
     React.useEffect(() => {
@@ -131,7 +134,7 @@ const SplitViewer = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
 
-        if (!content) return;
+        if (!content || !splitContentsRef.current) return;
         const isSameAsLeftContent = content?.info.id === splitContentsRef.current[0]?.id;
         const isSameAsRightContent = content?.info.id === splitContentsRef.current[1]?.id;
 
@@ -166,20 +169,24 @@ const SplitViewer = props => {
             };
         };
         // 왼쪽 화면 처리
-        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (leftRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
         // 오른쪽 화면 처리
-        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (rightRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }

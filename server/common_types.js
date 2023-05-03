@@ -67,8 +67,8 @@
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
 
- const UPDATE_SPACE_SPLIT_SCREEN='update_space_split_screen';
- const REMOVE_SPACE_SPLIT_SCREEN='remove_space_split_screen';
+ const SPLIT_SCREEN_UPDATE='split_screen_update';
+ const SPLIT_SCREEN_REMOVE='split_screen_remove';
 
  module.exports = {
      REQUEST,
@@ -123,8 +123,8 @@
      SCREEN_SHOT,
      CHAT,
      CONTENT_NAVIGATION,
-     UPDATE_SPACE_SPLIT_SCREEN,
-     REMOVE_SPACE_SPLIT_SCREEN,
+     SPLIT_SCREEN_UPDATE,
+     SPLIT_SCREEN_REMOVE,
      NOTE_DELETE,
      NOTE_MENTION
  };

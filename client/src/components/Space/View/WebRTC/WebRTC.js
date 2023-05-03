@@ -224,6 +224,7 @@ const WebRTC = props => {
                     if (localTracks.current.videoTrack) {
                         localTracks.current.videoTrack.close();
                         localTracks.current.videoTrack.stop();
+                        await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                     }
                     localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
                         encoderConfig: '1080p',
@@ -250,6 +251,7 @@ const WebRTC = props => {
                         if (localTracks.current.videoTrack) {
                             localTracks.current.videoTrack.close();
                             localTracks.current.videoTrack.stop();
+                            await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                         }
                         var videoTracks = stream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
@@ -357,9 +359,6 @@ const WebRTC = props => {
         }
     };
 
-    return (
-        <div id="WebRTC" className={'VideoNone'} ref={ref}>
-        </div>
-    );
+    return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
 export default WebRTC;

@@ -25,7 +25,7 @@ async function issueToken(channelName, userID) {
       appID,
       cert,
       channelName,
-      uid,
+      0,
       role,
       privilegeExpiredTs
     );
