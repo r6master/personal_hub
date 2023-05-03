@@ -59,7 +59,7 @@ const AddNote = props => {
                 let regexAll = new RegExp(mention.value, "g");
                 tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
             }
-            let userList = mentionList.map(el => el.key);
+            let userList = li.map(el => el.key);
             if (userList) {
                 setIsSave(false);
                 await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
