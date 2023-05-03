@@ -204,6 +204,12 @@ const Space = props => {
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
+    React.useEffect(() => {
+        if (isSplitView && space.controller !== currentUser.data.id) {
+            setIsContentList(false);
+        }
+    }, [isSplitView]);
+
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
         if (isContentList) {
@@ -1028,6 +1034,8 @@ const Space = props => {
 
     const handleSplitView = () => {
         const content = space.contents.find(element => element.info.id === space.active_content);
+        if (isNotes) setIsNotes(false);
+
         setIsContentTabMenu(false);
         setIsSplitView(!isSplitView);
 
