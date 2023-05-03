@@ -85,15 +85,10 @@ const SplitViewer = props => {
     }, [space.contents]);
 
     React.useEffect(() => {
-        return () => {
-            if (webRtcRef.current) {
-                webRtcRef.current.style.width = '100%';
-            }
-        };
-    }, [isSplitView]);
-
-    React.useEffect(() => {
         isControlRef.current = isControl;
+        if (split_screen && split_screen[RIGHT_SCREEN_NUMBER].id === null) {
+            setActiveScreen(RIGHT_SCREEN_NUMBER);
+        }
     }, [isControl]);
 
     React.useEffect(() => {
@@ -131,7 +126,7 @@ const SplitViewer = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
 
-        if (!content) return;
+        if (!content || !splitContentsRef.current) return;
         const isSameAsLeftContent = content?.info.id === splitContentsRef.current[0]?.id;
         const isSameAsRightContent = content?.info.id === splitContentsRef.current[1]?.id;
 
@@ -151,10 +146,6 @@ const SplitViewer = props => {
         }
     }, [splitViewer.current, isControl, resizeRef.current]);
 
-    React.useEffect(() => {
-        handleWebRTCResize();
-    }, [isSplitView, split_screen, leftRef.current, rightRef.current]);
-
     const activateContentOnSplitWindow = () => {
         const leftContent = splitContentsRef.current[0];
         const rightContent = splitContentsRef.current[1];
@@ -166,20 +157,24 @@ const SplitViewer = props => {
             };
         };
         // 왼쪽 화면 처리
-        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (leftRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
         // 오른쪽 화면 처리
-        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (rightRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
@@ -205,50 +200,10 @@ const SplitViewer = props => {
         }
     };
 
-    const handleWebRTCResize = () => {
-        webRtcRef.current = document.getElementById('WebRTC');
-        const WebRTCElement = webRtcRef.current;
-        const resizeObserver = new ResizeObserver(() => {
-            {
-                split_screen.forEach((content, index) => {
-                    if (content.type === 'camera' || content.type === 'screen_share') {
-                        if (index === 0) {
-                            WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
-                        } else {
-                            WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
-                        }
-                    }
-                });
-            }
-        });
-
-        if (WebRTCElement && split_screen) {
-            WebRTCElement.style.position = 'absolute';
-
-            split_screen.forEach((content, index) => {
-                if (content.type === 'camera' || content.type === 'screen_share') {
-                    if (index === 0) {
-                        WebRTCElement.style.left = '0';
-                        WebRTCElement.style.right = 'unset';
-
-                        WebRTCElement.style.width = `${leftRef.current?.clientWidth}px`;
-                        if (!leftRef.current) return;
-                        resizeObserver.observe(leftRef.current);
-                    } else {
-                        WebRTCElement.style.right = '0';
-                        WebRTCElement.style.left = 'unset';
-                        WebRTCElement.style.width = `${rightRef.current?.clientWidth}px`;
-                        if (!rightRef.current) return;
-                        resizeObserver.observe(rightRef.current);
-                    }
-                }
-            });
-        }
-    };
-
     // 클릭된 콘텐츠 활성화
     const handleClickContent = contentOrder => {
         if (!isControl) return;
+
         const leftContentID = splitContentsRef.current[0]?.id;
         const rightContentID = splitContentsRef.current[1]?.id;
         const clickedContentID = splitContentsRef.current[contentOrder]?.id;
@@ -548,7 +503,7 @@ const SplitViewer = props => {
                             >
                                 <div
                                     onClick={e => handleClickContent(index)}
-                                    onTouchStart={e => handleClickContent(index)}
+                                    // onTouchStart={e => handleClickContent(e, index)}
                                     id={
                                         index === LEFT_SCREEN_NUMBER
                                             ? types.SPLIT_SCREEN_LEFT

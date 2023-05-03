@@ -14,7 +14,7 @@ import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
-const VideoViewer = props => {
+const CamViewer = props => {
     const {
         content,
         isControl,
@@ -269,4 +269,4 @@ const VideoViewer = props => {
     );
 };
 
-export default VideoViewer;
+export default CamViewer;

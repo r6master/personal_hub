@@ -178,10 +178,10 @@ export const subscribeHubSocket = (
             );
         }
 
-        if (transaction.event === types.UPDATE_SPACE_SPLIT_SCREEN) {
+        if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
             dispatch(updateSpaceSplitScreen(transaction.data));
         }
-        if (transaction.event === types.REMOVE_SPACE_SPLIT_SCREEN) {
+        if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
             dispatch(removeSpaceSplitScreen(transaction.data));
         }
     });
@@ -282,11 +282,11 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
-export const notifySplitContent = split_screen => {
-    socketSender(true, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
+export const notifySplitContent = data => {
+    socketSender(true, types.SPLIT_SCREEN_UPDATE, data);
 };
 export const notifyRemoveSplitContent = () => {
-    socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
+    socketSender(false, types.SPLIT_SCREEN_REMOVE, { space_id });
 };
 export const notifyEditNote = data => {
     socketSender(false, types.NOTE_EDIT, { ...data });
