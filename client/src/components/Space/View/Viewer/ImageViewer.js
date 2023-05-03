@@ -1213,7 +1213,13 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = targetZoom => {
         if (isControl || (!isControl && !content.isFollow)) {
+            //calculate original AOI center
+            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
+
             applyZoom(targetZoom);
+
+            //adjust scroll
+            setScrollPosition(imageRef.current, panAdjustment);
 
             sendPan();
         }
@@ -1239,18 +1245,12 @@ const ImageViewer = props => {
                 });
                 return;
             }
-            //calculate original AOI center
-            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
-
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
 
             // scroll area adjust
             updateContentSize();
-
-            //adjust scroll
-            setScrollPosition(imageRef.current, { top: panAdjustment.top, left: panAdjustment.left });
 
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {

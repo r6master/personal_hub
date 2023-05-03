@@ -701,12 +701,6 @@ const PDFViewer = props => {
                 });
                 return;
             }
-            //calculate original AOI center            
-            const contentSize = {
-                width: getMaxWidth(pageInfo.current.totalPage),
-                height: getCumulatedHeight(pageInfo.current.totalPage)
-            }
-            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft}, localZoom.current, targetZoom);
 
             //update local zoom value
             localZoom.current = targetZoom;
@@ -714,9 +708,6 @@ const PDFViewer = props => {
 
             // scroll area adjust
             updateContentSize();
-
-            //adjust scroll
-            setScrollPosition(pdfViewerRef.current, panAdjustment);
 
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
@@ -1864,7 +1855,13 @@ const PDFViewer = props => {
 
     const handleZoom = targetZoom => {
         if (isControl || (!isControl && content.is_follow == false)) {
+            //calculate original AOI center            
+            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft}, localZoom.current, targetZoom);
+
             applyZoom(targetZoom);
+
+            //adjust scroll
+            setScrollPosition(pdfViewerRef.current, panAdjustment);
 
             sendPan();
         }
