@@ -46,7 +46,8 @@ import {
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
-    setScrollPosition
+    setScrollPosition,
+    calculateAreaOfInterestAdjustment
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -1222,11 +1223,14 @@ const ImageViewer = props => {
         if (targetZoom == localZoom.current) return;
 
         try {
-            let width = originImage.current.width * targetZoom;
-            let height = originImage.current.height * targetZoom;
+            const renderingSize = {
+                width: originImage.current.width * targetZoom,
+                height: originImage.current.height * targetZoom
+            };
+            
             if (
                 isMobile &&
-                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+                renderingSize.width * window.devicePixelRatio * renderingSize.height * window.devicePixelRatio >= 4098 * 4098
             ) {
                 setNotificationStatus({
                     success: false,
@@ -1235,12 +1239,18 @@ const ImageViewer = props => {
                 });
                 return;
             }
+            //calculate original AOI center
+            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
+
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
 
             // scroll area adjust
             updateContentSize();
+
+            //adjust scroll
+            setScrollPosition(imageRef.current, { top: panAdjustment.top, left: panAdjustment.left });
 
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
@@ -1256,31 +1266,33 @@ const ImageViewer = props => {
                 splitScreenId ? splitScreenId : 'ContentsScreen',
             );
 
-            const width = originImage.current.width * localZoom.current;
-            const height = originImage.current.height * localZoom.current;
-            const renderingSize = { height, width };
+            const renderingSize = {
+                height: originImage.current.width * localZoom.current, 
+                width: originImage.current.height * localZoom.current
+            };
 
-            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
-            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
-            let transform = '';
-            if (screenSize.width <= renderingSize.width) {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
-                imageRef.current.style.justifyContent = 'flex-start';
-            } else {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                imageRef.current.style.justifyContent = 'center';
-                transform += 'translateX(-50%) ';
-            }
-            if (screenSize.height <= renderingSize.height) {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
-                imageRef.current.style.alignItem = 'flex-start';
-            } else {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                imageRef.current.style.alignItem = 'center';
-                transform += 'translateY(-50%)';
-            }
+            document.getElementById(`scroll-${content.info.id}`).style.width = renderingSize.width + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.height = renderingSize.height + 'px';
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
+            // let transform = '';
+            // if (screenSize.width <= renderingSize.width) {
+            //     document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+            //     imageRef.current.style.justifyContent = 'flex-start';
+            // } else {
+            //     document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
+            //     imageRef.current.style.justifyContent = 'center';
+            //     transform += 'translateX(-50%) ';
+            // }
+            // if (screenSize.height <= renderingSize.height) {
+            //     document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+            //     imageRef.current.style.alignItem = 'flex-start';
+            // } else {
+            //     document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
+            //     imageRef.current.style.alignItem = 'center';
+            //     transform += 'translateY(-50%)';
+            // }
+
+            // document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
