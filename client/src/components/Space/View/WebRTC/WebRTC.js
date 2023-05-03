@@ -128,6 +128,11 @@ const WebRTC = props => {
                     localTracks.current.audioTrack.stop();
                 }
 
+                if (localTracks.current.videoTrack) {
+                    localTracks.current.videoTrack.stop();
+                    localTracks.current.videoTrack.close();
+                }
+
                 if (agoraUser && Object.keys(agoraUser).length > 0)
                     for (let key of Object.keys(agoraUser)) {
                         if (!agoraUser[key].audioTrack) continue;
@@ -279,77 +284,26 @@ const WebRTC = props => {
         }
     }, [isShareVideoStream]);
 
-    // const handleUploadContent = async values => {
-    //     try {
-    //         let axiosConfig = await checkTokenExpire();
-
-    //         const DBrequest = await axios.post(
-    //             '/api/resource',
-    //             {
-    //                 company_id: space.info.company_id,
-    //                 privacy_level: space.info.privacy_level,
-    //                 size: values.size,
-    //                 title: values.title,
-    //                 type: types.QUICK_CAPTURE_TOOL,
-    //                 updator_id: currentUserID,
-    //             },
-    //             await checkTokenExpire(),
-    //         );
-
-    //         const { is_success, result } = DBrequest.data;
-    //         if (!is_success) {
-    //             setNotificationStatus({
-    //                 ...notificationStatus,
-    //                 open: true,
-    //                 text: 'Content could not be added',
-    //                 success: false,
-    //             });
-    //             return;
-    //         }
-
-    //         let formData = new FormData();
-    //         formData.append('file', values.blob);
-    //         await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-    //             async data => {
-    //                 formData.append('thumbnailFile', data.file);
-    //             },
-    //         );
-    //         formData.append('id', result);
-    //         formData.append('type', types.QUICK_CAPTURE_TOOL);
-
-    //         if (axiosConfig) {
-    //             let timestamp = null;
-    //             axiosConfig.onUploadProgress = progressEvent => {
-    //                 timestamp = !timestamp ? Date.now() : timestamp;
-    //                 const timeElapsed = Date.now() - timestamp;
-    //                 const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-    //                 let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-    //                 setNotificationStatus({
-    //                     success: undefined,
-    //                     open: true,
-    //                     text: 'Uploading',
-    //                     progress: value,
-    //                 });
-    //             };
-    //         }
-
-    //         const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-    //         return {
-    //             success: FileRequest.data.is_success,
-    //             contentId: result,
-    //             imageContentId: FileRequest.data.result.id,
-    //             url: FileRequest.data.result.url,
-    //         };
-    //     } catch (e) {
-    //         setNotificationStatus({
-    //             ...notificationStatus,
-    //             open: true,
-    //             success: false,
-    //             failText: `${e.message}`,
-    //         });
-    //     }
-    // };
+    React.useEffect(async () => {
+        const contents = space.contents.filter(
+            element =>
+                element.info.type === types.SCREEN_SHARE_TOOL ||
+                element.info.type === types.AR_CAM_TOOL,
+        );
+        const localContent = contents.find(element => element.open_by.id === currentUserID);
+        if (!localContent) {
+            onOpenShareVideoSteam(false);
+            if (localTracks.current.videoTrack && agoraUser[space.agora.uid].videoTrack) {
+                await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                localTracks.current.videoTrack.close(); 
+                dispatch(
+                    updateSpaceAgoraUser({
+                        [space.agora.uid]: { videoTrack: null },
+                    }),
+                );
+            }
+        }
+    }, [space && space.contents]);
 
     const openScreen = async () => {
         try {

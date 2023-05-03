@@ -42,6 +42,17 @@ const CamViewer = props => {
     });
 
     React.useEffect(async () => {
+        return(()=>{
+            const agora = agoraUser[attendees[content.open_by.id].agora.uid];
+            if (agora && agora.videoTrack) {
+                onOpenShareVideoSteam(false);
+                agora.videoTrack.stop();
+                agora.videoTrack.close();
+            }
+        })
+    }, []);
+
+    React.useEffect(async () => {
         try {
             const agora = agoraUser[attendees[content.open_by.id].agora.uid];
             if (agora && agora.videoTrack) {
