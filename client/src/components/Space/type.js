@@ -176,8 +176,8 @@ export const SCREEN_SHARED = 'screen_shared';
 export const USER_SCREEN_SHARE = 'user_screen_share';
 
 export const SCREEN_SHOT = 'screen_shot';
-export const UPDATE_SPACE_SPLIT_SCREEN = 'update_space_split_screen';
-export const REMOVE_SPACE_SPLIT_SCREEN = 'remove_space_split_screen';
+export const SPLIT_SCREEN_UPDATE = 'split_screen_update';
+export const SPLIT_SCREEN_REMOVE = 'split_screen_remove';
 
 // SplitViewer
 

@@ -690,6 +690,10 @@ const ImageViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
+        setTextSubToolOption({
+            ...textSubToolOption,
+            object: null
+        })
     };
 
     /** text transform control ui mapping */
@@ -1256,16 +1260,27 @@ const ImageViewer = props => {
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
 
+            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            let transform = '';
             if (screenSize.width <= renderingSize.width) {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
                 imageRef.current.style.justifyContent = 'flex-start';
             } else {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
                 imageRef.current.style.justifyContent = 'center';
+                transform += 'translateX(-50%) ';
             }
             if (screenSize.height <= renderingSize.height) {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
                 imageRef.current.style.alignItem = 'flex-start';
             } else {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
                 imageRef.current.style.alignItem = 'center';
+                transform += 'translateY(-50%)';
             }
+
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
@@ -1349,6 +1364,7 @@ const ImageViewer = props => {
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
+
         dispatch(
             setSpaceContentControlPan(
                 control_data.space_content_id,
