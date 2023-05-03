@@ -1028,6 +1028,7 @@ const Space = props => {
 
     const handleSplitView = () => {
         const content = space.contents.find(element => element.info.id === space.active_content);
+        if (isNotes) setIsNotes(false);
         setIsContentTabMenu(false);
         setIsSplitView(!isSplitView);
 
