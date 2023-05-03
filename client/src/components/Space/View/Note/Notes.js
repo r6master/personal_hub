@@ -374,7 +374,7 @@ const Notes = props => {
                 let regexAll = new RegExp(mention.value, 'g');
                 tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
             }
-            let userList = mentionList.map(el => el.key);
+            let userList = li.map(el => el.key);
             if (userList) {
                 setIsSend(false);
                 await axios.post(
