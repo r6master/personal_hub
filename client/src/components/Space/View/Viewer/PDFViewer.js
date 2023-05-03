@@ -704,10 +704,36 @@ const PDFViewer = props => {
             // scroll area adjust
             updateContentSize();
 
+            const renderingSize = { height, width };
+            updateScrollPanel(renderingSize, localZoom.current);
+
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
         }
+    };
+
+    const updateScrollPanel = (renderingSize, zoom) => {
+        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+
+        document.getElementById(`scroll-${content.info.id}`).style.width =
+            originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
+
+        if (screenSize.width <= renderingSize.width) {
+            document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+            document.getElementById(`scroll-${content.info.id}`).style.transform = null;
+        } else {
+            document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
+            document.getElementById(`scroll-${content.info.id}`).style.transform =
+                'translateX(-50%) ';
+        }
+
+        document.getElementById(`scroll-${content.info.id}`).style.height =
+            (pageInfo.current.totalPage - 1) *
+                originImages.current[pageInfo.current.totalPage].height *
+                zoom +
+            originImages.current[pageInfo.current.totalPage].height * zoom +
+            'px';
     };
 
     const applyScroll = syncData => {
@@ -1185,6 +1211,7 @@ const PDFViewer = props => {
 
     const handleObjectTransform = e => {
         if (e === undefined) return;
+        if (!e.target.canvas) return;
         let page = Number(
             e.target.canvas
                 .getElement()
@@ -1213,6 +1240,10 @@ const PDFViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
+        setTextSubToolOption({
+            ...textSubToolOption,
+            object: null
+        })
     };
     const handleTextTransform = event => {
         setTextSubToolOption({
