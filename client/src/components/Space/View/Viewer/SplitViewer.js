@@ -172,8 +172,10 @@ const SplitViewer = props => {
         if (leftRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
@@ -181,8 +183,10 @@ const SplitViewer = props => {
         if (rightRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
