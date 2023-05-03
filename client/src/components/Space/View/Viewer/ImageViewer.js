@@ -1266,17 +1266,21 @@ const ImageViewer = props => {
             if (screenSize.width <= renderingSize.width) {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
                 imageRef.current.style.justifyContent = 'flex-start';
+                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
                 imageRef.current.style.justifyContent = 'center';
+                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateX(-50%) ';
             }
             if (screenSize.height <= renderingSize.height) {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
                 imageRef.current.style.alignItem = 'flex-start';
+                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
                 imageRef.current.style.alignItem = 'center';
+                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateY(-50%)';
             }
 
