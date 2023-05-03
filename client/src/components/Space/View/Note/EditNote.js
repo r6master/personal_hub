@@ -61,7 +61,8 @@ const EditNote = props => {
             let regexAll = new RegExp(mention.value, 'g');
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
-        let userList = mentionList.map(el => el.key);
+        let tmp = li.filter(user => user.key !== null);
+        let userList = tmp?.map(el => el.key)
         if (userList) {
             setIsSave(false);
             await axios.post(
