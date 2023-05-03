@@ -192,7 +192,7 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
-      if (transaction.event === commonTypes.UPDATE_SPACE_SPLIT_SCREEN) {
+      if (transaction.event === commonTypes.SPLIT_SCREEN_UPDATE) {
         const result = await spaceProcessor.updateSpaceSplitScreen(
           transaction.space_id,
           transaction.data
@@ -201,7 +201,7 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
-      if (transaction.event === commonTypes.REMOVE_SPACE_SPLIT_SCREEN) {
+      if (transaction.event === commonTypes.SPLIT_SCREEN_REMOVE) {
         await spaceProcessor.removeSpaceSplitScreen(transaction.space_id);
         data = null;
       }
