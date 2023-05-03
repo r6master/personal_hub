@@ -47,6 +47,7 @@ import {
     updateFabricSize,
     calculateScrollArea,
     setScrollPosition,
+    calculateAreaOfInterestAdjustment
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -684,11 +685,14 @@ const PDFViewer = props => {
             return;
 
         try {
-            let width = originImages.current[pageInfo.current.currentPage].width * targetZoom;
-            let height = originImages.current[pageInfo.current.currentPage].height * targetZoom;
+            const renderingPageSize = {
+                width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+                height: originImages.current[pageInfo.current.currentPage].height * targetZoom
+            };
+
             if (
                 isMobile &&
-                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+                renderingPageSize.width * window.devicePixelRatio * renderingPageSize.height * window.devicePixelRatio >= 4098 * 4098
             ) {
                 setNotificationStatus({
                     success: false,
@@ -697,15 +701,13 @@ const PDFViewer = props => {
                 });
                 return;
             }
+
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
 
             // scroll area adjust
             updateContentSize();
-
-            const renderingSize = { height, width };
-            updateScrollPanel(renderingSize, localZoom.current);
 
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
@@ -1853,7 +1855,13 @@ const PDFViewer = props => {
 
     const handleZoom = targetZoom => {
         if (isControl || (!isControl && content.is_follow == false)) {
+            //calculate original AOI center            
+            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft}, localZoom.current, targetZoom);
+
             applyZoom(targetZoom);
+
+            //adjust scroll
+            setScrollPosition(pdfViewerRef.current, panAdjustment);
 
             sendPan();
         }
