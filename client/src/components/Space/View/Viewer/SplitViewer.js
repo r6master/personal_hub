@@ -166,20 +166,24 @@ const SplitViewer = props => {
             };
         };
         // 왼쪽 화면 처리
-        if (leftRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (leftRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
         // 오른쪽 화면 처리
-        if (rightRef.current?.className === 'activatedSplitPane' && isControl) {
+        if (rightRef.current?.className === 'activatedSplitPane') {
             const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
-            notifySplitContent(JSON.stringify(updatedSplitContents));
-            dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            if (isControl) {
+                notifySplitContent(JSON.stringify(updatedSplitContents));
+                dispatch(updateSpaceSplitScreen(updatedSplitContents));
+            }
 
             splitContentsRef.current = updatedSplitContents;
         }
