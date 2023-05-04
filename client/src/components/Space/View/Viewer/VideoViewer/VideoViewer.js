@@ -507,7 +507,7 @@ const VideoViewer = props => {
         const observedVideoElement = ref && ref.current;
 
         if (observedVideoElement) {
-            applyControl({ isPlay: isPlay, timeline: timeLine.currentTime });
+            applyControl({ is_play: isPlay, timeline: timeLine.currentTime });
             setTimeLine({
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
@@ -617,6 +617,7 @@ const VideoViewer = props => {
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
+        console.log('time', observedVideoElement.currentTime);
         if (observedVideoElement) {
             checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.sub_contents);
 
@@ -628,10 +629,10 @@ const VideoViewer = props => {
                 let control_data = {
                     space_content_id: content.info.id,
                     type: types.TIMELINE_TOOL,
-                    data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
+                    data: { is_play: isPlay, timeline: observedVideoElement.currentTime },
                 };
                 const space_content_id = control_data.space_content_id;
-                const timeline = control_data.timeline;
+                const timeline = control_data.data.timeline;
 
                 notifyUpdateNavigation(control_data);
                 dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
@@ -668,16 +669,16 @@ const VideoViewer = props => {
         let control_data = {
             space_content_id: content.info.id,
             type: types.TIMELINE_TOOL,
-            data: { isPlay: value, timeline: timeLine.currentTime },
+            data: { is_play: value, timeline: timeLine.currentTime },
         };
         notifyUpdateNavigation(control_data);
-        applyControl({ isPlay: value, timeline: timeLine.currentTime });
+        applyControl({ is_play: value, timeline: timeLine.currentTime });
     };
 
     const applyControl = element => {
         try {
             const observedVideoElement = ref && ref.current;
-            if (element.isPlay === true) {
+            if (element.is_play === true) {
                 if (
                     element.timeline - observedVideoElement.currentTime > 0.5 ||
                     element.timeline - observedVideoElement.currentTime < -0.5
@@ -686,7 +687,7 @@ const VideoViewer = props => {
                 }
                 observedVideoElement.play();
                 setIsPlay(true);
-            } else if (element.isPlay === false) {
+            } else if (element.is_play === false) {
                 observedVideoElement.currentTime = element.timeline;
                 observedVideoElement.pause();
                 setIsPlay(false);
@@ -715,7 +716,7 @@ const VideoViewer = props => {
                 space_content_id: content.info.id,
                 type: types.TIMELINE_TOOL,
                 data: {
-                    isPlay: isPlay,
+                    is_play: isPlay,
                     timeline: timeLine.currentTime,
                 },
             };
