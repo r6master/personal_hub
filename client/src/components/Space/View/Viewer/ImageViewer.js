@@ -1294,33 +1294,8 @@ const ImageViewer = props => {
                 transform += 'translateY(-50%)';
             }
 
-            const renderingSize = {
-                height: originImage.current.width * localZoom.current, 
-                width: originImage.current.height * localZoom.current
-            };
-
             document.getElementById(`scroll-${content.info.id}`).style.width = renderingSize.width + 'px';
             document.getElementById(`scroll-${content.info.id}`).style.height = renderingSize.height + 'px';
-
-            // let transform = '';
-            // if (screenSize.width <= renderingSize.width) {
-            //     document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
-            //     imageRef.current.style.justifyContent = 'flex-start';
-            // } else {
-            //     document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-            //     imageRef.current.style.justifyContent = 'center';
-            //     transform += 'translateX(-50%) ';
-            // }
-            // if (screenSize.height <= renderingSize.height) {
-            //     document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
-            //     imageRef.current.style.alignItem = 'flex-start';
-            // } else {
-            //     document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-            //     imageRef.current.style.alignItem = 'center';
-            //     transform += 'translateY(-50%)';
-            // }
-
-            // document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
