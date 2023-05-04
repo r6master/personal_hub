@@ -709,6 +709,7 @@ const PDFViewer = props => {
             // scroll area adjust
             updateContentSize();
 
+            updateScrollPanel(renderingPageSize, localZoom.current);
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
@@ -730,12 +731,12 @@ const PDFViewer = props => {
                 'translateX(-50%) ';
         }
 
-        document.getElementById(`scroll-${content.info.id}`).style.height =
-            (pageInfo.current.totalPage - 1) *
-                originImages.current[pageInfo.current.totalPage].height *
-                zoom +
-            originImages.current[pageInfo.current.totalPage].height * zoom +
-            'px';
+        let height = 0;
+        for (let key of Object.keys(originImages.current)) {
+            height = height + originImages.current[key].height * zoom;
+        }
+
+        document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
     };
 
     const applyScroll = syncData => {
