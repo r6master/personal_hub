@@ -1,10 +1,11 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.7';
+const version = '0.9.8';
 const note = `
-As of 05032023
+As of 05042023
 
 Enhancements / Features
--center zoom
+-mobile device limit and sync
+-cam capture notification
 `
 export const getVersion = () => {
     return version;

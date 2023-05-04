@@ -45,7 +45,7 @@ export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) =>
 
         //determine zoom ratio
         zoomRatio = Math.min(allowanceHorizontal, allowanceVertical);
-        console.log(`zoom value: ${zoomRatio}`);
+        console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
         renderSizeWidth = contentSize.width * zoomRatio;
@@ -220,3 +220,22 @@ export const setScrollPosition = (targetDOM, targetPosition) => {
         console.log(`can not adjust scroll position ${error.message}`);
     }
 };
+
+
+export const checkDeviceScreenLimit = (renderingPageSize) => {
+    const LIMIT_SIZE = 4096;
+
+    let isRistrict = false;
+
+    if(
+        renderingPageSize.width *
+        window.devicePixelRatio *
+        renderingPageSize.height *
+        window.devicePixelRatio >=
+        LIMIT_SIZE * LIMIT_SIZE) {
+        isRistrict = true;
+    }
+
+    return isRistrict;
+
+}
