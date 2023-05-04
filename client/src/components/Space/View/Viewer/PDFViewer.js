@@ -404,7 +404,7 @@ const PDFViewer = props => {
                             height: viewport.height || viewport.viewBox[3],
                         };
 
-                        if (i == pdf.numPages) {
+                        if (i === pdf.numPages) {
                             //store image
                             originImages.current = { ...images };
 
@@ -455,6 +455,7 @@ const PDFViewer = props => {
                                     { width: maxWidth, height: totalHeight },
                                     content.control.sync_ratio,
                                 );
+                                applyZoom(syncData.zoom);
                                 applyScroll(syncData);
                             }
 

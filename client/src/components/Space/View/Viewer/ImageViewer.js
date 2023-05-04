@@ -425,6 +425,7 @@ const ImageViewer = props => {
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
+                    applyZoom(syncData.zoom);
                     applyScroll(syncData);
                 }
 
