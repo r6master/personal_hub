@@ -312,6 +312,7 @@ const SplitViewer = props => {
                     setNotificationStatus={setNotificationStatus}
                     notificationStatus={notificationStatus}
                     isActivated={activeSpaceContentRef.current?.info.id === content?.info.id}
+                    isSplitView={isSplitView}
                 />
             );
         }

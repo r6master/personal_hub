@@ -2015,7 +2015,7 @@ export const setSpaceContentControlPan = (contentID, pan, syncRatio) => ({
     payload: {
         id: contentID,
         pan: pan,
-        sync_ratio: syncRatio
+        sync_ratio: syncRatio,
     },
 });
 
@@ -2051,20 +2051,20 @@ export const resetSpaceContentMarkupLaser = () => ({
     type: types.RESET_CONTENT_MARK_UP_LASER,
 });
 
-export const setSpaceContentControlIsPlay = (space_content_id, isPlay, url) => ({
+export const setSpaceContentControlIsPlay = (space_content_id, is_play, url) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_ISPLAY,
     payload: {
         id: space_content_id,
-        isPlay,
+        is_play,
         url,
     },
 });
 
-export const setSpaceContentControlTimeline = (space_content_id, isPlay, timeline) => ({
+export const setSpaceContentControlTimeline = (space_content_id, is_play, timeline) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_TIMELINE,
     payload: {
         id: space_content_id,
-        isPlay,
+        is_play,
         timeline,
     },
 });
@@ -2092,12 +2092,12 @@ export const updateSpaceNoteRead = notes => ({
 export const updateSpaceNoteThread = replies => ({
     type: types.UPDATE_SPACE_NOTE_THREAD,
     payload: replies,
-})
+});
 
 export const updateSpaceNoteThreadRead = noteItemId => ({
     type: types.UPDATE_SPACE_NOTE_THREAD_READ,
-    payload: noteItemId
-})
+    payload: noteItemId,
+});
 
 export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
@@ -2141,6 +2141,6 @@ export const setSpaceContentIsFollow = (id, is_follow) => ({
     type: types.SET_SPACE_CONTENT_IS_FOLLOW,
     payload: {
         id: id,
-        is_follow: is_follow
+        is_follow: is_follow,
     },
 });

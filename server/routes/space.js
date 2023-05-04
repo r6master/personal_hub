@@ -386,7 +386,7 @@ module.exports = (app) => {
                   },
             zoom: zoom && zoom.data.ratio,
             sync_ratio: pan && pan.data.sync_ratio,
-            is_play: timeline && timeline.data.isPlay,
+            is_play: timeline && timeline.data.is_play,
             timeline: timeline && timeline.data.timeline,
             parts: parts && parts.data.parts,
           },
