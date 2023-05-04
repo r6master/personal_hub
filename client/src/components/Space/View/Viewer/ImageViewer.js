@@ -1266,6 +1266,34 @@ const ImageViewer = props => {
                 splitScreenId ? splitScreenId : 'ContentsScreen',
             );
 
+            const width = originImage.current.width * localZoom.current;
+            const height = originImage.current.height * localZoom.current;
+            const renderingSize = { height, width };
+
+            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            let transform = '';
+            if (screenSize.width <= renderingSize.width) {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+                imageRef.current.style.justifyContent = 'flex-start';
+                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
+            } else {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
+                imageRef.current.style.justifyContent = 'center';
+                imageRef.current.style.maxHeight = '100%';
+                transform += 'translateX(-50%) ';
+            }
+            if (screenSize.height <= renderingSize.height) {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+                imageRef.current.style.alignItem = 'flex-start';
+                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
+            } else {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
+                imageRef.current.style.alignItem = 'center';
+                imageRef.current.style.maxHeight = '100%';
+                transform += 'translateY(-50%)';
+            }
+
             const renderingSize = {
                 height: originImage.current.width * localZoom.current, 
                 width: originImage.current.height * localZoom.current
