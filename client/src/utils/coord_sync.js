@@ -69,6 +69,50 @@ export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) =>
     return  {top: panTop, left: panLeft, zoom: zoomRatio};
 }
 
+const calculateAreaOfInterestCenter = (screenDom, pan) => {
+    let areaOfInterestHorizontalCenter = 0;
+    let areaOfInterestVerticalCenter = 0
+
+    try {
+        let screenSize = getTargetScreenSize(screenDom);
+
+        areaOfInterestHorizontalCenter = pan.left + (screenSize.width * 0.5);
+        areaOfInterestVerticalCenter = pan.top + (screenSize.height * 0.5);
+        
+    } catch (error) {
+        console.log(error.message);
+    }
+
+    return {
+        left: areaOfInterestHorizontalCenter,
+        top: areaOfInterestVerticalCenter
+    }
+}
+
+export const calculateAreaOfInterestAdjustment = (screenDom, pan, oldZoom, newZoom) => {
+    const areaOfInterestCenter = calculateAreaOfInterestCenter(screenDom, pan);
+    let adjustment = {
+        top:0,
+        left:0
+    }
+    if(oldZoom != 0) {
+        const newAreaOfInterestCenter = {
+            top: areaOfInterestCenter.top * (newZoom / oldZoom), 
+            left: areaOfInterestCenter.left * (newZoom / oldZoom)
+        }
+
+        adjustment = {
+            top: pan.top + newAreaOfInterestCenter.top - areaOfInterestCenter.top, 
+            left: pan.left + newAreaOfInterestCenter.left - areaOfInterestCenter.left
+        }
+        
+    }
+
+    console.log(`ZOOM center adjustment: ${JSON.stringify(adjustment)}`)
+
+    return adjustment;
+}
+
 /*
 DOM Part
 FIXME -> 이부분 나중에 분리
@@ -148,13 +192,13 @@ export const updateFabricSize = (fabricObject, renderingSize, zoom) => {
     }
 }
 
-export const calculateScrollArea = (maxWidth, totalHeight, zommRatio) => {
+export const calculateScrollArea = (maxWidth, totalHeight, zoomRatio) => {
     let scrollWidth;
     let scrollHeight;
 
     try {
-        scrollWidth = maxWidth * zommRatio;
-        scrollHeight = totalHeight * zommRatio;
+        scrollWidth = maxWidth * zoomRatio;
+        scrollHeight = totalHeight * zoomRatio;
 
         console.log(`scroll area: ${scrollWidth}*${scrollHeight}`);
     } catch(error) {
