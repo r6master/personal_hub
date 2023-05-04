@@ -5,7 +5,7 @@ import ContentsSearch from './ContentsSearch';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
-import { openContent, requestContent } from '../../socket';
+import { notifyOpenContent, notifyOpenRequestContent } from '../../socket';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
@@ -54,12 +54,12 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        openContent(spaceID, resource_id);
+        notifyOpenContent(resource_id);
         onClose();
     };
 
     const handleRequestOpenContent = async user => {
-        requestContent(spaceID, user.user_id, selectContent.id);
+        notifyOpenRequestContent(selectContent.id, user.user_id);
         setIsContentUser(false);
         onClose();
     };

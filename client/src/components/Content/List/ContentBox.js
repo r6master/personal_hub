@@ -7,6 +7,30 @@ import numberFormatter from '../../../utils/numberFormatter';
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
     const [isImgError, setIsImgError] = React.useState(false);
+
+    const renderThumbnail = () => {
+        let thumbnail = '';
+
+        if (content.thumbnail_url) {
+            thumbnail = content.thumbnail_url;
+        } else {
+            if (content.type === 'quick_capture' || content.type === 'image') {
+                thumbnail = content.url;
+            }
+        }
+        if (thumbnail && isImgError === false) {
+            return (
+                <img src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
+            );
+        } else {
+            return (
+                <div className="ContentThumbnailNone">
+                    <ContentIcon type={content.type} size={40} />
+                </div>
+            );
+        }
+    };
+
     return (
         <>
             {content && (
@@ -18,26 +42,19 @@ const ContentBox = props => {
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div className="ContentBox">
-                        {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ?
-                            <img src={content.thumbnail_url ? content.thumbnail_url : content.url} alt="thumbnail_image" onError={() => setIsImgError(true)} />
-                            :
-                            <div className="ContentThumbnailNone">
-                                <ContentIcon type={content.type} size={40} />
-                            </div>
-                        }
-                    </div>
+                    <div className="ContentBox">{renderThumbnail()}</div>
                     <label
-                        className={'Body2 ContentTitle ' + (
+                        className={
                             selectContent && selectContent.id === content.id
                                 ? 'Body2 ContentTitle ContentTitleFrameActivate'
                                 : 'Body2 ContentTitle'
-                        )}
+                        }
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
-                        }`}</div>
+                    <div className="Info Caption2">{`${
+                        getLocalTime(content.time_created).fullDate
+                    }`}</div>
                     <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>

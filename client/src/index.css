@@ -39,6 +39,7 @@ body {
   display: flex;
   flex: 1;
   background-color: #FFFFFF;
+  height: 100%;
 }
 
 /* For pdf */
@@ -175,7 +176,6 @@ body {
 .AvatarText {
   font-family: 'Roboto';
   font-style: normal;
-  font-size: 14px;
   font-weight: 700;
   position: absolute;
   top: 50%;
@@ -185,15 +185,15 @@ body {
 }
 
 .ProfileAvatarText {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 700;
   font-size: 68px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
+}
+
+.NormalAvatarText {
+    font-size: 14px;
+}
+
+.MentionAvatarText {
+    font-size: 9px;
 }
 
 .Body2 {

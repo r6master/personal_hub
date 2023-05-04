@@ -1979,9 +1979,9 @@ export const updateSpaceContent = content => ({
     payload: content,
 });
 
-export const removeSpaceContent = content_id => ({
+export const removeSpaceContent = space_content_id => ({
     type: types.REMOVE_SPACE_CONTENT,
-    payload: content_id,
+    payload: space_content_id,
 });
 
 export const setSpaceActivatedContent = content => ({
@@ -2010,11 +2010,12 @@ export const setSpaceContentControlPage = (contentID, page) => ({
     },
 });
 
-export const setSpaceContentControlPan = (contentID, pan) => ({
+export const setSpaceContentControlPan = (contentID, pan, syncRatio) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_PAN,
     payload: {
         id: contentID,
         pan: pan,
+        sync_ratio: syncRatio
     },
 });
 
@@ -2050,19 +2051,19 @@ export const resetSpaceContentMarkupLaser = () => ({
     type: types.RESET_CONTENT_MARK_UP_LASER,
 });
 
-export const setSpaceContentControlIsPlay = (content_id, isPlay, url) => ({
+export const setSpaceContentControlIsPlay = (space_content_id, isPlay, url) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_ISPLAY,
     payload: {
-        id: content_id,
+        id: space_content_id,
         isPlay,
         url,
     },
 });
 
-export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => ({
+export const setSpaceContentControlTimeline = (space_content_id, isPlay, timeline) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_TIMELINE,
     payload: {
-        id: content_id,
+        id: space_content_id,
         isPlay,
         timeline,
     },
@@ -2078,11 +2079,68 @@ export const updateSpaceNote = note => ({
     payload: note,
 });
 
+export const removeSpaceNote = id => ({
+    type: types.REMOVE_SPACE_NOTE,
+    payload: id,
+});
+
+export const updateSpaceNoteRead = notes => ({
+    type: types.UPDATE_SPACE_NOTE_READ,
+    payload: notes,
+});
+
+export const updateSpaceNoteThread = replies => ({
+    type: types.UPDATE_SPACE_NOTE_THREAD,
+    payload: replies,
+})
+
+export const updateSpaceNoteThreadRead = noteItemId => ({
+    type: types.UPDATE_SPACE_NOTE_THREAD_READ,
+    payload: noteItemId
+})
+
 export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
     payload: tempNote,
 });
-export const removeSpaceTempNote = content_id => ({
-    type: types.REMOVE_SPACE_TEMP_NOTE,
-    payload: content_id,
+
+export const resetSpaceTempNote = contentId => ({
+    type: types.RESET_SPACE_TEMP_NOTE,
+    payload: contentId,
+});
+
+export const setSpaceSelectedNote = contentId => ({
+    type: types.SET_SPACE_SELECTED_NOTE,
+    payload: contentId,
+});
+
+export const resetSpaceSelectedNote = () => ({
+    type: types.RESET_SPACE_SELECTED_NOTE,
+});
+
+export const updateSpaceSplitScreen = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    payload: content,
+});
+
+export const removeSpaceSplitScreen = () => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+});
+
+export const updateSpaceAgoraUser = agoraUser => ({
+    type: types.UPDATE_SPACE_AGORA_USER,
+    payload: agoraUser,
+});
+
+export const remoteSpaceAgoraUser = agora_uid => ({
+    type: types.REMOVE_SPACE_AGORA_USER,
+    payload: agora_uid,
+});
+
+export const setSpaceContentIsFollow = (id, is_follow) => ({
+    type: types.SET_SPACE_CONTENT_IS_FOLLOW,
+    payload: {
+        id: id,
+        is_follow: is_follow
+    },
 });

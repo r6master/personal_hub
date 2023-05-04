@@ -39,6 +39,7 @@ const initParam = {
 };
 
 const Contents = props => {
+    const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
     // const [isRefreshing, setIsRefreshing] = React.useState(false);
     // const abortControllerRef = React.useRef();
@@ -59,7 +60,7 @@ const Contents = props => {
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
-    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
+    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -79,6 +80,26 @@ const Contents = props => {
             // }
         };
     }, []);
+
+    React.useEffect(() => {
+        dispatch(
+            fetchContents(
+                initParam.searchParam.type,
+                initParam.searchParam.keyword,
+                initParam.searchParam.creator_name,
+                initParam.searchParam.company_name,
+                initParam.searchParam.privacy_level,
+                initParam.searchParam.duration,
+                initParam.searchParam.sort_key,
+                initParam.searchParam.sort_order,
+                0,
+                contents.page.limit,
+            ),
+        );
+        dispatch(setContentsPage(0));
+        setIsRefresh(false);
+        setKeyword('');
+    }, [isRefresh]);
 
     React.useEffect(() => {
         const { company_id } = current_user.data;
@@ -355,8 +376,18 @@ const Contents = props => {
 
     const handleDetailClose = () => {
         setIsDetailDrawerOpen(false);
-        setSelectedRow('');
-        dispatch(resetContent());
+        let x = document.getElementsByClassName('ContentDetail')[0];
+        x.addEventListener(
+            'animationend',
+            e => {
+                if (e.animationName === 'in-out') {
+                    setSelectedRow('');
+                    dispatch(resetContent());
+                    x.style.display = 'none';
+                }
+            },
+            false,
+        );
     };
 
     const handleContentUploadClick = e => {
@@ -390,7 +421,12 @@ const Contents = props => {
 
     return (
         <div className="ContentsPageLayout">
-            <div className={'ContentsMainLayout ' + (isDetailDrawerOpen ? 'DetailDrawerOpen' : '')}>
+            <div
+                className={
+                    'ContentsMainLayout ' +
+                    (isDetailDrawerOpen ? 'DetailDrawerOpen' : 'DetailDrawerClose')
+                }
+            >
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
                     {/* <div className="ButtonContainer"> */}
@@ -424,11 +460,13 @@ const Contents = props => {
                             title="Type"
                             item={commonTypes.CONTENT_TYPE}
                             onChange={handleChangeTypeOption}
+                            isRefresh={isRefresh}
                         />
                         <BaseSelectBox
                             title="Privacy level"
                             item={privacyLevel}
                             onChange={handleChangePrivacyLevelOption}
+                            isRefresh={isRefresh}
                         />
                     </div>
                     <SearchBox
@@ -463,15 +501,23 @@ const Contents = props => {
                     onUploadBundle={onUploadBundle}
                 />
             </div>
-            {isDetailDrawerOpen && contents.content ? (
-                <ContentDetailDrawer
-                    isOpen={isDetailDrawerOpen}
-                    onClose={handleDetailClose}
-                    onItemClick={handleContentItemClick}
-                    getPrivacyLevelUUID={getPrivacyLevelUUID}
-                    privacyLevelItem={privacyLevel}
-                    fetchContentAccess={fetchContentAccess}
-                />
+            {contents.content && isDetailDrawerOpen !== null ? (
+                <div
+                    className={
+                        'ContentDetail ' +
+                        (isDetailDrawerOpen === true ? 'DetailShow' : 'DetailHide')
+                    }
+                >
+                    <ContentDetailDrawer
+                        isOpen={isDetailDrawerOpen}
+                        onClose={handleDetailClose}
+                        onItemClick={handleContentItemClick}
+                        getPrivacyLevelUUID={getPrivacyLevelUUID}
+                        privacyLevelItem={privacyLevel}
+                        fetchContentAccess={fetchContentAccess}
+                        setNotificationStatus={setNotificationStatus}
+                    />
+                </div>
             ) : null}
             <InfoNotification
                 isOpen={notificationStatus.open}

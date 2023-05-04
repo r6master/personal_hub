@@ -19,9 +19,8 @@ export const getLocalTime = date => {
     const fullDateTime = newDate.toLocaleString();
     const fullDate = newDate.toLocaleDateString();
     const isSeoul = Intl.DateTimeFormat().resolvedOptions().locale.includes('ko');
-
+    const diffHours = Math.floor((today - timestamp) / (60 * 60 * 1000));
     if (diffDays === 0) {
-        const diffHours = Math.floor((today - timestamp) / (60 * 60 * 1000));
         if (diffHours === 0) {
             const diffMinutes = Math.floor((today - timestamp) / (60 * 1000));
 
@@ -68,6 +67,16 @@ export const getLocalTime = date => {
                 month: isSeoul ? 'numeric' : 'short',
                 day: 'numeric',
             }),
+            fullDateTime,
+            fullDate,
+        };
+    } else if (diffDays < 7 && diffHours >= 24) {
+        return {
+            daysAgo: isSeoul
+                ? `${Math.floor(diffHours / 24)}일 전`
+                : `${Math.floor(diffHours / 24)} ${
+                      Math.floor(diffHours / 24) === 1 ? 'day' : 'days'
+                  } ago`,
             fullDateTime,
             fullDate,
         };

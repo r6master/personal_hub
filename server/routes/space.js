@@ -3,12 +3,13 @@ const { AUTHENTICATE } = require('../services/authentication');
 const apiFilter = require('../utils/api_filter');
 const logger = require('../utils/logger')('space.js');
 const storage = require('../utils/storage');
-const { encodeAES, decodeAES } = require('../utils/crypto_rsa.js');
+const { encodeAES, decodeAES } = require('../utils/cipher.js');
 const keys = require('../../config/keys');
 const url = require('url');
-const spaceProcessor = require('../processors/space_processor');
-const { exportEmitSocket } = require('../gateway/socket/socket_gateway');
 const commonTypes = require('../common_types');
+const notification = require('../utils/notification');
+const agora = require('../utils/agora');
+const {exportBroadcastIncludeRequester} = require('../gateway/socket/socket_gateway');
 
 module.exports = (app) => {
   app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
@@ -249,42 +250,385 @@ module.exports = (app) => {
     }
   });
 
-  app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
+  app.put('/api/space_join', AUTHENTICATE, async (req, res) => {
+    let result = {};
+    try {
+      const { id, module_id } = req.user;
+      const { space_id } = req.body;
+
+      console.log('socket space join');
+
+      // 1. log user entry
+      await query.insert_user_space(
+        space_id,
+        id,
+        true,
+        false,
+        false,
+        module_id
+      );
+
+      // 2. make agora token
+      const tokenInfo = await agora.issueToken(space_id, id);
+
+      // 3. get sync data
+      const space = await query.get_space_by_id(space_id);
+      const space_option = await query.get_space_option(space_id);
+      const users = await query.get_space_users(space_id);
+
+      result = {
+        ...result,
+        info: {
+          id: space.rows[0].id,
+          title: space.rows[0].title,
+          description: space.rows[0].description,
+          privacy_level: space.rows[0].privacy_level,
+          company_id: space.rows[0].company_id,
+        },
+        host: space.rows[0].user_id,
+        space_option: {},
+      };
+
+      for (let row of space_option.rows) {
+        result.space_option = {
+          ...result.space_option,
+          [row.type]: row.data,
+        };
+      }
+
+      let presenter = null;
+      let attendees = {};
+      for (let element of users.rows) {
+        if (element.has_control) {
+          presenter = element.user_id;
+        }
+        attendees[element.user_id] = {
+          info: {
+            id: element.user_id,
+            first_name: element.first_name,
+            last_name: element.last_name,
+            email: element.email,
+            profile_url: await storage.convertResourceAddress(
+              element.profile_url
+            ),
+          },
+          time_entry: element.time_entry,
+          module_name: element.module_name,
+          agora: {
+            uid: parseInt(element.uid),
+          },
+        };
+      }
+
+      result = {
+        ...result,
+        controller: presenter,
+        attendees: attendees,
+      };
+
+      let contentsResult = [];
+      const contents = await query.get_space_contents(space_id);
+      const contents_markup = await query.get_space_contents_markup(space_id);
+      const contents_control = await query.get_space_contents_control(space_id);
+
+      for (let element of contents.rows) {
+        let content = {};
+        const zoom = contents_control.rows.find(
+          (item) => item.space_content_id === element.id && item.type === 'zoom'
+        );
+        const pan = contents_control.rows.find(
+          (item) => item.space_content_id === element.id && item.type === 'pan'
+        );
+        const timeline = contents_control.rows.find(
+          (item) =>
+            item.space_content_id === element.id && item.type === 'timeline'
+        );
+        const parts = contents_control.rows.find(
+          (item) =>
+            item.space_content_id === element.id && item.type === 'parts'
+        );
+        const markups = contents_markup.rows.filter(
+          (item) => item.space_content_id === element.id
+        );
+
+        content = {
+          space_content_id: element.id,
+          info: {
+            id: element.id,
+            content_id: element.resource_id,
+            type: element.type,
+            title: element.title,
+            description: element.description,
+            url: await storage.convertResourceAddress(element.url),
+            thumbnail_url: await storage.convertResourceAddress(
+              element.thumbnail_url
+            ),
+            extension:
+              element.title && element.title.split('.').length > 0
+                ? element.title.split('.').pop()
+                : null,
+          },
+          open_by: {
+            id: element.user_id,
+            first_name: element.first_name,
+            last_name: element.last_name,
+            email: element.email,
+            profile_url:  await storage.convertResourceAddress(element.profile_url),
+          },
+          control: {
+            page: pan && pan.data.page,
+            pan:
+              pan && pan.data.point_ratio
+                ? pan.data.point_ratio
+                : {
+                    x: 0,
+                    y: 0,
+                  },
+            zoom: zoom && zoom.data.ratio,
+            sync_ratio: pan && pan.data.sync_ratio,
+            is_play: timeline && timeline.data.isPlay,
+            timeline: timeline && timeline.data.timeline,
+            parts: parts && parts.data.parts,
+          },
+          markups: markups,
+        };
+
+        if (element.type === 'bundle') {
+          const bundle = await query.get_bundle_content(element.resource_id);
+          let resources = [];
+          const resource_list = await query.get_sub_resource_list(
+            element.resource_id
+          );
+
+          for (let data of resource_list.rows) {
+            resources.push({
+              id: data.id,
+              name: data.name,
+              type: data.type,
+              description: data.description,
+              info: {
+                size: data.size,
+              },
+            });
+          }
+
+          content.info.title = bundle.rows[0].title;
+          content.info.description = bundle.rows[0].description;
+          content.sub_contents = resources;
+        } else if (element.type === 'video') {
+          let chapters = [];
+          const chapter = await query.get_video_chapter_list(
+            element.resource_id
+          );
+          for (let i = 0; i < chapter.rows.length; i++) {
+            const keywords = await query.get_video_chapter_keywords(
+              chapter.rows[i].id
+            );
+            if (chapter.rows[i].thumbnail_url !== null) {
+              chapter.rows[i].thumbnail_url =
+                await storage.convertResourceAddress(
+                  chapter.rows[i].thumbnail_url
+                );
+            }
+            chapters.push({
+              id: chapter.rows[i].id,
+              timestamp: chapter.rows[i].time,
+              title: chapter.rows[i].title,
+              description: chapter.rows[i].description,
+              info: {
+                keywords: keywords.rows.map((row) => row.keyword),
+                thumbnail_url: chapter.rows[i].thumbnail_url,
+              },
+            });
+            content.sub_contents = chapters;
+          }
+        }
+        contentsResult.push(content);
+      }
+      if (contentsResult.length > 0) {
+        result.active_content =
+          contentsResult[contentsResult.length - 1].info.id;
+      }
+      result.contents = contentsResult;
+
+      let notes = await query.get_note_items_by_id(space_id, id);
+      let resultNotes = [];
+      for (let element of notes.rows) {
+        let resultNoteThreads = [];
+        //get note thread summary
+        const threadSummary = await query.get_note_thread_summary(
+          element.id,
+          id
+        );
+        const threads = await query.get_note_thread(element.id, id);
+        for (let item of threads.rows) {
+          resultNoteThreads.push({
+            id: item.id,
+            time_created: item.time_created,
+            reply: item.reply,
+            create_by: {
+              id: item.user_id,
+              first_name: item.first_name,
+              last_name: item.last_name,
+              profile_url: await storage.convertResourceAddress(
+                item.profile_url
+              ),
+            },
+            is_read: item.is_read,
+          });
+        }
+
+        resultNotes.push({
+          description: element.description,
+          id: element.id,
+          time_created: element.time_created,
+          time_updated: element.time_updated,
+          title: element.title,
+          url: await storage.convertResourceAddress(element.url),
+          thumbnail_url: await storage.convertResourceAddress(
+            element.thumbnail_url
+          ),
+          type: element.type,
+          create_by: {
+            id: element.creator_id,
+            first_name: element.first_name,
+            last_name: element.last_name,
+            email: element.email,
+            profile_url: await storage.convertResourceAddress(
+              element.profile_url
+            ),
+          },
+          is_read: element.is_read,
+          thread: {
+            data: resultNoteThreads,
+            count: threadSummary.rows[0].count,
+            count_unread: threadSummary.rows[0].count_unread,
+            time_last_thread: threadSummary.rows[0].time_last_thread,
+          },
+        });
+      }
+      result.notes = resultNotes;
+      result.agora = tokenInfo;
+
+      return res.status(201).send({
+        is_success: true,
+        result: result,
+        message: 'Space successfully updated',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.post('/api/space_invite_user', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+
+      //space 정보
+      let { space_id, users } = req.body;
+
+      //2-1. send inviation
+      let success_count = 0;
+      const qr = await query.get_space_qr_data(space_id);
+      const space = await query.get_space_by_id(space_id);
+      const encrypted = encodeAES({
+        ...qr.rows[0],
+        user_id: id,
+      });
+
+      for (let i = 0; i < users.length; i++) {
+        let user = users[i];
+
+        await notification
+          .sendSpaceInvitation(
+            id,
+            user.id,
+            encodeURIComponent(encrypted),
+            'zinnoHUB',
+            space.rows[0].title,
+            space.rows[0].description ? space.rows[0].description : '',
+            `${space.rows[0].first_name} ${space.rows[0].last_name}`
+          )
+          .then(() => {
+            success_count++;
+          });
+
+        //2-9. save history
+        await query.invite_user_space(space_id, user.id);
+      }
+
+      return res.status(201).send({
+        is_success: true,
+        message: `sent invitation to ${success_count} user`,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_exit', AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
 
       //space 정보
       let { space_id } = req.body;
 
-      const results = await spaceProcessor.spaceClose(space_id, id, false);
+      await query.exit_user_space(space_id, id);
 
-      if (results[commonTypes.SPACE_CLOSED].is_success) {
-        logger.info(`space closed: ${space_id}`);
-        exportEmitSocket({
-          space_id: space_id,
-          responseType: commonTypes.NOTIFY,
-          result: [
-            {
-              transaction_id: '',
-              type: commonTypes.NOTIFY,
-              option: {},
-              sender_id: commonTypes.SERVER_ID,
-              event: commonTypes.USER_SPACE_CLOSE,
-              data: results[commonTypes.USER_SPACE_CLOSE],
-            },
-          ],
-        });
+      return res.status(201).send({
+        is_success: true,
+        message: 'Space successfully exit',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
 
-        return res.status(201).send({
-          is_success: true,
-          message: 'Space successfully deleted',
-        });
-      } else {
+  app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id, is_system_admin, is_company_admin } = req.user;
+      let { space_id } = req.body;
+
+      const space_user = await query.get_space_user_by_space_id_user_id(
+        space_id,
+        id
+      );
+      const space = await query.get_space_info_by_space_id(space_id);
+      if (
+        space.rows.length < 0 ||
+        (space.rows[0].creator_id !== id &&
+          !is_system_admin &&
+          !is_company_admin &&
+          !space_user.rows[0].has_control)
+      ) {
         return res.status(200).send({
           is_success: false,
           message: 'You do not have permission to delete.',
         });
       }
+
+      await query.force_end_content_history(space_id);
+
+      await query.quit_space(space_id);
+
+      exportBroadcastIncludeRequester(space_id, id, commonTypes.SPACE_CLOSE, null)
+
+      return res.status(201).send({
+        is_success: true,
+        message: 'Space successfully deleted',
+      });
     } catch (error) {
       logger.error(error.message);
       return res.status(200).send({
@@ -365,6 +709,50 @@ module.exports = (app) => {
         is_success: true,
         space_id: space_id,
         message: '',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_note', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { note_id } = req.body;
+
+      await query.read_note(note_id, id);
+
+      logger.info(`user(${id}) read note(${note_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_thread', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { thread_id } = req.body;
+
+      await query.read_note_thread(thread_id, id);
+
+      logger.info(`user(${id}) read thread(${thread_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
       });
     } catch (error) {
       logger.error(error.message);

@@ -4,6 +4,7 @@ export const CONTENT_TYPE = [
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
     { type: 'bundle', name: 'Bundle' },
+    { type: 'quick_capture', name: 'Capture' },
 ];
 
 export const COLUMN_LIST = [
@@ -41,5 +42,12 @@ export const COLUMN_LIST = [
         minWidth: 131,
         width: '10%',
         align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 32,
+        width: '5%',
+        align: 'center',
     },
 ];

@@ -17,7 +17,7 @@ const TOKEN_EXPIRETAION = '6h';
 const {
     encodeAES,
     decodeAES
-} = require("../utils/crypto_rsa.js");
+} = require("../utils/cipher.js");
 
 const jwtOptions = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

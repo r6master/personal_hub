@@ -16,8 +16,13 @@
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    overflow: hidden;
     min-width: 768px;
+    transition: min-width 2s;
+}
+
+.ContentsPageLayout .DetailDrawerClose {
+    min-width: 100%;
+    transition: min-width .7s;
 }
 
 .ContentsMainLayout .TitleBar {
@@ -70,31 +75,23 @@
 }
 
 
-@keyframes slideUp {
+@keyframes out-in {
     0% {
-        opacity: 0;
-        transform: translateX(30px)
+        transform: translateX(320px);
     }
-
     100% {
-        opacity: 1;
-        transform: translateX(0)
+        transform: translateX(0);
     }
 }
 
-@keyframes slideUpOUT {
+@keyframes in-out {
     0% {
-        opacity: 1;
-        transform: translateX(0)
+        transform: translateX(0);
     }
-
     100% {
-        opacity: 0;
-        transform: translateX(30px)
+        transform: translateX(320px);
     }
 }
-
-
 
 /* ContentDetail */
 .ContentsPageLayout .ContentDetail {
@@ -111,12 +108,11 @@
 }
 
 .ContentsPageLayout .DetailShow {
-    animation: slideUp 300ms ease-in-out forwards;
+    animation: 0.7s out-in forwards;
 }
 
 .ContentsPageLayout .DetailHide {
-    animation: slideUpOUT 300ms ease-in-out forwards;
-    display: none;
+    animation: 0.7s in-out forwards;
 }
 
 
@@ -143,6 +139,11 @@
     width: 100%;
     height: 100%;
     flex-direction: column;
+    overflow-y: auto;
+}
+
+.ContentDetail .ContentDetailList::-webkit-scrollbar {
+    display: none;
 }
 
 .ContentDetail .ContentDetailList .BundleFileListItem {
@@ -176,7 +177,7 @@
 .ContentDetail .ContentDetailList .ContentThumbnail {
     border-bottom: 1px solid #E6E6E6;
     width: 100%;
-    height: 214px;
+    height: 180px;
     padding: 0;
     display: flex;
     justify-content: center;
@@ -186,7 +187,7 @@
 
 .ContentDetail .ContentThumbnail img {
     max-width: 320px;
-    height: 214px;
+    height: 180px;
     display: block;
     border-bottom: 1px solid #E6E6E6;
 }
@@ -239,12 +240,6 @@
 .ContentDetail .ContentDetailList .FileContainer {
     width: 100%;
     max-height: 527px;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-}
-
-.ContentDetail .ContentDetailList .FileContainer::-webkit-scrollbar {
-    display: none;
 }
 
 .ContentDetail .ContentDetailList .FileDetail {
@@ -742,6 +737,19 @@
     gap: 1rem;
 }
 
+.SelectFileBox .SelectFileButton {
+    box-sizing: border-box;
+    border: 1px solid #e6e6e6;
+    border-radius: 0.5rem;
+    padding: 12px 16px;
+    display: flex;
+    gap: 0.5rem;
+    background-color: #ffffff;
+    color: #7f7f7f;
+    text-transform: capitalize;
+    height: 35px;
+}
+
 .BoxStyle {
     border: 1px solid #E6E6E6;
     border-radius: 4px;
@@ -781,6 +789,11 @@
     color: #000000;
 }
 
+.FileName .FileError {
+    color: #ff6565;
+    white-space: nowrap;
+}
+
 .FileSize {
     color: #7F7F7F;
     white-space: nowrap;
@@ -808,6 +821,10 @@
     width: 100%;
     height: auto;
     gap: .5rem;
+}
+
+.InfoBox .FileDescription {
+    resize: none;
 }
 
 .TextInput {
@@ -857,10 +874,10 @@
 
 .ThumbnailBox {
     position: relative;
-    width: 159px;
-    gap: 1rem;
     display: flex;
     flex-direction: column;
+    gap: 16px;
+    width: 200px;
 }
 
 .ThumbnailBox .ThumbnailButton {
@@ -876,22 +893,39 @@
     padding: 8px 32px;
     background: #FFFFFF;
     border: 1px solid #E6E6E6;
-    border-radius: 6px;
+    border-radius: 4px;
 
     cursor: pointer;
 }
 
-.ThumbnailBox img {
-    max-width: 10rem;
+.ThumbnailBox .ThumbnailImg {
+    background-color: #f2f2f2;
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+}
+
+.ThumbnailBox .ThumbnailImg img {
+    max-width: 200px;
     width: 100%;
     margin: auto;
-    height: auto;
+    height: 112.5px;
+    object-fit: contain;
+}
+
+.ThumbnailBox .ThumbnailNone {
+    width: 200px;
+    height: 112.5px;
 }
 
 .ThumbnailBox .ThumbnailImg .DeleteThumbnailButton {
+    width: 24px;
+    height: 24px;
+    display:flex;
+    justify-content: center;
+    align-items: center;
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 4px;
+    right: 4px;
     cursor: pointer;
 }
 
@@ -1237,6 +1271,7 @@
     width: 122px;
     height: 122px;
     border-radius: 2px;
+    border: 1px solid #E6E6E6;
 }
 
 .ContentBoxFrame .ContentBox img {
@@ -1244,7 +1279,6 @@
     height: 100%;
     object-fit: contain;
     border-radius: inherit;
-    filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.25));
     border-radius: 2px;
 }
 
@@ -1256,7 +1290,6 @@
 
     width: 100%;
     height: 100%;
-    border: 1px solid #E6E6E6;
     border-radius: 2px;
 }
 

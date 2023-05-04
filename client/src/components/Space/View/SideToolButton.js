@@ -21,7 +21,6 @@ function SideToolButton(props) {
                     variant="dot"
                     sx={{
                         '& .MuiBadge-badge': {
-                            border: '2px solid white',
                             width: '12px',
                             height: '12px',
                             borderRadius: '50%',

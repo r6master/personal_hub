@@ -49,7 +49,6 @@ export const ALIGN_RIGHT = 'right';
 export const MARK_UP_ARROW_DOWN = 'arrowDown';
 export const MARK_UP_ARROW_UP = 'arrowUp';
 export const MARK_UP_CAUTION = 'caution';
-export const NOTE_ADD = 'note_add';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
 export const MAIN_MENU_CONTENTS = { type: 'contents', name: 'Contents' };
@@ -103,6 +102,8 @@ export const DELIVER = 'DELIVER';
 export const BROADCAST = 'BROADCAST';
 export const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
 
+export const MARKUP_ADD = 'markup_add';
+export const MARKUP_UPDATE = 'markup_update';
 export const MARKUP_LINE = 'markup_line';
 export const MARKUP_TEXT = 'markup_text';
 export const MARKUP_LASER = 'markup_laser';
@@ -114,15 +115,17 @@ export const D3_MARKUP_STAMP = '3d_markup_stamp';
 export const MARKUP_3D_REMOVE_ALL = 'markup_3d_remove_all';
 export const MARKUP_3D_REMOVE = 'markup_3d_remove';
 
+export const CONTENT_NAVIGATION = 'content_navigation';
 export const ZOOM = 'zoom';
 export const PAN = 'pan';
-export const PAN2 = 'pan2';
 export const PLAY = 'play';
 export const ACK_PLAY = 'ack_play';
 
+export const CONNECT_SOCKET = 'connect_socket';
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';
+export const AGORA_UID = 'agora_uid';
 
 export const CONTENT_OPEN = 'content_open';
 export const CONTENT_OPENED = 'content_opened';
@@ -154,9 +157,12 @@ export const USER_SPACE_CLOSE = 'user_space_close';
 export const USER_INVITE = 'user_invite';
 export const USER_INVITED = 'user_invited';
 
-export const MEMO_ADD = 'memo_add';
-export const MEMO_ADDED = 'memo_added';
-export const USER_MEMO_ADD = 'user_memo_add';
+export const NOTE_ADD = 'note_add';
+export const NOTE_ADDED = 'note_added';
+export const USER_NOTE_ADD = 'user_note_add';
+export const NOTE_EDIT = 'note_edit';
+export const NOTE_DELETE = 'note_delete';
+export const NOTE_THREAD_ADD = 'note_thread_add';
 
 export const CHAT = 'chat';
 export const CONTENT_REQUEST = 'content_request';
@@ -170,3 +176,22 @@ export const SCREEN_SHARED = 'screen_shared';
 export const USER_SCREEN_SHARE = 'user_screen_share';
 
 export const SCREEN_SHOT = 'screen_shot';
+export const SPLIT_SCREEN_UPDATE = 'split_screen_update';
+export const SPLIT_SCREEN_REMOVE = 'split_screen_remove';
+
+// SplitViewer
+
+export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
+export const SPLIT_SCREEN_RIGHT = 'SplitScreenRight';
+export const CONTENT_TITLE = content => {
+    switch (content.info.type) {
+        case 'camera':
+            return `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
+
+        case 'screen_share':
+            return `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
+
+        default:
+            return content.info.title;
+    }
+};

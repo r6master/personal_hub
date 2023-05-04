@@ -16,7 +16,6 @@ import ContentIcon from '../../Common/ETC/ContentIcon';
 import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
 
-import InfoNotification from '../../Common/ETC/InfoNotification';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 
 import axios from 'axios';
@@ -33,6 +32,7 @@ function ContentDetailDrawer(props) {
         getPrivacyLevelUUID,
         privacyLevelItem,
         fetchContentAccess,
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
 
@@ -42,11 +42,6 @@ function ContentDetailDrawer(props) {
     const privacyLevelList = useSelector(state => state.privacy_level.privacy_level);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const [isEditing, setIsEditing] = React.useState(false);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        success: undefined,
-        text: '',
-    });
     const [descriptionData, setDescriptionData] = React.useState('');
     const [isAccessSettingOpen, setIsAccessSettingOpen] = React.useState(false);
     const [isEditPossible, setIsEditPossible] = React.useState(false);
@@ -65,6 +60,29 @@ function ContentDetailDrawer(props) {
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
     const [isImgError, setIsImgError] = React.useState(false);
 
+    const renderThumbnail = () => {
+        let thumbnail = '';
+
+        if (content.thumbnail_url) {
+            thumbnail = content.thumbnail_url;
+        } else {
+            if (content.type === 'quick_capture' || content.type === 'image') {
+                thumbnail = content.url;
+            }
+        }
+        if (thumbnail && isImgError === false) {
+            return (
+                <img src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
+            );
+        } else {
+            return (
+                <div className="ContentDefaultThumbnail">
+                    <ContentIcon type={content.type} size={40} />
+                </div>
+            );
+        }
+    };
+
     React.useEffect(() => {
         setDescriptionData(content.description);
         setIsEditPossible(
@@ -74,11 +92,13 @@ function ContentDetailDrawer(props) {
         if (content.type === 'bundle') {
             tmp = privacyLevelList.find(level => level.id === content.privacy_level);
         }
-        setPrivacyLevel({
-            id: tmp.id,
-            level: tmp.level.toLowerCase(),
-            description: tmp.description,
-        });
+        if (tmp) {
+            setPrivacyLevel({
+                id: tmp.id,
+                level: tmp.level.toLowerCase(),
+                description: tmp.description,
+            });
+        }
     }, [content]);
 
     const initAccessSettingModal = () => {
@@ -103,7 +123,7 @@ function ContentDetailDrawer(props) {
                 failText: 'Access setting change Failed!',
             });
         } else if (isAccessEdit === true) {
-            setNotification({ open: true, success: true, text: 'Access setting changed' });
+            setNotificationStatus({ open: true, success: true, text: 'Access setting changed' });
         }
         setIsAccessSettingOpen(false);
         initAccessSettingModal();
@@ -411,9 +431,9 @@ function ContentDetailDrawer(props) {
             const { is_success } = request.data;
             if (is_success) {
                 onItemClick({ id: content.id, type: 'bundle' });
-                setNotification({ open: true, success: true, text: successText });
+                setNotificationStatus({ open: true, success: true, text: successText });
             } else {
-                setNotification({ open: true, success: false, text: failText });
+                setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
             }
         } else {
@@ -446,16 +466,12 @@ function ContentDetailDrawer(props) {
 
             if (is_success) {
                 onItemClick(result);
-                setNotification({ open: true, success: true, text: successText });
+                setNotificationStatus({ open: true, success: true, text: successText });
             } else {
-                setNotification({ open: true, success: false, text: failText });
+                setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
             }
         }
-    };
-
-    const handleNotificationOpen = value => {
-        setNotification({ ...notification, open: value });
     };
 
     const handleFocusEvent = e => {
@@ -479,7 +495,7 @@ function ContentDetailDrawer(props) {
     return (
         <>
             {content && (
-                <div className={'ContentDetail ' + (isOpen ? 'DetailShow' : 'DetailHide')}>
+                <>
                     <div className="ContentDetailHeader">
                         <div className="ContentDetailIconBox">
                             <ContentIcon type={content.type} size={24} />
@@ -488,20 +504,7 @@ function ContentDetailDrawer(props) {
                         <Cross onClick={onClose} size={24} color="#4C4C4C" />
                     </div>
                     <div className="ContentDetailList">
-                        <div className="ContentThumbnail">
-                            {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ? (
-                                <img
-                                    src={content.thumbnail_url ? content.thumbnail_url : content.url}
-                                    alt="thumbnail_image"
-                                    cross-origin="use-credentials"
-                                    onError={() => setIsImgError(true)}
-                                />
-                            ) : (
-                                <div className="ContentDefaultThumbnail">
-                                    <ContentIcon type={content.type} size={40} />
-                                </div>
-                            )}
-                        </div>
+                        <div className="ContentThumbnail">{renderThumbnail()}</div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
                                 Accessible user
@@ -606,29 +609,24 @@ function ContentDetailDrawer(props) {
                                     className="DescriptionInput InputText"
                                     maxLength={150}
                                     minRows={1}
-                                    value={descriptionData}
+                                    value={descriptionData ? descriptionData : ''}
                                     onChange={handleChangeInput}
                                     placeholder={isEditPossible ? 'Add description...' : ''}
                                     onBlur={handleFocusEvent}
                                     disabled={isEditPossible ? false : true}
                                 />
                                 {isEditPossible ? (
-                                    <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0
-                                        } / 150`}</span>
+                                    <span className="Caption1 WordCount">{`${
+                                        descriptionData ? descriptionData.length : 0
+                                    } / 150`}</span>
                                 ) : (
                                     ''
                                 )}
                             </div>
                         </div>
                     </div>
-                </div>
+                </>
             )}
-            <InfoNotification
-                text={notification.text}
-                isOpen={notification.open}
-                isSuccess={notification.success}
-                onOpen={handleNotificationOpen}
-            />
             <ModalFrame
                 isOpen={isAccessSettingOpen}
                 title={'Access Setting'}

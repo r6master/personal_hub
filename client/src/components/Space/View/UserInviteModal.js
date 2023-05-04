@@ -7,7 +7,6 @@ import ArrowLeft from '../../Common/Button/ArrowLeft';
 import Cross from '../../Common/Button/Cross';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import SearchIcon from '../../Common/Icon/Search';
-import { userInvite } from '../socket';
 
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
@@ -79,9 +78,17 @@ function UserInviteModal(props) {
         await fetchUsers(searchParamCopy);
     };
 
-    const handleInvite = () => {
+    const handleInvite = async () => {
         if (inviteList.length === 0) return;
-        userInvite(spaceID, inviteList);
+        const request = await axios.post(
+            '/api/space_invite_user',
+            {
+                space_id: spaceID,
+                users: inviteList,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
         handleModalClose();
     };
 
@@ -159,7 +166,7 @@ function UserInviteModal(props) {
                     )}
                     <input
                         className="UserSearchInput"
-                        placeholder="Search"
+                        placeholder={inviteList.length === 0 ? 'Search' : ''}
                         value={searchParam.keyword}
                         onChange={e => {
                             handleChange(e);

@@ -6,6 +6,8 @@
  const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
  const SERVER_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 
+ const AGORA_UID = 'agora_uid';
+
  const SPACE_JOIN = 'space_join';
  const SPACE_JOINED = 'space_joined';
  const USER_SPACE_JOIN = 'user_space_join';
@@ -42,12 +44,11 @@
  const CONTROL_TAKEN = 'control_taken';
  const USER_CONTROL_TAKE = 'user_control_take';
 
- const MARKUP_LINE = 'markup_line';
- const MARKUP_TEXT = 'markup_text';
- const MARKUP_LASER = 'markup_laser';
- const POINTING = 'pointing';
+ const MARKUP_ADD = 'markup_add';
  const MARKUP_REMOVE = 'markup_remove';
  const MARKUP_REMOVE_ALL = 'markup_remove_all';
+ const POINTING_TOOL = 'pointing';
+ const CONTENT_NAVIGATION = 'content_navigation';
 
  const ZOOM = 'zoom';
  const PAN = 'pan';
@@ -59,8 +60,15 @@
  const USER_INVITED = 'user_invited';
 
  const NOTE_ADD = 'note_add';
+ const NOTE_THREAD_ADD = 'note_thread_add';
+ const NOTE_EDIT = 'note_edit';
+ const NOTE_DELETE = 'note_delete';
+ const NOTE_MENTION = 'note_mention';
  const SCREEN_SHOT = 'screen_shot'
+ const CHAT='chat';
 
+ const SPLIT_SCREEN_UPDATE='split_screen_update';
+ const SPLIT_SCREEN_REMOVE='split_screen_remove';
 
  module.exports = {
      REQUEST,
@@ -68,6 +76,7 @@
      NOTIFY,
      DELIVER,
      SERVER_ID,
+     AGORA_UID,
      SPACE_JOIN,
      SPACE_JOINED,
      USER_SPACE_JOIN,
@@ -83,15 +92,13 @@
      CONTROL_TAKE,
      CONTROL_TAKEN,
      USER_CONTROL_TAKE,
-     MARKUP_LINE,
-     MARKUP_TEXT,
-     MARKUP_LASER,
-     POINTING,
+     MARKUP_ADD,
      ZOOM,
      PAN,
      PLAY,
      MARKUP_REMOVE_ALL,
      MARKUP_REMOVE,
+     POINTING_TOOL,
      TIMELINE,
      MARKUP_PLAY,
      BROADCAST,
@@ -107,9 +114,17 @@
      USER_INVITE,
      USER_INVITED,
      NOTE_ADD,
+     NOTE_EDIT,
+     NOTE_THREAD_ADD,
      BROADCAST_SIMPLE,
      SCREEN_SHARE,
      SCREEN_SHARED,
      USER_SCREEN_SHARE,
-     SCREEN_SHOT
+     SCREEN_SHOT,
+     CHAT,
+     CONTENT_NAVIGATION,
+     SPLIT_SCREEN_UPDATE,
+     SPLIT_SCREEN_REMOVE,
+     NOTE_DELETE,
+     NOTE_MENTION
  };

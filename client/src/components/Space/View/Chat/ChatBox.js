@@ -3,10 +3,10 @@ import '../../Style/Spaces.css';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 
 const ChatBox = props => {
-    const { id, sender, message } = props.messageInfo;
+    const { sender, message } = props.messageInfo;
 
     return (
-        <div key={id} className="ChatBox">
+        <div className="ChatBox">
             <div className="senderAvatar">{<UserAvatar user={sender} />}</div>
             <div className="ChatBoxContent">
                 <label className="ButtonText3">{`${sender.first_name} ${sender.last_name}`}</label>
