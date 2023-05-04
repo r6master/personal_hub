@@ -1397,18 +1397,18 @@ const ImageViewer = props => {
     };
 
     const handleScroll = e => {
+        if (!isScroll) {
+            setIsScroll(true);
+            return;
+        }
+
+        const top = imageRef.current.scrollTop;
+        const left = imageRef.current.scrollLeft;
+
+        // apply scroll related data
+        applyScroll({ top, left });
+        
         if (isControl) {
-            if (!isScroll) {
-                setIsScroll(true);
-                return;
-            }
-
-            const top = imageRef.current.scrollTop;
-            const left = imageRef.current.scrollLeft;
-
-            // apply scroll related data
-            applyScroll({ top, left });
-
             sendPan();
         }
     };
