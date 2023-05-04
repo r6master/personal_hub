@@ -327,6 +327,12 @@ const PDFViewer = props => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
             return;
         try {
+            let markup = content.markups.find(
+                element => element.id === textSubToolOption.object.id,
+            );
+
+            if(!markup) return;
+
             if (toolbar.type === types.TEXT_TOOL) {
                 if (
                     textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
@@ -455,7 +461,7 @@ const PDFViewer = props => {
                                     { width: maxWidth, height: totalHeight },
                                     content.control.sync_ratio,
                                 );
-                                
+
                                 if (
                                     content.control.sync_ratio.width > 1 &&
                                     content.control.sync_ratio.height > 1
@@ -675,7 +681,7 @@ const PDFViewer = props => {
 
         // apply scroll related data
         applyScroll({ top, left });
-        
+
         if (isControl) {
             sendPan();
         }
@@ -1254,10 +1260,6 @@ const PDFViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
-        setTextSubToolOption({
-            ...textSubToolOption,
-            object: null,
-        });
     };
     const handleTextTransform = event => {
         setTextSubToolOption({

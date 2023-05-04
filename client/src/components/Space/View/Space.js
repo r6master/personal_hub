@@ -666,7 +666,6 @@ const Space = props => {
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
-                            isActivated={space.contents[i].info.id === space.active_content}
                         />
                     </div>,
                 );

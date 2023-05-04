@@ -29,6 +29,7 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     updateSpaceTempNote,
+    setSpaceContentControlTimeline,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
@@ -51,7 +52,6 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
-        isActivated
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -59,6 +59,7 @@ const VideoViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const contentMarkups = useSelector(state => state.content_markups);
     const space = useSelector(state => state.space.info);
+    const activeContent = useSelector(state => state.space.active_content);
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
         totalTime: 0,
@@ -75,7 +76,8 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {
-        if (activeChapter === null && content.sub_contents) setActiveChapter(content.sub_contents[0]);
+        if (activeChapter === null && content.sub_contents)
+            setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
 
     const handleTimeToIsoString = value => {
@@ -99,7 +101,7 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        if (!isActivated) {
+        if (activeContent !== content.info.id) {
             setIsControlIcon(false);
             if (document.getElementById('video-' + content.info.id)) {
                 fabricObject.current = null;
@@ -110,7 +112,7 @@ const VideoViewer = props => {
         } else {
             initVideo();
         }
-    }, [isActivated]);
+    }, [activeContent]);
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
@@ -165,7 +167,7 @@ const VideoViewer = props => {
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (content.info.id === activeContent && (isQuickCapture || isNoteCapture)) {
             handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
@@ -628,7 +630,11 @@ const VideoViewer = props => {
                     type: types.TIMELINE_TOOL,
                     data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
                 };
+                const space_content_id = control_data.space_content_id;
+                const timeline = control_data.timeline;
+
                 notifyUpdateNavigation(control_data);
+                dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
             }
 
             setTimeLine({
@@ -979,7 +985,8 @@ const VideoViewer = props => {
                                     disabled={
                                         activeChapter &&
                                         activeChapter.id ===
-                                            content.sub_contents[content.sub_contents.length - 1]?.id
+                                            content.sub_contents[content.sub_contents.length - 1]
+                                                ?.id
                                     }
                                 >
                                     <NextIcon size={32} color="#FFFFFF" />
