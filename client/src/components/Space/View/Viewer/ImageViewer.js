@@ -1295,8 +1295,7 @@ const ImageViewer = props => {
                 transform += 'translateY(-50%)';
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.width = renderingSize.width + 'px';
-            document.getElementById(`scroll-${content.info.id}`).style.height = renderingSize.height + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);

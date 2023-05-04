@@ -47,7 +47,7 @@ import {
     updateFabricSize,
     calculateScrollArea,
     setScrollPosition,
-    calculateAreaOfInterestAdjustment
+    calculateAreaOfInterestAdjustment,
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -455,7 +455,12 @@ const PDFViewer = props => {
                                     { width: maxWidth, height: totalHeight },
                                     content.control.sync_ratio,
                                 );
-                                applyZoom(syncData.zoom);
+                                
+                                if (
+                                    content.control.sync_ratio.width > 1 &&
+                                    content.control.sync_ratio.height > 1
+                                )
+                                    applyZoom(syncData.zoom);
                                 applyScroll(syncData);
                             }
 
@@ -688,12 +693,16 @@ const PDFViewer = props => {
         try {
             const renderingPageSize = {
                 width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
-                height: originImages.current[pageInfo.current.currentPage].height * targetZoom
+                height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
             };
 
             if (
                 isMobile &&
-                renderingPageSize.width * window.devicePixelRatio * renderingPageSize.height * window.devicePixelRatio >= 4098 * 4098
+                renderingPageSize.width *
+                    window.devicePixelRatio *
+                    renderingPageSize.height *
+                    window.devicePixelRatio >=
+                    4098 * 4098
             ) {
                 setNotificationStatus({
                     success: false,
@@ -1247,8 +1256,8 @@ const PDFViewer = props => {
         dispatch(updateSpaceContentMarkup(markup_data));
         setTextSubToolOption({
             ...textSubToolOption,
-            object: null
-        })
+            object: null,
+        });
     };
     const handleTextTransform = event => {
         setTextSubToolOption({
@@ -1858,8 +1867,13 @@ const PDFViewer = props => {
 
     const handleZoom = targetZoom => {
         if (isControl || (!isControl && content.is_follow == false)) {
-            //calculate original AOI center            
-            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft}, localZoom.current, targetZoom);
+            //calculate original AOI center
+            const panAdjustment = calculateAreaOfInterestAdjustment(
+                splitScreenId ? splitScreenId : 'ContentsScreen',
+                { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
+                localZoom.current,
+                targetZoom,
+            );
 
             applyZoom(targetZoom);
 
