@@ -48,6 +48,7 @@ import {
     calculateScrollArea,
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
+    checkDeviceScreenLimit
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -166,10 +167,12 @@ const PDFViewer = props => {
         )
             return;
 
+        setIsSendPan(false);
+
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
-        const syncData = calculateAudienceCoordSync(
+        let syncData = calculateAudienceCoordSync(
             splitScreenId ? splitScreenId : 'ContentsScreen',
             { width: maxWidth, height: totalHeight },
             content.control.sync_ratio,
@@ -177,6 +180,12 @@ const PDFViewer = props => {
 
         //apply zoom
         applyZoom(syncData.zoom);
+
+        //mobile device limit adjust logic
+        if (syncData.zoom != localZoom.current) {
+            syncData.top = syncData.top * (localZoom.current/syncData.zoom);
+            syncData.left = syncData.left * (localZoom.current/syncData.zoom);
+        }
 
         // apply scroll related data
         applyScroll(syncData);
@@ -702,20 +711,15 @@ const PDFViewer = props => {
                 height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
             };
 
-            if (
-                isMobile &&
-                renderingPageSize.width *
-                    window.devicePixelRatio *
-                    renderingPageSize.height *
-                    window.devicePixelRatio >=
-                    4098 * 4098
-            ) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: 'The maximum zoom size has been exceeded.',
-                });
-                return;
+            if (isMobile) {   
+                if (checkDeviceScreenLimit(renderingPageSize)) {
+                    setNotificationStatus({
+                        success: false,
+                        open: true,
+                        text: `The maximum zoom size has been exceeded. ${parseInt(targetZoom*100)}}`,
+                    }); 
+                    return;
+                }
             }
 
             //update local zoom value
@@ -760,10 +764,9 @@ const PDFViewer = props => {
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             //scroll to position
             setScrollPosition(pdfViewerRef.current, syncData);
-
+            
             //update local pan data
-            localPan.current.top = syncData.top;
-            localPan.current.left = syncData.left;
+            setLocalPan(syncData);
 
             //get current page
             const page = getScrollPage(pdfViewerRef.current);
@@ -1581,6 +1584,15 @@ const PDFViewer = props => {
         return width;
     };
 
+    const setLocalPan = (pan) => {
+        try {
+            localPan.current.top = pan.top;
+            localPan.current.left = pan.left;
+        } catch (error) {
+            console.log(error.message);
+        }
+    }
+
     const sendPan = () => {
         const totalRenderHeight =
             getCumulatedHeight(pageInfo.current.totalPage) * localZoom.current;
@@ -1674,8 +1686,14 @@ const PDFViewer = props => {
         }
 
         console.log(`grab event (${dx},${dy}), pos: ${JSON.stringify(pos)}`);
+        const pan = {
+            top: pos.top - dy, 
+            left: pos.left - dx
+        }
         // Scroll the element
-        setScrollPosition(pdfViewerRef.current, { top: pos.top - dy, left: pos.left - dx });
+        setScrollPosition(pdfViewerRef.current, pan);
+        //update local pan data
+        setLocalPan(pan);
 
         pageInfo.current = {
             ...pageInfo.current,
@@ -1881,7 +1899,10 @@ const PDFViewer = props => {
 
             //adjust scroll
             setScrollPosition(pdfViewerRef.current, panAdjustment);
+            //update local pan data
+            setLocalPan(panAdjustment);
 
+            setIsSendPan(false);
             sendPan();
         }
     };
@@ -2077,6 +2098,7 @@ const PDFViewer = props => {
                     const timeElapsed = Date.now() - timestamp;
                     const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
                     let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    console.log(value)
                     setNotificationStatus({
                         success: undefined,
                         open: true,

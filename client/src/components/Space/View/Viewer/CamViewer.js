@@ -22,6 +22,8 @@ const CamViewer = props => {
         onOpenShareVideoSteam,
         isQuickCapture,
         isNoteCapture,
+        notificationStatus,
+        setNotificationStatus,
         setIsQuickCapture,
         currentUserID,
     } = props;
@@ -32,14 +34,14 @@ const CamViewer = props => {
     const history = createBrowserHistory();
     const ref = React.useRef();
 
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
+    // const [notificationStatus, setNotificationStatus] = React.useState({
+    //     open: false,
+    //     success: undefined,
+    //     successText: '',
+    //     failText: '',
+    //     text: '',
+    //     progress: 0,
+    // });
 
     React.useEffect(async () => {
         return(()=>{
@@ -244,6 +246,7 @@ const CamViewer = props => {
                     const timeElapsed = Date.now() - timestamp;
                     const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
                     let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    console.log(value)
                     setNotificationStatus({
                         success: undefined,
                         open: true,

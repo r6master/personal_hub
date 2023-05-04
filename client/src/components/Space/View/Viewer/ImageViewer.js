@@ -47,7 +47,8 @@ import {
     updateFabricSize,
     calculateScrollArea,
     setScrollPosition,
-    calculateAreaOfInterestAdjustment
+    calculateAreaOfInterestAdjustment,
+    checkDeviceScreenLimit
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -175,10 +176,12 @@ const ImageViewer = props => {
         )
             return;
 
+        setIsScroll(false);
+
         const width = originImage.current.width;
         const height = originImage.current.height;
 
-        const syncData = calculateAudienceCoordSync(
+        let syncData = calculateAudienceCoordSync(
             splitScreenId ? splitScreenId : 'ContentsScreen',
             { width, height },
             content.control.sync_ratio,
@@ -186,6 +189,12 @@ const ImageViewer = props => {
 
         //apply zoom
         applyZoom(syncData.zoom);
+
+        //mobile device limit adjust logic
+        if (syncData.zoom != localZoom.current) {
+            syncData.top = syncData.top * (localZoom.current/syncData.zoom);
+            syncData.left = syncData.left * (localZoom.current/syncData.zoom);
+        }
 
         // apply scroll related data
         applyScroll(syncData);
@@ -1222,6 +1231,10 @@ const ImageViewer = props => {
             //adjust scroll
             setScrollPosition(imageRef.current, panAdjustment);
 
+            //update local pan data
+            setLocalPan(panAdjustment);
+
+            setIsScroll(false);
             sendPan();
         }
     };
@@ -1229,23 +1242,23 @@ const ImageViewer = props => {
     const applyZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
 
-        try {
-            const renderingSize = {
-                width: originImage.current.width * targetZoom,
-                height: originImage.current.height * targetZoom
-            };
-            
-            if (
-                isMobile &&
-                renderingSize.width * window.devicePixelRatio * renderingSize.height * window.devicePixelRatio >= 4098 * 4098
-            ) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: 'The maximum zoom size has been exceeded.',
-                });
-                return;
+        try {            
+            if(isMobile) {
+                const renderingSize = {
+                    width: originImage.current.width * targetZoom,
+                    height: originImage.current.height * targetZoom
+                };
+
+                if (checkDeviceScreenLimit(renderingSize)) {
+                    setNotificationStatus({
+                        success: false,
+                        open: true,
+                        text: 'The maximum zoom size has been exceeded.',
+                    });
+                    return;
+                }
             }
+          
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -1344,19 +1357,36 @@ const ImageViewer = props => {
             dx = e.clientX - pos.current.x;
             dy = e.clientY - pos.current.y;
         }
-        setScrollPosition(imageRef.current, { top: pos.current.top - dy, left: pos.current.left - dx });
+        const pan = { 
+            top: pos.current.top - dy, 
+            left: pos.current.left - dx 
+        }
+
+        setScrollPosition(imageRef.current, pan);
+        
+        //update local pan data
+        setLocalPan(pan);
 
         // Scroll the element
         sendPan();
     };
+
+    const setLocalPan = (pan) => {
+        try {
+            localPan.current.top = pan.top;
+            localPan.current.left = pan.left;
+        } catch (error) {
+            console.log(error.message);
+        }
+    }
 
     const sendPan = () => {
         const renderingHeight = originImage.current.height * localZoom.current;
         const renderingWidth = originImage.current.width * localZoom.current;
 
         //FIXME: DELETE those 2 params
-        const scrollTopRatio = imageRef.current.scrollTop / renderingHeight;
-        const scrollLeftRatio = imageRef.current.scrollLeft / renderingWidth;
+        const scrollTopRatio = localPan.current.top / renderingHeight;
+        const scrollLeftRatio = localPan.current.left / renderingWidth;
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
@@ -1418,8 +1448,7 @@ const ImageViewer = props => {
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             setScrollPosition(imageRef.current, { top: syncData.top, left: syncData.left });
             //update local pan data
-            localPan.current.top = syncData.top;
-            localPan.current.left = syncData.left;
+            setLocalPan(syncData);
 
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
         }
