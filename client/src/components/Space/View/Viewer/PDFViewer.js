@@ -660,18 +660,18 @@ const PDFViewer = props => {
     };
 
     const handleScroll = () => {
+        if (!isSendPan) {
+            setIsSendPan(true);
+            return;
+        }
+
+        const top = pdfViewerRef.current.scrollTop;
+        const left = pdfViewerRef.current.scrollLeft;
+
+        // apply scroll related data
+        applyScroll({ top, left });
+        
         if (isControl) {
-            if (!isSendPan) {
-                setIsSendPan(true);
-                return;
-            }
-
-            const top = pdfViewerRef.current.scrollTop;
-            const left = pdfViewerRef.current.scrollLeft;
-
-            // apply scroll related data
-            applyScroll({ top, left });
-
             sendPan();
         }
     };
