@@ -144,8 +144,8 @@ const INITIAL_STATE = {
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case SET_SPACE: {
-            for(let key in payload.contents){
-                payload.contents[key].is_follow = true
+            for (let key in payload.contents) {
+                payload.contents[key].is_follow = true;
             }
 
             return {
@@ -204,7 +204,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents ? state.contents : [];
             const isNew = contents.findIndex(content => content.info.id === payload.info.id);
             if (isNew === -1) {
-                contents.push({...payload, is_follow: true});
+                contents.push({ ...payload, is_follow: true });
                 return {
                     ...state,
                     contents: contents,
@@ -362,7 +362,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
                 control: {
                     ...contents[idx].control,
-                    isPlay: payload.isPlay,
+                    is_play: payload.is_play,
                 },
             };
 
@@ -379,7 +379,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...contents[idx],
                 control: {
                     ...contents[idx]?.control,
-                    isPlay: payload.isPlay,
+                    is_play: payload.is_play,
                     timeline: payload.timeline,
                 },
             };

@@ -99,7 +99,9 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CONTENT_ACTIVATE) {
             const activateContent = store
                 .getState()
-                .space.contents.find(element => element.info.id === transaction.data.space_content_id);
+                .space.contents.find(
+                    element => element.info.id === transaction.data.space_content_id,
+                );
             dispatch(setSpaceActivatedContent(activateContent));
         }
 
@@ -140,25 +142,27 @@ export const subscribeHubSocket = (
                 dispatch(setSpaceContentControlZoom(data.space_content_id, data.data.ratio * 100));
             }
             if (transaction.data.type === types.PAN) {
-                dispatch(setSpaceContentControlPan(data.space_content_id, data.data.point_ratio, data.data.sync_ratio));
+                dispatch(
+                    setSpaceContentControlPan(
+                        data.space_content_id,
+                        data.data.point_ratio,
+                        data.data.sync_ratio,
+                    ),
+                );
             }
             if (transaction.data.type === types.TIMELINE_TOOL) {
                 const space_content_id = transaction.data.space_content_id;
-                const isPlay = transaction.data.data.isPlay;
+                const is_play = transaction.data.data.is_play;
                 const timeline = transaction.data.data.timeline;
-                dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
+                dispatch(setSpaceContentControlTimeline(space_content_id, is_play, timeline));
             }
         }
 
         if (transaction.event === types.NOTE_ADD) {
-            dispatch(
-                updateSpaceNote(transaction.data),
-            );
+            dispatch(updateSpaceNote(transaction.data));
         }
         if (transaction.event === types.NOTE_EDIT) {
-            dispatch(
-                updateSpaceNote(transaction.data),
-            );
+            dispatch(updateSpaceNote(transaction.data));
         }
 
         if (transaction.event === types.NOTE_DELETE) {
