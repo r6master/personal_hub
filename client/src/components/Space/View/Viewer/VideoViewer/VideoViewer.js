@@ -52,6 +52,7 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
+        isSplitView,
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -79,6 +80,17 @@ const VideoViewer = props => {
         if (activeChapter === null && content.sub_contents)
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
+
+    React.useEffect(() => {
+        const viewer = document.getElementById(`VideoViewerBox_${content.info.id}`);
+        if (viewer) {
+            if (isSplitView === true) {
+                viewer.style.maxHeight = 'calc(100% - 43px)';
+            } else {
+                viewer.style.maxHeight = '100%';
+            }
+        }
+    }, []);
 
     const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
@@ -878,7 +890,7 @@ const VideoViewer = props => {
                     activeChapter={activeChapter}
                 />
             )}
-            <div className="VideoViewerBox">
+            <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
                 <div className="VideoViewer">
                     <div
                         className="Video"
