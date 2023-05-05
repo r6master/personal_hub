@@ -188,7 +188,7 @@ const ImageViewer = props => {
         );
 
         //apply zoom
-        applyZoom(syncData.zoom);
+        handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (syncData.zoom != localZoom.current) {
@@ -1222,20 +1222,42 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = targetZoom => {
-        if (isControl || (!isControl && !content.isFollow)) {
-            //calculate original AOI center
-            const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
+        if (targetZoom == localZoom.current) return;
+        if (!isScroll) {
+            return;
+        }
+        
+        const renderingSize = {
+            width: originImage.current.width * targetZoom,
+            height: originImage.current.height * targetZoom
+        };
 
-            applyZoom(targetZoom);
+        if (isMobile) {   
+            if (checkDeviceScreenLimit(renderingSize)) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: `The maximum zoom size has been exceeded.`,
+                }); 
+                return;
+            }
+        }
 
-            //adjust scroll
-            setScrollPosition(imageRef.current, panAdjustment);
+        //calculate original AOI center
+        const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
 
-            //update local pan data
-            setLocalPan(panAdjustment);
+        applyZoom(targetZoom);
 
-            setIsScroll(false);
+        //adjust scroll
+        setScrollPosition(imageRef.current, panAdjustment);
+
+        //update local pan data
+        setLocalPan(panAdjustment);
+
+        if (isControl) {
             sendPan();
+            //prevent sending duplicated scroll data
+            setIsScroll(false);
         }
     };
 
@@ -1444,7 +1466,6 @@ const ImageViewer = props => {
     };
 
     const applyScroll = syncData => {
-        //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             setScrollPosition(imageRef.current, { top: syncData.top, left: syncData.left });
             //update local pan data

@@ -88,6 +88,7 @@ const PDFViewer = props => {
     const pdfDoc = React.useRef();
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
+    const renderingInterval = React.useRef();
     const isRendering = React.useRef(false);
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
@@ -96,6 +97,7 @@ const PDFViewer = props => {
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
     const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
+    const log = React.useRef('');
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };
 
@@ -106,13 +108,13 @@ const PDFViewer = props => {
 
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
+    const RENDERING_INTERVAL = 50;
     const garbageCollectorDOM = React.useRef();
 
     const [isSendPan, setIsSendPan] = React.useState(true);
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
-        console.log(document.getElementById(`${splitScreenId}`));
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
 
@@ -179,7 +181,7 @@ const PDFViewer = props => {
         );
 
         //apply zoom
-        applyZoom(syncData.zoom);
+        handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (syncData.zoom != localZoom.current) {
@@ -401,6 +403,7 @@ const PDFViewer = props => {
         let images = {};
         await loadingTask.promise.then(async pdf => {
             pdfDoc.current = pdf;
+            
             pageInfo.current = {
                 ...pageInfo.current,
                 totalPage: pdf.numPages,
@@ -689,15 +692,17 @@ const PDFViewer = props => {
         const left = pdfViewerRef.current.scrollLeft;
 
         // apply scroll related data
-        applyScroll({ top, left });
-
-        if (isControl) {
-            sendPan();
+        if(applyScroll({ top, left })) {
+            if (isControl) {
+                sendPan();
+            }
         }
+
+    
     };
 
     const applyZoom = async targetZoom => {
-        if (targetZoom == localZoom.current) return;
+        // if (targetZoom == localZoom.current) return;
         if (
             !originImages.current ||
             Object.keys(originImages.current).length === 0 ||
@@ -706,22 +711,6 @@ const PDFViewer = props => {
             return;
 
         try {
-            const renderingPageSize = {
-                width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
-                height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
-            };
-
-            if (isMobile) {   
-                if (checkDeviceScreenLimit(renderingPageSize)) {
-                    setNotificationStatus({
-                        success: false,
-                        open: true,
-                        text: `The maximum zoom size has been exceeded. ${parseInt(targetZoom*100)}}`,
-                    }); 
-                    return;
-                }
-            }
-
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -729,7 +718,7 @@ const PDFViewer = props => {
             // scroll area adjust
             updateContentSize();
 
-            updateScrollPanel(renderingPageSize, localZoom.current);
+            // updateScrollPanel(renderingPageSize, localZoom.current);
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
@@ -760,6 +749,7 @@ const PDFViewer = props => {
     };
 
     const applyScroll = syncData => {
+        let isUpdated = false;
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             //scroll to position
@@ -780,8 +770,11 @@ const PDFViewer = props => {
                 renderPages(page);
             }
 
+            isUpdated = true;
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
         }
+
+        return isUpdated;
     };
 
     const renderPages = async targetPage => {
@@ -833,46 +826,49 @@ const PDFViewer = props => {
 
     const addPages = async retry => {
         //queue end condition
-        if (renderQueue.current.length == 0 || retry > 50) {
+        if (renderQueue.current.length == 0) {
             console.log(`renderQUEUE completed with ${retry} attempts`);
+            log.current = log.current + `renderQUEUE completed with ${retry} attempts`
             return;
         }
-
+        
         // const page = renderQueue.current.shift();
         const page = renderQueue.current[0];
 
         //add page
-        await addPage(page);
+        if (!isRendering.current) {
+            isRendering.current = true;
+            renderQueue.current.shift();
+            console.log(`adding page ${page}`);
+            log.current = log.current + `adding page ${page}\n`
+            
+            await addPage(page);
 
-        //check if the rendered page is still valid
-        const currentWindow = calculateRenderWindow(
-            pageInfo.current.totalPage,
-            pageInfo.current.currentPage,
-        );
-        if (currentWindow.indexOf(page) == -1) {
-            destroyQueue.current.push(page);
-            console.log(
-                `add unnessary page to destroy queue : ${page} for window [${currentWindow.toString()}]-> DQ : ${destroyQueue.current.toString()}`,
+            //check if the rendered page is still valid
+            const currentWindow = calculateRenderWindow(
+                pageInfo.current.totalPage,
+                pageInfo.current.currentPage,
             );
-        }
+            if (currentWindow.indexOf(page) == -1) {
+                destroyQueue.current.push(page);
+                console.log(
+                    `add unnessary page to destroy queue : ${page} for window [${currentWindow.toString()}]-> DQ : ${destroyQueue.current.toString()}`,
+                );
+            }
+        } 
 
-        await addPages((retry ? retry : 0) + 1);
+        setTimeout(async()=>{
+            await addPages((retry ? retry : 0) + 1); 
+        }, RENDERING_INTERVAL)
     };
 
     const addPage = async page => {
-        if (!pdfDoc.current) return;
-
-        if (isRendering.current) {
-            console.log(`page rendering busy, wait for rendering ${page}`);
+        if (!pdfDoc.current) {
+            log.current = log.current + `pdf is not ready: ${page}\n`
             return;
-        } else {
-            isRendering.current = true;
-            renderQueue.current.shift();
-            console.log(`start rendering ${page}`);
         }
 
-        let isRendered;
-
+        log.current = log.current + `getting add page: ${page}\n`
         await pdfDoc.current
             .getPage(page)
             .then(async function (pageObject) {
@@ -890,6 +886,8 @@ const PDFViewer = props => {
                     viewport: viewport,
                 };
 
+                log.current = log.current + `page get document success: ${page}\n`
+                
                 var renderTask = pageObject.render(renderContext);
                 // Wait for rendering to finish
                 await renderTask.promise.then(function () {
@@ -904,15 +902,14 @@ const PDFViewer = props => {
 
                     initFabric(page, canvas, canvas.toDataURL(), localZoom.current);
                     isRendering.current = false;
-                    isRendered = true;
+
+                    log.current = log.current + `page render task sucess: ${page}\n`
                 });
             })
             .catch(error => {
-                isRendered = false;
-                console.log(`[${page}] : rendering failed`);
+                console.log(`[${page}] : getting page failed`);
+                log.current = log.current +`[${page}] : getting page failed\n`
             });
-
-        return isRendered;
     };
 
     const removePages = async retry => {
@@ -1593,6 +1590,14 @@ const PDFViewer = props => {
         }
     }
 
+    const displayNoti = (message) => {
+        setNotificationStatus({
+            success: true,
+            open: true,
+            text: message,
+        }); 
+    }
+
     const sendPan = () => {
         const totalRenderHeight =
             getCumulatedHeight(pageInfo.current.totalPage) * localZoom.current;
@@ -1692,6 +1697,7 @@ const PDFViewer = props => {
         }
         // Scroll the element
         setScrollPosition(pdfViewerRef.current, pan);
+        
         //update local pan data
         setLocalPan(pan);
 
@@ -1886,24 +1892,49 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = targetZoom => {
-        if (isControl || (!isControl && content.is_follow == false)) {
-            //calculate original AOI center
-            const panAdjustment = calculateAreaOfInterestAdjustment(
-                splitScreenId ? splitScreenId : 'ContentsScreen',
-                { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
-                localZoom.current,
-                targetZoom,
-            );
+        if (targetZoom == localZoom.current) return;
+        if (!isSendPan) {
+            return;
+        }
 
-            applyZoom(targetZoom);
+        const renderingPageSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+            height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+        };
 
-            //adjust scroll
-            setScrollPosition(pdfViewerRef.current, panAdjustment);
-            //update local pan data
-            setLocalPan(panAdjustment);
+        if (isMobile) {   
+            if (checkDeviceScreenLimit(renderingPageSize)) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: `The maximum zoom size has been exceeded.`,
+                }); 
+                return;
+            }
+        }
 
-            setIsSendPan(false);
+        //calculate original AOI center
+        const panAdjustment = calculateAreaOfInterestAdjustment(
+            splitScreenId ? splitScreenId : 'ContentsScreen',
+            { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
+            localZoom.current,
+            targetZoom,
+        );
+
+        applyZoom(targetZoom);
+
+        //adjust scroll
+        setScrollPosition(pdfViewerRef.current, panAdjustment);
+        
+        //update local pan data
+        setLocalPan(panAdjustment);
+
+        updateScrollPanel(renderingPageSize, localZoom.current);
+        // setIsSendPan(false);
+        if (isControl) {
             sendPan();
+            //prevent sending duplicated scroll data
+            setIsSendPan(false);
         }
     };
 
@@ -2161,7 +2192,7 @@ const PDFViewer = props => {
                                 }
                                 activeObject={activeFabricObject}
                             />
-                        </div>
+                        </div>                        
                     )}
             </div>
             {isLoading && <PageLoading />}
