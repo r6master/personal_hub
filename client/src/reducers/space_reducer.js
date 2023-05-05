@@ -224,52 +224,24 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case REMOVE_SPACE_CONTENT: {
-            const activateContent = state.contents.find(
-                element => element.info.id === payload && element.info.id === state.active_content,
-            );
+            //remove content
+            let remainingContents = state.contents.filter(element => element.info.id !== payload);
+            let activateContent = null;
 
-            let contents =
-                state.contents !== null
-                    ? state.contents.filter(element => element.info.id !== payload)
-                    : null;
-
-            if (activateContent || contents[contents.length - 1]) {
-                let last_content = null;
-                if (contents[contents.length - 1]) {
-                    last_content = { ...contents[contents.length - 1] };
-                }
-
-                contents =
-                    contents !== null
-                        ? contents.filter(
-                              element => element.info.id !== contents[contents.length - 1].info.id,
-                          )
-                        : null;
-
-                contents =
-                    last_content && last_content.info && last_content.info.id
-                        ? [...contents, last_content]
-                        : [];
-
-                if (last_content) {
-                    return {
-                        ...state,
-                        contents: contents,
-                        active_content: last_content.info.id,
-                    };
+            //check if the closing content is active content
+            if (remainingContents.length > 0) {
+                if(payload == state.active_content) {
+                    activateContent = remainingContents[remainingContents.length-1].info.id;
                 } else {
-                    return {
-                        ...state,
-                        contents: contents,
-                        active_content: null,
-                    };
+                    activateContent = state.active_content;
                 }
             }
+          
 
             return {
                 ...state,
-                contents: contents,
-                active_content: INITIAL_STATE.active_content,
+                contents: remainingContents,
+                active_content: activateContent
             };
         }
 

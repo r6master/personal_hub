@@ -604,6 +604,7 @@ const Space = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
+                        style={{width: '100%', height: '100%'}}
                     >
                         <ImageViewer
                             content={space.contents[i]}
@@ -615,6 +616,8 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
                             isActivated={space.contents[i].info.id === space.active_content}
+                            style={{flex: 1}}
+                            splitScreenId={null}
                         />
                     </div>,
                 );
@@ -629,6 +632,7 @@ const Space = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].id}
+                        style={{width: '100%', height: '100%'}}
                     >
                         <PDFViewer
                             content={space.contents[i]}
@@ -640,6 +644,8 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
                             isActivated={space.contents[i].info.id === space.active_content}
+                            style={{flex: 1}}
+                            splitScreenId={null}
                         />
                     </div>,
                 );

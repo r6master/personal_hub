@@ -213,9 +213,11 @@ export const calculateScrollArea = (maxWidth, totalHeight, zoomRatio) => {
 
 export const setScrollPosition = (targetDOM, targetPosition) => {
     try {
-        // update scroll position
-        targetDOM.scrollTop = targetPosition.top;
-        targetDOM.scrollLeft = targetPosition.left;
+        if(targetPosition.top <= targetDOM.scrollHeight && targetPosition.left <= targetDOM.scrollWidth) {
+            // update scroll position
+            targetDOM.scrollTop = targetPosition.top;
+            targetDOM.scrollLeft = targetPosition.left;
+        }
     } catch(error) {
         console.log(`can not adjust scroll position ${error.message}`);
     }
@@ -223,7 +225,7 @@ export const setScrollPosition = (targetDOM, targetPosition) => {
 
 
 export const checkDeviceScreenLimit = (renderingPageSize) => {
-    const LIMIT_SIZE = 4096;
+    const LIMIT_SIZE = 2048;
 
     let isRistrict = false;
 
@@ -237,5 +239,4 @@ export const checkDeviceScreenLimit = (renderingPageSize) => {
     }
 
     return isRistrict;
-
 }
