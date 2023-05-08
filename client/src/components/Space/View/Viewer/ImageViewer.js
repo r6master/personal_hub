@@ -1255,9 +1255,9 @@ const ImageViewer = props => {
         setLocalPan(panAdjustment);
 
         if (isControl) {
-            sendPan();
             //prevent sending duplicated scroll data
             setIsScroll(false);
+            sendPan();
         }
     };
 
@@ -1439,6 +1439,8 @@ const ImageViewer = props => {
                 control_data.data.sync_ratio,
             ),
         );
+
+        setIsScroll(true);
     };
 
     const mouseUpHandler = function () {
