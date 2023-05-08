@@ -1635,6 +1635,7 @@ const PDFViewer = props => {
                 control_data.data.sync_ratio,
             ),
         );
+        setIsSendPan(true);
     };
 
     const handleMouseUp = function () {
@@ -1932,9 +1933,9 @@ const PDFViewer = props => {
         updateScrollPanel(renderingPageSize, localZoom.current);
         // setIsSendPan(false);
         if (isControl) {
-            sendPan();
             //prevent sending duplicated scroll data
             setIsSendPan(false);
+            sendPan();
         }
     };
 

@@ -43,6 +43,9 @@ const VideoSiderBarStyle = styled(Slider)(({ props }) => ({
             transform: 'rotate(45deg)',
         },
     },
+    ["@media (pointer : coarse)"] : {
+        padding: 0
+    }
 }));
 
 const ThumbNoneVideoSiderBarStyle = styled(Slider)(() => ({
@@ -86,6 +89,9 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)(() => ({
             transform: 'rotate(45deg)',
         },
     },
+    ["@media (pointer : coarse)"] : {
+        padding: 0
+    }
 }));
 
 const VideoSiderBar = props => {
