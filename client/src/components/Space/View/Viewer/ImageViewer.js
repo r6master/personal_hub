@@ -584,7 +584,10 @@ const ImageViewer = props => {
                 laserBuffer.current.data = [];
             }
 
-            laserBuffer.current.data.push(data);
+            data.map(point=>{
+                laserBuffer.current.data.push(point);    
+            })
+            
         } else {
             laserBuffer.current.data = [];
         }
@@ -834,16 +837,14 @@ const ImageViewer = props => {
             if (!fabricObject.current) return;
 
             if (!laser.current) laser.current = [];
-
-            laser.current = pathArray.flat();
+            laser.current = pathArray;
 
             if (laser.current.length >= 2) {
                 isRendering.current = true;
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
-                // console.log('[Laser]' + arrPoint);
-
+                
                 let path = null;
 
                 path = new fabric.Path(
@@ -878,7 +879,7 @@ const ImageViewer = props => {
                 });
                 fabricObject.current.renderAll();
 
-                lastPoint.current = pathArray[pathArray.length - 1];
+                lastPoint.current = [laser.current[laser.current.length - 2], laser.current[laser.current.length - 1]];
 
                 laser.current = [];
                 isRendering.current = false;
@@ -915,7 +916,7 @@ const ImageViewer = props => {
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
 
-        renderingManager({ data: [[x, y]] });
+        renderingManager({ data: [x, y] });
 
         setLaserBufferData([x, y]);
     };

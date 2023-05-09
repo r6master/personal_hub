@@ -987,7 +987,7 @@ const PDFViewer = props => {
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
                 //set buffer
-                setLaserBufferData(object.data[0]);
+                setLaserBufferData(object.data);
 
                 drawLaser(object.data, object.page);
                 // drawLaser2(object.data, object.page);
@@ -1731,7 +1731,9 @@ const PDFViewer = props => {
                 laserBuffer.current.data = [];
             }
 
-            laserBuffer.current.data.push(data);
+            data.map(point=>{
+                laserBuffer.current.data.push(point);    
+            })
         } else {
             laserBuffer.current.data = [];
         }
@@ -1786,11 +1788,10 @@ const PDFViewer = props => {
 
             if (!laser.current) laser.current = [];
 
-            laser.current = pathArray.flat();
+            laser.current = pathArray;
 
             if (laser.current.length >= 2) {
                 isRendering.current = true;
-
                 let arrPoint = laserBuffer.current.lastPoint.concat(laser.current);
 
                 let path = new fabric.Path(
@@ -1825,7 +1826,7 @@ const PDFViewer = props => {
                     },
                 });
 
-                laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
+                laserBuffer.current.lastPoint = [laser.current[laser.current.length - 2], laser.current[laser.current.length - 1]];
                 laserBuffer.current.page = drawPage;
 
                 laser.current = [];
@@ -1872,7 +1873,7 @@ const PDFViewer = props => {
             const x = event.absolutePointer.x / originImages.current[page].width;
             const y = event.absolutePointer.y / originImages.current[page].height;
 
-            renderingManager({ data: [[x, y]], page });
+            renderingManager({ data: [x, y], page });
         }
     };
 
