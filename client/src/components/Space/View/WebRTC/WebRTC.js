@@ -81,16 +81,18 @@ const WebRTC = props => {
                 }
 
                 if (mediaType === 'audio') {
-                    if (space.local_device.speaker) {
-                        user.audioTrack.play();
-                    } else {
-                        user.audioTrack.stop();
+                    if(user.audioTrack){
+                        if (space.local_device.speaker) {
+                            user.audioTrack.play();
+                        } else {
+                            user.audioTrack.stop();
+                        }
+                        dispatch(
+                            updateSpaceAgoraUser({
+                                [user.uid]: { audioTrack: user.audioTrack },
+                            }),
+                        );
                     }
-                    dispatch(
-                        updateSpaceAgoraUser({
-                            [user.uid]: { audioTrack: user.audioTrack },
-                        }),
-                    );
                 }
 
                 agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
