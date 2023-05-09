@@ -54,6 +54,9 @@ export const subscribeHubSocket = (
             return;
         }
         notifyJoinSpace(spaceId);
+        if (!sender_id) {
+            console.log(`sender_id not exist : sender_id ${sender_id}, currentUserId: ${currentUserId}`);
+        }
     });
 
     socket.on('zinno_event', async transaction => {
