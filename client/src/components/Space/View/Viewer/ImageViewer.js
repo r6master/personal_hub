@@ -24,7 +24,6 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
-    setSpaceContentControlZoom,
     setSpaceContentControlPan,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
@@ -80,7 +79,6 @@ const ImageViewer = props => {
 
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [targetText, setTargetText] = React.useState(null);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
