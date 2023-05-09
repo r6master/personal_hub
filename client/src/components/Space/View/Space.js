@@ -74,6 +74,7 @@ import {
     removeSpaceSplitScreen,
 } from '../../../actions';
 import SplitViewer from './Viewer/SplitViewer';
+import RenderingViewer from './Viewer/RenderingViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 
@@ -604,7 +605,7 @@ const Space = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
-                        style={{width: '100%', height: '100%'}}
+                        style={{ width: '100%', height: '100%' }}
                     >
                         <ImageViewer
                             content={space.contents[i]}
@@ -616,7 +617,7 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
                             isActivated={space.contents[i].info.id === space.active_content}
-                            style={{flex: 1}}
+                            style={{ flex: 1 }}
                             splitScreenId={null}
                         />
                     </div>,
@@ -632,7 +633,7 @@ const Space = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].id}
-                        style={{width: '100%', height: '100%'}}
+                        style={{ width: '100%', height: '100%' }}
                     >
                         <PDFViewer
                             content={space.contents[i]}
@@ -644,7 +645,7 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
                             isActivated={space.contents[i].info.id === space.active_content}
-                            style={{flex: 1}}
+                            style={{ flex: 1 }}
                             splitScreenId={null}
                         />
                     </div>,
@@ -1045,8 +1046,8 @@ const Space = props => {
         setIsSplitView(!isSplitView);
 
         const split_screen = [
-            { id: content.info.id, screen_ratio: 0.5, type: content.info.type },
-            { id: null, screen_ratio: 0.5, type: null },
+            { space_content_id: content.info.id, screen_ratio: 0.5, type: content.info.type },
+            { space_content_id: null, screen_ratio: 0.5, type: null },
         ];
 
         dispatch(resetSpaceActivatedContent());
@@ -1215,7 +1216,8 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        <div ref={ref} className="ContentsScreen">
+                        <RenderingViewer />
+                        {/* <div ref={ref} className="ContentsScreen">
                             {!isSplitView && !space.active_content && (
                                 <>
                                     <img
@@ -1313,7 +1315,7 @@ const Space = props => {
                                     />
                                 )}
                             </div>
-                        </div>
+                        </div> */}
                         {renderModal()}
                         {renderRightSideToolList()}
                     </div>
