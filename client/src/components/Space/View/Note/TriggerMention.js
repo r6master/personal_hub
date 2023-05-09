@@ -83,14 +83,16 @@ const TriggerMention = props => {
             const list = input.__CUSTOM_UI.querySelector('.MentionListBox');
             if (!input.__SELECTED_ITEM) {
                 input.__SELECTED_ITEM = input.__CUSTOM_UI.querySelector('.MentionListItem');
-                input.__SELECTED_ITEM.classList.add('MentionListBox--active');
+                if (input.__SELECTED_ITEM) {
+                    input.__SELECTED_ITEM.classList.add('MentionListBox--active');
+                }
             } else {
                 input.__SELECTED_ITEM.classList.remove('MentionListBox--active');
                 let nextActive = input.__SELECTED_ITEM[`${dir}ElementSibling`];
                 if (!nextActive && dir === 'next') nextActive = list.firstChild;
                 else if (!nextActive) nextActive = list.lastChild;
                 input.__SELECTED_ITEM = nextActive;
-                nextActive.classList.add('MentionListBox--active');
+                if (nextActive) nextActive.classList.add('MentionListBox--active');
             }
         };
 

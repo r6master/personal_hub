@@ -97,6 +97,9 @@ const WebRTC = props => {
 
                 agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
                     if (mediaType === 'audio') {
+                        if (user.audioTrack) {
+                            await agoraEngine.current.unsubscribe(user, mediaType);
+                        }
                         dispatch(
                             updateSpaceAgoraUser({
                                 [user.uid]: { audioTrack: null },
@@ -105,20 +108,22 @@ const WebRTC = props => {
                     }
 
                     if (mediaType === 'video') {
+                        if (user.videoTrack) {
+                            await agoraEngine.current.unsubscribe(user, mediaType);
+                        }
                         dispatch(
                             updateSpaceAgoraUser({
                                 [user.uid]: { videoTrack: null },
                             }),
                         );
                     }
-                    await agoraEngine.current.unsubscribe(user, mediaType);
                 });
             });
 
             await agoraEngine.current.publish(localTracks.current.audioTrack);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log(e.message);
+                console.error(e.message);
             }
         }
     }, []);
@@ -297,7 +302,7 @@ const WebRTC = props => {
             onOpenShareVideoSteam(false);
             if (localTracks.current.videoTrack && agoraUser[space.agora.uid].videoTrack) {
                 await agoraEngine.current.unpublish(localTracks.current.videoTrack);
-                localTracks.current.videoTrack.close(); 
+                localTracks.current.videoTrack.close();
                 dispatch(
                     updateSpaceAgoraUser({
                         [space.agora.uid]: { videoTrack: null },
