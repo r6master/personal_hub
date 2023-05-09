@@ -321,8 +321,9 @@ module.exports = app => {
     app.put('/api/refresh_token', AUTHENTICATE, async (req, res) => {
         try {
             const email = req.user.email;
+            const module_id = req.user.module_id;
             const refreshToken = req.body.refreshToken;
-            const token = await createRefreshToken(email, refreshToken);
+            const token = await createRefreshToken(email, module_id, refreshToken);
 
             logger.info(`${email} issued refresh token`);
 

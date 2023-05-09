@@ -43,11 +43,12 @@ const createAccessToken = async (email, moduleID) => {
   }
 };
 
-const createRefreshToken = async (id) => {
+const createRefreshToken = async (email, moduleID) => {
   try {
     const token = await jwt.sign(
       {
-        id,
+        email: email,
+        module_id: moduleID,
       },
       serviceAccount.private_key
     );
@@ -176,7 +177,7 @@ const createTokenSet = async (userID, email, moduleID) => {
   try {
     // create access token
     const token = await createAccessToken(email, moduleID);
-    const refreshToken = await createRefreshToken(userID);
+    const refreshToken = await createRefreshToken(email, moduleID);
 
     return {
       token,
@@ -221,16 +222,7 @@ passport.use(
   new JwtStrategy(jwtOptions, async (req, payload, done) => {
     try {
       //get user info
-      let email;
-      if (payload.id) {
-        email = payload.id;
-      }
-
-      if (payload.email) {
-        email = payload.email;
-      }
-
-      const user = await getUserInformation(email);
+      const user = await getUserInformation(payload.email);
 
       // remove password
       const { password, ...basicUserInfo } = user;
