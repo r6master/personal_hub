@@ -86,7 +86,7 @@ export const checkTokenExpire = async () => {
     if (token) {
         //check expiration before 5min
         const decoded = jwt_decode(token);
-        const currentTime = new Date() / 1000 - refreshInterval;
+        const currentTime = new Date().getTime() - refreshInterval;
 
         if (currentTime > decoded.exp) {
             // reterieve refresh token
