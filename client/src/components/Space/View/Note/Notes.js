@@ -66,7 +66,9 @@ const Notes = props => {
 
         if(isThreadMode){
             handleNoteReplyRead(notes.selected_note);
-            replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
+            if (replyScrollRef.current) {
+                replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
+            }
         }
 
     }, [notes?.data]);
