@@ -40,7 +40,9 @@ export const extractMenuStructure = () => {
 };
 
 export const extractMenuByNames = (targetMenu, featureNames) => {
-    return featureNames.flatMap(feature => targetMenu.filter(menu => menu.feature_name === feature));
+    return featureNames.flatMap(feature =>
+        targetMenu.filter(menu => menu.feature_name === feature),
+    );
 };
 
 export const extractMenuByID = (targetMenu, parentID) => {
@@ -93,7 +95,11 @@ export const checkTokenExpire = async () => {
             const refreshToken = fetchRefreshToken();
 
             // request new token
-            const request = await axios.put('/api/refresh_token', { refresh_token: refreshToken });
+            const request = await axios.put(
+                '/api/refresh_token',
+                { refresh_token: refreshToken },
+                { headers: { Authorization: `Bearer ${token}` } },
+            );
             const { is_success, result } = request.data;
 
             if (is_success) {
