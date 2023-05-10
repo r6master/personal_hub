@@ -272,8 +272,8 @@ const ToolBar = props => {
             result = currentZoom - currentZoom * increment;
         }
 
-        if (result >= 5) {
-            result = 5.00;
+        if (result >= 4) {
+            result = 4.00;
         } else if (result < 0.25) {
             result = 0.25;
         }
