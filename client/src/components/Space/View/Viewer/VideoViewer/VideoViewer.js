@@ -75,6 +75,7 @@ const VideoViewer = props => {
     });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
+    const localControl = React.useRef(0);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -164,6 +165,7 @@ const VideoViewer = props => {
     React.useEffect(() => {
         if (isControl) return;
         if (content.control.timeline !== timeLine.currentTime) {
+            console.log(`sync time: ${content.control.timeline}, local time: ${timeLine.currentTime}`)
             applyControl(content.control);
         }
     }, [content.control]);
@@ -479,6 +481,8 @@ const VideoViewer = props => {
             width: ref.current.videoWidth * ratio,
             height: ref.current.videoHeight * ratio,
         });
+        //to prevent ipad white screen
+        canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
 
         if (isControl) {
@@ -629,13 +633,13 @@ const VideoViewer = props => {
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
-        console.log('time', observedVideoElement.currentTime);
+        
         if (observedVideoElement) {
             checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.sub_contents);
 
             if (
                 isControl &&
-                (Math.floor(observedVideoElement.currentTime) % 2 === 0 ||
+                (Math.abs(localControl.current - observedVideoElement.currentTime) > 1 ||
                     timeLine.totalTime === observedVideoElement.currentTime)
             ) {
                 let control_data = {
@@ -645,9 +649,12 @@ const VideoViewer = props => {
                 };
                 const space_content_id = control_data.space_content_id;
                 const timeline = control_data.data.timeline;
+                localControl.current = observedVideoElement.currentTime;
 
                 notifyUpdateNavigation(control_data);
                 dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
+
+                console.log('time sync sent', observedVideoElement.currentTime);
             }
 
             setTimeLine({
@@ -691,10 +698,7 @@ const VideoViewer = props => {
         try {
             const observedVideoElement = ref && ref.current;
             if (element.is_play === true) {
-                if (
-                    element.timeline - observedVideoElement.currentTime > 0.5 ||
-                    element.timeline - observedVideoElement.currentTime < -0.5
-                ) {
+                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 0.5 ) {
                     observedVideoElement.currentTime = element.timeline;
                 }
                 observedVideoElement.play();

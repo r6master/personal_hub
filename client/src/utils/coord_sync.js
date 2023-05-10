@@ -228,7 +228,7 @@ export const setScrollPosition = (targetDOM, targetPosition) => {
 };
 
 export const checkDeviceScreenLimit = renderingPageSize => {
-    const LIMIT_SIZE = 2048;
+    const LIMIT_SIZE = 4096;
 
     let isRistrict = false;
 
