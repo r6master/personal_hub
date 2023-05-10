@@ -239,6 +239,31 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
+      if (transaction.event === commonTypes.AGORA_JOIN) {
+        state.setUserState(
+          'ADD',
+          transaction.space_id,
+          transaction.sender_id,
+          'agora_uid',
+          transaction.data[transaction.sender_id].uid
+        );
+        const users = state.getAgoraUserList(transaction.space_id);
+        const user = state.getUserState(
+          transaction.space_id,
+          transaction.sender_id
+        );
+
+        data = transaction.data;
+
+        responseRequester(
+          user.socket_id,
+          transaction.space_id,
+          transaction.sender_id,
+          commonTypes.AGORA_JOINED,
+          users
+        );
+      }
+
       if (transaction.target_id) {
         const user = state.getUserState(
           transaction.space_id,

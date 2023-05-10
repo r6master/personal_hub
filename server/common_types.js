@@ -7,6 +7,8 @@
  const SERVER_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 
  const AGORA_UID = 'agora_uid';
+ const AGORA_JOIN = 'agora_join';
+ const AGORA_JOINED = 'agora_joined';
 
  const SPACE_JOIN = 'space_join';
  const SPACE_JOINED = 'space_joined';
@@ -77,6 +79,8 @@
      DELIVER,
      SERVER_ID,
      AGORA_UID,
+     AGORA_JOIN,
+     AGORA_JOINED,
      SPACE_JOIN,
      SPACE_JOINED,
      USER_SPACE_JOIN,
