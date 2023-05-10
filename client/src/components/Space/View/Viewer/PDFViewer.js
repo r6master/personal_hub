@@ -169,8 +169,6 @@ const PDFViewer = props => {
         )
             return;
 
-        setIsSendPan(false);
-
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
@@ -179,6 +177,22 @@ const PDFViewer = props => {
             { width: maxWidth, height: totalHeight },
             content.control.sync_ratio,
         );
+
+        const renderingPageSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * syncData.zoom,
+            height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
+        };
+
+        if (isMobile) {   
+            if (checkDeviceScreenLimit(renderingPageSize)) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: `The maximum zoom size has been exceeded.`,
+                }); 
+                return;
+            }
+        }
 
         //apply zoom
         handleZoom(syncData.zoom);
@@ -627,6 +641,8 @@ const PDFViewer = props => {
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
             });
+            //to prevent ipad white screen
+            canvas.enableRetinaScaling = false;
 
             fabric.Image.fromURL(
                 url,

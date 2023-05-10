@@ -47,7 +47,7 @@ import {
     calculateScrollArea,
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
-    checkDeviceScreenLimit
+    checkDeviceScreenLimit,
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -174,8 +174,6 @@ const ImageViewer = props => {
         )
             return;
 
-        setIsScroll(false);
-
         const width = originImage.current.width;
         const height = originImage.current.height;
 
@@ -185,13 +183,29 @@ const ImageViewer = props => {
             content.control.sync_ratio,
         );
 
+        if (isMobile) {
+            const renderingSize = {
+                width: width * syncData.zoom,
+                height: height * syncData.zoom,
+            };
+
+            if (checkDeviceScreenLimit(renderingSize)) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: 'The maximum zoom size has been exceeded.',
+                });
+                return;
+            }
+        }
+
         //apply zoom
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (syncData.zoom != localZoom.current) {
-            syncData.top = syncData.top * (localZoom.current/syncData.zoom);
-            syncData.left = syncData.left * (localZoom.current/syncData.zoom);
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom);
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom);
         }
 
         // apply scroll related data
@@ -214,7 +228,7 @@ const ImageViewer = props => {
             }
 
             //re-adjust scroll, when pdf is initialized in background
-            if(imageRef.current.clientTop != localPan.current.top) {
+            if (imageRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(imageRef.current, localPan.current);
             }
 
@@ -365,6 +379,8 @@ const ImageViewer = props => {
         div.appendChild(originCanvas);
 
         const canvas = new fabric.Canvas(originCanvas.id);
+        //to prevent ipad white screen
+        canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
 
         fabric.Image.fromURL(
@@ -584,10 +600,9 @@ const ImageViewer = props => {
                 laserBuffer.current.data = [];
             }
 
-            data.map(point=>{
-                laserBuffer.current.data.push(point);    
-            })
-            
+            data.map(point => {
+                laserBuffer.current.data.push(point);
+            });
         } else {
             laserBuffer.current.data = [];
         }
@@ -704,8 +719,8 @@ const ImageViewer = props => {
         dispatch(updateSpaceContentMarkup(markup_data));
         setTextSubToolOption({
             ...textSubToolOption,
-            object: null
-        })
+            object: null,
+        });
     };
 
     /** text transform control ui mapping */
@@ -844,7 +859,7 @@ const ImageViewer = props => {
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
-                
+
                 let path = null;
 
                 path = new fabric.Path(
@@ -879,7 +894,10 @@ const ImageViewer = props => {
                 });
                 fabricObject.current.renderAll();
 
-                lastPoint.current = [laser.current[laser.current.length - 2], laser.current[laser.current.length - 1]];
+                lastPoint.current = [
+                    laser.current[laser.current.length - 2],
+                    laser.current[laser.current.length - 1],
+                ];
 
                 laser.current = [];
                 isRendering.current = false;
@@ -1225,25 +1243,30 @@ const ImageViewer = props => {
         if (!isScroll) {
             return;
         }
-        
+
         const renderingSize = {
             width: originImage.current.width * targetZoom,
-            height: originImage.current.height * targetZoom
+            height: originImage.current.height * targetZoom,
         };
 
-        if (isMobile) {   
+        if (isMobile) {
             if (checkDeviceScreenLimit(renderingSize)) {
                 setNotificationStatus({
                     success: false,
                     open: true,
                     text: `The maximum zoom size has been exceeded.`,
-                }); 
+                });
                 return;
             }
         }
 
         //calculate original AOI center
-        const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
+        const panAdjustment = calculateAreaOfInterestAdjustment(
+            splitScreenId ? splitScreenId : 'ContentsScreen',
+            { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
+            localZoom.current,
+            targetZoom,
+        );
 
         applyZoom(targetZoom);
 
@@ -1263,11 +1286,11 @@ const ImageViewer = props => {
     const applyZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
 
-        try {            
-            if(isMobile) {
+        try {
+            if (isMobile) {
                 const renderingSize = {
                     width: originImage.current.width * targetZoom,
-                    height: originImage.current.height * targetZoom
+                    height: originImage.current.height * targetZoom,
                 };
 
                 if (checkDeviceScreenLimit(renderingSize)) {
@@ -1279,7 +1302,7 @@ const ImageViewer = props => {
                     return;
                 }
             }
-          
+
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -1329,7 +1352,7 @@ const ImageViewer = props => {
                 transform += 'translateY(-50%)';
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
@@ -1378,13 +1401,13 @@ const ImageViewer = props => {
             dx = e.clientX - pos.current.x;
             dy = e.clientY - pos.current.y;
         }
-        const pan = { 
-            top: pos.current.top - dy, 
-            left: pos.current.left - dx 
-        }
+        const pan = {
+            top: pos.current.top - dy,
+            left: pos.current.left - dx,
+        };
 
         setScrollPosition(imageRef.current, pan);
-        
+
         //update local pan data
         setLocalPan(pan);
 
@@ -1392,14 +1415,14 @@ const ImageViewer = props => {
         sendPan();
     };
 
-    const setLocalPan = (pan) => {
+    const setLocalPan = pan => {
         try {
             localPan.current.top = pan.top;
             localPan.current.left = pan.left;
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
     const sendPan = () => {
         const renderingHeight = originImage.current.height * localZoom.current;
@@ -1460,7 +1483,7 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll({ top, left });
-        
+
         if (isControl) {
             sendPan();
         }
