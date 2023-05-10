@@ -55,7 +55,9 @@ export const subscribeHubSocket = (
         }
         notifyJoinSpace(spaceId);
         if (!sender_id) {
-            console.log(`sender_id not exist : sender_id ${sender_id}, currentUserId: ${currentUserId}`);
+            console.log(
+                `sender_id not exist : sender_id ${sender_id}, currentUserId: ${currentUserId}`,
+            );
         }
     });
 
@@ -66,6 +68,24 @@ export const subscribeHubSocket = (
                 dispatch(setSpaceController(users.controller));
             }
             dispatch(updateSpaceUser(users.user));
+        }
+
+        if (transaction.event === types.AGORA_JOIN) {
+            dispatch(
+                updateSpaceAgoraUser({
+                    ...transaction.data,
+                }),
+            );
+        }
+
+        if (transaction.event === types.AGORA_JOINED) {
+            for (let key of Object.keys(transaction.data)) {
+                dispatch(
+                    updateSpaceAgoraUser({
+                        [key]: { uid: transaction.data[key].uid },
+                    }),
+                );
+            }
         }
 
         if (transaction.event === types.SPACE_EXIT) {
@@ -307,6 +327,9 @@ export const notifyAddNoteThread = data => {
     socketSender(false, types.NOTE_THREAD_ADD, { ...data });
 };
 
+export const notifyAgoraJoin = data => {
+    socketSender(true, types.AGORA_JOIN, { ...data });
+};
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();

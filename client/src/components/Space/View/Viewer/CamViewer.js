@@ -17,7 +17,6 @@ const THUMBNAIL_HEIGHT = 360;
 const CamViewer = props => {
     const {
         content,
-        isControl,
         isActivated,
         onOpenShareVideoSteam,
         isQuickCapture,
@@ -34,18 +33,9 @@ const CamViewer = props => {
     const history = createBrowserHistory();
     const ref = React.useRef();
 
-    // const [notificationStatus, setNotificationStatus] = React.useState({
-    //     open: false,
-    //     success: undefined,
-    //     successText: '',
-    //     failText: '',
-    //     text: '',
-    //     progress: 0,
-    // });
-
     React.useEffect(async () => {
         return(()=>{
-            const agora = agoraUser[attendees[content.open_by.id].agora.uid];
+            const agora = agoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
                 onOpenShareVideoSteam(false);
                 agora.videoTrack.stop();
@@ -56,13 +46,13 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         try {
-            const agora = agoraUser[attendees[content.open_by.id].agora.uid];
+            const agora = agoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
                 agora.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: false,
                 });
-                if (attendees[content.open_by.id].agora.uid === space.agora.uid) {
+                if (content.open_by.id === currentUserID) {
                     agora.videoTrack.on('track-ended', () => {
                         onOpenShareVideoSteam(false);
                         if (!isMobile) {
@@ -74,13 +64,13 @@ const CamViewer = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [agoraUser, attendees]);
+    }, [agoraUser]);
 
     React.useEffect(async () => {
         try {
             return history.listen(async location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
-                    const agora = agoraUser[attendees[content.open_by.id].agora.uid];
+                    const agora = agoraUser[content.open_by.id];
                     if (agora && agora.videoTrack) {
                         agora.videoTrack.close();
                         agora.videoTrack.stop();
@@ -95,7 +85,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
-                const agora = agoraUser[attendees[content.open_by.id].agora.uid];
+                const agora = agoraUser[content.open_by.id];
                 if (
                     content &&
                     content.info.id === space.active_content &&
