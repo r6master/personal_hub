@@ -327,6 +327,7 @@ const TriggerMention = props => {
     }, []);
 
     const handleChangeInput = e => {
+        if (isSavePossible === false) return;
         const { value } = e.target;
         // let val = value.replace(/\n/g, ' ');
         if (value.length > limit) {
@@ -372,7 +373,7 @@ const TriggerMention = props => {
             <Highlighter
                 className={'InputText ' + classList.display}
                 highlightClassName="MentionDisplay"
-                // unhighlightClassName={classList.display}
+                unhighlightClassName="InputDisplay"
                 searchWords={[...nameList, ...mentions].map(el => {
                         return el.value;
                     })}

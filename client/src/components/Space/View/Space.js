@@ -249,7 +249,7 @@ const Space = props => {
                 }
                 dispatch(setSpaceActivatedContent(content));
             }
-
+            console.log(`---------------socket current user ${currentUser.data.id}`)
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
