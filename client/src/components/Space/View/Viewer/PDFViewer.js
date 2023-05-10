@@ -641,6 +641,8 @@ const PDFViewer = props => {
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
             });
+            //to prevent ipad white screen
+            canvas.enableRetinaScaling = false;
 
             fabric.Image.fromURL(
                 url,

@@ -379,6 +379,8 @@ const ImageViewer = props => {
         div.appendChild(originCanvas);
 
         const canvas = new fabric.Canvas(originCanvas.id);
+        //to prevent ipad white screen
+        canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
 
         fabric.Image.fromURL(

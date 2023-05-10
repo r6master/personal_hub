@@ -485,6 +485,8 @@ const RemoveCamViewer = props => {
             width: content.width,
             height: content.height,
         });
+        //to prevent ipad white screen
+        canvas.enableRetinaScaling = false;
 
         let saveRatio;
         if (content.controls && content.controls.length > 0) {
