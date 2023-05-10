@@ -206,7 +206,7 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
-            dispatch(updateSpaceSplitScreen(transaction.data));
+            dispatch(updateSpaceSplitScreen(transaction.data.split_screen));
         }
         if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
             dispatch(removeSpaceSplitScreen(transaction.data));
