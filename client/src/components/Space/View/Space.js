@@ -252,8 +252,6 @@ const Space = props => {
             console.log(`---------------socket current user ${currentUser.data.id}`)
             subscribeHubSocket(
                 dispatch,
-                result.info.id,
-                currentUser.data.id,
                 handleOpenCloseSpaceMessage,
                 true,
                 handleSetChatData,
