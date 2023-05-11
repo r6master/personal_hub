@@ -78,7 +78,6 @@ const AddNote = props => {
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        setIsSave(true);
         dispatch(resetSpaceTempNote(editingNote.spaceContentId));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
