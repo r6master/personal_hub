@@ -156,6 +156,7 @@ const spaceChat = async (user_id) => {
     const user = await query.get_user_by_value('id', user_id);
 
     const result = {
+      id: user_id,
       first_name: user.rows[0].first_name,
       last_name: user.rows[0].last_name,
       profile_url: await storage.convertResourceAddress(
