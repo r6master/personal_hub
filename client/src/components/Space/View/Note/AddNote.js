@@ -37,11 +37,11 @@ const AddNote = props => {
         if (!isSave) return;
         await axios.delete('/api/resource', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: editingNote.spaceContentId },
+            data: { id: editingNote.space_content_id },
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        dispatch(resetSpaceTempNote(editingNote.spaceContentId))
+        dispatch(resetSpaceTempNote(editingNote.space_content_id))
     };
 
     const handleSave = async () => {
@@ -78,8 +78,7 @@ const AddNote = props => {
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        setIsSave(true);
-        dispatch(resetSpaceTempNote(editingNote.spaceContentId));
+        dispatch(resetSpaceTempNote(editingNote.space_content_id));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
 

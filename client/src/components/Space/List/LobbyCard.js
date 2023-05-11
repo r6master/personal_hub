@@ -85,7 +85,7 @@ const LobbyCard = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(null, space.id, currentUser.data.id, null, false);
+            subscribeHubSocket(null, null, false);
             onRefresh();
         }
         setIsMoreOption(false);

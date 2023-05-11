@@ -32,14 +32,12 @@ let space_id = '';
 
 export const subscribeHubSocket = (
     dispatch,
-    spaceId,
-    currentUserId,
     handleOpenCloseSpaceMessage,
     isAccess,
     onSetChatData,
 ) => {
-    sender_id = currentUserId;
-    space_id = spaceId;
+    sender_id = store.getState().current_user.data.id;
+    space_id = store.getState().space.info.id;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -53,11 +51,14 @@ export const subscribeHubSocket = (
             socket.disconnect();
             return;
         }
-        notifyJoinSpace(spaceId);
+        notifyJoinSpace(space_id);
         if (!sender_id) {
             console.log(
-                `sender_id not exist : sender_id ${sender_id}, currentUserId: ${currentUserId}`,
+                `sender_id not exist : sender_id ${sender_id}`,
             );
+        }
+        if (!space_id) {
+            console.log(`space_id not exist : space_id ${space_id}`)
         }
     });
 
