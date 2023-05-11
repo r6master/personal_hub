@@ -250,7 +250,7 @@ const Space = props => {
                 }
                 dispatch(setSpaceActivatedContent(content));
             }
-            console.log(`---------------socket current user ${currentUser.data.id}`)
+            console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -1298,24 +1298,24 @@ const Space = props => {
                                     </>
                                 )}
                                 {renderNoteScreen()}
-                                {space && space.info.id && (
-                                    <WebRTC
-                                        isMute={isMute}
-                                        setNotificationStatus={setNotificationStatus}
-                                        currentUserID={currentUser.data.id}
-                                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                        isShareVideoStream={isShareVideoStream}
-                                        isComponentReset={isComponentReset}
-                                        isQuickCapture={isQuickCapture}
-                                        isNoteCapture={isNoteCapture}
-                                        setIsQuickCapture={setIsQuickCapture}
-                                        isSound={isSound}
-                                        isControl={space.controller === currentUser.data.id}
-                                        isSplitView={isSplitView}
-                                    />
-                                )}
                             </div>
                         </div> */}
+                        {space && space.info.id && (
+                            <WebRTC
+                                isMute={isMute}
+                                setNotificationStatus={setNotificationStatus}
+                                currentUserID={currentUser.data.id}
+                                onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                isShareVideoStream={isShareVideoStream}
+                                isComponentReset={isComponentReset}
+                                isQuickCapture={isQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                isSound={isSound}
+                                isControl={space.controller === currentUser.data.id}
+                                isSplitView={isSplitView}
+                            />
+                        )}
                         {renderModal()}
                         {renderRightSideToolList()}
                     </div>
