@@ -62,7 +62,7 @@ const ToolBar = props => {
     const [currentZoom, setCurrentZoom] = React.useState(0);
     const [isEditPage, setIsEditPage] = React.useState(false);
     const pageInputRef = React.useRef(null);
-    const [page, setPage] = React.useState(0);
+    const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
 
     React.useEffect(() => {
@@ -313,7 +313,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page <= 1) {
+            if (page !== null & page <= 1) {
                 result = 1;
             }
             setIsEditPage(false);
@@ -328,7 +328,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page <= 1) {
+            if (page !== null & page <= 1) {
                 result = 1;
             }
             setIsEditPage(false);
