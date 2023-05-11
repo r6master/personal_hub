@@ -158,7 +158,9 @@ const spaceChat = async (user_id) => {
     const result = {
       first_name: user.rows[0].first_name,
       last_name: user.rows[0].last_name,
-      profile_url: await storage.convertResourceAddress(user.rows[0].profile_url),
+      profile_url: await storage.convertResourceAddress(
+        user.rows[0].profile_url
+      ),
     };
 
     return result;
@@ -180,7 +182,7 @@ const updateSpaceSplitScreen = async (space_id, data) => {
       data
     );
 
-    const result = [...option.rows[0].data];
+    const result = { split_screen: [...option.rows[0].data] };
 
     return result;
   } catch (e) {

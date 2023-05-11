@@ -3158,6 +3158,7 @@ button.PenSizeFrame:nth-last-child {
     word-wrap: break-word;
     word-break: break-all;
     vertical-align: middle;
+    z-index: 1;
 }
 
 .Notes .ReplyInputContainer .ReplyInput::-webkit-scrollbar {
@@ -3304,6 +3305,7 @@ button.PenSizeFrame:nth-last-child {
     white-space: pre-wrap;
     word-wrap: break-word;
     word-break: break-all;
+    z-index: 1;
 }
 
 .Notes .CustomInputContainer .NoteMentioninput::-webkit-scrollbar {
@@ -3354,6 +3356,14 @@ button.PenSizeFrame:nth-last-child {
     background-color: transparent;
     padding: 0;
     margin: 0;
+    position: relative;
+    z-index: 5;
+}
+
+.Notes .InputDisplay {
+    position: relative;
+    color: #000000;
+    z-index: 5;
 }
 
 /*End Notes Style*/
