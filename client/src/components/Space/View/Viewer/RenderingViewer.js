@@ -9,22 +9,22 @@ const RenderingViewer = props => {
     const currentUser = useSelector(state => state.current_user.data);
     const split_screen = useSelector(state => state.space?.space_option?.split_screen);
 
-    const [isSplitMode, setIsSplitMode] = React.useState(true);
+    const [isSplitMode, setIsSplitMode] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
 
-    const leftPane = document.querySelector('.left');
-    const rightPane = document.querySelector('.right');
+    const leftPane = document.querySelector('.Screen1');
+    const rightPane = document.querySelector('.Screen2');
     const gutter = document.querySelector('.gutter');
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
         window.addEventListener('mouseup', mouseup);
 
-        let prevX = e.x;
+        let prevX = e.screenX;
         const leftPanel = leftPane.getBoundingClientRect();
 
         function mousemove(e) {
-            let newX = prevX - e.x;
+            let newX = prevX - e.screenX;
             leftPane.style.width = leftPanel.width - newX + 'px';
         }
 
@@ -33,7 +33,6 @@ const RenderingViewer = props => {
             window.removeEventListener('mouseup', mouseup);
         }
     }
-
 
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
@@ -45,21 +44,28 @@ const RenderingViewer = props => {
 
     return (
         <div className="RenderingViewer">
-            <div className="Screen1"></div>
-
-            {isSplitMode && (
+            {space.contents && space.contents.length ? (
                 <>
-                    <div className="Screen2">
-                        <div
-                            className={
-                                isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
-                            }
-                            onMouseDown={resizer}
-                        >
-                            {isControl && <div className="sash"></div>}
-                        </div>
-                    </div>
+                    <div className="Screen1"></div>
+                    {isSplitMode && (
+                        <>
+                            <div className="Screen2">
+                                <div
+                                    className={
+                                        isControl
+                                            ? 'ResizePanel ResizePanelActivation'
+                                            : 'ResizePanel'
+                                    }
+                                    onMouseDown={resizer}
+                                >
+                                    {isControl && <div className="sash"></div>}
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </>
+            ) : (
+                <img alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
             )}
         </div>
     );
