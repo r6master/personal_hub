@@ -1037,6 +1037,10 @@ const PDFViewer = props => {
 
                 if (tool.type !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
+                    setTextSubToolOption({
+                        ...textSubToolOption,
+                        object: null,
+                    });
                 }
 
                 if (tool.type === types.WAND_TOOL) {
@@ -1168,6 +1172,12 @@ const PDFViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
+        if (e.target.type === 'text' && e.target.text) {
+            setTextSubToolOption({
+                ...textSubToolOption,
+                object: null,
+            });
+        }
     };
 
     const handleAddedObject = e => {
@@ -1287,8 +1297,8 @@ const PDFViewer = props => {
         if (!event.absolutePointer) return;
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleTextTransform(event);
             handleObjectTransform(event);
+            handleTextTransform(event);
             return;
         }
 
