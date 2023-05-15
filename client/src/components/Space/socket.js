@@ -146,7 +146,7 @@ export const subscribeHubSocket = (
                 setSpaceContentMarkupLaser({
                     space_content_id: transaction.data.space_content_id,
                     page: transaction.data.page,
-                    data: transaction.data.data,
+                    data: transaction.data.data.points,
                 }),
             );
         }
