@@ -182,7 +182,7 @@ const updateSpaceSplitScreen = async (space_id, data) => {
       'split_screen',
       data
     );
-
+    
     const result = { split_screen: [...option.rows[0].data] };
 
     return result;

@@ -309,8 +309,8 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
-export const notifySplitContent = data => {
-    socketSender(true, types.SPLIT_SCREEN_UPDATE, data);
+export const notifyUpdateSplitContent = data => {
+    socketSender(true, types.SPLIT_SCREEN_UPDATE, { split_screen: data });
 };
 export const notifyRemoveSplitContent = () => {
     socketSender(false, types.SPLIT_SCREEN_REMOVE, { space_id });

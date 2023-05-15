@@ -22,7 +22,7 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-    notifySplitContent,
+    notifyUpdateSplitContent,
     notifyRemoveSplitContent,
 } from '../socket';
 import Chat from './Chat/Chat';
@@ -1046,13 +1046,12 @@ const Space = props => {
         setIsSplitView(!isSplitView);
 
         const split_screen = [
-            { space_content_id: content.info.id, screen_ratio: 0.5, type: content.info.type },
-            { space_content_id: null, screen_ratio: 0.5, type: null },
+            { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
+            { space_content_id: null, screen_ratio: 0.5, isActivated: true },
         ];
 
-        dispatch(resetSpaceActivatedContent());
         if (space.controller === currentUser.data.id) {
-            notifySplitContent(JSON.stringify(split_screen));
+            notifyUpdateSplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
         }
     };
@@ -1216,7 +1215,7 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        <RenderingViewer />
+                        <RenderingViewer onSplitView={handleSplitView} />
                         {/* <div ref={ref} className="ContentsScreen">
                             {!isSplitView && !space.active_content && (
                                 <>

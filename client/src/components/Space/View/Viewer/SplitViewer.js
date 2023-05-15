@@ -16,7 +16,7 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import { notifyActivateContent, notifyRemoveSplitContent, notifySplitContent } from '../../socket';
+import { notifyActivateContent, notifyRemoveSplitContent, notifyUpdateSplitContent } from '../../socket';
 import VideoViewer from './VideoViewer/VideoViewer';
 import BundleViewer from './BundleViewer';
 import { Popover } from '@mui/material';
@@ -161,7 +161,7 @@ const SplitViewer = props => {
             const updatedSplitContents = [newContent(leftContent.screen_ratio), rightContent];
 
             if (isControl) {
-                notifySplitContent(JSON.stringify(updatedSplitContents));
+                notifyUpdateSplitContent(JSON.stringify(updatedSplitContents));
                 dispatch(updateSpaceSplitScreen(updatedSplitContents));
             }
 
@@ -172,7 +172,7 @@ const SplitViewer = props => {
             const updatedSplitContents = [leftContent, newContent(rightContent.screen_ratio)];
 
             if (isControl) {
-                notifySplitContent(JSON.stringify(updatedSplitContents));
+                notifyUpdateSplitContent(JSON.stringify(updatedSplitContents));
                 dispatch(updateSpaceSplitScreen(updatedSplitContents));
             }
 
@@ -195,7 +195,7 @@ const SplitViewer = props => {
 
         splitContentsRef.current = newContents;
         if (isControl) {
-            notifySplitContent(JSON.stringify(newContents));
+            notifyUpdateSplitContent(JSON.stringify(newContents));
             dispatch(updateSpaceSplitScreen(newContents));
         }
     };
@@ -365,7 +365,7 @@ const SplitViewer = props => {
         splitContentsRef.current = newContents;
         if (isControl) {
             dispatch(updateSpaceSplitScreen(newContents));
-            notifySplitContent(JSON.stringify(newContents));
+            notifyUpdateSplitContent(JSON.stringify(newContents));
         }
 
         setActiveScreen(prev => {
