@@ -88,7 +88,7 @@ const PDFViewer = props => {
     const pdfDoc = React.useRef();
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
-    const renderingInterval = React.useRef();
+    const renderLimitTimer = React.useRef();
     const isRendering = React.useRef(false);
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
@@ -109,6 +109,7 @@ const PDFViewer = props => {
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
     const RENDERING_INTERVAL = 50;
+    const RENDERING_LIMIT = 3000;
     const garbageCollectorDOM = React.useRef();
 
     const [isSendPan, setIsSendPan] = React.useState(true);
@@ -839,23 +840,15 @@ const PDFViewer = props => {
     };
 
     const addPages = async retry => {
+        // console.log(`renderQUEUE completed with ${retry ? retry : 1} attempts`);
         //queue end condition
         if (renderQueue.current.length == 0) {
-            console.log(`renderQUEUE completed with ${retry} attempts`);
-            log.current = log.current + `renderQUEUE completed with ${retry} attempts`;
             return;
         }
 
-        // const page = renderQueue.current.shift();
-        const page = renderQueue.current[0];
-
         //add page
         if (!isRendering.current) {
-            isRendering.current = true;
-            renderQueue.current.shift();
-            console.log(`adding page ${page}`);
-            log.current = log.current + `adding page ${page}\n`;
-
+            const page = renderQueue.current.shift();
             await addPage(page);
 
             //check if the rendered page is still valid
@@ -869,30 +862,50 @@ const PDFViewer = props => {
                     `add unnessary page to destroy queue : ${page} for window [${currentWindow.toString()}]-> DQ : ${destroyQueue.current.toString()}`,
                 );
             }
+
+            // await addPages((retry ? retry : 0) + 1);
         }
 
-        setTimeout(async () => {
-            await addPages((retry ? retry : 0) + 1);
-        }, RENDERING_INTERVAL);
+        // setTimeout(async () => {
+        //     await addPages((retry ? retry : 0) + 1);
+        // }, RENDERING_INTERVAL);
+
+        
     };
 
-    const addPage = async page => {
+    const addPage = async targetPage => {
         if (!pdfDoc.current) {
-            log.current = log.current + `pdf is not ready: ${page}\n`;
             return;
         }
 
+        console.log(`[${targetPage}] initiate rendering page`);
+
         isRendering.current = true;
 
-        
+        //set timer for rendering makeup
+        renderLimitTimer.current = setTimeout(()=>{
+            //check rendering status
+            if(isRendering.current) {
+                isRendering.current = false;
 
-        log.current = log.current + `getting add page: ${page}\n`;
+                //move to rendering queue
+                renderQueue.current.push(targetPage);
+
+                if (renderQueue.current.length > 0) {
+                    addPages();
+                }
+
+                console.log(`[${targetPage}] page rendering failed, move it to render queue`);
+            }
+        }, RENDERING_LIMIT);
+
+        
         await pdfDoc.current
-            .getPage(page)
+            .getPage(targetPage)
             .then(async function (pageObject) {
                 var viewport = pageObject.getViewport({ scale: 2 });
                 const canvas = document.createElement('canvas');
-                canvas.id = 'page-' + content.info.id + '-' + page + '-canvas';
+                canvas.id = 'page-' + content.info.id + '-' + targetPage + '-canvas';
                 const ctx = canvas.getContext('2d');
                 canvas.height = viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                 canvas.width =
@@ -904,29 +917,31 @@ const PDFViewer = props => {
                     viewport: viewport,
                 };
 
-                log.current = log.current + `page get document success: ${page}\n`;
-
                 var renderTask = pageObject.render(renderContext);
                 // Wait for rendering to finish
                 await renderTask.promise.then(function () {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
-                    div.id = 'page-' + content.info.id + '-' + page;
+                    div.id = 'page-' + content.info.id + '-' + targetPage;
                     div.style.transform = `translateY(${
-                        (page - 1) * originImages.current[page].height * localZoom.current
+                        (targetPage - 1) * originImages.current[targetPage].height * localZoom.current
                     }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
-                    initFabric(page, canvas, canvas.toDataURL(), localZoom.current);
-                    isRendering.current = false;
+                    initFabric(targetPage, canvas, canvas.toDataURL(), localZoom.current);
 
-                    log.current = log.current + `page render task sucess: ${page}\n`;
+                    isRendering.current = false;
+                    clearTimeout(renderLimitTimer.current);
+                    renderLimitTimer.current = null;
+
+                    if (renderQueue.current.length > 0) {
+                        addPages();
+                    }
                 });
             })
             .catch(error => {
-                console.log(`[${page}] : getting page failed`);
-                log.current = log.current + `[${page}] : getting page failed\n`;
+                console.log(`[${targetPage}] : getting page failed`);
             });
     };
 
