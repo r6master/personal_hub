@@ -227,6 +227,11 @@ const PDFViewer = props => {
             if (pdfViewerRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(pdfViewerRef.current, localPan.current);
             }
+            dispatch(resetContentMarkUps());
+            for (let markup of content.markups) {
+                dispatch(updateContentMarkUps(markup));
+            }
+            dispatch(ActionCreators.clearHistory());
 
             garbageCollector();
         } else {
