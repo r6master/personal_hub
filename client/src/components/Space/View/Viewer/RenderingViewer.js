@@ -61,6 +61,8 @@ const RenderingViewer = props => {
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
         window.addEventListener('mouseup', mouseup);
+        window.addEventListener('touchstart', mousemove);
+        window.addEventListener('touchend', mouseup);
 
         let prevX = e.screenX;
         const leftPanel = screen1Ref.current.getBoundingClientRect();
@@ -73,6 +75,8 @@ const RenderingViewer = props => {
         function mouseup() {
             window.removeEventListener('mousemove', mousemove);
             window.removeEventListener('mouseup', mouseup);
+            window.removeEventListener('touchstart', mousemove);
+            window.removeEventListener('touchend', mouseup);
 
             const renderingViewer = renderingViewerRef.current?.clientWidth;
             const leftWindow = screen1Ref.current?.clientWidth;
@@ -503,6 +507,10 @@ const RenderingViewer = props => {
                             if (splitContents && splitContents[0])
                                 handleActiaveContent(splitContents[0].space_content_id);
                         }}
+                        onTouchStart={() => {
+                            if (splitContents && splitContents[0])
+                                handleActiaveContent(splitContents[0].space_content_id);
+                        }}
                     >
                         {isSplitMode && screen1Ref && screen1Ref.current ? (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
@@ -519,6 +527,10 @@ const RenderingViewer = props => {
                                     if (splitContents && splitContents[1])
                                         handleActiaveContent(splitContents[1].space_content_id);
                                 }}
+                                onTouchStart={() => {
+                                    if (splitContents && splitContents[1])
+                                        handleActiaveContent(splitContents[1].space_content_id);
+                                }}
                             >
                                 <div
                                     className={
@@ -532,6 +544,7 @@ const RenderingViewer = props => {
                                     onMouseDown={
                                         space.controller === currentUser.id ? resizer : undefined
                                     }
+                                    onTouchStart={space.controller === currentUser.id ? resizer : undefined}
                                 >
                                     {isControl && <div className="sash"></div>}
                                 </div>
