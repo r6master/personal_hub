@@ -173,7 +173,7 @@ const PDFViewer = props => {
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { width: maxWidth, height: totalHeight },
             content.control.sync_ratio,
         );
@@ -183,13 +183,13 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
         };
 
-        if (isMobile) {   
+        if (isMobile) {
             if (checkDeviceScreenLimit(renderingPageSize)) {
                 setNotificationStatus({
                     success: false,
                     open: true,
                     text: `The maximum zoom size has been exceeded.`,
-                }); 
+                });
                 return;
             }
         }
@@ -442,7 +442,7 @@ const PDFViewer = props => {
 
                             //calcuate zoom ratio
                             const screenSize = getTargetScreenSize(
-                                splitScreenId ? splitScreenId : 'ContentsScreen',
+                                splitScreenId ? splitScreenId : 'RenderingViewer',
                             );
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
@@ -483,7 +483,7 @@ const PDFViewer = props => {
 
                             if (content.control.sync_ratio) {
                                 const syncData = calculateAudienceCoordSync(
-                                    splitScreenId ? splitScreenId : 'ContentsScreen',
+                                    splitScreenId ? splitScreenId : 'RenderingViewer',
                                     { width: maxWidth, height: totalHeight },
                                     content.control.sync_ratio,
                                 );
@@ -635,7 +635,7 @@ const PDFViewer = props => {
         try {
             let result = fabricObjects;
             const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'ContentsScreen',
+                splitScreenId ? splitScreenId : 'RenderingViewer',
             );
 
             let canvas = new fabric.Canvas(object.id, {
@@ -740,7 +740,7 @@ const PDFViewer = props => {
     };
 
     const updateScrollPanel = (renderingSize, zoom) => {
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'RenderingViewer');
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
@@ -1037,10 +1037,6 @@ const PDFViewer = props => {
 
                 if (tool.type !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
-                    setTextSubToolOption({
-                        ...textSubToolOption,
-                        object: null,
-                    });
                 }
 
                 if (tool.type === types.WAND_TOOL) {
@@ -1172,12 +1168,6 @@ const PDFViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
-        if (e.target.type === 'text' && e.target.text) {
-            setTextSubToolOption({
-                ...textSubToolOption,
-                object: null,
-            });
-        }
     };
 
     const handleAddedObject = e => {
@@ -1297,8 +1287,8 @@ const PDFViewer = props => {
         if (!event.absolutePointer) return;
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleObjectTransform(event);
             handleTextTransform(event);
+            handleObjectTransform(event);
             return;
         }
 
@@ -1634,7 +1624,7 @@ const PDFViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { width: maxRenderWidth, height: totalRenderHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1771,7 +1761,7 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup({ ...sendData, data: { points: sendData.data } });
+            notifyAddMarkup(sendData);
 
             //clear sent window buffer
             setLaserBufferData();
@@ -1945,7 +1935,7 @@ const PDFViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1970,7 +1960,7 @@ const PDFViewer = props => {
 
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'RenderingViewer');
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {
@@ -2197,6 +2187,7 @@ const PDFViewer = props => {
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
+                    isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (
@@ -2214,8 +2205,8 @@ const PDFViewer = props => {
                                 onReset={handleReset}
                                 orginWidth={
                                     !splitScreenId
-                                        ? document.getElementsByClassName('ContentsScreen')[0] &&
-                                          document.getElementsByClassName('ContentsScreen')[0]
+                                        ? document.getElementsByClassName('RenderingViewer')[0] &&
+                                          document.getElementsByClassName('RenderingViewer')[0]
                                               .clientWidth
                                         : document.getElementById(`${splitScreenId}`) &&
                                           document.getElementById(`${splitScreenId}`).clientWidth

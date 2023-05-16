@@ -9,8 +9,16 @@ import { contentTapMenuStyle } from '../../Style/SpaceStyle';
 import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import { notifyUpdateSplitContent, notifyRemoveSplitContent, notifyActivateContent } from '../../socket';
-import { updateSpaceSplitScreen, removeSpaceSplitScreen, setSpaceActivatedContent } from '../../../../actions';
+import {
+    notifyUpdateSplitContent,
+    notifyRemoveSplitContent,
+    notifyActivateContent,
+} from '../../socket';
+import {
+    updateSpaceSplitScreen,
+    removeSpaceSplitScreen,
+    setSpaceActivatedContent,
+} from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
@@ -96,6 +104,8 @@ const RenderingViewer = props => {
         }
     }, [space]);
 
+    const isClosingSplitScreen = React.useRef(false);
+
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
         if (!splitContents) return;
@@ -107,6 +117,13 @@ const RenderingViewer = props => {
         );
 
         if ((space.contents.length === 0 && isSplitMode) || !screen1Content || !screen2Content) {
+            isClosingSplitScreen.current = true;
+            if (screen1Content) {
+                notifyActivateContent(screen1Content.info.id);
+            }
+            if (screen2Content) {
+                notifyActivateContent(screen2Content.info.id);
+            }
             dispatch(removeSpaceSplitScreen());
             notifyRemoveSplitContent();
         }
@@ -125,8 +142,15 @@ const RenderingViewer = props => {
 
     React.useEffect(() => {
         if (space.controller !== currentUser.id || !splitContents || !isSplitMode) return;
+        if (isClosingSplitScreen.current) {
+            isClosingSplitScreen.current = false;
+            return;
+        }
+
         let contents = splitContents;
-        let idx = contents.findIndex(element => element.space_content_id === null);
+        let idx = contents.findIndex(
+            element => element.space_content_id === null || element.space_content_id === undefined,
+        );
         if (
             idx === -1 &&
             !contents.find(element => element.space_content_id === space?.active_content)
@@ -264,7 +288,7 @@ const RenderingViewer = props => {
         } else {
             content = space.contents.find(element => element.info.id === space.active_content);
             result.push(renderTabTitle(content));
-            result.push(renderContent(content, screen1Ref?.current?.className));
+            result.push(renderContent(content));
         }
         return result;
     };
@@ -276,7 +300,11 @@ const RenderingViewer = props => {
             content = space.contents.find(
                 element => element.info.id === splitContents[1].space_content_id,
             );
-            if (content) {
+            if (
+                content &&
+                splitContents[1].space_content_id !== undefined &&
+                splitContents[1].space_content_id !== null
+            ) {
                 result.push(renderTabTitle(content));
                 result.push(renderContent(content, screen2Ref?.current?.className));
             } else {
@@ -353,6 +381,7 @@ const RenderingViewer = props => {
                         content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
                     }
                     key={content.id}
+                    style={{ width: '100%', height: '100%' }}
                 >
                     <VideoViewer
                         content={content}
@@ -377,6 +406,7 @@ const RenderingViewer = props => {
                         content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
                     }
                     key={content.id}
+                    style={{ width: '100%', height: '100%' }}
                 >
                     <BundleViewer
                         content={content}
@@ -399,6 +429,7 @@ const RenderingViewer = props => {
                         content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
                     }
                     key={content.id}
+                    style={{ width: '100%', height: '100%' }}
                 >
                     <CamViewer
                         content={content}
@@ -454,8 +485,8 @@ const RenderingViewer = props => {
     };
 
     const handleActiaveContent = contentId => {
-        if(space.active_content === contentId || space.controller !== currentUser.id) return;
-        
+        if (space.active_content === contentId || space.controller !== currentUser.id) return;
+
         const content = space.contents.find(element => element.info.id === contentId);
         notifyActivateContent(contentId);
         dispatch(setSpaceActivatedContent(content));
@@ -473,7 +504,11 @@ const RenderingViewer = props => {
                                 handleActiaveContent(splitContents[0].space_content_id);
                         }}
                     >
-                        <div className="ContentFrame">{renderScreen1Viewer()}</div>
+                        {isSplitMode && screen1Ref && screen1Ref.current ? (
+                            <div className="ContentFrame">{renderScreen1Viewer()}</div>
+                        ) : (
+                            <div className="ContentFrame">{renderScreen1Viewer()}</div>
+                        )}
                     </div>
                     {isSplitMode && (
                         <>
@@ -491,11 +526,20 @@ const RenderingViewer = props => {
                                             ? 'ResizePanel ResizePanelActivation'
                                             : 'ResizePanel'
                                     }
-                                    onMouseDown={space.controller === currentUser.id && resizer}
+                                    onClick={e => {
+                                        e.stopPropagation();
+                                    }}
+                                    onMouseDown={
+                                        space.controller === currentUser.id ? resizer : undefined
+                                    }
                                 >
                                     {isControl && <div className="sash"></div>}
                                 </div>
-                                <div className="ContentFrame">{renderScreen2Viewer()}</div>
+                                {screen2Ref && screen2Ref.current ? (
+                                    <div className="ContentFrame">{renderScreen2Viewer()}</div>
+                                ) : (
+                                    emptyScreen
+                                )}
                             </div>
                         </>
                     )}

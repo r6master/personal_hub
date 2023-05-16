@@ -171,8 +171,28 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
                 canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
-            canvas.style.left = '0px';
-            canvas.style.transform = 'translateX(0%)';
+            let transform = '';
+
+            if (renderingSize.width > screenSize.width) {
+                canvas.style.left = '0px';
+
+                canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+            } else {
+                canvas.style.left = '50%';
+
+                transform += 'translateX(-50%)';
+            }
+
+            if (renderingSize.height > screenSize.height) {
+                canvas.style.top = '0px';
+
+                canvas.style.transform = canvas.style.transform + ' translateY(0%)';
+            } else {
+                canvas.style.top = '50%';
+
+                transform += 'translateY(-50%)';
+            }
+            canvas.style.transform = transform;
         }
     } catch (error) {
         console.log(error.message);

@@ -1124,6 +1124,7 @@ const Space = props => {
                                 {renderNoteScreen()}
                             </div>
                         </div> */}
+                        {renderNoteScreen()}
                         {space && space.info.id && (
                             <WebRTC
                                 isMute={isMute}
