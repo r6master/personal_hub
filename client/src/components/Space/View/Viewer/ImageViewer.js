@@ -232,7 +232,11 @@ const ImageViewer = props => {
                 setScrollPosition(imageRef.current, localPan.current);
             }
 
-            syncMarkups(fabricObject.current);
+            dispatch(resetContentMarkUps());
+            for (let markup of content.markups) {
+                dispatch(updateContentMarkUps(markup));
+            }
+            dispatch(ActionCreators.clearHistory());
 
             if (isControl) {
                 setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
