@@ -61,21 +61,27 @@ const RenderingViewer = props => {
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
         window.addEventListener('mouseup', mouseup);
-        window.addEventListener('touchstart', mousemove);
+        window.addEventListener('touchmove', mousemove);
         window.addEventListener('touchend', mouseup);
 
         let prevX = e.screenX;
+        if(e.type === 'touchstart'){
+            prevX = e.touches[0].screenX
+        }
         const leftPanel = screen1Ref.current.getBoundingClientRect();
 
         function mousemove(e) {
             let newX = prevX - e.screenX;
+            if(e.type === 'touchmove'){
+                newX = prevX - e.touches[0].screenX
+            }
             screen1Ref.current.style.width = leftPanel.width - newX + 'px';
         }
 
         function mouseup() {
             window.removeEventListener('mousemove', mousemove);
             window.removeEventListener('mouseup', mouseup);
-            window.removeEventListener('touchstart', mousemove);
+            window.removeEventListener('touchmove', mousemove);
             window.removeEventListener('touchend', mouseup);
 
             const renderingViewer = renderingViewerRef.current?.clientWidth;
