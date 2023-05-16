@@ -882,6 +882,10 @@ const PDFViewer = props => {
             return;
         }
 
+        isRendering.current = true;
+
+        
+
         log.current = log.current + `getting add page: ${page}\n`;
         await pdfDoc.current
             .getPage(page)
