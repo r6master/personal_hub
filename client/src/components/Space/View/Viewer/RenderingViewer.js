@@ -9,11 +9,24 @@ import { contentTapMenuStyle } from '../../Style/SpaceStyle';
 import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import { notifyUpdateSplitContent, notifyRemoveSplitContent } from '../../socket';
-import { updateSpaceSplitScreen, removeSpaceSplitScreen } from '../../../../actions';
+import { notifyUpdateSplitContent, notifyRemoveSplitContent, notifyActivateContent } from '../../socket';
+import { updateSpaceSplitScreen, removeSpaceSplitScreen, setSpaceActivatedContent } from '../../../../actions';
+import ImageViewer from './ImageViewer';
+import CamViewer from './CamViewer';
+import BundleViewer from './BundleViewer';
+import PDFViewer from './PDFViewer';
+import VideoViewer from './VideoViewer/VideoViewer';
 
 const RenderingViewer = props => {
-    const { onSplitView } = props;
+    const {
+        onSplitView,
+        isQuickCapture,
+        setIsQuickCapture,
+        isNoteCapture,
+        isVideoChapterOpen,
+        setIsVideoChapterOpen,
+        handleOpenShareVideoSteam,
+    } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user.data);
@@ -28,6 +41,14 @@ const RenderingViewer = props => {
     const renderingViewerRef = React.useRef();
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -77,7 +98,7 @@ const RenderingViewer = props => {
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
-        if(!splitContents) return;
+        if (!splitContents) return;
         const screen1Content = space.contents.find(
             element => element.info.id === splitContents[0].space_content_id,
         );
@@ -89,7 +110,6 @@ const RenderingViewer = props => {
             dispatch(removeSpaceSplitScreen());
             notifyRemoveSplitContent();
         }
-
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -237,12 +257,14 @@ const RenderingViewer = props => {
             );
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 result.push(renderTabTitle(content));
+                result.push(renderContent(content, screen1Ref?.current?.className));
             } else {
                 result.push(emptyScreen);
             }
         } else {
             content = space.contents.find(element => element.info.id === space.active_content);
             result.push(renderTabTitle(content));
+            result.push(renderContent(content, screen1Ref?.current?.className));
         }
         return result;
     };
@@ -256,10 +278,145 @@ const RenderingViewer = props => {
             );
             if (content) {
                 result.push(renderTabTitle(content));
+                result.push(renderContent(content, screen2Ref?.current?.className));
             } else {
                 result.push(emptyScreen);
             }
         }
+        return result;
+    };
+
+    const renderContent = (content, splitScreenId) => {
+        let result = [];
+
+        if (!content || !content.info || !content.info.type) return;
+
+        if (
+            content.info.type === types.IMAGE_TOOL ||
+            content.info.type === types.QUICK_CAPTURE_TOOL
+        ) {
+            result.push(
+                <div
+                    className={
+                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
+                    }
+                    key={content.info.id}
+                    style={{ width: '100%', height: '100%' }}
+                >
+                    <ImageViewer
+                        content={content}
+                        isControl={space.controller === currentUser.id}
+                        isQuickCapture={isQuickCapture}
+                        setIsQuickCapture={setIsQuickCapture}
+                        isNoteCapture={isNoteCapture}
+                        currentUserID={currentUser.id}
+                        setNotificationStatus={setNotificationStatus}
+                        notificationStatus={notificationStatus}
+                        isActivated={content.info.id === space.active_content}
+                        style={{ flex: 1 }}
+                        splitScreenId={splitScreenId}
+                    />
+                </div>,
+            );
+        }
+
+        if (content.info.type === types.PDF_TOOL) {
+            result.push(
+                <div
+                    className={
+                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
+                    }
+                    key={content.id}
+                    style={{ width: '100%', height: '100%' }}
+                >
+                    <PDFViewer
+                        content={content}
+                        isControl={space.controller === currentUser.id}
+                        isQuickCapture={isQuickCapture}
+                        setIsQuickCapture={setIsQuickCapture}
+                        isNoteCapture={isNoteCapture}
+                        currentUserID={currentUser.id}
+                        setNotificationStatus={setNotificationStatus}
+                        notificationStatus={notificationStatus}
+                        isActivated={content.info.id === space.active_content}
+                        style={{ flex: 1 }}
+                        splitScreenId={splitScreenId}
+                    />
+                </div>,
+            );
+        }
+
+        if (content.info.type === types.VIDEO_TOOL) {
+            result.push(
+                <div
+                    className={
+                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
+                    }
+                    key={content.id}
+                >
+                    <VideoViewer
+                        content={content}
+                        isControl={space.controller === currentUser.id}
+                        isChapterOpen={isVideoChapterOpen}
+                        onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                        isQuickCapture={isQuickCapture}
+                        isNoteCapture={isNoteCapture}
+                        setIsQuickCapture={setIsQuickCapture}
+                        currentUserID={currentUser.id}
+                        setNotificationStatus={setNotificationStatus}
+                        notificationStatus={notificationStatus}
+                    />
+                </div>,
+            );
+        }
+
+        if (content.info.type === types.BUNDLE_TOOL) {
+            result.push(
+                <div
+                    className={
+                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
+                    }
+                    key={content.id}
+                >
+                    <BundleViewer
+                        content={content}
+                        isControl={space.controller === currentUser.id}
+                        spaceID={space.info.id}
+                        isActivated={content.info.id === space.active_content}
+                    />
+                </div>,
+            );
+        }
+
+        if (
+            content.info.type === types.AR_CAM_TOOL ||
+            content.info.type === types.MODEL_TOOL ||
+            content.info.type === types.SCREEN_SHARE_TOOL
+        ) {
+            result.push(
+                <div
+                    className={
+                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
+                    }
+                    key={content.id}
+                >
+                    <CamViewer
+                        content={content}
+                        isControl={space.controller === currentUser.id}
+                        spaceID={space.info.id}
+                        isActivated={content.info.id === space.active_content}
+                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                        isQuickCapture={isQuickCapture}
+                        setIsQuickCapture={setIsQuickCapture}
+                        isNoteCapture={isNoteCapture}
+                        currentUserID={currentUser.id}
+                        setNotificationStatus={setNotificationStatus}
+                        notificationStatus={notificationStatus}
+                    />
+                </div>,
+            );
+        }
+
         return result;
     };
 
@@ -275,17 +432,6 @@ const RenderingViewer = props => {
             />
         </div>
     );
-
-    const closeSplitScreen = () => {
-        if (splitContents) {
-            const leftContent = splitContents[0];
-            const rightContent = splitContents[1];
-
-            if (!leftContent.space_content_id || !rightContent.space_content_id) {
-                setIsSplitMode(false);
-            }
-        }
-    };
 
     const handleSplitView = () => {
         setIsSplitMode(true);
@@ -307,16 +453,38 @@ const RenderingViewer = props => {
         setIsSplitMode(false);
     };
 
+    const handleActiaveContent = contentId => {
+        if(space.active_content === contentId || space.controller !== currentUser.id) return;
+        
+        const content = space.contents.find(element => element.info.id === contentId);
+        notifyActivateContent(contentId);
+        dispatch(setSpaceActivatedContent(content));
+    };
+
     return (
         <div className="RenderingViewer" ref={renderingViewerRef}>
             {space.contents && space.contents.length ? (
                 <>
-                    <div className="Screen1" ref={screen1Ref}>
-                        {renderScreen1Viewer()}
+                    <div
+                        className="Screen1"
+                        ref={screen1Ref}
+                        onClick={() => {
+                            if (splitContents && splitContents[0])
+                                handleActiaveContent(splitContents[0].space_content_id);
+                        }}
+                    >
+                        <div className="ContentFrame">{renderScreen1Viewer()}</div>
                     </div>
                     {isSplitMode && (
                         <>
-                            <div className="Screen2" ref={screen2Ref}>
+                            <div
+                                className="Screen2"
+                                ref={screen2Ref}
+                                onClick={() => {
+                                    if (splitContents && splitContents[1])
+                                        handleActiaveContent(splitContents[1].space_content_id);
+                                }}
+                            >
                                 <div
                                     className={
                                         isControl
@@ -327,9 +495,7 @@ const RenderingViewer = props => {
                                 >
                                     {isControl && <div className="sash"></div>}
                                 </div>
-                                <div className='ContentFrame'>
-                                {renderScreen2Viewer()}
-                                </div>
+                                <div className="ContentFrame">{renderScreen2Viewer()}</div>
                             </div>
                         </>
                     )}

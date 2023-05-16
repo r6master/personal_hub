@@ -91,6 +91,7 @@
     flex-direction: column;
     position: relative;
     align-items: flex-start;
+    overflow: auto;
 }
 
 .RenderingViewer .ResizePanel {
