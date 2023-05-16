@@ -40,6 +40,7 @@ const WebRTC = props => {
 
     React.useEffect(async () => {
         try {
+            if (storeAgoraUser === undefined) return;
             for (let key of Object.keys(storeAgoraUser)) {
                 if (
                     agoraUser[storeAgoraUser[key].uid] &&

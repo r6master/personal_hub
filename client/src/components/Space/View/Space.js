@@ -246,8 +246,6 @@ const Space = props => {
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(
                 dispatch,
-                result.info.id,
-                currentUser.data.id,
                 handleOpenCloseSpaceMessage,
                 true,
                 handleSetChatData,
@@ -693,6 +691,7 @@ const Space = props => {
         ) {
             result.push(
                 <SideToolButton
+                key={`${content.info.id}-follow_icon`}
                     onClick={() => {
                         dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
                     }}
@@ -711,6 +710,7 @@ const Space = props => {
         if (content?.sub_contents && content?.sub_contents.length > 0) {
             result.push(
                 <SideToolButton
+                    key={`${content.info.id}-chapter_icon`}
                     onClick={e => {
                         handleChapterFrameOpen();
                         e.stopPropagation();
@@ -737,6 +737,7 @@ const Space = props => {
                 {!isNotes && !isNoteCapture && !isChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
+                        key={`chat_icon`}
                             onClick={handleChatClick}
                             isActive={isChat}
                             activeColor={'#2D3E60'}
@@ -745,6 +746,7 @@ const Space = props => {
                         />
                         {
                             <SideToolButton
+                            key={`note_icon`}
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
@@ -778,6 +780,7 @@ const Space = props => {
                         }
                         {
                             <SideToolButton
+                            key={`qc_icon`}
                                 onClick={() => setIsQuickCapture(true)}
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
