@@ -178,7 +178,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { width, height },
             content.control.sync_ratio,
         );
@@ -372,6 +372,7 @@ const ImageViewer = props => {
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
+        div.style.position = 'absolute'
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
@@ -394,7 +395,7 @@ const ImageViewer = props => {
 
                 //calcuate zoom ratio
                 const screenSize = getTargetScreenSize(
-                    splitScreenId ? splitScreenId : 'ContentsScreen',
+                    splitScreenId ? splitScreenId : 'RenderingViewer',
                 );
 
                 //set zoom
@@ -444,7 +445,7 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        splitScreenId ? splitScreenId : 'ContentsScreen',
+                        splitScreenId ? splitScreenId : 'RenderingViewer',
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
@@ -496,13 +497,7 @@ const ImageViewer = props => {
     const setToolEvent = (tool, fCanvas) => {
         try {
             if (!isControl) return;
-            if (tool.type !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-                setTextSubToolOption({
-                    ...textSubToolOption,
-                    object: null,
-                });
-            }
+            fCanvas.discardActiveObject();
             eventOff(fCanvas);
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
@@ -723,6 +718,10 @@ const ImageViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
+        setTextSubToolOption({
+            ...textSubToolOption,
+            object: null,
+        });
     };
 
     /** text transform control ui mapping */
@@ -797,12 +796,6 @@ const ImageViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
-        if (e.target.type === 'text' && e.target.text) {
-            setTextSubToolOption({
-                ...textSubToolOption,
-                object: null,
-            });
-        }
     };
 
     const eventConvertData = e => {
@@ -968,8 +961,8 @@ const ImageViewer = props => {
     const handleAddText = event => {
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleObjectTransform(event);
             handleTextTransform(event);
+            handleObjectTransform(event);
             return;
         }
         let target = new fabric.IText('', {
@@ -1270,7 +1263,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1329,7 +1322,7 @@ const ImageViewer = props => {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'ContentsScreen',
+                splitScreenId ? splitScreenId : 'RenderingViewer',
             );
 
             const width = originImage.current.width * localZoom.current;
@@ -1341,22 +1334,14 @@ const ImageViewer = props => {
             let transform = '';
             if (screenSize.width <= renderingSize.width) {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
-                imageRef.current.style.justifyContent = 'flex-start';
-                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                imageRef.current.style.justifyContent = 'center';
-                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateX(-50%) ';
             }
             if (screenSize.height <= renderingSize.height) {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
-                imageRef.current.style.alignItem = 'flex-start';
-                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                imageRef.current.style.alignItem = 'center';
-                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateY(-50%)';
             }
 
@@ -1442,7 +1427,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            splitScreenId ? splitScreenId : 'RenderingViewer',
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1583,11 +1568,13 @@ const ImageViewer = props => {
         <>
             <div
                 className="ImageViewer"
+                id={`imageViewer_${content.info.id}`}
                 ref={imageRef}
                 onScroll={handleScroll}
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
+                    isActivated&&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (

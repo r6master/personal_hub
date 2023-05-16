@@ -195,7 +195,7 @@ io.on('connection', async (socket) => {
       if (transaction.event === commonTypes.SPLIT_SCREEN_UPDATE) {
         const result = await spaceProcessor.updateSpaceSplitScreen(
           transaction.space_id,
-          transaction.data
+          transaction.data.split_screen
         );
 
         data = result;

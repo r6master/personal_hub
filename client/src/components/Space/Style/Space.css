@@ -20,8 +20,6 @@
 
 .NoteImage {
     position: absolute;
-    width: 100%;
-    height: 100%;
     z-index: 90;
     left: 0;
     top: 0;
@@ -41,7 +39,7 @@
     flex: 1;
     overflow-x: none;
     height: 100%;
-    max-height : calc(100% - 88px);
+    max-height: calc(100% - 88px);
 }
 
 .SpaceContainer .ContentsContainer .ContentsScreen {
@@ -57,18 +55,155 @@
     height: 100%;
 }
 
-#EmptyScreen {
-    height: 100%;
-    object-fit: cover;
-    position: absolute;
+/* RenderingViewer */
+.RenderingViewer {
+    display: flex;
+    flex-direction: row;
     width: 100%;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    height: 100%;
 }
 
-/* Chat */
+.RenderingViewer .EmptyScreen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
+.RenderingViewer .Screen1 {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    min-width: 20%;
+}
+
+.RenderingViewer .Screen2 {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    flex: 1 1;
+    min-width: 20%;
+}
+
+.RenderingViewer .Screen1 .ContentFrame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    position: relative;
+    align-items: flex-start;
+}
+
+.RenderingViewer .Screen2 .ContentFrame{
+    display: flex;
+    width: calc(100% - 16px);
+    height: 100%;
+    flex-direction: column;
+    position: relative;
+    align-items: flex-start;
+}
+
+.RenderingViewer .ResizePanel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 16px;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.RenderingViewer .ResizePanelActivation {
+    cursor: col-resize;
+}
+
+.RenderingViewer .ResizePanel .sash {
+    width: 8px;
+    height: 42px;
+    background: #87898D;
+    border-radius: 20px;
+}
+
+.RenderingViewer .ContentTab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    background: #2D3E60;
+}
+
+.RenderingViewer .TabDisabled {
+    background: rgba(45, 62, 96, 0.7)
+}
+
+.RenderingViewer .ContentTab .ContentTabButton {
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+    cursor: pointer;
+}
+
+.RenderingViewer .ContentTab .ContentTabButton .MeatBall {
+    cursor: pointer;
+    border-radius: 99px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+}
+
+.RenderingViewer .ContentTab .ContentTabButton .MeatBall:hover,
+.RenderingViewer .ContentTab .ContentTabButton .MeatBallActivate {
+    background: rgba(217, 217, 217, 0.3);
+}
+
+.RenderingViewer .ContentTab .ContentTabTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #FFFFFF;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    justify-content: center;
+}
+
+.RenderingViewer .ContentTab .ContentTabTitle span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    word-break: break-all;
+}
+
+.RenderingViewer .SelectionScreen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background-color: black;
+}
+
+.RenderingViewer .SelectionScreen span {
+    color: white;
+    max-width: 337px;
+    text-align: center;
+}
+
+.SelectionScreenBackground {
+    height: 100%;
+    object-fit: fill;
+    width: 100%;
+    position: absolute;
+    z-index: 0;
+
+}
+
+/* End RenderingViewer */
+
+/* Chat */
 .ContentsContainer .ChatContainer {
     /* position: absolute; */
     display: flex;
@@ -132,9 +267,6 @@
     padding-bottom: 4px;
 }
 
-.Contents .ContentTab .ContentTabButton {
-    cursor: pointer;
-}
 .Contents .ContentTab .ContentTabMenu {
     cursor: pointer;
     position: absolute;
@@ -145,12 +277,6 @@
     top: 23px;
     box-shadow: 0px 4px 30px 3px rgba(0, 0, 0, 0.1);
 }
- /* .ContentTab .ContentTabMenu .SplitViewButton {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-} */
 
 .ContentTabMenuButton {
     display: flex;
@@ -159,46 +285,25 @@
     padding: 10px 8px;
 }
 
- .ContentTabMenu .Disabled {
+.ContentTabMenu .Disabled {
     background: #F2F2F2;
     color: gainsboro;
     pointer-events: none;
 }
 
- .ContentTabMenuButton:hover {
+.ContentTabMenuButton:hover {
     background-color: #F2F2F2;
     border-radius: 10px;
     cursor: pointer;
 }
 
-.ContentTabMenuButtonVisible{
+.ContentTabMenuButtonVisible {
     display: black;
 }
 
 .ContentTabMenuOn svg {
     background: rgba(217, 217, 217, 0.3);
     border-radius: 99px;
-}
-
-.Contents .ContentTab .ContentTabTitle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    word-break: break-all;
-    width: 90%;
-    justify-content: center;
-    /* display: block; */
-    /* text-align: center; */
-}
-.Contents .ContentTab .ContentTabTitle span{
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    word-break: break-all;
 }
 
 .ContentsContainer .Contents .ContentOn {
@@ -264,7 +369,7 @@
     padding: 12px;
 }
 
-.TopBarContainer .LeftContainer .SideButton:disabled{
+.TopBarContainer .LeftContainer .SideButton:disabled {
     background-color: #e4e4e4;
     cursor: unset;
 }
@@ -369,78 +474,6 @@
     flex-direction: row;
 }
 
-/* .ContentsContainer .ContentLeftOptionContainer .ContentListContainerOn {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    flex-grow: 1;
-    z-index: 101;
-    background-color: #FFFFFF;
-    border-left: 1px solid #E6E6E6;
-    border-right: 1px solid #E6E6E6;
-}
-
-.ContentsContainer .ContentLeftOptionContainer .ContentListContainerOff {
-    position: relative;
-    display: none;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    width: 320px;
-    z-index: 101;
-    z-index: 30;
-    background-color: #FFFFFF;
-    animation: slideUpOUT 300ms ease-in-out forwards;
-}
-
-.ContentsContainer .ContentListContainerOn .TabContainter {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 30px;
-    margin-bottom: 10px;
-}
-
-.ContentsContainer .ContentListContainerOn .TabContainter .ActiveTab {
-    border-top: none;
-    border-left: none;
-    border-right: none;
-    border-bottom: 1px solid #3E7BFA;
-}
-
-.ContentsContainer .ContentListContainerOn .TabContainter .DisabledTab {
-    border: none;
-}
-
-.ContentsContainer .ContentListContainerOn .TabContainter button {
-    width: 50%;
-    cursor: pointer;
-    background-color: #FFFFFF;
-}
-
-.ContentListContainerOn .Note {
-    display: flex;
-    width: 100%;
-    height: 3.125rem;
-    cursor: pointer;
-    background: #FFFFFF;
-    border-top: 0.063rem solid #E6E6E6;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 500;
-    font-size: 0.75rem;
-    line-height: 0.938rem;
-    color: #3E7BFA;
-    gap: 0.5rem;
-} */
-
 @media (max-width : 1728px) {
     .TopBarContainer .RightContainer .AvatarList {
         margin-right: 24px;
@@ -506,7 +539,7 @@
 
 .ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
     display: flex;
-    z-index:102;
+    z-index: 102;
     width: 100%;
     border-right: 1px solid #E6E6E6;
     background-color: #FFFFFF;
@@ -876,271 +909,13 @@
 
 /*End Space Chat Style*/
 
-/*Space Members Modal Style*/
-/* .MemberLayout {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-}
-
-.MemberContents {
-    display: flex;
-    width: 100%;
-    flex: 1;
-    padding-left: 2.875rem;
-    padding-right: 2.875rem;
-    overflow: auto;
-}
-
-.MemberFooter {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding-right: 2.313rem;
-    width: 100%;
-    height: 6.25rem;
-    box-shadow: 0rem -0.25rem 0.813rem rgba(0, 0, 0, 0.08);
-}
-
-.MemberContents .Avatar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-wrap: wrap;
-    width: auto;
-    height: auto;
-    margin-right: 1rem;
-    margin-bottom: 1rem;
-}
-
-.InviteLayout {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-}
-
-.InviteContents {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    flex: 1;
-    padding-left: 2.875rem;
-    padding-right: 2.875rem;
-    overflow-y: auto;
-}
-
-.InviteFooter {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding-right: 2.313rem;
-    width: 100%;
-    height: 5rem;
-    box-shadow: 0rem -0.25rem 0.813rem rgba(0, 0, 0, 0.08);
-}
-
-.InviteContents .InviteSearchContainer {
-    display: flex;
-    flex-direction: row;
-    height: 2.5rem;
-    width: 26.188rem;
-    background: #F8F8F8;
-    border: 0.063rem solid #ACACAC;
-    box-sizing: border-box;
-    box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
-    border-radius: 0.5rem;
-    margin-top: 2.125rem;
-    padding-left: 0.75rem;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-}
-
-.InviteContents .InviteSearchActivateContainer {
-    display: flex;
-    flex-direction: row;
-    height: 2.5rem;
-    width: 26.188rem;
-    background: #FFFFFF;
-    border: 0.063rem solid #C7C9D9;
-    box-sizing: border-box;
-    box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
-    border-radius: 0.5rem;
-    margin-top: 2.125rem;
-    padding-left: 0.75rem;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-}
-
-.InviteContents input {
-    display: flex;
-    flex: 1;
-    height: 100%;
-    font-family: Noto Sans;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 1rem;
-    line-height: 1.125rem;
-    color: #8F90A6;
-    border: none;
-    border-radius: 0.5rem;
-    margin-right: 0.5rem;
-    background-color: transparent;
-}
-
-.InviteContents input:focus {
-    outline: none;
-}
-
-.InviteContents .UserListContainer {
-    width: 100%;
-    min-height: 16.625rem;
-}
-
-.InviteContents .UserListContainer .UserListHeader {
-    display: flex;
-    justify-content: flex-start;
-    margin-top: 0.938rem;
-    margin-left: 3.563rem;
-}
-
-.InviteContents .UserListContainer .UserListHeader .UserName {
-    width: 16.25rem;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: #1C1C28;
-}
-
-.InviteContents .UserListContainer .UserListHeader .Email {
-    width: 25rem;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: #1C1C28;
-}
-
-.InviteContents .UserListContainer .UserList {
-    max-height: 19.75rem;
-    overflow-y: auto;
-}
-
-.InviteContents .UserListContainer .UserListActive {
-    max-height: 13.5rem;
-    overflow-y: auto;
-}
-
-.InviteContents .UserListContainer .User {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    align-items: center;
-    padding: 0.5rem;
-    box-shadow: inset 0rem 0.0.031rem 0rem rgba(143, 144, 166, 0.5);
-}
-
-.InviteContents .UserListContainer .User:hover {
-    background: rgba(62, 123, 250, 0.2);
-    border-radius: 0.25rem;
-}
-
-.InviteContents .UserListContainer .User .Avatar {
-    margin-left: 3.125rem;
-    margin-right: 0.5rem;
-}
-
-.InviteContents .UserListContainer .User .UserName {
-    width: 12.5rem;
-    height: 1.5rem;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: #1C1C28;
-}
-
-.InviteContents .UserListContainer .User .Email {
-    width: 18.75rem;
-    height: 1.5rem;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: #1C1C28;
-}
-
-.InviteContents .InviteUserListContainer {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-    height: 6.375rem;
-    background: #F4F4F4;
-    border-radius: 0.5rem;
-    overflow-y: auto;
-}
-
-.AddInviteUserCompanyContainer {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 1rem;
-    background: #00CFDE;
-    border-radius: 1.25rem;
-    font-family: Noto Sans, Inter, Arial;
-    ;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 13px;
-    line-height: 18px;
-    align-items: center;
-    color: #FFFFFF;
-    height: 2rem;
-    margin: 0.5rem;
-}
-
-.AddInviteUserContainer {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 1rem;
-    background: #913EFA;
-    border-radius: 1.25rem;
-    font-family: Roboto;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 0.813rem;
-    line-height: 0.938rem;
-    display: flex;
-    color: #FFFFFF;
-    height: 2rem;
-    margin: 0.5rem;
-} */
-
-/*End Space Members Modal Style*/
-
-/*Space WebRTC Style*/
-.VideoNone {
-    display: none;
-}
-/*End Space WebRTC Style*/
-
 /*Space WebRTC Style*/
 .CamViewer {
     display: flex;
     width: 100%;
     height: 100%;
 }
+
 /*End Space WebRTC Style*/
 
 /*ToolBar Style*/
@@ -1990,7 +1765,6 @@ button.PenSizeFrame:nth-last-child {
 .ImageViewer {
     position: relative;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     overflow: auto;
@@ -2006,10 +1780,15 @@ button.PenSizeFrame:nth-last-child {
 } */
 
 .ImageViewer .canvas-container {
+    position: absolute !important;
+    top: 0;
+}
+
+/* .ImageViewer .canvas-container {
     display: block;
     width: 100%;
     height: 100%;
-}
+} */
 
 .ImageViewer .ScrollFrame {
     position: absolute;
@@ -2999,7 +2778,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .ControlButtonActive .MuiBadge-badge {
-    border : 2px solid #2D3E60;
+    border: 2px solid #2D3E60;
 }
 
 /* EndSpace Right Sidebar */
@@ -3386,10 +3165,10 @@ button.PenSizeFrame:nth-last-child {
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo {
     display: flex;
-flex-direction: row;
-align-items: center;
-padding: 8px 0px;
-gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 0px;
+    gap: 10px;
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText {
@@ -3469,6 +3248,7 @@ gap: 10px;
     color: #B2B2B2;
     text-align: left;
 }
+
 .Notes .ReplyInputContainer .ReplyInput::placeholder {
     color: #B2B2B2;
     text-align: left;
@@ -3615,6 +3395,7 @@ gap: 10px;
     color: #B2B2B2;
     text-align: left;
 }
+
 .Notes .CustomInputContainer .NoteMentioninput::placeholder {
     color: #B2B2B2;
     text-align: left;
@@ -3777,20 +3558,21 @@ gap: 10px;
 
 /* End Invite User Modal */
 
-.SplitViewer{
+.SplitViewer {
     display: flex;
     width: 100%;
     height: 100%;
     position: relative;
     z-index: 1;
 }
-.SplitViewer .sash{
-  width: 16px !important;
-  background-color: #515151;
+
+.SplitViewer .sash {
+    width: 16px !important;
+    background-color: #515151;
 }
 
-.SplitViewer .sash::before{
-    
+.SplitViewer .sash::before {
+
     height: 50px;
     top: 50%;
     background: #87898D;
@@ -3803,45 +3585,19 @@ gap: 10px;
     /* border: 1px solid blue */
 }
 
-.SplitViewer .deactivatedSplitPane .ContentTab{
+.SplitViewer .deactivatedSplitPane .ContentTab {
     opacity: 0.7;
     ;
 }
 
 
 #SplitScreenLeft {
-   height: 100%;
-   transition:all .5s ease-in-out
+    height: 100%;
+    transition: all .5s ease-in-out
 }
 
 
 #SplitScreenRight {
-   height: 100%;
-   transition:all .5s ease-in-out
-}
-
-
-
-.SplitViewer .SelectionScreen {
-    display: flex;
-    justify-content: center;
-    align-items: center;
     height: 100%;
-    position: relative;
-    background-color: black;
-}
-
-.SplitViewer .SelectionScreen span {
-    color: white;
-    max-width: 337px;
-    text-align: center;
-}
-
-.SelectionScreenBackground{
-    height: 100%;
-    object-fit: cover;
-    width: 100%;
-    position: absolute;
-    z-index: 0;
-
+    transition: all .5s ease-in-out
 }

@@ -22,7 +22,7 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-    notifySplitContent,
+    notifyUpdateSplitContent,
     notifyRemoveSplitContent,
 } from '../socket';
 import Chat from './Chat/Chat';
@@ -57,7 +57,6 @@ import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
-import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import {
@@ -73,12 +72,7 @@ import {
     resetSpaceSelectedNote,
     removeSpaceSplitScreen,
 } from '../../../actions';
-import SplitViewer from './Viewer/SplitViewer';
-import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
-import ContentIcon from '../../Common/ETC/ContentIcon';
-
-import { Menu, MenuItem, Popover } from '@mui/material';
-import { contentTapMenuStyle } from '../Style/SpaceStyle';
+import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -249,6 +243,7 @@ const Space = props => {
                 }
                 dispatch(setSpaceActivatedContent(content));
             }
+            console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(
                 dispatch,
                 handleOpenCloseSpaceMessage,
@@ -580,155 +575,6 @@ const Space = props => {
         }
     };
 
-    const renderContents = () => {
-        if (!space) return;
-        if (!space.contents) return;
-        let result = [];
-
-        for (let i = 0; i < space.contents.length; i++) {
-            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
-                return;
-
-            if (
-                space.contents[i].info.type === types.IMAGE_TOOL ||
-                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
-            ) {
-                result.push(
-                    <div
-                        className={
-                            space.contents[i].info.id === space.active_content
-                                ? 'ContentOn'
-                                : 'ContentOff'
-                        }
-                        key={space.contents[i].info.id}
-                        style={{width: '100%', height: '100%'}}
-                    >
-                        <ImageViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.data.id}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.data.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            style={{flex: 1}}
-                            splitScreenId={null}
-                        />
-                    </div>,
-                );
-            }
-
-            if (space.contents[i].info.type === types.PDF_TOOL) {
-                result.push(
-                    <div
-                        className={
-                            space.contents[i].info.id === space.active_content
-                                ? 'ContentOn'
-                                : 'ContentOff'
-                        }
-                        key={space.contents[i].info.id}
-                        style={{width: '100%', height: '100%'}}
-                    >
-                        <PDFViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.data.id}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.data.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            style={{flex: 1}}
-                            splitScreenId={null}
-                        />
-                    </div>,
-                );
-            }
-
-            if (space.contents[i].info.type === types.VIDEO_TOOL) {
-                result.push(
-                    <div
-                        className={
-                            space.contents[i].info.id === space.active_content
-                                ? 'ContentOn'
-                                : 'ContentOff'
-                        }
-                        key={space.contents[i].info.id}
-                    >
-                        <VideoViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.data.id}
-                            isChapterOpen={isVideoChapterOpen}
-                            onClickChapterButton={() => setIsVideoChapterOpen(false)}
-                            isQuickCapture={isQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            currentUserID={currentUser.data.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                        />
-                    </div>,
-                );
-            }
-
-            if (space.contents[i].info.type === types.BUNDLE_TOOL) {
-                result.push(
-                    <div
-                        className={
-                            space.contents[i].info.id === space.active_content
-                                ? 'ContentOn'
-                                : 'ContentOff'
-                        }
-                        key={space.contents[i].info.id}
-                    >
-                        <BundleViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.data.id}
-                            spaceID={space.info.id}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                        />
-                    </div>,
-                );
-            }
-
-            if (
-                space.contents[i].info.type === types.AR_CAM_TOOL ||
-                space.contents[i].info.type === types.MODEL_TOOL ||
-                space.contents[i].info.type === types.SCREEN_SHARE_TOOL
-            ) {
-                result.push(
-                    <div
-                        className={
-                            space.contents[i].info.id === space.active_content
-                                ? 'ContentOn'
-                                : 'ContentOff'
-                        }
-                        key={space.contents[i].info.id}
-                    >
-                        <CamViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.data.id}
-                            spaceID={space.info.id}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.data.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                        />
-                    </div>,
-                );
-            }
-        }
-
-        return result;
-    };
-
     const renderContentContainer = () => {
         const contentOpenButton = (
             <button
@@ -1047,44 +893,13 @@ const Space = props => {
         setIsSplitView(!isSplitView);
 
         const split_screen = [
-            { id: content.info.id, screen_ratio: 0.5, type: content.info.type },
-            { id: null, screen_ratio: 0.5, type: null },
+            { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
+            { space_content_id: null, screen_ratio: 0.5, isActivated: true },
         ];
 
-        dispatch(resetSpaceActivatedContent());
         if (space.controller === currentUser.data.id) {
-            notifySplitContent(JSON.stringify(split_screen));
+            notifyUpdateSplitContent(JSON.stringify(split_screen));
             dispatch(updateSpaceSplitScreen(split_screen));
-        }
-    };
-
-    const renderSplitViewer = () => {
-        const content = space.contents.find(element => element.info.id === space.active_content);
-        return (
-            <SplitViewer
-                isControl={space.controller === currentUser.data.id}
-                setIsSplitView={setIsSplitView}
-                isSplitView={isSplitView}
-                is_follow={content?.is_follow}
-                isChapterOpen={isVideoChapterOpen}
-                setIsVideoChapterOpen={setIsVideoChapterOpen}
-                setNotificationStatus={setNotificationStatus}
-                notificationStatus={notificationStatus}
-                onOpenShareVideoSteam={handleOpenShareVideoSteam}
-            />
-        );
-    };
-
-    const renderTabTitle = () => {
-        const content = space.contents.find(element => element.info.id === space.active_content);
-
-        if (content) {
-            return (
-                <span className="Body2 ContentTabTitle">
-                    <ContentIcon type={content?.info.type} size={24} />
-                    {types.CONTENT_TITLE(content)}
-                </span>
-            );
         }
     };
 
@@ -1217,7 +1032,16 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        <div ref={ref} className="ContentsScreen">
+                        <RenderingViewer
+                            onSplitView={handleSplitView}
+                            isQuickCapture-={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            isVideoChapterOpen={isVideoChapterOpen}
+                            setIsVideoChapterOpen={setIsVideoChapterOpen}
+                            handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                        />
+                        {/* <div ref={ref} className="ContentsScreen">
                             {!isSplitView && !space.active_content && (
                                 <>
                                     <img
@@ -1298,24 +1122,25 @@ const Space = props => {
                                     </>
                                 )}
                                 {renderNoteScreen()}
-                                {space && space.info.id && (
-                                    <WebRTC
-                                        isMute={isMute}
-                                        setNotificationStatus={setNotificationStatus}
-                                        currentUserID={currentUser.data.id}
-                                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                        isShareVideoStream={isShareVideoStream}
-                                        isComponentReset={isComponentReset}
-                                        isQuickCapture={isQuickCapture}
-                                        isNoteCapture={isNoteCapture}
-                                        setIsQuickCapture={setIsQuickCapture}
-                                        isSound={isSound}
-                                        isControl={space.controller === currentUser.data.id}
-                                        isSplitView={isSplitView}
-                                    />
-                                )}
                             </div>
-                        </div>
+                        </div> */}
+                        {renderNoteScreen()}
+                        {space && space.info.id && (
+                            <WebRTC
+                                isMute={isMute}
+                                setNotificationStatus={setNotificationStatus}
+                                currentUserID={currentUser.data.id}
+                                onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                isShareVideoStream={isShareVideoStream}
+                                isComponentReset={isComponentReset}
+                                isQuickCapture={isQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                isSound={isSound}
+                                isControl={space.controller === currentUser.data.id}
+                                isSplitView={isSplitView}
+                            />
+                        )}
                         {renderModal()}
                         {renderRightSideToolList()}
                     </div>
