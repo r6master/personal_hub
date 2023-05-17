@@ -48,6 +48,7 @@ const CamViewer = props => {
         try {
             const agora = agoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
+                document.getElementById(`${content.info.type}_${content.open_by.id}`).replaceChildren()
                 agora.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: false,

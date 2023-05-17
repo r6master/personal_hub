@@ -23,6 +23,7 @@ import {
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
+    setSocketConnectionStatus
 } from '../../actions';
 import * as types from './type';
 
@@ -52,6 +53,7 @@ export const subscribeHubSocket = (
             return;
         }
         notifyJoinSpace(space_id);
+        dispatch(setSocketConnectionStatus(true))
         if (!sender_id) {
             console.log(
                 `sender_id not exist : sender_id ${sender_id}`,
@@ -218,6 +220,7 @@ export const subscribeHubSocket = (
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
         }
+        dispatch(setSocketConnectionStatus(false))
     });
 
     socket.on('error', error => {

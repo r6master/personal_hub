@@ -393,8 +393,10 @@ const PDFViewer = props => {
 
     const findSplitScreen = () => {
         let result = 'RenderingViewer';
-        if(splitContents){
-            let idx = splitContents.findIndex(element => element.space_content_id === content.info.id);
+        if (splitContents) {
+            let idx = splitContents.findIndex(
+                element => element.space_content_id === content.info.id,
+            );
             if (idx === 0) {
                 result = 'Screen1';
             }
@@ -462,9 +464,7 @@ const PDFViewer = props => {
                             originImages.current = { ...images };
 
                             //calcuate zoom ratio
-                            const screenSize = getTargetScreenSize(
-                                findSplitScreen(),
-                            );
+                            const screenSize = getTargetScreenSize(findSplitScreen());
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
                             const totalHeight = getCumulatedHeight(pdf.numPages);
@@ -655,9 +655,7 @@ const PDFViewer = props => {
     const initFabric = (num, object, url, zoomRatio) => {
         try {
             let result = fabricObjects;
-            const screenSize = getTargetScreenSize(
-                findSplitScreen(),
-            );
+            const screenSize = getTargetScreenSize(findSplitScreen());
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
@@ -889,8 +887,6 @@ const PDFViewer = props => {
         // setTimeout(async () => {
         //     await addPages((retry ? retry : 0) + 1);
         // }, RENDERING_INTERVAL);
-
-        
     };
 
     const addPage = async targetPage => {
@@ -903,9 +899,9 @@ const PDFViewer = props => {
         isRendering.current = true;
 
         //set timer for rendering makeup
-        renderLimitTimer.current = setTimeout(()=>{
+        renderLimitTimer.current = setTimeout(() => {
             //check rendering status
-            if(isRendering.current) {
+            if (isRendering.current) {
                 isRendering.current = false;
 
                 //move to rendering queue
@@ -919,7 +915,6 @@ const PDFViewer = props => {
             }
         }, RENDERING_LIMIT);
 
-        
         await pdfDoc.current
             .getPage(targetPage)
             .then(async function (pageObject) {
@@ -944,7 +939,9 @@ const PDFViewer = props => {
                     div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
                     div.id = 'page-' + content.info.id + '-' + targetPage;
                     div.style.transform = `translateY(${
-                        (targetPage - 1) * originImages.current[targetPage].height * localZoom.current
+                        (targetPage - 1) *
+                        originImages.current[targetPage].height *
+                        localZoom.current
                     }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
@@ -1800,7 +1797,11 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup({ ...sendData, data: { points: sendData.data } });
+            notifyAddMarkup({
+                ...sendData,
+                page: parseInt(sendData.page),
+                data: { points: sendData.data },
+            });
 
             //clear sent window buffer
             setLaserBufferData();

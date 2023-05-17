@@ -2499,6 +2499,7 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    overflow: auto;
 }
 
 .BundleViewer .Viewer {
