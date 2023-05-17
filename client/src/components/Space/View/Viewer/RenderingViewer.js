@@ -40,7 +40,7 @@ const RenderingViewer = props => {
     const currentUser = useSelector(state => state.current_user.data);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
 
-    const viewerListRef = React.useRef({});
+    const [viewerList, setViewerList] = React.useState({});
 
     const [isSplitMode, setIsSplitMode] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
@@ -59,6 +59,8 @@ const RenderingViewer = props => {
         text: '',
         progress: 0,
     });
+
+    const [closeContentId, setCloseCotnentId] = React.useState();
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -118,9 +120,12 @@ const RenderingViewer = props => {
 
     const isClosingSplitScreen = React.useRef(false);
 
-    // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
         renderContents();
+    }, [space, space.contents]);
+
+    // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
+    React.useEffect(() => {
         if (!splitContents) return;
         const screen1Content = space.contents.find(
             element => element.info.id === splitContents[0].space_content_id,
@@ -214,6 +219,8 @@ const RenderingViewer = props => {
                                 isContentTabMenu ? 'ContentTabMenuOn' : null
                             }`}
                             onMouseDown={e => {
+                                e.stopPropagation();
+                                setCloseCotnentId(content.info.id);
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >
@@ -235,7 +242,8 @@ const RenderingViewer = props => {
                         PaperProps={{
                             sx: contentTapMenuStyle,
                         }}
-                        onClose={() => {
+                        onClose={(e) => {
+                            e.stopPropagation();
                             setContentTabMenuAnchor(null);
                         }}
                         anchorOrigin={{
@@ -271,7 +279,10 @@ const RenderingViewer = props => {
                                 </div>
                                 <div
                                     className="ContentTabMenuButton"
-                                    onClick={e => handleEndSplit(e, content.info.id)}
+                                    onClick={e => {
+                                        if (e) e.stopPropagation();
+                                        handleEndSplit(e);
+                                    }}
                                 >
                                     <EndSplit />
                                     <span className="Body1">End Split</span>
@@ -295,20 +306,24 @@ const RenderingViewer = props => {
             content = space.contents.find(
                 element => element.info.id === splitContents[0].space_content_id,
             );
-            if (!viewerListRef || !viewerListRef.current || !viewerListRef.current[content.info.id])
+            if (!viewerList || !viewerList[content.info.id])
                 return;
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 result.push(renderTabTitle(content));
-                result.push(...viewerListRef.current[content.info.id]);
+                result.push(viewerList[content.info.id][0]);
             } else {
                 result.push(emptyScreen);
             }
         } else {
             content = space.contents.find(element => element.info.id === space.active_content);
-            if (!viewerListRef || !viewerListRef.current || !viewerListRef.current[content.info.id])
+            if (
+                !content ||
+                !viewerList ||
+                !viewerList[content.info.id]
+            )
                 return;
             result.push(renderTabTitle(content));
-            result.push(...viewerListRef.current[content.info.id]);
+            result.push(viewerList[content.info.id][0]);
         }
         return result;
     };
@@ -325,10 +340,13 @@ const RenderingViewer = props => {
                 splitContents[1].space_content_id !== undefined &&
                 splitContents[1].space_content_id !== null
             ) {
-                if (!viewerListRef || !viewerListRef.current || !viewerListRef.current[content.info.id])
-                return;
+                if (
+                    !viewerList ||
+                    !viewerList[content.info.id]
+                )
+                    return;
                 result.push(renderTabTitle(content));
-                result.push(...viewerListRef.current[content.info.id]);
+                result.push(viewerList[content.info.id][0]);
             } else {
                 result.push(emptyScreen);
             }
@@ -339,15 +357,15 @@ const RenderingViewer = props => {
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
+        const viewers = {}
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
-
             if (
                 space.contents[i].info.type === types.IMAGE_TOOL ||
                 space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
             ) {
-                viewerListRef.current[space.contents[i].info.id] = [
+                viewers[space.contents[i].info.id] = [
                     <div
                         className={
                             space.contents[i].info.id === space.active_content
@@ -374,7 +392,7 @@ const RenderingViewer = props => {
                 ];
             }
             if (space.contents[i].info.type === types.PDF_TOOL) {
-                viewerListRef.current[space.contents[i].info.id] = [
+                viewers[space.contents[i].info.id] = [
                     <div
                         className={
                             space.contents[i].info.id === space.active_content
@@ -402,7 +420,7 @@ const RenderingViewer = props => {
             }
 
             if (space.contents[i].info.type === types.VIDEO_TOOL) {
-                viewerListRef.current[space.contents[i].info.id] = [
+                viewers[space.contents[i].info.id] = [
                     <div
                         className={
                             space.contents[i].info.id === space.active_content
@@ -428,7 +446,7 @@ const RenderingViewer = props => {
             }
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
-                viewerListRef.current[space.contents[i].info.id] = [
+                viewers[space.contents[i].info.id] = [
                     <div
                         className={
                             space.contents[i].info.id === space.active_content
@@ -451,7 +469,7 @@ const RenderingViewer = props => {
                 space.contents[i].info.type === types.MODEL_TOOL ||
                 space.contents[i].info.type === types.SCREEN_SHARE_TOOL
             ) {
-                viewerListRef.current[space.contents[i].info.id] = [
+                viewers[space.contents[i].info.id] = [
                     <div
                         className={
                             space.contents[i].info.id === space.active_content
@@ -477,6 +495,7 @@ const RenderingViewer = props => {
                 ];
             }
         }
+        setViewerList(viewers)
     };
 
     const renderContent = (content, splitScreenId) => {
@@ -642,12 +661,12 @@ const RenderingViewer = props => {
         setContentTabMenuAnchor(null);
     };
 
-    const handleEndSplit = (e, spaceContentId) => {
-        if (e) e.stopPropagation();
+    const handleEndSplit = (e) => {
         const splitContentId = splitContents.find(
-            element => element.space_content_id !== spaceContentId,
+            element => element.space_content_id !== closeContentId,
         )?.space_content_id;
         notifyRemoveSplitContent();
+        dispatch(removeSpaceSplitScreen());
         setContentTabMenuAnchor(null);
         setIsSplitMode(false);
         if (splitContentId) {
@@ -655,6 +674,7 @@ const RenderingViewer = props => {
             notifyActivateContent(content.info.id);
             dispatch(setSpaceActivatedContent(content));
         }
+        setCloseCotnentId(null)
     };
 
     const handleActiaveContent = contentId => {
@@ -681,7 +701,12 @@ const RenderingViewer = props => {
                                 handleActiaveContent(splitContents[0].space_content_id);
                         }}
                     >
-                        {isSplitMode && screen1Ref && screen1Ref.current ? (
+                        {isSplitMode &&
+                        screen1Ref &&
+                        screen1Ref.current &&
+                        viewerList &&
+                        
+                        Object.keys(viewerList).length ? (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
                         ) : (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
@@ -719,7 +744,10 @@ const RenderingViewer = props => {
                                 >
                                     {isControl && <div className="sash"></div>}
                                 </div>
-                                {screen2Ref && screen2Ref.current ? (
+                                {screen2Ref &&
+                                screen2Ref.current &&
+                                viewerList &&
+                                Object.keys(viewerList).length ? (
                                     <div className="ContentFrame">{renderScreen2Viewer()}</div>
                                 ) : (
                                     emptyScreen
