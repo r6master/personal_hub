@@ -185,22 +185,11 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
         };
 
-        if (isMobile) {
-            if (checkDeviceScreenLimit(renderingPageSize)) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: `The maximum zoom size has been exceeded.`,
-                });
-                return;
-            }
-        }
-
         //apply zoom
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
+        if (isMobile && syncData.zoom != localZoom.current) {
             syncData.top = syncData.top * (localZoom.current / syncData.zoom);
             syncData.left = syncData.left * (localZoom.current / syncData.zoom);
         }
