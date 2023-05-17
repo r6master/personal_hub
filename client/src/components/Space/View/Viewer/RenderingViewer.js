@@ -416,6 +416,7 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
+                        style={{ width: '100%', height: '100%' }}
                     >
                         <VideoViewer
                             content={space.contents[i]}
@@ -442,6 +443,7 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
+                        style={{ width: '100%', height: '100%' }}
                     >
                         <BundleViewer
                             content={space.contents[i]}
@@ -465,6 +467,7 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
+                        style={{ width: '100%', height: '100%' }}
                     >
                         <CamViewer
                             content={space.contents[i]}
@@ -484,143 +487,6 @@ const RenderingViewer = props => {
             }
         }
         setViewerList(viewers);
-    };
-
-    const renderContent = (content, splitScreenId) => {
-        let result = [];
-
-        if (!content || !content.info || !content.info.type) return;
-
-        if (
-            content.info.type === types.IMAGE_TOOL ||
-            content.info.type === types.QUICK_CAPTURE_TOOL
-        ) {
-            result.push(
-                <div
-                    className={
-                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
-                    }
-                    key={content.info.id}
-                    style={{ width: '100%', height: '100%' }}
-                >
-                    <ImageViewer
-                        content={content}
-                        isControl={space.controller === currentUser.id}
-                        isQuickCapture={isQuickCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        isNoteCapture={isNoteCapture}
-                        currentUserID={currentUser.id}
-                        setNotificationStatus={setNotificationStatus}
-                        notificationStatus={notificationStatus}
-                        isActivated={content.info.id === space.active_content}
-                        style={{ flex: 1 }}
-                        splitScreenId={splitScreenId}
-                    />
-                </div>,
-            );
-        }
-
-        if (content.info.type === types.PDF_TOOL) {
-            result.push(
-                <div
-                    className={
-                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
-                    }
-                    key={content.id}
-                    style={{ width: '100%', height: '100%' }}
-                >
-                    <PDFViewer
-                        content={content}
-                        isControl={space.controller === currentUser.id}
-                        isQuickCapture={isQuickCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        isNoteCapture={isNoteCapture}
-                        currentUserID={currentUser.id}
-                        setNotificationStatus={setNotificationStatus}
-                        notificationStatus={notificationStatus}
-                        isActivated={content.info.id === space.active_content}
-                        style={{ flex: 1 }}
-                        splitScreenId={splitScreenId}
-                    />
-                </div>,
-            );
-        }
-
-        if (content.info.type === types.VIDEO_TOOL) {
-            result.push(
-                <div
-                    className={
-                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
-                    }
-                    key={content.id}
-                    style={{ width: '100%', height: '100%' }}
-                >
-                    <VideoViewer
-                        content={content}
-                        isControl={space.controller === currentUser.id}
-                        isChapterOpen={isVideoChapterOpen}
-                        onClickChapterButton={() => setIsVideoChapterOpen(false)}
-                        isQuickCapture={isQuickCapture}
-                        isNoteCapture={isNoteCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        currentUserID={currentUser.id}
-                        setNotificationStatus={setNotificationStatus}
-                        notificationStatus={notificationStatus}
-                    />
-                </div>,
-            );
-        }
-
-        if (content.info.type === types.BUNDLE_TOOL) {
-            result.push(
-                <div
-                    className={
-                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
-                    }
-                    key={content.id}
-                    style={{ width: '100%', height: '100%' }}
-                >
-                    <BundleViewer
-                        content={content}
-                        isControl={space.controller === currentUser.id}
-                        spaceID={space.info.id}
-                        isActivated={content.info.id === space.active_content}
-                    />
-                </div>,
-            );
-        }
-
-        if (
-            content.info.type === types.AR_CAM_TOOL ||
-            content.info.type === types.MODEL_TOOL ||
-            content.info.type === types.SCREEN_SHARE_TOOL
-        ) {
-            result.push(
-                <div
-                    className={
-                        content.info.id === space.active_content ? 'ContentOn' : 'ContentOff'
-                    }
-                    key={content.id}
-                    style={{ width: '100%', height: '100%' }}
-                >
-                    <CamViewer
-                        content={content}
-                        isControl={space.controller === currentUser.id}
-                        spaceID={space.info.id}
-                        isActivated={content.info.id === space.active_content}
-                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                        isQuickCapture={isQuickCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        isNoteCapture={isNoteCapture}
-                        currentUserID={currentUser.id}
-                        setNotificationStatus={setNotificationStatus}
-                        notificationStatus={notificationStatus}
-                    />
-                </div>,
-            );
-        }
-
-        return result;
     };
 
     const emptyScreen = (
