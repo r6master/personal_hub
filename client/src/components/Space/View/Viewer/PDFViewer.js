@@ -242,7 +242,7 @@ const PDFViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.type) return;
+        if (!fabricObjects || Object.keys(fabricObjects).length <= 0 || !toolbar.type) return;
 
         if (isActivated) {
             setToolEvents(toolbar);
@@ -250,7 +250,7 @@ const PDFViewer = props => {
     }, [toolbar]);
 
     React.useEffect(() => {
-        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.type) return;
+        if (!fabricObjects || Object.keys(fabricObjects).length <= 0 || !toolbar.type) return;
 
         setToolEvents({ type: types.WAND_TOOL });
         dispatch(
