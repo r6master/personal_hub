@@ -1776,7 +1776,7 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup(sendData);
+            notifyAddMarkup({ ...sendData, data: { points: sendData.data } });
 
             //clear sent window buffer
             setLaserBufferData();
