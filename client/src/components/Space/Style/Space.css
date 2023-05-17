@@ -87,6 +87,7 @@
 
 .RenderingViewer .Screen1 .ContentFrame {
     display: flex;
+    width: 100%;
     flex: 1;
     flex-direction: column;
     position: relative;

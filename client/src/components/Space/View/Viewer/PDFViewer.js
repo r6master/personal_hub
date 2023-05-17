@@ -72,6 +72,7 @@ const PDFViewer = props => {
     const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -174,7 +175,7 @@ const PDFViewer = props => {
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { width: maxWidth, height: totalHeight },
             content.control.sync_ratio,
         );
@@ -390,6 +391,20 @@ const PDFViewer = props => {
         }
     }, [toolbar.option]);
 
+    const findSplitScreen = () => {
+        let result = 'RenderingViewer';
+        if(splitContents){
+            let idx = splitContents.findIndex(element => element.space_content_id === content.info.id);
+            if (idx === 0) {
+                result = 'Screen1';
+            }
+            if (idx === 1) {
+                result = 'Screen2';
+            }
+        }
+        return result;
+    };
+
     /** pdf render logic */
     const getPdfHandler = () => {
         return window['pdfjs-dist/build/pdf'];
@@ -448,7 +463,7 @@ const PDFViewer = props => {
 
                             //calcuate zoom ratio
                             const screenSize = getTargetScreenSize(
-                                splitScreenId ? splitScreenId : 'RenderingViewer',
+                                findSplitScreen(),
                             );
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
@@ -489,7 +504,7 @@ const PDFViewer = props => {
 
                             if (content.control.sync_ratio) {
                                 const syncData = calculateAudienceCoordSync(
-                                    splitScreenId ? splitScreenId : 'RenderingViewer',
+                                    findSplitScreen(),
                                     { width: maxWidth, height: totalHeight },
                                     content.control.sync_ratio,
                                 );
@@ -641,7 +656,7 @@ const PDFViewer = props => {
         try {
             let result = fabricObjects;
             const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'RenderingViewer',
+                findSplitScreen(),
             );
 
             let canvas = new fabric.Canvas(object.id, {
@@ -746,7 +761,7 @@ const PDFViewer = props => {
     };
 
     const updateScrollPanel = (renderingSize, zoom) => {
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'RenderingViewer');
+        const screenSize = getTargetScreenSize(findSplitScreen());
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
@@ -1648,7 +1663,7 @@ const PDFViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { width: maxRenderWidth, height: totalRenderHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1785,7 +1800,7 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup(sendData);
+            notifyAddMarkup({ ...sendData, data: { points: sendData.data } });
 
             //clear sent window buffer
             setLaserBufferData();
@@ -1959,7 +1974,7 @@ const PDFViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1984,7 +1999,7 @@ const PDFViewer = props => {
 
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'RenderingViewer');
+        const screenSize = getTargetScreenSize(findSplitScreen());
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {

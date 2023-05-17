@@ -40,6 +40,8 @@ const RenderingViewer = props => {
     const currentUser = useSelector(state => state.current_user.data);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
 
+    const [viewerList, setViewerList] = React.useState({});
+
     const [isSplitMode, setIsSplitMode] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
@@ -58,6 +60,8 @@ const RenderingViewer = props => {
         progress: 0,
     });
 
+    const [closeContentId, setCloseCotnentId] = React.useState();
+
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
         window.addEventListener('mouseup', mouseup);
@@ -65,15 +69,15 @@ const RenderingViewer = props => {
         window.addEventListener('touchend', mouseup);
 
         let prevX = e.screenX;
-        if(e.type === 'touchstart'){
-            prevX = e.touches[0].screenX
+        if (e.type === 'touchstart') {
+            prevX = e.touches[0].screenX;
         }
         const leftPanel = screen1Ref.current.getBoundingClientRect();
 
         function mousemove(e) {
             let newX = prevX - e.screenX;
-            if(e.type === 'touchmove'){
-                newX = prevX - e.touches[0].screenX
+            if (e.type === 'touchmove') {
+                newX = prevX - e.touches[0].screenX;
             }
             screen1Ref.current.style.width = leftPanel.width - newX + 'px';
         }
@@ -115,6 +119,10 @@ const RenderingViewer = props => {
     }, [space]);
 
     const isClosingSplitScreen = React.useRef(false);
+
+    React.useEffect(() => {
+        renderContents();
+    }, [space, space.contents]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
@@ -211,6 +219,8 @@ const RenderingViewer = props => {
                                 isContentTabMenu ? 'ContentTabMenuOn' : null
                             }`}
                             onMouseDown={e => {
+                                e.stopPropagation();
+                                setCloseCotnentId(content.info.id);
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >
@@ -232,7 +242,8 @@ const RenderingViewer = props => {
                         PaperProps={{
                             sx: contentTapMenuStyle,
                         }}
-                        onClose={() => {
+                        onClose={e => {
+                            e.stopPropagation();
                             setContentTabMenuAnchor(null);
                         }}
                         anchorOrigin={{
@@ -258,15 +269,19 @@ const RenderingViewer = props => {
                         ) : (
                             <div className="ContentTabMenu">
                                 <div
-                                    className={`ContentTabMenuButton ${
-                                        splitContent?.space_content_id === null ? 'Disabled' : ''
-                                    }`}
+                                    className={`ContentTabMenuButton`}
                                     onClick={handleScreenSwitch}
                                 >
                                     <Switch />
                                     <span className="Body1">Switch</span>
                                 </div>
-                                <div className="ContentTabMenuButton" onClick={handleEndSplit}>
+                                <div
+                                    className="ContentTabMenuButton"
+                                    onClick={e => {
+                                        if (e) e.stopPropagation();
+                                        handleEndSplit(e);
+                                    }}
+                                >
                                     <EndSplit />
                                     <span className="Body1">End Split</span>
                                 </div>
@@ -289,16 +304,18 @@ const RenderingViewer = props => {
             content = space.contents.find(
                 element => element.info.id === splitContents[0].space_content_id,
             );
+            if (!viewerList || !viewerList[content.info.id]) return;
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 result.push(renderTabTitle(content));
-                result.push(renderContent(content, screen1Ref?.current?.className));
+                result.push(viewerList[content.info.id][0]);
             } else {
                 result.push(emptyScreen);
             }
         } else {
             content = space.contents.find(element => element.info.id === space.active_content);
+            if (!content || !viewerList || !viewerList[content.info.id]) return;
             result.push(renderTabTitle(content));
-            result.push(renderContent(content));
+            result.push(viewerList[content.info.id][0]);
         }
         return result;
     };
@@ -315,13 +332,158 @@ const RenderingViewer = props => {
                 splitContents[1].space_content_id !== undefined &&
                 splitContents[1].space_content_id !== null
             ) {
+                if (!viewerList || !viewerList[content.info.id]) return;
                 result.push(renderTabTitle(content));
-                result.push(renderContent(content, screen2Ref?.current?.className));
+                result.push(viewerList[content.info.id][0]);
             } else {
                 result.push(emptyScreen);
             }
         }
         return result;
+    };
+
+    const renderContents = () => {
+        if (!space) return;
+        if (!space.contents) return;
+        const viewers = {};
+        for (let i = 0; i < space.contents.length; i++) {
+            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
+                return;
+            if (
+                space.contents[i].info.type === types.IMAGE_TOOL ||
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
+            ) {
+                viewers[space.contents[i].info.id] = [
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
+                        style={{ width: '100%', height: '100%' }}
+                    >
+                        <ImageViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.id}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            currentUserID={currentUser.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                            style={{ flex: 1 }}
+                            splitScreenId={null}
+                        />
+                    </div>,
+                ];
+            }
+            if (space.contents[i].info.type === types.PDF_TOOL) {
+                viewers[space.contents[i].info.id] = [
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
+                        style={{ width: '100%', height: '100%' }}
+                    >
+                        <PDFViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.id}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            currentUserID={currentUser.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                            style={{ flex: 1 }}
+                            splitScreenId={null}
+                        />
+                    </div>,
+                ];
+            }
+
+            if (space.contents[i].info.type === types.VIDEO_TOOL) {
+                viewers[space.contents[i].info.id] = [
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
+                    >
+                        <VideoViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.id}
+                            isChapterOpen={isVideoChapterOpen}
+                            onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            isQuickCapture={isQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
+                        />
+                    </div>,
+                ];
+            }
+
+            if (space.contents[i].info.type === types.BUNDLE_TOOL) {
+                viewers[space.contents[i].info.id] = [
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
+                    >
+                        <BundleViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.id}
+                            spaceID={space.info.id}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                        />
+                    </div>,
+                ];
+            }
+            if (
+                space.contents[i].info.type === types.AR_CAM_TOOL ||
+                space.contents[i].info.type === types.MODEL_TOOL ||
+                space.contents[i].info.type === types.SCREEN_SHARE_TOOL
+            ) {
+                viewers[space.contents[i].info.id] = [
+                    <div
+                        className={
+                            space.contents[i].info.id === space.active_content
+                                ? 'ContentOn'
+                                : 'ContentOff'
+                        }
+                        key={space.contents[i].info.id}
+                    >
+                        <CamViewer
+                            content={space.contents[i]}
+                            isControl={space.controller === currentUser.id}
+                            spaceID={space.info.id}
+                            isActivated={space.contents[i].info.id === space.active_content}
+                            onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            isNoteCapture={isNoteCapture}
+                            currentUserID={currentUser.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
+                        />
+                    </div>,
+                ];
+            }
+        }
+        setViewerList(viewers);
     };
 
     const renderContent = (content, splitScreenId) => {
@@ -481,6 +643,7 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
+        if (!splitContents || splitContents[1] || !splitContents[1].space_content_id) return;
         const newContents = [{ ...splitContents[1] }, { ...splitContents[0] }];
         notifyUpdateSplitContent(JSON.stringify(newContents));
         dispatch(updateSpaceSplitScreen(newContents));
@@ -488,10 +651,19 @@ const RenderingViewer = props => {
     };
 
     const handleEndSplit = e => {
-        if (e) e.stopPropagation();
+        const splitContentId = splitContents.find(
+            element => element.space_content_id !== closeContentId,
+        )?.space_content_id;
         notifyRemoveSplitContent();
+        dispatch(removeSpaceSplitScreen());
         setContentTabMenuAnchor(null);
         setIsSplitMode(false);
+        if (splitContentId) {
+            const content = space.contents.find(element => element.info.id === splitContentId);
+            notifyActivateContent(content.info.id);
+            dispatch(setSpaceActivatedContent(content));
+        }
+        setCloseCotnentId(null);
     };
 
     const handleActiaveContent = contentId => {
@@ -518,7 +690,11 @@ const RenderingViewer = props => {
                                 handleActiaveContent(splitContents[0].space_content_id);
                         }}
                     >
-                        {isSplitMode && screen1Ref && screen1Ref.current ? (
+                        {isSplitMode &&
+                        screen1Ref &&
+                        screen1Ref.current &&
+                        viewerList &&
+                        Object.keys(viewerList).length ? (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
                         ) : (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
@@ -550,11 +726,16 @@ const RenderingViewer = props => {
                                     onMouseDown={
                                         space.controller === currentUser.id ? resizer : undefined
                                     }
-                                    onTouchStart={space.controller === currentUser.id ? resizer : undefined}
+                                    onTouchStart={
+                                        space.controller === currentUser.id ? resizer : undefined
+                                    }
                                 >
                                     {isControl && <div className="sash"></div>}
                                 </div>
-                                {screen2Ref && screen2Ref.current ? (
+                                {screen2Ref &&
+                                screen2Ref.current &&
+                                viewerList &&
+                                Object.keys(viewerList).length ? (
                                     <div className="ContentFrame">{renderScreen2Viewer()}</div>
                                 ) : (
                                     emptyScreen

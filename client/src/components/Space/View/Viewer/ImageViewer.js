@@ -71,6 +71,7 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -178,7 +179,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { width, height },
             content.control.sync_ratio,
         );
@@ -360,6 +361,20 @@ const ImageViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
 
+    const findSplitScreen = () => {
+        let result = 'RenderingViewer';
+        if(splitContents){
+            let idx = splitContents.findIndex(element => element.space_content_id === content.info.id);
+            if (idx === 0) {
+                result = 'Screen1';
+            }
+            if (idx === 1) {
+                result = 'Screen2';
+            }
+        }
+        return result;
+    };
+
     // fabric canvas render
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
@@ -399,7 +414,7 @@ const ImageViewer = props => {
 
                 //calcuate zoom ratio
                 const screenSize = getTargetScreenSize(
-                    splitScreenId ? splitScreenId : 'RenderingViewer',
+                    findSplitScreen(),
                 );
 
                 //set zoom
@@ -449,7 +464,7 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        splitScreenId ? splitScreenId : 'RenderingViewer',
+                        findSplitScreen(),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
@@ -1267,7 +1282,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1326,7 +1341,7 @@ const ImageViewer = props => {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'RenderingViewer',
+                findSplitScreen(),
             );
 
             const width = originImage.current.width * localZoom.current;
@@ -1431,7 +1446,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'RenderingViewer',
+            findSplitScreen(),
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
