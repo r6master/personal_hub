@@ -108,7 +108,7 @@ const PDFViewer = props => {
     const coordSyncRatio = React.useRef({});
 
     const RENDER_WINDOW_SIZE = 5;
-    const GARBAGE_INTERVAL = 300000;
+    const GARBAGE_INTERVAL = 3000;
     const RENDERING_INTERVAL = 50;
     const RENDERING_LIMIT = 3000;
     const garbageCollectorDOM = React.useRef();
