@@ -36,9 +36,15 @@ import {
     RESET_SPACE_SELECTED_NOTE,
     UPDATE_SPACE_AGORA_USER,
     REMOVE_SPACE_AGORA_USER,
+    SET_SOCKET_CONNECTION_STATUS,
+    SET_AGORA_CONNECTION_STATUS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
+    status:{
+        is_socket_connection: false,
+        is_agora_connection: false,
+    },
     info: {
         id: null, //uuid
         title: null, //text
@@ -143,6 +149,26 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
+        case SET_SOCKET_CONNECTION_STATUS:{
+            return {
+                ...state,
+                status:{
+                    ...state.status,
+                    is_socket_connection: payload
+                },
+            };
+        };
+
+        case SET_AGORA_CONNECTION_STATUS:{
+            return {
+                ...state,
+                status:{
+                    ...state.status,
+                    is_agora_connection: payload
+                },
+            };
+        };
+        
         case SET_SPACE: {
             for (let key in payload.contents) {
                 payload.contents[key].is_follow = true;

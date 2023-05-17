@@ -37,15 +37,10 @@ import {
     testDisconnectWebrtc,
     testReconnectWebrtc,
 } from '../webrtcSocket';
-import ImageViewer from './Viewer/ImageViewer';
-import CamViewer from './Viewer/CamViewer';
-import BundleViewer from './Viewer/BundleViewer';
 import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import ScreenShare from '../../Common/Icon/ScreenShare';
 import Cam from '../../Common/Icon/Cam';
-import PDFViewer from './Viewer/PDFViewer';
-import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
@@ -70,13 +65,11 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    removeSpaceSplitScreen,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
     let restAPIPingResult = [];
-    // const splitContentsRef = React.useRef(null);
     const dispatch = useDispatch();
     const history = useHistory();
 
@@ -113,14 +106,24 @@ const Space = props => {
         text: '',
         progress: 0,
     });
-    const ref = React.useRef(null);
     const contentListRef = React.useRef(null);
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
-    const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
-    const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
-    const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
+
+    React.useEffect(() => {
+        fetchList(props.space_id);
+    }, []);
+    
+    React.useEffect(() => {
+        if (!space.status.is_socket_connection) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+            }
+            fetchList(props.space_id);
+        }
+    }, [space && space.status && space.status.is_socket_connection]);
+
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
             setIsSplitView(true);
@@ -155,11 +158,6 @@ const Space = props => {
         dispatch(updateSpaceLocalDevice(true));
     }, [space.info?.id]);
 
-    // initialize space
-    React.useEffect(() => {
-        fetchList(props.space_id);
-    }, []);
-
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
         restAPIPingResult = [];
@@ -186,18 +184,6 @@ const Space = props => {
         };
     }, [space && space.id]);
 
-    //space socket이 끊겼을때 재 연결 조치
-    React.useEffect(() => {
-        try {
-            if (space && space.id && space.isSpaceSocket === false) {
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-                }
-                fetchList(props.space_id);
-            }
-        } catch (e) {}
-    }, [space && space.isSpaceSocket]);
-
     React.useEffect(() => {
         if (isSplitView && space.controller !== currentUser.data.id) {
             setIsContentList(false);
@@ -210,7 +196,6 @@ const Space = props => {
             setIsContentList(false);
         }
     };
-    const [sampleData, setSampleData] = React.useState(null);
 
     const fetchList = async spaceId => {
         const request = await axios.put(
@@ -244,12 +229,7 @@ const Space = props => {
                 dispatch(setSpaceActivatedContent(content));
             }
             console.log(`---------------socket current user ${currentUser.data.id}`);
-            subscribeHubSocket(
-                dispatch,
-                handleOpenCloseSpaceMessage,
-                true,
-                handleSetChatData,
-            );
+            subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
             setNotificationStatus({
                 open: true,
@@ -691,7 +671,7 @@ const Space = props => {
         ) {
             result.push(
                 <SideToolButton
-                key={`${content.info.id}-follow_icon`}
+                    key={`${content.info.id}-follow_icon`}
                     onClick={() => {
                         dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
                     }}
@@ -737,7 +717,7 @@ const Space = props => {
                 {!isNotes && !isNoteCapture && !isChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
-                        key={`chat_icon`}
+                            key={`chat_icon`}
                             onClick={handleChatClick}
                             isActive={isChat}
                             activeColor={'#2D3E60'}
@@ -746,7 +726,7 @@ const Space = props => {
                         />
                         {
                             <SideToolButton
-                            key={`note_icon`}
+                                key={`note_icon`}
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
@@ -780,8 +760,8 @@ const Space = props => {
                         }
                         {
                             <SideToolButton
-                            key={`qc_icon`}
-                                onClick={() => setIsQuickCapture(true)}
+                                key={`qc_icon`}
+                                onClick={handleChangeQuickcapture}
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
@@ -846,12 +826,15 @@ const Space = props => {
                         isOpen={isAttendeesModal}
                         space={space}
                         onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                        sampleData={sampleData}
                     />
                 ) : null}
             </>
         );
     };
+
+    const handleChangeQuickcapture = () =>{
+        setIsQuickCapture(!isQuickCapture)
+    }
 
     /** Safari가 13+ 버전 이상인지 체크 **/
     const isSafariOver13 =
@@ -889,7 +872,6 @@ const Space = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         if (isNotes) setIsNotes(false);
 
-        setIsContentTabMenu(false);
         setIsSplitView(!isSplitView);
 
         const split_screen = [
@@ -980,19 +962,6 @@ const Space = props => {
                             <div className="ExitContainer">
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
-                                        onClick={() => testRestApi(sampleData)}
-                                        icon={null}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="3.688rem"
-                                        height="1.875rem"
-                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                        title="RestAPI Ping"
-                                        fontSize="10px"
-                                    />
-                                )}
-                                {process.env.REACT_APP_START_TYPE === 'development' && (
-                                    <BaseFrameButton
                                         onClick={testDisconnect}
                                         icon={null}
                                         isOutlined={false}
@@ -1034,96 +1003,16 @@ const Space = props => {
                         {renderContentContainer()}
                         <RenderingViewer
                             onSplitView={handleSplitView}
-                            isQuickCapture-={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={handleChangeQuickcapture}
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            setIsSplitView={setIsSplitView}
+                            notificationStatus={notificationStatus}
+                            setNotificationStatus={setNotificationStatus}
                         />
-                        {/* <div ref={ref} className="ContentsScreen">
-                            {!isSplitView && !space.active_content && (
-                                <>
-                                    <img
-                                        alt="temp-screen"
-                                        id="EmptyScreen"
-                                        src="/icon/EmptySpace.png"
-                                    />
-                                    {renderNoteScreen()}
-                                </>
-                            )}
-                            <div
-                                className="Contents"
-                                style={{
-                                    display:
-                                        space && space.contents && space.contents.length > 0
-                                            ? 'flex'
-                                            : 'none',
-                                    flexDirection:
-                                        space &&
-                                        space.contents &&
-                                        space.contents.length > 0 &&
-                                        !isSplitView
-                                            ? 'column'
-                                            : 'none',
-                                }}
-                            >
-                                {isSplitView ? (
-                                    <>{renderSplitViewer()}</>
-                                ) : (
-                                    <>
-                                        <div className="ContentTab">
-                                            {space.controller === currentUser.data.id ? (
-                                                <div
-                                                    className={`ContentTabButton ${
-                                                        isContentTabMenu ? 'ContentTabMenuOn' : null
-                                                    }`}
-                                                    onMouseDown={e => {
-                                                        setContentTabMenuAnchor(e.currentTarget);
-                                                    }}
-                                                >
-                                                    <MeatBallsMenu color="#E6E6E6" />
-                                                </div>
-                                            ) : (
-                                                <div style={{ height: '24px' }}></div>
-                                            )}
-                                            {renderTabTitle()}
-                                            <Popover
-                                                open={isContentTabMenuOpen}
-                                                anchorEl={contentTabMenuAnchor}
-                                                PaperProps={{
-                                                    sx: contentTapMenuStyle,
-                                                }}
-                                                onClose={() => {
-                                                    setContentTabMenuAnchor(null);
-                                                }}
-                                                anchorOrigin={{
-                                                    vertical: 'bottom',
-                                                    horizontal: 'center',
-                                                }}
-                                                transformOrigin={{
-                                                    vertical: 'top',
-                                                    horizontal: 'center',
-                                                }}
-                                            >
-                                                <div
-                                                    className="ContentTabMenuButton"
-                                                    onClick={() => {
-                                                        handleSplitView();
-                                                        setContentTabMenuAnchor(null);
-                                                    }}
-                                                >
-                                                    <SplitViewIcon />
-                                                    <span className="Body1">Split view</span>
-                                                </div>
-                                            </Popover>
-                                        </div>
-                                        {renderContents()}
-                                    </>
-                                )}
-                                {renderNoteScreen()}
-                            </div>
-                        </div> */}
                         {renderNoteScreen()}
                         {space && space.info.id && (
                             <WebRTC
@@ -1135,7 +1024,7 @@ const Space = props => {
                                 isComponentReset={isComponentReset}
                                 isQuickCapture={isQuickCapture}
                                 isNoteCapture={isNoteCapture}
-                                setIsQuickCapture={setIsQuickCapture}
+                                setIsQuickCapture={handleChangeQuickcapture}
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}

@@ -120,6 +120,10 @@ const WebRTC = props => {
                 });
             });
 
+            agoraEngine.current.on('ConnectionStateChanged', (newState, reason) => {
+                console.log('reason', reason);
+            });
+
             await agoraEngine.current.publish(localTracks.current.audioTrack);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -295,7 +299,12 @@ const WebRTC = props => {
         const localContent = contents.find(element => element.open_by.id === currentUserID);
         if (!localContent) {
             onOpenShareVideoSteam(false);
-            if (localTracks.current.videoTrack && agoraUser[agoraUid.current].videoTrack) {
+            if (
+                localTracks.current &&
+                localTracks.current.videoTrack &&
+                agoraUser[agoraUid.current] &&
+                agoraUser[agoraUid.current].videoTrack
+            ) {
                 await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                 localTracks.current.videoTrack.close();
                 updateAgoraInfo({

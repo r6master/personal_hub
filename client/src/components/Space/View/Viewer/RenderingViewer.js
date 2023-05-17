@@ -34,6 +34,9 @@ const RenderingViewer = props => {
         isVideoChapterOpen,
         setIsVideoChapterOpen,
         handleOpenShareVideoSteam,
+        setIsSplitView,
+        notificationStatus,
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -51,14 +54,6 @@ const RenderingViewer = props => {
     const renderingViewerRef = React.useRef();
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
 
     const [closeContentId, setCloseCotnentId] = React.useState();
 
@@ -79,7 +74,11 @@ const RenderingViewer = props => {
             if (e.type === 'touchmove') {
                 newX = prevX - e.touches[0].screenX;
             }
-            screen1Ref.current.style.width = leftPanel.width - newX + 'px';
+
+            const renderingViewer = renderingViewerRef.current?.clientWidth;
+            if ((leftPanel.width - newX) / renderingViewer <= 0.8)
+                screen1Ref.current.style.width =
+                    ((leftPanel.width - newX) / renderingViewer) * 100 + '%';
         }
 
         function mouseup() {
@@ -105,6 +104,10 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
+        setIsSplitView(isSplitMode);
+    }, [isSplitMode]);
+
+    React.useEffect(() => {
         if (currentUser.id === space.controller) {
             setIsControl(true);
         } else {
@@ -122,7 +125,7 @@ const RenderingViewer = props => {
 
     React.useEffect(() => {
         renderContents();
-    }, [space, space.contents]);
+    }, [space, space.contents, isQuickCapture, isNoteCapture, notificationStatus]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
@@ -198,7 +201,7 @@ const RenderingViewer = props => {
 
         notifyUpdateSplitContent(JSON.stringify(contents));
         dispatch(updateSpaceSplitScreen(contents));
-    }, [space?.active_content]);
+    }, [space?.active_content, splitContents]);
 
     const renderTabTitle = content => {
         const splitContent = splitContents?.find(
@@ -509,7 +512,7 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
-        if (!splitContents || splitContents[1] || !splitContents[1].space_content_id) return;
+        if (!splitContents || !splitContents[1] || !splitContents[1].space_content_id) return;
         const newContents = [{ ...splitContents[1] }, { ...splitContents[0] }];
         notifyUpdateSplitContent(JSON.stringify(newContents));
         dispatch(updateSpaceSplitScreen(newContents));

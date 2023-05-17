@@ -2144,3 +2144,13 @@ export const setSpaceContentIsFollow = (id, is_follow) => ({
         is_follow: is_follow,
     },
 });
+
+export const setSocketConnectionStatus = isSocektConnection => ({
+    type: types.SET_SOCKET_CONNECTION_STATUS,
+    payload: isSocektConnection,
+});
+
+export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
+    type: types.SET_AGORA_CONNECTION_STATUS,
+    payload: isAgoraConnectionStatus,
+});
