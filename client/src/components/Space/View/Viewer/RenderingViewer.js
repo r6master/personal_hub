@@ -242,7 +242,7 @@ const RenderingViewer = props => {
                         PaperProps={{
                             sx: contentTapMenuStyle,
                         }}
-                        onClose={(e) => {
+                        onClose={e => {
                             e.stopPropagation();
                             setContentTabMenuAnchor(null);
                         }}
@@ -269,9 +269,7 @@ const RenderingViewer = props => {
                         ) : (
                             <div className="ContentTabMenu">
                                 <div
-                                    className={`ContentTabMenuButton ${
-                                        splitContent?.space_content_id === null ? 'Disabled' : ''
-                                    }`}
+                                    className={`ContentTabMenuButton`}
                                     onClick={handleScreenSwitch}
                                 >
                                     <Switch />
@@ -306,8 +304,7 @@ const RenderingViewer = props => {
             content = space.contents.find(
                 element => element.info.id === splitContents[0].space_content_id,
             );
-            if (!viewerList || !viewerList[content.info.id])
-                return;
+            if (!viewerList || !viewerList[content.info.id]) return;
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 result.push(renderTabTitle(content));
                 result.push(viewerList[content.info.id][0]);
@@ -316,12 +313,7 @@ const RenderingViewer = props => {
             }
         } else {
             content = space.contents.find(element => element.info.id === space.active_content);
-            if (
-                !content ||
-                !viewerList ||
-                !viewerList[content.info.id]
-            )
-                return;
+            if (!content || !viewerList || !viewerList[content.info.id]) return;
             result.push(renderTabTitle(content));
             result.push(viewerList[content.info.id][0]);
         }
@@ -340,11 +332,7 @@ const RenderingViewer = props => {
                 splitContents[1].space_content_id !== undefined &&
                 splitContents[1].space_content_id !== null
             ) {
-                if (
-                    !viewerList ||
-                    !viewerList[content.info.id]
-                )
-                    return;
+                if (!viewerList || !viewerList[content.info.id]) return;
                 result.push(renderTabTitle(content));
                 result.push(viewerList[content.info.id][0]);
             } else {
@@ -357,7 +345,7 @@ const RenderingViewer = props => {
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
-        const viewers = {}
+        const viewers = {};
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
@@ -495,7 +483,7 @@ const RenderingViewer = props => {
                 ];
             }
         }
-        setViewerList(viewers)
+        setViewerList(viewers);
     };
 
     const renderContent = (content, splitScreenId) => {
@@ -655,13 +643,14 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
+        if (!splitContents || splitContents[1] || !splitContents[1].space_content_id) return;
         const newContents = [{ ...splitContents[1] }, { ...splitContents[0] }];
         notifyUpdateSplitContent(JSON.stringify(newContents));
         dispatch(updateSpaceSplitScreen(newContents));
         setContentTabMenuAnchor(null);
     };
 
-    const handleEndSplit = (e) => {
+    const handleEndSplit = e => {
         const splitContentId = splitContents.find(
             element => element.space_content_id !== closeContentId,
         )?.space_content_id;
@@ -674,7 +663,7 @@ const RenderingViewer = props => {
             notifyActivateContent(content.info.id);
             dispatch(setSpaceActivatedContent(content));
         }
-        setCloseCotnentId(null)
+        setCloseCotnentId(null);
     };
 
     const handleActiaveContent = contentId => {
@@ -705,7 +694,6 @@ const RenderingViewer = props => {
                         screen1Ref &&
                         screen1Ref.current &&
                         viewerList &&
-                        
                         Object.keys(viewerList).length ? (
                             <div className="ContentFrame">{renderScreen1Viewer()}</div>
                         ) : (
