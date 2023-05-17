@@ -304,7 +304,7 @@ const RenderingViewer = props => {
             content = space.contents.find(
                 element => element.info.id === splitContents[0].space_content_id,
             );
-            if (!viewerList || !viewerList[content.info.id]) return;
+            if (!content || !viewerList || !viewerList[content.info.id]) return;
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 result.push(renderTabTitle(content));
                 result.push(viewerList[content.info.id][0]);
