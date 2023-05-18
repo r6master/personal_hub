@@ -171,28 +171,8 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
                 canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
-            let transform = '';
-
-            if (renderingSize.width > screenSize.width) {
-                canvas.style.left = '0px';
-
-                canvas.style.transform = canvas.style.transform + ' translateX(0%)';
-            } else {
-                canvas.style.left = '50%';
-
-                transform += 'translateX(-50%)';
-            }
-
-            if (renderingSize.height > screenSize.height) {
-                canvas.style.top = '0px';
-
-                canvas.style.transform = canvas.style.transform + ' translateY(0%)';
-            } else {
-                canvas.style.top = '50%';
-
-                transform += 'translateY(-50%)';
-            }
-            canvas.style.transform = transform;
+            canvas.style.left = '0px';
+            canvas.style.transform = 'translateX(0%)';
         }
     } catch (error) {
         console.log(error.message);
@@ -248,7 +228,7 @@ export const setScrollPosition = (targetDOM, targetPosition) => {
 };
 
 export const checkDeviceScreenLimit = renderingPageSize => {
-    const LIMIT_SIZE = 4096;
+    const LIMIT_SIZE = 2048;
 
     let isRistrict = false;
 
