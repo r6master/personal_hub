@@ -483,7 +483,7 @@ const PDFViewer = props => {
                             scrollDiv.style.zIndex = 0;
 
                             const scrollPage = getScrollPage(pdfViewerRef.current);
-                            renderPages(scrollPage);
+                            renderPages(scrollPage, { type: types.WAND_TOOL, option: null, } );
                             dispatch(
                                 setSpaceToolBar({
                                     type: types.WAND_TOOL,
@@ -643,7 +643,7 @@ const PDFViewer = props => {
     };
 
     // fabric canvas render
-    const initFabric = (num, object, url, zoomRatio) => {
+    const initFabric = (num, object, url, zoomRatio, tool) => {
         try {
             let result = fabricObjects;
             const screenSize = getTargetScreenSize(findSplitScreen());
@@ -693,7 +693,6 @@ const PDFViewer = props => {
                             addObject(canvas, markup_data, markup.data.page);
                         });
                     }
-                    let tool = toolbar && toolbar.type ? toolbar : { type: types.WAND_TOOL };
                     setToolEvent(tool, canvas);
                     canvas.renderAll();
                     result[num] = canvas;
@@ -792,7 +791,7 @@ const PDFViewer = props => {
                 dispatch(setSpaceContentControlPage(content.info.id, page));
 
                 //render page
-                renderPages(page);
+                renderPages(page, toolbar);
             }
 
             isUpdated = true;
@@ -802,7 +801,7 @@ const PDFViewer = props => {
         return isUpdated;
     };
 
-    const renderPages = async targetPage => {
+    const renderPages = async (targetPage, tool) => {
         if (!targetPage) return;
 
         try {
@@ -831,7 +830,7 @@ const PDFViewer = props => {
                 console.log(
                     `initiate render queue for page ${targetPage} and QUEUE : ${renderQueue.current.toString()}`,
                 );
-                await addPages();
+                await addPages(tool);
             }
 
             //3. remove unnecessary paegs
@@ -849,7 +848,7 @@ const PDFViewer = props => {
         }
     };
 
-    const addPages = async retry => {
+    const addPages = async (tool) => {
         // console.log(`renderQUEUE completed with ${retry ? retry : 1} attempts`);
         //queue end condition
         if (renderQueue.current.length == 0) {
@@ -859,7 +858,7 @@ const PDFViewer = props => {
         //add page
         if (!isRendering.current) {
             const page = renderQueue.current.shift();
-            await addPage(page);
+            await addPage(page, tool);
 
             //check if the rendered page is still valid
             const currentWindow = calculateRenderWindow(
@@ -881,7 +880,7 @@ const PDFViewer = props => {
         // }, RENDERING_INTERVAL);
     };
 
-    const addPage = async targetPage => {
+    const addPage = async (targetPage, tool) => {
         if (!pdfDoc.current) {
             return;
         }
@@ -900,7 +899,7 @@ const PDFViewer = props => {
                 renderQueue.current.push(targetPage);
 
                 if (renderQueue.current.length > 0) {
-                    addPages();
+                    addPages(tool);
                 }
 
                 console.log(`[${targetPage}] page rendering failed, move it to render queue`);
@@ -938,14 +937,14 @@ const PDFViewer = props => {
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
-                    initFabric(targetPage, canvas, canvas.toDataURL(), localZoom.current);
+                    initFabric(targetPage, canvas, canvas.toDataURL(), localZoom.current, tool);
 
                     isRendering.current = false;
                     clearTimeout(renderLimitTimer.current);
                     renderLimitTimer.current = null;
 
                     if (renderQueue.current.length > 0) {
-                        addPages();
+                        addPages(tool);
                     }
                 });
             })
@@ -1178,7 +1177,7 @@ const PDFViewer = props => {
 
             localPan.current.top = renderScrolTop;
             updatePageInfo({ currentScrollTop: renderScrolTop });
-            renderPages(parseInt(value));
+            renderPages(parseInt(value), toolbar);
 
             //scroll to page
             pdfViewerRef.current.scrollTop = renderScrolTop;
