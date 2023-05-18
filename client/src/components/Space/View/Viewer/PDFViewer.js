@@ -1799,8 +1799,7 @@ const PDFViewer = props => {
             //send data
             notifyAddMarkup({
                 ...sendData,
-                page: parseInt(sendData.page),
-                data: { points: sendData.data },
+                data: { page: parseInt(sendData.page), points: sendData.data },
             });
 
             //clear sent window buffer

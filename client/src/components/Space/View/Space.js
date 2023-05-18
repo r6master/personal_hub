@@ -24,6 +24,7 @@ import {
     notifyActivateContent,
     notifyUpdateSplitContent,
     notifyRemoveSplitContent,
+    socketDisconnect
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -113,8 +114,12 @@ const Space = props => {
 
     React.useEffect(() => {
         fetchList(props.space_id);
+        return () => {
+            socketDisconnect();
+            dispatch(resetSpace());
+        };
     }, []);
-    
+
     React.useEffect(() => {
         if (!space.status.is_socket_connection) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -832,9 +837,9 @@ const Space = props => {
         );
     };
 
-    const handleChangeQuickcapture = () =>{
-        setIsQuickCapture(!isQuickCapture)
-    }
+    const handleChangeQuickcapture = () => {
+        setIsQuickCapture(!isQuickCapture);
+    };
 
     /** Safari가 13+ 버전 이상인지 체크 **/
     const isSafariOver13 =
