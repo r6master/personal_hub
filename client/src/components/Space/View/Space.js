@@ -24,6 +24,7 @@ import {
     notifyActivateContent,
     notifyUpdateSplitContent,
     notifyRemoveSplitContent,
+    socketDisconnect,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -113,8 +114,12 @@ const Space = props => {
 
     React.useEffect(() => {
         fetchList(props.space_id);
+        return () => {
+            socketDisconnect();
+            dispatch(resetSpace());
+        };
     }, []);
-    
+
     React.useEffect(() => {
         if (!space.status.is_socket_connection) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -832,9 +837,9 @@ const Space = props => {
         );
     };
 
-    const handleChangeQuickcapture = () =>{
-        setIsQuickCapture(!isQuickCapture)
-    }
+    const handleChangeQuickcapture = () => {
+        setIsQuickCapture(!isQuickCapture);
+    };
 
     /** Safari가 13+ 버전 이상인지 체크 **/
     const isSafariOver13 =
@@ -1001,19 +1006,23 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        <RenderingViewer
-                            onSplitView={handleSplitView}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={handleChangeQuickcapture}
-                            isNoteCapture={isNoteCapture}
-                            isVideoChapterOpen={isVideoChapterOpen}
-                            setIsVideoChapterOpen={setIsVideoChapterOpen}
-                            handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            setIsSplitView={setIsSplitView}
-                            notificationStatus={notificationStatus}
-                            setNotificationStatus={setNotificationStatus}
-                        />
-                        {renderNoteScreen()}
+                        {space.notes.selected_note && space.notes.selected_note.id ? (
+                            <img className="NoteImage" src={space.notes.selected_note.url} />
+                        ) : (
+                            <RenderingViewer
+                                onSplitView={handleSplitView}
+                                isQuickCapture={isQuickCapture}
+                                setIsQuickCapture={handleChangeQuickcapture}
+                                isNoteCapture={isNoteCapture}
+                                isVideoChapterOpen={isVideoChapterOpen}
+                                setIsVideoChapterOpen={setIsVideoChapterOpen}
+                                handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                setIsSplitView={setIsSplitView}
+                                notificationStatus={notificationStatus}
+                                setNotificationStatus={setNotificationStatus}
+                            />
+                        )}
+
                         {space && space.info.id && (
                             <WebRTC
                                 isMute={isMute}

@@ -1811,8 +1811,18 @@ const query = {
     group_id,
     limit,
     keyword
-  ) =>
-    pool.query(
+  ) => {
+    console.log(`
+    SELECT id, first_name, last_name, email, profile_url
+    FROM
+    get_assignable_user_list(${user_id}, ${privacy_level_text}, ${group_id})
+    WHERE 
+        LOWER(first_name) like LOWER('%${keyword}%') OR
+        LOWER(last_name) like LOWER('%${keyword}%') OR
+        LOWER(email) like LOWER('%${keyword}%')
+    LIMIT ${limit}
+    `);
+    return pool.query(
       `
         SELECT id, first_name, last_name, email, profile_url
         FROM
@@ -1824,7 +1834,8 @@ const query = {
         LIMIT $3
         `,
       [user_id, privacy_level_text, limit]
-    ),
+    );
+  },
   get_guide_group_by_guide_id: (guide_id) =>
     pool.query(
       `

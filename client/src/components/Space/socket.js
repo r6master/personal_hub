@@ -147,7 +147,7 @@ export const subscribeHubSocket = (
             dispatch(
                 setSpaceContentMarkupLaser({
                     space_content_id: transaction.data.space_content_id,
-                    page: transaction.data.page,
+                    page: transaction.data.data.page,
                     data: transaction.data.data.points,
                 }),
             );
@@ -220,7 +220,9 @@ export const subscribeHubSocket = (
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
         }
-        dispatch(setSocketConnectionStatus(false))
+        if(dispatch){
+            dispatch(setSocketConnectionStatus(false))
+        }
     });
 
     socket.on('error', error => {

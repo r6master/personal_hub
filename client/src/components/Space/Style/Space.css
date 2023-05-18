@@ -19,10 +19,6 @@
 }
 
 .NoteImage {
-    position: absolute;
-    z-index: 90;
-    left: 0;
-    top: 0;
     object-fit: scale-down;
     background: #f4f4f4;
 }
@@ -1202,8 +1198,7 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: auto;
-    /* padding: 0px 20px; */
+    height: 792px;
 }
 
 .SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchBox {
@@ -1267,7 +1262,7 @@ button.PenSizeFrame:nth-last-child {
 .SpaceModalFrame .SpaceContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
-    height: 684px;
+    height: auto;
     flex-wrap: wrap;
     gap: 40px;
     padding-left: 4px;
@@ -1280,10 +1275,14 @@ button.PenSizeFrame:nth-last-child {
 }
 
 @media (max-height: 900px) {
+    .SpaceModalFrame .SpaceContentsSearchContainer {
+        height: 547px;
+    }
+
     .SpaceModalFrame .SpaceContentsSearchContainer .Table {
         display: flex;
         flex-direction: column;
-        height: 439px;
+        height: auto;
     }
 
     .SpaceModalFrame .SpaceContentsSearchContainer .Card {
@@ -1292,8 +1291,6 @@ button.PenSizeFrame:nth-last-child {
         height: 439px;
         flex-wrap: wrap;
         gap: 40px;
-        /* padding-left: 28.5px;
-        padding-right: 28.5px; */
     }
 }
 
@@ -2497,8 +2494,8 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     overflow: auto;
 }
 

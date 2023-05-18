@@ -516,7 +516,13 @@ const ImageViewer = props => {
     const setToolEvent = (tool, fCanvas) => {
         try {
             if (!isControl) return;
-            fCanvas.discardActiveObject();
+            if (tool.type !== types.TEXT_TOOL) {
+                fCanvas.discardActiveObject();
+                setTextSubToolOption({
+                    ...textSubToolOption,
+                    object: null,
+                });
+            }
             eventOff(fCanvas);
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
@@ -737,10 +743,6 @@ const ImageViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
-        setTextSubToolOption({
-            ...textSubToolOption,
-            object: null,
-        });
     };
 
     /** text transform control ui mapping */
@@ -815,6 +817,12 @@ const ImageViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
+        if (e.target.type === 'text' && e.target.text) {
+            setTextSubToolOption({
+                ...textSubToolOption,
+                object: null,
+            });
+        }
     };
 
     const eventConvertData = e => {
@@ -980,8 +988,8 @@ const ImageViewer = props => {
     const handleAddText = event => {
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleTextTransform(event);
             handleObjectTransform(event);
+            handleTextTransform(event);
             return;
         }
         let target = new fabric.IText('', {

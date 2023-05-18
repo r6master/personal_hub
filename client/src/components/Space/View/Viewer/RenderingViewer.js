@@ -138,7 +138,10 @@ const RenderingViewer = props => {
         );
 
         if ((space.contents.length === 0 && isSplitMode) || !screen1Content || !screen2Content) {
-            isClosingSplitScreen.current = true;
+            if (space.controller === currentUser.id) {
+                isClosingSplitScreen.current = true;
+            }
+
             if (screen1Content) {
                 notifyActivateContent(screen1Content.info.id);
             }
@@ -177,7 +180,7 @@ const RenderingViewer = props => {
             !contents.find(element => element.space_content_id === space?.active_content)
         ) {
             idx = contents.findIndex(element => element.isActivated);
-            contents[idx].isActivated = true;
+            if (contents[idx]) contents[idx].space_content_id = space?.active_content;
         } else if (
             idx === -1 &&
             contents.find(element => element.space_content_id === space?.active_content)
