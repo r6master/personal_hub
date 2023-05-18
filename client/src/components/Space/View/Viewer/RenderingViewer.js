@@ -138,7 +138,10 @@ const RenderingViewer = props => {
         );
 
         if ((space.contents.length === 0 && isSplitMode) || !screen1Content || !screen2Content) {
-            isClosingSplitScreen.current = true;
+            if(space.controller === currentUser.id){
+                isClosingSplitScreen.current = true;
+            }
+            
             if (screen1Content) {
                 notifyActivateContent(screen1Content.info.id);
             }
