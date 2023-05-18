@@ -19,10 +19,6 @@
 }
 
 .NoteImage {
-    position: absolute;
-    z-index: 90;
-    left: 0;
-    top: 0;
     object-fit: scale-down;
     background: #f4f4f4;
 }

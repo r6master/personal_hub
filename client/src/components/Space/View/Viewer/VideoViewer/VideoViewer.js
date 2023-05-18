@@ -165,7 +165,9 @@ const VideoViewer = props => {
     React.useEffect(() => {
         if (isControl) return;
         if (content.control.timeline !== timeLine.currentTime) {
-            console.log(`sync time: ${content.control.timeline}, local time: ${timeLine.currentTime}`)
+            console.log(
+                `sync time: ${content.control.timeline}, local time: ${timeLine.currentTime}`,
+            );
             applyControl(content.control);
         }
     }, [content.control]);
@@ -523,7 +525,10 @@ const VideoViewer = props => {
         const observedVideoElement = ref && ref.current;
 
         if (observedVideoElement) {
-            applyControl({ is_play: isPlay, timeline: timeLine.currentTime });
+            applyControl({
+                is_play: isPlay,
+                timeline: content.control.timeline ? content.control.timeline : 0,
+            });
             setTimeLine({
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
@@ -633,7 +638,7 @@ const VideoViewer = props => {
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
-        
+
         if (observedVideoElement) {
             checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.sub_contents);
 
@@ -698,7 +703,7 @@ const VideoViewer = props => {
         try {
             const observedVideoElement = ref && ref.current;
             if (element.is_play === true) {
-                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 0.5 ) {
+                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 0.5) {
                     observedVideoElement.currentTime = element.timeline;
                 }
                 observedVideoElement.play();
