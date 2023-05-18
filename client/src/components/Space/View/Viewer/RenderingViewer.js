@@ -180,7 +180,7 @@ const RenderingViewer = props => {
             !contents.find(element => element.space_content_id === space?.active_content)
         ) {
             idx = contents.findIndex(element => element.isActivated);
-            contents[idx].space_content_id = space?.active_content;
+            contents[idx]?.space_content_id = space?.active_content;
         } else if (
             idx === -1 &&
             contents.find(element => element.space_content_id === space?.active_content)
