@@ -185,22 +185,11 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
         };
 
-        if (isMobile) {
-            if (checkDeviceScreenLimit(renderingPageSize)) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: `The maximum zoom size has been exceeded.`,
-                });
-                return;
-            }
-        }
-
         //apply zoom
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
+        if (isMobile && syncData.zoom != localZoom.current) {
             syncData.top = syncData.top * (localZoom.current / syncData.zoom);
             syncData.left = syncData.left * (localZoom.current / syncData.zoom);
         }
@@ -615,25 +604,27 @@ const PDFViewer = props => {
             const minPage = 1;
 
             let leftWindow, rightWindow;
-            //calculaet left window
-            leftWindow = targetPage - halfWindow;
 
+            //calculaet left window
+            if(maxPage == targetPage && maxPage > RENDER_WINDOW_SIZE) {
+                leftWindow = targetPage - RENDER_WINDOW_SIZE + 1;
+            } else {
+                leftWindow = targetPage - halfWindow;
+            }
+            
             if (leftWindow < minPage) {
                 //adjust left
-                leftWindow = minPage;
+                // leftWindow = minPage;
 
                 //calculate right
                 rightWindow = leftWindow + RENDER_WINDOW_SIZE - 1;
             } else {
                 //calculate right
                 rightWindow = targetPage + halfWindow;
-
-                if (rightWindow > maxPage) {
-                    //adjust right
-                    rightWindow = maxPage;
-                }
             }
 
+            //total page boundray adjustment
+            leftWindow = Math.max(minPage, leftWindow);
             rightWindow = Math.min(maxPage, rightWindow);
 
             if (leftWindow && rightWindow) {
@@ -735,7 +726,6 @@ const PDFViewer = props => {
     };
 
     const applyZoom = async targetZoom => {
-        // if (targetZoom == localZoom.current) return;
         if (
             !originImages.current ||
             Object.keys(originImages.current).length === 0 ||
@@ -794,6 +784,8 @@ const PDFViewer = props => {
             //get current page
             const page = getScrollPage(pdfViewerRef.current);
 
+            console.log(`scroll to page [${page}]`);
+            
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
                 //request to update page number on toolbar
@@ -1175,8 +1167,10 @@ const PDFViewer = props => {
 
     const handleControlPage = value => {
         try {
+            console.log(`[${value}] page change requested`);
+
             setIsSendPan(false);
-            const renderScrolTop = getCumulatedHeight(value) * localZoom.current;
+            const renderScrolTop = getCumulatedHeight(value-1) * localZoom.current;
 
             localPan.current.top = renderScrolTop;
             updatePageInfo({ currentScrollTop: renderScrolTop });
@@ -1585,21 +1579,24 @@ const PDFViewer = props => {
         let page = 1;
 
         // make page boundary index
-        for (let i = 1; i <= pageInfo.current.totalPage; i++) {
+        for (let i = 1; i <= pageInfo.current.totalPage; i++) {    
             if (originImages.current[i]) {
                 const targetPageSize = originImages.current[i].height * localZoom.current;
 
-                if (
-                    verticalScrollCenter >= pageBoundIndex &&
-                    verticalScrollCenter < pageBoundIndex + targetPageSize
-                ) {
+                if (verticalScrollCenter >= pageBoundIndex && verticalScrollCenter < pageBoundIndex + targetPageSize) {
                     page = i;
                     break;
                 } else {
                     pageBoundIndex += targetPageSize;
                 }
             }
+
+            if (i == pageInfo.current.totalPage) {
+                console.log(`scroll exceed max page`);
+                page = i;
+            }
         }
+
         return page;
     };
 
@@ -1613,8 +1610,6 @@ const PDFViewer = props => {
                 height += targetPageSize;
             }
         }
-        // 전체에서 첫 페이지 높이 만큼 빼기
-        height = height - originImages.current[1].height;
         return height;
     };
 
