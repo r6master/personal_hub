@@ -91,6 +91,7 @@ const PDFViewer = props => {
     const laser = React.useRef([]);
     const renderLimitTimer = React.useRef();
     const isRendering = React.useRef(false);
+    const isInitialized = React.useRef(false);
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
     const isEventControl = React.useRef(false);
@@ -491,21 +492,6 @@ const PDFViewer = props => {
                                 }),
                             );
 
-                            if (content.control.sync_ratio) {
-                                const syncData = calculateAudienceCoordSync(
-                                    findSplitScreen(),
-                                    { width: maxWidth, height: totalHeight },
-                                    content.control.sync_ratio,
-                                );
-
-                                if (
-                                    content.control.sync_ratio.width > 1 &&
-                                    content.control.sync_ratio.height > 1
-                                )
-                                    applyZoom(syncData.zoom);
-                                applyScroll(syncData);
-                            }
-
                             setIsLoading(false);
                         }
                     } catch (error) {
@@ -871,13 +857,7 @@ const PDFViewer = props => {
                     `add unnessary page to destroy queue : ${page} for window [${currentWindow.toString()}]-> DQ : ${destroyQueue.current.toString()}`,
                 );
             }
-
-            // await addPages((retry ? retry : 0) + 1);
         }
-
-        // setTimeout(async () => {
-        //     await addPages((retry ? retry : 0) + 1);
-        // }, RENDERING_INTERVAL);
     };
 
     const addPage = async (targetPage, tool) => {
@@ -945,6 +925,28 @@ const PDFViewer = props => {
 
                     if (renderQueue.current.length > 0) {
                         addPages(tool);
+                    } else {
+                        // check first time init
+                        if(!isInitialized.current && content.control.sync_ratio) {
+                            isInitialized.current = true;
+
+                            //scroll
+                            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+                            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+
+                            const syncData = calculateAudienceCoordSync(
+                                findSplitScreen(),
+                                { width: maxWidth, height: totalHeight },
+                                content.control.sync_ratio,
+                            );
+
+                            if ( content.control.sync_ratio.width > 1 && content.control.sync_ratio.height > 1) {
+                                applyZoom(syncData.zoom);
+                            }
+                            applyScroll(syncData);
+
+                            console.log('document init finished, scroll to target position')
+                        }
                     }
                 });
             })
