@@ -51,11 +51,7 @@ export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) =>
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
         //calculate zoom allowance for each axis
-        allowanceHorizontal = screenSize.width / contentSize.width / syncRatio.width;
-        allowanceVertical = screenSize.height / contentSize.height / syncRatio.height;
-
-        //determine zoom ratio
-        zoomRatio = Math.min(allowanceHorizontal, allowanceVertical);
+        zoomRatio = screenSize.width / contentSize.width;
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
