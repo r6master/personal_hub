@@ -1683,7 +1683,7 @@ const PDFViewer = props => {
             },
         };
 
-        // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
+        console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
         dispatch(
             setSpaceContentControlPan(
