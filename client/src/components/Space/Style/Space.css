@@ -59,6 +59,26 @@
     height: 100%;
 }
 
+.RenderingViewer .SingleScreen{
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .DisplayNone{
+    display: none;
+}
+
+.RenderingViewer .ContentOn {
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .ContentOff {
+    display: none;
+}
+
 .RenderingViewer .EmptyScreen {
     position: relative;
     width: 100%;
@@ -66,14 +86,21 @@
     object-fit: cover;
 }
 
-.RenderingViewer .Screen1 {
+.RenderingViewer .MultiViewer{
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .MultiViewer .Screen1 {
     display: flex;
     flex-direction: row;
     position: relative;
     min-width: 20%;
 }
 
-.RenderingViewer .Screen2 {
+.RenderingViewer .MultiViewer .Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
@@ -81,7 +108,7 @@
     min-width: 20%;
 }
 
-.RenderingViewer .Screen1 .ContentFrame {
+.RenderingViewer .MultiViewer .Screen1 .ContentFrame {
     display: flex;
     width: 100%;
     flex: 1;
@@ -90,7 +117,7 @@
     align-items: flex-start;
 }
 
-.RenderingViewer .Screen2 .ContentFrame{
+.RenderingViewer .MultiViewer .Screen2 .ContentFrame{
     display: flex;
     width: calc(100% - 16px);
     height: 100%;
@@ -99,7 +126,7 @@
     align-items: flex-start;
 }
 
-.RenderingViewer .ResizePanel {
+.RenderingViewer .MultiViewer .ResizePanel {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -156,7 +183,13 @@
 
 .RenderingViewer .ContentTab .ContentTabTitle {
     display: flex;
-    align-items: center;
+    gap: 8px;
+    color: #FFFFFF;
+    justify-content: center;
+}
+
+.RenderingViewer .ContentTab .ContentTabTitle label{
+    display: block;
     gap: 8px;
     color: #FFFFFF;
     overflow: hidden;
@@ -301,15 +334,6 @@
 .ContentTabMenuOn svg {
     background: rgba(217, 217, 217, 0.3);
     border-radius: 99px;
-}
-
-.ContentsContainer .Contents .ContentOn {
-    width: 100%;
-    height: 100%;
-}
-
-.ContentsContainer .Contents .ContentOff {
-    display: none;
 }
 
 .TopBarContainer {

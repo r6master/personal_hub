@@ -66,6 +66,7 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
+        isSplitMode
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -164,6 +165,30 @@ const ImageViewer = props => {
             }
         }
     }, [toolbar.option]);
+
+    React.useEffect(() => {
+        if(!originImage.current) return
+        const width = originImage.current.width;
+        const height = originImage.current.height;
+
+        let syncData = calculateAudienceCoordSync(
+            findSplitScreen(),
+            { width, height },
+            content.control.sync_ratio,
+        );
+
+        //apply zoom
+        handleZoom(syncData.zoom);
+
+        //mobile device limit adjust logic
+        if (syncData.zoom != localZoom.current) {
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom);
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom);
+        }
+
+        // apply scroll related data
+        applyScroll(syncData);
+    }, [isSplitMode]);
 
     //control 동기화
     React.useEffect(() => {

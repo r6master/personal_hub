@@ -54,6 +54,7 @@ const RenderingViewer = props => {
     const renderingViewerRef = React.useRef();
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
+    const singleRef = React.useRef();
 
     const [closeContentId, setCloseCotnentId] = React.useState();
 
@@ -113,19 +114,31 @@ const RenderingViewer = props => {
         } else {
             setIsControl(false);
         }
+    }, [space && space.controller]);
 
+    React.useEffect(() => {
         if (space.space_option.split_screen) {
             setIsSplitMode(true);
         } else {
+            const screen1 = screen1Ref?.current?.children;
+            const screen2 = screen2Ref?.current?.children;
+            const single = document.getElementById(`SingleScreen`);
+
+            if (screen1)
+                for (let item of screen1) {
+                    single.appendChild(item);
+                }
+
+            if (screen2)
+                for (let item of screen2) {
+                    if (item.id === 'ResizePanel') continue;
+                    single.appendChild(item);
+                }
             setIsSplitMode(false);
         }
-    }, [space]);
+    }, [space && space.space_option && space.space_option.split_screen]);
 
     const isClosingSplitScreen = React.useRef(false);
-
-    React.useEffect(() => {
-        renderContents();
-    }, [space, space.contents, isQuickCapture, isNoteCapture, notificationStatus]);
 
     // 스페이스 콘텐츠가 없을때 화면분할 종료 에러처리
     React.useEffect(() => {
@@ -155,12 +168,18 @@ const RenderingViewer = props => {
 
     React.useEffect(() => {
         if (isSplitMode && splitContents) {
-            if (screen1Ref.current)
+            if (screen1Ref.current) {
+                screen1Ref.current.style.display = 'flex';
                 screen1Ref.current.style.width = splitContents[0].screen_ratio * 100 + '%';
-            if (screen2Ref.current)
+            }
+
+            if (screen2Ref.current) {
+                screen2Ref.current.style.display = 'flex';
                 screen2Ref.current.style.width = splitContents[1].screen_ratio * 100 + '%';
+            }
         } else {
-            if (screen1Ref.current) screen1Ref.current.style.width = '100%';
+            if (screen1Ref.current) screen1Ref.current.style.display = 'none';
+            if (screen2Ref.current) screen2Ref.current.style.display = 'none';
         }
     }, [isSplitMode, splitContents, screen1Ref.current, space.active_content]);
 
@@ -296,7 +315,7 @@ const RenderingViewer = props => {
                     </Popover>
                     <span className="Body2 ContentTabTitle">
                         <ContentIcon type={content?.info.type} size={24} />
-                        {types.CONTENT_TITLE(content)}
+                        <label>{types.CONTENT_TITLE(content)}</label>
                     </span>
                 </div>
             );
@@ -304,54 +323,57 @@ const RenderingViewer = props => {
     };
 
     const renderScreen1Viewer = () => {
-        let result = [];
         let content = null;
-        if (isSplitMode && splitContents && splitContents[0]) {
+        if (splitContents && splitContents[0]) {
+            const screen = screen1Ref.current;
             content = space.contents.find(
                 element => element.info.id === splitContents[0].space_content_id,
             );
-            if (!content || !viewerList || !viewerList[content.info.id]) return;
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
-                result.push(renderTabTitle(content));
-                result.push(viewerList[content.info.id][0]);
+                const screen1 = screen1Ref?.current?.children;
+                const viewer = document.getElementById(`${content.info.type}_${content.info.id}`);
+                if (screen1) {
+                    for (let item of screen1) {
+                        if (item.id !== `${content.info.type}_${content.info.id}`) {
+                            singleRef.current.appendChild(item);
+                        }
+                    }
+                }
+                screen.appendChild(viewer);
             } else {
-                result.push(emptyScreen);
+                return emptyScreen;
             }
-        } else {
-            content = space.contents.find(element => element.info.id === space.active_content);
-            if (!content || !viewerList || !viewerList[content.info.id]) return;
-            result.push(renderTabTitle(content));
-            result.push(viewerList[content.info.id][0]);
         }
-        return result;
     };
 
     const renderScreen2Viewer = () => {
-        let result = [];
         let content = null;
         if (splitContents && splitContents[1]) {
+            const screen = screen2Ref.current;
             content = space.contents.find(
                 element => element.info.id === splitContents[1].space_content_id,
             );
-            if (
-                content &&
-                splitContents[1].space_content_id !== undefined &&
-                splitContents[1].space_content_id !== null
-            ) {
-                if (!viewerList || !viewerList[content.info.id]) return;
-                result.push(renderTabTitle(content));
-                result.push(viewerList[content.info.id][0]);
+            if (splitContents && splitContents[1] && splitContents[1].space_content_id && content) {
+                const screen2 = screen2Ref?.current?.children;
+                const viewer = document.getElementById(`${content.info.type}_${content.info.id}`);
+                if (screen2)
+                    for (let item of screen2) {
+                        if (item.id === 'ResizePanel') continue;
+                        if (item.id !== `${content.info.type}_${content.info.id}`) {
+                            singleRef.current.appendChild(item);
+                        }
+                    }
+                screen.appendChild(viewer);
             } else {
-                result.push(emptyScreen);
+                return emptyScreen;
             }
         }
-        return result;
     };
 
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
-        const viewers = {};
+        const result = [];
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
@@ -359,140 +381,198 @@ const RenderingViewer = props => {
                 space.contents[i].info.type === types.IMAGE_TOOL ||
                 space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
             ) {
-                viewers[space.contents[i].info.id] = [
+                result.push(
                     <div
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
-                            space.contents[i].info.id === space.active_content
+                            isSplitMode ||
+                            (!isSplitMode && space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
+                        onClick={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
+                        onTouchStart={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <ImageViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.id}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            style={{ flex: 1 }}
-                            splitScreenId={null}
-                        />
+                        <div className="ContentFrame">
+                            {renderTabTitle(space.contents[i])}
+                            <ImageViewer
+                                content={space.contents[i]}
+                                isControl={space.controller === currentUser.id}
+                                isQuickCapture={isQuickCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                currentUserID={currentUser.id}
+                                setNotificationStatus={setNotificationStatus}
+                                notificationStatus={notificationStatus}
+                                isActivated={space.contents[i].info.id === space.active_content}
+                                style={{ flex: 1 }}
+                                isSplitMode={isSplitMode}
+                            />
+                        </div>
                     </div>,
-                ];
+                );
             }
             if (space.contents[i].info.type === types.PDF_TOOL) {
-                viewers[space.contents[i].info.id] = [
+                result.push(
                     <div
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
-                            space.contents[i].info.id === space.active_content
+                            isSplitMode ||
+                            (!isSplitMode && space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
+                        onClick={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
+                        onTouchStart={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <PDFViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.id}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            style={{ flex: 1 }}
-                            splitScreenId={null}
-                        />
+                        <div className="ContentFrame">
+                            {renderTabTitle(space.contents[i])}
+                            <PDFViewer
+                                content={space.contents[i]}
+                                isControl={space.controller === currentUser.id}
+                                isQuickCapture={isQuickCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                currentUserID={currentUser.id}
+                                setNotificationStatus={setNotificationStatus}
+                                notificationStatus={notificationStatus}
+                                isActivated={space.contents[i].info.id === space.active_content}
+                                style={{ flex: 1 }}
+                                isSplitMode={isSplitMode}
+                            />
+                        </div>
                     </div>,
-                ];
+                );
             }
 
             if (space.contents[i].info.type === types.VIDEO_TOOL) {
-                viewers[space.contents[i].info.id] = [
+                result.push(
                     <div
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
-                            space.contents[i].info.id === space.active_content
+                            isSplitMode ||
+                            (!isSplitMode && space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
+                        onClick={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
+                        onTouchStart={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <VideoViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.id}
-                            isChapterOpen={isVideoChapterOpen}
-                            onClickChapterButton={() => setIsVideoChapterOpen(false)}
-                            isQuickCapture={isQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            currentUserID={currentUser.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                        />
+                        <div className="ContentFrame">
+                            {renderTabTitle(space.contents[i])}
+                            <VideoViewer
+                                content={space.contents[i]}
+                                isControl={space.controller === currentUser.id}
+                                isChapterOpen={isVideoChapterOpen}
+                                onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                                isQuickCapture={isQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                currentUserID={currentUser.id}
+                                setNotificationStatus={setNotificationStatus}
+                                notificationStatus={notificationStatus}
+                                isSplitMode={isSplitMode}
+                            />
+                        </div>
                     </div>,
-                ];
+                );
             }
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
-                viewers[space.contents[i].info.id] = [
+                result.push(
                     <div
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
-                            space.contents[i].info.id === space.active_content
+                            isSplitMode ||
+                            (!isSplitMode && space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
+                        onClick={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
+                        onTouchStart={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <BundleViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.id}
-                            spaceID={space.info.id}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                        />
+                        <div className="ContentFrame">
+                            {renderTabTitle(space.contents[i])}
+                            <BundleViewer
+                                content={space.contents[i]}
+                                isControl={space.controller === currentUser.id}
+                                spaceID={space.info.id}
+                                isActivated={space.contents[i].info.id === space.active_content}
+                                isSplitMode={isSplitMode}
+                            />
+                        </div>
                     </div>,
-                ];
+                );
             }
             if (
                 space.contents[i].info.type === types.AR_CAM_TOOL ||
                 space.contents[i].info.type === types.MODEL_TOOL ||
                 space.contents[i].info.type === types.SCREEN_SHARE_TOOL
             ) {
-                viewers[space.contents[i].info.id] = [
+                result.push(
                     <div
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
-                            space.contents[i].info.id === space.active_content
+                            isSplitMode ||
+                            (!isSplitMode && space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
+                        onClick={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
+                        onTouchStart={() => {
+                            handleActiaveContent(space.contents[i].info.id);
+                        }}
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <CamViewer
-                            content={space.contents[i]}
-                            isControl={space.controller === currentUser.id}
-                            spaceID={space.info.id}
-                            isActivated={space.contents[i].info.id === space.active_content}
-                            onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={setIsQuickCapture}
-                            isNoteCapture={isNoteCapture}
-                            currentUserID={currentUser.id}
-                            setNotificationStatus={setNotificationStatus}
-                            notificationStatus={notificationStatus}
-                        />
+                        <div className="ContentFrame">
+                            {renderTabTitle(space.contents[i])}
+                            <CamViewer
+                                content={space.contents[i]}
+                                isControl={space.controller === currentUser.id}
+                                spaceID={space.info.id}
+                                isActivated={space.contents[i].info.id === space.active_content}
+                                onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                isQuickCapture={isQuickCapture}
+                                setIsQuickCapture={setIsQuickCapture}
+                                isNoteCapture={isNoteCapture}
+                                currentUserID={currentUser.id}
+                                setNotificationStatus={setNotificationStatus}
+                                notificationStatus={notificationStatus}
+                                isSplitMode={isSplitMode}
+                            />
+                        </div>
                     </div>,
-                ];
+                );
             }
         }
-        setViewerList(viewers);
+        return result;
     };
 
     const emptyScreen = (
@@ -551,70 +631,61 @@ const RenderingViewer = props => {
             {space.contents && space.contents.length ? (
                 <>
                     <div
-                        className="Screen1"
-                        ref={screen1Ref}
-                        onClick={() => {
-                            if (splitContents && splitContents[0])
-                                handleActiaveContent(splitContents[0].space_content_id);
-                        }}
-                        onTouchStart={() => {
-                            if (splitContents && splitContents[0])
-                                handleActiaveContent(splitContents[0].space_content_id);
-                        }}
+                        id="SingleScreen"
+                        className={isSplitMode ? 'SingleScreen DisplayNone' : 'SingleScreen'}
+                        ref={singleRef}
                     >
-                        {isSplitMode &&
-                        screen1Ref &&
-                        screen1Ref.current &&
-                        viewerList &&
-                        Object.keys(viewerList).length ? (
-                            <div className="ContentFrame">{renderScreen1Viewer()}</div>
-                        ) : (
-                            <div className="ContentFrame">{renderScreen1Viewer()}</div>
-                        )}
+                        {renderContents()}
                     </div>
-                    {isSplitMode && (
-                        <>
+                    <div className={isSplitMode ? 'MultiViewer' : 'DisplayNone'}>
+                        <div
+                            id="Screen1"
+                            className={isSplitMode ? 'Screen1' : 'DisplayNone'}
+                            ref={screen1Ref}
+                            onClick={() => {
+                                if (splitContents && splitContents[0])
+                                    handleActiaveContent(splitContents[0].space_content_id);
+                            }}
+                            onTouchStart={() => {
+                                if (splitContents && splitContents[0])
+                                    handleActiaveContent(splitContents[0].space_content_id);
+                            }}
+                        >
+                            {isSplitMode && renderScreen1Viewer()}
+                        </div>
+                        <div
+                            id="Screen2"
+                            className={isSplitMode ? 'Screen2' : 'DisplayNone'}
+                            ref={screen2Ref}
+                            onClick={() => {
+                                if (splitContents && splitContents[1])
+                                    handleActiaveContent(splitContents[1].space_content_id);
+                            }}
+                            onTouchStart={() => {
+                                if (splitContents && splitContents[1])
+                                    handleActiaveContent(splitContents[1].space_content_id);
+                            }}
+                        >
                             <div
-                                className="Screen2"
-                                ref={screen2Ref}
-                                onClick={() => {
-                                    if (splitContents && splitContents[1])
-                                        handleActiaveContent(splitContents[1].space_content_id);
+                                id={'ResizePanel'}
+                                className={
+                                    isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
+                                }
+                                onClick={e => {
+                                    e.stopPropagation();
                                 }}
-                                onTouchStart={() => {
-                                    if (splitContents && splitContents[1])
-                                        handleActiaveContent(splitContents[1].space_content_id);
-                                }}
+                                onMouseDown={
+                                    space.controller === currentUser.id ? resizer : undefined
+                                }
+                                onTouchStart={
+                                    space.controller === currentUser.id ? resizer : undefined
+                                }
                             >
-                                <div
-                                    className={
-                                        isControl
-                                            ? 'ResizePanel ResizePanelActivation'
-                                            : 'ResizePanel'
-                                    }
-                                    onClick={e => {
-                                        e.stopPropagation();
-                                    }}
-                                    onMouseDown={
-                                        space.controller === currentUser.id ? resizer : undefined
-                                    }
-                                    onTouchStart={
-                                        space.controller === currentUser.id ? resizer : undefined
-                                    }
-                                >
-                                    {isControl && <div className="sash"></div>}
-                                </div>
-                                {screen2Ref &&
-                                screen2Ref.current &&
-                                viewerList &&
-                                Object.keys(viewerList).length ? (
-                                    <div className="ContentFrame">{renderScreen2Viewer()}</div>
-                                ) : (
-                                    emptyScreen
-                                )}
+                                {isControl && <div className="sash"></div>}
+                                {isSplitMode && renderScreen2Viewer()}
                             </div>
-                        </>
-                    )}
+                        </div>
+                    </div>
                 </>
             ) : (
                 <img alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
