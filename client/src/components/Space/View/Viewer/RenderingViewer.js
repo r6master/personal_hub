@@ -181,7 +181,7 @@ const RenderingViewer = props => {
             if (screen1Ref.current) screen1Ref.current.style.display = 'none';
             if (screen2Ref.current) screen2Ref.current.style.display = 'none';
         }
-    }, [isSplitMode, splitContents, screen1Ref.current, space.active_content]);
+    }, [isSplitMode, splitContents, space.active_content]);
 
     React.useEffect(() => {
         if (space.controller !== currentUser.id || !splitContents || !isSplitMode) return;
@@ -447,7 +447,6 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
-                        style={{ width: '100%', height: '100%' }}
                     >
                         <div
                             className="ContentFrame"

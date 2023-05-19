@@ -67,7 +67,7 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         isSplitMode,
-        getTargetScreenSize
+        getTargetScreenSize,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -168,12 +168,12 @@ const ImageViewer = props => {
     }, [toolbar.option]);
 
     React.useEffect(() => {
-        if(!originImage.current) return
+        if (!originImage.current) return;
         const width = originImage.current.width;
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            getTargetScreenSize(),
+            getTargetScreenSize(content.info.id),
             { width, height },
             content.control.sync_ratio,
         );
@@ -205,7 +205,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            getTargetScreenSize(),
+            getTargetScreenSize(content.info.id),
             { width, height },
             content.control.sync_ratio,
         );
@@ -403,7 +403,7 @@ const ImageViewer = props => {
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
-        div.style.position = 'absolute'
+        div.style.position = 'absolute';
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
@@ -425,7 +425,7 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize();
+                const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
                 if (image.width > 0) {
@@ -1300,7 +1300,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            getTargetScreenSize(),
+            getTargetScreenSize(content.info.id),
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1358,7 +1358,7 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize();
+            const screenSize = getTargetScreenSize(content.info.id);
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1462,7 +1462,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            getTargetScreenSize(),
+            getTargetScreenSize(content.info.id),
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1609,7 +1609,7 @@ const ImageViewer = props => {
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
-                    isActivated&&
+                    isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (
