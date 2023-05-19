@@ -32,12 +32,6 @@ import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
-import {
-    unsubscribeWebRtcSocket,
-    leaveWebRtcSokcet,
-    testDisconnectWebrtc,
-    testReconnectWebrtc,
-} from '../webrtcSocket';
 import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import ScreenShare from '../../Common/Icon/ScreenShare';
@@ -132,9 +126,9 @@ const Space = props => {
     }, []);
     React.useEffect(() => {
         if (!space.status.is_socket_connection) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
+            // if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-            }
+            // }
             fetchList(props.space_id);
         }
     }, [space && space.status && space.status.is_socket_connection]);
@@ -486,8 +480,6 @@ const Space = props => {
     const handleClearSpace = () => {
         try {
             unsubscribeHubSocket();
-            leaveWebRtcSokcet(space.id, currentUser.data.id);
-            unsubscribeWebRtcSocket(currentUser.data.id);
             dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
@@ -500,14 +492,6 @@ const Space = props => {
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
-    };
-
-    const testDisconnect = () => {
-        testDisconnectWebrtc();
-    };
-
-    const testReconnect = spaceID => {
-        testReconnectWebrtc(spaceID);
     };
 
     const testRestApi = async data => {
@@ -975,34 +959,6 @@ const Space = props => {
                                 </button>
                             </div>
                             <div className="ExitContainer">
-                                {process.env.REACT_APP_START_TYPE === 'development' && (
-                                    <BaseFrameButton
-                                        onClick={testDisconnect}
-                                        icon={null}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="3.688rem"
-                                        height="1.875rem"
-                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                        title="Disconnect"
-                                        fontSize="10px"
-                                    />
-                                )}
-                                {process.env.REACT_APP_START_TYPE === 'development' && (
-                                    <BaseFrameButton
-                                        onClick={() => {
-                                            testReconnect(space.id);
-                                        }}
-                                        icon={null}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="3.688rem"
-                                        height="1.875rem"
-                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                        title="Reconnect"
-                                        fontSize="10px"
-                                    />
-                                )}
                                 <Leave
                                     onClick={toggleExitModal}
                                     BGColor={'#F2F2F2'}

@@ -23,19 +23,21 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
         console.log(error.message);
     }
 
-    console.log(
-        `presenter coord sync : top,left(${areaOfInterestRatioTop.toFixed(
-            2,
-        )},${areaOfInterestRatioLeft.toFixed(2)}), width*height(${areaOfInterestRatioWidth.toFixed(
-            2,
-        )}*${areaOfInterestRatioHeight.toFixed(2)})`,
-    );
-    return {
-        left: areaOfInterestRatioLeft,
-        top: areaOfInterestRatioTop,
-        width: areaOfInterestRatioWidth,
-        height: areaOfInterestRatioHeight,
+    const sync =  {
+        left: areaOfInterestRatioLeft > 0 ? areaOfInterestRatioLeft : 0,
+        top: areaOfInterestRatioTop > 0 ? areaOfInterestRatioTop : 0,
+        width: areaOfInterestRatioWidth > 0 ? areaOfInterestRatioWidth : 0,
+        height: areaOfInterestRatioHeight > 0 ? areaOfInterestRatioHeight : 0,
     };
+
+    console.log(
+        `presenter coord sync : top,left(${sync.top.toFixed(
+            2,
+        )},${sync.left.toFixed(2)}), width*height(${sync.width.toFixed(
+            2,
+        )}*${sync.height.toFixed(2)})`,
+    );
+    return sync;
 };
 
 export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) => {
