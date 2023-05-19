@@ -41,7 +41,7 @@ import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
-    getTargetScreenSize,
+    //getTargetScreenSize,
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
@@ -66,7 +66,8 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
-        isSplitMode
+        isSplitMode,
+        getTargetScreenSize
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -172,7 +173,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            findSplitScreen(),
+            getTargetScreenSize(),
             { width, height },
             content.control.sync_ratio,
         );
@@ -204,7 +205,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            findSplitScreen(),
+            getTargetScreenSize(),
             { width, height },
             content.control.sync_ratio,
         );
@@ -386,20 +387,6 @@ const ImageViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
 
-    const findSplitScreen = () => {
-        let result = 'RenderingViewer';
-        if(splitContents){
-            let idx = splitContents.findIndex(element => element.space_content_id === content.info.id);
-            if (idx === 0) {
-                result = 'Screen1';
-            }
-            if (idx === 1) {
-                result = 'Screen2';
-            }
-        }
-        return result;
-    };
-
     // fabric canvas render
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
@@ -438,9 +425,7 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(
-                    findSplitScreen(),
-                );
+                const screenSize = getTargetScreenSize();
 
                 //set zoom
                 if (image.width > 0) {
@@ -489,7 +474,7 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        findSplitScreen(),
+                        getTargetScreenSize(),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
@@ -1315,7 +1300,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            findSplitScreen(),
+            getTargetScreenSize(),
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1373,9 +1358,7 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(
-                findSplitScreen(),
-            );
+            const screenSize = getTargetScreenSize();
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1479,7 +1462,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            findSplitScreen(),
+            getTargetScreenSize(),
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );

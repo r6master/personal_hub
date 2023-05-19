@@ -66,6 +66,7 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
+    removeSpaceSplitScreen
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
@@ -81,7 +82,7 @@ const Space = props => {
         isNew: false,
         messages: [],
     });
-
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
@@ -115,7 +116,6 @@ const Space = props => {
     React.useEffect(() => {
         fetchList(props.space_id);
         return () => {
-            socketDisconnect();
             dispatch(resetSpace());
         };
     }, []);
@@ -437,23 +437,20 @@ const Space = props => {
     };
 
     const handleContentCloseClick = async space_content_id => {
-        notifyCloseContent(space_content_id);
-
         // 화면 분할 중인 콘텐츠를 닫을 때 처리
         if (split_screen) {
             const deletedSplitContent = split_screen.find(splitContent => {
-                return space_content_id === splitContent.id;
+                return space_content_id === splitContent.spa;
             });
 
             if (deletedSplitContent) {
                 setIsSplitView(false);
-                // dispatch(removeSpaceSplitScreen());
-                if (space.controller === currentUser.data.id) {
-                    dispatch(setSpaceActivatedContent(space.contents[space.contents.length - 1]));
-                }
+                dispatch(removeSpaceSplitScreen());
                 notifyRemoveSplitContent();
             }
         }
+
+        notifyCloseContent(space_content_id);
     };
 
     const handleExitSpace = async () => {
@@ -1017,6 +1014,7 @@ const Space = props => {
                                 isVideoChapterOpen={isVideoChapterOpen}
                                 setIsVideoChapterOpen={setIsVideoChapterOpen}
                                 handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                isSplitView={isSplitView}
                                 setIsSplitView={setIsSplitView}
                                 notificationStatus={notificationStatus}
                                 setNotificationStatus={setNotificationStatus}

@@ -1,14 +1,13 @@
 /*
 Sync Part
 */
-export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
+export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
     let areaOfInterestRatioTop = 0;
     let areaOfInterestRatioLeft = 0;
     let areaOfInterestRatioWidth = 1;
     let areaOfInterestRatioHeight = 1;
 
     try {
-        let screenSize = getTargetScreenSize(screenDom);
 
         //calculate pan ratio top
         if (renderSize.width != 0) {
@@ -38,13 +37,12 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
     };
 };
 
-export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) => {
+export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) => {
     let panTop = 0;
     let panLeft = 0;
     let zoomRatio = 1;
 
     try {
-        const screenSize = getTargetScreenSize(screenDom);
         let allowanceHorizontal, allowanceVertical;
         let renderSizeWidth, renderSizeHeight;
         let areaOfInterestTop, areaOfInterestLeft;
@@ -94,8 +92,8 @@ const calculateAreaOfInterestCenter = (screenDom, pan) => {
     };
 };
 
-export const calculateAreaOfInterestAdjustment = (screenDom, pan, oldZoom, newZoom) => {
-    const areaOfInterestCenter = calculateAreaOfInterestCenter(screenDom, pan);
+export const calculateAreaOfInterestAdjustment = (screenSize, pan, oldZoom, newZoom) => {
+    const areaOfInterestCenter = calculateAreaOfInterestCenter(screenSize, pan);
     let adjustment = {
         top: 0,
         left: 0,

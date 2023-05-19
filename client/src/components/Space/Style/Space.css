@@ -59,14 +59,14 @@
     height: 100%;
 }
 
-.RenderingViewer .SingleScreen{
+.RenderingViewer .SingleScreen {
     display: flex;
     flex-direction: row;
     width: 100%;
     height: 100%;
 }
 
-.RenderingViewer .DisplayNone{
+.RenderingViewer .DisplayNone {
     display: none;
 }
 
@@ -86,7 +86,7 @@
     object-fit: cover;
 }
 
-.RenderingViewer .MultiViewer{
+.RenderingViewer .MultiViewer {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -108,16 +108,16 @@
     min-width: 20%;
 }
 
-.RenderingViewer .MultiViewer .Screen1 .ContentFrame {
+.RenderingViewer .ContentOn .ContentFrame {
     display: flex;
     width: 100%;
-    flex: 1;
+    height: 100%;
     flex-direction: column;
     position: relative;
     align-items: flex-start;
 }
 
-.RenderingViewer .MultiViewer .Screen2 .ContentFrame{
+.RenderingViewer .Screen2 .ContentOn .ContentFrame {
     display: flex;
     width: calc(100% - 16px);
     height: 100%;
@@ -151,7 +151,7 @@
     flex-direction: column;
     justify-content: center;
     width: 100%;
-    height: 44px;
+    min-height: 44px;
     background: #2D3E60;
 }
 
@@ -188,7 +188,7 @@
     justify-content: center;
 }
 
-.RenderingViewer .ContentTab .ContentTabTitle label{
+.RenderingViewer .ContentTab .ContentTabTitle label {
     display: block;
     gap: 8px;
     color: #FFFFFF;
