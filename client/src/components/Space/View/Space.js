@@ -66,7 +66,7 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    removeSpaceSplitScreen
+    removeSpaceSplitScreen,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
@@ -551,12 +551,6 @@ const Space = props => {
         }
     };
 
-    const renderNoteScreen = () => {
-        if (space.notes.selected_note && space.notes.selected_note.id) {
-            return <img className="NoteImage" src={space.notes.selected_note.url} />;
-        }
-    };
-
     const renderContentContainer = () => {
         const contentOpenButton = (
             <button
@@ -689,7 +683,11 @@ const Space = props => {
     const renderTagButton = () => {
         let result = [];
         const content = space.contents.find(element => element.info.id === space.active_content);
-        if (content?.sub_contents && content?.sub_contents.length > 0) {
+        if (
+            content?.info?.type === types.VIDEO_TOOL &&
+            content?.sub_contents &&
+            content?.sub_contents.length > 0
+        ) {
             result.push(
                 <SideToolButton
                     key={`${content.info.id}-chapter_icon`}

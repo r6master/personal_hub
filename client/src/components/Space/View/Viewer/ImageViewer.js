@@ -465,7 +465,7 @@ const ImageViewer = props => {
                 canvas.setHeight(renderinsSize.height);
                 canvas.add(image);
 
-                updateCanvasTranslate(div, renderinsSize, screenSize);
+                updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
 
                 canvas.on('object:added', handleAddedObject);
@@ -1383,7 +1383,7 @@ const ImageViewer = props => {
             document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
-            updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
+            updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
             updateFabricSize(fabricObject.current, renderingSize, localZoom.current);
         } catch (error) {
             console.log(error.message);

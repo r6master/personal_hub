@@ -663,6 +663,7 @@ const PDFViewer = props => {
                         renderSize,
                         screenSize,
                         yAdjustment,
+                        false
                     );
 
                     if (content.markups && content.markups.length > 0) {
@@ -2023,7 +2024,7 @@ const PDFViewer = props => {
 
                 //update fabric size and translate
                 updateFabricSize(fabricObjects[pageNum], renderingSize, localZoom.current);
-                updateCanvasTranslate(canvasDOM[value], renderingSize, screenSize, yAdjustment);
+                updateCanvasTranslate(canvasDOM[value], renderingSize, screenSize, yAdjustment, false);
             } catch (error) {
                 console.log(error.message);
             }

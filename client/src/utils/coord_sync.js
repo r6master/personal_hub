@@ -22,6 +22,16 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
         console.log(error.message);
     }
 
+    const sync = {
+        left: areaOfInterestRatioLeft > 0 ? areaOfInterestRatioLeft : 0,
+
+        top: areaOfInterestRatioTop > 0 ? areaOfInterestRatioTop : 0,
+
+        width: areaOfInterestRatioWidth > 0 ? areaOfInterestRatioWidth : 0,
+
+        height: areaOfInterestRatioHeight > 0 ? areaOfInterestRatioHeight : 0,
+    };
+
     console.log(
         `presenter coord sync : top,left(${areaOfInterestRatioTop.toFixed(
             2,
@@ -29,12 +39,7 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
             2,
         )}*${areaOfInterestRatioHeight.toFixed(2)})`,
     );
-    return {
-        left: areaOfInterestRatioLeft,
-        top: areaOfInterestRatioTop,
-        width: areaOfInterestRatioWidth,
-        height: areaOfInterestRatioHeight,
-    };
+    return sync;
 };
 
 export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) => {
@@ -49,7 +54,7 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
         //calculate zoom allowance for each axis
-        zoomRatio = screenSize.width / contentSize.width;
+        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
@@ -145,7 +150,7 @@ export const getTargetScreenSize = dom => {
     return size;
 };
 
-export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjustment) => {
+export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjustment, isImage) => {
     try {
         //dom size
         canvas.style.width = renderingSize.width + 'px';
@@ -165,8 +170,33 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
                 canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
-            canvas.style.left = '0px';
-            canvas.style.transform = 'translateX(0%)';
+            if (isImage) {
+                let transform = '';
+
+                if (renderingSize.width > screenSize.width) {
+                    canvas.style.left = '0px';
+
+                    canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                } else {
+                    canvas.style.left = '50%';
+
+                    transform += 'translateX(-50%)';
+                }
+
+                if (renderingSize.height > screenSize.height) {
+                    canvas.style.top = '0px';
+
+                    canvas.style.transform = canvas.style.transform + ' translateY(0%)';
+                } else {
+                    canvas.style.top = '50%';
+
+                    transform += 'translateY(-50%)';
+                }
+                canvas.style.transform = transform;
+            } else {
+                canvas.style.left = '0px';
+                canvas.style.transform = 'translateX(0%)';
+            }
         }
     } catch (error) {
         console.log(error.message);

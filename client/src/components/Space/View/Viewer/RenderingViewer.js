@@ -54,6 +54,7 @@ const RenderingViewer = props => {
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
     const singleRef = React.useRef();
+    const contentsLength = React.useRef();
 
     const [closeContentId, setCloseCotnentId] = React.useState();
 
@@ -102,13 +103,9 @@ const RenderingViewer = props => {
             dispatch(updateSpaceSplitScreen(newContents));
         }
     }
-    
-    React.useEffect(() => {
-        setIsSplitView(isSplitMode);
-    }, [isSplitMode]);
 
     React.useEffect(() => {
-        setIsSplitMode(isSplitView);
+        setIsSplitView(isSplitMode);
     }, [isSplitMode]);
 
     React.useEffect(() => {
@@ -334,9 +331,10 @@ const RenderingViewer = props => {
                 screen2Ref.current.children.length -
                 1 !==
                 space.contents.length ||
+                contentsLength.current === 0 || 
             !isSplitMode
         )
-            return;
+            return ;
 
         let content = null;
         if (splitContents && splitContents[0]) {
@@ -347,15 +345,14 @@ const RenderingViewer = props => {
             if (splitContents && splitContents[0] && splitContents[0].space_content_id && content) {
                 const screen1 = screen1Ref?.current?.children;
                 const viewer = document.getElementById(`${content.info.type}_${content.info.id}`);
-                // if (screen1) {
-                //     for (let item of screen1) {
-                //         if (item.id !== `${content.info.type}_${content.info.id}`) {
-                //             singleRef.current.appendChild(item);
-                //         }
-                //     }
-                // }
-                // screen.appendChild(viewer);
-                return viewer
+                if (screen1) {
+                    for (let item of screen1) {
+                        if (item.id !== `${content.info.type}_${content.info.id}`) {
+                            singleRef.current.appendChild(item);
+                        }
+                    }
+                }
+                screen.appendChild(viewer);
             } else {
                 return emptyScreen;
             }
@@ -371,6 +368,7 @@ const RenderingViewer = props => {
                 screen2Ref.current.children.length -
                 1 !==
                 space.contents.length ||
+                contentsLength.current === 0 || 
             !isSplitMode
         )
             return;
@@ -382,16 +380,16 @@ const RenderingViewer = props => {
                 element => element.info.id === splitContents[1].space_content_id,
             );
             if (splitContents && splitContents[1] && splitContents[1].space_content_id && content) {
-                // const screen2 = screen2Ref?.current?.children;
-                // const viewer = document.getElementById(`${content.info.type}_${content.info.id}`);
-                // if (screen2)
-                //     for (let item of screen2) {
-                //         if (item.id === 'ResizePanel') continue;
-                //         if (item.id !== `${content.info.type}_${content.info.id}`) {
-                //             singleRef.current.appendChild(item);
-                //         }
-                //     }
-                // screen.appendChild(viewer);
+                const screen2 = screen2Ref?.current?.children;
+                const viewer = document.getElementById(`${content.info.type}_${content.info.id}`);
+                if (screen2)
+                    for (let item of screen2) {
+                        if (item.id === 'ResizePanel') continue;
+                        if (item.id !== `${content.info.type}_${content.info.id}`) {
+                            singleRef.current.appendChild(item);
+                        }
+                    }
+                screen.appendChild(viewer);
             } else {
                 return emptyScreen;
             }
@@ -430,6 +428,7 @@ const RenderingViewer = props => {
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
+        contentsLength.current = 0;
         const result = [];
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
@@ -450,7 +449,15 @@ const RenderingViewer = props => {
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <div className="ContentFrame">
+                        <div
+                            className="ContentFrame"
+                            onClick={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                            onTouchStart={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                        >
                             {renderTabTitle(space.contents[i])}
                             <ImageViewer
                                 content={space.contents[i]}
@@ -485,7 +492,15 @@ const RenderingViewer = props => {
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <div className="ContentFrame">
+                        <div
+                            className="ContentFrame"
+                            onClick={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                            onTouchStart={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                        >
                             {renderTabTitle(space.contents[i])}
                             <PDFViewer
                                 content={space.contents[i]}
@@ -518,7 +533,15 @@ const RenderingViewer = props => {
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <div className="ContentFrame">
+                        <div
+                            className="ContentFrame"
+                            onClick={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                            onTouchStart={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                        >
                             {renderTabTitle(space.contents[i])}
                             <VideoViewer
                                 content={space.contents[i]}
@@ -551,7 +574,15 @@ const RenderingViewer = props => {
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <div className="ContentFrame">
+                        <div
+                            className="ContentFrame"
+                            onClick={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                            onTouchStart={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                        >
                             {renderTabTitle(space.contents[i])}
                             <BundleViewer
                                 content={space.contents[i]}
@@ -581,7 +612,15 @@ const RenderingViewer = props => {
                         key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
-                        <div className="ContentFrame">
+                        <div
+                            className="ContentFrame"
+                            onClick={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                            onTouchStart={() => {
+                                handleActiaveContent(space.contents[i].info.id);
+                            }}
+                        >
                             {renderTabTitle(space.contents[i])}
                             <CamViewer
                                 content={space.contents[i]}
@@ -602,6 +641,7 @@ const RenderingViewer = props => {
                 );
             }
         }
+        contentsLength.current = result.length;
         return result;
     };
 
@@ -673,14 +713,6 @@ const RenderingViewer = props => {
                             id="Screen1"
                             className={isSplitMode ? 'Screen1' : 'DisplayNone'}
                             ref={screen1Ref}
-                            onClick={() => {
-                                if (splitContents && splitContents[0])
-                                    handleActiaveContent(splitContents[0].space_content_id);
-                            }}
-                            onTouchStart={() => {
-                                if (splitContents && splitContents[0])
-                                    handleActiaveContent(splitContents[0].space_content_id);
-                            }}
                         >
                             {renderScreen1Viewer()}
                         </div>
@@ -688,14 +720,6 @@ const RenderingViewer = props => {
                             id="Screen2"
                             className={isSplitMode ? 'Screen2' : 'DisplayNone'}
                             ref={screen2Ref}
-                            onClick={() => {
-                                if (splitContents && splitContents[1])
-                                    handleActiaveContent(splitContents[1].space_content_id);
-                            }}
-                            onTouchStart={() => {
-                                if (splitContents && splitContents[1])
-                                    handleActiaveContent(splitContents[1].space_content_id);
-                            }}
                         >
                             <div
                                 id={'ResizePanel'}
@@ -713,8 +737,8 @@ const RenderingViewer = props => {
                                 }
                             >
                                 {isControl && <div className="sash"></div>}
-                                {renderScreen2Viewer()}
                             </div>
+                            {renderScreen2Viewer()}
                         </div>
                     </div>
                 </>
