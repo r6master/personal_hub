@@ -513,6 +513,7 @@ const RenderingViewer = props => {
                                 isActivated={space.contents[i].info.id === space.active_content}
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitMode}
+                                getTargetScreenSize={getTargetScreenSize}
                             />
                         </div>
                     </div>,
