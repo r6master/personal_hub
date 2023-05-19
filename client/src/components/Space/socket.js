@@ -23,13 +23,14 @@ import {
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
-    setSocketConnectionStatus
+    setSocketConnectionStatus,
 } from '../../actions';
 import * as types from './type';
 
 let socket = null;
 let sender_id = '';
 let space_id = '';
+let is_rest_mode = false;
 
 export const subscribeHubSocket = (
     dispatch,
@@ -47,20 +48,19 @@ export const subscribeHubSocket = (
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket connected');
         }
+        is_rest_mode = false;
         if (!isAccess) {
             socketSender(types.SPACE_CLOSE);
             socket.disconnect();
             return;
         }
         notifyJoinSpace(space_id);
-        dispatch(setSocketConnectionStatus(true))
+        dispatch(setSocketConnectionStatus(true));
         if (!sender_id) {
-            console.log(
-                `sender_id not exist : sender_id ${sender_id}`,
-            );
+            console.log(`sender_id not exist : sender_id ${sender_id}`);
         }
         if (!space_id) {
-            console.log(`space_id not exist : space_id ${space_id}`)
+            console.log(`space_id not exist : space_id ${space_id}`);
         }
     });
 
@@ -220,8 +220,8 @@ export const subscribeHubSocket = (
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
         }
-        if(dispatch){
-            dispatch(setSocketConnectionStatus(false))
+        if (is_rest_mode === false) {
+            dispatch(setSocketConnectionStatus(false));
         }
     });
 
@@ -246,6 +246,7 @@ const socketSender = (isExceptSender, event, data, target_id) => {
 };
 
 export const socketDisconnect = () => {
+    is_rest_mode = true;
     socket.disconnect();
 };
 
