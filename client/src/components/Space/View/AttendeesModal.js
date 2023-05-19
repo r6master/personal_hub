@@ -7,7 +7,6 @@ import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
-import { reconnectWebrtc, testDatachannelPing } from '../webrtcSocket';
 import InviteUser from '../../Common/Icon/InviteUser';
 import UserInviteModal from './UserInviteModal';
 // import ArrowLeft from '../../Common/Button/ArrowLeft';
