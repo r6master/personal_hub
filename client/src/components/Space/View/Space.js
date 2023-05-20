@@ -440,7 +440,7 @@ const Space = props => {
         // 화면 분할 중인 콘텐츠를 닫을 때 처리
         if (split_screen) {
             const deletedSplitContent = split_screen.find(splitContent => {
-                return space_content_id === splitContent.spa;
+                return space_content_id === splitContent.space_content_id;
             });
 
             if (deletedSplitContent) {
@@ -869,20 +869,21 @@ const Space = props => {
     };
 
     const handleSplitView = () => {
-        const content = space.contents.find(element => element.info.id === space.active_content);
         if (isNotes) setIsNotes(false);
+        // const content = space.contents.find(element => element.info.id === space.active_content);
+        // if (isNotes) setIsNotes(false);
 
-        setIsSplitView(!isSplitView);
+        // setIsSplitView(!isSplitView);
 
-        const split_screen = [
-            { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
-            { space_content_id: null, screen_ratio: 0.5, isActivated: true },
-        ];
+        // const split_screen = [
+        //     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
+        //     { space_content_id: null, screen_ratio: 0.5, isActivated: true },
+        // ];
 
-        if (space.controller === currentUser.data.id) {
-            notifyUpdateSplitContent(JSON.stringify(split_screen));
-            dispatch(updateSpaceSplitScreen(split_screen));
-        }
+        // if (space.controller === currentUser.data.id) {
+        //     notifyUpdateSplitContent(JSON.stringify(split_screen));
+        //     dispatch(updateSpaceSplitScreen(split_screen));
+        // }
     };
 
     return (
