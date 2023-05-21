@@ -115,15 +115,15 @@ const Space = props => {
         };
     }, []);
 
-    React.useEffect(() => {
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                socketDisconnect();
-            } else {
-                dispatch(setSocketConnectionStatus(false));
-            }
-        });
-    }, []);
+    // React.useEffect(() => {
+    //     document.addEventListener('visibilitychange', () => {
+    //         if (document.hidden) {
+    //             socketDisconnect();
+    //         } else {
+    //             dispatch(setSocketConnectionStatus(false));
+    //         }
+    //     });
+    // }, []);
     React.useEffect(() => {
         if (!space.status.is_socket_connection) {
             // if (process.env.REACT_APP_START_TYPE === 'development') {
