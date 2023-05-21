@@ -1,7 +1,7 @@
 import * as React from 'react';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
@@ -16,6 +16,7 @@ import {
 } from '../socket';
 
 const LobbyCard = props => {
+    const dispatch = useDispatch();
     const { space, onRefresh, onClick, isInvited } = props;
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const currentUser = useSelector(state => state.current_user);
@@ -85,7 +86,7 @@ const LobbyCard = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(null, null, false);
+            subscribeHubSocket(dispatch, null, false);
             onRefresh();
         }
         setIsMoreOption(false);
