@@ -104,13 +104,21 @@ const RenderingViewer = props => {
     React.useEffect(() => {
         applyActiveContentChange(space.active_content);
         if (splitContents) {
-            const splitContent = splitContents.find(
+            const idx = splitContents.findIndex(
                 element => element.space_content_id === space.active_content,
             );
-            const idx = splitContents.findIndex(element => !element.space_content_id);
-            if (!splitContent && idx !== -1) {
-                const newContents = [{ ...splitContents[0] }, { ...splitContents[1] }];
-                newContents[idx].space_content_id = space.active_content;
+
+            if (idx === -1) {
+                let newContents = [{ ...splitContents[0] }, { ...splitContents[1] }];
+
+                if (localActiveWindow.current === 'Screen1') {
+                    newContents[0].space_content_id = space.active_content;
+                }
+
+                if (localActiveWindow.current === 'Screen2') {
+                    newContents[1].space_content_id = space.active_content;
+                }
+
                 if (space.controller === currentUser.id) {
                     notifyUpdateSplitContent(JSON.stringify(newContents));
                     dispatch(updateSpaceSplitScreen(newContents));
@@ -280,10 +288,32 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -324,10 +354,32 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -367,10 +419,32 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -409,10 +483,32 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -448,10 +544,32 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
-                                handleActiaveContent(space.contents[i].info.id, 'SingleScreen');
+                                let window = 'SingleScreen';
+                                const idx = splitContents?.findIndex(
+                                    element =>
+                                        element.space_content_id === space.contents[i].info.id,
+                                );
+                                if (idx === 0) {
+                                    window = 'Screen1';
+                                }
+                                if (idx === 1) {
+                                    window = 'Screen2';
+                                }
+                                handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -477,18 +595,6 @@ const RenderingViewer = props => {
         contentsLength.current = result.length;
         return result;
     };
-
-    const emptyScreen = `
-        <div classname="SelectionScreen" class="SelectionScreen">
-            <span classname="Title3">
-                Click this screen, choose the content from contents list or open a new contents.
-            </span>
-            <img
-                alt="temp-screen"
-                classname="SelectionScreenBackground"
-                src="/icon/SelectionBackground.png"
-            />
-        </div>`;
 
     const checkDomHasChild = (dom, key, value) => {
         let childDOM;
@@ -733,6 +839,7 @@ const RenderingViewer = props => {
                     const content = space.contents.find(element => element.info.id === contentID);
                     let contentDOM = null;
                     const targetID = `${content.info.type}_${content.info.id}`;
+                    let singleDOM = singleRef.current;
                     let sourceDOM = document.getElementById(from);
                     let targetDOM = document.getElementById(destination);
 
@@ -741,6 +848,15 @@ const RenderingViewer = props => {
 
                     //swap
                     if (contentDOM) {
+                        if (targetDOM.id !== singleDOM.id)
+                            for (let dom of targetDOM.children) {
+                                if (
+                                    dom.id !== 'ResizePanel' &&
+                                    dom.id !== 'SelectionScreen1' &&
+                                    dom.id !== 'SelectionScreen2'
+                                )
+                                    singleDOM.appendChild(dom);
+                            }
                         targetDOM.appendChild(contentDOM);
                     }
                 }
@@ -832,7 +948,12 @@ const RenderingViewer = props => {
                             className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
                             ref={screen1Ref}
                         >
-                            <div className="SelectionScreen">
+                            <div
+                                id="SelectionScreen1"
+                                className="SelectionScreen"
+                                onClick={() => setActiveWindow('Screen1')}
+                                onTouchStart={() => setActiveWindow('Screen1')}
+                            >
                                 <span className="Title3">
                                     Click this screen, choose the content from contents list or open
                                     a new contents.
@@ -866,7 +987,12 @@ const RenderingViewer = props => {
                             >
                                 {isControl && <div className="sash"></div>}
                             </div>
-                            <div className="SelectionScreen">
+                            <div
+                                id="SelectionScreen2"
+                                className="SelectionScreen"
+                                onClick={() => setActiveWindow('Screen2')}
+                                onTouchStart={() => setActiveWindow('Screen2')}
+                            >
                                 <span className="Title3">
                                     Click this screen, choose the content from contents list or open
                                     a new contents.
