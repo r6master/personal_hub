@@ -41,7 +41,7 @@ import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
-    getTargetScreenSize,
+    //getTargetScreenSize,
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
@@ -66,6 +66,8 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
+        isSplitMode,
+        getTargetScreenSize,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -165,6 +167,30 @@ const ImageViewer = props => {
         }
     }, [toolbar.option]);
 
+    React.useEffect(() => {
+        if (!originImage.current) return;
+        const width = originImage.current.width;
+        const height = originImage.current.height;
+
+        let syncData = calculateAudienceCoordSync(
+            getTargetScreenSize(content.info.id),
+            { width, height },
+            content.control.sync_ratio,
+        );
+
+        //apply zoom
+        handleZoom(syncData.zoom);
+
+        //mobile device limit adjust logic
+        if (syncData.zoom != localZoom.current) {
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom);
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom);
+        }
+
+        // apply scroll related data
+        applyScroll(syncData);
+    }, [isSplitMode]);
+
     //control 동기화
     React.useEffect(() => {
         if (
@@ -179,7 +205,7 @@ const ImageViewer = props => {
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            findSplitScreen(),
+            getTargetScreenSize(content.info.id),
             { width, height },
             content.control.sync_ratio,
         );
@@ -361,20 +387,6 @@ const ImageViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
 
-    const findSplitScreen = () => {
-        let result = 'RenderingViewer';
-        if(splitContents){
-            let idx = splitContents.findIndex(element => element.space_content_id === content.info.id);
-            if (idx === 0) {
-                result = 'Screen1';
-            }
-            if (idx === 1) {
-                result = 'Screen2';
-            }
-        }
-        return result;
-    };
-
     // fabric canvas render
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
@@ -391,7 +403,7 @@ const ImageViewer = props => {
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
-        div.style.position = 'absolute'
+        div.style.position = 'absolute';
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
@@ -413,9 +425,7 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(
-                    findSplitScreen(),
-                );
+                const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
                 if (image.width > 0) {
@@ -455,7 +465,7 @@ const ImageViewer = props => {
                 canvas.setHeight(renderinsSize.height);
                 canvas.add(image);
 
-                updateCanvasTranslate(div, renderinsSize, screenSize);
+                updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
 
                 canvas.on('object:added', handleAddedObject);
@@ -464,7 +474,7 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        findSplitScreen(),
+                        getTargetScreenSize(),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
@@ -1290,7 +1300,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            findSplitScreen(),
+            getTargetScreenSize(content.info.id),
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1348,9 +1358,7 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(
-                findSplitScreen(),
-            );
+            const screenSize = getTargetScreenSize(content.info.id);
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1375,7 +1383,7 @@ const ImageViewer = props => {
             document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
-            updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
+            updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
             updateFabricSize(fabricObject.current, renderingSize, localZoom.current);
         } catch (error) {
             console.log(error.message);
@@ -1454,7 +1462,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            findSplitScreen(),
+            getTargetScreenSize(content.info.id),
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1601,7 +1609,7 @@ const ImageViewer = props => {
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
-                    isActivated&&
+                    isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (

@@ -59,6 +59,26 @@
     height: 100%;
 }
 
+.RenderingViewer .SingleScreen {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .DisplayNone {
+    display: none;
+}
+
+.RenderingViewer .ContentOn {
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .ContentOff {
+    display: none;
+}
+
 .RenderingViewer .EmptyScreen {
     position: relative;
     width: 100%;
@@ -66,14 +86,21 @@
     object-fit: cover;
 }
 
-.RenderingViewer .Screen1 {
+.RenderingViewer .MultiViewer {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+.RenderingViewer .MultiViewer .Screen1 {
     display: flex;
     flex-direction: row;
     position: relative;
     min-width: 20%;
 }
 
-.RenderingViewer .Screen2 {
+.RenderingViewer .MultiViewer .Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
@@ -81,16 +108,16 @@
     min-width: 20%;
 }
 
-.RenderingViewer .Screen1 .ContentFrame {
+.RenderingViewer .ContentOn .ContentFrame {
     display: flex;
     width: 100%;
-    flex: 1;
+    height: 100%;
     flex-direction: column;
     position: relative;
     align-items: flex-start;
 }
 
-.RenderingViewer .Screen2 .ContentFrame{
+.RenderingViewer .Screen2 .ContentOn .ContentFrame {
     display: flex;
     width: calc(100% - 16px);
     height: 100%;
@@ -99,7 +126,7 @@
     align-items: flex-start;
 }
 
-.RenderingViewer .ResizePanel {
+.RenderingViewer .MultiViewer .ResizePanel {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -124,7 +151,7 @@
     flex-direction: column;
     justify-content: center;
     width: 100%;
-    height: 44px;
+    min-height: 44px;
     background: #2D3E60;
 }
 
@@ -156,7 +183,13 @@
 
 .RenderingViewer .ContentTab .ContentTabTitle {
     display: flex;
-    align-items: center;
+    gap: 8px;
+    color: #FFFFFF;
+    justify-content: center;
+}
+
+.RenderingViewer .ContentTab .ContentTabTitle label {
+    display: block;
     gap: 8px;
     color: #FFFFFF;
     overflow: hidden;
@@ -301,15 +334,6 @@
 .ContentTabMenuOn svg {
     background: rgba(217, 217, 217, 0.3);
     border-radius: 99px;
-}
-
-.ContentsContainer .Contents .ContentOn {
-    width: 100%;
-    height: 100%;
-}
-
-.ContentsContainer .Contents .ContentOff {
-    display: none;
 }
 
 .TopBarContainer {
@@ -1767,7 +1791,7 @@ button.PenSizeFrame:nth-last-child {
     justify-content: center;
     overflow: auto;
     width: 100%;
-    height: 100%;
+    height: calc(100% - 44px);
     touch-action: auto;
     background-color: #F4F4F4;
     touch-action: pinch-zoom;
@@ -2501,7 +2525,6 @@ button.PenSizeFrame:nth-last-child {
 
 .BundleViewer .Viewer {
     display: flex;
-    min-width: 967px;
     width: 100%;
     height: 100%;
     background: #F3F4F5;

@@ -1,14 +1,13 @@
 /*
 Sync Part
 */
-export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
+export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
     let areaOfInterestRatioTop = 0;
     let areaOfInterestRatioLeft = 0;
     let areaOfInterestRatioWidth = 1;
     let areaOfInterestRatioHeight = 1;
 
     try {
-        let screenSize = getTargetScreenSize(screenDom);
 
         //calculate pan ratio top
         if (renderSize.width != 0) {
@@ -23,10 +22,13 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
         console.log(error.message);
     }
 
-    const sync =  {
+    const sync = {
         left: areaOfInterestRatioLeft > 0 ? areaOfInterestRatioLeft : 0,
+
         top: areaOfInterestRatioTop > 0 ? areaOfInterestRatioTop : 0,
+
         width: areaOfInterestRatioWidth > 0 ? areaOfInterestRatioWidth : 0,
+
         height: areaOfInterestRatioHeight > 0 ? areaOfInterestRatioHeight : 0,
     };
 
@@ -40,20 +42,19 @@ export const calculatePresenterCoordSync = (screenDom, renderSize, pan) => {
     return sync;
 };
 
-export const calculateAudienceCoordSync = (screenDom, contentSize, syncRatio) => {
+export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) => {
     let panTop = 0;
     let panLeft = 0;
     let zoomRatio = 1;
 
     try {
-        const screenSize = getTargetScreenSize(screenDom);
         let allowanceHorizontal, allowanceVertical;
         let renderSizeWidth, renderSizeHeight;
         let areaOfInterestTop, areaOfInterestLeft;
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
         //calculate zoom allowance for each axis
-        zoomRatio = screenSize.width / contentSize.width;
+        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
@@ -96,8 +97,8 @@ const calculateAreaOfInterestCenter = (screenDom, pan) => {
     };
 };
 
-export const calculateAreaOfInterestAdjustment = (screenDom, pan, oldZoom, newZoom) => {
-    const areaOfInterestCenter = calculateAreaOfInterestCenter(screenDom, pan);
+export const calculateAreaOfInterestAdjustment = (screenSize, pan, oldZoom, newZoom) => {
+    const areaOfInterestCenter = calculateAreaOfInterestCenter(screenSize, pan);
     let adjustment = {
         top: 0,
         left: 0,
@@ -149,7 +150,7 @@ export const getTargetScreenSize = dom => {
     return size;
 };
 
-export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjustment) => {
+export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjustment, isImage) => {
     try {
         //dom size
         canvas.style.width = renderingSize.width + 'px';
@@ -169,8 +170,33 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
                 canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
-            canvas.style.left = '0px';
-            canvas.style.transform = 'translateX(0%)';
+            if (isImage) {
+                let transform = '';
+
+                if (renderingSize.width > screenSize.width) {
+                    canvas.style.left = '0px';
+
+                    canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                } else {
+                    canvas.style.left = '50%';
+
+                    transform += 'translateX(-50%)';
+                }
+
+                if (renderingSize.height > screenSize.height) {
+                    canvas.style.top = '0px';
+
+                    canvas.style.transform = canvas.style.transform + ' translateY(0%)';
+                } else {
+                    canvas.style.top = '50%';
+
+                    transform += 'translateY(-50%)';
+                }
+                canvas.style.transform = transform;
+            } else {
+                canvas.style.left = '0px';
+                canvas.style.transform = 'translateX(0%)';
+            }
         }
     } catch (error) {
         console.log(error.message);
