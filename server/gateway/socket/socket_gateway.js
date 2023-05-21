@@ -325,7 +325,9 @@ io.on('connection', async (socket) => {
       //remove user from state
       state.setUserState('REMOVE', socket.space_id, socket.user_id);
     }
-
+    if (socket.space_id) {
+        socket.leave(socket.space_id)
+      }
     socket.user_id = null;
     socket.space_id = null;
   });

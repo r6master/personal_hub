@@ -77,6 +77,29 @@ const WebRTC = props => {
             });
             agoraUid.current = agora;
 
+            console.log(agoraEngine.current, '!!');
+            agoraEngine.current.on('connection-state-change', async e => {
+                console.log('Connection state changed:', e.prevState, '===>', e.curState);
+            });
+            agoraEngine.current.on('connection-lost', async e => {
+                console.log('Connection lost!!', e);
+            });
+            agoraEngine.current.on('connection-interrupted', async e => {
+                console.log('Connection interrupted!!', e);
+            });
+            agoraEngine.current.on('live-streaming-error', async e => {
+                console.log('Live streaming error!!', e);
+            });
+            agoraEngine.current.on('exception', async e => {
+                console.log('exception!!', e);
+            });
+            agoraEngine.current.on('content-inspect-error', async e => {
+                console.log('Content inspect error!!', e);
+            });
+            agoraEngine.current.on('user-left', async e => {
+                console.log('user left!!', e);
+            });
+
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 await agoraEngine.current.subscribe(user, mediaType);
                 console.log('subscribe success');
@@ -149,6 +172,7 @@ const WebRTC = props => {
                         if (!agoraUser[key].audioTrack) continue;
                         agoraUser[key].audioTrack.stop();
                     }
+                console.log('user left agora space!');
                 await agoraEngine.current.leave();
             }
         } catch (e) {
@@ -171,7 +195,7 @@ const WebRTC = props => {
                             if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
                         }
                     }
-
+                    console.log('user left agora space!!');
                     await agoraEngine.current.leave();
                 }
             });
@@ -342,6 +366,15 @@ const WebRTC = props => {
         });
     };
 
-    return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
+    return (
+        <div
+            id="WebRTC"
+            className={'VideoNone'}
+            ref={ref}
+            onClick={() => {
+                console.log(agoraEngine.current.remoteUsers);
+            }}
+        ></div>
+    );
 };
 export default WebRTC;

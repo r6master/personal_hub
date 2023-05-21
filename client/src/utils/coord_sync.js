@@ -33,11 +33,11 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
     };
 
     console.log(
-        `presenter coord sync : top,left(${areaOfInterestRatioTop.toFixed(
+        `presenter coord sync : top,left(${sync.top.toFixed(
             2,
-        )},${areaOfInterestRatioLeft.toFixed(2)}), width*height(${areaOfInterestRatioWidth.toFixed(
+        )},${sync.left.toFixed(2)}), width*height(${sync.width.toFixed(
             2,
-        )}*${areaOfInterestRatioHeight.toFixed(2)})`,
+        )}*${sync.height.toFixed(2)})`,
     );
     return sync;
 };
