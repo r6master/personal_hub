@@ -234,7 +234,7 @@ const RenderingViewer = props => {
 
             if (content) {
                 width = renderingViewerRef.current.clientWidth * content.screen_ratio;
-                height = renderingViewerRef.current.clientHeight * content.screen_ratio;
+                height = renderingViewerRef.current.clientHeight;
             } else {
                 width = renderingViewerRef.current.clientWidth;
                 height = renderingViewerRef.current.clientHeight;

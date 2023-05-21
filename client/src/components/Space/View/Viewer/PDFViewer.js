@@ -181,7 +181,7 @@ const PDFViewer = props => {
         );
 
         //apply zoom
-        handleZoom(syncData.zoom);
+        applyZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
@@ -218,7 +218,7 @@ const PDFViewer = props => {
         };
 
         //apply zoom
-        handleZoom(syncData.zoom);
+        applyZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
