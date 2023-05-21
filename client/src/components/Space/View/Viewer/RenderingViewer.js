@@ -50,7 +50,7 @@ const RenderingViewer = props => {
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
     const singleRef = React.useRef();
-    const contentsLength = React.useRef();    
+    const contentsLength = React.useRef();
     const localActiveWindow = React.useRef();
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
@@ -102,12 +102,26 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
-        applyActiveContentChange(space.active_content)        
+        applyActiveContentChange(space.active_content);
+        if (splitContents) {
+            const splitContent = splitContents.find(
+                element => element.space_content_id === space.active_content,
+            );
+            const idx = splitContents.findIndex(element => !element.space_content_id);
+            if (!splitContent && idx !== -1) {
+                const newContents = [{ ...splitContents[0] }, { ...splitContents[1] }];
+                newContents[idx].space_content_id = space.active_content;
+                if (space.controller === currentUser.id) {
+                    notifyUpdateSplitContent(JSON.stringify(newContents));
+                    dispatch(updateSpaceSplitScreen(newContents));
+                }
+            }
+        }
     }, [space.active_content]);
 
     React.useEffect(() => {
-        applySplitStatusChange(space.space_option.split_screen);
-    }, [space.space_option.split_screen]);
+        applySplitStatusChange(splitContents);
+    }, [splitContents]);
 
     React.useEffect(() => {
         console.log('STATE: space && space.controller');
@@ -122,7 +136,8 @@ const RenderingViewer = props => {
         if (content) {
             return (
                 <div
-                    className={ content.info.id === space.active_content
+                    className={
+                        content.info.id === space.active_content
                             ? 'ContentTab'
                             : 'ContentTab TabDisabled'
                     }
@@ -255,7 +270,8 @@ const RenderingViewer = props => {
                         id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
-                            (!isSplitModeLocal && space.contents[i].info.id === space.active_content)
+                            (!isSplitModeLocal &&
+                                space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
@@ -297,7 +313,8 @@ const RenderingViewer = props => {
                         id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
-                            (!isSplitModeLocal && space.contents[i].info.id === space.active_content)
+                            (!isSplitModeLocal &&
+                                space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
@@ -339,7 +356,8 @@ const RenderingViewer = props => {
                         id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
-                            (!isSplitModeLocal && space.contents[i].info.id === space.active_content)
+                            (!isSplitModeLocal &&
+                                space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
@@ -380,7 +398,8 @@ const RenderingViewer = props => {
                         id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
-                            (!isSplitModeLocal && space.contents[i].info.id === space.active_content)
+                            (!isSplitModeLocal &&
+                                space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
@@ -418,7 +437,8 @@ const RenderingViewer = props => {
                         id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
-                            (!isSplitModeLocal && space.contents[i].info.id === space.active_content)
+                            (!isSplitModeLocal &&
+                                space.contents[i].info.id === space.active_content)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
@@ -480,30 +500,30 @@ const RenderingViewer = props => {
                     childDOM = child;
                 }
             }
-        }catch (error) {
+        } catch (error) {
             console.log(error.message);
         }
 
         return childDOM;
-    }
-    
+    };
+
     const applyBlankScreen = () => {
         try {
             let blankDOM1 = checkDomHasChild(screen1Ref.current, 'className', 'SelectionScreen');
             let blankDOM2 = checkDomHasChild(screen2Ref.current, 'className', 'SelectionScreen');
             let hasScreen1Child = false;
             let hasScreen2Child = false;
-    
+
             //find empty child screen
-            for (let i=0; i<space.contents.length; i++) {
+            for (let i = 0; i < space.contents.length; i++) {
                 const content = space.contents[i];
                 const targetID = `${content.info.type}_${content.info.id}`;
-    
+
                 //check target window has child content
-                if(checkDomHasChild(screen1Ref.current, 'id', targetID)) {
+                if (checkDomHasChild(screen1Ref.current, 'id', targetID)) {
                     hasScreen1Child = true;
                 }
-                if(checkDomHasChild(screen2Ref.current, 'id', targetID)) {
+                if (checkDomHasChild(screen2Ref.current, 'id', targetID)) {
                     hasScreen2Child = true;
                 }
             }
@@ -522,36 +542,38 @@ const RenderingViewer = props => {
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
-    const applyActiveContentChange = (activeContent) => {
+    const applyActiveContentChange = activeContent => {
         console.log(`active content, applying change -> ${activeContent}`);
 
         //update local variable
-        if(space.active_content) {
+        if (space.active_content) {
             localActiveContent.current = space.active_content;
         } else {
             localActiveContent.current = null;
         }
-    }
+    };
 
-    const applySplitStatusChange = (splitInfo) => {
+    const applySplitStatusChange = splitInfo => {
         try {
             let isSplit = false;
-            
-            if(splitInfo) {
-                isSplit = true;
-                console.log(`split status updated, applying change -> ${JSON.stringify(splitInfo)}`);
 
-                for(let i=0; i<splitInfo.length; i++) {
+            if (splitInfo) {
+                isSplit = true;
+                console.log(
+                    `split status updated, applying change -> ${JSON.stringify(splitInfo)}`,
+                );
+
+                for (let i = 0; i < splitInfo.length; i++) {
                     const contentInfo = splitInfo[i];
-                    if(contentInfo.isActivated && contentInfo.space_content_id) {
+                    if (contentInfo.isActivated && contentInfo.space_content_id) {
                         localActiveContent.current = contentInfo.space_content_id;
                     }
 
                     //swap content to target window
                     if (contentInfo.space_content_id) {
-                        sendTargetContentToWindow(contentInfo.space_content_id, `Screen${i+1}`);
+                        sendTargetContentToWindow(contentInfo.space_content_id, `Screen${i + 1}`);
                     }
                 }
 
@@ -571,14 +593,16 @@ const RenderingViewer = props => {
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
-    const handleSplitScreen = (isSplit) => {
+    const handleSplitScreen = isSplit => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
                 //make split info
-                const content = space.contents.find(element => element.info.id === space.active_content);
+                const content = space.contents.find(
+                    element => element.info.id === space.active_content,
+                );
                 const splitInfo = [
                     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: true },
                     { space_content_id: null, screen_ratio: 0.5, isActivated: false },
@@ -597,7 +621,7 @@ const RenderingViewer = props => {
                 dispatch(removeSpaceSplitScreen());
                 setContentTabMenuAnchor(null);
 
-                if(localCloseContent.current) {
+                if (localCloseContent.current) {
                     disableCurrentActiveContent(localCloseContent.current);
                     console.log(`CLOSING: ${localCloseContent.current}`);
                     localCloseContent.current = null;
@@ -605,48 +629,49 @@ const RenderingViewer = props => {
 
                 console.log(`split screen closed`);
             }
-
-            
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
-    const disableCurrentActiveContent = (contentID) => {
+    const disableCurrentActiveContent = contentID => {
         try {
             let newActiveContentID;
             let newActiveContent;
-    
+
             //find alternative active content
-            const otherContent = space.space_option.split_screen.find(content=>content.space_content_id && content.space_content_id != contentID);
+            const otherContent = space.space_option.split_screen.find(
+                content => content.space_content_id && content.space_content_id != contentID,
+            );
             if (otherContent) {
                 //set second screen as new active content
                 newActiveContentID = otherContent.space_content_id;
-                newActiveContent = space.contents.find(element => element.info.id === newActiveContentID);
+                newActiveContent = space.contents.find(
+                    element => element.info.id === newActiveContentID,
+                );
             } else {
                 //set last content as new active content
-                newActiveContent = space.contents[space.contents.length-1];
+                newActiveContent = space.contents[space.contents.length - 1];
                 newActiveContentID = newActiveContent.info.id;
             }
-    
+
             if (space.active_content != newActiveContentID) {
                 notifyActivateContent(newActiveContentID);
                 dispatch(setSpaceActivatedContent(newActiveContent));
             }
         } catch (error) {
-            console.log(error.message)
+            console.log(error.message);
         }
-  
-    }
+    };
 
-    const setActiveWindow = (targetScreen) => {
+    const setActiveWindow = targetScreen => {
         localActiveWindow.current = targetScreen;
-    }
+    };
 
-    const applyActiveWindow = (isSplitMode) => {
+    const applyActiveWindow = isSplitMode => {
         try {
             if (isSplitMode) {
-                if(space.space_option && space.space_option.split_screen) {
+                if (space.space_option && space.space_option.split_screen) {
                     //find and register active window
                     if (space.space_option.split_screen[1].isActivated) {
                         setActiveWindow('Screen2');
@@ -659,7 +684,7 @@ const RenderingViewer = props => {
                         screen1Ref.current.style.display = 'flex';
                         screen1Ref.current.style.width = splitContents[0].screen_ratio * 100 + '%';
                     }
-        
+
                     if (screen2Ref.current) {
                         screen2Ref.current.style.display = 'flex';
                         screen2Ref.current.style.width = splitContents[1].screen_ratio * 100 + '%';
@@ -668,7 +693,7 @@ const RenderingViewer = props => {
             } else {
                 //register active window
                 setActiveWindow('SingleScreen');
-                
+
                 //apply DOM
                 if (screen1Ref.current) screen1Ref.current.style.display = 'none';
                 if (screen2Ref.current) screen2Ref.current.style.display = 'none';
@@ -676,9 +701,9 @@ const RenderingViewer = props => {
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
-    const whereIsContent = (contentID) => {
+    const whereIsContent = contentID => {
         //get target content
         const content = space.contents.find(element => element.info.id === contentID);
         const targetID = `${content.info.type}_${content.info.id}`;
@@ -695,25 +720,25 @@ const RenderingViewer = props => {
         console.log(`find content in ${location}`);
 
         return location;
-    }
+    };
 
     const sendTargetContentToWindow = (contentID, destination) => {
         try {
             //find source dom
             const from = whereIsContent(contentID);
 
-            if(from != destination) {
+            if (from != destination) {
                 if (from != destination) {
                     //prepare target content info
                     const content = space.contents.find(element => element.info.id === contentID);
                     let contentDOM = null;
                     const targetID = `${content.info.type}_${content.info.id}`;
-                    let sourceDOM =  document.getElementById(from);
-                    let targetDOM =  document.getElementById(destination);
+                    let sourceDOM = document.getElementById(from);
+                    let targetDOM = document.getElementById(destination);
 
                     //find proper content DOM
                     contentDOM = checkDomHasChild(sourceDOM, 'id', targetID);
-                    
+
                     //swap
                     if (contentDOM) {
                         targetDOM.appendChild(contentDOM);
@@ -722,29 +747,29 @@ const RenderingViewer = props => {
             }
         } catch (error) {
             console.log(error.message);
-        }   
-    }
+        }
+    };
 
     const clearSplitWindow = () => {
         try {
             //find non empty child screen
-            for (let i=0; i<space.contents.length; i++) {
+            for (let i = 0; i < space.contents.length; i++) {
                 const content = space.contents[i];
                 const targetID = `${content.info.type}_${content.info.id}`;
 
                 //move content to singlescreen window
-                if(checkDomHasChild(screen1Ref.current, 'id', targetID)) {
+                if (checkDomHasChild(screen1Ref.current, 'id', targetID)) {
                     sendTargetContentToWindow(content.info.id, 'SingleScreen');
                 }
 
-                if(checkDomHasChild(screen2Ref.current, 'id', targetID)) {
+                if (checkDomHasChild(screen2Ref.current, 'id', targetID)) {
                     sendTargetContentToWindow(content.info.id, 'SingleScreen');
                 }
             }
         } catch (error) {
             console.log(error.message);
-        }        
-    }
+        }
+    };
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
@@ -765,20 +790,20 @@ const RenderingViewer = props => {
         }
 
         const content = space.contents.find(element => element.info.id === contentID);
-        
+
         notifyActivateContent(contentID);
         dispatch(setSpaceActivatedContent(content));
-       
-        //check split status
-        if(isSplitModeLocal) {
-            //send updated data
-            let currentSplitInfo = [... space.space_option.split_screen];
 
-            if(activeWindow == 'Screen1') {
+        //check split status
+        if (isSplitModeLocal && splitContents) {
+            //send updated data
+            let currentSplitInfo = [...splitContents];
+
+            if (activeWindow == 'Screen1') {
                 currentSplitInfo[0].isActivated = true;
                 currentSplitInfo[0].space_content_id = targetContent;
                 currentSplitInfo[1].isActivated = false;
-            } else if(activeWindow == 'Screen2') {
+            } else if (activeWindow == 'Screen2') {
                 currentSplitInfo[0].isActivated = false;
                 currentSplitInfo[1].isActivated = true;
                 currentSplitInfo[1].space_content_id = targetContent;
@@ -807,12 +832,16 @@ const RenderingViewer = props => {
                             className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
                             ref={screen1Ref}
                         >
-                            <div className="SelectionScreen"
-                                onClick={()=>{handleActiaveContent(null, 'Screen1')}}
-                            >
+                            <div className="SelectionScreen">
                                 <span className="Title3">
-                                    Click this screen, choose the content from contents list or open a new contents.
+                                    Click this screen, choose the content from contents list or open
+                                    a new contents.
                                 </span>
+                                <img
+                                    alt="temp-screen"
+                                    className="SelectionScreenBackground"
+                                    src="/icon/SelectionBackground.png"
+                                />
                             </div>
                         </div>
                         <div
@@ -837,12 +866,16 @@ const RenderingViewer = props => {
                             >
                                 {isControl && <div className="sash"></div>}
                             </div>
-                            <div className="SelectionScreen"
-                                onClick={()=>{handleActiaveContent(null, 'Screen2')}}
-                            >
+                            <div className="SelectionScreen">
                                 <span className="Title3">
-                                    Click this screen, choose the content from contents list or open a new contents.
+                                    Click this screen, choose the content from contents list or open
+                                    a new contents.
                                 </span>
+                                <img
+                                    alt="temp-screen"
+                                    className="SelectionScreenBackground"
+                                    src="/icon/SelectionBackground.png"
+                                />
                             </div>
                         </div>
                     </div>
