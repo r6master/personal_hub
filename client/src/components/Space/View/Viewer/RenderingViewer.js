@@ -603,18 +603,6 @@ const RenderingViewer = props => {
                     localCloseContent.current = null;
                 }
 
-                // //find alternative active conent because current screen is closing
-                // let newActiveContentID;
-                // if (localActiveWindow.current == 'Screen2') {
-                //     newActiveContentID = space.space_option.split_screen[0].space_content_id;
-                // } else {
-                //     newActiveContentID = space.space_option.split_screen[1].space_content_id;
-                // }
-                
-                // const newActiveContent = space.contents.find(element => element.info.id === newActiveContentID);
-                // notifyActivateContent(newActiveContentID);
-                // dispatch(setSpaceActivatedContent(newActiveContent));
-
                 console.log(`split screen closed`);
             }
 
@@ -753,13 +741,6 @@ const RenderingViewer = props => {
                     sendTargetContentToWindow(content.info.id, 'SingleScreen');
                 }
             }
-
-            // //no visible content handling
-            // if(!space.activeContent) {
-            //     const lastContent = space.contents[space.contents.length-1];
-            //     notifyActivateContent(lastContent.info.id);
-            //     dispatch(setSpaceActivatedContent(lastContent));
-            // }
         } catch (error) {
             console.log(error.message);
         }        
