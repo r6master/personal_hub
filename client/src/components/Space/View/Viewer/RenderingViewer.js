@@ -35,6 +35,7 @@ const RenderingViewer = props => {
         handleOpenShareVideoSteam,
         notificationStatus,
         setNotificationStatus,
+        setIsSplitView,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -102,6 +103,7 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
+        if (!space.active_content) return;
         applyActiveContentChange(space.active_content);
         if (splitContents) {
             const idx = splitContents.findIndex(
@@ -726,7 +728,7 @@ const RenderingViewer = props => {
                 notifyRemoveSplitContent();
                 dispatch(removeSpaceSplitScreen());
                 setContentTabMenuAnchor(null);
-
+                setIsSplitView(false);
                 if (localCloseContent.current) {
                     disableCurrentActiveContent(localCloseContent.current);
                     console.log(`CLOSING: ${localCloseContent.current}`);
@@ -905,11 +907,6 @@ const RenderingViewer = props => {
             targetContent = space.active_content;
         }
 
-        const content = space.contents.find(element => element.info.id === contentID);
-
-        notifyActivateContent(contentID);
-        dispatch(setSpaceActivatedContent(content));
-
         //check split status
         if (isSplitModeLocal && splitContents) {
             //send updated data
@@ -924,9 +921,12 @@ const RenderingViewer = props => {
                 currentSplitInfo[1].isActivated = true;
                 currentSplitInfo[1].space_content_id = targetContent;
             }
-
-            notifyUpdateSplitContent(JSON.stringify(currentSplitInfo));
-            dispatch(updateSpaceSplitScreen(currentSplitInfo));
+            if (space.controller === currentUser.id) {
+                const content = space.contents.find(element=>element.info.id === targetContent)
+                notifyUpdateSplitContent(JSON.stringify(currentSplitInfo));
+                dispatch(updateSpaceSplitScreen(currentSplitInfo));
+                dispatch(setSpaceActivatedContent(content));
+            }
         }
     };
 
@@ -951,8 +951,14 @@ const RenderingViewer = props => {
                             <div
                                 id="SelectionScreen1"
                                 className="SelectionScreen"
-                                onClick={() => setActiveWindow('Screen1')}
-                                onTouchStart={() => setActiveWindow('Screen1')}
+                                onClick={() => {
+                                    dispatch(setSpaceActivatedContent(null));
+                                    setActiveWindow('Screen1');
+                                }}
+                                onTouchStart={() => {
+                                    dispatch(setSpaceActivatedContent(null));
+                                    setActiveWindow('Screen1');
+                                }}
                             >
                                 <span className="Title3">
                                     Click this screen, choose the content from contents list or open
@@ -990,8 +996,14 @@ const RenderingViewer = props => {
                             <div
                                 id="SelectionScreen2"
                                 className="SelectionScreen"
-                                onClick={() => setActiveWindow('Screen2')}
-                                onTouchStart={() => setActiveWindow('Screen2')}
+                                onClick={() => {
+                                    dispatch(setSpaceActivatedContent(null));
+                                    setActiveWindow('Screen2');
+                                }}
+                                onTouchStart={() => {
+                                    dispatch(setSpaceActivatedContent(null));
+                                    setActiveWindow('Screen2');
+                                }}
                             >
                                 <span className="Title3">
                                     Click this screen, choose the content from contents list or open
