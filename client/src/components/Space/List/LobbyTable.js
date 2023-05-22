@@ -62,7 +62,7 @@ function LobbyTable(props) {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(null, null, false);
+            subscribeHubSocket(dispatch, null, false);
             onRefresh();
         }
         setIsDeleteModalOpen(false);

@@ -217,7 +217,6 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
         };
 
-        //apply zoom
         applyZoom(syncData.zoom);
 
         //mobile device limit adjust logic

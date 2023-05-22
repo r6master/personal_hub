@@ -115,23 +115,23 @@ const Space = props => {
         };
     }, []);
 
-    React.useEffect(() => {
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                socketDisconnect();
-            } else {
-                dispatch(setSocketConnectionStatus(false));
-            }
-        });
-    }, []);
-    React.useEffect(() => {
-        if (!space.status.is_socket_connection) {
-            // if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-            // }
-            fetchList(props.space_id);
-        }
-    }, [space && space.status && space.status.is_socket_connection]);
+    // React.useEffect(() => {
+    //     document.addEventListener('visibilitychange', () => {
+    //         if (document.hidden) {
+    //             socketDisconnect();
+    //         } else {
+    //             dispatch(setSocketConnectionStatus(false));
+    //         }
+    //     });
+    // }, []);
+    // React.useEffect(() => {
+    //     if (!space.status.is_socket_connection) {
+    //         if (process.env.REACT_APP_START_TYPE === 'development') {
+    //             console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+    //         }
+    //         fetchList(props.space_id);
+    //     }
+    // }, [space && space.status && space.status.is_socket_connection]);
 
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
@@ -158,6 +158,7 @@ const Space = props => {
     }, [currentUser]);
 
     React.useEffect(() => {
+        dispatch(resetSpaceSelectedNote());
         if (space.controller !== currentUser.data.id && isSplitView) {
             setIsContentList(false);
         }
@@ -867,7 +868,7 @@ const Space = props => {
         // const content = space.contents.find(element => element.info.id === space.active_content);
         // if (isNotes) setIsNotes(false);
 
-        // setIsSplitView(!isSplitView);
+        setIsSplitView(!isSplitView);
 
         // const split_screen = [
         //     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
@@ -968,23 +969,41 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        {space.notes.selected_note && space.notes.selected_note.id ? (
-                            <img className="NoteImage" src={space.notes.selected_note.url} />
-                        ) : (
-                            <RenderingViewer
-                                onSplitView={handleSplitView}
-                                isQuickCapture={isQuickCapture}
-                                setIsQuickCapture={handleChangeQuickcapture}
-                                isNoteCapture={isNoteCapture}
-                                isVideoChapterOpen={isVideoChapterOpen}
-                                setIsVideoChapterOpen={setIsVideoChapterOpen}
-                                handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                isSplitView={isSplitView}
-                                setIsSplitView={setIsSplitView}
-                                notificationStatus={notificationStatus}
-                                setNotificationStatus={setNotificationStatus}
-                            />
-                        )}
+                        <img
+                            className={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.id
+                                    ? 'NoteImage'
+                                    : 'DisplayNone'
+                            }
+                            src={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.url
+                            }
+                        />
+                        <RenderingViewer
+                            isNoteViewOpen={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.id
+                            }
+                            onSplitView={handleSplitView}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={handleChangeQuickcapture}
+                            isNoteCapture={isNoteCapture}
+                            isVideoChapterOpen={isVideoChapterOpen}
+                            setIsVideoChapterOpen={setIsVideoChapterOpen}
+                            handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            isSplitView={isSplitView}
+                            setIsSplitView={setIsSplitView}
+                            notificationStatus={notificationStatus}
+                            setNotificationStatus={setNotificationStatus}
+                        />
 
                         {space && space.info.id && (
                             <WebRTC
