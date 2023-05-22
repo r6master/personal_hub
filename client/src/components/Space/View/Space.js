@@ -867,7 +867,7 @@ const Space = props => {
         // const content = space.contents.find(element => element.info.id === space.active_content);
         // if (isNotes) setIsNotes(false);
 
-        // setIsSplitView(!isSplitView);
+        setIsSplitView(!isSplitView);
 
         // const split_screen = [
         //     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
