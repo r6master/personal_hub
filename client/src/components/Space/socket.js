@@ -188,6 +188,7 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceNote(transaction.data));
         }
         if (transaction.event === types.NOTE_EDIT) {
+            
             dispatch(updateSpaceNote(transaction.data));
         }
 
