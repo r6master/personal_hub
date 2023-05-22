@@ -346,7 +346,7 @@ const Notes = props => {
 
     const renderThreadReply = threads => {
         let result = [];
-        console.log(threadList);
+        console.log(threads);
 
         const threadList = threads.reduce((acc, cur) => {
             const x = acc.find(item => item.id === cur.id);
