@@ -102,7 +102,20 @@ const ToolBar = props => {
             );
         }
 
-        if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
+        if (prop === types.PEN_TOOL) {
+            dispatch(
+                setSpaceToolBar({
+                    type: prop,
+                    option: {
+                        weight: types.SIZE_EXTRA_SMALL,
+                        color: types.MARK_UP_COLOR_BLUE,
+                        plane_mode: types.BY_SURFACE,
+                    },
+                }),
+            );
+        }
+
+        if (prop === types.HIGHLIGHT_TOOL) {
             dispatch(
                 setSpaceToolBar({
                     type: prop,

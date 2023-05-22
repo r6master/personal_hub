@@ -37,6 +37,7 @@ const WebRTC = props => {
     const ref = React.useRef();
     const agoraUid = React.useRef();
     const [agoraUser, setAgoraUser] = React.useState({});
+    const [audioHistory, setAudioHistory] = React.useState([]);
 
     React.useEffect(async () => {
         try {
@@ -53,6 +54,22 @@ const WebRTC = props => {
                     );
                 }
             }
+
+            if (!agoraUser) return;
+            let currentUidList = Object.keys(agoraUser);
+            let removeList = [];
+            for (let i = 0; i < audioHistory.length; i++) {
+                const [key, track] = Object.entries(audioHistory[i])[0];
+                if (currentUidList.indexOf(key) !== -1 || !track.audioTrack) continue;
+                track.audioTrack.stop();
+                removeList.push(i);
+            }
+            setAudioHistory((prev) => {
+                let li = prev.filter(function(_, index) {
+                    return removeList.indexOf(index) === -1
+                })
+                return [...li];
+            });
         } catch (e) {
             console.log(e);
         }
@@ -261,16 +278,16 @@ const WebRTC = props => {
             if (isShareVideoStream) {
                 const uid = agoraUid.current;
                 if (isMobile) {
-                    if (localTracks.current.videoTrack) {
+                    if (localTracks.current?.videoTrack) {
                         localTracks.current.videoTrack.close();
                         localTracks.current.videoTrack.stop();
-                        await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                        await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                     }
                     localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
                         encoderConfig: '1080p',
                         facingMode: 'environment',
                     });
-                    await agoraEngine.current.publish(localTracks.current.videoTrack);
+                    await agoraEngine.current?.publish(localTracks.current.videoTrack);
                     updateAgoraInfo({
                         [uid]: { videoTrack: localTracks.current.videoTrack },
                     });
@@ -285,16 +302,16 @@ const WebRTC = props => {
                     const stream = await openScreen();
 
                     if (stream) {
-                        if (localTracks.current.videoTrack) {
+                        if (localTracks.current?.videoTrack) {
                             localTracks.current.videoTrack.close();
                             localTracks.current.videoTrack.stop();
-                            await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                            await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                         }
                         var videoTracks = stream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                             mediaStreamTrack: videoTracks[0],
                         });
-                        await agoraEngine.current.publish(localTracks.current.videoTrack);
+                        await agoraEngine.current?.publish(localTracks.current.videoTrack);
                         updateAgoraInfo({
                             [uid]: { videoTrack: localTracks.current.videoTrack },
                         });
@@ -349,6 +366,7 @@ const WebRTC = props => {
     const updateAgoraInfo = data => {
         let users = agoraUser ? agoraUser : {};
         let key = Object.keys(data)[0];
+        if (data[key].audioTrack) setAudioHistory(prev => {return [...prev, data]});
         for (let key of Object.keys(users)) {
             if (users[key] === data[key]) {
                 delete users[key];
