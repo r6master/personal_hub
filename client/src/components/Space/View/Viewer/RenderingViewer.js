@@ -130,6 +130,9 @@ const RenderingViewer = props => {
     }, [space.active_content]);
 
     React.useEffect(() => {
+        if(!splitContents){
+            setIsSplitView(false);
+        }
         applySplitStatusChange(splitContents);
     }, [splitContents]);
 
@@ -728,7 +731,6 @@ const RenderingViewer = props => {
                 notifyRemoveSplitContent();
                 dispatch(removeSpaceSplitScreen());
                 setContentTabMenuAnchor(null);
-                setIsSplitView(false);
                 if (localCloseContent.current) {
                     disableCurrentActiveContent(localCloseContent.current);
                     console.log(`CLOSING: ${localCloseContent.current}`);
@@ -924,6 +926,7 @@ const RenderingViewer = props => {
             if (space.controller === currentUser.id) {
                 const content = space.contents.find(element=>element.info.id === targetContent)
                 notifyUpdateSplitContent(JSON.stringify(currentSplitInfo));
+                notifyActivateContent(targetContent)
                 dispatch(updateSpaceSplitScreen(currentSplitInfo));
                 dispatch(setSpaceActivatedContent(content));
             }

@@ -158,6 +158,7 @@ const Space = props => {
     }, [currentUser]);
 
     React.useEffect(() => {
+        dispatch(resetSpaceSelectedNote());
         if (space.controller !== currentUser.data.id && isSplitView) {
             setIsContentList(false);
         }
