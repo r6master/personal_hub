@@ -70,6 +70,10 @@
     height: 100%;
 }
 
+.RenderingViewer .DisplayNone {
+    display: none;
+}
+
 .DisplayNone {
     display: none;
 }
