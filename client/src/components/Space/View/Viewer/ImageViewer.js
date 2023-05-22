@@ -210,22 +210,6 @@ const ImageViewer = props => {
             content.control.sync_ratio,
         );
 
-        if (isMobile) {
-            const renderingSize = {
-                width: width * syncData.zoom,
-                height: height * syncData.zoom,
-            };
-
-            if (checkDeviceScreenLimit(renderingSize)) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: 'The maximum zoom size has been exceeded.',
-                });
-                return;
-            }
-        }
-
         //apply zoom
         handleZoom(syncData.zoom);
 
@@ -1289,11 +1273,11 @@ const ImageViewer = props => {
 
         if (isMobile) {
             if (checkDeviceScreenLimit(renderingSize)) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: `The maximum zoom size has been exceeded.`,
-                });
+                // setNotificationStatus({
+                //     success: false,
+                //     open: true,
+                //     text: `The maximum zoom size has been exceeded.`,
+                // });
                 return;
             }
         }

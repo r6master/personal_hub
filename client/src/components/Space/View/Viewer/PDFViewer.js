@@ -181,7 +181,7 @@ const PDFViewer = props => {
         );
 
         //apply zoom
-        applyZoom(syncData.zoom);
+        handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
@@ -212,12 +212,7 @@ const PDFViewer = props => {
             content.control.sync_ratio,
         );
 
-        const renderingPageSize = {
-            width: originImages.current[pageInfo.current.currentPage].width * syncData.zoom,
-            height: originImages.current[pageInfo.current.currentPage].height * syncData.zoom,
-        };
-
-        applyZoom(syncData.zoom);
+        handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
