@@ -4122,15 +4122,15 @@ const query = {
     );
   },
 
-  delete_note_read: (note_id, user_id) => {
+  delete_note_read: (note_id) => {
     return pool.query(
       `DELETE FROM note_read
       WHERE note_id IN (
         SELECT id
         FROM note_item
-        WHERE id = $1 and user_id not in ($2)
+        WHERE id = $1
       ) `,
-      [note_id, user_id]
+      [note_id]
     );
   },
 
