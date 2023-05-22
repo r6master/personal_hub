@@ -65,13 +65,12 @@ const Notes = props => {
             }
         }
 
-        if(isThreadMode){
+        if (isThreadMode) {
             handleNoteReplyRead(notes.selected_note);
             if (replyScrollRef.current) {
                 replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
             }
         }
-
     }, [notes?.data]);
 
     const handleNoteDeleteClick = note => {
@@ -191,8 +190,8 @@ const Notes = props => {
         if (mentionUsers) {
             for (let mention of mentionUsers) {
                 const name = mention.substring(2, mention.length - 2);
-                let str =`\\\\@${name}\\\\@`;
-                const regexAll = new RegExp(str, "g");
+                let str = `\\\\@${name}\\\\@`;
+                const regexAll = new RegExp(str, 'g');
                 newData = newData.replaceAll(regexAll, `@${name}`);
                 list.push(`@${name}`);
             }
@@ -204,8 +203,8 @@ const Notes = props => {
                 searchWords={list}
                 textToHighlight={newData}
             />
-        )
-    }
+        );
+    };
 
     const renderList = () => {
         let result = [];
@@ -276,7 +275,14 @@ const Notes = props => {
                             ) : (
                                 <Reply color={'#4C4C4C'} size={20} />
                             )}
-                            <span className={"Body1 " + (note.thread.count_unread > 0 ? "UnreadCount" : "DefaultCount")}>{note.thread.count} reply</span>
+                            <span
+                                className={
+                                    'Body1 ' +
+                                    (note.thread.count_unread > 0 ? 'UnreadCount' : 'DefaultCount')
+                                }
+                            >
+                                {note.thread.count} reply
+                            </span>
                             <span className="ReplyLastTime Body2">
                                 {getLocalTime(note.thread.time_last_thread).daysAgo}
                             </span>
@@ -340,7 +346,18 @@ const Notes = props => {
 
     const renderThreadReply = threads => {
         let result = [];
-        for (let thread of threads) {
+        console.log(threadList);
+
+        const threadList = threads.reduce((acc, cur) => {
+            const x = acc.find(item => item.id === cur.id);
+            if (!x) {
+                return acc.concat([cur]);
+            } else {
+                return acc;
+            }
+        }, []);
+
+        for (let thread of threadList) {
             result.push(
                 <div className="ReplyListItem" key={thread.id}>
                     <div className="ReplyListItemInfo">

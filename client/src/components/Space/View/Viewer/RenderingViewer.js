@@ -36,6 +36,7 @@ const RenderingViewer = props => {
         notificationStatus,
         setNotificationStatus,
         setIsSplitView,
+        isNoteViewOpen
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -934,7 +935,7 @@ const RenderingViewer = props => {
     };
 
     return (
-        <div className="RenderingViewer" ref={renderingViewerRef}>
+        <div className={!isNoteViewOpen ? "RenderingViewer" : "DisplayNone"} ref={renderingViewerRef}>
             {space.contents && space.contents.length ? (
                 <>
                     <div

@@ -969,23 +969,41 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {renderContentContainer()}
-                        {space.notes.selected_note && space.notes.selected_note.id ? (
-                            <img className="NoteImage" src={space.notes.selected_note.url} />
-                        ) : (
-                            <RenderingViewer
-                                onSplitView={handleSplitView}
-                                isQuickCapture={isQuickCapture}
-                                setIsQuickCapture={handleChangeQuickcapture}
-                                isNoteCapture={isNoteCapture}
-                                isVideoChapterOpen={isVideoChapterOpen}
-                                setIsVideoChapterOpen={setIsVideoChapterOpen}
-                                handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                isSplitView={isSplitView}
-                                setIsSplitView={setIsSplitView}
-                                notificationStatus={notificationStatus}
-                                setNotificationStatus={setNotificationStatus}
-                            />
-                        )}
+                        <img
+                            className={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.id
+                                    ? 'NoteImage'
+                                    : 'DisplayNone'
+                            }
+                            src={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.url
+                            }
+                        />
+                        <RenderingViewer
+                            isNoteViewOpen={
+                                space &&
+                                space.notes &&
+                                space.notes.selected_note &&
+                                space.notes.selected_note.id
+                            }
+                            onSplitView={handleSplitView}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={handleChangeQuickcapture}
+                            isNoteCapture={isNoteCapture}
+                            isVideoChapterOpen={isVideoChapterOpen}
+                            setIsVideoChapterOpen={setIsVideoChapterOpen}
+                            handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            isSplitView={isSplitView}
+                            setIsSplitView={setIsSplitView}
+                            notificationStatus={notificationStatus}
+                            setNotificationStatus={setNotificationStatus}
+                        />
 
                         {space && space.info.id && (
                             <WebRTC
