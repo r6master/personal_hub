@@ -96,6 +96,7 @@ const Notes = props => {
 
     const handleCloseNotes = () => {
         setIsNotes(false);
+        dispatch(resetSpaceSelectedNote());
     };
 
     const handleNoteReplyRead = async data => {

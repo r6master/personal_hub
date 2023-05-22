@@ -20,9 +20,11 @@
 }
 
 .NoteImage {
-    overflow: auto;
+    overflow: auto; 
     object-fit: scale-down;
     background: #f4f4f4;
+    display: flex;
+    flex: 1;
 }
 
 #ContentsButton label {

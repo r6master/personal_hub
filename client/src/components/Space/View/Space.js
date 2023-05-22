@@ -124,14 +124,14 @@ const Space = props => {
     //         }
     //     });
     // }, []);
-    React.useEffect(() => {
-        if (!space.status.is_socket_connection) {
-            // if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-            // }
-            fetchList(props.space_id);
-        }
-    }, [space && space.status && space.status.is_socket_connection]);
+    // React.useEffect(() => {
+    //     if (!space.status.is_socket_connection) {
+    //         if (process.env.REACT_APP_START_TYPE === 'development') {
+    //             console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+    //         }
+    //         fetchList(props.space_id);
+    //     }
+    // }, [space && space.status && space.status.is_socket_connection]);
 
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
