@@ -36,7 +36,7 @@ const RenderingViewer = props => {
         notificationStatus,
         setNotificationStatus,
         setIsSplitView,
-        isNoteViewOpen
+        isNoteViewOpen,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -131,7 +131,7 @@ const RenderingViewer = props => {
     }, [space.active_content]);
 
     React.useEffect(() => {
-        if(!splitContents){
+        if (!splitContents) {
             setIsSplitView(false);
         }
         applySplitStatusChange(splitContents);
@@ -246,7 +246,7 @@ const RenderingViewer = props => {
 
             let width, height;
 
-            if (content) {
+            if (renderingViewerRef.current && content) {
                 width = renderingViewerRef.current.clientWidth * content.screen_ratio;
                 height = renderingViewerRef.current.clientHeight;
             } else {
@@ -925,9 +925,9 @@ const RenderingViewer = props => {
                 currentSplitInfo[1].space_content_id = targetContent;
             }
             if (space.controller === currentUser.id) {
-                const content = space.contents.find(element=>element.info.id === targetContent)
+                const content = space.contents.find(element => element.info.id === targetContent);
                 notifyUpdateSplitContent(JSON.stringify(currentSplitInfo));
-                notifyActivateContent(targetContent)
+                notifyActivateContent(targetContent);
                 dispatch(updateSpaceSplitScreen(currentSplitInfo));
                 dispatch(setSpaceActivatedContent(content));
             }
@@ -935,7 +935,10 @@ const RenderingViewer = props => {
     };
 
     return (
-        <div className={!isNoteViewOpen ? "RenderingViewer" : "DisplayNone"} ref={renderingViewerRef}>
+        <div
+            className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
+            ref={renderingViewerRef}
+        >
             {space.contents && space.contents.length ? (
                 <>
                     <div
