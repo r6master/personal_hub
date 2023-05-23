@@ -317,7 +317,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_CONTENT_CONTROL_PAN: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.info.id === payload.id);
-            if(contents[idx]) return state
+            if(!contents[idx]) return state
             contents[idx] = {
                 ...contents[idx],
                 control: {
