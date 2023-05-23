@@ -119,6 +119,7 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
+            dispatch(removeSpaceSplitScreen());
             dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 

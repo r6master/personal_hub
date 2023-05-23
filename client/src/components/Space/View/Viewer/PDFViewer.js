@@ -471,10 +471,20 @@ const PDFViewer = props => {
                             const totalHeight = getCumulatedHeight(pdf.numPages);
 
                             //set zoom
-                            if (maxWidth > 0) {
-                                localZoom.current = screenSize.width / maxWidth;
+                            if (content.control.sync_ratio) {
+                                const syncData = calculateAudienceCoordSync(
+                                    getTargetScreenSize(content.info.id),
+                                    { width: maxWidth, height: totalHeight },
+                                    content.control.sync_ratio,
+                                );
+
+                                localZoom.current = syncData.zoom;
                             } else {
-                                localZoom.current = 1.0;
+                                if (maxWidth > 0) {
+                                    localZoom.current = screenSize.width / maxWidth;
+                                } else {
+                                    localZoom.current = 1.0;
+                                }
                             }
 
                             setZoomDisplay(localZoom.current);
@@ -640,7 +650,7 @@ const PDFViewer = props => {
     };
 
     // fabric canvas render
-    const initFabric = (num, object, url, zoomRatio, tool) => {
+    const initFabric = async (num, object, url, zoomRatio, tool) => {
         try {
             let result = fabricObjects;
             const screenSize = getTargetScreenSize(getTargetScreenSize(content.info.id));
@@ -651,7 +661,7 @@ const PDFViewer = props => {
             //to prevent ipad white screen
             canvas.enableRetinaScaling = false;
 
-            fabric.Image.fromURL(
+            await fabric.Image.fromURL(
                 url,
                 function (image) {
                     canvas.off('object:added');
@@ -663,8 +673,8 @@ const PDFViewer = props => {
                     canvas.add(image);
 
                     const renderSize = {
-                        width: image.width * localZoom.current,
-                        height: image.height * localZoom.current,
+                        width: image.width * zoomRatio,
+                        height: image.height * zoomRatio,
                     };
                     const yAdjustment = (num - 1) * renderSize.height + num;
 
@@ -738,7 +748,12 @@ const PDFViewer = props => {
             // scroll area adjust
             updateContentSize();
 
-            // updateScrollPanel(renderingPageSize, localZoom.current);
+            const renderingPageSize = {
+                width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+                height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+            };
+
+            updateScrollPanel(renderingPageSize, localZoom.current);
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
@@ -917,7 +932,7 @@ const PDFViewer = props => {
 
                 var renderTask = pageObject.render(renderContext);
                 // Wait for rendering to finish
-                await renderTask.promise.then(function () {
+                await renderTask.promise.then(async function () {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
                     div.id = 'page-' + content.info.id + '-' + targetPage;
@@ -929,7 +944,13 @@ const PDFViewer = props => {
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
-                    initFabric(targetPage, canvas, canvas.toDataURL(), localZoom.current, tool);
+                    await initFabric(
+                        targetPage,
+                        canvas,
+                        canvas.toDataURL(),
+                        localZoom.current,
+                        tool,
+                    );
 
                     isRendering.current = false;
                     clearTimeout(renderLimitTimer.current);
@@ -1972,7 +1993,7 @@ const PDFViewer = props => {
 
     const handleZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
-        if (!isSendPan) {
+        if (!isSendPan || !originImages.current[pageInfo.current.currentPage]) {
             return;
         }
 
