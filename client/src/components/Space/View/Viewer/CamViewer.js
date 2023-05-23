@@ -6,7 +6,7 @@ import { notifyCloseContent, notifyOpenContent } from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { updateSpaceTempNote } from '../../../../actions';
+import { updateSpaceTempNote, removeSpaceSplitScreen } from '../../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
@@ -56,6 +56,7 @@ const CamViewer = props => {
                 if (content.open_by.id === currentUserID) {
                     agora.videoTrack.on('track-ended', () => {
                         onOpenShareVideoSteam(false);
+                        dispatch(removeSpaceSplitScreen());
                         if (!isMobile) {
                             notifyCloseContent(content.info.id);
                         }
