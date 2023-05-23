@@ -952,12 +952,8 @@ const PDFViewer = props => {
                                 content.control.sync_ratio,
                             );
 
-                            if (
-                                content.control.sync_ratio.width > 1 &&
-                                content.control.sync_ratio.height > 1
-                            ) {
-                                applyZoom(syncData.zoom);
-                            }
+                            applyZoom(syncData.zoom);
+
                             applyScroll(syncData);
 
                             console.log('document init finished, scroll to target position');
