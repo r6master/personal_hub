@@ -181,10 +181,17 @@ const ImageViewer = props => {
         //apply zoom
         handleZoom(syncData.zoom);
 
+        let data = calculatePresenterCoordSync(
+            getTargetScreenSize(content.info.id),
+            { width: width * localZoom.current, height: height * localZoom.current },
+            { left: localPan.current.left, top: localPan.current.top },
+        );
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
-            syncData.top = syncData.top * (localZoom.current / syncData.zoom);
-            syncData.left = syncData.left * (localZoom.current / syncData.zoom);
+        if (isMobile && syncData.zoom != localZoom.current) {
+            let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
+            let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
 
         // apply scroll related data
@@ -213,10 +220,17 @@ const ImageViewer = props => {
         //apply zoom
         handleZoom(syncData.zoom);
 
+        let data = calculatePresenterCoordSync(
+            getTargetScreenSize(content.info.id),
+            { width: width * localZoom.current, height: height * localZoom.current },
+            { left: localPan.current.left, top: localPan.current.top },
+        );
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
-            syncData.top = syncData.top * (localZoom.current / syncData.zoom);
-            syncData.left = syncData.left * (localZoom.current / syncData.zoom);
+        if (isMobile && syncData.zoom != localZoom.current) {
+            let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
+            let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
 
         // apply scroll related data
@@ -1272,12 +1286,12 @@ const ImageViewer = props => {
         };
 
         if (isMobile) {
-            if (checkDeviceScreenLimit(renderingSize)) {
-                // setNotificationStatus({
-                //     success: false,
-                //     open: true,
-                //     text: `The maximum zoom size has been exceeded.`,
-                // });
+            if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+                setNotificationStatus({
+                    success: false,
+                    open: true,
+                    text: `The maximum zoom size has been exceeded.`,
+                });
                 return;
             }
         }
@@ -1315,7 +1329,7 @@ const ImageViewer = props => {
                     height: originImage.current.height * targetZoom,
                 };
 
-                if (checkDeviceScreenLimit(renderingSize)) {
+                if (checkDeviceScreenLimit(renderingSize) && isActivated) {
                     setNotificationStatus({
                         success: false,
                         open: true,
