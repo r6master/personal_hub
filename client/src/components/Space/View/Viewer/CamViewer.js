@@ -56,7 +56,7 @@ const CamViewer = props => {
                 if (content.open_by.id === currentUserID) {
                     agora.videoTrack.on('track-ended', () => {
                         onOpenShareVideoSteam(false);
-                        dispatch(removeSpaceSplitScreen());
+                        
                         if (!isMobile) {
                             notifyCloseContent(content.info.id);
                         }
