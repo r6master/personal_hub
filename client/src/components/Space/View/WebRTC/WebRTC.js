@@ -68,12 +68,14 @@ const WebRTC = props => {
                 let trackList = trackHistory[userID];
                 console.log(trackList);
                 for (let idx = 0; idx < trackList.length - 1; idx++) {
-                    if (trackList[idx].videoTrack) {
-                        trackList[idx].videoTrack.stop();
-                        trackList[idx].videoTrack.close();
+                    let track = Object.values(trackList[idx]);
+                    console.log(track);
+                    if (track[0].videoTrack) {
+                        track[0].videoTrack.stop();
+                        track[0].videoTrack.close();
                     }
-                    if (trackList[idx].audioTrack) {
-                        trackList[idx].audioTrack.stop();
+                    if (track[0].audioTrack) {
+                        track[0].audioTrack.stop();
                     }
                 }
             }
@@ -88,9 +90,10 @@ const WebRTC = props => {
             let uid = storeAgoraUser[userID].uid
             if (!agoraUser[uid]) continue;
             if (trackHistory[userID]) {
-                setTrackHistory(prev => {return {...prev, [userID] : [...trackHistory[userID], agoraUser[uid]]}})
+                if (trackHistory[userID].find(el => el.uid === uid)) continue;
+                setTrackHistory(prev => {return {...prev, [userID] : [...trackHistory[userID], {uid : agoraUser[uid]}]}})
             } else {
-                setTrackHistory(prev => {return {...prev, [userID] : [agoraUser[uid]]}})
+                setTrackHistory(prev => {return {...prev, [userID] : [{uid : agoraUser[uid]}]}})
             }
         }
     }, [storeAgoraUser, agoraUser])
