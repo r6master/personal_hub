@@ -39,26 +39,28 @@ const WebRTC = props => {
     const agoraUser = React.useRef({});
     const [trackHistory, setTrackHistory] = React.useState({});
 
-    // React.useEffect(async () => {
-    //     try {
-    //         if (storeAgoraUser === undefined) return;
-    //         console.log(agoraUser.current)
-    //         for (let key of Object.keys(storeAgoraUser)) {
-    //             if (
-    //                 agoraUser.current[storeAgoraUser[key].uid] &&
-    //                 agoraUser.current[storeAgoraUser[key].uid].videoTrack
-    //             ) {
-    //                 dispatch(
-    //                     updateSpaceAgoraUser({
-    //                         [key]: { videoTrack: agoraUser.current[storeAgoraUser[key].uid].videoTrack },
-    //                     }),
-    //                 );
-    //             }
-    //         }
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // }, [agoraUser.current]);
+    React.useEffect(async () => {
+        try {
+            if (storeAgoraUser === undefined) return;
+            console.log(trackHistory)
+            for (let key of Object.keys(storeAgoraUser)) {
+                console.log(trackHistory[key][trackHistory[key].length -1])
+                if (
+                    trackHistory[key] &&
+                    trackHistory[key][trackHistory[key].length -1] &&
+                    trackHistory[key][trackHistory[key].length -1].videoTrack
+                ) {
+                    dispatch(
+                        updateSpaceAgoraUser({
+                            [key]: { videoTrack: trackHistory[key][trackHistory[key].length -1].videoTrack },
+                        }),
+                    );
+                }
+            }
+        } catch (e) {
+            console.log(e);
+        }
+    }, [trackHistory]);
 
     React.useEffect(() => {
         console.log(trackHistory);
