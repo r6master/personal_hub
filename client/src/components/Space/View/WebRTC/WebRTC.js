@@ -64,6 +64,7 @@ const WebRTC = props => {
         console.log(trackHistory);
         if (storeAgoraUser === undefined || trackHistory === undefined || agoraUser === undefined) return;
         let historyList = trackHistory;
+        let isChange = false;
         for (let userID of Object.keys(storeAgoraUser)) {
             if (trackHistory[userID] && trackHistory[userID].length > 1) {
                 let trackList = trackHistory[userID];
@@ -74,17 +75,18 @@ const WebRTC = props => {
                     if (track[0].videoTrack) {
                         track[0].videoTrack.stop();
                         track[0].videoTrack.close();
+                        isChange = true;
                     }
                     if (track[0].audioTrack) {
                         track[0].audioTrack.stop();
+                        isChange = true;
                     }
                 }
                 historyList[userID] = [trackList[trackList.length - 1]]
             }
         }
         console.log(historyList);
-        setTrackHistory(prev => {return {...prev, ...historyList}})
-
+        if (isChange) setTrackHistory(prev => {return {...prev, ...historyList}})
     }, [trackHistory])
 
     React.useEffect(() => {
@@ -92,13 +94,13 @@ const WebRTC = props => {
         console.log(agoraUser)
 
         for (let userID of Object.keys(storeAgoraUser)) {
-            let uid = storeAgoraUser[userID].uid
+            let uid = String(storeAgoraUser[userID].uid)
             if (!agoraUser[uid]) continue;
             if (trackHistory[userID]) {
-                if (trackHistory[userID].find(el => el.uid === uid)) continue;
-                setTrackHistory(prev => {return {...prev, [userID] : [...trackHistory[userID], {uid : agoraUser[uid]}]}})
+                if (trackHistory[userID].find(el => Object.keys(el).includes(uid))) continue;
+                setTrackHistory(prev => {return {...prev, [userID] : [...trackHistory[userID], {[uid] : agoraUser[uid]}]}})
             } else {
-                setTrackHistory(prev => {return {...prev, [userID] : [{uid : agoraUser[uid]}]}})
+                setTrackHistory(prev => {return {...prev, [userID] : [{[uid] : agoraUser[uid]}]}})
             }
         }
     }, [storeAgoraUser, agoraUser])
