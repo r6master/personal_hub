@@ -63,6 +63,7 @@ const WebRTC = props => {
     React.useEffect(() => {
         console.log(trackHistory);
         if (storeAgoraUser === undefined || trackHistory === undefined || agoraUser === undefined) return;
+        let historyList = trackHistory;
         for (let userID of Object.keys(storeAgoraUser)) {
             if (trackHistory[userID] && trackHistory[userID].length > 1) {
                 let trackList = trackHistory[userID];
@@ -78,8 +79,12 @@ const WebRTC = props => {
                         track[0].audioTrack.stop();
                     }
                 }
+                historyList[userID] = [trackList[trackList.length - 1]]
             }
         }
+        console.log(historyList);
+        setTrackHistory(prev => {return {...prev, ...historyList}})
+
     }, [trackHistory])
 
     React.useEffect(() => {
