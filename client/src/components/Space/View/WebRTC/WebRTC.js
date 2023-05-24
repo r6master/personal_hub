@@ -287,9 +287,9 @@ const WebRTC = props => {
             if (!agoraUser[key].audioTrack) continue;
 
             if (isSound) {
-                agoraUser[key].audioTrack.setMuted(false);
+                agoraUser[key].audioTrack.setVolume(100);
             } else {
-                agoraUser[key].audioTrack.setMuted(true);
+                agoraUser[key].audioTrack.setVolume(0);
             }
         }
     }, [isSound]);
