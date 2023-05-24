@@ -37,11 +37,12 @@ const WebRTC = props => {
     const ref = React.useRef();
     const agoraUid = React.useRef();
     const [agoraUser, setAgoraUser] = React.useState({});
-    const [audioHistory, setAudioHistory] = React.useState([]);
+    const [trackHistory, setTrackHistory] = React.useState({});
 
     React.useEffect(async () => {
         try {
             if (storeAgoraUser === undefined) return;
+            console.log(agoraUser)
             for (let key of Object.keys(storeAgoraUser)) {
                 if (
                     agoraUser[storeAgoraUser[key].uid] &&
@@ -54,26 +55,45 @@ const WebRTC = props => {
                     );
                 }
             }
-
-            if (!agoraUser) return;
-            let currentUidList = Object.keys(agoraUser);
-            let removeList = [];
-            for (let i = 0; i < audioHistory.length; i++) {
-                const [key, track] = Object.entries(audioHistory[i])[0];
-                if (currentUidList.indexOf(key) !== -1 || !track.audioTrack) continue;
-                track.audioTrack.stop();
-                removeList.push(i);
-            }
-            setAudioHistory((prev) => {
-                let li = prev.filter(function(_, index) {
-                    return removeList.indexOf(index) === -1
-                })
-                return [...li];
-            });
         } catch (e) {
             console.log(e);
         }
     }, [agoraUser]);
+
+    React.useEffect(() => {
+        console.log(trackHistory);
+        if (storeAgoraUser === undefined || trackHistory === undefined || agoraUser === undefined) return;
+        for (let userID of Object.keys(storeAgoraUser)) {
+            if (trackHistory[userID] && trackHistory[userID].length > 1) {
+                let trackList = trackHistory[userID];
+                console.log(trackList);
+                for (let idx = 0; idx < trackList.length - 1; idx++) {
+                    if (trackList[idx].videoTrack) {
+                        trackList[idx].videoTrack.stop();
+                        trackList[idx].videoTrack.close();
+                    }
+                    if (trackList[idx].audioTrack) {
+                        trackList[idx].audioTrack.stop();
+                    }
+                }
+            }
+        }
+    }, [trackHistory])
+
+    React.useEffect(() => {
+        if (storeAgoraUser === undefined || trackHistory === undefined || Object.keys(agoraUser).length === 0) return;
+        console.log(agoraUser)
+
+        for (let userID of Object.keys(storeAgoraUser)) {
+            let uid = storeAgoraUser[userID].uid
+            if (!agoraUser[uid]) continue;
+            if (trackHistory[userID]) {
+                setTrackHistory(prev => {return {...prev, [userID] : [...trackHistory[userID], agoraUser[uid]]}})
+            } else {
+                setTrackHistory(prev => {return {...prev, [userID] : [agoraUser[uid]]}})
+            }
+        }
+    }, [storeAgoraUser, agoraUser])
 
     React.useEffect(async () => {
         try {
@@ -366,7 +386,6 @@ const WebRTC = props => {
     const updateAgoraInfo = data => {
         let users = agoraUser ? agoraUser : {};
         let key = Object.keys(data)[0];
-        if (data[key].audioTrack) setAudioHistory(prev => {return [...prev, data]});
         for (let key of Object.keys(users)) {
             if (users[key] === data[key]) {
                 delete users[key];
