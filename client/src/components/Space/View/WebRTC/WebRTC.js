@@ -285,11 +285,11 @@ const WebRTC = props => {
         if (!agoraUser) return;
         for (let key of Object.keys(agoraUser)) {
             if (!agoraUser[key].audioTrack) continue;
-
+            console.log(agoraUser[key])
             if (isSound) {
-                agoraUser[key].audioTrack.setEnabled(true);
+                agoraUser[key].audioTrack.setVolume(100);
             } else {
-                agoraUser[key].audioTrack.setEnabled(false);;
+                agoraUser[key].audioTrack.setVolume(0);
             }
         }
     }, [isSound]);
