@@ -131,6 +131,7 @@ const RenderingViewer = props => {
     }, [space.active_content]);
 
     React.useEffect(() => {
+        setSplitModeLocal(false)
         if (!splitContents) {
             setIsSplitView(false);
         }
