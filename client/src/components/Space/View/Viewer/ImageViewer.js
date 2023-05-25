@@ -181,13 +181,12 @@ const ImageViewer = props => {
         //apply zoom
         handleZoom(syncData.zoom);
 
-        let data = calculatePresenterCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width: width * localZoom.current, height: height * localZoom.current },
-            { left: localPan.current.left, top: localPan.current.top },
-        );
-        //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
+            const data = calculatePresenterCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: width * localZoom.current, height: height * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
             let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
             let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
             syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
@@ -220,13 +219,13 @@ const ImageViewer = props => {
         //apply zoom
         handleZoom(syncData.zoom);
 
-        let data = calculatePresenterCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width: width * localZoom.current, height: height * localZoom.current },
-            { left: localPan.current.left, top: localPan.current.top },
-        );
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
+            const data = calculatePresenterCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: width * localZoom.current, height: height * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
             let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
             let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
             syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;

@@ -183,14 +183,12 @@ const PDFViewer = props => {
         //apply zoom
         handleZoom(syncData.zoom);
 
-        let data = calculatePresenterCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
-            { left: localPan.current.left, top: localPan.current.top },
-        );
-
-        //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
+            const data = calculatePresenterCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
             let diffTop = pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
             let diffLeft = pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
             syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop
@@ -222,14 +220,13 @@ const PDFViewer = props => {
 
         handleZoom(syncData.zoom);
 
-        let data = calculatePresenterCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
-            { left: localPan.current.left, top: localPan.current.top },
-        );
-
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
+            const data = calculatePresenterCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
             let diffTop = pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
             let diffLeft = pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
             syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop
