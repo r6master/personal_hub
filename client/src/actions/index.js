@@ -2124,7 +2124,7 @@ export const updateSpaceSplitScreen = content => ({
 });
 
 export const removeSpaceSplitScreen = () => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    type: types.REMOVE_SPACE_SPLIT_SCREEN,
 });
 
 export const updateSpaceAgoraUser = agoraUser => ({
