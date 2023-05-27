@@ -52,8 +52,36 @@ body {
 }
 
 /* Typography Style */
+.Headings_H2 {
+  font-family: 'Inter';
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 44px;
+}
+
+.Headings_H5 {
+  font-family: 'Inter';
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.Headings_H6 {
+  font-family: 'Inter';
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.Stylized_Caption2 {
+  font-family: Inter;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 12px;
+}
+
 .LargeTitle {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   font-size: 2rem;
@@ -62,7 +90,7 @@ body {
 }
 
 .Title1 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 700;
   font-size: 1.75rem;
@@ -70,7 +98,7 @@ body {
 }
 
 .Title2 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 700;
   font-size: 1.375rem;
@@ -78,7 +106,7 @@ body {
 }
 
 .Title3 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 1.25rem;
@@ -86,7 +114,7 @@ body {
 }
 
 .SmallTitle {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-size: 1.125rem;
@@ -94,13 +122,13 @@ body {
 }
 
 .Headline {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-size: 1.063rem;
   line-height: 1.25rem;
 }
 
 .InputText {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 0.938rem;
@@ -108,14 +136,14 @@ body {
 }
 
 .Body1 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-size: 0.938rem;
   font-weight: 500;
   line-height: 1.277rem;
 }
 
 .ButtonText {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 700;
   font-size: 0.875rem;
@@ -123,7 +151,7 @@ body {
 }
 
 .ButtonText1 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   font-size: 1.063rem;
@@ -131,7 +159,7 @@ body {
 }
 
 .ButtonText2 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 1.063rem;
@@ -139,7 +167,7 @@ body {
 }
 
 .ButtonText3 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
@@ -148,7 +176,7 @@ body {
 }
 
 .ButtonText4 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-size: 15px;
@@ -156,22 +184,12 @@ body {
 }
 
 .DropdownButtonText {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 0.875rem;
   line-height: 1rem;
 }
-
-/* @font-face {
-  font-family: 'Roboto';
-  src: url('./utils/font/Roboto-Bold-webfont.eot');
-  src: url('./utils/font/Roboto-Bold-webfont.eot') format('embedded-opentype'),
-    url('./utils/font/Roboto-Bold-webfont.woff') format('woff'),
-    url('./utils/font/Roboto-Bold-webfont.ttf') format('truetype'),
-    url('./utils/font/Roboto-Bold-webfont.svg') format('svg');
-  font-style: normal;
-} */
 
 .AvatarText {
   font-family: 'Roboto';
@@ -189,15 +207,15 @@ body {
 }
 
 .NormalAvatarText {
-    font-size: 14px;
+  font-size: 14px;
 }
 
 .MentionAvatarText {
-    font-size: 9px;
+  font-size: 9px;
 }
 
 .Body2 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 0.813rem;
@@ -205,7 +223,7 @@ body {
 }
 
 .Caption1 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-size: 0.75rem;
@@ -213,7 +231,7 @@ body {
 }
 
 .Caption2 {
-  font-family: 'Noto Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-size: 0.625rem;
@@ -221,7 +239,7 @@ body {
 }
 
 .LargeLabel {
-  font-family: Montserrat, Inter, Arial;
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;

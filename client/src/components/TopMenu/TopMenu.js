@@ -243,6 +243,11 @@ const TopMenu = props => {
         history.push('/profile/info');
     };
 
+    const handleUsageClick = () => {
+        handleClose();
+        history.push('/profile/usage');
+    };
+
     const handleQRMenuClick = () => {
         handleClose();
         setIsQROpen(true);
@@ -324,6 +329,9 @@ const TopMenu = props => {
                         </div>
                         <div className="MyMenuListItem Body1" onClick={handleQRMenuClick}>
                             QR Code
+                        </div>
+                        <div className="MyMenuListItem Body1" onClick={handleUsageClick}>
+                            Usage
                         </div>
                         <div className="MyMenuListItem Body1" onClick={handleLogoutClick}>
                             <div style={{ color: '#FF6565' }}>Log Out</div>
