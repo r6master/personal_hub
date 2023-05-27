@@ -1,8 +1,8 @@
 .UsageContainer {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     width: 100%;
     height: 100%;
     padding-top: 69px;
@@ -58,6 +58,11 @@
     color: #8F90A6;
 }
 
+.UsageContainer .Content div:nth-child(1):nth-last-child(2),
+.UsageContainer .Content div:nth-child(1):nth-last-child(2)~div {
+    width: 50%;
+}
+
 .UsageContainer .Content div:nth-child(1):nth-last-child(3),
 .UsageContainer .Content div:nth-child(1):nth-last-child(3)~div {
     width: 33.333%;
@@ -95,10 +100,18 @@
 
 .UsageContainer .Content .MonthlyUsage .SummaryContainer .Content {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     width: 100%;
     height: auto;
     padding-top: 19px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SummaryContainer .Content .BoxContainer {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+    padding-top: 16px;
 }
 
 .UsageContainer .Content .MonthlyUsage .SpaceUsageGraph {

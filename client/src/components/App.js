@@ -19,7 +19,7 @@ const CompanyManagement = React.lazy(() => import('./SettingPage/Company/Company
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
-const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage/CompanyUsage'));
+const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage'));
 const DiscourseSSO = React.lazy(() => import('./DiscourseSSO'));
 const GroupManagement = React.lazy(() =>
     import('./SettingPage/Organization/GroupManagement/GroupManagement'),
@@ -29,8 +29,7 @@ const GuideList = React.lazy(() => import('./Guide'));
 const GuideView = React.lazy(() => import('./Guide/GuideView'));
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
-// const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
-const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage'));
+const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
 const ResourceView = React.lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
