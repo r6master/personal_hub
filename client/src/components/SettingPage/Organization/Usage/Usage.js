@@ -132,7 +132,7 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Storage',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (companyData.storage.current / companyData.storage.max) * 100,
                 )}%`,
                 value: (companyData.storage.current / companyData.storage.max) * 100,
@@ -157,7 +157,7 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Streaming',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (companyData.streaming.current / companyData.streaming.max) * 100,
                 )}min`,
                 value: (companyData.streaming.current / companyData.streaming.max) * 100,
@@ -179,7 +179,7 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Content',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (companyData.content.current / companyData.content.max) * 100,
                 )}ea`,
                 value: (companyData.content.current / companyData.content.max) * 100,
@@ -196,7 +196,7 @@ const CompanyUsage = () => {
         if (companyData && companyData.user && companyData.user.current && companyData.user.max) {
             data.push({
                 title: 'User',
-                data: `${Math.floor((companyData.user.current / companyData.user.max) * 100)}ea`,
+                data: `${Math.round((companyData.user.current / companyData.user.max) * 100)}ea`,
                 value: (companyData.user.current / companyData.user.max) * 100,
                 description: `${companyData.user.current}ea of ${companyData.user.max}ea used`,
             });
@@ -218,9 +218,12 @@ const CompanyUsage = () => {
         let result = [];
         let data = [];
         if (companyData && companyData.space && companyData.space.total_count) {
+            const n1 = Math.round(companyData.space.total_count);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Total created spaces',
-                data: `${companyData.space.total_count}`,
+                data: `${cn1}`,
             });
         } else {
             data.push({
@@ -230,9 +233,12 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.total_users_count) {
+            const n1 = Math.round(companyData.space.total_users_count);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Total Users',
-                data: `${companyData.space.total_users_count}`,
+                data: `${cn1}`,
             });
         } else {
             data.push({
@@ -242,9 +248,12 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.sum) {
+            const n1 = Math.round(companyData.space.sum);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Total Streaming',
-                data: `${companyData.space.sum}min`,
+                data: `${cn1}min`,
             });
         } else {
             data.push({
@@ -254,9 +263,12 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.avg) {
+            const n1 = Math.round(companyData.space.avg);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Average duration/space',
-                data: `${companyData.space.avg}min`,
+                data: `${cn1}min`,
             });
         } else {
             data.push({
@@ -266,9 +278,12 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.day_users_count_avg) {
+            const n1 = Math.round(companyData.space.day_users_count_avg);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Average user/day',
-                data: `${companyData.space.day_users_count_avg}`,
+                data: `${cn1}`,
             });
         } else {
             data.push({

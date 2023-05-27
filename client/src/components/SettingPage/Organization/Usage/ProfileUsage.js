@@ -84,7 +84,7 @@ const ProfileUsage = () => {
         ) {
             data.push({
                 title: 'Storage',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (personalData.storage.current / personalData.storage.max) * 100,
                 )}%`,
                 value: (personalData.storage.current / personalData.storage.max) * 100,
@@ -109,7 +109,7 @@ const ProfileUsage = () => {
         ) {
             data.push({
                 title: 'Streaming',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (personalData.streaming.current / personalData.streaming.max) * 100,
                 )}min`,
                 value: (personalData.streaming.current / personalData.streaming.max) * 100,
@@ -131,7 +131,7 @@ const ProfileUsage = () => {
         ) {
             data.push({
                 title: 'Content',
-                data: `${Math.floor(
+                data: `${Math.round(
                     (personalData.content.current / personalData.content.max) * 100,
                 )}ea`,
                 value: (personalData.content.current / personalData.content.max) * 100,
@@ -155,9 +155,12 @@ const ProfileUsage = () => {
         let result = [];
         let data = [];
         if (personalData && personalData.space && personalData.space.total_count) {
+            const n1 = Math.round(personalData.space.total_count);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Total created spaces',
-                data: `${personalData.space.total_count}`,
+                data: `${cn1}`,
             });
         } else {
             data.push({
@@ -167,9 +170,11 @@ const ProfileUsage = () => {
         }
 
         if (personalData && personalData.space && personalData.space.sum) {
+            const n1 = Math.round(personalData.space.sum);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
             data.push({
                 title: 'Total Streaming',
-                data: `${personalData.space.sum}min`,
+                data: `${cn1}min`,
             });
         } else {
             data.push({
@@ -179,9 +184,12 @@ const ProfileUsage = () => {
         }
 
         if (personalData && personalData.space && personalData.space.avg) {
+            const n1 = Math.round(personalData.space.avg);
+            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
+
             data.push({
                 title: 'Average duration/space',
-                data: `${personalData.space.avg}min`,
+                data: `${cn1}min`,
             });
         } else {
             data.push({
@@ -189,9 +197,18 @@ const ProfileUsage = () => {
                 data: `0min`,
             });
         }
+        let items = [];
+
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            items.push(<>{renderItemBox(item)}</>);
         }
+        result.push(
+            <div className="BoxContainer">
+                {items[0]}
+                {items[1]}
+                {items[2]}
+            </div>,
+        );
         return result;
     };
 
