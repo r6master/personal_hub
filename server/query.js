@@ -1812,16 +1812,6 @@ const query = {
     limit,
     keyword
   ) => {
-    console.log(`
-    SELECT id, first_name, last_name, email, profile_url
-    FROM
-    get_assignable_user_list(${user_id}, ${privacy_level_text}, ${group_id})
-    WHERE 
-        LOWER(first_name) like LOWER('%${keyword}%') OR
-        LOWER(last_name) like LOWER('%${keyword}%') OR
-        LOWER(email) like LOWER('%${keyword}%')
-    LIMIT ${limit}
-    `);
     return pool.query(
       `
         SELECT id, first_name, last_name, email, profile_url
@@ -2307,19 +2297,19 @@ const query = {
       `,
       [company_id, start, end]
     ),
-  get_guide_usage_by_company: (company_id) =>
+  get_content_usage_by_company: (company_id) =>
     pool.query(
       `
-      SELECT count(GD.id) AS current, 
+      SELECT count(r.id) AS current, 
         (
-        SELECT distinct PL.max_guide 
+        SELECT distinct PL.max_content
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
         WHERE PC.company_id = $1
         ) AS max
-      FROM guide AS GD
-      WHERE GD.company_id = $1
+      FROM resource AS r
+      WHERE r.company_id = $1
         `,
       [company_id]
     ),
@@ -2348,23 +2338,61 @@ const query = {
             JOIN resource AS RS
                 ON RS.id = ST.resource_id`
     ),
+  get_space_count_by_company: (company_id, startDate, lastDate) => {
+    return pool.query(
+      `
+        SELECT Count(*) AS total_count
+        FROM   space AS s
+        WHERE  s.company_id = $1
+               AND time_created between $2 and $3
+          `,
+      [company_id, startDate, lastDate]
+    );
+  },
+  get_space_user_count_by_company: (company_id, startDate, lastDate) => {
+    return pool.query(
+      `
+      select count(su.user_id)
+      from "space" as s
+      inner join space_users as su
+      on s.id = su.space_id
+      where s.company_id=$1 AND s.time_created between $2 and $3
+          `,
+      [company_id, startDate, lastDate]
+    );
+  },
+  get_space_day_user_count_avg_by_company: (
+    company_id,
+    startDate,
+    lastDate
+  ) => {
+    return pool.query(
+      `
+      select AVG(count)
+      from (select count(su.user_id)
+      from "space" as s
+      inner join space_users as su
+      on s.id = su.space_id
+      where s.company_id=$1 AND s.time_created between $2 and $3
+      group by s.id) as count
+      `,
+      [company_id, startDate, lastDate]
+    );
+  },
 
-  get_space_stats_by_company: (company_id, start, end) =>
+  get_space_time_sum_svg_by_company: (company_id, startDate, lastDate) =>
     pool.query(
       `
-        SELECT 
-            DATE_TRUNC('day', time_start) AS day, 
-            COUNT(time_start) AS users
-        FROM (
-            SELECT time_start
-            FROM space
-            WHERE company_id = $1
-                AND time_start >= $2 AND time_start <= $3
-        ) AS TLOG
-        GROUP BY DATE_TRUNC('day', time_start);
+      SELECT TRUNC(SUM(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as sum,
+      TRUNC(Avg(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as avg
+      FROM   SPACE AS s
+      WHERE  s.company_id = $1
+            AND time_created between $2 and $3
+      GROUP BY s.company_id 
         `,
-      [company_id, start, end]
+      [company_id, startDate, lastDate]
     ),
+
   get_user_stats_by_company: (company_id, start, end) =>
     pool.query(
       `
@@ -2382,29 +2410,103 @@ const query = {
         `,
       [company_id, start, end]
     ),
+  get_space_daily_total_by_company_id: (company_id, startDate, lastDate) =>
+    pool.query(
+      `
+      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
+      FROM(
+      SELECT 
+        COUNT(*) as count,
+        to_char(time_created, 'DD') as day 
+            FROM   space AS s
+      WHERE  s.company_id = $1
+      AND time_created between $2 and $3
+      GROUP BY 
+        to_char(time_created, 'DD')) AS origin
+      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
+      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
+      ON cast(origin.day as integer) = dual.time_created
+      `,
+      [company_id, startDate, lastDate]
+  ),
+  get_space_users_daily_total_by_company_id: (company_id, startDate, lastDate) =>
+    {
+      return pool.query(
+      `
+      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
+      FROM(
+      SELECT 
+        COUNT(*) as count,
+        to_char(time_created, 'DD') as day 
+            FROM   space AS s
+            INNER JOIN space_users as su
+            ON s.id = su.space_id
+      WHERE  s.company_id = $1
+      AND time_created between $2 and $3
+      GROUP BY 
+        to_char(time_created, 'DD')) AS origin
+      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
+      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
+      ON cast(origin.day as integer) = dual.time_created
+      `,
+      [company_id, startDate, lastDate]
+  )},
   get_storage_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_storage_usage($1)`, [user_id]),
   get_streaming_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_streaming_usage($1)`, [user_id]),
-  get_storage_guide_by_user: (user_id) =>
-    pool.query(`SELECT * FROM get_personal_guide_usage($1)`, [user_id]),
-  get_space_stats_by_user: (user_id, year, month) =>
+  get_content_usage_by_user: (user_id) =>
+    pool.query(`SELECT * FROM get_personal_content_usage($1)`, [user_id]),
+  get_space_count_by_user: (user_id, startDate, lastDate) => {
+    return pool.query(
+      `
+      SELECT Count(*) AS total_count
+      FROM   space AS s
+             INNER JOIN space_users AS su
+                     ON s.id = su.space_id
+      WHERE  su.user_id = $1
+             AND su.is_owner = true
+             AND time_created between $2 and $3
+        `,
+      [user_id, startDate, lastDate]
+    );
+  },
+  get_space_time_sum_svg_by_user: (user_id, startDate, lastDate) =>
     pool.query(
       `
-        SELECT 
-            DATE_TRUNC('day', time_start) AS day, 
-            COUNT(time_start) AS users
-        FROM (
-            SELECT time_start
-            FROM space AS SP
-            JOIN space_users AS SU
-                ON SP.id = SU.space_id
-            WHERE SU.user_id = $1
-                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
-        ) AS TLOG
-        GROUP BY DATE_TRUNC('day', time_start);
+      SELECT TRUNC(SUM(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as sum,
+      TRUNC(Avg(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as avg
+      FROM   SPACE AS s
+            inner join space_users AS su
+                    ON s.id = su.space_id
+      WHERE  su.user_id = $1
+            AND su.is_owner = TRUE
+            AND time_created between $2 and $3
+      GROUP  BY su.user_id 
         `,
-      [user_id, year, month]
+      [user_id, startDate, lastDate]
+    ),
+
+  get_space_daily_total_by_user: (user_id, startDate, lastDate) =>
+    pool.query(
+      `
+      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
+      FROM(
+      SELECT 
+        COUNT(*) as count,
+        to_char(time_created, 'DD') as day 
+            FROM   space AS s
+                  INNER JOIN space_users AS su
+                          ON s.id = su.space_id
+      WHERE  su.user_id = $1
+      AND time_created between $2 and $3
+      GROUP BY 
+        to_char(time_created, 'DD')) AS origin
+      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
+      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
+      ON cast(origin.day as integer) = dual.time_created
+      `,
+      [user_id, startDate, lastDate]
     ),
   get_report_results_for_analytics: (report_id) =>
     pool.query(

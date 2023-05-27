@@ -1,0 +1,132 @@
+.UsageContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding-top: 69px;
+    overflow: auto;
+}
+
+.UsageContainer .Content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 1098px;
+    height: auto;
+}
+
+
+
+.UsageContainer .Content .MainTitle {
+    color: #1C1C28;
+}
+
+.UsageContainer .Content .SubTitle {
+    color: #28293D;
+}
+
+.UsageContainer .Content .Item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+    gap: 8px;
+    height: 126px;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 1px rgba(40, 41, 61, 0.08), 0px 0.5px 2px rgba(96, 97, 112, 0.16);
+}
+
+.UsageContainer .Content .Item .title{
+    color: #1C1C28;
+}
+
+.UsageContainer .Content .Item .data{
+    color: #1C1C28;
+}
+
+.UsageContainer .Content .Item .ProgressBar{
+    width: 100%;
+}
+
+.UsageContainer .Content .Item .description{
+    width: 100%;
+    text-align: right;
+    color: #8F90A6;
+}
+
+.UsageContainer .Content div:nth-child(1):nth-last-child(2),
+.UsageContainer .Content div:nth-child(1):nth-last-child(2)~div {
+    width: 50%;
+}
+
+.UsageContainer .Content div:nth-child(1):nth-last-child(3),
+.UsageContainer .Content div:nth-child(1):nth-last-child(3)~div {
+    width: 33.333%;
+}
+
+.UsageContainer .Content div:nth-child(1):nth-last-child(4),
+.UsageContainer .Content div:nth-child(1):nth-last-child(4)~div {
+    width: 25%;
+}
+
+.UsageContainer .Content .CurrentUsage {
+    width: 100%;
+    margin-top: 59px;
+}
+
+.UsageContainer .Content .CurrentUsage .Content {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    padding-left: 1px;
+    padding-right: 2px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+.UsageContainer .Content .MonthlyUsage {
+    width: 100%;
+    margin-top: 34px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SummaryContainer {
+    width: 100%;
+    margin-top: 38px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SummaryContainer .Content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    padding-top: 19px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SummaryContainer .Content .BoxContainer {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+    padding-top: 16px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SpaceUsageGraph {
+    width: 100%;
+    margin-top: 31px;
+}
+
+.UsageContainer .Content .MonthlyUsage .SpaceUsageGraph .Content {
+    margin-top: 16px;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 1098px) {
+    .UsageContainer {
+        justify-content: flex-start;
+    }
+}
