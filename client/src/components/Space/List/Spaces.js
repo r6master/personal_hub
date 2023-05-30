@@ -15,6 +15,7 @@ import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
+import * as logger from '../../../utils/logger';
 
 let initParam = {
     searchParam: {
@@ -80,8 +81,9 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        // dispatch(resetSpace());
-        // dispatch(resetSpaceActivatedContent());
+        
+        logger.tta(`${current_user.data.id} accessed zinnoSPACE`);
+
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -89,6 +91,7 @@ const Spaces = props => {
     }, []);
 
     useEffect(() => {
+        if (!isRefresh) return;
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setIsRefresh(false);
         setKeyword('');
@@ -99,6 +102,7 @@ const Spaces = props => {
             `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             await checkTokenExpire(),
         );
+
         return request.data;
     };
 
@@ -119,6 +123,9 @@ const Spaces = props => {
             });
             setSearchParam(paramSearch);
             setSpaces(result.spaces);
+
+            logger.tta(`${current_user.data.id} rendered space list`);
+            
             return true;
         }
         console.error('Error cannot fetch space list');
