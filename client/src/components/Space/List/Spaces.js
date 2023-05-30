@@ -82,7 +82,7 @@ const Spaces = props => {
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         
-        logger.tta(`${current_user.data.id} accessed zinnoSPACE`);
+        logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
 
         return () => {
             handleChangePage(0);
@@ -124,8 +124,8 @@ const Spaces = props => {
             setSearchParam(paramSearch);
             setSpaces(result.spaces);
 
-            logger.tta(`${current_user.data.id} rendered space list`);
-            
+            logger.tta(`TC4 ${current_user.data.id} rendered space list`);
+
             return true;
         }
         console.error('Error cannot fetch space list');

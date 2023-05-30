@@ -285,7 +285,7 @@ const ImageViewer = props => {
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
 
-        logger.tta(`${currentUserID} received a markup`);
+        logger.tta(`TC2 ${currentUserID} received a markup`);
 
         if (content.markups.length === 0) {
             cleanObject();
