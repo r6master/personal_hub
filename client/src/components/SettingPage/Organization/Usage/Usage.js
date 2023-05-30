@@ -157,11 +157,11 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Streaming',
-                data: `${Math.round(
-                    (companyData.streaming.current / companyData.streaming.max) * 100,
-                )}min`,
+                data: `${Math.round(companyData.streaming.current)}min`,
                 value: (companyData.streaming.current / companyData.streaming.max) * 100,
-                description: `${companyData.streaming.current}min of ${companyData.streaming.max} min left`,
+                description: `${companyData.streaming.max - companyData.streaming.current}min of ${
+                    companyData.streaming.max
+                } min left`,
             });
         } else {
             data.push({
@@ -179,9 +179,7 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Content',
-                data: `${Math.round(
-                    (companyData.content.current / companyData.content.max) * 100,
-                )}ea`,
+                data: `${Math.round(companyData.content.current)}ea`,
                 value: (companyData.content.current / companyData.content.max) * 100,
                 description: `${companyData.content.current}ea of ${companyData.storage.max}ea used`,
             });
@@ -196,7 +194,7 @@ const CompanyUsage = () => {
         if (companyData && companyData.user && companyData.user.current && companyData.user.max) {
             data.push({
                 title: 'User',
-                data: `${Math.round((companyData.user.current / companyData.user.max) * 100)}ea`,
+                data: `${Math.round(companyData.content.current)}ea`,
                 value: (companyData.user.current / companyData.user.max) * 100,
                 description: `${companyData.user.current}ea of ${companyData.user.max}ea used`,
             });
@@ -291,15 +289,26 @@ const CompanyUsage = () => {
                 data: `0`,
             });
         }
-        
-        let items = []
+
+        let items = [];
 
         for (let item of data) {
             items.push(<>{renderItemBox(item)}</>);
         }
 
-        result.push(<div className='BoxContainer'>{items[0]}{items[1]}{items[2]}</div>)
-        result.push(<div className='BoxContainer'>{items[3]}{items[4]}</div>)
+        result.push(
+            <div className="BoxContainer">
+                {items[0]}
+                {items[1]}
+                {items[2]}
+            </div>,
+        );
+        result.push(
+            <div className="BoxContainer">
+                {items[3]}
+                {items[4]}
+            </div>,
+        );
 
         return result;
     };
@@ -328,7 +337,7 @@ const CompanyUsage = () => {
         const userMaxStep = user_data.reduce((prev, value) => {
             return prev.count >= value.count ? prev : value;
         });
-        const max = spaceMaxStep.count > userMaxStep.count ? spaceMaxStep.count : userMaxStep.count
+        const max = spaceMaxStep.count > userMaxStep.count ? spaceMaxStep.count : userMaxStep.count;
         const step = parseInt(max / 4);
 
         new Chart(canvas.id, {
