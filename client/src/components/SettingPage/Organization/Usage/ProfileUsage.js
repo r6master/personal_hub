@@ -110,10 +110,10 @@ const ProfileUsage = () => {
             data.push({
                 title: 'Streaming',
                 data: `${Math.round(
-                    (personalData.streaming.current / personalData.streaming.max) * 100,
+                    personalData.streaming.current
                 )}min`,
                 value: (personalData.streaming.current / personalData.streaming.max) * 100,
-                description: `${personalData.streaming.current}min of ${personalData.streaming.max} min left`,
+                description: `${personalData.streaming.max - personalData.streaming.current}min of ${personalData.streaming.max} min left`,
             });
         } else {
             data.push({
@@ -132,7 +132,7 @@ const ProfileUsage = () => {
             data.push({
                 title: 'Content',
                 data: `${Math.round(
-                    (personalData.content.current / personalData.content.max) * 100,
+                    personalData.content.current
                 )}ea`,
                 value: (personalData.content.current / personalData.content.max) * 100,
                 description: `${personalData.content.current}ea of ${personalData.storage.max}ea used`,
