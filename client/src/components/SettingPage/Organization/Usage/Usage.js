@@ -194,7 +194,7 @@ const CompanyUsage = () => {
         if (companyData && companyData.user && companyData.user.current && companyData.user.max) {
             data.push({
                 title: 'User',
-                data: `${Math.round(companyData.content.current)}ea`,
+                data: `${Math.round(companyData.user.current)}ea`,
                 value: (companyData.user.current / companyData.user.max) * 100,
                 description: `${companyData.user.current}ea of ${companyData.user.max}ea used`,
             });
