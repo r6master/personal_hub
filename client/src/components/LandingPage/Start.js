@@ -94,7 +94,9 @@ const Start = props => {
                     <SubContentFrame status={status} onChangePage={handleChangePage} />
                 </>
             )}
+            {process.env.REACT_APP_START_TYPE === 'development' ? (
             <label className="Version">Ver.{getVersion()}</label>
+            ):''}
         </div>
     );
 };

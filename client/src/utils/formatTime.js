@@ -36,3 +36,29 @@ export function formatTimeYYMMDDHHmmss(date) {
         ('00' + date.getSeconds()).slice(-2);
     return dateText;
 }
+
+export function formatTimeYYMMDDHHmmssms(originalDate) {
+    try {
+        let current;
+
+        if (originalDate) {
+            current = originalDate;
+        } else {
+            current = new Date();
+        }
+        
+        const year = ('00' + current.getFullYear()).slice(-2);
+        const month = ('00' + current.getMonth()).slice(-2);
+        const date = ('00' + current.getDate()).slice(-2);
+        const hour = ('00' + current.getHours()).slice(-2);
+        const minute = ('00' + current.getMinutes()).slice(-2);
+        const second = ('00' + current.getSeconds()).slice(-2);
+        const ms = ('000' + current.getMilliseconds()).slice(-3);
+    
+        return `${year}.${month}.${date},${hour}:${minute}:${second}.${ms}`;
+    } catch (error) {
+        console.log(error.message);
+        return null;
+    }
+
+}

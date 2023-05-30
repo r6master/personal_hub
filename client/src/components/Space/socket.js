@@ -26,6 +26,7 @@ import {
     setSocketConnectionStatus,
 } from '../../actions';
 import * as types from './type';
+import * as logger from '../../utils/logger';
 
 let socket = null;
 let sender_id = '';
@@ -40,14 +41,19 @@ export const subscribeHubSocket = (
 ) => {
     sender_id = store.getState().current_user.data.id;
     space_id = store.getState().space.info.id;
+
+    logger.tta(`${store.getState().current_user.data.id} connecting space`);
+    
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
 
     socket.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('zinnoHUB socket connected');
+            console.log('zinnoSPACE socket connected');
         }
+        logger.tta(`${store.getState().current_user.data.id} connected space`);
+        
         is_rest_mode = false;
         if (!isAccess) {
             socketSender(types.SPACE_CLOSE);
@@ -299,6 +305,7 @@ export const notifyOpenRequestContent = (content_id, target_id) => {
 };
 
 export const notifyAddMarkup = data => {
+    logger.tta(`${sender_id} sent a markup`);
     socketSender(true, types.MARKUP_ADD, { ...data });
 };
 

@@ -50,6 +50,8 @@ import {
     checkDeviceScreenLimit,
 } from '../../../../utils/coord_sync';
 
+import * as logger from '../../../../utils/logger';
+
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
@@ -282,6 +284,8 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+
+        logger.tta(`${currentUserID} received a markup`);
 
         if (content.markups.length === 0) {
             cleanObject();

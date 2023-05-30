@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.9';
+const version = '0.9.91';
 const note = `
-As of 05222023
+As of 05302023
 
 Enhancements / Features
--refactored split viewer
+-TTA cert log added
 `
 export const getVersion = () => {
     return version;
