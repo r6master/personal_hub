@@ -146,7 +146,7 @@ const PDFViewer = props => {
             );
             handleZoom(syncData.zoom);
             applyScroll({ top: syncData.top, left: syncData.left });
-            updateContentSize()
+            // updateContentSize()
         });
 
         if (pdfViewerRef.current) {
