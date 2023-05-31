@@ -134,9 +134,10 @@ const PDFViewer = props => {
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
+            if (!pdfViewerRef || !pdfViewerRef.current || pageInfo.current.totalPage === 0) return;
             const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
             const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-            localPan.current={}
+            localPan.current = {};
             const control = contents.find(element => element.info.id === content.info.id);
             let syncData = calculateAudienceCoordSync(
                 getTargetScreenSize(content.info.id),
@@ -145,6 +146,7 @@ const PDFViewer = props => {
             );
             handleZoom(syncData.zoom);
             applyScroll({ top: syncData.top, left: syncData.left });
+            updateContentSize()
         });
 
         if (pdfViewerRef.current) {
@@ -1607,6 +1609,7 @@ const PDFViewer = props => {
     }
 
     const getScrollPage = screen => {
+        if (!screen) return;
         const verticalScrollCenter = screen.scrollTop + screen.clientHeight * 0.5;
 
         let pageBoundIndex = 0;
