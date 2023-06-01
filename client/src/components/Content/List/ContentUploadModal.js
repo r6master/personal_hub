@@ -277,18 +277,24 @@ const ContentUploadModal = props => {
     };
 
     const getVideoThumbnail = (file, videoTimeInSeconds, width, height) => {
+        var mimeCodec = 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"';
         return new Promise((resolve, reject) => {
             if (file.type.match('video')) {
                 importFileAndPreview(file).then(urlOfFIle => {
                     let video = document.createElement('video');
                     video.addEventListener('loadeddata', function () {
-                        video.currentTime = videoTimeInSeconds;
-                        video.play();
-                        const SETTIMEOUT_NAME = setTimeout(() => {
-                            video.pause();
-                            snapImage();
-                            clearTimeout(SETTIMEOUT_NAME);
-                        }, 1000);
+                        if ('MediaSource' in window && MediaSource.isTypeSupported(mimeCodec) && video.videoWidth && video.videoHeight) {
+                            video.currentTime = videoTimeInSeconds;
+                            video.play();
+                            const SETTIMEOUT_NAME = setTimeout(() => {
+                                video.pause();
+                                snapImage();
+                                clearTimeout(SETTIMEOUT_NAME);
+                            }, 1000);
+                        } else {
+                            reject('file not valid');
+                        }
+                        
                     });
                     const snapImage = async () => {
                         let canvas = document.createElement('canvas');
@@ -548,7 +554,17 @@ const ContentUploadModal = props => {
                         blob: sourceFile,
                     });
                 },
-            );
+            ).catch((e) => {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'This file is not vaild',
+                });
+                event.target.value = '';
+                resetFileData();
+                return;
+            });
+            if (event.target.value === '') return;
         } else {
             setContentData({
                 ...contentData,
