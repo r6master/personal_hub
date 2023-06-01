@@ -82,17 +82,6 @@ const VideoViewer = props => {
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
 
-    React.useEffect(() => {
-        const viewer = document.getElementById(`VideoViewerBox_${content.info.id}`);
-        if (viewer) {
-            if (isSplitView === true) {
-                viewer.style.maxHeight = 'calc(100% - 43px)';
-            } else {
-                viewer.style.maxHeight = '100%';
-            }
-        }
-    }, []);
-
     const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
         let time = string.substring(11, 19).split(':');
