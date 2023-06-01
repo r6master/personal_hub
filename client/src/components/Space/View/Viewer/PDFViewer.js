@@ -72,6 +72,7 @@ const PDFViewer = props => {
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
+    const contents = useSelector(state => state.space.contents);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
@@ -133,7 +134,19 @@ const PDFViewer = props => {
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
-            updateContentSize();
+            if (!pdfViewerRef || !pdfViewerRef.current || pageInfo.current.totalPage === 0) return;
+            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+            localPan.current = {};
+            const control = contents.find(element => element.info.id === content.info.id);
+            let syncData = calculateAudienceCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: maxWidth, height: totalHeight },
+                control.control.sync_ratio,
+            );
+            handleZoom(syncData.zoom);
+            applyScroll({ top: syncData.top, left: syncData.left });
+            // updateContentSize()
         });
 
         if (pdfViewerRef.current) {
@@ -164,41 +177,6 @@ const PDFViewer = props => {
         dispatch(ActionCreators.clearHistory());
     }, [isControl]);
 
-    React.useEffect(() => {
-        if (
-            !originImages ||
-            !originImages.current ||
-            Object.keys(originImages.current).length === 0
-        )
-            return;
-        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-        const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-
-        let syncData = calculateAudienceCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width: maxWidth, height: totalHeight },
-            content.control.sync_ratio,
-        );
-
-        //apply zoom
-        handleZoom(syncData.zoom);
-
-        if (isMobile && syncData.zoom != localZoom.current) {
-            const data = calculatePresenterCoordSync(
-                getTargetScreenSize(content.info.id),
-                { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
-                { left: localPan.current.left, top: localPan.current.top },
-            );
-            let diffTop = pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
-            let diffLeft = pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
-            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop
-            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft
-        }
-
-        // apply scroll related data
-        applyScroll(syncData);
-    }, [isSplitMode]);
-
     //control 동기화
     React.useEffect(() => {
         if (
@@ -227,10 +205,12 @@ const PDFViewer = props => {
                 { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
                 { left: localPan.current.left, top: localPan.current.top },
             );
-            let diffTop = pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
-            let diffLeft = pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
-            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop
-            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft
+            let diffTop =
+                pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height);
+            let diffLeft =
+                pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width);
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
 
         // apply scroll related data
@@ -813,8 +793,8 @@ const PDFViewer = props => {
 
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
-                //request to update page number on toolbar
-                dispatch(setSpaceContentControlPage(content.info.id, page));
+                // //request to update page number on toolbar
+                // dispatch(setSpaceContentControlPage(content.info.id, page));
 
                 //render page
                 renderPages(page, toolbar);
@@ -1629,6 +1609,7 @@ const PDFViewer = props => {
     }
 
     const getScrollPage = screen => {
+        if (!screen) return;
         const verticalScrollCenter = screen.scrollTop + screen.clientHeight * 0.5;
 
         let pageBoundIndex = 0;
