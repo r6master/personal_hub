@@ -8,7 +8,6 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
     let areaOfInterestRatioHeight = 1;
 
     try {
-
         //calculate pan ratio top
         if (renderSize.width != 0) {
             areaOfInterestRatioLeft = pan.left / renderSize.width;
@@ -33,11 +32,9 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
     };
 
     console.log(
-        `presenter coord sync : top,left(${sync.top.toFixed(
+        `presenter coord sync : top,left(${sync.top.toFixed(2)},${sync.left.toFixed(
             2,
-        )},${sync.left.toFixed(2)}), width*height(${sync.width.toFixed(
-            2,
-        )}*${sync.height.toFixed(2)})`,
+        )}), width*height(${sync.width.toFixed(2)}*${sync.height.toFixed(2)})`,
     );
     return sync;
 };
@@ -258,9 +255,9 @@ export const checkDeviceScreenLimit = renderingPageSize => {
 
     if (
         renderingPageSize.width *
-        window.devicePixelRatio *
-        renderingPageSize.height *
-        window.devicePixelRatio >=
+            window.devicePixelRatio *
+            renderingPageSize.height *
+            window.devicePixelRatio >=
         LIMIT_SIZE
     ) {
         isRistrict = true;

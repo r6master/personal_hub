@@ -2,7 +2,8 @@ import { io } from 'socket.io-client';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
 import {
-    setSpace,
+    updateSpaceSplitScreenRatio,
+    updateSpaceSplitScreenContent,
     updateSpaceUser,
     setSpaceController,
     removeSpaceUser,
@@ -15,10 +16,8 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentMarkupLaser,
-    setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
-    updateSpaceSplitScreen,
     removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,
@@ -43,7 +42,7 @@ export const subscribeHubSocket = (
     space_id = store.getState().space.info.id;
 
     logger.tta(`TC1 ${store.getState().current_user.data.id} connecting space`);
-    
+
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -53,7 +52,7 @@ export const subscribeHubSocket = (
             console.log('zinnoSPACE socket connected');
         }
         logger.tta(`TC1 ${store.getState().current_user.data.id} connected space`);
-        
+
         is_rest_mode = false;
         if (!isAccess) {
             socketSender(types.SPACE_CLOSE);
@@ -195,7 +194,6 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceNote(transaction.data));
         }
         if (transaction.event === types.NOTE_EDIT) {
-            
             dispatch(updateSpaceNote(transaction.data));
         }
 
@@ -217,8 +215,33 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
-            dispatch(updateSpaceSplitScreen(transaction.data.split_screen));
+            const splitScreen = transaction.data.split_screen;
+            let ratio = {};
+            let content = [];
+
+            for (let item of splitScreen) {
+                content.push({
+                    space_content_id: item.space_content_id,
+                    isActivated: item.isActivated,
+                });
+                ratio[item.space_content_id] = item.screen_ratio;
+            }
+
+            let sourceRatio = store.getState().space.space_option?.split_screen?.ratio;
+            if (
+                !sourceRatio ||
+                (sourceRatio &&
+                    (sourceRatio[content[0].space_content_id] !==
+                        ratio[content[0].space_content_id] ||
+                        sourceRatio[content[1].space_content_id] !==
+                            ratio[content[1].space_content_id]))
+            ) {
+                dispatch(updateSpaceSplitScreenRatio(ratio));
+            }
+
+            dispatch(updateSpaceSplitScreenContent(content));
         }
+
         if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
             dispatch(removeSpaceSplitScreen(transaction.data));
         }
