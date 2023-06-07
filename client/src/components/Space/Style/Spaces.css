@@ -659,6 +659,28 @@
   margin-top: 8px
 }
 
+.SpaceAttribute {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 16px;
+    align-items: center;
+}
+
+.SpaceAttribute .Separator {
+    width: 6px;
+}
+
+.SpaceAttribute .Customer {
+    width: 80px;
+}
+
+.SpaceAttribute .Machine {
+    color: #7F7F7F;
+    max-width: 310px;
+}
+
+
 /* End Lobby Table */
 
 @media(max-width: 1536px) {
