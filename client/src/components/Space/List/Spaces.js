@@ -14,7 +14,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
+import { fetchPrivacyLevelData } from '../../../actions';
 import * as logger from '../../../utils/logger';
 
 let initParam = {
@@ -58,19 +58,17 @@ const Spaces = props => {
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
+    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
 
     useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
         if (document.body.clientHeight <= 820) {
             initParam = {
                 ...initParam,
@@ -81,7 +79,7 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        
+
         logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
 
         return () => {
@@ -89,6 +87,23 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
+
+    React.useEffect(() => {
+        if (privacyLevel.length > 0) {
+            let result = [];
+            let publicId = privacyLevel.find(element => element.level === 'PUBLIC');
+            let companyId = privacyLevel.find(element => element.level === 'COMPANY');
+            result.push({
+                type: publicId,
+                name: 'PUBLIC',
+            });
+            result.push({
+                type: companyId,
+                name: 'COMPANY',
+            });
+            setPrivacyLevelCombo(result);
+        }
+    }, [privacyLevel]);
 
     useEffect(() => {
         if (!isRefresh) return;
@@ -252,10 +267,7 @@ const Spaces = props => {
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={[
-                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
-                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
-                        ]}
+                        item={privacyLevelCombo}
                         isRefresh={isRefresh}
                         onChange={handleChangePrivacyOption}
                     />

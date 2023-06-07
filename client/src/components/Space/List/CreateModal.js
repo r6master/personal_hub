@@ -5,8 +5,9 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { resetSpaceUsers } from '../../../actions';
 import { TextareaAutosize } from '@mui/material';
+import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
@@ -23,6 +24,7 @@ const CreateModal = props => {
         message: null,
         type: null,
     });
+    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
 
     React.useEffect(() => {
         const initPrivacyValue = privacyLevel.find(privacy =>
@@ -44,14 +46,22 @@ const CreateModal = props => {
 
     React.useEffect(() => {
         if (privacyLevel.length > 0) {
-            const initPrivacyValue = privacyLevel.find(privacy =>
-                isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
-            );
-
-            setValues({
-                ...values,
-                privacy_level: initPrivacyValue.id,
+            let result = [];
+            let publicId = privacyLevel.find(element => element.level === 'PUBLIC');
+            let companyId = privacyLevel.find(element => element.level === 'COMPANY');
+            result.push({
+                type: publicId,
+                name: 'PUBLIC',
             });
+            result.push({
+                type: companyId,
+                name: 'COMPANY',
+            });
+            result.push({
+                type: companyId,
+                name: 'GROUP',
+            });
+            setPrivacyLevelCombo(result);
         }
     }, [privacyLevel]);
 
@@ -161,6 +171,21 @@ const CreateModal = props => {
                 </div>
             );
         }
+    };
+
+    const handleChangePrivacyOption = element => {
+        
+    };
+
+    const customPrivacyLevelSetting = () => {
+        // <BaseSelectBox
+        //     title="Privacy level"
+        //     item={[
+        //         { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
+        //         { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
+        //     ]}
+        //     onChange={handleChangePrivacyOption}
+        // />;
     };
 
     const renderContents = (
