@@ -2103,6 +2103,7 @@ const PDFViewer = props => {
     const handleZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
         if (!isSendPan || !originImages.current[pageInfo.current.currentPage]) {
+            setIsSendPan(true);
             return;
         }
 
