@@ -34,12 +34,15 @@ const InfoModal = props => {
     const renderContents = (
         <div className="SpaceInfoModal">
             <div className="SpaceInfos">
-                {space.attribute ? 
-                    <label className="Body_14pt TextClip">{space.attribute.split('|')[0]} | {space.attribute.split('|')[1]}</label>
-                    : 
+                {space.attribute ? (
+                    <div className="SpaceAttribute TextClip Body_14pt">
+                        <label className="SpaceCustomer">{space.attribute.split('|')[0]}</label>
+                        <label className="AttributeSeparator">|</label>
+                        <label className="SpaceMachine">{space.attribute.split('|')[1]}</label>
+                    </div>
+                ) : (
                     <label className="Body_14pt TextClip">{space.company_name}</label>
-                    
-                }
+                )}
                 <div className="SpaceTitle Title2">
                     <span className="TextClip">
                         {space.title}
