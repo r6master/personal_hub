@@ -6,7 +6,6 @@ import {
     setGroupItem,
     fetchCompanyRoles,
     fetchGroupUserData,
-    fetchGroupGuideData,
     fetchGroupAssetData,
     fetchGroupDetailData,
     setGroupCompanyItem,
@@ -14,7 +13,6 @@ import {
     fetchGroupHierarchyData,
     resetSelectedGroupItem,
     resetSelectedGroupUserItem,
-    resetSelectedGroupGuideItem,
     resetSelectedGroupAssetItem,
     resetGroupDetailData,
     resetGroupHierarchyData,
@@ -70,7 +68,6 @@ class GroupManagement extends Component {
         this.props.resetGroupData();
         this.props.resetSelectedGroupItem();
         this.props.resetSelectedGroupUserItem();
-        this.props.resetSelectedGroupGuideItem();
         this.props.resetSelectedGroupAssetItem();
         this.props.resetGroupDetailData();
         this.props.resetGroupHierarchyData();
@@ -180,7 +177,6 @@ class GroupManagement extends Component {
     async handleTableData(group_id) {
         if (group_id === null) {
             this.props.resetSelectedGroupUserItem();
-            this.props.resetSelectedGroupGuideItem();
             this.props.resetSelectedGroupAssetItem();
             this.props.resetGroupDetailData();
             this.props.resetGroupHierarchyData();
@@ -198,7 +194,6 @@ class GroupManagement extends Component {
             this.props.setGroupItem(group_id);
             this.props.fetchGroupHierarchyData(group_id);
             this.props.fetchGroupUserData(group_id);
-            this.props.fetchGroupGuideData(group_id);
             this.props.fetchGroupAssetData(group_id);
             this.props.fetchGroupDetailData(group_id);
         }
@@ -294,7 +289,6 @@ export default connect(mapStateToProps, {
     setGroupItem,
     fetchCompanyRoles,
     fetchGroupUserData,
-    fetchGroupGuideData,
     fetchGroupAssetData,
     fetchGroupDetailData,
     setGroupCompanyItem,
@@ -302,7 +296,6 @@ export default connect(mapStateToProps, {
     fetchGroupHierarchyData,
     resetSelectedGroupItem,
     resetSelectedGroupUserItem,
-    resetSelectedGroupGuideItem,
     resetSelectedGroupAssetItem,
     resetGroupDetailData,
     resetGroupHierarchyData,
