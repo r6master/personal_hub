@@ -7,6 +7,7 @@ import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -25,6 +26,7 @@ const CreateModal = props => {
         type: null,
     });
     const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
+    const [comboValue, setComboValue] = React.useState();
 
     React.useEffect(() => {
         const initPrivacyValue = privacyLevel.find(privacy =>
@@ -47,21 +49,20 @@ const CreateModal = props => {
     React.useEffect(() => {
         if (privacyLevel.length > 0) {
             let result = [];
-            let publicId = privacyLevel.find(element => element.level === 'PUBLIC');
-            let companyId = privacyLevel.find(element => element.level === 'COMPANY');
+            let priavateId = privacyLevel.find(element => element.level === 'PRIVATE');
+            let groupId = privacyLevel.find(element => element.level === 'GROUP');
             result.push({
-                type: publicId,
-                name: 'PUBLIC',
+                type: priavateId,
+                name: 'PRIVATE',
+                description: priavateId.description,
             });
             result.push({
-                type: companyId,
-                name: 'COMPANY',
-            });
-            result.push({
-                type: companyId,
+                type: groupId,
                 name: 'GROUP',
+                description: groupId.description,
             });
             setPrivacyLevelCombo(result);
+            setComboValue(priavateId);
         }
     }, [privacyLevel]);
 
@@ -131,9 +132,6 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel" style={{ color: '#7F7F7F' }}>
-                        Space Setting
-                    </span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             const selected = values.privacy_level === privacy.id;
@@ -173,19 +171,35 @@ const CreateModal = props => {
         }
     };
 
-    const handleChangePrivacyOption = element => {
-        
-    };
+    const handleChangePrivacyOption = element => {};
 
     const customPrivacyLevelSetting = () => {
-        // <BaseSelectBox
-        //     title="Privacy level"
-        //     item={[
-        //         { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
-        //         { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
-        //     ]}
-        //     onChange={handleChangePrivacyOption}
-        // />;
+        return (
+            <div className="CustomPrivacyLevel">
+                <label className="Body_16pt Title">Privacy Level</label>
+                <div className="ComboFrame">
+                    <BaseSelectBox
+                        title="Privacy level"
+                        item={privacyLevelCombo}
+                        onChange={handleChangePrivacyOption}
+                        value={comboValue}
+                    />
+                </div>
+                <label className="Stylized_Caption1 Description">
+                    {comboValue && comboValue.description}
+                </label>
+                <label className="Body_16pt Title">Access Setting</label>
+                <label className="Stylized_Caption1 Description">
+                    Only the One machine per customer.
+                </label>
+                <div className="TreeConatiner">
+                    <TreeCheckBox />
+                </div>
+                <label className="Stylized_Caption2 Description">
+                    Anyone in this group can find and view
+                </label>
+            </div>
+        );
     };
 
     const renderContents = (
@@ -217,7 +231,11 @@ const CreateModal = props => {
                         {values.description.length} / 150
                     </div>
                 </div>
-                {renderPrivacySettings()}
+                <span className="Body2 PrivacyLevelSettingLabel" style={{ color: '#7F7F7F' }}>
+                    Space Setting
+                </span>
+                {customPrivacyLevelSetting()}
+                {/* {renderPrivacySettings()} */}
             </div>
         </>
     );

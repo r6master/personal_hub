@@ -73,8 +73,22 @@ body {
   line-height: 22px;
 }
 
+.Body_16pt {
+  font-family: 'Inter';
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.Stylized_Caption1 {
+  font-family: 'Inter';
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+
 .Stylized_Caption2 {
-  font-family: Inter;
+  font-family: 'Inter';
   font-size: 10px;
   font-weight: 400;
   line-height: 12px;
