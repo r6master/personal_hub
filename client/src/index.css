@@ -96,6 +96,14 @@ body {
     line-height: 24px;
 }
 
+.Label_L3 {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 24px;
+}
+
 .LargeTitle {
   font-family: 'Inter';
   font-style: normal;

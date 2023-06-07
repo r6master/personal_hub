@@ -384,7 +384,6 @@ function ContentDetailDrawer(props) {
                                         item={privacyLevelItem}
                                         value={privacyLevel.id ? privacyLevel.id : null}
                                         onChange={handleChangePrivacyLevel}
-                                        clear={false}
                                     />
                                     {privacyLevel.description ? (
                                         <span className="Caption1 PrivacyLevelDescription">

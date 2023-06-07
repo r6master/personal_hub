@@ -949,7 +949,6 @@ const ContentUploadModal = props => {
                         item={privacyLevelItemList}
                         value={contentData.privacy_level ? contentData.privacy_level : null}
                         onChange={handleChangePrivacyLevel}
-                        clear={false}
                     />
                     {contentData.privacy_level_description ? (
                         <span className="Caption1 PrivacyLevelDescription">
