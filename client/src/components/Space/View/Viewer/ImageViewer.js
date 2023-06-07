@@ -197,7 +197,8 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll(syncData);
-    }, [isSplitMode]);
+    }, [splitContents && splitContents.ratio]);
+
 
     //control 동기화
     React.useEffect(() => {

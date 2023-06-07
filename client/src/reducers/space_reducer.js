@@ -21,7 +21,8 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    UPDATE_SPACE_SPLIT_SCREEN,
+    UPDATE_SPACE_SPLIT_SCREEN_RATIO,
+    UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
     REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     SET_SPACE_NOTES,
@@ -41,7 +42,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    status:{
+    status: {
         is_socket_connection: false,
         is_agora_connection: false,
     },
@@ -149,26 +150,26 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
-        case SET_SOCKET_CONNECTION_STATUS:{
+        case SET_SOCKET_CONNECTION_STATUS: {
             return {
                 ...state,
-                status:{
+                status: {
                     ...state.status,
-                    is_socket_connection: payload
+                    is_socket_connection: payload,
                 },
             };
-        };
+        }
 
-        case SET_AGORA_CONNECTION_STATUS:{
+        case SET_AGORA_CONNECTION_STATUS: {
             return {
                 ...state,
-                status:{
+                status: {
                     ...state.status,
-                    is_agora_connection: payload
+                    is_agora_connection: payload,
                 },
             };
-        };
-        
+        }
+
         case SET_SPACE: {
             for (let key in payload.contents) {
                 payload.contents[key].is_follow = true;
@@ -256,18 +257,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             //check if the closing content is active content
             if (remainingContents.length > 0) {
-                if(payload == state.active_content) {
-                    activateContent = remainingContents[remainingContents.length-1].info.id;
+                if (payload == state.active_content) {
+                    activateContent = remainingContents[remainingContents.length - 1].info.id;
                 } else {
                     activateContent = state.active_content;
                 }
             }
-          
 
             return {
                 ...state,
                 contents: remainingContents,
-                active_content: activateContent
+                active_content: activateContent,
             };
         }
 
@@ -317,7 +317,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_CONTENT_CONTROL_PAN: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.info.id === payload.id);
-            if(!contents[idx]) return state
+            if (!contents[idx]) return state;
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -720,17 +720,38 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case UPDATE_SPACE_SPLIT_SCREEN: {
+        case UPDATE_SPACE_SPLIT_SCREEN_RATIO: {
             return {
                 ...state,
                 space_option: {
-                    split_screen: payload,
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        ratio: payload,
+                    },
                 },
             };
         }
+
+        case UPDATE_SPACE_SPLIT_SCREEN_CONTENT: {
+            return {
+                ...state,
+                space_option: {
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        content: payload,
+                    },
+                },
+            };
+        }
+
         case REMOVE_SPACE_SPLIT_SCREEN: {
             let split_option = state.space_option;
             delete split_option['split_screen'];
+            return {
+                ...state,
+                space_option: split_option,
+            };
+            
         }
 
         default:

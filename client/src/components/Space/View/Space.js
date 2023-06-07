@@ -55,7 +55,6 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
-    updateSpaceSplitScreen,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
     setSpaceActivatedContent,
@@ -77,7 +76,6 @@ const Space = props => {
         isNew: false,
         messages: [],
     });
-    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
@@ -202,6 +200,26 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
+            if(result.space_option.split_screen){
+                const splitScreen = result.space_option.split_screen;
+                let ratio = {};
+                let content = [];
+                for (let item of result.space_option.split_screen) {
+                    content.push({
+                        space_content_id: item.space_content_id,
+                        isActivated: item.isActivated,
+                    });
+                    ratio[item.space_content_id] = item.screen_ratio;
+                }
+                result.space_option = {
+                    ...result.space_option,
+                    split_screen: {
+                        ratio: ratio,
+                        content: content,
+                    },
+                };
+            }
+
             result.notes = {
                 selected_note: {},
                 data: result.notes,
@@ -426,7 +444,7 @@ const Space = props => {
     const handleContentCloseClick = async space_content_id => {
         // 화면 분할 중인 콘텐츠를 닫을 때 처리
         if (split_screen) {
-            const deletedSplitContent = split_screen.find(splitContent => {
+            const deletedSplitContent = split_screen?.content.find(splitContent => {
                 return space_content_id === splitContent.space_content_id;
             });
 
@@ -472,45 +490,6 @@ const Space = props => {
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
-    };
-
-    const testRestApi = async data => {
-        restAPIPingResult = [];
-        for (let i = 0; i < 5; i++) {
-            const request = await axios.post(
-                `/api/test_ping`,
-                {
-                    id: uuid_v4(),
-                    timestamp: new Date().getTime(),
-                    data: JSON.stringify(data),
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success, result } = request.data;
-
-            if (is_success) {
-                let resPingTime = new Date();
-                let reqPingTime = new Date(result.timestamp);
-                let diffTime = resPingTime.getTime() - reqPingTime.getTime();
-
-                restAPIPingResult.push({
-                    id: result.id,
-                    interval: diffTime,
-                });
-
-                if (restAPIPingResult.length >= 5) {
-                    let totalTime = 0;
-                    for (let i = 0; i < restAPIPingResult.length; i++) {
-                        totalTime += restAPIPingResult[i].interval;
-                    }
-                    if (process.env.REACT_APP_START_TYPE === 'development') {
-                        console.log(
-                            'rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms',
-                        );
-                    }
-                }
-            }
-        }
     };
 
     const handleEndSpace = async () => {
@@ -847,20 +826,7 @@ const Space = props => {
 
     const handleSplitView = () => {
         if (isNotes) setIsNotes(false);
-        // const content = space.contents.find(element => element.info.id === space.active_content);
-        // if (isNotes) setIsNotes(false);
-
         setIsSplitView(!isSplitView);
-
-        // const split_screen = [
-        //     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: false },
-        //     { space_content_id: null, screen_ratio: 0.5, isActivated: true },
-        // ];
-
-        // if (space.controller === currentUser.data.id) {
-        //     notifyUpdateSplitContent(JSON.stringify(split_screen));
-        //     dispatch(updateSpaceSplitScreen(split_screen));
-        // }
     };
 
     return (

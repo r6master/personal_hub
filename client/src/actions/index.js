@@ -2118,13 +2118,18 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceSplitScreen = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+export const updateSpaceSplitScreenRatio = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN_RATIO,
+    payload: content,
+});
+
+export const updateSpaceSplitScreenContent = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
     payload: content,
 });
 
 export const removeSpaceSplitScreen = () => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    type: types.REMOVE_SPACE_SPLIT_SCREEN,
 });
 
 export const updateSpaceAgoraUser = agoraUser => ({
