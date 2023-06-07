@@ -59,6 +59,7 @@ function ContentDetailDrawer(props) {
     // const [isAccessOptionOpen, setIsAccessOptionOpen] = React.useState(false);
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
     const [isImgError, setIsImgError] = React.useState(false);
+    const tmpAttribute = ['Samsung | Gemini, Noa, Hyeta', 'Wonik | Gemini, Noa'];
 
     const renderThumbnail = () => {
         let thumbnail = '';
@@ -573,36 +574,47 @@ function ContentDetailDrawer(props) {
                                     (content.type === 'bundle' ? '' : 'FileDetail')
                                 }
                             >
-                                <div className="Body2" style={{ color: '#4C4C4C' }}>
+                                <div className="Body_14pt FileDetailTitle">
                                     File details
                                 </div>
                                 <div className="FileDetailContent">
                                     <div className="FileLabel">
-                                        <span className="Body2">Type:</span>
-                                        <span className="Body2">Size:</span>
-                                        <span className="Body2">Uploaded at:</span>
-                                        <span className="Body2">Download:</span>
+                                        <span className="Body_14pt">Type:</span>
+                                        <span className="Body_14pt">Size:</span>
+                                        <span className="Body_14pt">Uploaded at:</span>
+                                        <span className="Body_14pt">Download:</span>
                                     </div>
                                     <div className="FileValue">
-                                        <span className="Body2">{content.type}</span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">{content.type}</span>
+                                        <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
                                                 : numberFormatter(content.size)}
                                         </span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}
                                         </span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
                                                 : content.download_count}
                                         </span>
                                     </div>
                                 </div>
+                                <div className="Body_14pt FileDetailTitle">
+                                    Attribute
+                                </div>
+                                <div className="Body_14pt FileAttribute">
+                                    {tmpAttribute.map((el,idx) => (
+                                        <div key={content.id + idx}>
+                                            {el.split('|')[0]} | {el.split('|')[1]}
+                                        </div>
+                                    ))}
+                                    
+                                </div>
                             </div>
                             <div className="ContentDetailItem ContentDescription">
-                                <div className="Body2" style={{ color: '#4C4C4C' }}>
+                                <div className="Body_14pt" style={{ color: '#4C4C4C' }}>
                                     Description
                                 </div>
                                 <TextareaAutosize
