@@ -295,6 +295,12 @@ const PDFViewer = props => {
             //re-adjust scroll, when pdf is initialized in background
             if (pdfViewerRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(pdfViewerRef.current, localPan.current);
+                if (!splitContents) {
+                    const page = getScrollPage(pdfViewerRef.current);
+                    if (page != pageInfo.current.currentPage) {
+                        renderPages(page, { type: types.WAND_TOOL, option: null });
+                    }
+                }
             }
             dispatch(resetContentMarkUps());
             for (let markup of content.markups) {
@@ -1310,6 +1316,7 @@ const PDFViewer = props => {
             //scroll to page
             pdfViewerRef.current.scrollTop = renderScrolTop;
 
+            setIsSendPan(true);
             if (isControl) sendPan();
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
