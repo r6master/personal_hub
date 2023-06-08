@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
+import { fetchGroupData } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -27,6 +28,12 @@ const CreateModal = props => {
     });
     const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [comboValue, setComboValue] = React.useState();
+
+    const groupsTreeData = useSelector(state => state.groups.tree_data);
+
+    React.useEffect(() => {
+       dispatch(fetchGroupData(isCompanyUser))
+    }, []);
 
     React.useEffect(() => {
         const initPrivacyValue = privacyLevel.find(privacy =>
@@ -193,7 +200,7 @@ const CreateModal = props => {
                     Only the One machine per customer.
                 </label>
                 <div className="TreeConatiner">
-                    <TreeCheckBox />
+                    <TreeCheckBox data={groupsTreeData}/>
                 </div>
                 <label className="Stylized_Caption2 Description">
                     Anyone in this group can find and view

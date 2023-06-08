@@ -1,4 +1,5 @@
 import * as React from 'react';
+import '../Style/Common.css';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -17,24 +18,22 @@ import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 
 import ChevronDownSmallIcon from '../Icon/ChevronDownSmall';
 import ChevronRightSmallIcon from '../Icon/ChevronRightSmall';
+import EmptyCheckBoxIcon from '../Icon/EmptyCheckBox';
+import CheckBoxIcon from '../Icon/CheckBox';
+import IndeterminateStatesCheckBoxIcon from '../Icon/IndeterminateStatesCheckBox';
+import { useSelector, useDispatch } from 'react-redux';
 
 const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
     color: theme.palette.text.secondary,
     [`& .${treeItemClasses.content}`]: {
         color: theme.palette.text.secondary,
-        borderTopRightRadius: theme.spacing(2),
-        borderBottomRightRadius: theme.spacing(2),
-        paddingRight: theme.spacing(1),
+        marginBottom: '8px',
         fontWeight: theme.typography.fontWeightMedium,
-        '&.Mui-expanded': {
-            fontWeight: theme.typography.fontWeightRegular,
-        },
         '&:hover': {
-            backgroundColor: theme.palette.action.hover,
+            backgroundColor: `transparent`,
         },
         '&.Mui-focused, &.Mui-selected, &.Mui-selected.Mui-focused': {
-            backgroundColor: `var(--tree-view-bg-color, ${theme.palette.action.selected})`,
-            color: 'var(--tree-view-color)',
+            backgroundColor: `transparent`,
         },
         [`& .${treeItemClasses.label}`]: {
             fontWeight: 'inherit',
@@ -42,7 +41,7 @@ const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
         },
     },
     [`& .${treeItemClasses.group}`]: {
-        marginLeft: 0,
+        marginLeft: 7,
         [`& .${treeItemClasses.content}`]: {
             paddingLeft: theme.spacing(2),
         },
@@ -50,27 +49,42 @@ const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
 }));
 
 function StyledTreeItem(props) {
-    const { bgColor, color, labelIcon: LabelIcon, labelInfo, labelText, ...other } = props;
+    const {
+        title,
+        id,
+        parentId,
+        isCheck,
+        isIndeterminate,
+        onClickCheckBox,
+        bgColor,
+        color,
+        labelIcon: LabelIcon,
+        labelInfo,
+        labelText,
+        ...other
+    } = props;
+
+    let result = [];
+    if (isCheck) {
+        result.push(<CheckBoxIcon size={18} />);
+    } else if (isIndeterminate && parentId) {
+        result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
+    } else {
+        result.push(<EmptyCheckBoxIcon size={16} />);
+    }
 
     return (
         <StyledTreeItemRoot
             label={
-                <Box sx={{ display: 'flex', alignItems: 'center', p: 0.5, pr: 0 }}>
-                    <Box component={LabelIcon} color="inherit" sx={{ mr: 1 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 'inherit', flexGrow: 1 }}>
-                        {labelText}
-                    </Typography>
-                    <Typography variant="caption" color="inherit">
-                        {labelInfo}
-                    </Typography>
-                </Box>
+                <div className="TreeCheckBoxItemContainer">
+                    <button className="CheckBox" onClick={e => onClickCheckBox(e, id, parentId)}>
+                        {result}
+                    </button>
+                    <lable className="InputText">{title}</lable>
+                </div>
             }
-            style={{
-                '--tree-view-color': color,
-                '--tree-view-bg-color': bgColor,
-            }}
             {...other}
-        />
+        ></StyledTreeItemRoot>
     );
 }
 
@@ -82,53 +96,87 @@ StyledTreeItem.propTypes = {
     labelText: PropTypes.string.isRequired,
 };
 
-export default function GmailTreeView() {
+export default function GmailTreeView(props) {
+    const { data, isCheckSiblingMode } = props;
+    const [values, setChecked] = React.useState([]);
+
+    const handleClickCheckBox = (e, id, parentId) => {
+        e.stopPropagation();
+        let result = true;
+        let checkCount = values[parentId] ? values[parentId] : 0;
+        if (values[id] && values[id].isCheck) {
+            result = false;
+            checkCount = checkCount - 1;
+        } else {
+            checkCount = checkCount + 1;
+        }
+
+        setChecked(prev => {
+            return {
+                ...prev,
+                [id]: { isCheck: result },
+                [parentId]: { ...values[parentId], checkCount: checkCount },
+            };
+        });
+    };
+
+    const renderTreeNodes = (data, parentId) =>
+        data.map(item => {
+            let isCheck = values[item.key] ? values[item.key].isCheck : false;
+
+            if (item.children) {
+                let isIndeterminate = false;
+                if (
+                    values[item.key] &&
+                    values[item.key].checkCount &&
+                    item.children.length !== 0 &&
+                    item.children.length !== values[item.key].checkCount
+                ) {
+                    isIndeterminate = true;
+                }
+                if (
+                    values[item.key] &&
+                    values[item.key].checkCount &&
+                    item.children.length !== 0 &&
+                    item.children.length === values[item.key].checkCount
+                ) {
+                    isCheck = true;
+                }
+
+                return (
+                    <StyledTreeItem
+                        nodeId={item.key}
+                        {...item}
+                        onClickCheckBox={handleClickCheckBox}
+                        id={item.key}
+                        parentId={parentId}
+                        isCheck={isCheck}
+                        isIndeterminate={isIndeterminate}
+                    >
+                        {renderTreeNodes(item.children, item.key)}
+                    </StyledTreeItem>
+                );
+            }
+            return (
+                <StyledTreeItem
+                    nodeId={item.key}
+                    {...item}
+                    id={item.key}
+                    parentId={parentId}
+                    onClickCheckBox={handleClickCheckBox}
+                />
+            );
+        });
+
     return (
         <TreeView
             aria-label="gmail"
-            defaultExpanded={['3']}
             defaultCollapseIcon={<ChevronDownSmallIcon size={16} />}
             defaultExpandIcon={<ChevronRightSmallIcon size={16} />}
             defaultEndIcon={<div style={{ width: 16 }} />}
             sx={{ height: '100%', width: '100%', flexGrow: 1, overflowY: 'auto' }}
         >
-            <StyledTreeItem nodeId="1" labelText="All Mail" labelIcon={MailIcon} />
-            <StyledTreeItem nodeId="2" labelText="Trash" labelIcon={DeleteIcon} />
-            <StyledTreeItem nodeId="3" labelText="Categories" labelIcon={Label}>
-                <StyledTreeItem
-                    nodeId="5"
-                    labelText="Social"
-                    labelIcon={SupervisorAccountIcon}
-                    labelInfo="90"
-                    color="#1a73e8"
-                    bgColor="#e8f0fe"
-                />
-                <StyledTreeItem
-                    nodeId="6"
-                    labelText="Updates"
-                    labelIcon={InfoIcon}
-                    labelInfo="2,294"
-                    color="#e3742f"
-                    bgColor="#fcefe3"
-                />
-                <StyledTreeItem
-                    nodeId="7"
-                    labelText="Forums"
-                    labelIcon={ForumIcon}
-                    labelInfo="3,566"
-                    color="#a250f5"
-                    bgColor="#f3e8fd"
-                />
-                <StyledTreeItem
-                    nodeId="8"
-                    labelText="Promotions"
-                    labelIcon={LocalOfferIcon}
-                    labelInfo="733"
-                    color="#3c8039"
-                    bgColor="#e6f4ea"
-                />
-            </StyledTreeItem>
-            <StyledTreeItem nodeId="4" labelText="History" labelIcon={Label} />
+            {data && renderTreeNodes(data)}
         </TreeView>
     );
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 import Resizer from 'react-image-file-resizer';
-
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
