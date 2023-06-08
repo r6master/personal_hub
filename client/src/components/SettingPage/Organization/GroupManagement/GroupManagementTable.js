@@ -2,7 +2,6 @@ import React from 'react';
 import { Avatar, Empty, Icon, Form, Select, notification } from 'antd';
 import {
     setGroupUserItem,
-    setGroupGuideItem,
     setGroupAssetItem,
     changeGroupUserRole,
     fetchGroupUserData,
@@ -32,10 +31,6 @@ const GroupManagementTable = props => {
 
     const handleModalOpen = () => setIsOpen(!isOpen);
 
-    const handleGuideDoubleClick = id => {
-        history.push(`/guide/view/${id}`);
-    };
-
     const handleAssetDoubleClick = id => {
         history.push(`/resource/view/${id}`);
     };
@@ -48,19 +43,6 @@ const GroupManagementTable = props => {
                     : '#ffffff',
             borderLeft:
                 rowData && rowData.tableData.id === groups.selected_group_user_item
-                    ? '0.3em solid #1890ff'
-                    : 'none',
-        };
-    };
-
-    const handleGuideRowStyle = rowData => {
-        return {
-            backgroundColor:
-                rowData && rowData.tableData.id === groups.selected_group_guide_item
-                    ? '#e6f7ff'
-                    : '#ffffff',
-            borderLeft:
-                rowData && rowData.tableData.id === groups.selected_group_guide_item
                     ? '0.3em solid #1890ff'
                     : 'none',
         };
@@ -82,12 +64,6 @@ const GroupManagementTable = props => {
     const handleUserRowClick = (_e, data) => {
         if (groups.selected_group_user_item !== data.tableData.id) {
             dispatch(setGroupUserItem(data.tableData.id));
-        }
-    };
-
-    const handleGuideRowClick = (_e, data) => {
-        if (groups.selected_group_guide_item !== data.tableData.id) {
-            dispatch(setGroupGuideItem(data.tableData.id));
         }
     };
 
@@ -235,21 +211,6 @@ const GroupManagementTable = props => {
         };
     };
 
-    const getGuideTableLocalization = () => {
-        return {
-            body: {
-                emptyDataSourceMessage:
-                    groups.selected_group_guide_item === null ||
-                    groups.selected_group_guide_item.length === 0 ? (
-                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-                    ) : (
-                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-                    ),
-            },
-            header: { actions: '' },
-        };
-    };
-
     const getAssetTableLocalization = () => {
         return {
             body: {
@@ -282,29 +243,6 @@ const GroupManagementTable = props => {
             search: true,
             searchFieldAlignment: 'left',
             showTitle: false,
-        };
-    };
-
-    const getGuideTableOptions = () => {
-        return {
-            actionsColumnIndex: -1,
-            draggable: false,
-            debounceInterval: 500,
-            emptyRowsWhenPaging: false,
-            headerStyle: {
-                backgroundColor: '#1890ff',
-                color: '#ffffff',
-            },
-            maxBodyHeight: '190px',
-            minBodyHeight: '190px',
-            pageSize: 10,
-            pageSizeOptions: [5, 10, 25],
-            paginationType: 'normal',
-            rowStyle: handleGuideRowStyle,
-            search: false,
-            searchFieldAlignment: 'left',
-            showTitle: false,
-            toolbar: false,
         };
     };
 
@@ -346,25 +284,7 @@ const GroupManagementTable = props => {
                     onRowClick={handleUserRowClick}
                 />
             </Form.Item>
-            <Form.Item label={'Guide'}>
-                <MaterialTable
-                    columns={getColumns()}
-                    data={groups.selected_group_guide_data}
-                    localization={getGuideTableLocalization()}
-                    options={getGuideTableOptions()}
-                    style={tableStyle}
-                    components={{
-                        Row: props => (
-                            <MTableBodyRow
-                                onDoubleClick={() => handleGuideDoubleClick(props.data.id)}
-                                {...props}
-                            />
-                        ),
-                    }}
-                    onRowClick={handleGuideRowClick}
-                />
-            </Form.Item>
-            <Form.Item label={'Asset'}>
+            <Form.Item label={'Content'}>
                 <MaterialTable
                     columns={getColumns()}
                     data={groups.selected_group_asset_data}
