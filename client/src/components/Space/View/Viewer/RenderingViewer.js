@@ -993,11 +993,12 @@ const RenderingViewer = props => {
     const handleActiaveContent = (contentID, activeWindow) => {
         //propagation
         let targetContent;
-        if (contentID) {
+        // if (contentID) {
             targetContent = contentID;
-        } else {
-            targetContent = space.active_content;
-        }
+        // } 
+        // else {
+        //     targetContent = space.active_content;
+        // }
 
         //check split status
         if (isSplitModeLocal && splitContents) {
@@ -1118,11 +1119,13 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     dispatch(setSpaceActivatedContent(null));
-                                    setActiveWindow('Screen2');
+                                    // setActiveWindow('Screen2');
+                                    handleActiaveContent(null, 'Screen2');
                                 }}
                                 onTouchStart={() => {
                                     dispatch(setSpaceActivatedContent(null));
-                                    setActiveWindow('Screen2');
+                                    // setActiveWindow('Screen2');
+                                    handleActiaveContent(null, 'Screen2');
                                 }}
                             >
                                 <span className="Title3">
