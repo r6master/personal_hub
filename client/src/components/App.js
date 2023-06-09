@@ -48,9 +48,9 @@ const App = () => {
     const dispatch = useDispatch();
     const [isRefresh, setIsRefresh] = React.useState(false);
     const current_user = useSelector(state => state.current_user);
-    const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
-    const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
-    const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
+    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
+    const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
+    const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
     React.useEffect(() => {
         if (
@@ -86,9 +86,9 @@ const App = () => {
                                     // 현재 사용자 정보가 있을시 레벨 1~3 단계 접근 가능 메뉴를 하나로 취합 & feature_id로 sort
                                     if (current_user.data) {
                                         const allMenus = [
-                                            ...level1Menus,
-                                            ...level2Menus,
-                                            ...level3Menus,
+                                            ...mainMenus,
+                                            ...sideMenus,
+                                            ...subMenus,
                                         ].sort((a, b) => a.feature_id - b.feature_id);
 
                                         // 레벨 1~3 메뉴들중 url 이 있는 메뉴를 선택후 이동
@@ -104,7 +104,6 @@ const App = () => {
                                     }
                                 }}
                             />
-
                             <Route
                                 path="/space/lobby"
                                 render={props => (
@@ -113,53 +112,36 @@ const App = () => {
                                 //featureID={9100}
                             />
                             <PrivateRouteWithModule
-                                path="/3da/list"
-                                component={ARCList}
-                                featureID={1100}
-                            />
-                            <PrivateRouteWithModule
-                                path="/3da/view/:id"
-                                component={ARCView}
-                                featureID={1100}
-                            />
-                            <PrivateRouteWithModule
                                 exact
                                 path="/company/management"
                                 component={CompanyManagement}
-                                featureID={6110}
+                                featureID={1211}
                             />
-
-                            {/* <Route
+                            <PrivateRouteWithModule
                                 exact
-                                path="/company/management/information"
-                                render={props => (
-                                    <CompanyInformation
-                                        company={company}
-                                        isSystemAdmin={current_user.data.is_system_admin}
-                                        {...props}
-                                    />
-                                )}
-                            /> */}
-
-                            <Route
+                                path="/company/module"
+                                component={CompanyModule}
+                                featureID={1212}
+                            />
+                            {/* <Route
                                 exact
                                 path="/company/module"
                                 render={props => <CompanyModule {...props} />}
-                            />
+                            /> */}
                             <PrivateRouteWithModule
                                 path="/company/permission"
                                 component={CompanyPermission}
-                                featureID={6230}
+                                featureID={1216}
                             />
                             <PrivateRouteWithModule
                                 path="/company/role"
                                 component={CompanyRole}
-                                featureID={6220}
+                                featureID={1215}
                             />
                             <PrivateRouteWithModule
                                 path="/company/usage"
                                 component={CompanyUsage}
-                                featureID={6260}
+                                featureID={1219}
                             />
                             <Route
                                 exact
@@ -167,29 +149,14 @@ const App = () => {
                                 render={props => <DiscourseSSO {...props} />}
                             />
                             <PrivateRouteWithModule
-                                path="/guide/create"
-                                component={GuideCreate}
-                                featureID={3200}
-                            />
-                            <PrivateRouteWithModule
-                                path="/guide/list"
-                                component={GuideList}
-                                featureID={3100}
-                            />
-                            <PrivateRouteWithModule
-                                path="/guide/view/:id"
-                                component={GuideView}
-                                featureID={3100}
-                            />
-                            <PrivateRouteWithModule
                                 path="/group/management"
                                 component={GroupManagement}
-                                featureID={6240}
+                                featureID={1217}
                             />
                             <PrivateRouteWithModule
                                 path="/product/management"
                                 component={ProductManagement}
-                                featureID={6245}
+                                featureID={1218}
                             />
                             <Route
                                 exact
@@ -206,22 +173,22 @@ const App = () => {
                             <PrivateRouteWithModule
                                 path="/profile/info"
                                 component={Profile}
-                                featureID={8100}
+                                featureID={1231}
                             />
                             <PrivateRouteWithModule
                                 path="/profile/qr"
                                 component={QR}
-                                featureID={8200}
+                                featureID={1232}
                             />
                             <PrivateRouteWithModule
                                 path="/profile/usage"
                                 component={ProfileUsage}
-                                featureID={8300}
+                                featureID={1219}
                             />
                             <PrivateRouteWithModule
                                 path="/profile/userfavorite"
                                 component={UserFavorite}
-                                featureID={8400}
+                                featureID={1234}
                             />
                             <Route
                                 path="/resource/list"
@@ -233,7 +200,7 @@ const App = () => {
                             <PrivateRouteWithModule
                                 path="/resource/view/id=:id&type=:type"
                                 component={ResourceView}
-                                featureID={2100}
+                                featureID={1130}
                             />
 
                             <Route
@@ -287,7 +254,7 @@ const App = () => {
                             <PrivateRouteWithModule
                                 path="/user/management"
                                 component={UserManagement}
-                                featureID={6310}
+                                featureID={1213}
                             />
                             <Route
                                 exact

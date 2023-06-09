@@ -24,7 +24,7 @@ const QR = props => {
         const request = await axios.get(`/api/qr?id=${id}`, await checkTokenExpire());
         let { is_success, result } = request.data;
         if (is_success) {
-            setQr(result+ '&module_name=zinnoHUB');
+            setQr(result+ '&module_name=glass');
         }
         return is_success;
     };

@@ -185,7 +185,7 @@ const query = {
       JOIN users AS US
           ON US.id = SU.user_id
       INNER JOIN feature AS F
-          ON SU.feature_id = F.id
+          ON SU.module_id = F.id
       WHERE space_id = $1
       AND  su.time_entry IS NOT NULL
         AND (su.time_exit IS NULL
@@ -878,7 +878,7 @@ const query = {
     SELECT 
     CM.feature_id AS id, 
     FT.name, FT.description, FT.is_default
-    FROM company_module AS CM
+    FROM company_feature AS CM
     JOIN feature AS FT
       ON CM.feature_id = FT.id
     WHERE CM.company_id = $1
@@ -886,23 +886,39 @@ const query = {
   `,
       [company_id]
     ),
-  create_company_module: (company_id, feature_id) =>
+  create_company_feature: (company_id, feature_id) =>
     pool.query(
-      'INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)',
+      'INSERT INTO company_feature (company_id, feature_id) VALUES ($1, $2)',
       [company_id, feature_id]
     ),
-  delete_company_module: (company_id, feature_id) => {
-    return pool.query(
-      'DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2',
-      [company_id, feature_id]
-    );
-  },
-  delete_company_module_permission: (company_id, feature_id) =>
-    pool.query(
-      `DELETE FROM permission
-      WHERE company_id = $1 AND feature_id = $2;`,
-      [company_id, feature_id]
-    ),
+
+    add_company_module: (company_id, feature_id, alternative_name, alternative_sequence) =>
+        pool.query(
+            `INSERT INTO company_feature (company_id, feature_id, alternative_name, alternative_sequence)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id`,
+            [company_id, feature_id, alternative_name, alternative_sequence]
+        ),
+
+    delete_company_module: (company_id) =>
+        pool.query(
+            `DELETE FROM company_feature
+            WHERE company_id = $1`,
+            [company_id]
+        ),
+
+    set_company_default_permissions: (company_id) =>
+        pool.query(
+            `INSERT INTO permission (company_feature_id, role_id)
+            SELECT CF.id, RL.id
+            FROM role AS RL
+            JOIN company_feature AS CF
+                ON CF.company_id = RL.company_id
+            JOIN feature AS FT
+                ON FT.id = CF.feature_id
+            WHERE FT.is_default AND RL.company_id = $1;`,
+            [company_id]
+        ),
 
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
@@ -1624,7 +1640,7 @@ const query = {
             FT.is_for_ca
       FROM   feature AS FT
       LEFT OUTER JOIN (SELECT *
-                      FROM   company_module
+                      FROM   company_feature
                       WHERE company_id = $1) AS CM
                   ON CM.feature_id = FT.id
       ORDER  BY id 
@@ -1633,25 +1649,27 @@ const query = {
     ),
   get_role_permissions: (company_id) =>
     pool.query(
-      `
+    `
     SELECT 
-      RL.id AS role_id, RL.company_id, RL.name AS role_name,
-      PM.id AS permission_id,
-      FT.parent_id AS parent_feature_id, FT.id AS feature_id, FT.name AS feature_name
+        RL.id AS role_id, RL.company_id, RL.name AS role_name,
+        PM.id AS permission_id,
+        FT.parent_id AS parent_feature_id, FT.id AS feature_id, FT.name AS feature_name
     FROM role AS RL
     LEFT OUTER JOIN permission AS PM
-      ON PM.role_id = RL.id
-    LEFT OUTER JOIN feature AS FT
-      ON PM.feature_id = FT.id  
+    ON PM.role_id = RL.id
+    LEFT OUTER JOIN company_feature AS CF
+    ON PM.company_feature_id = CF.id
+    JOIN feature AS FT
+        ON FT.id = CF.feature_id
     WHERE RL.company_id = $1
     ORDER BY LOWER(RL.name) ASC
   `,
       [company_id]
     ),
-  create_role_permission: (company_id, feature_id, role_id) =>
+  create_role_permission: (company_feature_id, role_id) =>
     pool.query(
-      'INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)',
-      [company_id, feature_id, role_id]
+      'INSERT INTO permission (company_feature_id, role_id) VALUES ($1, $2)',
+      [company_feature_id, role_id]
     ),
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
@@ -2525,8 +2543,9 @@ const query = {
     `,
       [report_id]
     ),
-  get_accessible_feature_list: (user_id) =>
-    pool.query('SELECT * FROM get_accessible_feature_list($1)', [user_id]),
+  get_accessible_feature_list: (module_id, user_id) =>
+    pool.query('SELECT * FROM get_accessible_feature_list($1, $2)', [module_id, user_id]),
+
   get_submenus_for_company: (parent_id) =>
     pool.query(
       `SELECT * FROM feature AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
@@ -2556,15 +2575,15 @@ const query = {
       'SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE',
       [company_id]
     ),
-  check_module_accessibility: (user_id, feature_id) =>
+  check_module_accessibility: (user_id, module_id) =>
     pool.query('SELECT * FROM check_module_accessibility($1, $2)', [
       user_id,
-      feature_id,
+      module_id,
     ]),
-  create_user_log: ({ user_id, feature_id, ip_address, mac_address }) =>
+  create_user_log: ({ user_id, module_id, ip_address, mac_address }) =>
     pool.query(
-      'INSERT INTO user_log (user_id, feature_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)',
-      [user_id, feature_id, ip_address, mac_address]
+      'INSERT INTO user_log (user_id, module_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)',
+      [user_id, module_id, ip_address, mac_address]
     ),
   get_personal_access_log: (user_id, sort_key, sort_order, page, limit) =>
     pool.query(
@@ -2573,7 +2592,7 @@ const query = {
         UL.time_access, UL.ip_address, FT.name AS module_name
       FROM user_log AS UL
       LEFT OUTER JOIN feature AS FT
-        ON FT.id = UL.feature_id
+        ON FT.id = UL.module_id
       WHERE UL.user_id = $1
       ${sort_key ? `ORDER BY ${sort_key}` : ''}
       ${sort_key && sort_order ? sort_order : ''}
@@ -2603,7 +2622,7 @@ const query = {
       JOIN users AS US
         ON US.id = UL.user_id
       LEFT OUTER JOIN feature AS FT
-        ON FT.id = UL.feature_id
+        ON FT.id = UL.module_id
       WHERE US.company_id = $1
       ${sort_key ? `ORDER BY ${sort_key}` : ''}
       ${sort_key && sort_order ? sort_order : ''}
@@ -2622,15 +2641,15 @@ const query = {
       `,
       [company_id]
     ),
-  save_device_token: (user_id, feature_id, token) =>
+  save_device_token: (user_id, module_id, token) =>
     pool.query(
       `
-            INSERT INTO user_device (user_id, feature_id, token)
+            INSERT INTO user_device (user_id, module_id, token)
             VALUES ($1, $2, $3)
             ON CONFLICT ON CONSTRAINT user_device_pkey DO UPDATE SET time_token = now()
             RETURNING user_id;
             `,
-      [user_id, feature_id, token]
+      [user_id, module_id, token]
     ),
   get_guide_by_id: (id) =>
     pool.query('SELECT id FROM guide WHERE id = $1', [id]),
@@ -2980,7 +2999,7 @@ const query = {
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
           LEFT OUTER JOIN feature AS FT
-              ON FT.id = UL.feature_id
+              ON FT.id = UL.module_id
           LEFT OUTER JOIN company AS C
               ON US.company_id = C.id
           LEFT OUTER JOIN user_role as UR
@@ -3118,7 +3137,7 @@ const query = {
     is_entry_time,
     is_owner,
     has_control,
-    feature_id
+    module_id
   ) => {
     return pool.query(
       `INSERT INTO space_users
@@ -3128,7 +3147,7 @@ const query = {
                                 time_entry,
                                 is_owner,
                                 has_control, 
-                                feature_id
+                                module_id
                             )
                             VALUES
                             (
@@ -3136,9 +3155,9 @@ const query = {
                                   is_entry_time ? 'now()' : 'null'
                                 }, $3, $4, $5
                             )
-                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5, time_exit = null, time_disconnect = null
-                RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,
-      [space_id, user_id, is_owner, has_control, feature_id]
+                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5, time_exit = null, time_disconnect = null
+                RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
+      [space_id, user_id, is_owner, has_control, module_id]
     );
   },
 
@@ -3301,7 +3320,7 @@ const query = {
             INNER JOIN space_users AS su
             ON sc.space_id = su.space_id and sc.user_id = su.user_id
             INNER JOIN feature AS m
-            ON su.feature_id = m.id
+            ON su.module_id = m.id
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL
     ORDER BY sc.time_last_use asc`,
@@ -3338,7 +3357,7 @@ const query = {
             INNER JOIN space_users AS su
             ON sc.space_id = su.space_id and sc.user_id = su.user_id
             INNER JOIN feature AS m
-            ON su.feature_id = m.id
+            ON su.module_id = m.id
     WHERE  sc.id = $1`,
       [id]
     );
@@ -3571,7 +3590,7 @@ const query = {
               JOIN users AS US
                 ON US.id = SU.user_id
               INNER JOIN feature AS F
-                      ON SU.feature_id = F.id
+                      ON SU.module_id = F.id
         WHERE  space_id = $1
               AND user_id = $2
               AND su.time_entry IS NOT NULL
@@ -4170,7 +4189,7 @@ const query = {
     pool.query(
       `
       SELECT 
-      UL.feature_id as id
+      UL.module_id as id
       FROM user_log AS UL
       WHERE UL.user_id = $1
       order by time_access desc
