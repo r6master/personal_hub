@@ -1395,3 +1395,25 @@
 }
 
 /*END DropBox Modal*/
+
+/*TreeCheckBox*/
+.TreeCheckBoxItemContainer{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+
+.TreeCheckBoxItemContainer .CheckBox{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+/*END TreeCheckBox*/
