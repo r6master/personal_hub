@@ -24,6 +24,9 @@ import GroupLevel from '../../Common/Icon/GroupLevel';
 import PublicLevel from '../../Common/Icon/PublicLevel';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
+const isCustom = false;
+const fileAttribute = ['Samsung | Gemini, Noa, Hyeta', 'Wonik | Gemini, Noa'];
+
 function ContentDetailDrawer(props) {
     const {
         isOpen,
@@ -59,7 +62,6 @@ function ContentDetailDrawer(props) {
     // const [isAccessOptionOpen, setIsAccessOptionOpen] = React.useState(false);
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
     const [isImgError, setIsImgError] = React.useState(false);
-    const tmpAttribute = ['Samsung | Gemini, Noa, Hyeta', 'Wonik | Gemini, Noa'];
 
     const renderThumbnail = () => {
         let thumbnail = '';
@@ -573,9 +575,7 @@ function ContentDetailDrawer(props) {
                                     (content.type === 'bundle' ? '' : 'FileDetail')
                                 }
                             >
-                                <div className="Body_14pt FileDetailTitle">
-                                    File details
-                                </div>
+                                <div className="Body_14pt FileDetailTitle">File details</div>
                                 <div className="FileDetailContent">
                                     <div className="FileLabel">
                                         <span className="Body_14pt">Type:</span>
@@ -600,17 +600,22 @@ function ContentDetailDrawer(props) {
                                         </span>
                                     </div>
                                 </div>
-                                <div className="Body_14pt FileDetailTitle">
-                                    Attribute
-                                </div>
-                                <div className="Body_14pt FileAttribute">
-                                    {tmpAttribute.map((el,idx) => (
-                                        <div key={content.id + idx}>
-                                            {el.split('|')[0]} | {el.split('|')[1]}
+                                {isCustom ? (
+                                    <>
+                                        <div className="Body_14pt FileDetailTitle">Attribute</div>
+                                        <div className="Body_14pt FileAttribute">
+                                            {fileAttribute && fileAttribute.length > 0
+                                                ? fileAttribute.map((el, idx) => (
+                                                    <div key={content.id + idx}>
+                                                        {el.split('|')[0]} | {el.split('|')[1]}
+                                                    </div>
+                                                ))
+                                                : 'N/A'}
                                         </div>
-                                    ))}
-                                    
-                                </div>
+                                    </>
+                                ) : 
+                                    null
+                                }
                             </div>
                             <div className="ContentDetailItem ContentDescription">
                                 <div className="Body_14pt" style={{ color: '#4C4C4C' }}>
