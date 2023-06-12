@@ -275,7 +275,7 @@ const query = {
     creator_name,
     company_name,
     privacy_level,
-    duration,
+    duration
   }) =>
     pool.query(
       `
@@ -283,6 +283,170 @@ const query = {
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${
+          keyword
+            ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )`
+            : ''
+        }
+        ${
+          creator_name
+            ? `AND
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
+            )`
+            : ''
+        }
+        ${
+          company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ''
+        }
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${
+          duration != null
+            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+            : ''
+        }
+    `,
+      [user_id]
+    ),
+
+
+  get_attributed_space_list: ({
+    user_id,
+    keyword,
+    creator_name,
+    company_name,
+    privacy_level,
+    duration,
+    attribute,
+    sort_key,
+    sort_order,
+    page,
+    limit,
+  }) => {
+    return pool.query(
+      `
+        SELECT SL.*, PL.attributes
+        FROM get_accessible_space_list($1) AS SL
+        JOIN (
+            SELECT space_id, string_agg(path, ' | ' ORDER BY path) AS attributes
+            FROM
+            (
+                SELECT SG.space_id, PT.id AS group_id, PT.path AS path
+                FROM space_group AS SG
+                JOIN (
+                    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                        FROM groups AS GR
+                        WHERE GR.parent_id IS NULL
+                    
+                        UNION ALL
+                        
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '>' || GR.name::TEXT) 
+                        FROM nodes_cte AS ND, groups AS GR
+                        WHERE GR.parent_id = ND.id
+                    )
+                    SELECT * FROM nodes_cte AS PT
+                ) AS PT
+                    ON PT.id = SG.group_id
+                ${
+                    attribute
+                            ? ` WHERE group_id = '${attribute}' `
+                            : ''
+                }
+            ) AS INNER_TABLE
+            GROUP BY space_id
+        ) AS PL
+            ON PL.space_id = SL.id
+        WHERE 1=1
+        ${
+          keyword
+            ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )`
+            : ''
+        }
+        ${
+          creator_name
+            ? `AND
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
+            )`
+            : ''
+        }
+        ${
+          company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ''
+        }
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${
+          duration != null
+            ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_created AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
+            : ''
+        }
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+      [user_id]
+    );
+  },
+
+  get_attributed_space_count: ({
+    user_id,
+    keyword,
+    creator_name,
+    company_name,
+    privacy_level,
+    duration,
+    attribute
+  }) =>
+    pool.query(
+      `
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT SL.*, PL.attributes
+            FROM get_accessible_space_list($1) AS SL
+            JOIN (
+                SELECT space_id, string_agg(path, ' | ' ORDER BY path) AS attributes
+                FROM
+                (
+                    SELECT SG.space_id, PT.id AS group_id, PT.path AS path
+                    FROM space_group AS SG
+                    JOIN (
+                        WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                            SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                            FROM groups AS GR
+                            WHERE GR.parent_id IS NULL
+                        
+                            UNION ALL
+                            
+                            SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '>' || GR.name::TEXT) 
+                            FROM nodes_cte AS ND, groups AS GR
+                            WHERE GR.parent_id = ND.id
+                        )
+                        SELECT * FROM nodes_cte AS PT
+                    ) AS PT
+                        ON PT.id = SG.group_id
+                    ${
+                        attribute
+                                ? ` WHERE group_id = '${attribute}' `
+                                : ''
+                    }
+                ) AS INNER_TABLE
+                GROUP BY space_id
+            ) AS PL
+                ON PL.space_id = SL.id
         ) AS INNER_TABLE
         WHERE 1=1
         ${
@@ -805,6 +969,32 @@ const query = {
       'INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [name, description, parent_id, level, company_id]
     ),
+
+    get_group_list: (space_id) =>
+    pool.query(
+        `
+        SELECT PT.id AS group_id, PT.path AS path
+        FROM space_group AS SG
+        JOIN (
+            WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                FROM groups AS GR
+                WHERE GR.parent_id IS NULL
+            
+                UNION ALL
+                
+                SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '->' || GR.name::TEXT) 
+                FROM nodes_cte AS ND, groups AS GR
+                WHERE GR.parent_id = ND.id
+            )
+            SELECT * FROM nodes_cte AS PT
+        ) AS PT
+            ON PT.id = SG.group_id
+        WHERE SG.space_id = $1
+        `,
+        [space_id]
+    ),
+
   get_product_list: (company_id) =>
     pool.query(
       `
