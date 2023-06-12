@@ -82,7 +82,7 @@ const ImageViewer = props => {
     const fabricObject = React.useRef();
     const originImage = React.useRef();
 
-    const [isScroll, setIsScroll] = React.useState(true);
+    const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -1280,8 +1280,8 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
-        if (!isScroll) {
-            return;
+        if (!isScroll.current) {
+            isScroll.current = true;
         }
 
         const renderingSize = {
@@ -1308,6 +1308,8 @@ const ImageViewer = props => {
             targetZoom,
         );
 
+        //prevent sending duplicated scroll data
+        isScroll.current = false;
         applyZoom(targetZoom);
 
         //adjust scroll
@@ -1317,8 +1319,6 @@ const ImageViewer = props => {
         setLocalPan(panAdjustment);
 
         if (isControl) {
-            //prevent sending duplicated scroll data
-            setIsScroll(false);
             sendPan();
         }
     };
@@ -1491,8 +1491,6 @@ const ImageViewer = props => {
                 control_data.data.sync_ratio,
             ),
         );
-
-        setIsScroll(true);
     };
 
     const mouseUpHandler = function () {
@@ -1503,8 +1501,8 @@ const ImageViewer = props => {
     };
 
     const handleScroll = e => {
-        if (!isScroll) {
-            setIsScroll(true);
+        if (!isScroll.current) {
+            isScroll.current = true;
             return;
         }
 
