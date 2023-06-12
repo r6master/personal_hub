@@ -32,6 +32,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
+const isCustom = true;
 
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
@@ -45,6 +46,9 @@ const ContentUploadModal = props => {
     );
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    );
+    const privatePrivacyLevel = useSelector(state => 
+        state.privacy_level.privacy_level.find(item => item.level === 'PRIVATE'),
     );
 
     const [checked, setChecked] = React.useState([]);
@@ -152,8 +156,8 @@ const ContentUploadModal = props => {
             ...contentData,
             company_id: currentUserCompanyID,
             updator_id: currentUserID,
-            privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
-            privacy_level_description: companyPrivacyLevel?.description,
+            privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
+            privacy_level_description: isCustom ? privatePrivacyLevel?.description : companyPrivacyLevel?.description,
             chapters: null,
         });
 
@@ -175,10 +179,9 @@ const ContentUploadModal = props => {
         setContentData({
             company_id: '',
             description: '',
-            privacy_level: '',
-            privacy_level_description: '',
             type: '',
-            privacy_level: companyPrivacyLevel?.id,
+            privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
+            privacy_level_description: isCustom ? privatePrivacyLevel?.description : companyPrivacyLevel?.description,
             name: '',
             size: '',
             thumbnail_file: '',
@@ -948,7 +951,6 @@ const ContentUploadModal = props => {
                         item={privacyLevelItemList}
                         value={contentData.privacy_level ? contentData.privacy_level : null}
                         onChange={handleChangePrivacyLevel}
-                        clear={false}
                     />
                     {contentData.privacy_level_description ? (
                         <span className="Caption1 PrivacyLevelDescription">

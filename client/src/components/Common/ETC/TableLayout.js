@@ -39,7 +39,7 @@ const TableLayout = props => {
                 textAlign: column.align,
             }}
         >
-            <label className="Body2">{column.label}</label>
+            <label className="Body_14pt">{column.label}</label>
         </div>
     ));
     let isIOS =

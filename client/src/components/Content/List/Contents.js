@@ -38,6 +38,8 @@ const initParam = {
     },
 };
 
+const isCustom = true;
+
 const Contents = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
@@ -113,11 +115,21 @@ const Contents = props => {
     React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({
-                type: element.id,
-                name: element.level.toLowerCase(),
-                description: element.description,
-            });
+            if (isCustom) {
+                if (element.level === 'PRIVATE' || element.level === 'GROUP') {
+                    tempObject.push({
+                        type: element.id,
+                        name: element.level.toLowerCase(),
+                        description: element.description,
+                    });
+                }
+            } else {
+                tempObject.push({
+                    type: element.id,
+                    name: element.level.toLowerCase(),
+                    description: element.description,
+                });
+            }
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);

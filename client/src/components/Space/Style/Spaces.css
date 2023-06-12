@@ -94,6 +94,15 @@
   margin-bottom: 1rem;
 }
 
+.SpacesHeaderBottom .SpaceFilterContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 8px;
+    margin-right: 16px;
+}
+
 .SpacesViewMode {
   cursor: pointer;
 }
@@ -157,8 +166,32 @@
   width: 100%;
   flex-direction: column;
   align-items: flex-start;
-
   gap: 8px;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    width: 100%;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
+    white-space: nowrap;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceMachine {
+    white-space: pre-line;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .AttributeSeparator {
+    display: flex;
+    justify-content: center;
+    width: 12px;
 }
 
 .SpaceInfoModal label {
@@ -689,6 +722,29 @@
 .PrivacyIcon {
   margin-top: 8px
 }
+
+.SpaceAttribute {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 16px;
+    align-items: center;
+}
+
+.SpaceAttribute .Separator {
+    width: 6px;
+}
+
+.SpaceAttribute .Customer {
+    width: 80px;
+    min-width: 33px;
+}
+
+.SpaceAttribute .Machine {
+    color: #7F7F7F;
+    max-width: 310px;
+}
+
 
 /* End Lobby Table */
 

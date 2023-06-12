@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
+import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
@@ -48,6 +49,8 @@ const ContentTable = props => {
                 return <PrivateIcon color="#B8BEC5" size={16} />;
             case 'PUBLIC':
                 return <PublicIcon color="#B8BEC5" size={16} />;
+            case 'GROUP':
+                return <GroupIcon color="#B2B2B2" size={16} />
             default:
                 return '';
         }

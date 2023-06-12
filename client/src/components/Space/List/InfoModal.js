@@ -34,26 +34,35 @@ const InfoModal = props => {
     const renderContents = (
         <div className="SpaceInfoModal">
             <div className="SpaceInfos">
-                <label className="Body2 TextClip">{space.company_name}</label>
+                {space.attribute ? (
+                    <div className="SpaceAttribute TextClip Body_14pt">
+                        <label className="SpaceCustomer">{space.attribute.split('|')[0]}</label>
+                        <label className="AttributeSeparator">|</label>
+                        <label className="SpaceMachine">{space.attribute.split('|')[1]}</label>
+                    </div>
+                ) : (
+                    <label className="Body_14pt TextClip">{space.company_name}</label>
+                )}
                 <div className="SpaceTitle Title2">
                     <span className="TextClip">
                         {space.title}
                         {checkSpacePrivacy(space.privacy_level)}
                     </span>
                 </div>
-                <label className="Body2 TextClip">{`Created at ${space.time_created && getLocalTime(space.time_created).daysAgo
+                <label className="Body_14pt TextClip">{`Created at ${space.time_created && getLocalTime(space.time_created).daysAgo
                     }`}</label>
                 {space.description && (
-                    <label className="Body2 SpaceDescription TextClip">{space.description}</label>
+                    <label className="Body_14pt SpaceDescription TextClip">{space.description}</label>
                 )}
             </div>
             <div className="Users">
                 <div className="Owner">
-                    <label className="Title Body2">Host</label>
+                    {/* TO DO : option 에 따라 원익일땐 Manager 로 명칭 분기 */}
+                    <label className="Title Body_14pt">{space.attribute ? 'Manager' : 'Host'}</label>
                     <UserAvatar user={space.creator} size={40} />
                 </div>
                 <div className="Attendee">
-                    <label className="Title Body2">Participants</label>
+                    <label className="Title Body_14pt">{space.users?.length > 1 ? 'Participants' : 'Participant'}</label>
                     <div className="Avatars">{space.users &&
                         <UserAvatarGroup
                             users={space.users}

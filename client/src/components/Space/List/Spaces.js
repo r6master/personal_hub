@@ -51,6 +51,13 @@ const spaceCreateBtnStyle = {
     paddingBottom: '0.75rem',
 };
 
+// start tmp data
+const dateLevelCombo = [{type: '123', name: 'Today', filter: 'date',}, {type: '567', name: 'Last 1 Week', filter: 'date'}, {type: '690797', name: 'Last 6 Month', filter: 'date'}];
+const customerLevel = [{id: '1', level : 'Samsung', description: 'samsung123', sequence: 1}, {id: '2', level: 'Wonik', description: 'wonwik 1234', sequence: 2}]
+const machineLevel = [{id: '3', level : 'Gemini', description: 'Gemini2345', sequence: 1}, {id: '4', level: 'Hyeta', description: 'Hyeta 34556', sequence: 2}]
+const isCustom = true;
+// end tmp data
+
 const Spaces = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
@@ -66,6 +73,8 @@ const Spaces = props => {
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
+    const [customerLevelCombo, setCustomerLevelCombo] = React.useState([]);
+    const [machineLevelCombo, setMachineLevelCombo] = React.useState([]);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -95,15 +104,45 @@ const Spaces = props => {
             let companyId = privacyLevel.find(element => element.level === 'COMPANY');
             result.push({
                 type: publicId,
-                name: 'PUBLIC',
+                name: 'public',
             });
             result.push({
                 type: companyId,
-                name: 'COMPANY',
+                name: 'company',
             });
             setPrivacyLevelCombo(result);
         }
     }, [privacyLevel]);
+
+    React.useEffect(() => {
+        if (customerLevel.length > 0) {
+            let result = [];
+            customerLevel.map(element => {
+                result.push({
+                    type: element.id,
+                    name: element.level.toLowerCase(),
+                    description: element.description,
+                    filter: 'customer',
+                })
+            });
+            setCustomerLevelCombo(result);
+        }
+    }, [customerLevel])
+
+    React.useEffect(() => {
+        if (machineLevel.length > 0) {
+            let result = [];
+            machineLevel.map(element => {
+                result.push({
+                    type: element.id,
+                    name: element.level.toLowerCase(),
+                    description: element.description,
+                    filter: 'machine',
+                })
+            });
+            setMachineLevelCombo(result);
+        }
+    }, [machineLevel])
 
     useEffect(() => {
         if (!isRefresh) return;
@@ -247,6 +286,34 @@ const Spaces = props => {
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
+    const handleChangeFilterOption = element => {
+        if (Object.keys(element).length === 0) {
+            handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
+            return
+        }
+        switch (element.filter) {
+            case 'date' :
+                console.log(element.name)
+                let time = null;
+                if (element.name === 'Today') time = 24 * 60;
+                else if (element.name === 'Last 1 Week') time = 7 * 24 * 60;
+                else if (element.name === 'Last 6 month') time = 24 * 7 * 24 * 60;
+                let searchOption = searchParam;
+                searchOption = {
+                    ...searchOption,
+                    duration: time
+                }
+                handleSearchSpaceList(searchOption, initParam.pageParam);
+                return
+            case 'customer' :
+                console.log(element.name)
+                return
+            case 'machine' :
+                console.log(element.name)
+                return
+        }
+    }
+
     return (
         <div className="SpacesMainLayout">
             <div className="SpacesPageLayout">
@@ -265,12 +332,35 @@ const Spaces = props => {
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
-                    <BaseSelectBox
-                        title="Privacy level"
-                        item={privacyLevelCombo}
-                        isRefresh={isRefresh}
-                        onChange={handleChangePrivacyOption}
-                    />
+                    {isCustom ? (
+                        <div className="SpaceFilterContainer">
+                            <BaseSelectBox
+                                title="Date"
+                                item={dateLevelCombo}
+                                isRefresh={isRefresh}
+                                onChange={handleChangeFilterOption}
+                            />
+                            <BaseSelectBox
+                                title="Customer"
+                                item={customerLevelCombo}
+                                isRefresh={isRefresh}
+                                onChange={handleChangeFilterOption}
+                            />
+                            <BaseSelectBox
+                                title="Machine"
+                                item={machineLevelCombo}
+                                isRefresh={isRefresh}
+                                onChange={handleChangeFilterOption}
+                            />
+                        </div>
+                    ) : (
+                        <BaseSelectBox
+                            title="Privacy level"
+                            item={privacyLevelCombo}
+                            isRefresh={isRefresh}
+                            onChange={handleChangePrivacyOption}
+                        />
+                    )}
                     <SearchBox
                         height="3rem"
                         width="20.75rem"
