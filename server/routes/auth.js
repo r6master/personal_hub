@@ -104,7 +104,7 @@ module.exports = app => {
             const moduleID = await checkModuleAccessibility(module_name, id);
 
             //2. retrieve features
-            const featureList = await getAccessibleFeature(id);
+            const featureList = await getAccessibleFeature(moduleID, id);
 
             //TOKEN ISSUING STAGE
             const {
@@ -206,7 +206,7 @@ module.exports = app => {
             const moduleID = await checkModuleAccessibility(module_name, id);
 
             //2. retrieve features
-            const featureList = await getAccessibleFeature(id);
+            const featureList = await getAccessibleFeature(module_name, id);
 
             //TOKEN ISSUING STAGE
             const {
@@ -241,7 +241,7 @@ module.exports = app => {
 
             logger.info(`${req.user.email} logged in`);
 
-            if (module_name === "zinnoHUB") {
+            if (module_name === "glass") {
                 return res.redirect(
                     url.format({
                         pathname: "/",

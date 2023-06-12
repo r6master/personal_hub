@@ -249,7 +249,7 @@ export const subscribeHubSocket = (
 
     socket.on('disconnect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('zinnoHUB socket disconnected');
+            console.log('zinnoSPACE socket disconnected');
         }
         if (is_rest_mode === false) {
             dispatch(setSocketConnectionStatus(false));

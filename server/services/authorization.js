@@ -32,9 +32,9 @@ const checkModuleAccessibility = async (moduleName, userID) => {
   }
 };
 
-const getAccessibleFeature = async (userID) => {
+const getAccessibleFeature = async (moduleID, userID) => {
   try {
-    const result = await query.get_accessible_feature_list(userID);
+    const result = await query.get_accessible_feature_list(moduleID, userID);
 
     return result.rows;
   } catch (error) {

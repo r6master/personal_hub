@@ -75,17 +75,19 @@ module.exports = (app) => {
         }
 
         let creator = await query.get_user_by_value('id', space.creator_id);
-        if (creator.rows[0].profile_url !== null) {
-          creator.rows[0].profile_url = await storage.convertResourceAddress(
-            creator.rows[0].profile_url
-          );
+        if(creator.rowCount) {
+            if (creator.rows[0].profile_url !== null) {
+                creator.rows[0].profile_url = await storage.convertResourceAddress(
+                  creator.rows[0].profile_url
+                );
+            }
+            space['creator'] = {
+                id: creator.rows[0].id,
+                profile_url: creator.rows[0].profile_url,
+                first_name: creator.rows[0].first_name,
+                last_name: creator.rows[0].last_name,
+            };
         }
-        space['creator'] = {
-          id: creator.rows[0].id,
-          profile_url: creator.rows[0].profile_url,
-          first_name: creator.rows[0].first_name,
-          last_name: creator.rows[0].last_name,
-        };
 
         let users = await query.get_space_users(space.id);
         let user_list = [];
@@ -548,7 +550,7 @@ module.exports = (app) => {
             id,
             user.id,
             encodeURIComponent(encrypted),
-            'zinnoHUB',
+            'web',
             space.rows[0].title,
             space.rows[0].description ? space.rows[0].description : '',
             `${space.rows[0].first_name} ${space.rows[0].last_name}`
@@ -694,7 +696,7 @@ module.exports = (app) => {
         module_id
       );
 
-      if (module_name === 'zinnoHUB') {
+      if (module_name === 'glass') {
         return res.redirect(
           url.format({
             pathname: `/space/view`,

@@ -215,19 +215,19 @@ class CompanyPermission extends Component {
                 render: ({ name, type }) => {
                     let containerClassName;
                     let iconClassName;
-                    if (type === 'module') {
+                    if (type === 'MODULE') {
                         containerClassName = styles.Module;
                         iconClassName = styles.ModuleIcon;
                     }
-                    if (type === 'MENU_L1') {
+                    if (type === 'MAIN_MENU') {
                         containerClassName = styles.MenuL1;
                         iconClassName = styles.MenuL1Icon;
                     }
-                    if (type === 'MENU_L2') {
+                    if (type === 'SIDE_MENU') {
                         containerClassName = styles.MenuL2;
                         iconClassName = styles.MenuL2Icon;
                     }
-                    if (type === 'MENU_L3') {
+                    if (type === 'SUB_MENU') {
                         containerClassName = styles.MenuL3;
                         iconClassName = styles.MenuL3Icon;
                     }
