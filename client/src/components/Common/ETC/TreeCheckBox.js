@@ -49,28 +49,16 @@ const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
 }));
 
 function StyledTreeItem(props) {
-    const {
-        title,
-        id,
-        parentId,
-        isCheck,
-        isIndeterminate,
-        onClickCheckBox,
-        bgColor,
-        color,
-        labelIcon: LabelIcon,
-        labelInfo,
-        labelText,
-        ...other
-    } = props;
+    const { title, id, parentId, isCheck, isIndeterminate, onClickCheckBox, isDisabled, ...other } =
+        props;
 
     let result = [];
     if (isCheck) {
-        result.push(<CheckBoxIcon size={18} />);
-    } else if (isIndeterminate && parentId) {
+        result.push(<CheckBoxIcon size={20} />);
+    } else if (isIndeterminate) {
         result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
     } else {
-        result.push(<EmptyCheckBoxIcon size={16} />);
+        result.push(<EmptyCheckBoxIcon size={16} color={isDisabled ? '#B2B2B2' : '#3E7BFA'} />);
     }
 
     return (
@@ -80,7 +68,7 @@ function StyledTreeItem(props) {
                     <button className="CheckBox" onClick={e => onClickCheckBox(e, id, parentId)}>
                         {result}
                     </button>
-                    <lable className="InputText">{title}</lable>
+                    <lable className={isDisabled ?"InputText Disabled" : "InputText"}>{title}</lable>
                 </div>
             }
             {...other}
@@ -98,51 +86,139 @@ StyledTreeItem.propTypes = {
 
 export default function GmailTreeView(props) {
     const { data, isCheckSiblingMode } = props;
-    const [values, setChecked] = React.useState([]);
+    const [values, setChecked] = React.useState({});
 
-    const handleClickCheckBox = (e, id, parentId) => {
-        e.stopPropagation();
-        let result = true;
-        let checkCount = values[parentId] ? values[parentId] : 0;
+    const handleClickCheckBox = (e, id) => {
+        if (e) e.stopPropagation();
+        let result = values;
+        let isCheck = true;
+
         if (values[id] && values[id].isCheck) {
-            result = false;
-            checkCount = checkCount - 1;
+            isCheck = false;
+        }
+
+        let searchList = getTreeList(data, 0);
+        const parentList = getParentList(searchList, id);
+        const childList = getChildList(searchList, id);
+        if (parentList) {
+            for (let i of parentList) {
+                if (!isCheck) {
+                    delete result[i.key];
+                    continue;
+                }
+
+                let checkCount =
+                    values[i.key] && values[i.key].checkCount ? values[i.key].checkCount : 0;
+                let isIndeterminate = false;
+                let isParentCheck = false;
+                if (values[id] && values[id].isCheck) {
+                    isCheck = false;
+                    checkCount = checkCount - 1;
+                } else {
+                    checkCount = checkCount + 1;
+                }
+
+                if (checkCount !== 0 && checkCount !== i.children.length) {
+                    isIndeterminate = true;
+                }
+
+                if (checkCount !== 0 && checkCount === i.children.length) {
+                    isParentCheck = true;
+                }
+
+                result = {
+                    ...result,
+                    [i.key]: {
+                        ...i,
+                        checkCount: checkCount,
+                        isIndeterminate,
+                        isCheck: isParentCheck,
+                    },
+                };
+            }
+        }
+
+        if (childList) {
+            for (let i of childList) {
+                if (!isCheck) {
+                    delete result[i.key];
+                    continue;
+                }
+
+                result = {
+                    ...result,
+                    [i.key]: {
+                        isCheck: isCheck,
+                    },
+                };
+            }
+        }
+
+        if (isCheck) {
+            result = {
+                ...result,
+                [id]: { isCheck: isCheck },
+            };
         } else {
-            checkCount = checkCount + 1;
+            delete result[id];
         }
 
         setChecked(prev => {
             return {
-                ...prev,
-                [id]: { isCheck: result },
-                [parentId]: { ...values[parentId], checkCount: checkCount },
+                ...result,
             };
         });
+    };
+
+    const getTreeList = (list, i) => {
+        let result = [];
+        for (let item of list) {
+            result.push({ ...item, nodeNum: i });
+            if (item.children && item.children.length > 0) {
+                let childList = getTreeList(item.children, i + 1);
+                for (let listItem of childList) {
+                    result.push({ ...listItem });
+                }
+            }
+        }
+        return result;
+    };
+
+    const getParentList = (list, findId) => {
+        let result = [];
+        for (let item of list) {
+            let childItem = item.children.find(element => element.key === findId);
+            if (childItem) {
+                result.push(item);
+                if (item.nodeNum === 0) return result;
+                let data = getParentList(list, item.key);
+                result = [...result, ...data];
+                return result;
+            }
+        }
+    };
+
+    const getChildList = (list, findId) => {
+        let result = [];
+        let childItem = list.find(element => element.key === findId);
+
+        for (let item of childItem.children) {
+            result.push(item);
+            if (childItem.children && childItem.children.length > 0) {
+                let data = getChildList(list, item.key);
+                if (data) result = [...result, ...data];
+            }
+        }
+        return result;
     };
 
     const renderTreeNodes = (data, parentId) =>
         data.map(item => {
             let isCheck = values[item.key] ? values[item.key].isCheck : false;
+            let isIndeterminate = values[item.key] ? values[item.key].isIndeterminate : false;
+            let isParentCheck = values[parentId] ? true : false;
 
             if (item.children) {
-                let isIndeterminate = false;
-                if (
-                    values[item.key] &&
-                    values[item.key].checkCount &&
-                    item.children.length !== 0 &&
-                    item.children.length !== values[item.key].checkCount
-                ) {
-                    isIndeterminate = true;
-                }
-                if (
-                    values[item.key] &&
-                    values[item.key].checkCount &&
-                    item.children.length !== 0 &&
-                    item.children.length === values[item.key].checkCount
-                ) {
-                    isCheck = true;
-                }
-
                 return (
                     <StyledTreeItem
                         nodeId={item.key}
@@ -152,6 +228,11 @@ export default function GmailTreeView(props) {
                         parentId={parentId}
                         isCheck={isCheck}
                         isIndeterminate={isIndeterminate}
+                        isDisabled={
+                            Object.keys(values).length > 0 && !isParentCheck && !values[item.key]
+                                ? true
+                                : false
+                        }
                     >
                         {renderTreeNodes(item.children, item.key)}
                     </StyledTreeItem>

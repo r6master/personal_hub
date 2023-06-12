@@ -200,7 +200,7 @@ const CreateModal = props => {
                     Only the One machine per customer.
                 </label>
                 <div className="TreeConatiner">
-                    <TreeCheckBox data={groupsTreeData}/>
+                    <TreeCheckBox data={groupsTreeData[0]?.children}/>
                 </div>
                 <label className="Stylized_Caption2 Description">
                     Anyone in this group can find and view
