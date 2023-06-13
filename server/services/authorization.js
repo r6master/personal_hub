@@ -34,16 +34,38 @@ const checkModuleAccessibility = async (moduleName, userID) => {
 
 const getAccessibleFeature = async (moduleID, userID) => {
   try {
-    const result = await query.get_accessible_feature_list(moduleID, userID);
+    const features = await query.get_accessible_feature_list(moduleID, userID);
 
-    return result.rows;
+    return features.rows;
   } catch (error) {
     logger.error(error.message);
     throw error;
   }
 };
 
+const getAccessiblePrivacyLevel = async (companyID, userID) => {
+    try {
+        if(companyID) {
+            const assigned_groups = await query.get_user_assigned_groups(userID);
+            const space_privacy_levels = await query.get_company_space_privacy_level(companyID);
+            const content_privacy_levels = await query.get_company_content_privacy_level(companyID);
+        
+            return {
+              assigned_groups: assigned_groups.rows,
+              space_privacy_levels: space_privacy_levels.rows,
+              content_privacy_levels: content_privacy_levels.rows
+            }
+        } else {
+            return null;
+        }
+    } catch (error) {
+      logger.error(error.message);
+      throw error;
+    }
+  };
+
 module.exports = {
   checkModuleAccessibility,
   getAccessibleFeature,
+  getAccessiblePrivacyLevel
 };
