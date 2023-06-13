@@ -275,7 +275,7 @@ const query = {
     creator_name,
     company_name,
     privacy_level,
-    duration
+    duration,
   }) =>
     pool.query(
       `
@@ -317,7 +317,6 @@ const query = {
       [user_id]
     ),
 
-
   get_attributed_space_list: ({
     user_id,
     keyword,
@@ -356,11 +355,7 @@ const query = {
                     SELECT * FROM nodes_cte AS PT
                 ) AS PT
                     ON PT.id = SG.group_id
-                ${
-                    attribute
-                            ? ` WHERE group_id = '${attribute}' `
-                            : ''
-                }
+                ${attribute ? ` WHERE group_id = '${attribute}' ` : ''}
             ) AS INNER_TABLE
             GROUP BY space_id
         ) AS PL
@@ -409,7 +404,7 @@ const query = {
     company_name,
     privacy_level,
     duration,
-    attribute
+    attribute,
   }) =>
     pool.query(
       `
@@ -438,11 +433,7 @@ const query = {
                         SELECT * FROM nodes_cte AS PT
                     ) AS PT
                         ON PT.id = SG.group_id
-                    ${
-                        attribute
-                                ? ` WHERE group_id = '${attribute}' `
-                                : ''
-                    }
+                    ${attribute ? ` WHERE group_id = '${attribute}' ` : ''}
                 ) AS INNER_TABLE
                 GROUP BY space_id
             ) AS PL
@@ -970,9 +961,9 @@ const query = {
       [name, description, parent_id, level, company_id]
     ),
 
-    get_group_list: (space_id) =>
+  get_group_list: (space_id) =>
     pool.query(
-        `
+      `
         SELECT PT.id AS group_id, PT.path AS path
         FROM space_group AS SG
         JOIN (
@@ -992,7 +983,7 @@ const query = {
             ON PT.id = SG.group_id
         WHERE SG.space_id = $1
         `,
-        [space_id]
+      [space_id]
     ),
 
   get_product_list: (company_id) =>
@@ -1082,24 +1073,29 @@ const query = {
       [company_id, feature_id]
     ),
 
-    add_company_module: (company_id, feature_id, alternative_name, alternative_sequence) =>
-        pool.query(
-            `INSERT INTO company_feature (company_id, feature_id, alternative_name, alternative_sequence)
+  add_company_module: (
+    company_id,
+    feature_id,
+    alternative_name,
+    alternative_sequence
+  ) =>
+    pool.query(
+      `INSERT INTO company_feature (company_id, feature_id, alternative_name, alternative_sequence)
             VALUES ($1, $2, $3, $4)
             RETURNING id`,
-            [company_id, feature_id, alternative_name, alternative_sequence]
-        ),
+      [company_id, feature_id, alternative_name, alternative_sequence]
+    ),
 
-    delete_company_module: (company_id) =>
-        pool.query(
-            `DELETE FROM company_feature
+  delete_company_module: (company_id) =>
+    pool.query(
+      `DELETE FROM company_feature
             WHERE company_id = $1`,
-            [company_id]
-        ),
+      [company_id]
+    ),
 
-    set_company_default_permissions: (company_id) =>
-        pool.query(
-            `INSERT INTO permission (company_feature_id, role_id)
+  set_company_default_permissions: (company_id) =>
+    pool.query(
+      `INSERT INTO permission (company_feature_id, role_id)
             SELECT CF.id, RL.id
             FROM role AS RL
             JOIN company_feature AS CF
@@ -1107,8 +1103,8 @@ const query = {
             JOIN feature AS FT
                 ON FT.id = CF.feature_id
             WHERE FT.is_default AND RL.company_id = $1;`,
-            [company_id]
-        ),
+      [company_id]
+    ),
 
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
@@ -1839,7 +1835,7 @@ const query = {
     ),
   get_role_permissions: (company_id) =>
     pool.query(
-    `
+      `
     SELECT 
         RL.id AS role_id, RL.company_id, RL.name AS role_name,
         PM.id AS permission_id,
@@ -2636,10 +2632,13 @@ const query = {
       ON cast(origin.day as integer) = dual.time_created
       `,
       [company_id, startDate, lastDate]
-  ),
-  get_space_users_daily_total_by_company_id: (company_id, startDate, lastDate) =>
-    {
-      return pool.query(
+    ),
+  get_space_users_daily_total_by_company_id: (
+    company_id,
+    startDate,
+    lastDate
+  ) => {
+    return pool.query(
       `
       SELECT coalesce(origin.count, 0) as count, dual.time_created as day
       FROM(
@@ -2658,7 +2657,8 @@ const query = {
       ON cast(origin.day as integer) = dual.time_created
       `,
       [company_id, startDate, lastDate]
-  )},
+    );
+  },
   get_storage_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_storage_usage($1)`, [user_id]),
   get_streaming_usage_by_user: (user_id) =>
@@ -2734,7 +2734,10 @@ const query = {
       [report_id]
     ),
   get_accessible_feature_list: (module_id, user_id) =>
-    pool.query('SELECT * FROM get_accessible_feature_list($1, $2)', [module_id, user_id]),
+    pool.query('SELECT * FROM get_accessible_feature_list($1, $2)', [
+      module_id,
+      user_id,
+    ]),
 
   get_submenus_for_company: (parent_id) =>
     pool.query(

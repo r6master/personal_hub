@@ -333,25 +333,16 @@ const TopMenu = props => {
     };
 
     const renderSubMenu = feature_id => {
-        const subMenuTitles = extractMenuByID(subMenus, feature_id);
-        const subMenuTitleNames = subMenuTitles.map(menu => menu.feature_name);
-        let subMenuContents = [];
-        for (let i = 0; i < subMenuTitles.length; i++) {
-            let tmp = extractMenuByID(subMenus, subMenuTitles[i].feature_id);
-            subMenuContents.push(tmp);
-        }
+        const subMenuTitles = ['Settings'];
+        let subMenuContents = subMenus.filter(element=>element.parent_id === feature_id);
         let subMenuContentNodes = [];
         for (let i = 0; i < subMenuContents.length; i++) {
-            let result = [];
-            subMenuContents[i].map(node => {
-                result.push({
-                    title: <span className="Body1">{node.feature_name}</span>,
-                    onClick: () => history.push(`${node.url}`),
-                });
+            subMenuContentNodes.push({
+                title: <span className="Body1">{subMenuContents[i].feature_name}</span>,
+                onClick: () => history.push(`${subMenuContents[i].url}`),
             });
-            subMenuContentNodes.push(result);
         }
-        return [subMenuTitleNames, subMenuContentNodes];
+        return [subMenuTitles, [subMenuContentNodes]];
     };
 
     const renderSetting = (feature_id) => {

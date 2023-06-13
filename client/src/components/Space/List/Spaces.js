@@ -4,7 +4,6 @@ import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
-import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
@@ -14,7 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
 import * as logger from '../../../utils/logger';
 
 let initParam = {
@@ -51,13 +50,6 @@ const spaceCreateBtnStyle = {
     paddingBottom: '0.75rem',
 };
 
-// start tmp data
-const dateLevelCombo = [{type: '123', name: 'Today', filter: 'date',}, {type: '567', name: 'Last 1 Week', filter: 'date'}, {type: '690797', name: 'Last 6 Month', filter: 'date'}];
-const customerLevel = [{id: '1', level : 'Samsung', description: 'samsung123', sequence: 1}, {id: '2', level: 'Wonik', description: 'wonwik 1234', sequence: 2}]
-const machineLevel = [{id: '3', level : 'Gemini', description: 'Gemini2345', sequence: 1}, {id: '4', level: 'Hyeta', description: 'Hyeta 34556', sequence: 2}]
-const isCustom = true;
-// end tmp data
-
 const Spaces = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
@@ -65,19 +57,14 @@ const Spaces = props => {
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
-    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
-    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [customerLevelCombo, setCustomerLevelCombo] = React.useState([]);
-    const [machineLevelCombo, setMachineLevelCombo] = React.useState([]);
 
     useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
         if (document.body.clientHeight <= 820) {
             initParam = {
                 ...initParam,
@@ -88,7 +75,7 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-
+        
         logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
 
         return () => {
@@ -96,53 +83,6 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
-
-    React.useEffect(() => {
-        if (privacyLevel.length > 0) {
-            let result = [];
-            let publicId = privacyLevel.find(element => element.level === 'PUBLIC');
-            let companyId = privacyLevel.find(element => element.level === 'COMPANY');
-            result.push({
-                type: publicId,
-                name: 'public',
-            });
-            result.push({
-                type: companyId,
-                name: 'company',
-            });
-            setPrivacyLevelCombo(result);
-        }
-    }, [privacyLevel]);
-
-    React.useEffect(() => {
-        if (customerLevel.length > 0) {
-            let result = [];
-            customerLevel.map(element => {
-                result.push({
-                    type: element.id,
-                    name: element.level.toLowerCase(),
-                    description: element.description,
-                    filter: 'customer',
-                })
-            });
-            setCustomerLevelCombo(result);
-        }
-    }, [customerLevel])
-
-    React.useEffect(() => {
-        if (machineLevel.length > 0) {
-            let result = [];
-            machineLevel.map(element => {
-                result.push({
-                    type: element.id,
-                    name: element.level.toLowerCase(),
-                    description: element.description,
-                    filter: 'machine',
-                })
-            });
-            setMachineLevelCombo(result);
-        }
-    }, [machineLevel])
 
     useEffect(() => {
         if (!isRefresh) return;
@@ -286,34 +226,6 @@ const Spaces = props => {
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
-    const handleChangeFilterOption = element => {
-        if (Object.keys(element).length === 0) {
-            handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-            return
-        }
-        switch (element.filter) {
-            case 'date' :
-                console.log(element.name)
-                let time = null;
-                if (element.name === 'Today') time = 24 * 60;
-                else if (element.name === 'Last 1 Week') time = 7 * 24 * 60;
-                else if (element.name === 'Last 6 month') time = 24 * 7 * 24 * 60;
-                let searchOption = searchParam;
-                searchOption = {
-                    ...searchOption,
-                    duration: time
-                }
-                handleSearchSpaceList(searchOption, initParam.pageParam);
-                return
-            case 'customer' :
-                console.log(element.name)
-                return
-            case 'machine' :
-                console.log(element.name)
-                return
-        }
-    }
-
     return (
         <div className="SpacesMainLayout">
             <div className="SpacesPageLayout">
@@ -332,35 +244,15 @@ const Spaces = props => {
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
-                    {isCustom ? (
-                        <div className="SpaceFilterContainer">
-                            <BaseSelectBox
-                                title="Date"
-                                item={dateLevelCombo}
-                                isRefresh={isRefresh}
-                                onChange={handleChangeFilterOption}
-                            />
-                            <BaseSelectBox
-                                title="Customer"
-                                item={customerLevelCombo}
-                                isRefresh={isRefresh}
-                                onChange={handleChangeFilterOption}
-                            />
-                            <BaseSelectBox
-                                title="Machine"
-                                item={machineLevelCombo}
-                                isRefresh={isRefresh}
-                                onChange={handleChangeFilterOption}
-                            />
-                        </div>
-                    ) : (
-                        <BaseSelectBox
-                            title="Privacy level"
-                            item={privacyLevelCombo}
-                            isRefresh={isRefresh}
-                            onChange={handleChangePrivacyOption}
-                        />
-                    )}
+                    <BaseSelectBox
+                        title="Privacy level"
+                        item={[
+                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
+                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
+                        ]}
+                        isRefresh={isRefresh}
+                        onChange={handleChangePrivacyOption}
+                    />
                     <SearchBox
                         height="3rem"
                         width="20.75rem"

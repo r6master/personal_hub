@@ -32,7 +32,7 @@ const CreateModal = props => {
     const groupsTreeData = useSelector(state => state.groups.tree_data);
 
     React.useEffect(() => {
-       dispatch(fetchGroupData(isCompanyUser))
+        dispatch(fetchGroupData(isCompanyUser));
     }, []);
 
     React.useEffect(() => {
@@ -178,7 +178,9 @@ const CreateModal = props => {
         }
     };
 
-    const handleChangePrivacyOption = element => {};
+    const handleChangePrivacyOption = element => {
+        setComboValue(element.type);
+    };
 
     const customPrivacyLevelSetting = () => {
         return (
@@ -195,16 +197,20 @@ const CreateModal = props => {
                 <label className="Stylized_Caption1 Description">
                     {comboValue && comboValue.description}
                 </label>
-                <label className="Body_16pt Title">Access Setting</label>
-                <label className="Stylized_Caption1 Description">
-                    Only the One machine per customer.
-                </label>
-                <div className="TreeConatiner">
-                    <TreeCheckBox data={groupsTreeData[0]?.children}/>
-                </div>
-                <label className="Stylized_Caption2 Description">
-                    Anyone in this group can find and view
-                </label>
+                {comboValue && comboValue.level === 'GROUP' && (
+                    <>
+                        <label className="Body_16pt Title">Access Setting</label>
+                        <label className="Stylized_Caption1 Description">
+                            Only the One machine per customer.
+                        </label>
+                        <div className="TreeConatiner">
+                            <TreeCheckBox data={groupsTreeData[0]?.children} />
+                        </div>
+                        <label className="Stylized_Caption2 Description">
+                            Anyone in this group can find and view
+                        </label>
+                    </>
+                )}
             </div>
         );
     };

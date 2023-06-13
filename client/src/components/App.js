@@ -13,36 +13,31 @@ import {
 } from '../actions';
 
 // 컴포넌트 import
-const ARCList = React.lazy(() => import('./ARCList'));
-const ARCView = React.lazy(() => import('./ARCList/ARCView'));
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
 const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage'));
-const DiscourseSSO = React.lazy(() => import('./DiscourseSSO'));
 const GroupManagement = React.lazy(() =>
     import('./SettingPage/Organization/GroupManagement/GroupManagement'),
 );
-const GuideCreate = React.lazy(() => import('./Guide/GuideCreate'));
-const GuideList = React.lazy(() => import('./Guide'));
-const GuideView = React.lazy(() => import('./Guide/GuideView'));
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
 const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
-const ResourceView = React.lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
 const UserManagement = React.lazy(() => import('./SettingPage/User/UserManagement'));
-
 const QR = React.lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = React.lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
-const Lobby = React.lazy(() => import('./Space'));
+const Spaces = React.lazy(() => import('./Space/List/Spaces'));
 const Space = React.lazy(() => import('./Space/View/Space'));
-const Contents = React.lazy(() => import('./Content'));
+const Contents = React.lazy(() => import('./Content/List/Contents'));
+
+// Custom Page 컴포넌트 import
+const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
 
 const App = () => {
     const dispatch = useDispatch();
@@ -95,7 +90,7 @@ const App = () => {
                                         const firstAvailableUrl = allMenus.find(({ url }) => url);
                                         return (
                                             <Redirect
-                                                to={firstAvailableUrl ? '/space/lobby' : '/'}
+                                                to={firstAvailableUrl ? mainMenus[0].url : '/'}
                                             />
                                         );
                                         // url 없을시 랜딩페이지로 이동
@@ -107,56 +102,266 @@ const App = () => {
                             <Route
                                 path="/space/lobby"
                                 render={props => (
-                                    <Lobby setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                    <Spaces setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
                                 )}
-                                //featureID={9100}
-                            />
-                            <PrivateRouteWithModule
-                                exact
-                                path="/company/management"
-                                component={CompanyManagement}
-                                featureID={1211}
-                            />
-                            <PrivateRouteWithModule
-                                exact
-                                path="/company/module"
-                                component={CompanyModule}
-                                featureID={1212}
-                            />
-                            {/* <Route
-                                exact
-                                path="/company/module"
-                                render={props => <CompanyModule {...props} />}
-                            /> */}
-                            <PrivateRouteWithModule
-                                path="/company/permission"
-                                component={CompanyPermission}
-                                featureID={1216}
-                            />
-                            <PrivateRouteWithModule
-                                path="/company/role"
-                                component={CompanyRole}
-                                featureID={1215}
-                            />
-                            <PrivateRouteWithModule
-                                path="/company/usage"
-                                component={CompanyUsage}
-                                featureID={1219}
                             />
                             <Route
-                                exact
-                                path="/discourse/sso"
-                                render={props => <DiscourseSSO {...props} />}
+                                path="/space_attribute/lobby"
+                                render={props => (
+                                    <AttributeSpaces
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
                             />
-                            <PrivateRouteWithModule
-                                path="/group/management"
-                                component={GroupManagement}
-                                featureID={1217}
+                            <Route
+                                path="/resource/list"
+                                render={props => (
+                                    <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                )}
                             />
-                            <PrivateRouteWithModule
-                                path="/product/management"
-                                component={ProductManagement}
-                                featureID={1218}
+                            <Route
+                                path="/system/companylist"
+                                render={props => {
+                                    if (current_user.data.is_system_admin) {
+                                        return (
+                                            <CompanyManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/system/module"
+                                render={props => {
+                                    if (current_user.data.is_system_admin) {
+                                        return (
+                                            <CompanyModule
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/system/userlist"
+                                render={props => {
+                                    if (current_user.data.is_system_admin) {
+                                        return (
+                                            <UserManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/info"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <CompanyManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/role"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <CompanyRole
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/permission"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <CompanyPermission
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/group"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <GroupManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/product"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <ProductManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/usage"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <CompanyUsage
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/company/users"
+                                render={props => {
+                                    if (
+                                        current_user.data.is_system_admin ||
+                                        current_user.data.is_company_admin
+                                    ) {
+                                        return (
+                                            <UserManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    } else {
+                                        return (
+                                            <Redirect
+                                                to={mainMenus[0].url}
+                                            />
+                                        );
+                                    }
+                                }}
+                            />
+                            <Route
+                                path="/profile/info"
+                                render={props => (
+                                    <Profile setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                )}
+                            />
+                            <Route
+                                path="profile/qr"
+                                render={props => (
+                                    <QR setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                )}
+                            />
+                            '
+                            <Route
+                                path="/profile/usage"
+                                render={props => (
+                                    <ProfileUsage
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
+                            />
+                            '
+                            <Route
+                                path="/profile/favorite"
+                                render={props => (
+                                    <UserFavorite
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
                             />
                             <Route
                                 exact
@@ -170,39 +375,6 @@ const App = () => {
                                     }
                                 }}
                             />
-                            <PrivateRouteWithModule
-                                path="/profile/info"
-                                component={Profile}
-                                featureID={1231}
-                            />
-                            <PrivateRouteWithModule
-                                path="/profile/qr"
-                                component={QR}
-                                featureID={1232}
-                            />
-                            <PrivateRouteWithModule
-                                path="/profile/usage"
-                                component={ProfileUsage}
-                                featureID={1219}
-                            />
-                            <PrivateRouteWithModule
-                                path="/profile/userfavorite"
-                                component={UserFavorite}
-                                featureID={1234}
-                            />
-                            <Route
-                                path="/resource/list"
-                                render={props => (
-                                    <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
-                                )}
-                                //featureID={2100}
-                            />
-                            <PrivateRouteWithModule
-                                path="/resource/view/id=:id&type=:type"
-                                component={ResourceView}
-                                featureID={1130}
-                            />
-
                             <Route
                                 exact
                                 path="/signup"
@@ -251,11 +423,6 @@ const App = () => {
                                     }
                                 }}
                             />
-                            <PrivateRouteWithModule
-                                path="/user/management"
-                                component={UserManagement}
-                                featureID={1213}
-                            />
                             <Route
                                 exact
                                 path="/space/view"
@@ -264,7 +431,6 @@ const App = () => {
                                     return <Space space_id={query.space_id} />;
                                 }}
                             />
-
                             {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                             <Route exact path="*" render={() => <Redirect to="/" />} />
                         </Switch>
