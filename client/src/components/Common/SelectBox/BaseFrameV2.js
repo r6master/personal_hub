@@ -4,15 +4,7 @@ import ChevronDownIcon from '../Icon/ChevronDown';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const {
-        title,
-        item,
-        onChange,
-        borderRadius,
-        color,
-        value,
-        isRefresh
-    } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -31,7 +23,7 @@ const BaseFrame = props => {
 
     React.useEffect(() => {
         if (value) setSelectionItem(item.find(element => element.type === value));
-    }, [value]);
+    }, [item, value]);
 
     const handleChangeSelect = value => {
         setSelectionItem(value);
@@ -62,17 +54,19 @@ const BaseFrame = props => {
 
         let result = [
             {
-                title: (<label className="Label_L3 FilterDefaultValue">All {title}</label>),
+                title: <label className="Label_L3 FilterDefaultValue">All {title}</label>,
                 onClick: () => {
                     setSelectionItem({});
                     if (onChange) onChange({});
-                }
-            }
+                },
+            },
         ];
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (
-                    <label className="Body1" key={i}>{item[i].name}</label>
+                    <label className="Body1" key={i}>
+                        {item[i].name}
+                    </label>
                 ),
                 onClick: () => handleClick(item[i]),
             });
@@ -96,9 +90,9 @@ const BaseFrame = props => {
                 }}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
-                    {selectionItem.name ? selectionItem.name : title}
+                    {selectionItem && selectionItem.name ? selectionItem.name : title}
                 </label>
-                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
                     <ChevronDownIcon color="#28293D" />
                 </div>
             </button>

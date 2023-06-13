@@ -8,7 +8,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
-import { fetchGroupData } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -19,8 +18,7 @@ const CreateModal = props => {
         description: '',
         privacy_level: null,
     });
-    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
-    const isCompanyUser = useSelector(state => state.current_user.data.company_id);
+    const currentUser = useSelector(state => state.current_user.data);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -32,46 +30,50 @@ const CreateModal = props => {
     const groupsTreeData = useSelector(state => state.groups.tree_data);
 
     React.useEffect(() => {
-        dispatch(fetchGroupData(isCompanyUser));
-    }, []);
-
-    React.useEffect(() => {
-        const initPrivacyValue = privacyLevel.find(privacy =>
-            isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
-        );
-
-        if (privacyLevel.length > 0) {
-            setValues({
-                ...values,
-                privacy_level: initPrivacyValue.id,
+        if (currentUser && currentUser.space_privacy_levels.length > 0) {
+            let priavate = currentUser.space_privacy_levels.find(element => element.privacy_level.toUpperCase() === 'PRIVATE');
+            let result = [];
+            for(let element of currentUser.space_privacy_levels){
+                result.push({
+                    type: element.id,
+                    name: element.privacy_level.toLowerCase(),
+                    description: element.description,
+                });
+            }
+            setPrivacyLevelCombo(result);
+            setComboValue({
+                type: priavate.id,
+                name: priavate.privacy_level.toLowerCase(),
+                description: priavate.description,
             });
         }
+
+        if (currentUser && currentUser.space_privacy_levels.length > 0) {
+            let priavate = currentUser.space_privacy_levels.find(element => element.privacy_level.toUpperCase() === 'PRIVATE');
+            let result = [];
+            for(let element of currentUser.space_privacy_levels){
+                result.push({
+                    type: element.id,
+                    name: element.privacy_level.toLowerCase(),
+                    description: element.description,
+                });
+            }
+            setPrivacyLevelCombo(result);
+            setComboValue({
+                type: priavate.id,
+                name: priavate.privacy_level.toLowerCase(),
+                description: priavate.description,
+            });
+        }
+    }, [currentUser]);
+
+    React.useEffect(() => {
         setValues({
             ...values,
             title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
             description: '',
         });
     }, [isOpen]);
-
-    React.useEffect(() => {
-        if (privacyLevel.length > 0) {
-            let result = [];
-            let priavateId = privacyLevel.find(element => element.level === 'PRIVATE');
-            let groupId = privacyLevel.find(element => element.level === 'GROUP');
-            result.push({
-                type: priavateId,
-                name: 'PRIVATE',
-                description: priavateId.description,
-            });
-            result.push({
-                type: groupId,
-                name: 'GROUP',
-                description: groupId.description,
-            });
-            setPrivacyLevelCombo(result);
-            setComboValue(priavateId);
-        }
-    }, [privacyLevel]);
 
     const handleClose = () => {
         onClose();
@@ -131,55 +133,8 @@ const CreateModal = props => {
         setValues({ ...values, [prop]: val });
     };
 
-    const renderPrivacySettings = () => {
-        let privacyOptions = privacyLevel;
-        if (privacyLevel) {
-            if (!isCompanyUser) {
-                privacyOptions = privacyLevel.filter(privacy => privacy.level !== 'COMPANY');
-            }
-            return (
-                <div className="RadioLayout">
-                    {privacyOptions.map(privacy => {
-                        if (privacy.level.toLowerCase() !== 'group') {
-                            const selected = values.privacy_level === privacy.id;
-                            return (
-                                <div
-                                    className={'PrivacySettings ' + privacy.level}
-                                    key={privacy.level}
-                                >
-                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
-                                        <label className="PrivacyLabel Body1">
-                                            {privacy.level.toLowerCase()}
-                                        </label>
-                                        <span className="PrivacyDescription Caption1">
-                                            {privacy.description && privacy.description}
-                                        </span>
-                                    </div>
-                                    <label htmlFor={privacy.level} className="PrivacyOption">
-                                        <input
-                                            type="radio"
-                                            id={privacy.level}
-                                            value={privacy.level}
-                                            checked={selected}
-                                            onChange={e => handleSettingChange(e, privacy.id)}
-                                        />
-                                        <span
-                                            className={
-                                                'PrivacyRadio ' + (!selected ? 'EmptyRadio' : '')
-                                            }
-                                        ></span>
-                                    </label>
-                                </div>
-                            );
-                        }
-                    })}
-                </div>
-            );
-        }
-    };
-
     const handleChangePrivacyOption = element => {
-        setComboValue(element.type);
+        setComboValue(element);
     };
 
     const customPrivacyLevelSetting = () => {
@@ -191,13 +146,13 @@ const CreateModal = props => {
                         title="Privacy level"
                         item={privacyLevelCombo}
                         onChange={handleChangePrivacyOption}
-                        value={comboValue}
+                        value={comboValue ? comboValue.type : undefined}
                     />
                 </div>
                 <label className="Stylized_Caption1 Description">
                     {comboValue && comboValue.description}
                 </label>
-                {comboValue && comboValue.level === 'GROUP' && (
+                {comboValue && comboValue.name && comboValue.name.toUpperCase() === 'GROUP' && (
                     <>
                         <label className="Body_16pt Title">Access Setting</label>
                         <label className="Stylized_Caption1 Description">

@@ -59,7 +59,12 @@ class GroupManagement extends Component {
 
     componentDidUpdate(prevProps) {
         if (prevProps.companies.companies.length !== this.props.companies.companies.length) {
-            this.handleSelect({ id: this.props.companies.companies[0].id });
+            if(this.props.current_user.data.is_system_admin){
+                this.handleSelect({ id: this.props.companies.companies[0].id });
+            }
+            else{
+                this.handleSelect({ id: this.props.current_user.data.company_id });
+            }
         }
     }
 
@@ -275,7 +280,7 @@ class GroupManagement extends Component {
 
 function mapStateToProps({ companies, current_user, company_group, company_roles, groups }) {
     return {
-        buttons: current_user.data.menu.buttons,
+
         companies,
         current_user,
         company_group,

@@ -1,5 +1,5 @@
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
-
+const { getAccessiblePrivacyLevel } = require('./authorization');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const JwtStrategy = require('passport-jwt').Strategy;
@@ -120,6 +120,8 @@ const getUserInformation = async (email) => {
   try {
     // Find user by email from db and get user's company & role
     const user = await query.get_user_by_value('email', email);
+    const { assigned_groups, space_privacy_levels, content_privacy_levels } =
+      await getAccessiblePrivacyLevel(user.rows[0].company_id, user.rows[0].id);
 
     if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
       await Promise.all(
@@ -137,7 +139,12 @@ const getUserInformation = async (email) => {
       throw error;
     }
 
-    return user.rows[0];
+    return {
+      ...user.rows[0],
+      assigned_groups,
+      space_privacy_levels,
+      content_privacy_levels,
+    };
   } catch (error) {
     logger.error(error.message);
     throw error;

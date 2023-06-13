@@ -123,212 +123,111 @@ const App = () => {
                             <Route
                                 path="/system/companylist"
                                 render={props => {
-                                    if (current_user.data.is_system_admin) {
-                                        return (
-                                            <CompanyManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/system/module"
                                 render={props => {
-                                    if (current_user.data.is_system_admin) {
-                                        return (
-                                            <CompanyModule
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyModule
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/system/userlist"
                                 render={props => {
-                                    if (current_user.data.is_system_admin) {
-                                        return (
-                                            <UserManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <UserManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/info"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <CompanyManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/role"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <CompanyRole
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyRole
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/permission"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <CompanyPermission
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyPermission
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/group"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <GroupManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <GroupManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/product"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <ProductManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <ProductManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/usage"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <CompanyUsage
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <CompanyUsage
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route
                                 path="/company/users"
                                 render={props => {
-                                    if (
-                                        current_user.data.is_system_admin ||
-                                        current_user.data.is_company_admin
-                                    ) {
-                                        return (
-                                            <UserManagement
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        );
-                                    } else {
-                                        return (
-                                            <Redirect
-                                                to={mainMenus[0].url}
-                                            />
-                                        );
-                                    }
+                                    return (
+                                        <UserManagement
+                                            setIsRefresh={setIsRefresh}
+                                            isRefresh={isRefresh}
+                                        />
+                                    );
                                 }}
                             />
                             <Route

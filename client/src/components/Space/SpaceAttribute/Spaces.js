@@ -61,11 +61,6 @@ const customerLevel = [
     { id: '1', level: 'Samsung', description: 'samsung123', sequence: 1 },
     { id: '2', level: 'Wonik', description: 'wonwik 1234', sequence: 2 },
 ];
-const machineLevel = [
-    { id: '3', level: 'Gemini', description: 'Gemini2345', sequence: 1 },
-    { id: '4', level: 'Hyeta', description: 'Hyeta 34556', sequence: 2 },
-];
-const isCustom = true;
 // end tmp data
 
 const Spaces = props => {
@@ -75,8 +70,6 @@ const Spaces = props => {
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
-    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
-    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
@@ -107,36 +100,19 @@ const Spaces = props => {
     }, []);
 
     React.useEffect(() => {
-        if (privacyLevel.length > 0) {
+        if (current_user.data && current_user.data.space_privacy_levels.length > 0) {
             let result = [];
-            let publicId = privacyLevel.find(element => element.level === 'PUBLIC');
-            let companyId = privacyLevel.find(element => element.level === 'COMPANY');
-            result.push({
-                type: publicId,
-                name: 'public',
-            });
-            result.push({
-                type: companyId,
-                name: 'company',
-            });
-            setPrivacyLevelCombo(result);
-        }
-    }, [privacyLevel]);
-
-    React.useEffect(() => {
-        if (customerLevel.length > 0) {
-            let result = [];
-            customerLevel.map(element => {
+            for(let element of current_user.data.space_privacy_levels){
                 result.push({
                     type: element.id,
-                    name: element.level.toLowerCase(),
+                    name: element.privacy_level.toLowerCase(),
                     description: element.description,
                     filter: 'customer',
                 });
-            });
+            }
             setCustomerLevelCombo(result);
         }
-    }, [customerLevel]);
+    }, [current_user]);
 
     useEffect(() => {
         if (!isRefresh) return;

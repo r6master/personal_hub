@@ -961,31 +961,6 @@ const query = {
       [name, description, parent_id, level, company_id]
     ),
 
-  get_group_list: (space_id) =>
-    pool.query(
-      `
-        SELECT PT.id AS group_id, PT.path AS path
-        FROM space_group AS SG
-        JOIN (
-            WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
-                SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
-                FROM groups AS GR
-                WHERE GR.parent_id IS NULL
-            
-                UNION ALL
-                
-                SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '->' || GR.name::TEXT) 
-                FROM nodes_cte AS ND, groups AS GR
-                WHERE GR.parent_id = ND.id
-            )
-            SELECT * FROM nodes_cte AS PT
-        ) AS PT
-            ON PT.id = SG.group_id
-        WHERE SG.space_id = $1
-        `,
-      [space_id]
-    ),
-
   get_product_list: (company_id) =>
     pool.query(
       `
@@ -1795,7 +1770,7 @@ const query = {
   ),
   get_company_space_privacy_level:(company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level
+      `SELECT PL.id, PL.level AS privacy_level, PL.description
       FROM company_space_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -1806,7 +1781,7 @@ const query = {
   ),
   get_company_content_privacy_level:(company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level
+      `SELECT PL.id, PL.level AS privacy_level, PL.description
       FROM company_content_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -3221,6 +3196,56 @@ const query = {
     status,
     keyword
   ) => {
+    console.log(`
+    SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
+    FROM
+    (
+      SELECT 
+        distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
+        UL.time_access, FT.name AS module_name,
+        CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
+        WHEN US.is_banned = TRUE THEN 'Suspended'
+        ELSE 'Active' END AS status,
+        C.name AS company_name,
+        R.name AS role_name
+      FROM users AS US
+      LEFT OUTER JOIN user_log AS UL
+          ON UL.user_id = US.id
+      LEFT OUTER JOIN feature AS FT
+          ON FT.id = UL.module_id
+      LEFT OUTER JOIN company AS C
+          ON US.company_id = C.id
+      LEFT OUTER JOIN user_role as UR
+          ON US.id = UR.user_id
+      LEFT OUTER JOIN role as R
+          ON UR.role_id = R.id
+      WHERE 1=1
+        ${company_id ? `AND US.company_id = '${company_id}'` : ''}
+        ${
+          status === 'active'
+            ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+            : status === 'suspended'
+            ? ' AND US.is_banned = TRUE'
+            : status === 'not authorized'
+            ? ' AND US.is_email_auth = FALSE'
+            : ''
+        }    
+    ) AS INNER_TABLE
+    WHERE 1=1
+    ${
+      keyword
+        ? `AND
+          (
+            LOWER(first_name) like LOWER('%${keyword}%') OR
+            LOWER(last_name) like LOWER('%${keyword}%') OR
+            LOWER(email) like LOWER('%${keyword}%')
+          )`
+        : ''
+    }
+      ${sort_key ? `ORDER BY ${sort_key}` : ''}
+      ${sort_key && sort_order ? sort_order : ''}
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `)
     return pool.query(
       `
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
