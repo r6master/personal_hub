@@ -1799,7 +1799,7 @@ const query = {
   ),
   get_company_space_privacy_level:(company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level
+      `SELECT PL.id, PL.level AS privacy_level
       FROM company_space_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -1810,7 +1810,7 @@ const query = {
   ),
   get_company_content_privacy_level:(company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level
+      `SELECT PL.id, PL.level AS privacy_level
       FROM company_content_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
