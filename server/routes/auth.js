@@ -1,5 +1,5 @@
 const query = require("../query");
-const { checkModuleAccessibility, getAccessibleFeature } = require('../services/authorization');
+const { checkModuleAccessibility, getAccessibleFeature, getAccessiblePrivacyLevel } = require('../services/authorization');
 const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
@@ -80,7 +80,8 @@ module.exports = app => {
     app.put("/api/login_v2", AUTHENTICATE_LOCAL, async (req, res) => {
         const {
             id,
-            email
+            email,
+            company_id
         } = req.user;
         let {
             module_name,
@@ -105,6 +106,7 @@ module.exports = app => {
 
             //2. retrieve features
             const featureList = await getAccessibleFeature(moduleID, id);
+            const {assigned_groups, space_privacy_levels, content_privacy_levels} = await getAccessiblePrivacyLevel(company_id, id);
 
             //TOKEN ISSUING STAGE
             const {
@@ -147,6 +149,9 @@ module.exports = app => {
                 token,
                 refresh_token: refreshToken,
                 feature_list: featureList,
+                assigned_groups,
+                space_privacy_levels,
+                content_privacy_levels,
                 message: "",
             });
         } catch (error) {
