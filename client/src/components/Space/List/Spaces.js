@@ -14,8 +14,6 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
-import * as logger from '../../../utils/logger';
 
 let initParam = {
     searchParam: {
@@ -82,8 +80,6 @@ const Spaces = props => {
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         
-        logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
-
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -123,8 +119,6 @@ const Spaces = props => {
             });
             setSearchParam(paramSearch);
             setSpaces(result.spaces);
-
-            logger.tta(`TC4 ${current_user.data.id} rendered space list`);
 
             return true;
         }
