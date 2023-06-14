@@ -120,8 +120,10 @@ const getUserInformation = async (email) => {
   try {
     // Find user by email from db and get user's company & role
     const user = await query.get_user_by_value('email', email);
+    const isAdmin = user.rows[0].is_system_admin || user.rows[0].is_company_admin ? true : false
+
     const { assigned_groups, space_privacy_levels, content_privacy_levels } =
-      await getAccessiblePrivacyLevel(user.rows[0].company_id, user.rows[0].id);
+      await getAccessiblePrivacyLevel(user.rows[0].company_id, user.rows[0].id, isAdmin);
 
     if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
       await Promise.all(

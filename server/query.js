@@ -255,7 +255,7 @@ const query = {
                     SELECT * FROM nodes_cte AS PT
                 ) AS PT
                     ON PT.id = SG.group_id
-                ${attribute ?  `WHERE group_id = '${attribute}'`  : ''}
+                ${attribute ? `WHERE group_id = '${attribute}'` : ''}
             ) AS INNER_TABLE
             GROUP BY space_id
         ) AS PL
@@ -1828,8 +1828,8 @@ const query = {
         `,
       [id]
     ),
-  get_user_assigned_groups: (user_id) =>
-    pool.query(
+  get_user_assigned_groups: (user_id) => {
+    return pool.query(
       `SELECT GP.*
         FROM user_group AS UG
         JOIN (
@@ -1851,7 +1851,26 @@ const query = {
         ORDER BY GP.path;        
         `,
       [user_id]
-    ),
+    );
+  },
+  get_admin_user_assigned_groups: (company_id) => {
+    return pool.query(
+      `WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                FROM groups AS GR
+                WHERE GR.parent_id IS NULL AND company_id = $1
+            
+                UNION ALL
+                
+                SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || ' | ' || GR.name::TEXT) 
+                FROM nodes_cte AS ND, groups AS GR
+                WHERE GR.parent_id = ND.id AND GR.company_id = $1
+        )
+        SELECT * FROM nodes_cte AS PT    
+        `,
+      [company_id]
+    );
+  },
   get_company_space_privacy_level: (company_id) =>
     pool.query(
       `SELECT PL.id, PL.level AS privacy_level, PL.description

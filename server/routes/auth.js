@@ -81,7 +81,9 @@ module.exports = app => {
         const {
             id,
             email,
-            company_id
+            company_id,
+            is_system_admin,
+            is_company_admin
         } = req.user;
         let {
             module_name,
@@ -106,7 +108,8 @@ module.exports = app => {
 
             //2. retrieve features
             const featureList = await getAccessibleFeature(moduleID, id);
-            const {assigned_groups, space_privacy_levels, content_privacy_levels} = await getAccessiblePrivacyLevel(company_id, id);
+            const isAdmin = is_company_admin || is_system_admin ? true : false
+            const {assigned_groups, space_privacy_levels, content_privacy_levels} = await getAccessiblePrivacyLevel(company_id, id, isAdmin);
 
             //TOKEN ISSUING STAGE
             const {
