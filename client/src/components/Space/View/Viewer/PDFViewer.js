@@ -136,7 +136,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         // side menu가 열릴때 isSendPan = false 방지
-        setIsSendPan(true);
+        isSendPan.current = true;
     }, [isChat,isContentList]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
@@ -1321,7 +1321,7 @@ const PDFViewer = props => {
             //scroll to page
             pdfViewerRef.current.scrollTop = renderScrolTop;
 
-            setIsSendPan(true);
+            isSendPan.current = true;
             if (isControl) sendPan();
             isSendPan.current = true;
         } catch (e) {
