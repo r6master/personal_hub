@@ -68,7 +68,9 @@ const PDFViewer = props => {
         isDisabledSplitContent,
         isActivated,
         getTargetParentScreenSize,
-        timeUpdateSplitScreen
+        timeUpdateSplitScreen,
+        isContentList,
+        isChat
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -131,6 +133,11 @@ const PDFViewer = props => {
             clearIntervals();
         };
     }, []);
+
+    React.useEffect(() => {
+        // side menu가 열릴때 isSendPan = false 방지
+        setIsSendPan(true);
+    }, [isChat,isContentList]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {

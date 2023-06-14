@@ -940,16 +940,18 @@ const Space = props => {
                                 space.notes.selected_note &&
                                 space.notes.selected_note.id
                             }
-                            onSplitView={handleSplitView}
                             isQuickCapture={isQuickCapture}
-                            setIsQuickCapture={handleChangeQuickcapture}
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
+                            isSplitView={isSplitView}
+                            notificationStatus={notificationStatus}
+                            isChat={isChat}
+                            isContentList={isContentList}
+                            setIsQuickCapture={handleChangeQuickcapture}
+                            onSplitView={handleSplitView}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            isSplitView={isSplitView}
                             setIsSplitView={setIsSplitView}
-                            notificationStatus={notificationStatus}
                             setNotificationStatus={setNotificationStatus}
                         />
 

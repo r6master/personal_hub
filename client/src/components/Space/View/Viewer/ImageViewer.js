@@ -70,6 +70,8 @@ const ImageViewer = props => {
         isDisabledSplitContent,
         isSplitMode,
         getTargetScreenSize,
+        isContentList,
+        isChat
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -197,7 +199,7 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll(syncData);
-    }, [splitContents && splitContents.ratio]);
+    }, [splitContents && splitContents.ratio, isChat,isContentList]);
 
 
     //control 동기화
