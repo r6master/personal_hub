@@ -119,7 +119,7 @@ const CreateModal = props => {
             element => element.privacy_level.toUpperCase() === 'GROUP',
         );
 
-        if (values.privacy_level === null || values.privacy_level === '') {
+        if (!values.privacy_level || values.privacy_level === null || values.privacy_level === '') {
             setNotification({
                 open: true,
                 message: 'No privacy_level',
@@ -175,6 +175,13 @@ const CreateModal = props => {
     };
 
     const handleChangePrivacyOption = element => {
+        if(element === {}){
+            setValues({
+                ...values,
+                privacy_level: null
+            })
+            return;
+        }
         setComboValue(element);
         setValues({
             ...values,
