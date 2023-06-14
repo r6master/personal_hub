@@ -27,13 +27,15 @@ const CreateModal = props => {
     const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [comboValue, setComboValue] = React.useState();
 
-    const groupsTreeData = useSelector(state => state.groups.tree_data);
+    const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
-    React.useEffect(() => {
+    React.useEffect(async () => {
         if (currentUser && currentUser.space_privacy_levels.length > 0) {
-            let priavate = currentUser.space_privacy_levels.find(element => element.privacy_level.toUpperCase() === 'PRIVATE');
+            let priavate = currentUser.space_privacy_levels.find(
+                element => element.privacy_level.toUpperCase() === 'PRIVATE',
+            );
             let result = [];
-            for(let element of currentUser.space_privacy_levels){
+            for (let element of currentUser.space_privacy_levels) {
                 result.push({
                     type: element.id,
                     name: element.privacy_level.toLowerCase(),
@@ -48,24 +50,49 @@ const CreateModal = props => {
             });
         }
 
-        if (currentUser && currentUser.space_privacy_levels.length > 0) {
-            let priavate = currentUser.space_privacy_levels.find(element => element.privacy_level.toUpperCase() === 'PRIVATE');
-            let result = [];
-            for(let element of currentUser.space_privacy_levels){
-                result.push({
-                    type: element.id,
-                    name: element.privacy_level.toLowerCase(),
-                    description: element.description,
-                });
-            }
-            setPrivacyLevelCombo(result);
-            setComboValue({
-                type: priavate.id,
-                name: priavate.privacy_level.toLowerCase(),
-                description: priavate.description,
-            });
+        if (currentUser && currentUser.assigned_groups.length > 0) {
+            let result = await getGroupData(currentUser.company_id);
+            setGroupsTreeData(result);
         }
     }, [currentUser]);
+
+    const getGroupData = async id => {
+        const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
+        const { is_success, groups } = request.data;
+        if (is_success) {
+            let result = [];
+            for (let element of currentUser.assigned_groups) {
+                result = [...result, ...groups.filter(item => item.id === element.id)];
+                let parent = groups.find(item => item.id === element.parent_id);
+                for(let i = parent.level; i >= 1; i--){
+                    let findData =  result.find(item => item.id === parent.id)
+                    if(!findData){
+                        result = [...result, parent];
+                    }
+                    parent = groups.find(item => item.id === parent.parent_id)
+                }
+            }
+
+            return createTreeNodes(result, null);
+        }
+    };
+
+    const createTreeNodes = (data, parent_id) => {
+        if (data == null) {
+            return;
+        }
+
+        let parentGroup = data.filter(element => element.parent_id === parent_id);
+        let result = [];
+        for (let element of parentGroup) {
+            result.push({
+                title: element.name,
+                key: element.id,
+                children: createTreeNodes(data, element.id),
+            });
+        }
+        return result;
+    };
 
     React.useEffect(() => {
         setValues({
@@ -77,13 +104,6 @@ const CreateModal = props => {
 
     const handleClose = () => {
         onClose();
-    };
-
-    const handleSettingChange = (e, privacy_level_id) => {
-        setValues({
-            ...values,
-            privacy_level: privacy_level_id,
-        });
     };
 
     const handleCrateSpace = async () => {
@@ -159,7 +179,7 @@ const CreateModal = props => {
                             Only the One machine per customer.
                         </label>
                         <div className="TreeConatiner">
-                            <TreeCheckBox data={groupsTreeData[0]?.children} />
+                            <TreeCheckBox data={groupsTreeData} />
                         </div>
                         <label className="Stylized_Caption2 Description">
                             Anyone in this group can find and view

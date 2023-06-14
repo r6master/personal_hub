@@ -222,17 +222,45 @@ const query = {
     creator_name,
     company_name,
     privacy_level,
-    duration,
+    start_date_time,
+    end_date_time,
     sort_key,
     sort_order,
+    group_id,
     page,
     limit,
   }) => {
     return pool.query(
       `
-        SELECT SL.*
+        SELECT SL.*, GP.path as attribute
         FROM get_accessible_space_list($1) AS SL
+        INNER JOIN (SELECT UG.space_id, UG.group_id, GP.path
+          FROM space_group AS UG
+          JOIN (
+              WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                          FROM groups AS GR
+                          WHERE GR.parent_id IS NULL
+                      
+                          UNION ALL
+                          
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                          FROM nodes_cte AS ND, groups AS GR
+                          WHERE GR.parent_id = ND.id
+              )
+              SELECT * FROM nodes_cte AS PT
+          ) AS GP
+              ON GP.id = UG.group_id
+  
+          ORDER BY GP.path) AS GP
+          ON SL.id = GP.space_id
         WHERE 1=1
+        ${
+          group_id
+            ? `AND
+            (GP.group_id = '${group_id}')`
+            : ''
+        }
         ${
           keyword
             ? `AND
@@ -257,8 +285,8 @@ const query = {
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
-          duration != null
-            ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_created AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
+          start_date_time != null && end_date_time != null
+            ? `AND time_created between ${start_date_time} and ${end_date_time}`
             : ''
         }
         ${sort_key ? `ORDER BY ${sort_key}` : ''}
@@ -275,7 +303,9 @@ const query = {
     creator_name,
     company_name,
     privacy_level,
-    duration,
+    start_date_time,
+    end_date_time,
+    group_id
   }) =>
     pool.query(
       `
@@ -283,6 +313,33 @@ const query = {
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
+            INNER JOIN (SELECT UG.space_id, UG.group_id, GP.path
+              FROM space_group AS UG
+              JOIN (
+                  WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                              SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                              FROM groups AS GR
+                              WHERE GR.parent_id IS NULL
+                          
+                              UNION ALL
+                              
+                              SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                              FROM nodes_cte AS ND, groups AS GR
+                              WHERE GR.parent_id = ND.id
+                  )
+                  SELECT * FROM nodes_cte AS PT
+              ) AS GP
+                  ON GP.id = UG.group_id
+      
+              ORDER BY GP.path) AS GP
+              ON SL.id = GP.space_id
+            WHERE 1=1
+            ${
+              group_id
+                ? `AND
+                (GP.group_id = '${group_id}')`
+                : ''
+            }
         ) AS INNER_TABLE
         WHERE 1=1
         ${
@@ -309,8 +366,8 @@ const query = {
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
-          duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+          start_date_time != null && end_date_time != null
+            ? `AND time_created between ${start_date_time} and ${end_date_time}`
             : ''
         }
     `,
@@ -3422,6 +3479,24 @@ const query = {
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5, time_exit = null, time_disconnect = null
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
       [space_id, user_id, is_owner, has_control, module_id]
+    );
+  },
+
+  insert_group_space: (
+    space_id,
+    group_id
+  ) => {
+    return pool.query(
+      `INSERT INTO space_group
+        (
+            space_id,
+            group_id
+        )
+        VALUES
+        (
+            $1, $2
+        )`,
+      [space_id, group_id]
     );
   },
 

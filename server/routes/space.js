@@ -9,7 +9,9 @@ const url = require('url');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
 const agora = require('../utils/agora');
-const {exportBroadcastIncludeRequester} = require('../gateway/socket/socket_gateway');
+const {
+  exportBroadcastIncludeRequester,
+} = require('../gateway/socket/socket_gateway');
 
 module.exports = (app) => {
   app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
@@ -20,9 +22,11 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
         sort_key,
         sort_order,
+        group_id,
         page,
         limit,
       } = req.query;
@@ -35,9 +39,6 @@ module.exports = (app) => {
       creator_name = apiFilter.validateFilter(creator_name, false);
       company_name = apiFilter.validateFilter(company_name, false);
       privacy_level = apiFilter.validateFilter(privacy_level);
-
-      // DURATION AS MINUTE : 60 == 1HR
-      duration = apiFilter.validateFilter(duration);
       sort_key = apiFilter.validateSortKey('content', sort_key);
       sort_order = apiFilter.validateSortOrder(sort_order);
 
@@ -48,7 +49,9 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
+        group_id,
       });
 
       space_list = await query.get_space_list({
@@ -57,9 +60,11 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
         sort_key,
         sort_order,
+        group_id,
         page,
         limit,
       });
@@ -75,18 +80,18 @@ module.exports = (app) => {
         }
 
         let creator = await query.get_user_by_value('id', space.creator_id);
-        if(creator.rowCount) {
-            if (creator.rows[0].profile_url !== null) {
-                creator.rows[0].profile_url = await storage.convertResourceAddress(
-                  creator.rows[0].profile_url
-                );
-            }
-            space['creator'] = {
-                id: creator.rows[0].id,
-                profile_url: creator.rows[0].profile_url,
-                first_name: creator.rows[0].first_name,
-                last_name: creator.rows[0].last_name,
-            };
+        if (creator.rowCount) {
+          if (creator.rows[0].profile_url !== null) {
+            creator.rows[0].profile_url = await storage.convertResourceAddress(
+              creator.rows[0].profile_url
+            );
+          }
+          space['creator'] = {
+            id: creator.rows[0].id,
+            profile_url: creator.rows[0].profile_url,
+            first_name: creator.rows[0].first_name,
+            last_name: creator.rows[0].last_name,
+          };
         }
 
         let users = await query.get_space_users(space.id);
@@ -142,7 +147,8 @@ module.exports = (app) => {
       const { id, company_id, module_id } = req.user;
 
       //2. 생성할 방 정보
-      let { title, description, privacy_level, thumbnail_url } = req.body;
+      let { title, description, privacy_level, thumbnail_url, groups } =
+        req.body;
 
       title = apiFilter.validateFilter(title);
       thumbnail_url = apiFilter.validateFilter(thumbnail_url);
@@ -186,6 +192,11 @@ module.exports = (app) => {
         true,
         module_id
       );
+
+      // 6. space 생성 group 정보 저장
+      for (let group of groups) {
+        await query.insert_group_space(space.rows[0].id, group);
+      }
 
       logger.info(`Space created: ${space.rows[0].id}`);
       return res.status(201).send({
@@ -375,7 +386,9 @@ module.exports = (app) => {
             first_name: element.first_name,
             last_name: element.last_name,
             email: element.email,
-            profile_url:  await storage.convertResourceAddress(element.profile_url),
+            profile_url: await storage.convertResourceAddress(
+              element.profile_url
+            ),
           },
           control: {
             page: pan && pan.data.page,
@@ -625,7 +638,12 @@ module.exports = (app) => {
 
       await query.quit_space(space_id);
 
-      exportBroadcastIncludeRequester(space_id, id, commonTypes.SPACE_CLOSE, null)
+      exportBroadcastIncludeRequester(
+        space_id,
+        id,
+        commonTypes.SPACE_CLOSE,
+        null
+      );
 
       return res.status(201).send({
         is_success: true,
