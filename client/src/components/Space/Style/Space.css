@@ -586,6 +586,10 @@
     left: 0;
 }
 
+.ContentsContainer .ContentLeftOptionContainer .OffList {
+    display: none;
+}
+
 .ContentsContainer .ContentLeftOptionContainer .ContentListBox {
     left: 0;
     height: 100%;
@@ -636,6 +640,7 @@
     width: 1px;
     margin: 10px 0px;
     background-color: #E6E6E6;
+    z-index: 1;
 }
 
 .ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {

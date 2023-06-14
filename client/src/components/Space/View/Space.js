@@ -565,9 +565,9 @@ const Space = props => {
                 {space.controller === currentUser.data.id ? (
                     <div
                         className={
-                            isContentList
+                            isContentList || isVideoChapterOpen
                                 ? 'ContentTopOptionContainer OnList'
-                                : 'ContentTopOptionContainer'
+                                : 'ContentTopOptionContainer OffList'
                         }
                     >
                         {contentOpenButton}
