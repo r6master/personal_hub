@@ -120,7 +120,7 @@ const PDFViewer = props => {
     const garbageCollectorDOM = React.useRef();
     const scrollPosition = React.useRef();
 
-    const [isSendPan, setIsSendPan] = React.useState(true);
+    const isSendPan = React.useRef(true);
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -142,7 +142,7 @@ const PDFViewer = props => {
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         if (!pdfViewerRef || !pdfViewerRef.current) return;
-        isPan.current = false;
+        isSendPan.current = false;
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
         localPan.current = {};
@@ -182,7 +182,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         if (!pdfViewerRef || !pdfViewerRef.current) return;
-        isPan.current = false;
+        isSendPan.current = false;
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
         localPan.current = {};
@@ -796,8 +796,8 @@ const PDFViewer = props => {
     };
 
     const handleScroll = () => {
-        if (!isSendPan) {
-            setIsSendPan(true);
+        if (!isSendPan.current) {
+            isSendPan.current = true;
             return;
         }
 
@@ -1311,7 +1311,7 @@ const PDFViewer = props => {
         try {
             console.log(`[${value}] page change requested`);
 
-            setIsSendPan(false);
+            isSendPan.current = false;
             const renderScrolTop = getCumulatedHeight(value - 1) * localZoom.current;
 
             localPan.current.top = renderScrolTop;
@@ -1323,6 +1323,7 @@ const PDFViewer = props => {
 
             setIsSendPan(true);
             if (isControl) sendPan();
+            isSendPan.current = true;
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -1798,10 +1799,6 @@ const PDFViewer = props => {
     };
 
     const sendPan = () => {
-        if (!isPan.current) {
-            isPan.current = true;
-            return;
-        }
         const totalRenderHeight =
             getCumulatedHeight(pageInfo.current.totalPage) * localZoom.current;
         const maxRenderWidth = getMaxWidth(pageInfo.current.totalPage) * localZoom.current;
@@ -1848,7 +1845,6 @@ const PDFViewer = props => {
                 control_data.data.sync_ratio,
             ),
         );
-        setIsSendPan(true);
     };
 
     const handleMouseUp = function () {
@@ -2114,8 +2110,8 @@ const PDFViewer = props => {
 
     const handleZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
-        if (!isSendPan || !originImages.current[pageInfo.current.currentPage]) {
-            setIsSendPan(true);
+        if (!isSendPan.current || !originImages.current[pageInfo.current.currentPage]) {
+            isSendPan.current = true;
             return;
         }
 
@@ -2154,6 +2150,8 @@ const PDFViewer = props => {
             targetZoom,
         );
 
+        //prevent sending duplicated scroll data
+        isSendPan.current = false;
         applyZoom(targetZoom);
 
         //adjust scroll
@@ -2163,10 +2161,7 @@ const PDFViewer = props => {
         setLocalPan(panAdjustment);
 
         updateScrollPanel(renderingPageSize, localZoom.current);
-        // setIsSendPan(false);
         if (isControl) {
-            //prevent sending duplicated scroll data
-            setIsSendPan(false);
             sendPan();
         }
     };
