@@ -226,41 +226,41 @@ const query = {
     end_date_time,
     sort_key,
     sort_order,
-    group_id,
+    attribute,
     page,
     limit,
   }) => {
     return pool.query(
       `
-        SELECT SL.*, GP.path as attribute
+      SELECT SL.*, PL.attributes::text[]
         FROM get_accessible_space_list($1) AS SL
-        INNER JOIN (SELECT UG.space_id, UG.group_id, GP.path
-          FROM space_group AS UG
-          JOIN (
-              WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
-                          SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
-                          FROM groups AS GR
-                          WHERE GR.parent_id IS NULL
-                      
-                          UNION ALL
-                          
-                          SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
-                          FROM nodes_cte AS ND, groups AS GR
-                          WHERE GR.parent_id = ND.id
-              )
-              SELECT * FROM nodes_cte AS PT
-          ) AS GP
-              ON GP.id = UG.group_id
-  
-          ORDER BY GP.path) AS GP
-          ON SL.id = GP.space_id
-        WHERE 1=1
-        ${
-          group_id
-            ? `AND
-            (GP.group_id = '${group_id}')`
-            : ''
-        }
+        JOIN (
+            SELECT space_id, array_agg(path ORDER BY path) AS attributes
+            FROM
+            (
+                SELECT SG.space_id, PT.id AS group_id, PT.path AS path
+                FROM space_group AS SG
+                JOIN (
+                    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                        FROM groups AS GR
+                        WHERE GR.parent_id IS NULL
+                    
+                        UNION ALL
+                        
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                        FROM nodes_cte AS ND, groups AS GR
+                        WHERE GR.parent_id = ND.id
+                    )
+                    SELECT * FROM nodes_cte AS PT
+                ) AS PT
+                    ON PT.id = SG.group_id
+                ${attribute ?  `WHERE group_id = '${attribute}'`  : ''}
+            ) AS INNER_TABLE
+            GROUP BY space_id
+        ) AS PL
+            ON PL.space_id = SL.id
+      WHERE 1=1
         ${
           keyword
             ? `AND
@@ -285,8 +285,8 @@ const query = {
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
-          start_date_time != null && end_date_time != null
-            ? `AND time_created between ${start_date_time} and ${end_date_time}`
+          start_date_time !== null && end_date_time !== null
+            ? `AND time_created:: timestamptz between '${start_date_time}' :: timestamptz and '${end_date_time}':: timestamptz`
             : ''
         }
         ${sort_key ? `ORDER BY ${sort_key}` : ''}
@@ -305,7 +305,7 @@ const query = {
     privacy_level,
     start_date_time,
     end_date_time,
-    group_id
+    attribute,
   }) =>
     pool.query(
       `
@@ -313,33 +313,33 @@ const query = {
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
-            INNER JOIN (SELECT UG.space_id, UG.group_id, GP.path
-              FROM space_group AS UG
-              JOIN (
-                  WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+            INNER JOIN (
+              SELECT space_id, string_agg(path, ' | ' ORDER BY path) AS attributes
+                  FROM
+                  (
+                      SELECT SG.space_id, PT.id AS group_id, PT.path AS path
+                      FROM space_group AS SG
+                      JOIN (
+                          WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
                               SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
                               FROM groups AS GR
                               WHERE GR.parent_id IS NULL
                           
                               UNION ALL
                               
-                              SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                              SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '>' || GR.name::TEXT) 
                               FROM nodes_cte AS ND, groups AS GR
                               WHERE GR.parent_id = ND.id
-                  )
-                  SELECT * FROM nodes_cte AS PT
+                          )
+                          SELECT * FROM nodes_cte AS PT
+                      ) AS PT
+                          ON PT.id = SG.group_id
+                      ${attribute ? ` WHERE group_id = '${attribute}' ` : ''}
+                  ) AS INNER_TABLE
+                  GROUP BY space_id
               ) AS GP
-                  ON GP.id = UG.group_id
-      
-              ORDER BY GP.path) AS GP
-              ON SL.id = GP.space_id
-            WHERE 1=1
-            ${
-              group_id
-                ? `AND
-                (GP.group_id = '${group_id}')`
-                : ''
-            }
+                ON SL.id = GP.space_id
+              WHERE 1=1
         ) AS INNER_TABLE
         WHERE 1=1
         ${
@@ -366,8 +366,8 @@ const query = {
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
-          start_date_time != null && end_date_time != null
-            ? `AND time_created between ${start_date_time} and ${end_date_time}`
+          start_date_time !== null && end_date_time !== null
+            ? `AND time_created :: timestamptz between '${start_date_time}':: timestamptz and '${end_date_time}':: timestamptz`
             : ''
         }
     `,
@@ -881,7 +881,8 @@ const query = {
   get_resource_data_by_id: (id) =>
     pool.query(
       `
-      SELECT 
+      SELECT R.*, RG.attributes
+      FROM(SELECT 
       RS.id, RS.title, RS.description, PL.level AS privacy_level, RS.time_created,
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
@@ -918,7 +919,33 @@ const query = {
       JOIN privacy_level AS PL
           ON PL.id = RS.privacy_level
       WHERE RS.id = $1
-      GROUP BY RS.id, US.id, CT.name, PL.level
+      GROUP BY RS.id, US.id, CT.name, PL.level) AS R
+      LEFT OUTER JOIN (SELECT RG.resource_id,RG.attributes::text[]
+        from (SELECT resource_id, array_agg(path ORDER BY path) AS attributes
+              FROM
+              (
+                  SELECT RG.resource_id, PT.id AS group_id, PT.path AS path
+                  FROM resource_group AS RG
+                  JOIN (
+                      WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                          FROM groups AS GR
+                          WHERE GR.parent_id IS NULL
+                      
+                          UNION ALL
+                          
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                          FROM nodes_cte AS ND, groups AS GR
+                          WHERE GR.parent_id = ND.id
+                      )
+                      SELECT * FROM nodes_cte AS PT
+                  ) AS PT
+                      ON PT.id = RG.group_id
+              ) AS INNER_TABLE
+              GROUP BY resource_id )AS RG
+              WHERE RG.resource_id = $1
+              ) AS RG
+      ON RG.resource_id = R.id
             `,
       [id]
     ),
@@ -1801,9 +1828,9 @@ const query = {
         `,
       [id]
     ),
-  get_user_assigned_groups:(user_id) =>
+  get_user_assigned_groups: (user_id) =>
     pool.query(
-        `SELECT GP.*
+      `SELECT GP.*
         FROM user_group AS UG
         JOIN (
             WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
@@ -1813,7 +1840,7 @@ const query = {
                     
                         UNION ALL
                         
-                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '>' || GR.name::TEXT) 
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || ' | ' || GR.name::TEXT) 
                         FROM nodes_cte AS ND, groups AS GR
                         WHERE GR.parent_id = ND.id
             )
@@ -1823,9 +1850,9 @@ const query = {
         WHERE user_id = $1
         ORDER BY GP.path;        
         `,
-    [user_id]
-  ),
-  get_company_space_privacy_level:(company_id) =>
+      [user_id]
+    ),
+  get_company_space_privacy_level: (company_id) =>
     pool.query(
       `SELECT PL.id, PL.level AS privacy_level, PL.description
       FROM company_space_privacy AS CCP
@@ -1834,9 +1861,9 @@ const query = {
       WHERE company_id = $1
       ORDER BY sequence;
       `,
-    [company_id]
-  ),
-  get_company_content_privacy_level:(company_id) =>
+      [company_id]
+    ),
+  get_company_content_privacy_level: (company_id) =>
     pool.query(
       `SELECT PL.id, PL.level AS privacy_level, PL.description
       FROM company_content_privacy AS CCP
@@ -1845,8 +1872,8 @@ const query = {
       WHERE company_id = $1
       ORDER BY sequence;
       `,
-    [company_id]
-  ),
+      [company_id]
+    ),
   get_user_group_data_by_id: (id) =>
     pool.query(
       `
@@ -3302,7 +3329,7 @@ const query = {
       ${sort_key ? `ORDER BY ${sort_key}` : ''}
       ${sort_key && sort_order ? sort_order : ''}
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-    `)
+    `);
     return pool.query(
       `
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
@@ -3482,10 +3509,7 @@ const query = {
     );
   },
 
-  insert_group_space: (
-    space_id,
-    group_id
-  ) => {
+  insert_group_space: (space_id, group_id) => {
     return pool.query(
       `INSERT INTO space_group
         (

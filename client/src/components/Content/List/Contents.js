@@ -45,7 +45,6 @@ const Contents = props => {
     // const abortControllerRef = React.useRef();
 
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const resource_group = useSelector(state => state.resource_group);
     const contents = useSelector(state => state.contents);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
@@ -229,7 +228,7 @@ const Contents = props => {
     const onUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -324,12 +323,12 @@ const Contents = props => {
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
             }
-            if (values.privacy_level === groupPrivacyLevel) {
+            if (values.privacy_level === groupPrivacyLevel.id) {
                 await axios.post(
                     '/api/resource_group_info',
                     {
-                        resource_id: FileRequest.data.id,
-                        groups: resource_group.data,
+                        resource_id: result,
+                        groups: values.groups,
                     },
                     await checkTokenExpire(),
                 );

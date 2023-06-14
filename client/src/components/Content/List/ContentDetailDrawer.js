@@ -3,7 +3,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { getBase64Async } from '../../../utils/getBase64Async';
 import { checkTokenExpire } from '../../../utils/auth';
 import numberFormatter from '../../../utils/numberFormatter';
 
@@ -15,17 +14,12 @@ import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
-
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-
 import axios from 'axios';
 import PrivateLevel from '../../Common/Icon/PrivateLevel';
 import GroupLevel from '../../Common/Icon/GroupLevel';
 import PublicLevel from '../../Common/Icon/PublicLevel';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
-
-const isCustom = false;
-const fileAttribute = ['Samsung | Gemini, Noa, Hyeta', 'Wonik | Gemini, Noa'];
 
 function ContentDetailDrawer(props) {
     const {
@@ -494,6 +488,28 @@ function ContentDetailDrawer(props) {
         </div>
     );
 
+    const renderAttributes = () => {
+        let parent = [];
+        let child = [];
+        let result = []
+        for (let attribute of content.attributes) {
+            if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
+                result.push(<div>{parent[0]} | {child.join(',')}</div>);
+                parent = []
+                child = [];
+            }
+            parent.push(attribute.split('|')[0]);
+            child.push(attribute.split('|')[1]);
+        }
+        result.push(<div>{parent[0]} | {child.join(',')}</div>);
+
+        return (
+            <div>
+                {result}
+            </div>
+        );
+    };
+
     return (
         <>
             {content && (
@@ -600,22 +616,14 @@ function ContentDetailDrawer(props) {
                                         </span>
                                     </div>
                                 </div>
-                                {isCustom ? (
+                                {content.attributes ? (
                                     <>
                                         <div className="Body_14pt FileDetailTitle">Attribute</div>
                                         <div className="Body_14pt FileAttribute">
-                                            {fileAttribute && fileAttribute.length > 0
-                                                ? fileAttribute.map((el, idx) => (
-                                                    <div key={content.id + idx}>
-                                                        {el.split('|')[0]} | {el.split('|')[1]}
-                                                    </div>
-                                                ))
-                                                : 'N/A'}
+                                            {renderAttributes()}
                                         </div>
                                     </>
-                                ) : 
-                                    null
-                                }
+                                ) : null}
                             </div>
                             <div className="ContentDetailItem ContentDescription">
                                 <div className="Body_14pt" style={{ color: '#4C4C4C' }}>

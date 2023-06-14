@@ -3,19 +3,15 @@ import Resizer from 'react-image-file-resizer';
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
-import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
+import { Button, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import CrossSmall from '../../Common/Icon/CrossSmall';
 import * as commonTypes from '../type';
 import { useSelector } from 'react-redux';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
 import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
-import ChevronDownSmall from '../../Common/Icon/ChevronDownSmall';
 import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 import Camera from '../../Common/Icon/Camera';
-import TreeCheck from '../../Common/Icon/TreeCheck';
-import TreeHalfCheck from '../../Common/Icon/TreeHalfCheck';
-import TreeUnCheck from '../../Common/Icon/TreeUncheck';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import numberFormatter from '../../../utils/numberFormatter';
@@ -24,9 +20,9 @@ import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
-import { TreeView } from '@mui/lab';
-
-import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../utils/auth';
+import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -37,9 +33,10 @@ const isCustom = true;
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
 
-    const groupsTreeData = useSelector(state => state.groups.tree_data);
+    const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
+    const currentUser = useSelector(state => state.current_user.data);
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
     const companyPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'COMPANY'),
@@ -47,7 +44,7 @@ const ContentUploadModal = props => {
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
-    const privatePrivacyLevel = useSelector(state => 
+    const privatePrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'PRIVATE'),
     );
 
@@ -90,18 +87,6 @@ const ContentUploadModal = props => {
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
 
-    const handleCheckboxState = node => {
-        setExpanded(prevExpanded => [...prevExpanded, node.key]);
-        setChecked(prevChecked => {
-            return { ...prevChecked, [node.key]: false };
-        });
-        if (node.children.length !== 0) {
-            node.children.forEach(childNode => {
-                handleCheckboxState(childNode);
-            });
-        }
-    };
-
     React.useEffect(() => {
         if (isOpen) {
             initModal();
@@ -134,18 +119,7 @@ const ContentUploadModal = props => {
         }
     }, [contentData.type]);
 
-    React.useEffect(() => {
-        if (contentData.privacy_level === groupPrivacyLevel.id) {
-            if (groupsTreeData[0]) {
-                handleCheckboxState(groupsTreeData[0]);
-            }
-            return setIsRenderGroupTree(true);
-        }
-        resetGroupTree();
-        setIsRenderGroupTree(false);
-    }, [contentData.privacy_level]);
-
-    const initModal = () => {
+    const initModal = async () => {
         setContentType(
             commonTypes.CONTENT_TYPE.filter(
                 element => element.type !== 'bundle' && element.type !== 'quick_capture',
@@ -157,13 +131,57 @@ const ContentUploadModal = props => {
             company_id: currentUserCompanyID,
             updator_id: currentUserID,
             privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
-            privacy_level_description: isCustom ? privatePrivacyLevel?.description : companyPrivacyLevel?.description,
+            privacy_level_description: isCustom
+                ? privatePrivacyLevel?.description
+                : companyPrivacyLevel?.description,
             chapters: null,
         });
 
         setIsJsonValid(true);
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
+        if (currentUser && currentUser.assigned_groups.length > 0) {
+            let result = await getGroupData(currentUser.company_id);
+            setGroupsTreeData(result);
+        }
+    };
+
+    const getGroupData = async id => {
+        const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
+        const { is_success, groups } = request.data;
+        if (is_success) {
+            let result = [];
+            for (let element of currentUser.assigned_groups) {
+                result = [...result, ...groups.filter(item => item.id === element.id)];
+                let parent = groups.find(item => item.id === element.parent_id);
+                for (let i = parent.level; i >= 1; i--) {
+                    let findData = result.find(item => item.id === parent.id);
+                    if (!findData) {
+                        result = [...result, parent];
+                    }
+                    parent = groups.find(item => item.id === parent.parent_id);
+                }
+            }
+
+            return createTreeNodes(result, null);
+        }
+    };
+
+    const createTreeNodes = (data, parent_id) => {
+        if (data == null) {
+            return;
+        }
+
+        let parentGroup = data.filter(element => element.parent_id === parent_id);
+        let result = [];
+        for (let element of parentGroup) {
+            result.push({
+                title: element.name,
+                key: element.id,
+                children: createTreeNodes(data, element.id),
+            });
+        }
+        return result;
     };
 
     const initData = () => {
@@ -181,7 +199,9 @@ const ContentUploadModal = props => {
             description: '',
             type: '',
             privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
-            privacy_level_description: isCustom ? privatePrivacyLevel?.description : companyPrivacyLevel?.description,
+            privacy_level_description: isCustom
+                ? privatePrivacyLevel?.description
+                : companyPrivacyLevel?.description,
             name: '',
             size: '',
             thumbnail_file: '',
@@ -193,12 +213,6 @@ const ContentUploadModal = props => {
         });
 
         initData();
-        // dispatch(resetPrivacyLevel);
-    };
-
-    const resetGroupTree = () => {
-        setChecked({});
-        setIndeterminateCheckBox({});
     };
 
     const resetFileData = () => {
@@ -246,6 +260,18 @@ const ContentUploadModal = props => {
         }
     };
 
+    const handleChangeSelectTreeItem = (groupIds) =>{
+        let result = [];
+        for(let value of groupIds){
+            let data = currentUser.assigned_groups.find(element=>element.id === value);
+            if(data) result.push(value);
+        }
+        setContentData({
+            ...contentData,
+            groups: result
+        })
+    }
+
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
 
@@ -285,7 +311,12 @@ const ContentUploadModal = props => {
                 importFileAndPreview(file).then(urlOfFIle => {
                     let video = document.createElement('video');
                     video.addEventListener('loadeddata', function () {
-                        if ('MediaSource' in window && MediaSource.isTypeSupported(mimeCodec) && video.videoWidth && video.videoHeight) {
+                        if (
+                            'MediaSource' in window &&
+                            MediaSource.isTypeSupported(mimeCodec) &&
+                            video.videoWidth &&
+                            video.videoHeight
+                        ) {
                             video.currentTime = videoTimeInSeconds;
                             video.play();
                             const SETTIMEOUT_NAME = setTimeout(() => {
@@ -296,7 +327,6 @@ const ContentUploadModal = props => {
                         } else {
                             reject('file not valid');
                         }
-                        
                     });
                     const snapImage = async () => {
                         let canvas = document.createElement('canvas');
@@ -542,8 +572,8 @@ const ContentUploadModal = props => {
             });
             fetchPDFThumbnail(sourceFile);
         } else if (sourceFile.type.includes('video')) {
-            await getVideoThumbnail(sourceFile, 2, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-                async data => {
+            await getVideoThumbnail(sourceFile, 2, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
+                .then(async data => {
                     setThumbnailSrc(data);
                     setDefaultThumbnailSrc(data);
                     const tmpUrl = await fetch(data);
@@ -555,17 +585,17 @@ const ContentUploadModal = props => {
                         size: sourceFile.size, //MB
                         blob: sourceFile,
                     });
-                },
-            ).catch((e) => {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'This file is not vaild',
+                })
+                .catch(e => {
+                    setNotificationStatus({
+                        open: true,
+                        success: false,
+                        text: 'This file is not vaild',
+                    });
+                    event.target.value = '';
+                    resetFileData();
+                    return;
                 });
-                event.target.value = '';
-                resetFileData();
-                return;
-            });
             if (event.target.value === '') return;
         } else {
             setContentData({
@@ -638,10 +668,6 @@ const ContentUploadModal = props => {
                 thumbnail_file: null,
             });
         }
-    };
-
-    const handleTreeItemToggle = (event, nodeIds) => {
-        setExpanded(nodeIds);
     };
 
     /// Tree menu related functions ///
@@ -878,59 +904,11 @@ const ContentUploadModal = props => {
         </>
     );
 
-    const treeClasses = {
-        root: 'GroupTreeViewRoot',
-        iconContainer: 'GroupTreeViewIcon',
-        label: 'GroupTreeViewLabel',
-    };
-
-    const renderTree = (nodes, parentId) => {
-        return (
-            <CustomTreeItem
-                key={nodes.key}
-                nodeId={nodes.key}
-                classes={treeClasses}
-                label={
-                    <FormControlLabel
-                        label={<span className="InputText NodeTitle">{nodes.title}</span>}
-                        className="GroupTreeFormLabel"
-                        control={
-                            <Checkbox
-                                size="small"
-                                id={`${nodes.key}`}
-                                checked={checked[nodes.key]}
-                                data-parent={parentId}
-                                data-nodeid={nodes.key}
-                                indeterminate={indeterminateCheckBox[nodes.key]}
-                                className={parentId ? `parent-id-${parentId}` : null}
-                                onChange={handleTreeChange(nodes, parentId)}
-                                checkedIcon={<TreeCheck size={16} />}
-                                icon={<TreeUnCheck size={16} />}
-                                indeterminateIcon={<TreeHalfCheck size={16} />}
-                            />
-                        }
-                    />
-                }
-            >
-                {nodes.children.length !== 0
-                    ? nodes.children.map(child => renderTree(child, nodes.key))
-                    : null}
-            </CustomTreeItem>
-        );
-    };
 
     const renderGroupTree = (
         <>
             <div className="GroupTreeBox BoxStyle">
-                <TreeView
-                    expanded={expanded}
-                    defaultCollapseIcon={<ChevronDownSmall size={16} />}
-                    defaultExpandIcon={<ChevronRightSmall size={16} />}
-                    onNodeToggle={handleTreeItemToggle}
-                    className="GroupTreeView"
-                >
-                    {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
-                </TreeView>
+                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} />
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view
@@ -959,7 +937,7 @@ const ContentUploadModal = props => {
                     ) : null}
                 </div>
             )}
-            {isRenderGroupTree ? renderGroupTree : null}
+            {contentData.privacy_level === groupPrivacyLevel.id ? renderGroupTree : null}
         </>
     );
 

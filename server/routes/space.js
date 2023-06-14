@@ -26,7 +26,7 @@ module.exports = (app) => {
         end_date_time,
         sort_key,
         sort_order,
-        group_id,
+        attribute,
         page,
         limit,
       } = req.query;
@@ -35,6 +35,9 @@ module.exports = (app) => {
       let space_list;
 
       // validate filters
+      start_date_time = apiFilter.validateFilter(start_date_time, false);
+      end_date_time = apiFilter.validateFilter(end_date_time, false);
+      attribute = apiFilter.validateFilter(attribute, false);
       keyword = apiFilter.validateFilter(keyword, false);
       creator_name = apiFilter.validateFilter(creator_name, false);
       company_name = apiFilter.validateFilter(company_name, false);
@@ -51,7 +54,7 @@ module.exports = (app) => {
         privacy_level,
         start_date_time,
         end_date_time,
-        group_id,
+        attribute,
       });
 
       space_list = await query.get_space_list({
@@ -64,7 +67,7 @@ module.exports = (app) => {
         end_date_time,
         sort_key,
         sort_order,
-        group_id,
+        attribute,
         page,
         limit,
       });

@@ -17,38 +17,6 @@ import {
     nofityCloseSpace,
 } from '../socket';
 
-const tmp_spaces = [
-    {
-        id: '1',
-        title: 'custom_test',
-        address: null,
-        company_name: 'Zinnotech',
-        description: '',
-        attribute:
-            'Samsung | Gemini, Noa, Hyeta, Gemini, Noa, Hyeta, Gemini, Noa, Hyeta, Gemini, Noa, Hyeta, Gemini, Noa, Hyeta',
-        creator: {
-            id: 'da0499d8-8ff1-46f1-a07e-b48ca73d864b',
-            profile_url: null,
-            first_name: 'soeun',
-            last_name: 'kim',
-        },
-        creator_id: 'da0499d8-8ff1-46f1-a07e-b48ca73d864b',
-        privacy_level: 'COMPANY',
-        thumbnail_url: null,
-        time_created: '2023-05-24T00:46:14.711Z',
-        time_start: null,
-        users: [
-            {
-                id: 'da0499d8-8ff1-46f1-a07e-b48ca73d864b',
-                profile_url: null,
-                first_name: 'soeun',
-                last_name: 'kim',
-            },
-        ],
-        is_invited: false,
-    },
-];
-
 function LobbyTable(props) {
     const {
         spaces,
@@ -62,9 +30,8 @@ function LobbyTable(props) {
 
     const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user);
-    const isCustom = false;
-    const columns = isCustom ? types.CUSTOM_COLUMNS : types.COLUMNS;
-    const spaceList = isCustom ? tmp_spaces : spaces;
+    const columns = types.COLUMNS;
+    const spaceList = spaces;
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');

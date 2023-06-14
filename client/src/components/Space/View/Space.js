@@ -71,6 +71,7 @@ const Space = props => {
 
     const space = useSelector(state => state.space);
     const split_screen = useSelector(state => state.space?.space_option?.split_screen);
+    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
@@ -250,7 +251,7 @@ const Space = props => {
                 progress: 0,
             });
             setIsComponentReset(true);
-            history.push(`/space/lobby`);
+            history.push(mainMenus[0].url);
         }
     };
 
@@ -471,7 +472,7 @@ const Space = props => {
             setIsComponentReset(true);
             nofityExitSpace(space.info.id, currentUser.data.id);
             dispatch(resetSpaceActivatedContent());
-            history.push(`/space/lobby`);
+            history.push(mainMenus[0].url);
         }
     };
 
@@ -484,7 +485,7 @@ const Space = props => {
             console.log('clearing space failed');
         } finally {
             setIsComponentReset(true);
-            history.push(`/space/lobby`);
+            history.push(mainMenus[0].url);
         }
     };
 

@@ -6,7 +6,7 @@ import InfoModal from './InfoModal';
 import CreateModal from '../List/CreateModal';
 import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
-import LobbyTable from '../List/LobbyTable';
+import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
@@ -57,10 +57,6 @@ const dateLevelCombo = [
     { type: '567', name: 'Last 1 Week', filter: 'date' },
     { type: '690797', name: 'Last 6 Month', filter: 'date' },
 ];
-const customerLevel = [
-    { id: '1', level: 'Samsung', description: 'samsung123', sequence: 1 },
-    { id: '2', level: 'Wonik', description: 'wonwik 1234', sequence: 2 },
-];
 // end tmp data
 
 const Spaces = props => {
@@ -100,14 +96,13 @@ const Spaces = props => {
     }, []);
 
     React.useEffect(() => {
-        if (current_user.data && current_user.data.space_privacy_levels.length > 0) {
+        if (current_user.data && current_user.data.assigned_groups.length > 0) {
             let result = [];
-            for(let element of current_user.data.space_privacy_levels){
+            for (let element of current_user.data.assigned_groups) {
                 result.push({
                     type: element.id,
-                    name: element.privacy_level.toLowerCase(),
-                    description: element.description,
-                    filter: 'customer',
+                    name: element.path,
+                    filter: 'attribute',
                 });
             }
             setCustomerLevelCombo(result);
@@ -123,7 +118,7 @@ const Spaces = props => {
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
-            `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
+            `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&start_date_time=${searchParam.start_date_time}&end_date_time=${searchParam.end_date_time}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&attribute=${searchParam.attribute}&page=${page.currentPage}&limit=${page.limit}`,
             await checkTokenExpire(),
         );
 
@@ -247,40 +242,56 @@ const Spaces = props => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
     };
 
-    const handleChangePrivacyOption = element => {
-        let searchOption = searchParam;
-        searchOption = {
-            ...searchOption,
-            privacy_level: element.name ? element.name.toUpperCase() : null,
-        };
-        handleSearchSpaceList(searchOption, initParam.pageParam);
-    };
-
     const handleChangeFilterOption = element => {
         if (Object.keys(element).length === 0) {
             handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
             return;
         }
         switch (element.filter) {
-            case 'date':
-                console.log(element.name);
-                let time = null;
-                if (element.name === 'Today') time = 24 * 60;
-                else if (element.name === 'Last 1 Week') time = 7 * 24 * 60;
-                else if (element.name === 'Last 6 month') time = 24 * 7 * 24 * 60;
+            case 'date': {
+                const date = new Date();
+                let startDate = new Date(
+                    date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0
+                );
+                let lastDate = date;
+
+                if (element.name === 'Today'){
+                    startDate = new Date(
+                        date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0
+                    );
+                    lastDate = new Date(
+                        date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59
+                    );
+                }
+                else if (element.name === 'Last 1 Week'){
+                    startDate = new Date(
+                        date.getFullYear(), date.getMonth(), date.getDate() - 7, 0, 0, 0
+                    );
+                }
+                else if (element.name === 'Last 6 Month'){
+                    startDate = new Date(
+                        date.getFullYear(), date.getMonth() - 6, date.getDate(), 0, 0, 0
+                    );
+                }
+
                 let searchOption = searchParam;
                 searchOption = {
                     ...searchOption,
-                    duration: time,
+                    start_date_time: startDate.toISOString(),
+                    end_date_time: lastDate.toISOString(),
                 };
                 handleSearchSpaceList(searchOption, initParam.pageParam);
                 return;
-            case 'customer':
-                console.log(element.name);
+            }
+            case 'attribute': {
+                let searchOption = searchParam;
+                searchOption = {
+                    ...searchOption,
+                    attribute: element.type,
+                };
+                handleSearchSpaceList(searchOption, initParam.pageParam);
                 return;
-            case 'machine':
-                console.log(element.name);
-                return;
+            }
         }
     };
 

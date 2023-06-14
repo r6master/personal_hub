@@ -17,6 +17,7 @@ const CreateModal = props => {
         title: '',
         description: '',
         privacy_level: null,
+        groups: [],
     });
     const currentUser = useSelector(state => state.current_user.data);
     const [notification, setNotification] = React.useState({
@@ -48,13 +49,19 @@ const CreateModal = props => {
                 name: priavate.privacy_level.toLowerCase(),
                 description: priavate.description,
             });
+            setValues({
+                ...values,
+                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
+                privacy_level: priavate.id,
+                description: '',
+            })
         }
 
         if (currentUser && currentUser.assigned_groups.length > 0) {
             let result = await getGroupData(currentUser.company_id);
             setGroupsTreeData(result);
         }
-    }, [currentUser]);
+    }, [isOpen]);
 
     const getGroupData = async id => {
         const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
@@ -94,14 +101,6 @@ const CreateModal = props => {
         return result;
     };
 
-    React.useEffect(() => {
-        setValues({
-            ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-            description: '',
-        });
-    }, [isOpen]);
-
     const handleClose = () => {
         onClose();
     };
@@ -116,11 +115,33 @@ const CreateModal = props => {
             return;
         }
 
+        let group = currentUser.space_privacy_levels.find(
+            element => element.privacy_level.toUpperCase() === 'GROUP',
+        );
+
+        if (values.privacy_level === null || values.privacy_level === '') {
+            setNotification({
+                open: true,
+                message: 'No privacy_level',
+                type: 'error',
+            });
+            return;
+        }
+        else if(group.id === values.privacy_level){
+            if (values.groups === null || values.groups.length <= 0) {
+                setNotification({
+                    open: true,
+                    message: 'No groups',
+                    type: 'error',
+                });
+                return;
+            }
+        }
+
         const request = await axios.post(
             '/api/space',
             {
-                ...values,
-                is_public: values.password ? false : true,
+                ...values
             },
             await checkTokenExpire(),
         );
@@ -155,7 +176,23 @@ const CreateModal = props => {
 
     const handleChangePrivacyOption = element => {
         setComboValue(element);
+        setValues({
+            ...values,
+            privacy_level: element.type
+        })
     };
+
+    const handleChangeSelectTreeItem = (groupIds) =>{
+        let result = [];
+        for(let value of groupIds){
+            let data = currentUser.assigned_groups.find(element=>element.id === value);
+            if(data) result.push(value);
+        }
+        setValues({
+            ...values,
+            groups: result
+        })
+    }
 
     const customPrivacyLevelSetting = () => {
         return (
@@ -179,7 +216,7 @@ const CreateModal = props => {
                             Only the One machine per customer.
                         </label>
                         <div className="TreeConatiner">
-                            <TreeCheckBox data={groupsTreeData} />
+                            <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} isCheckSiblingMode={true}/>
                         </div>
                         <label className="Stylized_Caption2 Description">
                             Anyone in this group can find and view
@@ -223,7 +260,6 @@ const CreateModal = props => {
                     Space Setting
                 </span>
                 {customPrivacyLevelSetting()}
-                {/* {renderPrivacySettings()} */}
             </div>
         </>
     );

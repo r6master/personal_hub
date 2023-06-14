@@ -2,26 +2,13 @@ import * as React from 'react';
 import '../Style/Common.css';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import Box from '@mui/material/Box';
 import TreeView from '@mui/lab/TreeView';
 import TreeItem, { treeItemClasses } from '@mui/lab/TreeItem';
-import Typography from '@mui/material/Typography';
-import MailIcon from '@mui/icons-material/Mail';
-import DeleteIcon from '@mui/icons-material/Delete';
-import Label from '@mui/icons-material/Label';
-import SupervisorAccountIcon from '@mui/icons-material/SupervisorAccount';
-import InfoIcon from '@mui/icons-material/Info';
-import ForumIcon from '@mui/icons-material/Forum';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
-
 import ChevronDownSmallIcon from '../Icon/ChevronDownSmall';
 import ChevronRightSmallIcon from '../Icon/ChevronRightSmall';
 import EmptyCheckBoxIcon from '../Icon/EmptyCheckBox';
 import CheckBoxIcon from '../Icon/CheckBox';
 import IndeterminateStatesCheckBoxIcon from '../Icon/IndeterminateStatesCheckBox';
-import { useSelector, useDispatch } from 'react-redux';
 
 const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
     color: theme.palette.text.secondary,
@@ -49,7 +36,7 @@ const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
 }));
 
 function StyledTreeItem(props) {
-    const { title, id, parentId, isCheck, isIndeterminate, onClickCheckBox, isDisabled, ...other } =
+    const { title, id, parentId, isCheck, isIndeterminate, onClickCheckBox,isCheckSiblingMode, isDisabled, ...other } =
         props;
 
     let result = [];
@@ -58,7 +45,7 @@ function StyledTreeItem(props) {
     } else if (isIndeterminate) {
         result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
     } else {
-        result.push(<EmptyCheckBoxIcon size={16} color={isDisabled ? '#B2B2B2' : '#3E7BFA'} />);
+        result.push(<EmptyCheckBoxIcon size={16} color={isCheckSiblingMode && isDisabled ? '#B2B2B2' : '#3E7BFA'} />);
     }
 
     return (
@@ -68,7 +55,7 @@ function StyledTreeItem(props) {
                     <button className="CheckBox" onClick={e => onClickCheckBox(e, id, parentId)}>
                         {result}
                     </button>
-                    <lable className={isDisabled ?"InputText Disabled" : "InputText"}>{title}</lable>
+                    <lable className={isCheckSiblingMode && isDisabled ?"InputText Disabled" : "InputText"}>{title}</lable>
                 </div>
             }
             {...other}
@@ -85,7 +72,7 @@ StyledTreeItem.propTypes = {
 };
 
 export default function GmailTreeView(props) {
-    const { data, isCheckSiblingMode } = props;
+    const { data, isCheckSiblingMode, onChange } = props;
     const [values, setChecked] = React.useState({});
 
     const handleClickCheckBox = (e, id) => {
@@ -163,6 +150,12 @@ export default function GmailTreeView(props) {
             delete result[id];
         }
 
+        let item = [];
+        for(let key of Object.keys(result)){
+            item.push(key);
+        }
+        onChange(item);
+
         setChecked(prev => {
             return {
                 ...result,
@@ -228,6 +221,7 @@ export default function GmailTreeView(props) {
                         parentId={parentId}
                         isCheck={isCheck}
                         isIndeterminate={isIndeterminate}
+                        isCheckSiblingMode={isCheckSiblingMode}
                         isDisabled={
                             Object.keys(values).length > 0 && !isParentCheck && !values[item.key]
                                 ? true
@@ -244,6 +238,7 @@ export default function GmailTreeView(props) {
                     {...item}
                     id={item.key}
                     parentId={parentId}
+                    isCheckSiblingMode={isCheckSiblingMode}
                     onClickCheckBox={handleClickCheckBox}
                 />
             );

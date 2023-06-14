@@ -174,10 +174,11 @@
     flex-direction: row;
     gap: 4px;
     width: 100%;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: flex-start;
+    color: #4C4C4C;
 }
-
+s
 .SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
     white-space: nowrap;
 }
