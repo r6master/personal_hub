@@ -347,4 +347,26 @@ module.exports = app => {
             });
         }
     });
+
+    app.get('/api/company_landing_page_path', async (req, res) => {
+        try {
+            const {
+                url
+            } = req.query;
+            const companyLandingPageInfo = await query.get_company_custom_landing_info(url);
+
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    result: companyLandingPageInfo.rows[0].path,
+                    message: ``
+                });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
+        }
+    });
 };

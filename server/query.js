@@ -4911,6 +4911,17 @@ const query = {
       [space_id]
     );
   },
+
+  get_company_custom_landing_info: (url) => {
+    return pool.query(
+      `
+      SELECT path
+      FROM custom_landing
+      WHERE url = $1
+      `,
+      [url]
+    );
+  },
 };
 
 module.exports = query;

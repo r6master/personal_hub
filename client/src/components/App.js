@@ -11,6 +11,7 @@ import {
     fetchPrivacyLevelData,
     resetPrivacyLevel,
 } from '../actions';
+import axios from 'axios';
 
 // 컴포넌트 import
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
@@ -42,12 +43,13 @@ const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces')
 const App = () => {
     const dispatch = useDispatch();
     const [isRefresh, setIsRefresh] = React.useState(false);
+    const [landingPath, setLandingPath] = React.useState('');
     const current_user = useSelector(state => state.current_user);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
-    React.useEffect(() => {
+    React.useEffect(async () => {
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
@@ -59,6 +61,13 @@ const App = () => {
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
             dispatch(fetchNotificationsFromFirebase(true));
             dispatch(fetchPrivacyLevelData());
+            const request = await axios.get(
+                `/api/company_landing_page_path?url=${window.location.hostname}`,
+            );
+            const { is_success, result } = request.data;
+            if (is_success) {
+                setLandingPath(result);
+            }
         }
         return () => {
             dispatch(resetPrivacyLevel());
@@ -95,6 +104,10 @@ const App = () => {
                                         );
                                         // url 없을시 랜딩페이지로 이동
                                     } else {
+                                        if(landingPath){
+                                            const CustomLanding = React.lazy(() => import(`${landingPath}`));
+                                            return <CustomLanding status={types.PAGE_TYPE.landingPage} />;
+                                        }
                                         return <Start status={types.PAGE_TYPE.landingPage} />;
                                     }
                                 }}
