@@ -181,6 +181,10 @@ export const SCREEN_SHOT = 'screen_shot';
 export const SPLIT_SCREEN_UPDATE = 'split_screen_update';
 export const SPLIT_SCREEN_REMOVE = 'split_screen_remove';
 
+export const FIT_SIZE = 'fit_size';
+export const FIT_WIDTH = 'fit_width';
+export const FIT_HEIGHT = 'fit_height';
+
 // SplitViewer
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';

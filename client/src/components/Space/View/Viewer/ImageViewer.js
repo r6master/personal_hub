@@ -48,6 +48,7 @@ import {
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
     checkDeviceScreenLimit,
+    calculateFitRatio
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -428,12 +429,8 @@ const ImageViewer = props => {
                 const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
-                if (image.width > 0) {
-                    localZoom.current = screenSize.width / image.width;
-                } else {
-                    localZoom.current = 1.0;
-                }
-
+                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, image);
+     
                 setZoomDisplay(localZoom.current);
 
                 //set pan
@@ -480,6 +477,8 @@ const ImageViewer = props => {
                     );
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
+                } else {
+                    applyZoom(localZoom.current);
                 }
 
                 syncMarkups(canvas);

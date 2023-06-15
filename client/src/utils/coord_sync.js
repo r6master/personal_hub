@@ -1,3 +1,5 @@
+import * as types from '../components/Space/type';
+import * as logger from './logger';
 /*
 Sync Part
 */
@@ -265,3 +267,27 @@ export const checkDeviceScreenLimit = renderingPageSize => {
 
     return isRistrict;
 };
+
+export const calculateFitRatio = (mode, screenSize, contentSize) => {
+    //fit mode: width, height, size
+    let zoomRatio = 1.0;
+
+    try {
+        if(mode == types.FIT_WIDTH) {
+            zoomRatio = screenSize.width / contentSize.width;
+        } else if(mode == types.FIT_HEIGHT) {
+            zoomRatio = screenSize.height / contentSize.height;
+        } else if(mode == types.FIT_SIZE) {
+            let widthRatio = screenSize.width / contentSize.width;
+            let heightRatio = screenSize.height / contentSize.height;
+
+            zoomRatio = Math.min(widthRatio, heightRatio);
+        }
+    } catch (error) {
+        logger.error(error.message);
+    }
+
+    logger.debug(`fit ratio calculated : ${zoomRatio}`);
+
+    return zoomRatio;
+}
