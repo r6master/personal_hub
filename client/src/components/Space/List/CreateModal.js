@@ -128,7 +128,7 @@ const CreateModal = props => {
             });
             return;
         }
-        else if(group.id === values.privacy_level){
+        else if(group && group.id === values.privacy_level){
             if (values.groups === null || values.groups.length <= 0) {
                 setNotification({
                     open: true,
