@@ -86,9 +86,9 @@ const OptionDropDown = props => {
         <Menu
             PaperProps={{
                 className: 'DropDownContainer',
-                sx: dropDownContainerStyle(margin, size),
+                style: dropDownContainerStyle(margin, size),
             }}
-            MenuListProps={{ className: 'DropDownList', sx: dropDownListStyle }}
+            MenuListProps={{ className: 'DropDownList', style: dropDownListStyle }}
             open={isMoreOptions}
             onClose={handleOptionsClose}
             onContextMenu={e => {
