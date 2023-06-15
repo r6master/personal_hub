@@ -1006,6 +1006,11 @@
   gap: 8px;
 }
 
+.CommonTableLayout .PrivacyIcon {
+    width: 16px;
+    height: 16px;
+}
+
 .CommonTableLayout .CommonTableCell .Creator {
   display: flex;
   justify-content: center;

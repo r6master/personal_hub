@@ -38,6 +38,8 @@ const RenderingViewer = props => {
         setNotificationStatus,
         setIsSplitView,
         isNoteViewOpen,
+        isContentList,
+        isChat
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -58,6 +60,10 @@ const RenderingViewer = props => {
     const localActiveWindow = React.useRef();
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
+
+    React.useEffect(()=> {
+        console.log('ischat',isChat,'isContentList',isContentList)
+    },[isChat,isContentList])
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -176,7 +182,8 @@ const RenderingViewer = props => {
             setIsSplitView(false);
         }
         applySplitStatusChange(splitContents?.content);
-    }, [splitContents]);
+    }, [splitContents,isChat,isContentList]);
+
 
     React.useEffect(() => {
         console.log('STATE: space && space.controller');
@@ -371,6 +378,8 @@ const RenderingViewer = props => {
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 isNoteCapture={isNoteCapture}
+                                isContentList={isContentList}
+                                isChat={isChat}
                                 currentUserID={currentUser.id}
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}
@@ -440,6 +449,8 @@ const RenderingViewer = props => {
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 isNoteCapture={isNoteCapture}
+                                isContentList={isContentList}
+                                isChat={isChat}
                                 currentUserID={currentUser.id}
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}

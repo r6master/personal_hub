@@ -48,9 +48,8 @@ import {
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
     checkDeviceScreenLimit,
+    calculateFitRatio
 } from '../../../../utils/coord_sync';
-
-import * as logger from '../../../../utils/logger';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -70,6 +69,8 @@ const ImageViewer = props => {
         isDisabledSplitContent,
         isSplitMode,
         getTargetScreenSize,
+        isContentList,
+        isChat
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -82,7 +83,7 @@ const ImageViewer = props => {
     const fabricObject = React.useRef();
     const originImage = React.useRef();
 
-    const [isScroll, setIsScroll] = React.useState(true);
+    const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -197,7 +198,7 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll(syncData);
-    }, [splitContents && splitContents.ratio]);
+    }, [splitContents && splitContents.ratio, isChat,isContentList]);
 
 
     //control 동기화
@@ -285,8 +286,6 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
-
-        logger.tta(`TC2 ${currentUserID} received a markup`);
 
         if (content.markups.length === 0) {
             cleanObject();
@@ -430,12 +429,8 @@ const ImageViewer = props => {
                 const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
-                if (image.width > 0) {
-                    localZoom.current = screenSize.width / image.width;
-                } else {
-                    localZoom.current = 1.0;
-                }
-
+                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, image);
+     
                 setZoomDisplay(localZoom.current);
 
                 //set pan
@@ -482,6 +477,8 @@ const ImageViewer = props => {
                     );
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
+                } else {
+                    applyZoom(localZoom.current);
                 }
 
                 syncMarkups(canvas);
@@ -1280,8 +1277,8 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
-        if (!isScroll) {
-            return;
+        if (!isScroll.current) {
+            isScroll.current = true;
         }
 
         const renderingSize = {
@@ -1308,6 +1305,8 @@ const ImageViewer = props => {
             targetZoom,
         );
 
+        //prevent sending duplicated scroll data
+        isScroll.current = false;
         applyZoom(targetZoom);
 
         //adjust scroll
@@ -1317,8 +1316,6 @@ const ImageViewer = props => {
         setLocalPan(panAdjustment);
 
         if (isControl) {
-            //prevent sending duplicated scroll data
-            setIsScroll(false);
             sendPan();
         }
     };
@@ -1491,8 +1488,6 @@ const ImageViewer = props => {
                 control_data.data.sync_ratio,
             ),
         );
-
-        setIsScroll(true);
     };
 
     const mouseUpHandler = function () {
@@ -1503,8 +1498,8 @@ const ImageViewer = props => {
     };
 
     const handleScroll = e => {
-        if (!isScroll) {
-            setIsScroll(true);
+        if (!isScroll.current) {
+            isScroll.current = true;
             return;
         }
 
