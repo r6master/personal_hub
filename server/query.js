@@ -234,7 +234,7 @@ const query = {
       `
       SELECT SL.*, PL.attributes::text[]
         FROM get_accessible_space_list($1) AS SL
-        JOIN (
+        LEFT OUTER JOIN (
             SELECT space_id, array_agg(path ORDER BY path) AS attributes
             FROM
             (
