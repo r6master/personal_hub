@@ -28,14 +28,6 @@ function WonikLanding(props) {
     }
 };
 
-  const handleSubmitSingIn = () => {
-    window.location.href = `/signin`;
-  };
-
-  const handleSubmitSingUp = () => {
-    window.location.href = `/signup`;
-  };
-
   return (
     <div className="WonikLanding">
       <div className="Header">
@@ -45,7 +37,7 @@ function WonikLanding(props) {
         <label className="Headings_H1 Title">Weconnect</label>
         <img src={MainImage} />
         <div className='ButtonContainer'>
-          <button className='SingIn Label_L1' onClick={handleChangePage(types.PAGE_TYPE.signIn)}>Sing In</button>
+          <button className='SingIn Label_L1' onClick={handleChangePage(types.PAGE_TYPE.signIn)}>Sign In</button>
           <button className='SingUp Label_L1' onClick={handleChangePage(types.PAGE_TYPE.signUp)}>Sign Up With Email</button>
         </div>
       </div>

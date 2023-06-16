@@ -154,7 +154,7 @@ const ContentUploadModal = props => {
             for (let element of currentUser.assigned_groups) {
                 result = [...result, ...groups.filter(item => item.id === element.id)];
                 let parent = groups.find(item => item.id === element.parent_id);
-                if(!parent) return;
+                if(!parent) continue;
                 for (let i = parent.level; i >= 1; i--) {
                     let findData = result.find(item => item.id === parent.id);
                     if (!findData) {
