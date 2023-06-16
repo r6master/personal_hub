@@ -116,6 +116,9 @@ const Spaces = props => {
 
             return true;
         }
+        else{
+            setSpaces([]);
+        }
         console.error('Error cannot fetch space list');
         return console.error(`Error: ${message}`);
     };
