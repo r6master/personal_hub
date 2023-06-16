@@ -1,5 +1,5 @@
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
-const { getAccessiblePrivacyLevel } = require('./authorization');
+const { getAccessiblePrivacyLevel, getAccessibleFeature } = require('./authorization');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const JwtStrategy = require('passport-jwt').Strategy;
@@ -116,7 +116,7 @@ const decodeToken = (token) => {
   return jwtDecode(token);
 };
 
-const getUserInformation = async (email) => {
+const getUserInformation = async (email, moduleID) => {
   try {
     // Find user by email from db and get user's company & role
     const user = await query.get_user_by_value('email', email);
@@ -124,6 +124,12 @@ const getUserInformation = async (email) => {
 
     const { assigned_groups, space_privacy_levels, content_privacy_levels } =
       await getAccessiblePrivacyLevel(user.rows[0].company_id, user.rows[0].id, isAdmin);
+    
+    let featureList = null;
+    if (moduleID) {
+        featureList = await getAccessibleFeature(moduleID, user.rows[0].id);
+    }
+    
 
     if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
       await Promise.all(
@@ -146,6 +152,7 @@ const getUserInformation = async (email) => {
       assigned_groups,
       space_privacy_levels,
       content_privacy_levels,
+      feature_list: featureList
     };
   } catch (error) {
     logger.error(error.message);
@@ -231,7 +238,7 @@ passport.use(
   new JwtStrategy(jwtOptions, async (req, payload, done) => {
     try {
       //get user info
-      const user = await getUserInformation(payload.email);
+      const user = await getUserInformation(payload.email, payload.module_id);
 
       // remove password
       const { password, ...basicUserInfo } = user;
@@ -266,10 +273,6 @@ passport.use(
           await bcrypt.compare(inputPassword, password)
         );
 
-        // // create access token
-        // const token = await createAccessToken(basicUserInfo.email);
-        // const refreshToken = await createRefreshToken(basicUserInfo.id);
-
         return done(null, basicUserInfo);
       } catch (err) {
         return done(err);
@@ -289,10 +292,6 @@ passport.use(
 
       //check auth
       await checkUserAuth(user, password === user.password ? true : false);
-
-      // create access token
-      // const token = await createAccessToken(basicUserInfo.email);
-      // const refreshToken = await createRefreshToken(basicUserInfo.id);
 
       return done(null, user);
     } catch (err) {
