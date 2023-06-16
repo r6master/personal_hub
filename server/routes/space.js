@@ -196,9 +196,11 @@ module.exports = (app) => {
         module_id
       );
 
-      // 6. space 생성 group 정보 저장
-      for (let group of groups) {
-        await query.insert_group_space(space.rows[0].id, group);
+      if (groups) {
+        // 6. space 생성 group 정보 저장
+        for (let group of groups) {
+          await query.insert_group_space(space.rows[0].id, group);
+        }
       }
 
       logger.info(`Space created: ${space.rows[0].id}`);

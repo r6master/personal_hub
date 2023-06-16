@@ -229,7 +229,7 @@ module.exports = app => {
             }
 
             await query.init_company_setting(new_company.rows[0].id);
-            await query.save_company_group(new_company.rows[0].id, 1, '');
+            // await query.save_company_group(new_company.rows[0].id, 1, '');
             logger.info(`Company created: ${new_company.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,

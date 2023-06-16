@@ -120,8 +120,10 @@ function LobbyTable(props) {
             case 'attribute':
                 let parent = [];
                 let child = [];
+                if(!space.attributes) return;
                 for (let attribute of space.attributes) {
                     parent.push(attribute.split('|')[0]);
+                    if(attribute.split('|')[1])
                     child.push(attribute.split('|')[1]);
                 }
 

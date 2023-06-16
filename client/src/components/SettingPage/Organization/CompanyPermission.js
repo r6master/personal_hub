@@ -178,7 +178,6 @@ class CompanyPermission extends Component {
                         </div>
                         <Button
                             disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 6232) &&
                                 (this.state.isChanged || this.state.isSaving)
                                     ? false
                                     : true
@@ -265,11 +264,6 @@ class CompanyPermission extends Component {
                         return (
                             <Checkbox
                                 defaultChecked={false}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 6232)
-                                        ? false
-                                        : true
-                                }
                                 value={id}
                                 onChange={e =>
                                     this.handlePermissionSelect({
@@ -323,7 +317,6 @@ class CompanyPermission extends Component {
 
 function mapStateToProps({ companies, current_user, permissions, role_permissions }) {
     return {
-        buttons: current_user.data.menu.buttons,
         companies,
         current_user,
         permissions,
