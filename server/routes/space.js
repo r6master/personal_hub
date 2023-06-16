@@ -530,6 +530,10 @@ module.exports = (app) => {
       result.notes = resultNotes;
       result.agora = tokenInfo;
 
+      //assigned groups
+      const group_result = await query.get_space_assigned_groups(space_id);
+      result.info.assigned_groups = group_result.rowCount > 0 ? group_result.rows.map(d=>d.group_id) : null;
+
       return res.status(201).send({
         is_success: true,
         result: result,

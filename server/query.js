@@ -733,6 +733,15 @@ const query = {
     );
   },
 
+  get_space_assigned_groups:(space_id) =>
+  pool.query(
+    `SELECT group_id
+    FROM space_group
+    WHERE space_id = $1
+    ORDER BY group_id;`,
+    [space_id]
+  ),
+
   get_guide_list: ({
     user_id,
     type,
