@@ -69,7 +69,7 @@ module.exports = app => {
 
   app.post("/api/request_verification", async (req, res) => {
     let role_id;
-    const { email } = req.body;
+    const { email, url } = req.body;
     const domain = email.split("@")[1];
     const company_data = await query.get_company_id_by_domain(domain);
     const user_data = await query.get_user_by_value("email", email);
@@ -95,7 +95,7 @@ module.exports = app => {
         if (err)
           return res.status(200).send({ is_success: false, message: err });
         try {
-          await notification.sendEmailVerification(email, token);
+          await notification.sendEmailVerification(email, token, url);
           
           logger.info(`Verification email sent: ${email}`);
           return res

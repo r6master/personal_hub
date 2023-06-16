@@ -79,7 +79,7 @@ module.exports = app => {
   });
 
   app.post('/api/reset_password', async (req, res) => {
-    const { email, first_name } = req.body;
+    const { email, first_name, url } = req.body;
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0)
@@ -94,7 +94,7 @@ module.exports = app => {
       async (err, token) => {
         if (err) return res.status(400).send(err);
         try {
-          await notification.sendPasswordReset(email, token);
+          await notification.sendPasswordReset(email, token, url);
 
           logger.info(`Reset password email sent: ${email}`);
           return res

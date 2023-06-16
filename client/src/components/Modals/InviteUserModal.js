@@ -33,6 +33,7 @@ class AssignUserModal extends Component {
         }
 
         const formData = {
+            url: window.location.hostname,
             email: this.state.email,
             company_id: this.props.current_user.data.is_system_admin
                 ? this.props.selectedCompanyId

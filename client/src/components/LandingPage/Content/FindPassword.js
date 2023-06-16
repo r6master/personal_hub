@@ -33,7 +33,8 @@ const FindPassword = props => {
 
     const handlePasswordReset = async e => {
         const request = await axios.post('/api/reset_password', {
-            email
+            email,
+            url: window.location.hostname
         });
 
         if (request.data.message === 'Error: Email not found') {
