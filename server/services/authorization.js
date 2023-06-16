@@ -45,24 +45,20 @@ const getAccessibleFeature = async (moduleID, userID) => {
 
 const getAccessiblePrivacyLevel = async (companyID, userID, isAdmin) => {
   try {
-    if (companyID) {
-      const assigned_groups = isAdmin
-        ? await query.get_admin_user_assigned_groups(companyID)
-        : await query.get_user_assigned_groups(userID);
-      const space_privacy_levels = await query.get_company_space_privacy_level(
-        companyID
-      );
-      const content_privacy_levels =
-        await query.get_company_content_privacy_level(companyID);
+    const assigned_groups = isAdmin
+      ? await query.get_admin_user_assigned_groups(companyID)
+      : await query.get_user_assigned_groups(userID);
+    const space_privacy_levels = await query.get_company_space_privacy_level(
+      companyID
+    );
+    const content_privacy_levels =
+      await query.get_company_content_privacy_level(companyID);
 
-      return {
-        assigned_groups: assigned_groups.rows,
-        space_privacy_levels: space_privacy_levels.rows,
-        content_privacy_levels: content_privacy_levels.rows,
-      };
-    } else {
-      return null;
-    }
+    return {
+      assigned_groups: assigned_groups.rows,
+      space_privacy_levels: space_privacy_levels.rows,
+      content_privacy_levels: content_privacy_levels.rows,
+    };
   } catch (error) {
     logger.error(error.message);
     throw error;
