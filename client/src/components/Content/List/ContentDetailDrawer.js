@@ -213,6 +213,7 @@ function ContentDetailDrawer(props) {
     };
 
     const handleChangePrivacyLevel = prop => {
+        if (Object.keys(prop).length === 0) return;
         setPrivacyLevel({
             id: prop.type,
             level: prop.name,
@@ -570,14 +571,14 @@ function ContentDetailDrawer(props) {
                                     </div>
                                 ) : null}
                             </div>
-                            {isEditPossible ? (
+                            {/* {isEditPossible ? (
                                 <div className="SettingButton" onClick={handleAccessSettingOpen}>
                                     <UsersMore size={16} />
                                     <span className="ButtonText4" style={{ color: '#000000' }}>
                                         Access Setting
                                     </span>
                                 </div>
-                            ) : null}
+                            ) : null} */}
                         </div>
                         <hr className="Divider" />
                         <div className="FileContainer">
