@@ -26,7 +26,7 @@ const TermsOfService = props => {
                 product.
             </Typography>
             <ul>
-                <li>zinnoHub : user, group, guide and check list management system</li>
+                <li>zinnoSPACE : user, group, guide and check list management system</li>
                 <li>zinnoStudio : ARC(Augmented Reality) create tool</li>
                 <li>zinnoViewer : ARC view and presentation tool</li>
                 <li>Intellian : check list and job report tool</li>

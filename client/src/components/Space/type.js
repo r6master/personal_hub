@@ -1,6 +1,8 @@
 import * as ColorTypes from '../Common/Style/ColorType';
 import { convertHexToRGBA } from '../../utils/convertColor';
 
+// Space View
+
 export const QUICK_CAPTURE_TOOL = 'quick_capture';
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
@@ -201,3 +203,95 @@ export const CONTENT_TITLE = content => {
             return content.info.title;
     }
 };
+
+// Space List
+
+export const COLUMNS = [
+    {
+        id: 'title',
+        label: 'Title',
+        minWidth: 131,
+        width: '27%',
+        align: 'left',
+    },
+    {
+        id: 'company_name',
+        label: 'Company',
+        minWidth: 80,
+        width: '23%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Host',
+        minWidth: 40,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'time_created',
+        label: 'Created at',
+        minWidth: 73,
+        width: '15%',
+        align: 'left',
+    },
+    {
+        id: 'users',
+        label: 'Participants',
+        minWidth: 168,
+        width: '15%',
+        align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 32,
+        width: '5%',
+        align: 'center',
+    },
+];
+
+export const CUSTOM_COLUMNS = [
+    {
+        id: 'title',
+        label: 'Project Name',
+        minWidth: 90,
+        width: '27%',
+        align: 'left',
+    },
+    {
+        id: 'attribute',
+        label: 'Attribute',
+        minWidth: 130,
+        width: '23%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Manager',
+        minWidth: 60,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'time_created',
+        label: 'Created at',
+        minWidth: 70,
+        width: '15%',
+        align: 'left',
+    },
+    {
+        id: 'users',
+        label: 'Participants',
+        minWidth: 168,
+        width: '15%',
+        align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 32,
+        width: '5%',
+        align: 'center',
+    },
+];

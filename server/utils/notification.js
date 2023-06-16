@@ -116,7 +116,7 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_na
 
 
 async function sendHUBInvitation(senderCompanyName, receiverEmail) {
-    const subject = 'zinnoHUB invitation'
+    const subject = 'zinnoSPACE invitation'
 
     try {
         // send email
@@ -127,16 +127,16 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail) {
                 from: defaultEmailAddress,
                 to: receiverEmail,
                 html: `
-                    <p>${senderCompanyName} sent you an invitation to join zinnoHUB.</p>
+                    <p>${senderCompanyName} sent you an invitation to join zinnoSPACE.</p>
                     <p>Click the link below to create your account and get started.</p>
                     <a href='${config.server_address}' style='text-decoration: none; color: white'>
                     <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-                        GO TO ZINNOHUB
+                        GO TO zinnoSPACE
                     </button>
                     </a>
                     <p>If you were not expecting an inivitation from ${senderCompanyName}, you can discard this email.</p>
                     <p>Thank you,</p>
-                    <p>Your zinnoHUB team.</p>
+                    <p>Your zinnoSPACE team.</p>
                 `
             }
             await sendEmail(emailNoti);
@@ -149,7 +149,7 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail) {
 }
 
 async function sendEmailVerification(receiverEmail, token) {
-    const subject = 'Please verify your email for zinnoHUB'
+    const subject = 'Please verify your email for zinnoSPACE'
 
     try {
         // send email
@@ -169,7 +169,7 @@ async function sendEmailVerification(receiverEmail, token) {
                     </a>
                     <p>If you didn't ask for verification, you can discard this email.</p>
                     <p>Thank you,</p>
-                    <p>Your zinnoHUB team</p>
+                    <p>Your zinnoSPACE team</p>
                 `
             }
             await sendEmail(emailNoti);
@@ -182,7 +182,7 @@ async function sendEmailVerification(receiverEmail, token) {
 }
 
 async function sendPasswordReset(receiverEmail, token) {
-    const subject = 'Please verify your email for zinnoHUB'
+    const subject = 'Please verify your email for zinnoSPACE'
 
     try {
         // send email
@@ -200,7 +200,7 @@ async function sendPasswordReset(receiverEmail, token) {
                     </a>
                     <p>If you didn't ask to reset your password, you can discard this email.</p>
                     <p>Thank you,</p>
-                    <p>Your zinnoHUB team.</p>
+                    <p>Your zinnoSPACE team.</p>
                 `
             }
             await sendEmail(emailNoti);

@@ -31,7 +31,7 @@ export const COLUMN_LIST = [
     {
         id: 'time_created',
         label: 'Uploaded at',
-        minWidth: 75,
+        minWidth: 84,
         width: '10%',
         align: 'left',
     },

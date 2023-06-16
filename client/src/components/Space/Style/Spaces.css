@@ -79,19 +79,28 @@
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   } */
-  
-  .SpacesMainLayout .CreatePlusBtn {
-    float: right;
-    padding: 0.25rem;
-    display: flex;
-    margin-right: 8px;
-  }
+
+.SpacesMainLayout .CreatePlusBtn {
+  float: right;
+  padding: 0.25rem;
+  display: flex;
+  margin-right: 8px;
+}
 
 .SpacesHeaderBottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
+}
+
+.SpacesHeaderBottom .SpaceFilterContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 8px;
+    margin-right: 16px;
 }
 
 .SpacesViewMode {
@@ -157,8 +166,33 @@
   width: 100%;
   flex-direction: column;
   align-items: flex-start;
-
   gap: 8px;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    width: 100%;
+    justify-content: flex-start;
+    align-items: flex-start;
+    color: #4C4C4C;
+}
+s
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
+    white-space: nowrap;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceMachine {
+    white-space: pre-line;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.SpaceInfoModal .SpaceInfos .SpaceAttribute .AttributeSeparator {
+    display: flex;
+    justify-content: center;
+    width: 12px;
 }
 
 .SpaceInfoModal label {
@@ -409,7 +443,7 @@
 }
 
 .CreateModal .RadioLayout {
-  padding-top: 2rem;
+  padding-top: 24px;
   width: 100%;
 }
 
@@ -419,7 +453,8 @@
 
 .PrivacyLevelSettingLabel {
   display: flex;
-  margin-bottom: 1.5rem;
+  margin-top: 32px;
+  margin-bottom: 24px;
 }
 
 .PrivacyDescription {
@@ -463,7 +498,6 @@
   cursor: pointer;
   height: 0;
   width: 0;
-
 }
 
 .PrivacyLabel {
@@ -515,6 +549,37 @@
   height: 8px;
   border-radius: 50%;
   background: #FFFFFF;
+}
+
+.CustomPrivacyLevel {
+  display: flex;
+  flex-direction: column;
+}
+
+.CustomPrivacyLevel .Title {
+  color: #4C4C4C;
+}
+
+.CustomPrivacyLevel .ComboFrame {
+  margin-top: 8px;
+  margin-left: 2px;
+}
+
+.CustomPrivacyLevel .Description {
+  color: #B2B2B2;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.CustomPrivacyLevel .TreeConatiner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 8px;
+  width: 589px;
+  height: 280px;
+  border: 1px solid #E6E6E6;
+  border-radius: 4px;
 }
 
 /*END Create Space Modal*/
@@ -653,6 +718,36 @@
 }
 
 /* End Spaces Modal*/
+
+/* Lobby Table */
+.PrivacyIcon {
+  margin-top: 8px
+}
+
+.SpaceAttribute {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 16px;
+    align-items: center;
+}
+
+.SpaceAttribute .Separator {
+    width: 6px;
+}
+
+.SpaceAttribute .Customer {
+    width: 80px;
+    min-width: 33px;
+}
+
+.SpaceAttribute .Machine {
+    color: #7F7F7F;
+    max-width: 310px;
+}
+
+
+/* End Lobby Table */
 
 @media(max-width: 1536px) {
 

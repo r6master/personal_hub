@@ -15,16 +15,13 @@ const CompanyFilterDropdown = props => {
     const { onChange, defaultValue, isExcludeAll } = props;
 
     React.useEffect(() => {
+        if (!companies || companies.length === 0) {
+            fetchCompanies(isExcludeAll);
+        }
         return () => {
             dispatch(resetCompanies());
         };
     }, []);
-
-    React.useEffect(() => {
-        if (!companies || companies.length === 0) {
-            fetchCompanies(isExcludeAll);
-        }
-    }, [companies]);
 
     const fetchCompanies = async isExcludeAll => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());

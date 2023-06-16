@@ -3,7 +3,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { getBase64Async } from '../../../utils/getBase64Async';
 import { checkTokenExpire } from '../../../utils/auth';
 import numberFormatter from '../../../utils/numberFormatter';
 
@@ -15,9 +14,7 @@ import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
-
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-
 import axios from 'axios';
 import PrivateLevel from '../../Common/Icon/PrivateLevel';
 import GroupLevel from '../../Common/Icon/GroupLevel';
@@ -383,7 +380,6 @@ function ContentDetailDrawer(props) {
                                         item={privacyLevelItem}
                                         value={privacyLevel.id ? privacyLevel.id : null}
                                         onChange={handleChangePrivacyLevel}
-                                        clear={false}
                                     />
                                     {privacyLevel.description ? (
                                         <span className="Caption1 PrivacyLevelDescription">
@@ -492,6 +488,28 @@ function ContentDetailDrawer(props) {
         </div>
     );
 
+    const renderAttributes = () => {
+        let parent = [];
+        let child = [];
+        let result = []
+        for (let attribute of content.attributes) {
+            if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
+                result.push(<div>{parent[0]} | {child.join(',')}</div>);
+                parent = []
+                child = [];
+            }
+            parent.push(attribute.split('|')[0]);
+            child.push(attribute.split('|')[1]);
+        }
+        result.push(<div>{parent[0]} | {child.join(',')}</div>);
+
+        return (
+            <div>
+                {result}
+            </div>
+        );
+    };
+
     return (
         <>
             {content && (
@@ -573,36 +591,42 @@ function ContentDetailDrawer(props) {
                                     (content.type === 'bundle' ? '' : 'FileDetail')
                                 }
                             >
-                                <div className="Body2" style={{ color: '#4C4C4C' }}>
-                                    File details
-                                </div>
+                                <div className="Body_14pt FileDetailTitle">File details</div>
                                 <div className="FileDetailContent">
                                     <div className="FileLabel">
-                                        <span className="Body2">Type:</span>
-                                        <span className="Body2">Size:</span>
-                                        <span className="Body2">Uploaded at:</span>
-                                        <span className="Body2">Download:</span>
+                                        <span className="Body_14pt">Type:</span>
+                                        <span className="Body_14pt">Size:</span>
+                                        <span className="Body_14pt">Uploaded at:</span>
+                                        <span className="Body_14pt">Download:</span>
                                     </div>
                                     <div className="FileValue">
-                                        <span className="Body2">{content.type}</span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">{content.type}</span>
+                                        <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
                                                 : numberFormatter(content.size)}
                                         </span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}
                                         </span>
-                                        <span className="Body2">
+                                        <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
                                                 : content.download_count}
                                         </span>
                                     </div>
                                 </div>
+                                {content.attributes ? (
+                                    <>
+                                        <div className="Body_14pt FileDetailTitle">Attribute</div>
+                                        <div className="Body_14pt FileAttribute">
+                                            {renderAttributes()}
+                                        </div>
+                                    </>
+                                ) : null}
                             </div>
                             <div className="ContentDetailItem ContentDescription">
-                                <div className="Body2" style={{ color: '#4C4C4C' }}>
+                                <div className="Body_14pt" style={{ color: '#4C4C4C' }}>
                                     Description
                                 </div>
                                 <TextareaAutosize

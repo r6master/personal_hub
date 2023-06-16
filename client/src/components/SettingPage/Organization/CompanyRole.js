@@ -242,7 +242,6 @@ class CompanyRole extends Component {
                 render: ({ id, name }) => (
                     <DebounceInput
                         disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 6223) &&
                             name !== 'Company Admin'
                                 ? false
                                 : true
@@ -267,11 +266,6 @@ class CompanyRole extends Component {
                 render: ({ id, description }) => (
                     <DebounceInput
                         className={`ant-input ${styles.DescriptionInput}`}
-                        disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 6223)
-                                ? false
-                                : true
-                        }
                         debounceTimeout={300}
                         value={description || ''}
                         onChange={e => {
@@ -292,7 +286,6 @@ class CompanyRole extends Component {
                     <Checkbox
                         checked={is_default}
                         disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 6223) &&
                             name !== 'Company Admin'
                                 ? false
                                 : true
@@ -319,9 +312,6 @@ class CompanyRole extends Component {
     renderActions() {
         return [
             {
-                disabled: this.props.buttons.find(({ feature_id }) => feature_id === 6222)
-                    ? false
-                    : true,
                 icon: 'add',
                 iconProps: { style: { color: '#1890ff' } },
                 tooltip: 'Add Role',
@@ -371,7 +361,6 @@ class CompanyRole extends Component {
                         icon="save"
                         loading={this.state.isSavingCompanyRoleInfo}
                         disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 6223) &&
                             this.state.isModifyingCompanyRoleInfo
                                 ? false
                                 : true
@@ -395,11 +384,6 @@ class CompanyRole extends Component {
                         onClose={this.handleMenuClose}
                     >
                         <MenuItem
-                            disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 6224)
-                                    ? false
-                                    : true
-                            }
                             className={styles.WarningText}
                             onClick={this.handleDeleteRole}
                         >
@@ -503,7 +487,6 @@ function mapStateToProps({ companies, company_roles, current_user }) {
         companies,
         company_roles,
         current_user,
-        buttons: current_user.data.menu.buttons,
         default_role_count: company_roles.data.filter(({ is_default }) => is_default).length,
     };
 }

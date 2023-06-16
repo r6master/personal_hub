@@ -4,7 +4,6 @@ import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
-import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
@@ -62,11 +61,6 @@ const Spaces = props => {
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
 
     useEffect(() => {
         if (document.body.clientHeight <= 820) {

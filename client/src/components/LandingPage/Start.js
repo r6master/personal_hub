@@ -76,7 +76,6 @@ const Start = props => {
                             className="Headline"
                             id="SignIn"
                             onClick={handleChangePage(types.PAGE_TYPE.signIn)}
-                            // onClick={handleChangePage(types.PAGE_TYPE.signIn)}
                         >
                             Sign In
                         </button>

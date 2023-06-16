@@ -55,6 +55,7 @@ function validateFilter(input, isUpperCase) {
 
   try {
     if (
+      input != 'undefined' &&
       input != undefined &&
       input != "null" &&
       input != "NULL" &&

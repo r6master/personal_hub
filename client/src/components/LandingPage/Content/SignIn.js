@@ -67,7 +67,7 @@ const SignIn = props => {
     const renderContents = (
         <article style={{ margin: '1rem 3rem' }}>
             <Typography>
-                Your access to zinnoHUB has been denied because your administrator has suspended
+                Your access to zinnoSPACE has been denied because your administrator has suspended
                 your account. Please contact the system administrator.
             </Typography>
         </article>
@@ -85,7 +85,7 @@ const SignIn = props => {
             const formData = {
                 email: email.toLowerCase().trim(),
                 password: password.trim(),
-                module_name: 'zinnoHUB',
+                module_name: 'web',
                 // ip_address: ipAddress.data,
                 mac_address: null,
             };

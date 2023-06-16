@@ -2,9 +2,9 @@ import axios from 'axios';
 import jwt_decode from 'jwt-decode';
 
 const refreshInterval = 5 * 60 * 1000; // 5min
-const MENU = '__ZINNOHUB_MENU__';
-const TOKEN = '__ZINNOHUB_TOKEN__';
-const REFRESH_TOKEN = '__ZINNOHUB_REFRESHTOKEN__';
+const MENU = '__ZINNOSPACE_MENU__';
+const TOKEN = '__ZINNOSPACE_TOKEN__';
+const REFRESH_TOKEN = '__ZINNOSPACE_REFRESHTOKEN__';
 
 export const setMenu = value => {
     let settingValue;
@@ -24,19 +24,19 @@ const fetchMenu = () => {
 
 export const extractMenuStructure = () => {
     const menus = fetchMenu();
-    let level_1_menus,
-        level_2_menus,
-        level_3_menus,
+    let main_menus,
+        side_menus,
+        sub_menus,
         buttons = null;
 
     if (Array.isArray(menus)) {
-        level_1_menus = menus.filter(d => d.type === 'MENU_L1');
-        level_2_menus = menus.filter(d => d.type === 'MENU_L2');
-        level_3_menus = menus.filter(d => d.type === 'MENU_L3');
+        main_menus = menus.filter(d => d.type === 'MAIN_MENU');
+        side_menus = menus.filter(d => d.type === 'SIDE_MENU');
+        sub_menus = menus.filter(d => d.type === 'SUB_MENU');
         buttons = menus.filter(d => d.type === 'BUTTON');
     }
 
-    return { level_1_menus, level_2_menus, level_3_menus, buttons };
+    return { main_menus, side_menus, sub_menus, buttons };
 };
 
 export const extractMenuByNames = (targetMenu, featureNames) => {

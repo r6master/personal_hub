@@ -229,7 +229,7 @@ module.exports = app => {
             }
 
             await query.init_company_setting(new_company.rows[0].id);
-            await query.save_company_group(new_company.rows[0].id, 1, '');
+            // await query.save_company_group(new_company.rows[0].id, 1, '');
             logger.info(`Company created: ${new_company.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
@@ -341,6 +341,28 @@ module.exports = app => {
                 });
         } catch (err) {
             logger.error(`Error while deleting company ${id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
+        }
+    });
+
+    app.get('/api/company_landing_page_path', async (req, res) => {
+        try {
+            const {
+                url
+            } = req.query;
+            const companyLandingPageInfo = await query.get_company_custom_landing_info(url);
+
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    result: companyLandingPageInfo.rows[0].path,
+                    message: ``
+                });
+        } catch (err) {
             return res.status(200).send({
                 is_success: false,
                 message: err.message

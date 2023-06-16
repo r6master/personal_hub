@@ -87,6 +87,7 @@ require('./server/routes/user_group')(app);
 require('./server/routes/user_role')(app);
 require('./server/routes/assign_user')(app);
 require('./server/routes/space')(app);
+require('./server/routes/space_attributed')(app);
 require('./server/routes/inapp_notification')(app);
 require('./server/routes/plan')(app);
 require('./server/routes/note')(app);

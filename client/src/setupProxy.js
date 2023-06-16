@@ -29,4 +29,15 @@ module.exports = app => {
             ws: true,
         }),
     );
+    app.use(
+        createProxyMiddleware(
+            [
+                '/landing_page',
+            ],
+            {
+                target: 'http://localhost:3001',
+                changeOrigin: true,
+            },
+        ),
+    );
 };

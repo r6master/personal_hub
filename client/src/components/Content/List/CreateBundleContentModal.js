@@ -535,7 +535,6 @@ const CreateBundleContentModal = props => {
                     item={privacyLevelItemList}
                     value={values.privacy_level ? values.privacy_level.type : null}
                     onChange={handleChangePrivacyLevel}
-                    clear={false}
                 />
                 {values.privacy_level ? (
                     <div className="Caption1 PrivacyLevelDescription">

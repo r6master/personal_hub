@@ -1,5 +1,5 @@
 const query = require("../query");
-const { checkModuleAccessibility, getAccessibleFeature } = require('../services/authorization');
+const { checkModuleAccessibility, getAccessibleFeature, getAccessiblePrivacyLevel } = require('../services/authorization');
 const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
@@ -80,7 +80,10 @@ module.exports = app => {
     app.put("/api/login_v2", AUTHENTICATE_LOCAL, async (req, res) => {
         const {
             id,
-            email
+            email,
+            company_id,
+            is_system_admin,
+            is_company_admin
         } = req.user;
         let {
             module_name,
@@ -104,7 +107,9 @@ module.exports = app => {
             const moduleID = await checkModuleAccessibility(module_name, id);
 
             //2. retrieve features
-            const featureList = await getAccessibleFeature(id);
+            const featureList = await getAccessibleFeature(moduleID, id);
+            const isAdmin = is_company_admin || is_system_admin ? true : false
+            const {assigned_groups, space_privacy_levels, content_privacy_levels} = await getAccessiblePrivacyLevel(company_id, id, isAdmin);
 
             //TOKEN ISSUING STAGE
             const {
@@ -147,6 +152,9 @@ module.exports = app => {
                 token,
                 refresh_token: refreshToken,
                 feature_list: featureList,
+                assigned_groups,
+                space_privacy_levels,
+                content_privacy_levels,
                 message: "",
             });
         } catch (error) {
@@ -206,7 +214,7 @@ module.exports = app => {
             const moduleID = await checkModuleAccessibility(module_name, id);
 
             //2. retrieve features
-            const featureList = await getAccessibleFeature(id);
+            const featureList = await getAccessibleFeature(module_name, id);
 
             //TOKEN ISSUING STAGE
             const {
@@ -241,7 +249,7 @@ module.exports = app => {
 
             logger.info(`${req.user.email} logged in`);
 
-            if (module_name === "zinnoHUB") {
+            if (module_name === "glass") {
                 return res.redirect(
                     url.format({
                         pathname: "/",

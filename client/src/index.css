@@ -52,6 +52,13 @@ body {
 }
 
 /* Typography Style */
+.Headings_H1 {
+  font-family: Inter;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 54px;
+}
+
 .Headings_H2 {
   font-family: 'Inter';
   font-size: 32px;
@@ -66,6 +73,7 @@ body {
   line-height: 28px;
 }
 
+
 .Headings_H6 {
   font-family: 'Inter';
   font-size: 16px;
@@ -73,11 +81,58 @@ body {
   line-height: 22px;
 }
 
+.Body_16pt {
+  font-family: 'Inter';
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.Stylized_Caption1 {
+  font-family: 'Inter';
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+
 .Stylized_Caption2 {
-  font-family: Inter;
+  font-family: 'Inter';
   font-size: 10px;
   font-weight: 400;
   line-height: 12px;
+}
+
+.Body_14pt {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.Body_16pt {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.Label_L1 {
+  font-family: Inter;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 21px;
+  letter-spacing: 0px;
+  text-align: center;
+}
+
+.Label_L3 {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 24px;
 }
 
 .LargeTitle {
@@ -129,10 +184,9 @@ body {
 
 .InputText {
   font-family: 'Inter';
-  font-style: normal;
+  font-size: 15px;
   font-weight: 400;
-  font-size: 0.938rem;
-  line-height: 1.277rem;
+  line-height: 24px;
 }
 
 .Body1 {

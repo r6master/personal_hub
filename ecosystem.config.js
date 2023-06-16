@@ -1,6 +1,6 @@
 module.exports = {
     apps: [{
-            name: "zinnoHUB-Server",
+            name: "zinnoSPACE-Server",
             script: "./app.js",
             watch: ["server", "config"],
             // Delay between restart
@@ -14,7 +14,7 @@ module.exports = {
             }
         },
         {
-            name: "zinnoHUB-Client",
+            name: "zinnoSPACE-Client",
             script: "npx serve -s ./client/build",
             watch: ["client", "config"],
             // Delay between restart

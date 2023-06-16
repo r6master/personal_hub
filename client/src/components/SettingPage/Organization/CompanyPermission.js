@@ -178,7 +178,6 @@ class CompanyPermission extends Component {
                         </div>
                         <Button
                             disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 6232) &&
                                 (this.state.isChanged || this.state.isSaving)
                                     ? false
                                     : true
@@ -215,19 +214,19 @@ class CompanyPermission extends Component {
                 render: ({ name, type }) => {
                     let containerClassName;
                     let iconClassName;
-                    if (type === 'module') {
+                    if (type === 'MODULE') {
                         containerClassName = styles.Module;
                         iconClassName = styles.ModuleIcon;
                     }
-                    if (type === 'MENU_L1') {
+                    if (type === 'MAIN_MENU') {
                         containerClassName = styles.MenuL1;
                         iconClassName = styles.MenuL1Icon;
                     }
-                    if (type === 'MENU_L2') {
+                    if (type === 'SIDE_MENU') {
                         containerClassName = styles.MenuL2;
                         iconClassName = styles.MenuL2Icon;
                     }
-                    if (type === 'MENU_L3') {
+                    if (type === 'SUB_MENU') {
                         containerClassName = styles.MenuL3;
                         iconClassName = styles.MenuL3Icon;
                     }
@@ -265,11 +264,6 @@ class CompanyPermission extends Component {
                         return (
                             <Checkbox
                                 defaultChecked={false}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 6232)
-                                        ? false
-                                        : true
-                                }
                                 value={id}
                                 onChange={e =>
                                     this.handlePermissionSelect({
@@ -323,7 +317,6 @@ class CompanyPermission extends Component {
 
 function mapStateToProps({ companies, current_user, permissions, role_permissions }) {
     return {
-        buttons: current_user.data.menu.buttons,
         companies,
         current_user,
         permissions,

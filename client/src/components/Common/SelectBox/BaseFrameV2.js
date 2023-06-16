@@ -1,35 +1,17 @@
 import * as React from 'react';
 import '../Style/Common.css';
 import ChevronDownIcon from '../Icon/ChevronDown';
-import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const {
-        title,
-        item,
-        onChange,
-        borderRadius,
-        color,
-        value,
-        arrowColor,
-        arrowClickColor,
-        clear,
-        isRefresh
-    } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
     const [anchorEl, setAnchorEl] = React.useState(null);
-    const [isClear, setIsClear] = React.useState(true);
-
-    let arrowDefaultColor = '#9E9EA7';
-    let arrowClickDefaultColor = '#FFFFFF';
 
     React.useEffect(() => {
-        if (arrowColor) arrowDefaultColor = arrowColor;
-        if (arrowClickColor) arrowClickDefaultColor = arrowClickColor;
         return () => {
             setSelectionItem({});
         };
@@ -40,12 +22,8 @@ const BaseFrame = props => {
     }, [isRefresh]);
 
     React.useEffect(() => {
-        setIsClear(clear);
-    }, [clear]);
-
-    React.useEffect(() => {
         if (value) setSelectionItem(item.find(element => element.type === value));
-    }, [value]);
+    }, [item, value]);
 
     const handleChangeSelect = value => {
         setSelectionItem(value);
@@ -57,9 +35,6 @@ const BaseFrame = props => {
         let result = 'SelectBox';
         if (isOpen) {
             result = result + ' On';
-        }
-        if (selectionItem.name && title !== selectionItem.name && isClear !== false) {
-            result = result + ' Selected';
         }
         return result;
     };
@@ -77,13 +52,21 @@ const BaseFrame = props => {
     const renderOptions = () => {
         if (!item) return;
 
-        let result = [];
+        let result = [
+            {
+                title: <label className="Label_L3 FilterDefaultValue">All {title}</label>,
+                onClick: () => {
+                    setSelectionItem({});
+                    if (onChange) onChange({});
+                },
+            },
+        ];
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (
-                    <div key={i}>
-                        <label className="Body1">{item[i].name}</label>
-                    </div>
+                    <label className="Body1" key={i}>
+                        {item[i].name}
+                    </label>
                 ),
                 onClick: () => handleClick(item[i]),
             });
@@ -107,31 +90,11 @@ const BaseFrame = props => {
                 }}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
-                    {selectionItem.name ? selectionItem.name : title}
+                    {selectionItem && selectionItem.name ? selectionItem.name : title}
                 </label>
-                {!selectionItem.name ? (
-                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon
-                            color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor}
-                        />
-                    </div>
-                ) : isClear === false ? (
-                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon
-                            color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor}
-                        />
-                    </div>
-                ) : (
-                    <SearchClearButton
-                        size={16}
-                        onClick={e => {
-                            e.stopPropagation();
-                            setSelectionItem({});
-
-                            if (onChange) onChange({});
-                        }}
-                    />
-                )}
+                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                    <ChevronDownIcon color="#28293D" />
+                </div>
             </button>
             {item && (
                 <OptionDropDown

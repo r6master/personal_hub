@@ -14,7 +14,6 @@ import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
 import {
-    extractMenuByNames,
     extractMenuByID,
     setToken,
     setRefreshToken,
@@ -60,9 +59,9 @@ const TopMenu = props => {
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
 
-    const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
-    const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
-    const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
+    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
+    const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
+    const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
@@ -74,8 +73,6 @@ const TopMenu = props => {
     const [isQROpen, setIsQROpen] = React.useState(false);
     const [qr, setQr] = React.useState(null);
 
-    const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
-
     const qrRef = React.useRef(null);
 
     React.useEffect(() => {
@@ -83,11 +80,11 @@ const TopMenu = props => {
     }, []);
 
     React.useEffect(() => {
-        const currentPath = commonTypes.menu.find(element => {
+        const currentMenu = mainMenus.find(element => {
             return location.pathname === element.url;
         });
-        if (currentPath) {
-            setActivateMenu(currentPath.type);
+        if (currentMenu) {
+            setActivateMenu(currentMenu.feature_id);
         } else setActivateMenu(null);
     }, [location.pathname]);
 
@@ -111,7 +108,7 @@ const TopMenu = props => {
         const request = await axios.get(`/api/qr?id=${id}`, await checkTokenExpire());
         let { is_success, result } = request.data;
         if (is_success) {
-            setQr(result + '&module_name=zinnoHUB');
+            setQr(result + '&module_name=glass');
         }
         return is_success;
     };
@@ -133,31 +130,31 @@ const TopMenu = props => {
         };
     }, []);
 
-    const handleMenuClick = (menuType, url) => {
-        setActivateMenu(menuType);
+    const handleMenuClick = (menuID, url) => {
+        setActivateMenu(menuID);
         history.push(url);
     };
 
-    const handleClick = (event, feature_name) => {
+    const handleClick = (event, feature_id) => {
         setAnchorEl(event.currentTarget);
-        handleTooltipStatus(false, feature_name);
-        switch (feature_name) {
-            case 'Setting':
+        handleTooltipStatus(false, feature_id);
+        switch (feature_id) {
+            case commonTypes.MENU_SETTING:
                 return setOpenMenu({ ...openMenu, isSettingMenu: true });
-            case 'Notification':
+            case commonTypes.MENU_NOTIFICATION:
                 return setOpenMenu({ ...openMenu, isNotificationMenu: true });
-            case 'My':
+            case commonTypes.MENU_PROFILE:
                 return setOpenMenu({ ...openMenu, isMyMenu: true });
         }
     };
 
-    const handleTooltipStatus = (value, name) => {
-        switch (name) {
-            case 'Setting':
+    const handleTooltipStatus = (value, id) => {
+        switch (id) {
+            case commonTypes.MENU_SETTING:
                 return setOpenTooltip({ ...openTooltip, setting: value });
-            case 'Notification':
+            case commonTypes.MENU_NOTIFICATION:
                 return setOpenTooltip({ ...openTooltip, notification: value });
-            case 'My':
+            case commonTypes.MENU_PROFILE:
                 return setOpenTooltip({ ...openTooltip, profile: value });
         }
     };
@@ -181,16 +178,9 @@ const TopMenu = props => {
         }
     };
 
-    const renderIcon = (active, name) => {
-        switch (name) {
-            case 'Space':
-                if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
-                else return <SpaceInactive size={16} color={'#2D3E60'} />;
-
-            case 'Content':
-                if (active) return <ContentActive size={16} color={'#2D3E60'} />;
-                else return <ContentInactive size={16} color={'#2D3E60'} />;
-        }
+    const renderIcon = (active) => {        
+        if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
+        else return <SpaceInactive size={16} color={'#2D3E60'} />;
     };
 
     const renderNotificationMenu = (feature_id, feature_name) => {
@@ -199,15 +189,15 @@ const TopMenu = props => {
                 <StyledToolTip
                     title="Notification"
                     open={openTooltip.notification}
-                    onOpen={() => handleTooltipStatus(true, feature_name)}
-                    onClose={() => handleTooltipStatus(false, feature_name)}
-                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
-                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                    onOpen={() => handleTooltipStatus(true, feature_id)}
+                    onClose={() => handleTooltipStatus(false, feature_id)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_id)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_id)}
                 >
                     <div
                         className="MenuIcon"
                         onClick={e => {
-                            handleClick(e, feature_name);
+                            handleClick(e, feature_id);
                         }}
                     >
                         <NotificationIcon isRemain={isRemain} />
@@ -261,21 +251,21 @@ const TopMenu = props => {
         window.location.href = '/';
     };
 
-    const renderMyMenu = (feature_id, feature_name) => {
+    const renderMyMenu = (feature_id) => {
         return (
             <React.Fragment key={feature_id}>
                 <StyledToolTip
                     title="Profile"
                     open={openTooltip.profile}
-                    onOpen={() => handleTooltipStatus(true, feature_name)}
-                    onClose={() => handleTooltipStatus(false, feature_name)}
-                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
-                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                    onOpen={() => handleTooltipStatus(true, feature_id)}
+                    onClose={() => handleTooltipStatus(false, feature_id)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_id)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_id)}
                 >
                     <div
                         className="ProfileIcon ButtonText3"
                         onClick={e => {
-                            handleClick(e, feature_name);
+                            handleClick(e, feature_id);
                         }}
                     >
                         {current_user.id && (
@@ -343,43 +333,34 @@ const TopMenu = props => {
     };
 
     const renderSubMenu = feature_id => {
-        const subMenuTitles = extractMenuByID(level2Menus, feature_id);
-        const subMenuTitleNames = subMenuTitles.map(menu => menu.feature_name);
-        let subMenuContents = [];
-        for (let i = 0; i < subMenuTitles.length; i++) {
-            let tmp = extractMenuByID(level3Menus, subMenuTitles[i].feature_id);
-            subMenuContents.push(tmp);
-        }
+        const subMenuTitles = ['Settings'];
+        let subMenuContents = subMenus.filter(element=>element.parent_id === feature_id);
         let subMenuContentNodes = [];
         for (let i = 0; i < subMenuContents.length; i++) {
-            let result = [];
-            subMenuContents[i].map(node => {
-                result.push({
-                    title: <span className="Body1">{node.feature_name}</span>,
-                    onClick: () => history.push(`${node.url}`),
-                });
+            subMenuContentNodes.push({
+                title: <span className="Body1">{subMenuContents[i].feature_name}</span>,
+                onClick: () => history.push(`${subMenuContents[i].url}`),
             });
-            subMenuContentNodes.push(result);
         }
-        return [subMenuTitleNames, subMenuContentNodes];
+        return [subMenuTitles, [subMenuContentNodes]];
     };
 
-    const renderSetting = (feature_id, feature_name) => {
+    const renderSetting = (feature_id) => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
                 <StyledToolTip
                     title="Setting"
                     open={openTooltip.setting}
-                    onOpen={() => handleTooltipStatus(true, feature_name)}
-                    onClose={() => handleTooltipStatus(false, feature_name)}
-                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
-                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                    onOpen={() => handleTooltipStatus(true, feature_id)}
+                    onClose={() => handleTooltipStatus(false, feature_id)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_id)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_id)}
                 >
                     <div
                         className="MenuIcon"
                         onClick={e => {
-                            handleClick(e, feature_name);
+                            handleClick(e, feature_id);
                             handleMenuSelect('Setting', feature_id);
                         }}
                     >
@@ -442,37 +423,40 @@ const TopMenu = props => {
                             )}
                         </button>
                         <div className="MenuContainer">
-                            {commonTypes.menu.map(element => {
-                                let active = activateMenu === element.type;
+                            {mainMenus.map(element => {
+                                let active = activateMenu === element.feature_id;
                                 return (
                                     <button
-                                        key={element.name}
+                                        key={element.feature_id}
                                         className={
                                             'Menu ' +
                                             (active ? 'ButtonText1 Active' : 'ButtonText2')
                                         }
-                                        onClick={() => handleMenuClick(element.type, element.url)}
+                                        onClick={() => handleMenuClick(element.feature_id, element.url)}
                                     >
-                                        {renderIcon(active, element.name)}
-                                        {element.name}
+                                        {renderIcon(active)}
+                                        {element.feature_name}
                                     </button>
                                 );
                             })}
                         </div>
                     </div>
                     <div className="RightContent">
-                        {userToolMenus.map(({ feature_id, feature_name }) => {
-                            switch (feature_name) {
-                                case 'Notification':
+                        {sideMenus.map(({ feature_id, feature_name }) => {
+                            switch (feature_id) {
+                                case commonTypes.MENU_NOTIFICATION:
+                                    //nofi
                                     return renderNotificationMenu(feature_id, feature_name);
-                                case 'My':
+                                case commonTypes.MENU_PROFILE:
+                                    //profile
                                     return renderMyMenu(feature_id, feature_name);
-                                case 'Setting':
+                                case commonTypes.MENU_SETTING:
+                                    //setting
                                     if (
                                         current_user.is_system_admin ||
                                         current_user.is_company_admin
                                     ) {
-                                        return renderSetting(feature_id, feature_name);
+                                        return renderSetting(feature_id);
                                     } else return null;
                                 default:
                                     return null;
