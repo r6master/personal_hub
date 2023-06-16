@@ -720,10 +720,6 @@ s
 /* End Spaces Modal*/
 
 /* Lobby Table */
-.PrivacyIcon {
-  margin-top: 8px
-}
-
 .SpaceAttribute {
     display: flex;
     flex-direction: row;
