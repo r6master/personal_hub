@@ -63,3 +63,24 @@
     border-radius: 6px;
     color: #FFFFFF;
 }
+
+@media(max-height: 850px) {
+    .WonikLanding .Header {
+        height: 80px;
+    }
+
+    .WonikLanding .Header img {
+        width: 170px;
+        height: 31.52px;
+    }
+
+    .WonikLanding .Container img {
+        width: 548.24px;
+        height: 478px;
+    }
+
+    .WonikLanding .Container {
+        padding-top: 40px;
+        padding-bottom: 0px;
+    }
+}

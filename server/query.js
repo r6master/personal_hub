@@ -313,7 +313,7 @@ const query = {
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
-            INNER JOIN (
+            LEFT OUTER JOIN (
               SELECT space_id, string_agg(path, ' | ' ORDER BY path) AS attributes
                   FROM
                   (
