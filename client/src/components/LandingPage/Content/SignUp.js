@@ -162,6 +162,7 @@ const SignUp = props => {
             await axios.post('/api/request_verification', {
                 email: formData.email,
                 first_name: formData.first_name,
+                url: window.location.hostname,
             });
             setUnVerifiedEmail(inputValues[EMAIL]);
             setVerificationModalVisible(true);

@@ -19,6 +19,7 @@ class EmailVerificationModal extends Component {
         });
         const request = await axios.post('/api/request_verification', {
             email: this.props.unVerifiedEmail,
+            url: window.location.hostname,
         });
         const { is_success } = request.data;
         if (!is_success) {
