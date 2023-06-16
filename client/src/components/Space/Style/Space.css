@@ -3267,6 +3267,7 @@ button.PenSizeFrame:nth-last-child {
     word-break: break-all;
     vertical-align: middle;
     z-index: 1;
+    font-variant: tabular-nums;
 }
 
 .Notes .ReplyInputContainer .ReplyInput::-webkit-scrollbar {
@@ -3414,6 +3415,7 @@ button.PenSizeFrame:nth-last-child {
     word-wrap: break-word;
     word-break: break-all;
     z-index: 1;
+    font-variant: tabular-nums;
 }
 
 .Notes .CustomInputContainer .NoteMentioninput::-webkit-scrollbar {

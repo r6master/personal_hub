@@ -422,7 +422,7 @@ const Notes = props => {
                         </div>
                         <div className="InfoText">
                             <label className="Caption1 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
-                            <label className="Caption2 NoteDate">{fullDateTime}</label>
+                            <label className="Caption2 NoteDate">{fullDateTime} {note.time_updated ? '(Edited)' : null}</label>
                         </div>
                         {(currentUser.id === note.create_by.id ||
                             currentUser.is_system_admin ||
