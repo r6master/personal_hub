@@ -39,7 +39,7 @@ const RenderingViewer = props => {
         setIsSplitView,
         isNoteViewOpen,
         isContentList,
-        isChat
+        isChat,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -61,9 +61,9 @@ const RenderingViewer = props => {
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
 
-    React.useEffect(()=> {
-        console.log('ischat',isChat,'isContentList',isContentList)
-    },[isChat,isContentList])
+    React.useEffect(() => {
+        console.log('ischat', isChat, 'isContentList', isContentList);
+    }, [isChat, isContentList]);
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -182,8 +182,7 @@ const RenderingViewer = props => {
             setIsSplitView(false);
         }
         applySplitStatusChange(splitContents?.content);
-    }, [splitContents,isChat,isContentList]);
-
+    }, [splitContents, isChat, isContentList]);
 
     React.useEffect(() => {
         console.log('STATE: space && space.controller');
@@ -352,7 +351,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
@@ -367,7 +366,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
@@ -389,7 +388,7 @@ const RenderingViewer = props => {
                                 getTargetScreenSize={() =>
                                     getTargetScreenSize(space.contents[i].info.id)
                                 }
-                                timeUpdateSplitScreen = {timeUpdateSplitScreen}
+                                timeUpdateSplitScreen={timeUpdateSplitScreen}
                             />
                         </div>
                     </div>,
@@ -423,7 +422,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
@@ -438,7 +437,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
@@ -458,7 +457,7 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 getTargetParentScreenSize={getTargetScreenSize}
-                                timeUpdateSplitScreen = {timeUpdateSplitScreen}
+                                timeUpdateSplitScreen={timeUpdateSplitScreen}
                             />
                         </div>
                     </div>,
@@ -493,7 +492,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                             onTouchStart={() => {
@@ -508,7 +507,7 @@ const RenderingViewer = props => {
                                 if (idx === 1) {
                                     window = 'Screen2';
                                 }
-                                if(space.active_content === space.contents[i].info.id) return;
+                                if (space.active_content === space.contents[i].info.id) return;
                                 handleActiaveContent(space.contents[i].info.id, window);
                             }}
                         >
@@ -760,7 +759,7 @@ const RenderingViewer = props => {
 
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
-            setTimeUpdateSplitScreen(new Date())
+            setTimeUpdateSplitScreen(new Date());
             console.log(`split screen DOM applied : ${isSplit}`);
         } catch (error) {
             console.log(error.message);
@@ -839,10 +838,8 @@ const RenderingViewer = props => {
                 newActiveContentID = newActiveContent.info.id;
             }
 
-            if (space.active_content != newActiveContentID) {
-                notifyActivateContent(newActiveContentID);
-                dispatch(setSpaceActivatedContent(newActiveContent));
-            }
+            notifyActivateContent(newActiveContentID);
+            dispatch(setSpaceActivatedContent(newActiveContent));
         } catch (error) {
             console.log(error.message);
         }
@@ -867,16 +864,14 @@ const RenderingViewer = props => {
                     if (screen1Ref.current) {
                         screen1Ref.current.style.display = 'flex';
                         screen1Ref.current.style.width =
-                            splitContents.ratio[splitContents.content[0].space_content_id] *
-                                100 +
+                            splitContents.ratio[splitContents.content[0].space_content_id] * 100 +
                             '%';
                     }
 
                     if (screen2Ref.current) {
                         screen2Ref.current.style.display = 'flex';
                         screen2Ref.current.style.width =
-                            splitContents.ratio[splitContents.content[1].space_content_id] *
-                                100 +
+                            splitContents.ratio[splitContents.content[1].space_content_id] * 100 +
                             '%';
                     }
                 }
@@ -973,7 +968,12 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
-        if (!splitContents || !splitContents.content[1] || !splitContents.content[1].space_content_id) return;
+        if (
+            !splitContents ||
+            !splitContents.content[1] ||
+            !splitContents.content[1].space_content_id
+        )
+            return;
         const newContents = [
             {
                 ...splitContents.content[1],
@@ -1005,8 +1005,8 @@ const RenderingViewer = props => {
         //propagation
         let targetContent;
         // if (contentID) {
-            targetContent = contentID;
-        // } 
+        targetContent = contentID;
+        // }
         // else {
         //     targetContent = space.active_content;
         // }

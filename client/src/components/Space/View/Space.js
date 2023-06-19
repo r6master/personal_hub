@@ -456,7 +456,16 @@ const Space = props => {
             }
         }
 
+        const candidateActiveContents = space.contents.filter(splitContent => {
+            return space_content_id !== splitContent.space_content_id;
+        });
+
         notifyCloseContent(space_content_id);
+
+        if(candidateActiveContents[candidateActiveContents.length-1]){
+            notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].info.id);
+            dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
+        }
     };
 
     const handleExitSpace = async () => {

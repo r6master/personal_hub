@@ -15,7 +15,6 @@ import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Plus from '../../../Common/Button/Plus';
 import GroupUserAssignModal from './GroupUserAssign';
-import Cross from '../../../Common/Button/Cross';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const { Option } = Select;
@@ -99,7 +98,7 @@ const GroupManagementTable = props => {
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
-                    maxWidth: 150,
+                    maxWidth: 200,
                     minWidth: 150,
                 },
                 render: ({ name, profile_url, is_company_admin, is_banned }) => {
@@ -178,13 +177,14 @@ const GroupManagementTable = props => {
             {
                 title: '',
                 field: 'delete',
+                cellStyle: {
+                    padding: 0
+                },
                 render: ({ group_id }) => {
                     return (
-                        <Cross
-                            onClick={() => {
-                                handleDeleteUserGroup(group_id);
-                            }}
-                        />
+                        <button className={styles.RemoveButton} onClick={() => {
+                            handleDeleteUserGroup(group_id);
+                        }}>Remove</button>
                     );
                 },
             },
