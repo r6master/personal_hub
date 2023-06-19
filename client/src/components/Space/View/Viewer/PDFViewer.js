@@ -70,7 +70,7 @@ const PDFViewer = props => {
         getTargetParentScreenSize,
         timeUpdateSplitScreen,
         isContentList,
-        isChat
+        isChat,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -137,7 +137,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         // side menu가 열릴때 isSendPan = false 방지
         isSendPan.current = true;
-    }, [isChat,isContentList]);
+    }, [isChat, isContentList]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -1057,7 +1057,7 @@ const PDFViewer = props => {
                         addPages(tool);
                     } else {
                         // check first time init
-                        if (!isInitialized.current && content.control.sync_ratio) {
+                        if (!isInitialized.current) {
                             isInitialized.current = true;
 
                             //scroll
@@ -1072,6 +1072,8 @@ const PDFViewer = props => {
                             }
 
                             const screenSize = getTargetScreenSize(targetNode);
+
+                            if (!content.control.sync_ratio) return;
                             const syncData = calculateAudienceCoordSync(
                                 screenSize,
                                 { width: maxWidth, height: totalHeight },
@@ -2109,10 +2111,10 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = targetZoom => {
-        if (targetZoom == localZoom.current) return;
-        if (!isSendPan.current || !originImages.current[pageInfo.current.currentPage]) {
-            isSendPan.current = true;
+        if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
+        if (!isSendPan.current) {
+            isSendPan.current = true;
         }
 
         const renderingPageSize = {
@@ -2137,11 +2139,11 @@ const PDFViewer = props => {
             );
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
-        
+
         const screenSize = getTargetScreenSize(targetNode);
         const screenSize2 = getTargetParentScreenSize(content.info.id);
-        console.log('1.size: ' + JSON.stringify(screenSize))
-        console.log('2.size: ' + JSON.stringify(screenSize2))
+        console.log('1.size: ' + JSON.stringify(screenSize));
+        console.log('2.size: ' + JSON.stringify(screenSize2));
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
             screenSize2,

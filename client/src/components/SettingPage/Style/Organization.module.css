@@ -131,10 +131,10 @@
   height: 30px;
 }
 
-.AddUserBtn{
+.AddUserBtn {
   position: absolute;
-    z-index: 100;
-    right: 0;
+  z-index: 100;
+  right: 0;
 }
 
 .GroupContainer {
@@ -146,16 +146,19 @@
   padding: 0.5em 0.8em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
 }
-.ListContainer{
+
+.ListContainer {
   margin: 5px;
   display: flex;
   flex-direction: row;
 }
-.TableContainer{
+
+.TableContainer {
   flex-grow: 2;
   flex-direction: column;
   margin-left: 30px;
 }
+
 .Row {
   overflow-y: scroll;
 }
@@ -202,13 +205,13 @@
   margin-bottom: 1rem
 }
 
-.ProgressContainer p:last-child{
+.ProgressContainer p:last-child {
   width: 25%;
   margin-left: .5rem;
   font-size: .9rem;
 }
 
-.ChartContainer{
+.ChartContainer {
   margin-top: 3rem;
 }
 
@@ -216,16 +219,17 @@
   padding: 8px 100px;
 }
 
-.MuiFormControl-root fieldset legend{
+.MuiFormControl-root fieldset legend {
   width: 0;
 }
-.ChartHeader{
+
+.ChartHeader {
   display: flex;
   align-items: center;
-  
+
 }
 
-.Chart{
+.Chart {
   display: flex;
   justify-content: center;
   margin-top: 1rem;
@@ -233,18 +237,24 @@
 }
 
 
-.MuiLinearProgress-barColorPrimary{
+.MuiLinearProgress-barColorPrimary {
   background-color: white;
 }
 
-.CompanyPermissionDropdown  button{
+.CompanyPermissionDropdown button {
   padding: unset;
 }
 
-.GroupMnagementDropdown button{
+.GroupMnagementDropdown button {
   padding: unset;
 }
 
 .ProductManagementDropdown button {
   padding: unset;
+}
+
+.RemoveButton {
+  cursor: pointer;
+  background: transparent;
+  border: none;
 }
