@@ -1185,9 +1185,9 @@ button.PenSizeFrame:nth-last-child {
 .PageFrame .CurrentPageInput {
     font-family: Inter;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 16px;
-    line-height: 14px;
+    line-height: 24px;
     text-align: center;
     color: #2D3E60;
 }
@@ -1197,9 +1197,10 @@ button.PenSizeFrame:nth-last-child {
     font-style: normal;
     font-weight: 400;
     font-size: 14px;
-    line-height: 14px;
+    line-height: 20px;
     text-align: center;
     color: #2D3E60;
+    opacity: 0.5;
 }
 
 .SubTextToolBarContainer {
