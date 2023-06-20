@@ -19,6 +19,8 @@ import {
     updateSpaceSplitScreenContent,
     removeSpaceSplitScreen,
     setSpaceActivatedContent,
+    setRearrangeStatus,
+    resetRearrangeStatus
 } from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
@@ -49,7 +51,6 @@ const RenderingViewer = props => {
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
     const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
-    const [timeUpdateSplitScreen, setTimeUpdateSplitScreen] = React.useState();
     const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
 
     const renderingViewerRef = React.useRef();
@@ -388,7 +389,6 @@ const RenderingViewer = props => {
                                 getTargetScreenSize={() =>
                                     getTargetScreenSize(space.contents[i].info.id)
                                 }
-                                timeUpdateSplitScreen={timeUpdateSplitScreen}
                             />
                         </div>
                     </div>,
@@ -457,7 +457,6 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 getTargetParentScreenSize={getTargetScreenSize}
-                                timeUpdateSplitScreen={timeUpdateSplitScreen}
                             />
                         </div>
                     </div>,
@@ -759,7 +758,7 @@ const RenderingViewer = props => {
 
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
-            setTimeUpdateSplitScreen(new Date());
+            dispatch(setRearrangeStatus('completed'));
             console.log(`split screen DOM applied : ${isSplit}`);
         } catch (error) {
             console.log(error.message);
@@ -770,6 +769,7 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
+                dispatch(setRearrangeStatus('spliting'));
                 //make split info
                 const content = space.contents.find(
                     element => element.info.id === space.active_content,
@@ -801,6 +801,7 @@ const RenderingViewer = props => {
 
                 console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
             } else {
+                dispatch(setRearrangeStatus('merging'));
                 // update state and propagate
                 notifyRemoveSplitContent();
                 setContentTabMenuAnchor(null);

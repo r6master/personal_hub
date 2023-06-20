@@ -9,6 +9,8 @@ import {
     REMOVE_SPACE_CONTENT,
     SET_SPACE_ACTIVATED_CONTENT,
     RESET_SPACE_ACTIVATED_CONTENT,
+    SET_REARRANGE_STATUS,
+    RESET_REARRANGE_STATUS,
     SET_SPACE_TOOL_BAR,
     RESET_SPACE_TOOL_BAR,
     SET_SPACE_CONTENT_CONTROL_PAGE,
@@ -124,6 +126,7 @@ const INITIAL_STATE = {
         //     ],
         // }
     ],
+    rearrange_status: null,
     notes: {
         temp_data: {},
         selected_note: {},
@@ -282,6 +285,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 active_content: INITIAL_STATE.active_content,
+            };
+        }
+
+        case SET_REARRANGE_STATUS: {
+            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`)
+            return {
+                ...state,
+                rearrange_status: payload,
+            };
+        }
+
+        case RESET_REARRANGE_STATUS: {
+            return {
+                ...state,
+                rearrange_status: INITIAL_STATE.rearrange_status,
             };
         }
 

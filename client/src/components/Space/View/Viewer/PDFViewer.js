@@ -68,7 +68,6 @@ const PDFViewer = props => {
         isDisabledSplitContent,
         isActivated,
         getTargetParentScreenSize,
-        timeUpdateSplitScreen,
         isContentList,
         isChat,
     } = props;
@@ -78,6 +77,7 @@ const PDFViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -141,72 +141,73 @@ const PDFViewer = props => {
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
-        if (!pdfViewerRef || !pdfViewerRef.current) return;
-        isSendPan.current = false;
-        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-        const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-        localPan.current = {};
-        const control = contents.find(element => element.info.id === content.info.id);
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents?.content?.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
+        // if (!pdfViewerRef || !pdfViewerRef.current) return;
+        // isSendPan.current = false;
+        // const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+        // const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+        // localPan.current = {};
+        // const control = contents.find(element => element.info.id === content.info.id);
+        // let targetNode = '';
+        // if (splitContents) {
+        //     const idx = splitContents?.content?.findIndex(
+        //         element => element.space_content_id === content.info.id,
+        //     );
 
-            if (idx !== undefined && idx > -1) targetNode = `Screen${idx + 1}`;
-        }
-
-        let screenSize = getTargetScreenSize(targetNode);
-
-        // if (screenSize.width === 0 || screenSize.height === 0) {
-        //     screenSize = getTargetParentScreenSize(content.info.id);
-        //     screenSize = {
-        //         width: screenSize.width / 2,
-        //         height: screenSize.height,
-        //     };
+        //     if (idx !== undefined && idx > -1) targetNode = `Screen${idx + 1}`;
         // }
 
-        let syncData = calculateAudienceCoordSync(
-            screenSize,
-            { width: maxWidth, height: totalHeight },
-            control.control.sync_ratio,
-        );
+        // let screenSize = getTargetScreenSize(targetNode);
 
-        let zoom = syncData.zoom;
-        if (syncData.zoom > 4) {
-            zoom = 4.0;
-        }
-        handleZoom(localZoom.current);
-        applyScroll({ top: syncData.top, left: syncData.left });
+        // let syncData = calculateAudienceCoordSync(
+        //     screenSize,
+        //     { width: maxWidth, height: totalHeight },
+        //     control.control.sync_ratio,
+        // );
+
+        // let zoom = syncData.zoom;
+        // if (syncData.zoom > 4) {
+        //     zoom = 4.0;
+        // }
+        // handleZoom(localZoom.current);
+        // applyScroll({ top: syncData.top, left: syncData.left });
     }, [splitContents && splitContents.ratio]);
 
     React.useEffect(() => {
-        if (!pdfViewerRef || !pdfViewerRef.current) return;
-        isSendPan.current = false;
-        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-        const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-        localPan.current = {};
-        const control = contents.find(element => element.info.id === content.info.id);
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents?.content?.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
+        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
 
-            if (idx !== undefined && idx > -1) targetNode = `Screen${idx + 1}`;
+        if (reArrangeStatus == 'completed') {
+            //apply zoom pan
+            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+            let targetNode;
+            let screenSize;
+
+            //adjust width for split screen
+            if (splitContents) {
+                //split window
+                const ratio = splitContents.ratio[content.info.id];
+                if (ratio && ratio > 0) {
+                    targetNode = 'Screen' + splitContents.content.findIndex(d=>d.space_content_id = content.info.id) + 1;
+                    // screenSize.width = screenSize.width * ratio;
+                }
+            } else {
+                targetNode = 'SingleScreen';
+            }
+    
+            if (targetNode) {
+                screenSize = getTargetScreenSize(targetNode);
+                let syncData = calculateAudienceCoordSync(
+                    screenSize,
+                    { width: maxWidth, height: totalHeight },
+                    content.control.sync_ratio,
+                );
+    
+                setScrollPosition(pdfViewerRef.current, syncData);
+
+                console.log(`REARRANGE: ${content.info.title}: ${JSON.stringify(content.control.sync_ratio)}->${JSON.stringify(syncData)}`)
+            }
         }
-
-        let screenSize = getTargetScreenSize(targetNode);
-
-        let syncData = calculateAudienceCoordSync(
-            screenSize,
-            { width: maxWidth, height: totalHeight },
-            control.control.sync_ratio,
-        );
-
-        handleZoom(syncData.zoom);
-        applyScroll({ top: syncData.top, left: syncData.left });
-    }, [timeUpdateSplitScreen]);
+    }, [reArrangeStatus]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;

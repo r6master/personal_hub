@@ -1993,6 +1993,15 @@ export const resetSpaceActivatedContent = () => ({
     type: types.RESET_SPACE_ACTIVATED_CONTENT,
 });
 
+export const setRearrangeStatus = rearrange_status => ({
+    type: types.SET_REARRANGE_STATUS,
+    payload: rearrange_status,
+});
+
+export const resetRearrangeStatus = () => ({
+    type: types.RESET_REARRANGE_STATUS,
+});
+
 export const setSpaceToolBar = spaceToolBar => ({
     type: types.SET_SPACE_TOOL_BAR,
     payload: spaceToolBar,
