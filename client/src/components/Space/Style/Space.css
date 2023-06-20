@@ -998,6 +998,7 @@
 
 .ToolBarButton:hover {
     background-color: #F2F2F2;
+    border-radius: 4px;
 }
 
 .ToolBarContainer .VerticalLine,
@@ -1175,32 +1176,30 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-left: 8px;
     width: 60px;
     height: 28px;
-    border-radius: 4px;
+    background: #F2F2F2;
+    border-radius: 8px;
 }
 
 .PageFrame .CurrentPageInput {
     font-family: Inter;
     font-style: normal;
-    font-weight: 500;
-    font-size: 14px;
+    font-weight: 600;
+    font-size: 16px;
     line-height: 14px;
     text-align: center;
-    /* color: #FFFFFF; */
-    text-decoration-line: underline;
+    color: #2D3E60;
 }
 
 .PageFrame .TotalPageInput {
     font-family: Inter;
     font-style: normal;
-    font-weight: normal;
+    font-weight: 400;
     font-size: 14px;
     line-height: 14px;
     text-align: center;
-    /* color: #FFFFFF; */
-    opacity: 0.3;
+    color: #2D3E60;
 }
 
 .SubTextToolBarContainer {

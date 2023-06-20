@@ -118,7 +118,6 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
         result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
@@ -181,7 +180,6 @@ const ToolBar = props => {
 
     const renderPdf = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
                 toolType={toolType}
@@ -189,7 +187,7 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
+        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
                 type={types.PEN_TOOL}
