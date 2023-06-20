@@ -694,7 +694,7 @@ const ToolBar = props => {
     const renderingUndo = (
         <div className="ToolBarButton">
             <UndoButton
-                color={contentMarkups.past.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(0, 0, 0, 0.5)'}
+                color={contentMarkups.past.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 disabled={contentMarkups.past.length <= 0}
                 onClick={handleClickUndo}
             />
@@ -704,7 +704,7 @@ const ToolBar = props => {
     const renderingRedo = (
         <div className="ToolBarButton">
             <RedoButton
-                color={contentMarkups.future.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(0, 0, 0, 0.5)'}
+                color={contentMarkups.future.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 disabled={contentMarkups.future.length <= 0}
                 onClick={handleClickRedo}
             />
@@ -714,7 +714,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(0, 0, 0, 0.5)'}
+                color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 onClick={handleClickClean}
             />
         </div>
