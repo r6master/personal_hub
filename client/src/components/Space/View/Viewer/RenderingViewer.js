@@ -20,7 +20,7 @@ import {
     removeSpaceSplitScreen,
     setSpaceActivatedContent,
     setRearrangeStatus,
-    resetRearrangeStatus
+    resetRearrangeStatus,
 } from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
@@ -49,6 +49,7 @@ const RenderingViewer = props => {
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
+    const [splitOption, setSplitOption] = React.useState();
     const [isControl, setIsControl] = React.useState(false);
     const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
     const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
@@ -62,15 +63,13 @@ const RenderingViewer = props => {
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
 
-    React.useEffect(() => {
-        console.log('ischat', isChat, 'isContentList', isContentList);
-    }, [isChat, isContentList]);
-
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
         window.addEventListener('mouseup', mouseup);
         window.addEventListener('touchmove', mousemove);
         window.addEventListener('touchend', mouseup);
+
+        dispatch(setRearrangeStatus('resizing'));
 
         let prevX = e.screenX;
         if (e.type === 'touchstart') {
@@ -102,10 +101,9 @@ const RenderingViewer = props => {
             const leftRatio = leftWindow / renderingViewer;
             const rightRatio = rightWindow / renderingViewer;
 
-            const newContents = [
-                { ...splitContents.content[0], screen_ratio: leftRatio },
-                { ...splitContents.content[1], screen_ratio: rightRatio },
-            ];
+            const newContents = [];
+            newContents.push({ ...splitContents.content[0], screen_ratio: leftRatio });
+            newContents.push({ ...splitContents.content[1], screen_ratio: rightRatio });
             notifyUpdateSplitContent(JSON.stringify(newContents));
 
             const splitScreen = newContents;
@@ -121,7 +119,6 @@ const RenderingViewer = props => {
             }
 
             dispatch(updateSpaceSplitScreenRatio(ratio));
-            dispatch(updateSpaceSplitScreenContent(content));
         }
     }
 
@@ -134,18 +131,16 @@ const RenderingViewer = props => {
             );
 
             if (idx === -1) {
-                let newContents = [
-                    {
-                        ...splitContents.content[0],
-                        screen_ratio:
-                            splitContents.ratio[splitContents.content[0].space_content_id],
-                    },
-                    {
-                        ...splitContents.content[1],
-                        screen_ratio:
-                            splitContents.ratio[splitContents.content[1].space_content_id],
-                    },
-                ];
+                let newContents = [];
+
+                newContents.push({
+                    ...splitContents.content[0],
+                    screen_ratio: splitContents.ratio[splitContents.content[0].space_content_id],
+                });
+                newContents.push({
+                    ...splitContents.content[1],
+                    screen_ratio: splitContents.ratio[splitContents.content[1].space_content_id],
+                });
 
                 if (localActiveWindow.current === 'Screen1') {
                     newContents[0].space_content_id = space.active_content;
@@ -186,7 +181,6 @@ const RenderingViewer = props => {
     }, [splitContents, isChat, isContentList]);
 
     React.useEffect(() => {
-        console.log('STATE: space && space.controller');
         if (currentUser.id === space.controller) {
             setIsControl(true);
         } else {
@@ -737,9 +731,7 @@ const RenderingViewer = props => {
 
                 for (let i = 0; i < splitInfo.length; i++) {
                     const contentInfo = splitInfo[i];
-                    if (contentInfo.isActivated && contentInfo.space_content_id) {
-                        localActiveContent.current = contentInfo.space_content_id;
-                    }
+                    localActiveContent.current = space.active_content;
 
                     //swap content to target window
                     if (contentInfo.space_content_id) {
@@ -969,24 +961,24 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
+        console.log(splitOption);
         if (
             !splitContents ||
             !splitContents.content[1] ||
             !splitContents.content[1].space_content_id
         )
             return;
-        const newContents = [
-            {
-                ...splitContents.content[1],
-                screen_ratio: splitContents.ratio[splitContents.content[1].space_content_id],
-            },
-            {
-                ...splitContents.content[0],
-                screen_ratio: splitContents.ratio[splitContents.content[0].space_content_id],
-            },
-        ];
+        dispatch(setRearrangeStatus('spliting'));
+        const newContents = [];
+        newContents.push({
+            ...splitContents.content[1],
+            screen_ratio: splitContents.ratio[splitContents.content[1].space_content_id],
+        });
+        newContents.push({
+            ...splitContents.content[0],
+            screen_ratio: splitContents.ratio[splitContents.content[0].space_content_id],
+        });
         notifyUpdateSplitContent(JSON.stringify(newContents));
-
         const splitScreen = newContents;
         let ratio = {};
         let content = [];
@@ -998,6 +990,8 @@ const RenderingViewer = props => {
             });
             ratio[item.space_content_id] = item.screen_ratio;
         }
+
+        setSplitOption(newContents);
         dispatch(updateSpaceSplitScreenContent(content));
         setContentTabMenuAnchor(null);
     };
@@ -1005,12 +999,7 @@ const RenderingViewer = props => {
     const handleActiaveContent = (contentID, activeWindow) => {
         //propagation
         let targetContent;
-        // if (contentID) {
         targetContent = contentID;
-        // }
-        // else {
-        //     targetContent = space.active_content;
-        // }
 
         //check split status
         if (isSplitModeLocal && splitContents) {
@@ -1054,7 +1043,7 @@ const RenderingViewer = props => {
 
                 dispatch(updateSpaceSplitScreenRatio(ratio));
                 dispatch(updateSpaceSplitScreenContent(contentList));
-
+                setSplitOption(contentList);
                 dispatch(setSpaceActivatedContent(content));
             }
         }

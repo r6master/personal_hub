@@ -139,39 +139,6 @@ const PDFViewer = props => {
         isSendPan.current = true;
     }, [isChat, isContentList]);
 
-    // viewer의 크기가 변하면 컨텐츠 위치 재조정
-    React.useEffect(() => {
-        // if (!pdfViewerRef || !pdfViewerRef.current) return;
-        // isSendPan.current = false;
-        // const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-        // const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-        // localPan.current = {};
-        // const control = contents.find(element => element.info.id === content.info.id);
-        // let targetNode = '';
-        // if (splitContents) {
-        //     const idx = splitContents?.content?.findIndex(
-        //         element => element.space_content_id === content.info.id,
-        //     );
-
-        //     if (idx !== undefined && idx > -1) targetNode = `Screen${idx + 1}`;
-        // }
-
-        // let screenSize = getTargetScreenSize(targetNode);
-
-        // let syncData = calculateAudienceCoordSync(
-        //     screenSize,
-        //     { width: maxWidth, height: totalHeight },
-        //     control.control.sync_ratio,
-        // );
-
-        // let zoom = syncData.zoom;
-        // if (syncData.zoom > 4) {
-        //     zoom = 4.0;
-        // }
-        // handleZoom(localZoom.current);
-        // applyScroll({ top: syncData.top, left: syncData.left });
-    }, [splitContents && splitContents.ratio]);
-
     React.useEffect(() => {
         // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
 
@@ -187,7 +154,7 @@ const PDFViewer = props => {
                 //split window
                 const ratio = splitContents.ratio[content.info.id];
                 if (ratio && ratio > 0) {
-                    targetNode = 'Screen' + splitContents.content.findIndex(d=>d.space_content_id = content.info.id) + 1;
+                    targetNode = 'Screen' + (splitContents.content.findIndex(d=>d.space_content_id = content.info.id) + 1);
                     // screenSize.width = screenSize.width * ratio;
                 }
             } else {
@@ -201,7 +168,7 @@ const PDFViewer = props => {
                     { width: maxWidth, height: totalHeight },
                     content.control.sync_ratio,
                 );
-    
+                applyZoom(syncData.zoom)
                 setScrollPosition(pdfViewerRef.current, syncData);
 
                 console.log(`REARRANGE: ${content.info.title}: ${JSON.stringify(content.control.sync_ratio)}->${JSON.stringify(syncData)}`)

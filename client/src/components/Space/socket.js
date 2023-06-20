@@ -23,6 +23,7 @@ import {
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
+    setRearrangeStatus
 } from '../../actions';
 import * as types from './type';
 
@@ -211,6 +212,7 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
+            dispatch(setRearrangeStatus('spliting'));
             const splitScreen = transaction.data.split_screen;
             let ratio = {};
             let content = [];

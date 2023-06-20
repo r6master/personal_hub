@@ -48,7 +48,7 @@ import {
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
     checkDeviceScreenLimit,
-    calculateFitRatio
+    calculateFitRatio,
 } from '../../../../utils/coord_sync';
 
 const THUMBNAIL_WIDTH = 640;
@@ -70,13 +70,14 @@ const ImageViewer = props => {
         isSplitMode,
         getTargetScreenSize,
         isContentList,
-        isChat
+        isChat,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -171,35 +172,48 @@ const ImageViewer = props => {
     }, [toolbar.option]);
 
     React.useEffect(() => {
+        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
         if (!originImage.current) return;
-        const width = originImage.current.width;
-        const height = originImage.current.height;
+        if (reArrangeStatus == 'completed') {
+            //apply zoom pan
+            let targetNode;
+            let screenSize;
 
-        let syncData = calculateAudienceCoordSync(
-            getTargetScreenSize(content.info.id),
-            { width, height },
-            content.control.sync_ratio,
-        );
+            //adjust width for split screen
+            if (splitContents) {
+                //split window
+                const ratio = splitContents.ratio[content.info.id];
+                if (ratio && ratio > 0) {
+                    targetNode =
+                        'Screen' +
+                        (splitContents.content.findIndex(
+                            d => (d.space_content_id = content.info.id),
+                        ) +
+                            1);
+                    // screenSize.width = screenSize.width * ratio;
+                }
+            } else {
+                targetNode = 'SingleScreen';
+            }
 
-        //apply zoom
-        handleZoom(syncData.zoom);
+            if (targetNode) {
+                screenSize = getTargetScreenSize(targetNode);
+                let syncData = calculateAudienceCoordSync(
+                    screenSize,
+                    { width: originImage.current.width, height: originImage.current.height },
+                    content.control.sync_ratio,
+                );
+                applyZoom(syncData.zoom)
+                setScrollPosition(imageRef.current, syncData);
 
-        if (isMobile && syncData.zoom != localZoom.current) {
-            const data = calculatePresenterCoordSync(
-                getTargetScreenSize(content.info.id),
-                { width: width * localZoom.current, height: height * localZoom.current },
-                { left: localPan.current.left, top: localPan.current.top },
-            );
-            let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
-            let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
-            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
-            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
+                console.log(
+                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
+                        content.control.sync_ratio,
+                    )}->${JSON.stringify(syncData)}`,
+                );
+            }
         }
-
-        // apply scroll related data
-        applyScroll(syncData);
-    }, [splitContents && splitContents.ratio, isChat,isContentList]);
-
+    }, [reArrangeStatus]);
 
     //control 동기화
     React.useEffect(() => {
@@ -230,8 +244,10 @@ const ImageViewer = props => {
                 { width: width * localZoom.current, height: height * localZoom.current },
                 { left: localPan.current.left, top: localPan.current.top },
             );
-            let diffTop = imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height)
-            let diffLeft = imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width)
+            let diffTop =
+                imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height);
+            let diffLeft =
+                imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width);
             syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
             syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
@@ -430,7 +446,7 @@ const ImageViewer = props => {
 
                 //set zoom
                 localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, image);
-     
+
                 setZoomDisplay(localZoom.current);
 
                 //set pan

@@ -289,10 +289,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_REARRANGE_STATUS: {
-            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`)
+            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
+            let rearrange_status = payload;
             return {
                 ...state,
-                rearrange_status: payload,
+                rearrange_status,
             };
         }
 
@@ -769,7 +770,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 space_option: split_option,
             };
-            
         }
 
         default:
