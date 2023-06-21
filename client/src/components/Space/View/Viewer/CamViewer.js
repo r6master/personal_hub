@@ -2,11 +2,11 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { isMobile } from 'react-device-detect';
-import { notifyCloseContent, notifyOpenContent } from '../../socket';
+import { notifyActivateContent, notifyCloseContent, notifyOpenContent } from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { updateSpaceTempNote, removeSpaceSplitScreen } from '../../../../actions';
+import { updateSpaceTempNote, removeSpaceSplitScreen, setSpaceActivatedContent } from '../../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
@@ -58,7 +58,18 @@ const CamViewer = props => {
                         onOpenShareVideoSteam(false);
                         
                         if (!isMobile) {
+                            const candidateActiveContents = space.contents.filter(content => {
+                                return content.info.type !== 'screen_share';
+                            });
+                    
+
                             notifyCloseContent(content.info.id);
+                            
+                            if(candidateActiveContents[candidateActiveContents.length-1]){
+                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].space_content_id);
+                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
+                            }
+                          
                         }
                     });
                 }
