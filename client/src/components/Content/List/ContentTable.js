@@ -64,6 +64,12 @@ const ContentTable = props => {
         dispatch(setContentsPage(value));
     };
 
+    const handleRenameClick = content => {
+        setIsRenameModalOpen(true);
+        setSelectedContent(content);
+        setNewTitle(content.title);
+    };
+
     const handleRenameClose = () => {
         setIsRenameModalOpen(false);
     };
@@ -152,8 +158,9 @@ const ContentTable = props => {
         </div>
     );
 
-    const handleDeleteClick = () => {
+    const handleDeleteClick = content => {
         setIsDeleteModalOpen(true);
+        setSelectedContent(content);
     };
 
     const handleDeleteModalClose = () => {
@@ -185,10 +192,6 @@ const ContentTable = props => {
         handleDeleteModalClose();
     };
 
-    const handleDetailClick = content => {
-        setSelectedContent(content);
-    };
-
     const renderMoreOption = content => {
         let result = [];
         result.push({
@@ -202,11 +205,12 @@ const ContentTable = props => {
                 content.creator_id === currentUser.data.id)
         ) {
             result.push({
+                title: <span className="Body1">Rename</span>,
+                onClick: () => handleRenameClick(content),
+            })
+            result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
-                onClick: () => {
-                    setSelectedContent(content);
-                    handleDeleteClick(content);
-                },
+                onClick: () => handleDeleteClick(content),
             });
         }
         return result;
