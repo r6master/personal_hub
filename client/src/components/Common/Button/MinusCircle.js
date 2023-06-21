@@ -6,15 +6,18 @@ import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
 
 const MinusCircle = props => {
-    const { onClick, size } = props;
+    const { onClick, size, color, disabled } = props;
+    let iconColor = ColorTypes.BLACK;
+
+    if (color) iconColor = color;
     const handleClick = event => {
         onClick(event);
     };
 
     return (
         <ThemeProvider theme={ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)}>
-            <IconButton onClick={handleClick} component="span">
-                <MinusCircleIcon size={size} color={ColorTypes.BLACK} />
+            <IconButton onClick={handleClick} component="span" disabled={disabled}>
+                <MinusCircleIcon size={size} color={iconColor} />
             </IconButton>
         </ThemeProvider>
     );
