@@ -73,41 +73,33 @@ const AttendeesModal = props => {
 
     const renderUsers = () => {
         if (!space || !space.attendees || Object.keys(space.attendees).length <= 0) return;
-
         let result = [];
+        const currentUserID = currentUser.data.id;
+        if (!currentUserID || space.attendees[currentUserID] === undefined) return;
+
+        result.push(
+            <div className="UserList ModalRow">
+                <UserAvatar
+                    size={50}
+                    user={{
+                        first_name: space.attendees[currentUserID].info.first_name,
+                        last_name: space.attendees[currentUserID].info.last_name,
+                        profile_url: space.attendees[currentUserID].info.profile_url,
+                    }}
+                />
+                <div className="InfoText">
+                    <label className="Body_16pt Name">
+                        {`${space.attendees[currentUserID].info.first_name} ${space.attendees[currentUserID].info.last_name}`}
+                        <label className="Body_16pt">{'(You)'}</label>
+                    </label>
+                    <label className="Stylized_Caption1">{`${space.attendees[currentUserID].info.email}`}</label>
+                </div>
+            </div>,
+        );
+
         for (let key of Object.keys(participantList)) {
-            let color = null;
-            let status = null;
-
-            if (key === currentUser.data.id) {
-                // if (
-                //     space.attendees[currentUser.data.id].status &&
-                //     (space.attendees[currentUser.data.id].status.networkSpace === 'connected' ||
-                //         space.attendees[currentUser.data.id].status.networkWebrtc === 'connected')
-                // ) {
-                //     color = '#14B474;';
-                // } else {
-                //     color = '#FF3B3B';
-                // }
-
-                // if (
-                //     space.attendees[currentUser.data.id].status &&
-                //     space.attendees[currentUser.data.id].status.networkSpace === 'connected'
-                // ) {
-                //     status = 'SpaceSocketConnected';
-                // } else {
-                //     status = 'SpaceSocketDisconnected';
-                // }
-
-                // if (
-                //     space.attendees[currentUser.data.id].status &&
-                //     space.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
-                // ) {
-                //     status += ' WebRTCConnected';
-                // } else {
-                //     status += ' WebRTCDisconnected';
-                // }
-
+            if (key === currentUser.data.id) continue;
+            else {
                 if (space.attendees[key] === undefined) return;
                 result.push(
                     <div className="UserList ModalRow">
@@ -118,43 +110,12 @@ const AttendeesModal = props => {
                                 last_name: space.attendees[key].info.last_name,
                                 profile_url: space.attendees[key].info.profile_url,
                             }}
-                            color={color}
                         />
                         <div className="InfoText">
-                            <label className="Body1 Name">
-                                {`${space.attendees[key].info.first_name} ${space.attendees[key].info.last_name}`}
-                                <label className="Body1">{'(You)'}</label>
-                            </label>
-                            <label className="Caption1">{`${space.attendees[key].info.email}`}</label>
-                        </div>
-                    </div>,
-                );
-            } else {
-                if (space.attendees[key] === undefined) return;
-                // if (space.attendees[currentUser.data.id].status && space.attendees[key]?.status.networkStream === 'connected') {
-                //     color = '#14B474;';
-                //     status = 'StreamConnected';
-                // } else {
-                //     color = '#FF3B3B';
-                //     status = 'StreamDisconnected';
-                // }
-
-                result.push(
-                    <div className="UserList ModalRow">
-                        <UserAvatar
-                            size={50}
-                            user={{
-                                first_name: space.attendees[key].info.first_name,
-                                last_name: space.attendees[key].info.last_name,
-                                profile_url: space.attendees[key].info.profile_url,
-                            }}
-                            color={color}
-                        />
-                        <div className="InfoText">
-                            <label className="Body1 Name">
+                            <label className="Body_16pt Name">
                                 {`${space.attendees[key].info.first_name} ${space.attendees[key].info.last_name}`}
                             </label>
-                            <label className="Caption1">{status}</label>
+                            <label className="Stylized_Caption1">{`${space.attendees[key].info.email}`}</label>
                         </div>
                         {/* <div className="LeftFrame">
                             <button
@@ -198,7 +159,7 @@ const AttendeesModal = props => {
                     isActivateSearch || keyword.length > 0 ? 'FrameActivate SearchBox' : 'SearchBox'
                 }
             >
-                <SearchIcon size={24} color={'#7F7F7F'} />
+                <SearchIcon size={24} color={'#8F90A6'} />
                 <input
                     onKeyDown={handleKeyDown}
                     onChange={handleChange}
@@ -213,17 +174,15 @@ const AttendeesModal = props => {
                 ></input>
                 {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
             </div>
-            <div className="InformationBox">
-                <InfoCircleIcon size={24} color="#3E7BFA" />
-                <label className="Caption1">
-                    If the connection is bad, press the button on the right to reconnect.
-                </label>
+            <div className="InviteUserContainer">
+                <div className="ModalRow InviteUserButton" onClick={handleInviteUserButton}>
+                    <InviteUser />
+                    <span className="Label_L4">Invite User</span>
+                </div>
+                <div className="UserListBox">
+                    {renderUsers()}
+                </div>
             </div>
-            <div className="ModalRow InviteUserButton" onClick={handleInviteUserButton}>
-                <InviteUser />
-                <span className="ButtonText4">Invite user</span>
-            </div>
-            <div>{renderUsers()}</div>
         </div>
     );
 
@@ -247,7 +206,7 @@ const AttendeesModal = props => {
                 onClick={onClose}
                 contents={isInviteModalOpen ? renderInviteModal() : renderContents}
                 action={null}
-                width={'705px'}
+                width={'721px'}
                 height={'auto'}
             />
         </>
