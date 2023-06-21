@@ -2385,7 +2385,7 @@ button.PenSizeFrame:nth-last-child {
 .SpaceModalTitle label {
     display: flex;
     align-items: center;
-    color: #535353;
+    color: #28293D;
     flex: none;
     order: 1;
     flex-grow: 0;
@@ -2396,7 +2396,7 @@ button.PenSizeFrame:nth-last-child {
 /*AttendeesModal*/
 .AttendeesModalFrame {
     width: 100%;
-    height: 630px;
+    height: 100%;
 
 }
 
@@ -2405,10 +2405,11 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: row;
     width: 100%;
     height: 40px;
-    background: #F3F4F5;
-    border: 1px solid #E7E9EC;
+    background: #FFFFFF;
+    border: 1.2px solid #E4E4EB;
     border-radius: 8px;
     padding: 8px;
+    gap: 8px;
     align-items: center;
 }
 
@@ -2424,12 +2425,15 @@ button.PenSizeFrame:nth-last-child {
     padding: 0rem;
     border: none;
     background-color: transparent;
-    margin-left: 8px;
     color: #838D99;
 }
 
 .AttendeesModalFrame .SearchBox input:focus {
     outline: none;
+}
+
+.AttendeesModalFrame .SearchBox input::placeholder {
+    color: #C7C9D9;
 }
 
 .AttendeesModalFrame .ContentsSearchOption {
@@ -2458,23 +2462,6 @@ button.PenSizeFrame:nth-last-child {
     /* Internet Explorer 10+ */
 }
 
-.AttendeesModalFrame .InformationBox {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    height: 40px;
-    margin: 24px 0px;
-    padding: 8px 16px;
-    background: rgba(62, 123, 250, 0.1);
-    border-radius: 8px;
-}
-
-.AttendeesModalFrame .InformationBox label {
-    margin-left: 16px;
-    color: #3F5061;
-}
-
 .AttendeesModalFrame .ModalRow {
     display: flex;
     flex-direction: row;
@@ -2484,8 +2471,40 @@ button.PenSizeFrame:nth-last-child {
     gap: 16px;
 }
 
-.AttendeesModalFrame .InviteUserButton {
+.AttendeesModalFrame .InviteUserContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    border-radius: 8px;
+    margin: 32px 0px;
+    min-height: 140px;
+    max-height: 564px;
+}
+
+.AttendeesModalFrame .InviteUserContainer .InviteUserButton {
     cursor: pointer;
+    background: #F2F2F5;
+    border-radius: 8px;
+}
+
+.AttendeesModalFrame .InviteUserContainer .InviteUserButton span {
+    color: #28293D;
+}
+
+.AttendeesModalFrame .InviteUserContainer .UserListBox {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    border-radius: 8px;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: 0;
+}
+
+.AttendeesModalFrame .InviteUserContainer .UserListBox::-webkit-scrollbar {
+    display: none;
 }
 
 .AttendeesModalFrame .UserList .InfoText {
@@ -2496,11 +2515,19 @@ button.PenSizeFrame:nth-last-child {
 
 .AttendeesModalFrame .UserList .InfoText .Name {
     color: #000000;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
 }
 
 .AttendeesModalFrame .UserList .InfoText .Name label {
-    color: #838D99;
-    margin-left: 5px;
+    color: #8F90A6;
+}
+
+.AttendeesModalFrame .UserList .InfoText .Emial {
+    color: #8F90A6;
 }
 
 .AttendeesModalFrame .UserList .LeftFrame {
