@@ -576,7 +576,11 @@
 }
 
 .ContentsContainer .ContainerOn {
-    position: relative;
+    /* position: relative; */
+    position: absolute;
+    left: 0;
+    z-index: 1;
+    background-color: white;
     animation: slideUp 0.7s forwards;
 }
 
@@ -2758,6 +2762,8 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     flex-direction: row;
     z-index: 100;
+    position:absolute;
+    right: 0;
 }
 
 .RightSidebarContainerOpen {
