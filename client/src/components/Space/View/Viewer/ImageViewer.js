@@ -204,7 +204,7 @@ const ImageViewer = props => {
                     content.control.sync_ratio,
                 );
                 applyZoom(syncData.zoom)
-                setScrollPosition(imageRef.current, syncData);
+                applyScroll(syncData)
 
                 console.log(
                     `REARRANGE: ${content.info.title}: ${JSON.stringify(

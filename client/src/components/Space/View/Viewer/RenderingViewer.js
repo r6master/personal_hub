@@ -69,7 +69,6 @@ const RenderingViewer = props => {
         window.addEventListener('touchmove', mousemove);
         window.addEventListener('touchend', mouseup);
 
-        dispatch(setRearrangeStatus('resizing'));
 
         let prevX = e.screenX;
         if (e.type === 'touchstart') {
@@ -764,7 +763,6 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
-                dispatch(setRearrangeStatus('spliting'));
                 //make split info
                 const content = space.contents.find(
                     element => element.info.id === space.active_content,
@@ -796,7 +794,6 @@ const RenderingViewer = props => {
 
                 console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
             } else {
-                dispatch(setRearrangeStatus('merging'));
                 // update state and propagate
                 notifyRemoveSplitContent();
                 setContentTabMenuAnchor(null);
@@ -971,7 +968,6 @@ const RenderingViewer = props => {
             !splitContents.content[1].space_content_id
         )
             return;
-        dispatch(setRearrangeStatus('spliting'));
         const newContents = [];
         newContents.push({
             ...splitContents.content[1],

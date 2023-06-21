@@ -173,7 +173,7 @@ const PDFViewer = props => {
                     content.control.sync_ratio,
                 );
                 applyZoom(syncData.zoom)
-                setScrollPosition(pdfViewerRef.current, syncData);
+                applyScroll(syncData)
 
                 console.log(`REARRANGE: ${content.info.title}: ${JSON.stringify(content.control.sync_ratio)}->${JSON.stringify(syncData)}`)
             }
