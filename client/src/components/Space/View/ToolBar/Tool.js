@@ -64,6 +64,8 @@ const ToolBar = props => {
     const pageInputRef = React.useRef(null);
     const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
+    const MIN_ZOOM = 25;
+    const MAX_ZOOM = 400;
 
     React.useEffect(() => {
         if(zoom) {
@@ -715,6 +717,7 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <AllRemoveButton
                 color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                disabled={markupLength == 0}
                 onClick={handleClickClean}
             />
         </div>
@@ -777,7 +780,11 @@ const ToolBar = props => {
     const renderingZoom = (
         <>
             <div className="ToolBarButton">
-                <MinusCircleButton onClick={handleClickZoom('out')} />
+                <MinusCircleButton 
+                    onClick={handleClickZoom('out')}
+                    color={parseInt(zoom * 100) > MIN_ZOOM ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                    disabled={parseInt(zoom * 100) <= MIN_ZOOM}
+                />
             </div>
             {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
                 <div className="ZoomFrame">
@@ -800,7 +807,11 @@ const ToolBar = props => {
                 </button>
             )}
             <div className="ToolBarButton">
-                <PlusCircleButton onClick={handleClickZoom('in')} color="#000" />
+                <PlusCircleButton 
+                    onClick={handleClickZoom('in')} 
+                    color={parseInt(zoom * 100) < MAX_ZOOM ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                    disabled={parseInt(zoom * 100) >= MAX_ZOOM}
+                />
             </div>
         </>
     );
