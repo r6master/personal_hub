@@ -756,10 +756,19 @@ const ImageViewer = props => {
         dispatch(addContentMarkUps(markup_data));
     };
 
+    const searchObject = (id) =>{
+        for(let o of fabricObject.current.getObjects()){
+            if (o.temporary !== false && o.id === id) {
+                return o
+            }
+        }
+    }
+
     /**local object add function */
     const handleObjectTransform = e => {
         let target = e.target;
         if (!target.text) return;
+        if(!searchObject(target.id)) return;
 
         let markup_data = {
             space_content_id: content.info.id,
@@ -837,7 +846,6 @@ const ImageViewer = props => {
     function deleteObject(eventData, transform) {
         const target = transform.target;
         target.off('mouseup');
-        fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
         removeObject(target.id);
     }
