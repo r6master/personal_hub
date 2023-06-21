@@ -721,6 +721,7 @@ const RenderingViewer = props => {
 
     const applySplitStatusChange = splitInfo => {
         try {
+            dispatch(setRearrangeStatus('changing'));
             let isSplit = false;
 
             if (splitInfo) {
@@ -750,7 +751,9 @@ const RenderingViewer = props => {
 
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
-            dispatch(setRearrangeStatus('completed'));
+            setTimeout(()=>{
+                dispatch(setRearrangeStatus('completed'));
+            },10)
             console.log(`split screen DOM applied : ${isSplit}`);
         } catch (error) {
             console.log(error.message);

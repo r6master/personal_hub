@@ -154,8 +154,12 @@ const PDFViewer = props => {
                 //split window
                 const ratio = splitContents.ratio[content.info.id];
                 if (ratio && ratio > 0) {
-                    targetNode = 'Screen' + (splitContents.content.findIndex(d=>d.space_content_id = content.info.id) + 1);
-                    // screenSize.width = screenSize.width * ratio;
+                    for(let i=0; i<splitContents.content.length; i++) {
+                        if (splitContents.content[i].space_content_id &&splitContents.content[i].space_content_id == content.info.id) {
+                            targetNode = 'Screen' + (i+1);
+                            break;
+                        }
+                    }
                 }
             } else {
                 targetNode = 'SingleScreen';
