@@ -198,7 +198,8 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll(syncData);
-    }, [splitContents && splitContents.ratio, isChat,isContentList]);
+    }, [splitContents && splitContents.ratio]);
+
 
 
     //control 동기화

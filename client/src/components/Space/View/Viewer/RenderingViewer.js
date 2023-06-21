@@ -182,7 +182,7 @@ const RenderingViewer = props => {
             setIsSplitView(false);
         }
         applySplitStatusChange(splitContents?.content);
-    }, [splitContents, isChat, isContentList]);
+    }, [splitContents]);
 
     React.useEffect(() => {
         console.log('STATE: space && space.controller');
