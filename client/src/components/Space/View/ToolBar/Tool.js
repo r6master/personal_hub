@@ -758,7 +758,8 @@ const ToolBar = props => {
             ) : (
                 <div className="PageFrame" onClick={handlePageEditClick}>
                     <label className="CurrentPageInput">{currentPage}</label>
-                    <label className="TotalPageInput">&nbsp;/{totalPage}</label>
+                    <label className="TotalPageInput">/</label>
+                    <label className="TotalPageInput">{totalPage}</label>
                 </div>
             )}
             <div className="ToolBarButton">

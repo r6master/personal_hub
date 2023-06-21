@@ -1154,9 +1154,9 @@ button.PenSizeFrame:nth-last-child {
     background: transparent;
     font-family: Inter;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 16px;
-    line-height: 14px;
+    line-height: 19px;
     color: #12273D;
     border: none;
     padding: 0rem;
@@ -1168,9 +1168,9 @@ button.PenSizeFrame:nth-last-child {
     background: transparent;
     font-family: Inter;
     font-style: normal;
-    font-weight: normal;
+    font-weight: 400;
     font-size: 14px;
-    line-height: 14px;
+    line-height: 17px;
     color: #12273D;
     border: none;
     padding: 0rem;
@@ -1180,28 +1180,21 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 60px;
     height: 28px;
     background: #F2F2F2;
     border-radius: 8px;
+    padding: 4px 8px;
+    gap: 2px;
 }
 
 .PageFrame .CurrentPageInput {
     font-family: Inter;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 24px;
     text-align: center;
     color: #2D3E60;
 }
 
 .PageFrame .TotalPageInput {
     font-family: Inter;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 20px;
     text-align: center;
     color: #2D3E60;
     opacity: 0.5;
