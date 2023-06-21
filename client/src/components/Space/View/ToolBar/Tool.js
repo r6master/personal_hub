@@ -608,7 +608,7 @@ const ToolBar = props => {
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
                 isActivate={toolbar.type === types.HAND_TOOL}
-                color={toolbar.type === types.HAND_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK}
+                color={toolbar.type === types.HAND_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON}
             />
         </div>
     );
@@ -630,7 +630,7 @@ const ToolBar = props => {
                 iconColor={
                     toolbar.type === types.PEN_TOOL
                         ? ColorTypes.MAINBLUE
-                        : ColorTypes.PEN_COLOR_BLACK
+                        : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.PEN_TOOL}
                 isActivate={toolbar.type === types.PEN_TOOL}
@@ -660,7 +660,7 @@ const ToolBar = props => {
                 iconColor={
                     toolbar.type === types.HIGHLIGHT_TOOL
                         ? ColorTypes.MAINBLUE
-                        : ColorTypes.PEN_COLOR_BLACK
+                        : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.HIGHLIGHT_TOOL}
                 isActivate={toolbar.type === types.HIGHLIGHT_TOOL}
@@ -683,7 +683,7 @@ const ToolBar = props => {
             <TextButton
                 onClick={handleOpenDrawToolClick}
                 iconColor={
-                    toolbar.type === types.TEXT_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK
+                    toolbar.type === types.TEXT_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.TEXT_TOOL}
                 isActivate={toolbar.type === types.TEXT_TOOL}
@@ -694,7 +694,7 @@ const ToolBar = props => {
     const renderingUndo = (
         <div className="ToolBarButton">
             <UndoButton
-                color={contentMarkups.past.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={contentMarkups.past.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 disabled={contentMarkups.past.length <= 0}
                 onClick={handleClickUndo}
             />
@@ -704,7 +704,7 @@ const ToolBar = props => {
     const renderingRedo = (
         <div className="ToolBarButton">
             <RedoButton
-                color={contentMarkups.future.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={contentMarkups.future.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 disabled={contentMarkups.future.length <= 0}
                 onClick={handleClickRedo}
             />
@@ -714,7 +714,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={markupLength !== 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 onClick={handleClickClean}
             />
         </div>
@@ -736,7 +736,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <ChevronBoldLeftButton
                     onClick={handleControlPage('Prev')}
-                    iconColor={ColorTypes.BLACK}
+                    iconColor={ColorTypes.TOOL_BAR_ICON}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}
@@ -764,7 +764,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <ChevronBoldRightButton
                     onClick={handleControlPage('Next')}
-                    iconColor={ColorTypes.BLACK}
+                    iconColor={ColorTypes.TOOL_BAR_ICON}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}

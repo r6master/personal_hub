@@ -178,7 +178,7 @@ const RenderingViewer = props => {
             setIsSplitView(false);
         }
         applySplitStatusChange(splitContents?.content);
-    }, [splitContents, isChat, isContentList]);
+    }, [splitContents]);
 
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
