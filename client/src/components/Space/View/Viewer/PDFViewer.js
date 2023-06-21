@@ -154,9 +154,12 @@ const PDFViewer = props => {
                 //split window
                 const ratio = splitContents.ratio[content.info.id];
                 if (ratio && ratio > 0) {
-                    for(let i=0; i<splitContents.content.length; i++) {
-                        if (splitContents.content[i].space_content_id &&splitContents.content[i].space_content_id == content.info.id) {
-                            targetNode = 'Screen' + (i+1);
+                    for (let i = 0; i < splitContents.content.length; i++) {
+                        if (
+                            splitContents.content[i].space_content_id &&
+                            splitContents.content[i].space_content_id == content.info.id
+                        ) {
+                            targetNode = 'Screen' + (i + 1);
                             break;
                         }
                     }
@@ -164,7 +167,7 @@ const PDFViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-    
+
             if (targetNode) {
                 screenSize = getTargetScreenSize(targetNode);
                 let syncData = calculateAudienceCoordSync(
@@ -172,10 +175,16 @@ const PDFViewer = props => {
                     { width: maxWidth, height: totalHeight },
                     content.control.sync_ratio,
                 );
-                applyZoom(syncData.zoom)
-                applyScroll(syncData)
+                applyZoom(syncData.zoom);
+                localPan.current = { ...localPan.current, top: 0 };
+                applyScroll(syncData);
+                setScrollPosition(pdfViewerRef.current, syncData);
 
-                console.log(`REARRANGE: ${content.info.title}: ${JSON.stringify(content.control.sync_ratio)}->${JSON.stringify(syncData)}`)
+                console.log(
+                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
+                        content.control.sync_ratio,
+                    )}->${JSON.stringify(syncData)}`,
+                );
             }
         }
     }, [reArrangeStatus]);
