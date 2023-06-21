@@ -74,29 +74,33 @@ const AttendeesModal = props => {
     const renderUsers = () => {
         if (!space || !space.attendees || Object.keys(space.attendees).length <= 0) return;
         let result = [];
+
         const currentUserID = currentUser.data.id;
         if (!currentUserID || space.attendees[currentUserID] === undefined) return;
-
-        result.push(
-            <div className="UserList ModalRow">
-                <UserAvatar
-                    size={50}
-                    user={{
-                        first_name: space.attendees[currentUserID].info.first_name,
-                        last_name: space.attendees[currentUserID].info.last_name,
-                        profile_url: space.attendees[currentUserID].info.profile_url,
-                    }}
-                />
-                <div className="InfoText">
-                    <label className="Body_16pt Name">
-                        {`${space.attendees[currentUserID].info.first_name} ${space.attendees[currentUserID].info.last_name}`}
-                        <label className="Body_16pt">{'(You)'}</label>
-                    </label>
-                    <label className="Stylized_Caption1">{`${space.attendees[currentUserID].info.email}`}</label>
-                </div>
-            </div>,
-        );
-
+        const { first_name, last_name } = space.attendees[currentUserID].info;
+        const userName = `${first_name} ${last_name}`;
+        if ((keyword === '' || keyword === null) || userName.toLowerCase().includes(keyword)) {
+            result.push(
+                <div className="UserList ModalRow">
+                    <UserAvatar
+                        size={50}
+                        user={{
+                            first_name: space.attendees[currentUserID].info.first_name,
+                            last_name: space.attendees[currentUserID].info.last_name,
+                            profile_url: space.attendees[currentUserID].info.profile_url,
+                        }}
+                        />
+                    <div className="InfoText">
+                        <label className="Body_16pt Name">
+                            {`${space.attendees[currentUserID].info.first_name} ${space.attendees[currentUserID].info.last_name}`}
+                            <label className="Body_16pt">{'(You)'}</label>
+                        </label>
+                        <label className="Stylized_Caption1 Email">{`${space.attendees[currentUserID].info.email}`}</label>
+                    </div>
+                </div>,
+            );
+        }
+        
         for (let key of Object.keys(participantList)) {
             if (key === currentUser.data.id) continue;
             else {
