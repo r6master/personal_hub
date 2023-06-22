@@ -3,8 +3,8 @@ export const CONTENT_TYPE = [
     { type: 'model', name: '3D' },
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
-    { type: 'bundle', name: 'Bundle' },
     { type: 'note', name: 'Note'},
+    { type: 'bundle', name: 'Bundle' },
 ];
 
 export const COLUMN_LIST = [
