@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import TopMenu from './TopMenu';
+import MessageBox from './Common/Modal/MessageBox';
 import * as types from './LandingPage/types';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import queryString from 'query-string';
@@ -11,6 +12,7 @@ import {
     fetchPrivacyLevelData,
     resetPrivacyLevel,
 } from '../actions';
+import { CheckStorageAllowance } from '../utils/auth';
 import axios from 'axios';
 
 // 컴포넌트 import
@@ -44,12 +46,33 @@ const App = () => {
     const dispatch = useDispatch();
     const [isRefresh, setIsRefresh] = React.useState(false);
     const [landingPath, setLandingPath] = React.useState('');
+    const [isWarningOpen, setIsWarningOpen] = React.useState(false);
     const current_user = useSelector(state => state.current_user);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
     React.useEffect(async () => {
+        let check = CheckStorageAllowance();
+        if (check) {
+            // allowed
+            setIsWarningOpen(false);
+        } else {
+            setIsWarningOpen(true);
+            if (!check) {
+                // Disabled
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('storage disabled');
+                }
+                return;
+            } else {
+                // quota exceeded
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(check);
+                }
+                return;
+            }
+        }
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
@@ -81,6 +104,14 @@ const App = () => {
                     <TopMenu setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
                 )}
                 <div className="ContentLayout">
+                    <MessageBox
+                        title="Access Denied"
+                        description="Unable to access cookies. Please, allow cookies from browser settings to continue."
+                        isOpen={isWarningOpen}
+                        onClick={() => {
+                            setIsWarningOpen(false);
+                        }}
+                    />
                     <React.Suspense fallback={null}>
                         <Switch>
                             <Route

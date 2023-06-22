@@ -49,6 +49,28 @@ export const extractMenuByID = (targetMenu, parentID) => {
     return targetMenu.filter(menu => menu.parent_id === parentID);
 };
 
+// 로컬 스토리지 사용가능한지 검사 (쿠키 차단 등의 이유)
+export const CheckStorageAllowance = () => {
+    let storage;
+    try {
+        storage = window['localStorage'];
+        let x = '__storage_test__';
+        storage.setItem(x, x);
+        storage.removeItem(x);
+        return true;
+    } catch (e) {
+        return (
+            e instanceof window.DOMException &&
+            (e.code === 22 ||
+                e.code === 1014 ||
+                e.name === 'QuotaExceededError' ||
+                e.name === 'NS_ERROR_DOM_QUOTA_REACHED') &&
+            storage &&
+            storage.length !== 0
+        );
+    }
+}
+
 // 로컬스토리지에 저장되어있는 token을 출력함
 export const setToken = value => {
     let settingValue;
