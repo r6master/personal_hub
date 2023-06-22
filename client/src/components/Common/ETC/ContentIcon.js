@@ -30,6 +30,8 @@ const ContentIcon = ({ type, size }) => {
             return <CameraRedIcon size={size} />;
         case types.QUICK_CAPTURE_TOOL:
             return <QuickCaptureIcon size={size} />;
+        case types.QUICK_NOTE_TOOL:
+            return <QuickCaptureIcon size={size} />;    
         default:
             return <div style={{ width: '36px', height: '36px' }}></div>;
     }
