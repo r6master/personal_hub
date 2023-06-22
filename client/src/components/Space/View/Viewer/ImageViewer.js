@@ -1,11 +1,9 @@
 import * as React from 'react';
-import axios from 'axios';
 import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
-import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { v4 as uuid_v4 } from 'uuid';
 import {
     notifyAddMarkup,
@@ -36,8 +34,6 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
@@ -50,9 +46,7 @@ import {
     checkDeviceScreenLimit,
     calculateFitRatio,
 } from '../../../../utils/coord_sync';
-
-const THUMBNAIL_WIDTH = 640;
-const THUMBNAIL_HEIGHT = 360;
+import { captureUploader } from '../../../../utils/uploader';
 
 const ImageViewer = props => {
     const {
@@ -363,24 +357,24 @@ const ImageViewer = props => {
         if (isActivated && (isQuickCapture || isNoteCapture)) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
-                    const date = new Date();
-
-                    const result = await handleUploadContent({
-                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    const info = {
+                        companyID: space.company_id,
+                        privacyLevel: space.privacy_level,
+                        userId: currentUserID,
+                        originalTitle: content.info.title
+                    }
+                    const file = {
                         size: blob.size,
-                        blob: blob,
-                    });
+                        type: isQuickCapture ? 'quick_capture': 'note',
+                        blob,
+                    }
+                    
+                    const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+
                     if (result.success) {
                         if (isQuickCapture) {
                             notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Capture completed!',
-                                progress: 100,
-                            });
                         }
 
                         if (isNoteCapture) {
@@ -391,24 +385,11 @@ const ImageViewer = props => {
                                     url: result.url,
                                 }),
                             );
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Uploaded!',
-                                progress: 100,
-                            });
                         }
                     } else {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';
-                        setNotificationStatus({
-                            ...notificationStatus,
-                            open: true,
-                            text: `${content} could not be added`,
-                            success: false,
-                        });
                     }
                 });
             });
@@ -1556,78 +1537,6 @@ const ImageViewer = props => {
             setLocalPan(syncData);
 
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
-        }
-    };
-
-    const handleUploadContent = async values => {
-        try {
-            let axiosConfig = await checkTokenExpire();
-
-            const DBrequest = await axios.post(
-                '/api/resource',
-                {
-                    company_id: space.company_id,
-                    privacy_level: space.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: types.QUICK_CAPTURE_TOOL,
-                    updator_id: currentUserID,
-                },
-                await checkTokenExpire(),
-            );
-
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            }
-
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-                async data => {
-                    formData.append('thumbnailFile', data.file);
-                },
-            );
-            formData.append('id', result);
-            formData.append('type', types.QUICK_CAPTURE_TOOL);
-
-            if (axiosConfig) {
-                let timestamp = null;
-                axiosConfig.onUploadProgress = progressEvent => {
-                    timestamp = !timestamp ? Date.now() : timestamp;
-                    const timeElapsed = Date.now() - timestamp;
-                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                    setNotificationStatus({
-                        success: undefined,
-                        open: true,
-                        text: 'Uploading',
-                        progress: value,
-                    });
-                };
-            }
-
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-            return {
-                success: FileRequest.data.is_success,
-                contentId: result,
-                imageContentId: FileRequest.data.result.id,
-                url: FileRequest.data.result.url,
-            };
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
         }
     };
 
