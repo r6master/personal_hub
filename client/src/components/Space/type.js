@@ -4,6 +4,7 @@ import { convertHexToRGBA } from '../../utils/convertColor';
 // Space View
 
 export const QUICK_CAPTURE_TOOL = 'quick_capture';
+export const QUICK_NOTE_TOOL = 'note';
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';

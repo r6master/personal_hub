@@ -5,14 +5,8 @@ import { isMobile } from 'react-device-detect';
 import { notifyActivateContent, notifyCloseContent, notifyOpenContent } from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
-import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { updateSpaceTempNote, removeSpaceSplitScreen, setSpaceActivatedContent } from '../../../../actions';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-
-const THUMBNAIL_WIDTH = 640;
-const THUMBNAIL_HEIGHT = 360;
+import { updateSpaceTempNote, setSpaceActivatedContent } from '../../../../actions';
+import { captureUploader } from '../../../../utils/uploader';
 
 const CamViewer = props => {
     const {
@@ -124,30 +118,31 @@ const CamViewer = props => {
                         canvas.height = video.videoHeight * ratio;
                         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
                         canvas.toBlob(async function (blob) {
-                            const date = new Date();
-                            let title = '';
+                            let originalTitle;
                             if (content.info.type === types.AR_CAM_TOOL) {
-                                title = `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
+                                originalTitle = `${content.open_by.first_name} ${content.open_by.last_name}'s Cam`;
                             } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
-                                title = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
+                                originalTitle = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
                             }
 
-                            const result = await handleUploadContent({
-                                title: `qc-${title}-${formatTimeYYMMDDHHmmss(date)}`,
+                            const info = {
+                                companyID: space.info.company_id,
+                                privacyLevel: space.info.privacy_level,
+                                userId: currentUserID,
+                                originalTitle
+                            }
+                            const file = {
                                 size: blob.size,
-                                blob: blob,
-                            });
+                                type: isQuickCapture ? 'quick_capture': 'note',
+                                blob,
+                            }
+                            
+                            const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+
                             if (result.success) {
                                 if (isQuickCapture) {
                                     notifyOpenContent(result.contentId);
                                     setIsQuickCapture(false);
-                                    setNotificationStatus({
-                                        ...notificationStatus,
-                                        open: true,
-                                        success: true,
-                                        successText: 'Capture completed!',
-                                        progress: 100,
-                                    });
                                 }
 
                                 if (isNoteCapture) {
@@ -158,24 +153,11 @@ const CamViewer = props => {
                                             url: result.url,
                                         }),
                                     );
-                                    setNotificationStatus({
-                                        ...notificationStatus,
-                                        open: true,
-                                        success: true,
-                                        successText: 'Uploaded!',
-                                        progress: 100,
-                                    });
                                 }
                             } else {
                                 let content = '';
                                 if (isQuickCapture) content = 'Quick Capture';
                                 if (isNoteCapture) content = 'Note';
-                                setNotificationStatus({
-                                    ...notificationStatus,
-                                    open: true,
-                                    text: `${content} could not be added`,
-                                    success: false,
-                                });
                             }
                         });
                     }
@@ -202,79 +184,6 @@ const CamViewer = props => {
         ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
 
         return ratio;
-    };
-
-    const handleUploadContent = async values => {
-        try {
-            let axiosConfig = await checkTokenExpire();
-
-            const DBrequest = await axios.post(
-                '/api/resource',
-                {
-                    company_id: space.info.company_id,
-                    privacy_level: space.info.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: types.QUICK_CAPTURE_TOOL,
-                    updator_id: currentUserID,
-                },
-                await checkTokenExpire(),
-            );
-
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Content could not be added',
-                    success: false,
-                });
-                return;
-            }
-
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-                async data => {
-                    formData.append('thumbnailFile', data.file);
-                },
-            );
-            formData.append('id', result);
-            formData.append('type', types.QUICK_CAPTURE_TOOL);
-
-            if (axiosConfig) {
-                let timestamp = null;
-                axiosConfig.onUploadProgress = progressEvent => {
-                    timestamp = !timestamp ? Date.now() : timestamp;
-                    const timeElapsed = Date.now() - timestamp;
-                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                    console.log(value)
-                    setNotificationStatus({
-                        success: undefined,
-                        open: true,
-                        text: 'Uploading',
-                        progress: value,
-                    });
-                };
-            }
-
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-            return {
-                success: FileRequest.data.is_success,
-                contentId: result,
-                imageContentId: FileRequest.data.result.id,
-                url: FileRequest.data.result.url,
-            };
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
     };
 
     return (
