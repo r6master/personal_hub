@@ -2117,6 +2117,7 @@ const PDFViewer = props => {
         //prevent sending duplicated scroll data
         isSendPan.current = false;
         applyZoom(targetZoom);
+        setNotificationStatus({...notificationStatus, open: true, text: `${parseInt(targetZoom * 100)}%`, progress: null});
 
         //adjust scroll
         setScrollPosition(pdfViewerRef.current, panAdjustment);

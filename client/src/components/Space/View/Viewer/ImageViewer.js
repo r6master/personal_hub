@@ -1324,6 +1324,7 @@ const ImageViewer = props => {
         //prevent sending duplicated scroll data
         isScroll.current = false;
         applyZoom(targetZoom);
+        setNotificationStatus({...notificationStatus, open: true, text: `${parseInt(targetZoom * 100)}%`, progress: null});
 
         //adjust scroll
         setScrollPosition(imageRef.current, panAdjustment);
