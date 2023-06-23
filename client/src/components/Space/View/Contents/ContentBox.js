@@ -14,9 +14,7 @@ const ContentBox = props => {
         if (content.thumbnail_url) {
             thumbnail = content.thumbnail_url;
         } else {
-            if (content.type == 'image' || content.type == 'quick_capture') {
-                thumbnail = content.url;
-            }
+            thumbnail = content.url;
         }
 
         if (thumbnail && isImgError === false) {
