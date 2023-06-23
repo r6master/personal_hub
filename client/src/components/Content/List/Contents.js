@@ -347,26 +347,24 @@ const Contents = props => {
         }
     };
 
+    // redux 의 bundle 컨텐츠에는 sub_resource 들이 없음
     const handleContentItemClick = async data => {
-        let id = '';
-        if (typeof data === 'string') {
-            id = data;
-        } else if (selectedRow === data.id) return;
-        else {
-            id = data.id;
-        }
-        let request = null;
-        if (typeof data !== 'string' && data.type === 'bundle') {
+        if (selectedRow === data.id) return;
+        let item;
+        if (data.type === 'bundle') {
             const { headers } = await checkTokenExpire();
-            request = await axios.get('/api/bundle_resource', { params: { id: id }, headers });
+            const request = await axios.get('/api/bundle_resource', { params: { id: data.id }, headers });
+            let { is_success, result } = request.data;
+            if (is_success) {
+                item = result;
+            }
         } else {
-            request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
+            item = contents.contents.filter(el => el.id === data.id)[0];
         }
-        let { is_success, result } = request.data;
-        if (is_success) {
-            dispatch(setContentData(result));
-            fetchContentAccess(result.type, result.id);
-            setSelectedRow(result.id);
+        if (item) {
+            dispatch(setContentData(item));
+            fetchContentAccess(item.type, item.id);
+            setSelectedRow(item.id);
             setIsDetailDrawerOpen(true);
         }
     };
@@ -508,7 +506,7 @@ const Contents = props => {
                     <ContentDetailDrawer
                         isOpen={isDetailDrawerOpen}
                         onClose={handleDetailClose}
-                        onItemClick={handleContentItemClick}
+                        onSearchContents={onSearchContents}
                         getPrivacyLevelUUID={getPrivacyLevelUUID}
                         privacyLevelItem={privacyLevel}
                         fetchContentAccess={fetchContentAccess}
