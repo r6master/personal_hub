@@ -437,7 +437,7 @@ const ImageViewer = props => {
                 const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
-                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, image);
+                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {width : image.width, height: image.height + 56});
 
                 setZoomDisplay(localZoom.current);
 
@@ -1296,7 +1296,14 @@ const ImageViewer = props => {
         if (!isScroll.current) {
             isScroll.current = true;
         }
-
+        let isFit = false;
+        if (targetZoom == 'fit') {
+            isFit = true;
+            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
+                width: originImage.current.width,
+                height: originImage.current.height + 56,
+            });
+        }
         const renderingSize = {
             width: originImage.current.width * targetZoom,
             height: originImage.current.height * targetZoom,
@@ -1324,13 +1331,19 @@ const ImageViewer = props => {
         //prevent sending duplicated scroll data
         isScroll.current = false;
         applyZoom(targetZoom);
-        setNotificationStatus({...notificationStatus, open: true, text: `${parseInt(targetZoom * 100)}%`, progress: null});
 
         //adjust scroll
         setScrollPosition(imageRef.current, panAdjustment);
 
         //update local pan data
         setLocalPan(panAdjustment);
+
+        setNotificationStatus({
+            ...notificationStatus,
+            open: true,
+            text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
+            progress: null,
+        });
 
         if (isControl) {
             sendPan();
