@@ -44,6 +44,7 @@ import {
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
     checkDeviceScreenLimit,
+    calculateFitRatio,
 } from '../../../../utils/coord_sync';
 
 import { captureUploader } from '../../../../utils/uploader';
@@ -2079,6 +2080,13 @@ const PDFViewer = props => {
             isSendPan.current = true;
         }
 
+        if (targetZoom == 'fit') {
+            targetZoom = calculateFitRatio(
+                types.FIT_WIDTH,
+                getTargetScreenSize(content.info.id),
+                originImages.current[pageInfo.current.currentPage],
+            );
+        }
         const renderingPageSize = {
             width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
