@@ -120,7 +120,7 @@ const InfoNotification = props => {
             );
             if (progress !== null) {
                 result.push(
-                    <div className="InfoNotificationText Body1" key="successFail">
+                    <div className="InfoNotificationText Body_16pt" key="successFail">
                         {success === true ? successText : failText}
                     </div>,
                 );
@@ -146,14 +146,14 @@ const InfoNotification = props => {
                             thickness={4}
                         />
                     </div>
-                    <div className="InfoNotificationText Body1">
+                    <div className="InfoNotificationText Body_16pt">
                         {text} {progress + '%'}
                     </div>
                 </div>,
             );
         } else {
             result.push(
-                <div className="InfoNotificationText Body1" key="text">
+                <div className="InfoNotificationText Body_16pt" key="text">
                     {text}
                 </div>,
             );
@@ -167,7 +167,7 @@ const InfoNotification = props => {
             {(successText || failText || text) && (
                 <div
                     // className={'InfoNotification Body1 ' + (isOpenNotification ? 'Show' : (isHide ? 'Hide' : ''))
-                    className={'InfoNotification Body1 ' + (isOpenNotification ? 'Show' : '')}
+                    className={'InfoNotification Body_16pt ' + (isOpenNotification ? 'Show' : '')}
                     style={{
                         gap: success ? '8px' : '16px',
                     }}
