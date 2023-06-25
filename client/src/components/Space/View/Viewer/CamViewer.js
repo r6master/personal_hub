@@ -129,7 +129,8 @@ const CamViewer = props => {
                                 companyID: space.info.company_id,
                                 privacyLevel: space.info.privacy_level,
                                 userId: currentUserID,
-                                originalTitle
+                                originalTitle,
+                                spaceGroup: space.space_group
                             }
                             const file = {
                                 size: blob.size,

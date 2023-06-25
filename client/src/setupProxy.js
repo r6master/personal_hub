@@ -12,6 +12,7 @@ module.exports = app => {
                 '/ar/**',
                 '/etc/**',
                 '/image/**',
+                '/quick_capture/**',
                 '/model/**',
                 '/pdf/**',
                 '/video/**',
