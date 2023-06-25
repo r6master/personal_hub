@@ -122,7 +122,7 @@ const ContentUploadModal = props => {
     const initModal = async () => {
         setContentType(
             commonTypes.CONTENT_TYPE.filter(
-                element => element.type !== 'bundle' && element.type !== 'quick_capture',
+                element => element.type !== 'bundle' && element.type !== 'quick_capture' && element.type !== 'note',
             ),
         );
 
