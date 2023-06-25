@@ -786,7 +786,7 @@ const ContentUploadModal = props => {
                         ) : (
                             <>
                                 <span className="Caption1 FileSize">
-                                    {numberFormatter(infoFile.size, 2)}
+                                    {numberFormatter(infoFile.size, 1)}
                                 </span>
                                 <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
                                     <CrossSmall size={24} color={'#B2B2B2'} />

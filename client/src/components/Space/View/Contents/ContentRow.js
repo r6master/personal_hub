@@ -39,7 +39,7 @@ const ContentRow = props => {
                             <StyledTooltipItem value={content.title} className="Body1 Title" />
                             {content.size && (
                                 <label className="Caption1 isOverFlow TextEllipsis" style={{ color: isSelected ? '#ffffff' : '#7f7f7f' }}>
-                                    {content.size && numberFormatter(content.size, 2)}
+                                    {content.size && numberFormatter(content.size, 1)}
                                 </label>
                             )}
                         </div>

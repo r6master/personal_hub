@@ -608,7 +608,7 @@ function ContentDetailDrawer(props) {
                                         <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
-                                                : numberFormatter(content.size)}
+                                                : numberFormatter(content.size, 1)}
                                         </span>
                                         <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}
