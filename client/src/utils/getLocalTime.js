@@ -35,7 +35,7 @@ export const getLocalTime = date => {
             return {
                 daysAgo: isSeoul
                     ? `${diffMinutes}분 전`
-                    : `${diffMinutes} ${diffMinutes === 1 ? 'min' : 'mins'} ago`,
+                    : `${diffMinutes}m ago`,
                 fullDateTime,
                 fullDate,
                 minutesAgo: diffMinutes,
@@ -44,7 +44,7 @@ export const getLocalTime = date => {
             return {
                 daysAgo: isSeoul
                     ? `${diffHours}시간 전`
-                    : `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`,
+                    : `${diffHours}h ago`,
                 fullDateTime,
                 fullDate,
                 hoursAgo: diffHours,
@@ -70,13 +70,19 @@ export const getLocalTime = date => {
             fullDateTime,
             fullDate,
         };
+    } else if (diffDays == 1) {
+        return {
+            daysAgo: isSeoul
+                ? `어제`
+                : `yesterday`,
+            fullDateTime,
+            fullDate,
+        };
     } else if (diffDays < 7 && diffHours >= 24) {
         return {
             daysAgo: isSeoul
                 ? `${Math.floor(diffHours / 24)}일 전`
-                : `${Math.floor(diffHours / 24)} ${
-                      Math.floor(diffHours / 24) === 1 ? 'day' : 'days'
-                  } ago`,
+                : `${Math.floor(diffHours / 24)}d ago`,
             fullDateTime,
             fullDate,
         };
@@ -84,9 +90,7 @@ export const getLocalTime = date => {
         return {
             daysAgo: isSeoul
                 ? `${Math.floor(diffDays / 7)}주 전`
-                : `${Math.floor(diffDays / 7)} ${
-                      Math.floor(diffDays / 7) === 1 ? 'week' : 'weeks'
-                  } ago`,
+                : `${Math.floor(diffDays / 7)}w ago`,
             fullDateTime,
             fullDate,
         };
