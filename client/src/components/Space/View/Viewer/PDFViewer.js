@@ -2080,8 +2080,9 @@ const PDFViewer = props => {
         if (!isSendPan.current) {
             isSendPan.current = true;
         }
-
+        let isFit = false;
         if (targetZoom == 'fit') {
+            isFit = true;
             targetZoom = calculateFitRatio(
                 types.FIT_WIDTH,
                 getTargetScreenSize(content.info.id),
@@ -2126,7 +2127,12 @@ const PDFViewer = props => {
         //prevent sending duplicated scroll data
         isSendPan.current = false;
         applyZoom(targetZoom);
-        setNotificationStatus({...notificationStatus, open: true, text: `${parseInt(targetZoom * 100)}%`, progress: null});
+        setNotificationStatus({
+            ...notificationStatus,
+            open: true,
+            text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
+            progress: null,
+        });
 
         //adjust scroll
         setScrollPosition(pdfViewerRef.current, panAdjustment);
