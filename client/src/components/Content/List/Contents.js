@@ -351,6 +351,7 @@ const Contents = props => {
     const handleContentItemClick = async data => {
         if (selectedRow === data.id) return;
         let item;
+        let attributes = null;
         if (data.type === 'bundle') {
             const { headers } = await checkTokenExpire();
             const request = await axios.get('/api/bundle_resource', { params: { id: data.id }, headers });
@@ -359,10 +360,15 @@ const Contents = props => {
                 item = result;
             }
         } else {
+            const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
+            let { is_success, result } = request.data;
+            if (is_success) {
+                attributes = result.attributes;
+            }
             item = contents.contents.filter(el => el.id === data.id)[0];
         }
         if (item) {
-            dispatch(setContentData(item));
+            dispatch(setContentData({...item, attributes}));
             fetchContentAccess(item.type, item.id);
             setSelectedRow(item.id);
             setIsDetailDrawerOpen(true);
