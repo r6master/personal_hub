@@ -651,11 +651,11 @@ const VideoViewer = props => {
         notifyRemoveMarkup(markup_data);
     };
 
-    const handleVideoPlay = value => {
+    const handleVideoPlay = isPlay => {
         if (!isControl) return;
 
         setIsControlIcon(true);
-        setIsPlay(value);
+        setIsPlay(isPlay);
         setTimeLine({
             ...timeLine,
         });
@@ -663,10 +663,10 @@ const VideoViewer = props => {
         let control_data = {
             space_content_id: content.info.id,
             type: types.TIMELINE_TOOL,
-            data: { is_play: value, timeline: timeLine.currentTime },
+            data: { is_play: isPlay, timeline: timeLine.currentTime },
         };
-        notifyUpdateNavigation(control_data);
-        applyControl({ is_play: value, timeline: timeLine.currentTime });
+        if(isPlay)notifyUpdateNavigation(control_data);
+        applyControl({ is_play: isPlay, timeline: timeLine.currentTime });
     };
 
     const applyControl = element => {
@@ -773,6 +773,16 @@ const VideoViewer = props => {
         }
     };
 
+    const sendControlDataOnPause = () => {
+        let control_data = {
+            space_content_id: content.info.id,
+            type: types.TIMELINE_TOOL,
+            data: { is_play: false, timeline: timeLine.currentTime },
+        };
+        notifyUpdateNavigation(control_data);
+        // applyControl({ is_play: value, timeline: timeLine.currentTime });
+    }
+
     const videoSidebarValue = () => {
         if (!timeLine.currentTime || !timeLine.totalTime) return 0;
         return (timeLine.currentTime / timeLine.totalTime) * 100;
@@ -836,6 +846,7 @@ const VideoViewer = props => {
                             onTimeUpdate={addTimeUpdate}
                             onLoadedData={initVideo}
                             onEnded={handleEnded}
+                            onPause={sendControlDataOnPause}
                             playsInline
                         >
                             <source src={content.info.url} type="video/mp4" />
