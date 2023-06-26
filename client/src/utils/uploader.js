@@ -93,6 +93,17 @@ export async function captureUploader(info, file, notification) {
             progress: 100,
         });
 
+        if(info.spaceGroup){
+            await axios.post(
+                '/api/resource_group_info',
+                {
+                    resource_id: result,
+                    groups: info.spaceGroup,
+                },
+                await checkTokenExpire(),
+            );
+        }
+
         return {
             success: FileRequest.data.is_success,
             contentId: result,

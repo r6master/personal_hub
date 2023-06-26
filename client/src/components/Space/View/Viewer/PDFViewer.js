@@ -362,7 +362,8 @@ const PDFViewer = props => {
                         companyID: space.company_id,
                         privacyLevel: space.privacy_level,
                         userId: currentUserID,
-                        originalTitle: content.info.title
+                        originalTitle: content.info.title,
+                        spaceGroup: space.space_group
                     }
                     const file = {
                         size: blob.size,

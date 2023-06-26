@@ -72,6 +72,9 @@ const ImageViewer = props => {
     const space = useSelector(state => state.space.info);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+    const groupPrivacyLevel = useSelector(state =>
+        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    );
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -361,7 +364,8 @@ const ImageViewer = props => {
                         companyID: space.company_id,
                         privacyLevel: space.privacy_level,
                         userId: currentUserID,
-                        originalTitle: content.info.title
+                        originalTitle: content.info.title,
+                        spaceGroup: space.space_group
                     }
                     const file = {
                         size: blob.size,

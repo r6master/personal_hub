@@ -3679,6 +3679,14 @@ const query = {
       [space_id]
     );
   },
+  get_space_group_by_space_id: (space_id) => {
+    return pool.query(
+      `SELECT group_id
+        from space_group
+        where space_id = $1`,
+      [space_id]
+    );
+  },
   get_space_contents: (space_id) => {
     return pool.query(
       `SELECT sc.id,

@@ -293,6 +293,8 @@ module.exports = (app) => {
       const space = await query.get_space_by_id(space_id);
       const space_option = await query.get_space_option(space_id);
       const users = await query.get_space_users(space_id);
+      const space_group = await query.get_space_group_by_space_id(space_id);
+      const groups = space_group.rows.map(element=>element.group_id)
 
       result = {
         ...result,
@@ -302,6 +304,7 @@ module.exports = (app) => {
           description: space.rows[0].description,
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
+          space_group: groups
         },
         host: space.rows[0].user_id,
         space_option: {},
