@@ -786,7 +786,7 @@ const ToolBar = props => {
                     disabled={parseInt(zoom * 100) <= MIN_ZOOM}
                 />
             </div>
-            {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
+            {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL && toolType !== types.IMAGE_TOOL && toolType !== types.PDF_TOOL ? (
                 <div className="ZoomFrame">
                     <input
                         value={parseInt(zoom * 100)}
@@ -798,9 +798,9 @@ const ToolBar = props => {
                 </div>
             ) : (
                 <button
-                    className="ButtonText3 FitButton"
+                    className="Label_L3 FitButton"
                     onClick={() => {
-                        onZoom(1.00);
+                        onZoom('fit');
                     }}
                 >
                     Fit

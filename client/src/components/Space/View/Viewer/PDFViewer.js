@@ -44,6 +44,7 @@ import {
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
     checkDeviceScreenLimit,
+    calculateFitRatio,
 } from '../../../../utils/coord_sync';
 
 import { captureUploader } from '../../../../utils/uploader';
@@ -2079,6 +2080,13 @@ const PDFViewer = props => {
             isSendPan.current = true;
         }
 
+        if (targetZoom == 'fit') {
+            targetZoom = calculateFitRatio(
+                types.FIT_WIDTH,
+                getTargetScreenSize(content.info.id),
+                originImages.current[pageInfo.current.currentPage],
+            );
+        }
         const renderingPageSize = {
             width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
@@ -2117,6 +2125,7 @@ const PDFViewer = props => {
         //prevent sending duplicated scroll data
         isSendPan.current = false;
         applyZoom(targetZoom);
+        setNotificationStatus({...notificationStatus, open: true, text: `${parseInt(targetZoom * 100)}%`, progress: null});
 
         //adjust scroll
         setScrollPosition(pdfViewerRef.current, panAdjustment);
