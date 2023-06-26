@@ -16,19 +16,16 @@ export async function storeApiAddress(userID, address) {
 
 export async function setLoginStatus(userID, isLogin) {
     try {
+        const loginRef = doc(fireStore, 'users', userID);
         if (isLogin) {
-            const loginRef = doc(fireStore, 'users', userID);
-
             await updateDoc(loginRef, {
                 time_login: Date.now()
             });
 
             console.log("Login document written with ID: ", loginRef.id);
         } else {
-            const loginTimeRef = doc(fireStore, 'users', userID);
-
-            await updateDoc(loginTimeRef, {
-                time_login: deleteField()
+            await updateDoc(loginRef, {
+                time_login: null
             });
             console.log("Login document cleared");
         }
