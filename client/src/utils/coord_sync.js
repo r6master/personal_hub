@@ -77,13 +77,11 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
     return { top: panTop, left: panLeft, zoom: zoomRatio };
 };
 
-const calculateAreaOfInterestCenter = (screenDom, pan) => {
+const calculateAreaOfInterestCenter = (screenSize, pan) => {
     let areaOfInterestHorizontalCenter = 0;
     let areaOfInterestVerticalCenter = 0;
 
     try {
-        let screenSize = getTargetScreenSize(screenDom);
-
         areaOfInterestHorizontalCenter = pan.left + screenSize.width * 0.5;
         areaOfInterestVerticalCenter = pan.top + screenSize.height * 0.5;
     } catch (error) {
