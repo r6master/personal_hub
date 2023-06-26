@@ -499,10 +499,11 @@ function ContentDetailDrawer(props) {
         for (let attribute of content.attributes) {
             if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
                 result.push(<div>{parent[0]} | {child.join(',')}</div>);
-                parent = []
+                parent = [];
                 child = [];
             }
             parent.push(attribute.split('|')[0]);
+            if(attribute.split('|')[1])
             child.push(attribute.split('|')[1]);
         }
         result.push(<div>{parent[0]} | {child.join(',')}</div>);

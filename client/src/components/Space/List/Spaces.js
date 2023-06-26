@@ -61,6 +61,8 @@ const Spaces = props => {
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
+    const [privacyLevel, setPrivacyLevel] = React.useState([]);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
 
     useEffect(() => {
         if (document.body.clientHeight <= 820) {
@@ -79,6 +81,20 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            if (element.level !== 'GROUP') {
+                tempObject.push({
+                    type: element.id,
+                    name: element.level.toLowerCase(),
+                    description: element.description,
+                });
+            }
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     useEffect(() => {
         if (!isRefresh) return;
@@ -243,10 +259,7 @@ const Spaces = props => {
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={[
-                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
-                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
-                        ]}
+                        item={privacyLevel}
                         isRefresh={isRefresh}
                         onChange={handleChangePrivacyOption}
                     />
