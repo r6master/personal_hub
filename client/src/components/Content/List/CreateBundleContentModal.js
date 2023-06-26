@@ -445,7 +445,7 @@ const CreateBundleContentModal = props => {
                                                     style={{ color: '#7f7f7f' }}
                                                 >
                                                     {content.size &&
-                                                        numberFormatter(content.size, 2)}
+                                                        numberFormatter(content.size, 1)}
                                                 </label>
                                             )}
                                         </div>

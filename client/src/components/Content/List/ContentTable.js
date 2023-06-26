@@ -260,7 +260,7 @@ const ContentTable = props => {
                     </div>
                 );
             case 'size':
-                let size = numberFormatter(content['size'], 2);
+                let size = numberFormatter(content['size'], 1);
                 return (
                     <div className="ContentSize">
                         <span className="Body1">{size != '0 B' ? size : '-'}</span>

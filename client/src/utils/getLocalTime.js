@@ -35,7 +35,7 @@ export const getLocalTime = date => {
             return {
                 daysAgo: isSeoul
                     ? `${diffMinutes}분 전`
-                    : `${diffMinutes} ${diffMinutes === 1 ? 'minute' : 'minutes'} ago`,
+                    : `${diffMinutes} ${diffMinutes === 1 ? 'min' : 'mins'} ago`,
                 fullDateTime,
                 fullDate,
                 minutesAgo: diffMinutes,

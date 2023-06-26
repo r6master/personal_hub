@@ -2,6 +2,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 
+import { setContentData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import numberFormatter from '../../../utils/numberFormatter';
@@ -25,7 +26,7 @@ function ContentDetailDrawer(props) {
     const {
         isOpen,
         onClose,
-        onItemClick,
+        onSearchContents,
         getPrivacyLevelUUID,
         privacyLevelItem,
         fetchContentAccess,
@@ -63,7 +64,7 @@ function ContentDetailDrawer(props) {
         if (content.thumbnail_url) {
             thumbnail = content.thumbnail_url;
         } else {
-            if (content.type === 'quick_capture' || content.type === 'image') {
+            if (content.type === 'quick_capture' || content.type === 'image' || content.type === 'note') {
                 thumbnail = content.url;
             }
         }
@@ -427,8 +428,9 @@ function ContentDetailDrawer(props) {
             const request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
             const { is_success } = request.data;
             if (is_success) {
-                onItemClick({ id: content.id, type: 'bundle' });
                 setNotificationStatus({ open: true, success: true, text: successText });
+                dispatch(setContentData({...content, description : data.description, privacy_level : data.privacy_level}))
+                onSearchContents();
             } else {
                 setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
@@ -462,8 +464,9 @@ function ContentDetailDrawer(props) {
             const { is_success, result } = request.data;
 
             if (is_success) {
-                onItemClick(result);
                 setNotificationStatus({ open: true, success: true, text: successText });
+                dispatch(setContentData({...content, description : data.description, privacy_level : data.privacy_leve, time_updated: data.time_updated}))
+                onSearchContents();
             } else {
                 setNotificationStatus({ open: true, success: false, text: failText });
                 setDescriptionData(content.description);
@@ -605,7 +608,7 @@ function ContentDetailDrawer(props) {
                                         <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
-                                                : numberFormatter(content.size)}
+                                                : numberFormatter(content.size, 1)}
                                         </span>
                                         <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}
