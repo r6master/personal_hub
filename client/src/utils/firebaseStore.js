@@ -3,9 +3,9 @@ import { fireStore } from './firebase';
 import { collection, doc, setDoc, getDoc, addDoc, deleteDoc, updateDoc, deleteField, getDocs } from "firebase/firestore";
 
 
-export async function storeApiAddress(userID, address) {
+export async function storeApiAddress(email, address) {
     try {
-        const docRef = await setDoc(doc(fireStore, 'users', userID), {
+        const docRef = await setDoc(doc(fireStore, 'users', email), {
             api_address: address
         });
         console.log("API address document written with ID: ", docRef.id);
@@ -14,9 +14,9 @@ export async function storeApiAddress(userID, address) {
     }
 }
 
-export async function setLoginStatus(userID, isLogin) {
+export async function setLoginStatus(email, isLogin) {
     try {
-        const loginRef = doc(fireStore, 'users', userID);
+        const loginRef = doc(fireStore, 'users', email);
         if (isLogin) {
             await updateDoc(loginRef, {
                 time_login: Date.now()
@@ -34,8 +34,8 @@ export async function setLoginStatus(userID, isLogin) {
     }
 }
 
-export async function getApiAddress(userID) {
-    const docRef = doc(fireStore, 'users', userID);
+export async function getApiAddress(email) {
+    const docRef = doc(fireStore, 'users', email);
     const docSnap = await getDoc(docRef);
     let address;
 

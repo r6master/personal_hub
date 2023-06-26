@@ -100,7 +100,7 @@ const SignIn = props => {
                     setMenu(feature_list);
 
                     //set login status
-                    await firebase.setLoginStatus(request.data.id, true);
+                    await firebase.setLoginStatus(formData.email, true);
 
                     if (process.env.REACT_APP_START_TYPE === 'development') {
                         console.log('token saved from signin.js');

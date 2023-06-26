@@ -131,7 +131,7 @@ const Profile = props => {
         setRefreshToken('');
 
         //set null time status
-        await firebase.setLoginStatus(current_user.id);
+        await firebase.setLoginStatus(current_user.email);
 
         window.location.href = '/';
     }
