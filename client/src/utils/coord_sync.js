@@ -154,7 +154,7 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
         canvas.style.height = renderingSize.height + 'px';
 
         //transform
-        if (yAdjustment) {
+        if (yAdjustment || yAdjustment === 0) {
             canvas.style.transform = `translateY(${yAdjustment}px)`;
 
             if (renderingSize.width > screenSize.width) {

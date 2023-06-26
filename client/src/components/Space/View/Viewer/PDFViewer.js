@@ -719,8 +719,8 @@ const PDFViewer = props => {
                         width: image.width * zoomRatio,
                         height: image.height * zoomRatio,
                     };
-                    const yAdjustment = (num - 1) * renderSize.height + num;
-
+                    // const yAdjustment = (num - 1) * renderSize.height + num;
+                    const yAdjustment = getCumulatedHeight(num-1) *localZoom.current;
                     updateFabricSize(canvas, renderSize, zoomRatio);
 
                     updateCanvasTranslate(
@@ -2165,7 +2165,8 @@ const PDFViewer = props => {
                 const width = originImages.current[pageNum].width * localZoom.current;
                 const height = originImages.current[pageNum].height * localZoom.current;
                 const renderingSize = { height, width };
-                const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
+                // const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
+                const yAdjustment = getCumulatedHeight(pageNum-1) *localZoom.current;
 
                 //update fabric size and translate
                 updateFabricSize(fabricObjects[pageNum], renderingSize, localZoom.current);
