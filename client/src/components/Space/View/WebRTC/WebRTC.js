@@ -135,6 +135,14 @@ const WebRTC = props => {
     React.useEffect(async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+            agoraEngine.current.startProxyServer(3);
+            agoraEngine.current.on('is-using-cloud-proxy', isUsingProxy => {
+                if (isUsingProxy == true) {
+                    console.log('Cloud proxy service activated');
+                } else {
+                    console.log('Proxy service failed');
+                }
+            });
 
             const agoraAppid = decrypt(space.agora.agora_appid);
             const agoraChannelName = space.agora.agora_channel_name;
@@ -248,6 +256,7 @@ const WebRTC = props => {
                     }
                 console.log('user left agora space!');
                 await agoraEngine.current.leave();
+                agoraEngine.stopProxyServer();
             }
         } catch (e) {
             console.log(e);
@@ -271,6 +280,7 @@ const WebRTC = props => {
                     }
                     console.log('user left agora space!!');
                     await agoraEngine.current.leave();
+                    agoraEngine.stopProxyServer();
                 }
             });
         } catch (e) {
@@ -419,12 +429,6 @@ const WebRTC = props => {
         }
     };
 
-    return (
-        <div
-            id="WebRTC"
-            className={'VideoNone'}
-            ref={ref}
-        ></div>
-    );
+    return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
 export default WebRTC;
