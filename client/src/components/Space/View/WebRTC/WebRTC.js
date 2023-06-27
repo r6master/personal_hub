@@ -135,14 +135,16 @@ const WebRTC = props => {
     React.useEffect(async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-            agoraEngine.current.startProxyServer(3);
-            agoraEngine.current.on('is-using-cloud-proxy', isUsingProxy => {
-                if (isUsingProxy == true) {
-                    console.log('Cloud proxy service activated');
-                } else {
-                    console.log('Proxy service failed');
-                }
-            });
+            if(process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy'){
+                agoraEngine.current.startProxyServer(3);
+                agoraEngine.current.on('is-using-cloud-proxy', isUsingProxy => {
+                    if (isUsingProxy == true) {
+                        console.log('Cloud proxy service activated');
+                    } else {
+                        console.log('Proxy service failed');
+                    }
+                });
+            }
 
             const agoraAppid = decrypt(space.agora.agora_appid);
             const agoraChannelName = space.agora.agora_channel_name;
