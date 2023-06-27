@@ -32,6 +32,7 @@
     flex-direction: row;
     justify-content: space-between;
     margin-bottom: 1rem;
+    min-width: 1024px;
 }
 
 /* .ContentsMainLayout .TitleBar .ButtonContainer {
@@ -322,6 +323,7 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 1rem;
+    min-width: 1024px;
 }
 
 .ContentSearchBar .RightItem {
