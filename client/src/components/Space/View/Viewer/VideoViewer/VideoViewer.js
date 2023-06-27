@@ -97,6 +97,7 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
+        if(!isControl) return;
         if (activeContent !== content.info.id) {
             setIsControlIcon(false);
             if (document.getElementById('video-' + content.info.id)) {
