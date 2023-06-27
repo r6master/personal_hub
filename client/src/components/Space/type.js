@@ -246,8 +246,8 @@ export const COLUMNS = [
     {
         id: 'more_option',
         label: '',
-        minWidth: 32,
-        width: '32px',
+        minWidth: 24,
+        width: '24px',
         align: 'center',
     },
 ];
@@ -291,8 +291,8 @@ export const CUSTOM_COLUMNS = [
     {
         id: 'more_option',
         label: '',
-        minWidth: 32,
-        width: '5%',
+        minWidth: 24,
+        width: '24px',
         align: 'center',
     },
 ];

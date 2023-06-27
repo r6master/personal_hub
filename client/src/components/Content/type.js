@@ -46,8 +46,53 @@ export const COLUMN_LIST = [
     {
         id: 'more_option',
         label: '',
-        minWidth: 32,
-        width: '32px',
+        minWidth: 24,
+        width: '24px',
+        align: 'center',
+    },
+];
+
+export const DETAIL_OPEN_COLUMN_LIST = [
+    {
+        id: 'title',
+        label: 'Name',
+        minWidth: 200,
+        width: '25%',
+        align: 'left',
+    },
+    {
+        id: 'company',
+        label: 'Company',
+        minWidth: 80,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'owner',
+        label: 'Owner',
+        minWidth: 40,
+        width: '40px',
+        align: 'center',
+    },
+    {
+        id: 'time_created',
+        label: 'Uploaded at',
+        minWidth: 90,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'size',
+        label: 'Size',
+        minWidth: 76,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '24px',
         align: 'center',
     },
 ];
