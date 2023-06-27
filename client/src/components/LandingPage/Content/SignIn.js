@@ -8,6 +8,7 @@ import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from './TermsOfService/TermsOfService';
 import * as types from '../types';
+import * as firebase from '../../../utils/firebaseStore';
 
 const SignIn = props => {
     const { onChangePage } = props;
@@ -80,63 +81,70 @@ const SignIn = props => {
     };
 
     const handleSubmit = async event => {
-        // const ipAddress = await Axios.get('https://api.ipify.org');
-        if (email && password) {
-            const formData = {
-                email: email.toLowerCase().trim(),
-                password: password.trim(),
-                module_name: 'web',
-                // ip_address: ipAddress.data,
-                mac_address: null,
-            };
+        try {
+            // const ipAddress = await Axios.get('https://api.ipify.org');
+            if (email && password) {
+                const formData = {
+                    email: email.toLowerCase().trim(),
+                    password: password.trim(),
+                    module_name: 'web',
+                    // ip_address: ipAddress.data,
+                    mac_address: null,
+                };
 
-            const request = await Axios.put('/api/login_v2', formData);
-            const { is_success, message, token, refresh_token, feature_list } = request.data;
-            if (is_success) {
-                setToken(token);
-                setRefreshToken(refresh_token);
-                setMenu(feature_list);
+                const request = await Axios.put('/api/login_v2', formData);
+                const { is_success, message, token, refresh_token, feature_list } = request.data;
+                if (is_success) {
+                    setToken(token);
+                    setRefreshToken(refresh_token);
+                    setMenu(feature_list);
 
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('token saved from signin.js');
-                }
+                    //set login status
+                    await firebase.setLoginStatus(formData.email, true);
 
-                if (rememberEmail === true) {
-                    localStorage.setItem('REMEMBER_ME', email);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log('token saved from signin.js');
+                    }
+
+                    if (rememberEmail === true) {
+                        localStorage.setItem('REMEMBER_ME', email);
+                    } else {
+                        localStorage.setItem('REMEMBER_ME', '');
+                    }
+                    window.location.href = '/';
                 } else {
-                    localStorage.setItem('REMEMBER_ME', '');
+                    if (message === 'Email is not verified') {
+                        setIsVerificationModalVisible(true);
+                        setUnVerifiedEmail(email);
+                    } else if (message === 'Your account has been suspended') {
+                        setIsSuspendedModalVisible(true);
+                    } else if (message === 'Accessible module and connected module does not match') {
+                        this.setState({
+                            isNoModuleModalVisible: true,
+                        });
+                    }
+                    if (message.includes('Email')) {
+                        setEmailError(message);
+                        if (process.env.REACT_APP_START_TYPE === 'development') {
+                            console.log(message);
+                        }
+                    } else {
+                        setPasswordError(message);
+                        if (process.env.REACT_APP_START_TYPE === 'development') {
+                            console.log(message);
+                        }
+                    }
                 }
-                window.location.href = '/';
             } else {
-                if (message === 'Email is not verified') {
-                    setIsVerificationModalVisible(true);
-                    setUnVerifiedEmail(email);
-                } else if (message === 'Your account has been suspended') {
-                    setIsSuspendedModalVisible(true);
-                } else if (message === 'Accessible module and connected module does not match') {
-                    this.setState({
-                        isNoModuleModalVisible: true,
-                    });
+                if (email.length === 0) {
+                    setEmailError('Email is required');
                 }
-                if (message.includes('Email')) {
-                    setEmailError(message);
-                    if (process.env.REACT_APP_START_TYPE === 'development') {
-                        console.log(message);
-                    }
-                } else {
-                    setPasswordError(message);
-                    if (process.env.REACT_APP_START_TYPE === 'development') {
-                        console.log(message);
-                    }
+                if (password.length === 0) {
+                    setPasswordError('Password is required');
                 }
             }
-        } else {
-            if (email.length === 0) {
-                setEmailError('Email is required');
-            }
-            if (password.length === 0) {
-                setPasswordError('Password is required');
-            }
+        } catch (error) {
+            console.log(error.message);
         }
     };
 

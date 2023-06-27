@@ -27,6 +27,7 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
+import * as firebase from '../../utils/firebaseStore';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
@@ -247,6 +248,9 @@ const TopMenu = props => {
         await axios.get('/api/logout');
         setToken('');
         setRefreshToken('');
+
+        //set null time status
+        await firebase.setLoginStatus(current_user.email);
 
         window.location.href = '/';
     };

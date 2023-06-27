@@ -11,6 +11,7 @@ import Camera from '../Common/Icon/Camera';
 import Trash from '../Common/Icon/Trash2';
 import MessageBox from '../Common/Modal/MessageBox';
 import InfoNotification from '../Common/ETC/InfoNotification';
+import * as firebase from '../../utils/firebaseStore';
 
 import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
@@ -124,9 +125,13 @@ const Profile = props => {
     }
 
     const handleLogout = async () => {
-        await axios.get('/api/logout');
+        const request = await axios.get('/api/logout');
+
         setToken('');
         setRefreshToken('');
+
+        //set null time status
+        await firebase.setLoginStatus(current_user.email);
 
         window.location.href = '/';
     }

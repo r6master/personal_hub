@@ -6,6 +6,7 @@ import { Snackbar } from '@material-ui/core';
 import * as types from '../types';
 import ModalBaseFrame from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import * as firebase from '../../../utils/firebaseStore';
 
 const EMAIL = 'Email';
 const FIRST_NAME = 'First name';
@@ -153,6 +154,8 @@ const SignUp = props => {
         const { is_success } = request.data;
 
         if (is_success) {
+            await firebase.storeApiAddress(formData.email, window.location.hostname);
+
             setIsNext(false);
 
             if (!checkIfDomainExist()) {

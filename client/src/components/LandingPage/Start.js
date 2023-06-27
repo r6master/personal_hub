@@ -18,6 +18,8 @@ const Start = props => {
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
     const [isWarningOpen, setIsWarningOpen] = React.useState(false);
 
+    console.log(props);
+
     const handleLogoClick = () => {
         history.push('/');
     };
@@ -99,7 +101,7 @@ const Start = props => {
                 </>
             ) : (
                 <>
-                    <SubContentFrame status={status} onChangePage={handleChangePage} />
+                    <SubContentFrame status={status} onChangePage={handleChangePage}/>
                 </>
             )}
             {process.env.REACT_APP_START_TYPE === 'development' ? (
