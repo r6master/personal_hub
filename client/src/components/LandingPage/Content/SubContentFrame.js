@@ -10,10 +10,12 @@ const SubContentFrame = props => {
     const handlChangePage=(prop)=>{
         onChangePage(prop)();
     }
+
+    console.log(props)
     return (
         <div className="SubContentFrame">
             <label className="Headline Title">{status}</label>
-            {status === types.PAGE_TYPE.signIn && <SignIn onChangePage={handlChangePage} />}
+            {status === types.PAGE_TYPE.signIn && <SignIn onChangePage={handlChangePage}/>}
             {status === types.PAGE_TYPE.signUp && <SignUp onChangePage={handlChangePage}/>}
             {status === types.PAGE_TYPE.findPassword && <FindPassword onChangePage={handlChangePage}/>}
         </div>

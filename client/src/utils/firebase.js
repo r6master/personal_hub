@@ -1,31 +1,25 @@
-// Import and configure the Firebase SDK
-import { initializeApp } from 'firebase/app';
-import { getMessaging, onMessage, getToken } from 'firebase/messaging';
-import { getFirebaseConfig } from './firebase-config';
+//src/service/firebase.js
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+import { getAuth } from "firebase/auth";
+import { getDatabase, ref, set, child, get, onValue } from "firebase/database";
+import { getFirestore, collection, addDoc } from "firebase/firestore";
 
-// Initialize the Firebase app in the service worker by passing in
-// your app's Firebase config object.
-// https://firebase.google.com/docs/web/setup#config-object
-const firebaseApp = initializeApp(getFirebaseConfig());
-
-if (process.env.REACT_APP_START_TYPE === 'development'){
-    console.log('firebase initialzed');
-}
-
-// Retrieve an instance of Firebase Messaging so that it can handle background
-// messages.
-const messaging = getMessaging();
-
-export const getDeviceToken = async () => {
-    // Add the public key generated from the console here.
-    const token = await getToken({
-        vapidKey:
-            'BE8I_aKnwWcU7gRJwUL56NcONPMDgOY2_z7ZgiCLQR4jEjaspcf6vvSZAesXZ1adaiVHbh8yJnyf6kj1VNmIfsc',
-    });
+const firebaseConfig = {
+    apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+    authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+    databaseURL: process.env.REACT_APP_FIREBASE_DB_URL,
+    projectId: process.env.REACT_APP_PROJECT_ID,
+    storageBucket: process.env.REACT_APP_STORAGE_BUCKET,
+    messagingSenderId: process.env.REACT_APP_MESSAGE_SENDER_ID,
+    appId: process.env.REACT_APP_APP_ID,
+    measurementId: process.env.REACT_APP_MEASUREMENT_ID
 };
 
-onMessage(messaging, payload => {
-    if (process.env.REACT_APP_START_TYPE === 'development'){
-        console.log('Message received. ', payload);
-    }
-});
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+export const auth = getAuth(app);
+export const db = getDatabase(app);
+export const fireStore = getFirestore(app);
