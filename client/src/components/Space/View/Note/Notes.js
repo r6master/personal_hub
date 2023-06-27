@@ -135,10 +135,14 @@ const Notes = props => {
     };
 
     const renderMoreOption = (note, isThread) => {
-        const isEditPossible =
+        let isEditPossible =
             currentUser.id === note.create_by.id ||
-            currentUser.is_system_admin ||
-            currentUser.is_company_admin;
+            currentUser.is_system_admin ? true : false;
+
+        if(!isEditPossible && currentUser.is_company_admin){
+            isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
+        }
+
         let result = [];
         if (isThread === true) {
             result.push({

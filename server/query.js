@@ -546,6 +546,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
+    isExceptNote
   }) => {
     return pool.query(
       `
@@ -605,6 +606,7 @@ const query = {
             : ''
         }
         ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
+        ${isExceptNote ? `AND LOWER(type) NOT LIKE LOWER('note')` : ''}
         ${
           keyword
             ? `AND
@@ -650,6 +652,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
+    isExceptNote
   }) => {
     return pool.query(
       `
@@ -707,6 +710,7 @@ const query = {
         ) AS INNER_TABLE
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ''}
+        ${isExceptNote ? `AND LOWER(type) NOT LIKE LOWER('note')` : ''}
         ${
           keyword
             ? `AND

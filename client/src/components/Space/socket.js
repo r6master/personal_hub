@@ -120,7 +120,18 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeSpaceSplitScreen());
+            const splitContents = store
+                .getState()
+                .space?.space_option?.split_screen?.content.find(
+                    element => element.space_content_id === transaction.data.space_content_id,
+                );
+            if (
+                splitContents &&
+                splitContents.space_content_id === transaction.data.space_content_id
+            ) {
+                dispatch(removeSpaceSplitScreen());
+            }
+
             dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 

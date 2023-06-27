@@ -2075,16 +2075,27 @@ const PDFViewer = props => {
     };
     /** end laser 기능 */
 
-    const handleZoom = targetZoom => {
+    const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
+
+        if (isFit) {
+            targetZoom = calculateFitRatio(
+                types.FIT_WIDTH,
+                getTargetScreenSize(content.info.id),
+                originImages.current[pageInfo.current.currentPage],
+            );
+        }
+
         if (!isSendPan.current) {
             isSendPan.current = true;
         }
+
         const renderingSize = {
             width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
         };
+
         if (checkDeviceScreenLimit(renderingSize) && isActivated) {
             setNotificationStatus({
                 success: false,
@@ -2093,15 +2104,7 @@ const PDFViewer = props => {
             });
             return;
         }
-        let isFit = false;
-        if (targetZoom == 'fit') {
-            isFit = true;
-            targetZoom = calculateFitRatio(
-                types.FIT_WIDTH,
-                getTargetScreenSize(content.info.id),
-                originImages.current[pageInfo.current.currentPage],
-            );
-        }
+
         const renderingPageSize = {
             width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
@@ -2141,6 +2144,7 @@ const PDFViewer = props => {
         setNotificationStatus({
             ...notificationStatus,
             open: true,
+            success: undefined,
             text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
             progress: null,
         });

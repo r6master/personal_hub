@@ -1288,15 +1288,25 @@ const ImageViewer = props => {
     /** End undo, redo, clean */
 
     //zoom option 변경
-    const handleZoom = targetZoom => {
+    const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current) return;
+
+        if (isFit) {
+            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
+                width: originImage.current.width,
+                height: originImage.current.height + 56,
+            });
+        }
+
         if (!isScroll.current) {
             isScroll.current = true;
         }
+
         const renderingSize = {
             width: originImage.current.width * targetZoom,
             height: originImage.current.height * targetZoom,
         };
+
         if (checkDeviceScreenLimit(renderingSize) && isActivated) {
             setNotificationStatus({
                 success: false,
@@ -1304,14 +1314,6 @@ const ImageViewer = props => {
                 text: 'The maximum zoom size has been exceeded.',
             });
             return;
-        }
-        let isFit = false;
-        if (targetZoom == 'fit') {
-            isFit = true;
-            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
-                width: originImage.current.width,
-                height: originImage.current.height + 56,
-            });
         }
 
         //calculate original AOI center
@@ -1335,6 +1337,7 @@ const ImageViewer = props => {
         setNotificationStatus({
             ...notificationStatus,
             open: true,
+            success: undefined,
             text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
             progress: null,
         });

@@ -56,13 +56,12 @@ function ContentsSearch(props) {
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
-            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}&isExceptNote=${true}`,
             await checkTokenExpire(),
         );
-        let { is_success, result } = request.data;
+        const { is_success, result } = request.data;
 
         if (is_success) {
-            result.contents = result.contents.filter(element=>element.type !== 'note')
             setContents(prev => [...prev, ...result.contents]);
         }
         return is_success;
