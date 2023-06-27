@@ -47,7 +47,7 @@ export const COLUMN_LIST = [
         id: 'more_option',
         label: '',
         minWidth: 32,
-        width: '5%',
+        width: '32px',
         align: 'center',
     },
 ];
