@@ -1916,7 +1916,6 @@ button.PenSizeFrame:nth-last-child {
     gap: 4px;
     color: rgba(255, 255, 255, 0.5);
     padding: 0px 24px;
-    z-index: 20;
     width: 100%;
 }
 
