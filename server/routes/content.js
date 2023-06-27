@@ -32,6 +32,7 @@ module.exports = (app) => {
       sort_order,
       page,
       limit,
+      isExceptNote,
     } = req.query;
 
     try {
@@ -48,7 +49,7 @@ module.exports = (app) => {
       // DURATION AS MINUTE : 60 == 1HR
       duration = apiFilter.validateFilter(duration);
       company_name = apiFilter.validateFilter(company_name, false);
-
+      isExceptNote = apiFilter.validateBoolFilter(isExceptNote, false);
       sort_key = apiFilter.validateSortKey('content', sort_key);
 
       //get guide list
@@ -66,6 +67,7 @@ module.exports = (app) => {
         search_last_name: last_name,
         search_company:
           company_data.rows.length > 0 ? company_data.rows[0].name : null,
+        isExceptNote,
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -85,6 +87,7 @@ module.exports = (app) => {
         search_last_name: last_name,
         search_company:
           company_data.rows.length > 0 ? company_data.rows[0].name : null,
+        isExceptNote,
       });
 
       await Promise.all(

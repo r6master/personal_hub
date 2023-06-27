@@ -65,10 +65,9 @@ const ToolBar = props => {
     const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
     const MIN_ZOOM = 25;
-    const MAX_ZOOM = 400;
 
     React.useEffect(() => {
-        if(zoom) {
+        if (zoom) {
             setCurrentZoom(zoom);
         }
     }, [zoom]);
@@ -288,7 +287,7 @@ const ToolBar = props => {
         }
 
         if (result >= 4) {
-            result = 4.00;
+            result = 4.0;
         } else if (result < 0.25) {
             result = 0.25;
         }
@@ -328,7 +327,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page !== null & page <= 1) {
+            if ((page !== null) & (page <= 1)) {
                 result = 1;
             }
             setIsEditPage(false);
@@ -343,7 +342,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page !== null & page <= 1) {
+            if ((page !== null) & (page <= 1)) {
                 result = 1;
             }
             setIsEditPage(false);
@@ -610,7 +609,11 @@ const ToolBar = props => {
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
                 isActivate={toolbar.type === types.HAND_TOOL}
-                color={toolbar.type === types.HAND_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON}
+                color={
+                    toolbar.type === types.HAND_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.TOOL_BAR_ICON
+                }
             />
         </div>
     );
@@ -630,9 +633,7 @@ const ToolBar = props => {
             <PenButton
                 onClick={handleOpenDrawToolClick}
                 iconColor={
-                    toolbar.type === types.PEN_TOOL
-                        ? ColorTypes.MAINBLUE
-                        : ColorTypes.TOOL_BAR_ICON
+                    toolbar.type === types.PEN_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.PEN_TOOL}
                 isActivate={toolbar.type === types.PEN_TOOL}
@@ -685,7 +686,9 @@ const ToolBar = props => {
             <TextButton
                 onClick={handleOpenDrawToolClick}
                 iconColor={
-                    toolbar.type === types.TEXT_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON
+                    toolbar.type === types.TEXT_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.TEXT_TOOL}
                 isActivate={toolbar.type === types.TEXT_TOOL}
@@ -696,7 +699,11 @@ const ToolBar = props => {
     const renderingUndo = (
         <div className="ToolBarButton">
             <UndoButton
-                color={contentMarkups.past.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                color={
+                    contentMarkups.past.length > 0
+                        ? ColorTypes.TOOL_BAR_ICON
+                        : 'rgba(45,62,96, 0.5)'
+                }
                 disabled={contentMarkups.past.length <= 0}
                 onClick={handleClickUndo}
             />
@@ -706,7 +713,11 @@ const ToolBar = props => {
     const renderingRedo = (
         <div className="ToolBarButton">
             <RedoButton
-                color={contentMarkups.future.length > 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                color={
+                    contentMarkups.future.length > 0
+                        ? ColorTypes.TOOL_BAR_ICON
+                        : 'rgba(45,62,96, 0.5)'
+                }
                 disabled={contentMarkups.future.length <= 0}
                 onClick={handleClickRedo}
             />
@@ -780,13 +791,20 @@ const ToolBar = props => {
     const renderingZoom = (
         <>
             <div className="ToolBarButton">
-                <MinusCircleButton 
+                <MinusCircleButton
                     onClick={handleClickZoom('out')}
-                    color={parseInt(zoom * 100) > MIN_ZOOM ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                    color={
+                        parseInt(zoom * 100) > MIN_ZOOM
+                            ? ColorTypes.TOOL_BAR_ICON
+                            : 'rgba(45,62,96, 0.5)'
+                    }
                     disabled={parseInt(zoom * 100) <= MIN_ZOOM}
                 />
             </div>
-            {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL && toolType !== types.IMAGE_TOOL && toolType !== types.PDF_TOOL ? (
+            {toolType !== types.AR_CAM_TOOL &&
+            toolType !== types.MODEL_TOOL &&
+            toolType !== types.IMAGE_TOOL &&
+            toolType !== types.PDF_TOOL ? (
                 <div className="ZoomFrame">
                     <input
                         value={parseInt(zoom * 100)}
@@ -800,17 +818,16 @@ const ToolBar = props => {
                 <button
                     className="Label_L3 FitButton"
                     onClick={() => {
-                        onZoom('fit');
+                        onZoom(1, true);
                     }}
                 >
                     Fit
                 </button>
             )}
             <div className="ToolBarButton">
-                <PlusCircleButton 
-                    onClick={handleClickZoom('in')} 
-                    color={parseInt(zoom * 100) < MAX_ZOOM ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
-                    disabled={parseInt(zoom * 100) >= MAX_ZOOM}
+                <PlusCircleButton
+                    onClick={handleClickZoom('in')}
+                    color={ColorTypes.TOOL_BAR_ICON}
                 />
             </div>
         </>
