@@ -65,7 +65,6 @@ const ToolBar = props => {
     const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
     const MIN_ZOOM = 25;
-    const MAX_ZOOM = 400;
 
     React.useEffect(() => {
         if(zoom) {
@@ -809,8 +808,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <PlusCircleButton 
                     onClick={handleClickZoom('in')} 
-                    color={parseInt(zoom * 100) < MAX_ZOOM ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
-                    disabled={parseInt(zoom * 100) >= MAX_ZOOM}
+                    color={ColorTypes.TOOL_BAR_ICON }
                 />
             </div>
         </>

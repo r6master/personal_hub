@@ -363,15 +363,18 @@ const PDFViewer = props => {
                         privacyLevel: space.privacy_level,
                         userId: currentUserID,
                         originalTitle: content.info.title,
-                        spaceGroup: space.space_group
-                    }
+                        spaceGroup: space.space_group,
+                    };
                     const file = {
                         size: blob.size,
-                        type: isQuickCapture ? 'quick_capture': 'note',
+                        type: isQuickCapture ? 'quick_capture' : 'note',
                         blob,
-                    }
-                    
-                    const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+                    };
+
+                    const result = await captureUploader(info, file, {
+                        data: notificationStatus,
+                        set: setNotificationStatus,
+                    });
 
                     if (result.success) {
                         if (isQuickCapture) {
@@ -720,7 +723,7 @@ const PDFViewer = props => {
                         height: image.height * zoomRatio,
                     };
                     // const yAdjustment = (num - 1) * renderSize.height + num;
-                    const yAdjustment = getCumulatedHeight(num-1) *localZoom.current;
+                    const yAdjustment = getCumulatedHeight(num - 1) * localZoom.current;
                     updateFabricSize(canvas, renderSize, zoomRatio);
 
                     updateCanvasTranslate(
@@ -784,22 +787,20 @@ const PDFViewer = props => {
         )
             return;
 
-        try {
-            const renderingPageSize = {
-                width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
-                height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
-            };
-            if (isMobile) {
-                if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
-                    setNotificationStatus({
-                        success: false,
-                        open: true,
-                        text: `The maximum zoom size has been exceeded.`,
-                    });
-                    return;
-                }
-            }
+        const renderingPageSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+            height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+        };
+        if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: `The maximum zoom size has been exceeded.`,
+            });
+            return;
+        }
 
+        try {
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -2080,6 +2081,18 @@ const PDFViewer = props => {
         if (!isSendPan.current) {
             isSendPan.current = true;
         }
+        const renderingSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+            height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+        };
+        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: 'The maximum zoom size has been exceeded.',
+            });
+            return;
+        }
         let isFit = false;
         if (targetZoom == 'fit') {
             isFit = true;
@@ -2112,13 +2125,11 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
-        const screenSize2 = getTargetParentScreenSize(content.info.id);
-        console.log('1.size: ' + JSON.stringify(screenSize));
-        console.log('2.size: ' + JSON.stringify(screenSize2));
+        const screenSize = getTargetParentScreenSize(content.info.id);
+
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            screenSize2,
+            screenSize,
             { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -2172,7 +2183,7 @@ const PDFViewer = props => {
                 const height = originImages.current[pageNum].height * localZoom.current;
                 const renderingSize = { height, width };
                 // const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
-                const yAdjustment = getCumulatedHeight(pageNum-1) *localZoom.current;
+                const yAdjustment = getCumulatedHeight(pageNum - 1) * localZoom.current;
 
                 //update fabric size and translate
                 updateFabricSize(fabricObjects[pageNum], renderingSize, localZoom.current);
