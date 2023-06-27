@@ -531,14 +531,12 @@
 }
 
 .SearchBox .SearchInput::placeholder {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 400;
   font-size: 15px;
-  line-height: 20.43px;
+  font-family: Inter;
+  line-height: 24px;
   display: flex;
   align-items: center;
-  color: #7F7F7F;
+  color: #8F90A6;
 }
 
 
