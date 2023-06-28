@@ -351,7 +351,7 @@ const ImageViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
