@@ -3271,7 +3271,7 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
 }
 
-.Notes .ReplyInputContainer .ReplyInput {
+.Notes .ReplyInput {
     color: #ffffff;
     caret-color: #000000;
     border: none;
@@ -3356,6 +3356,7 @@ button.PenSizeFrame:nth-last-child {
 /* Note Mention List Box */
 
 .Notes .MentionList {
+    display: none;
     position: absolute;
     /* transform: translate(5%, -70%); */
     transform: translate(16px, 16px);
@@ -3364,6 +3365,7 @@ button.PenSizeFrame:nth-last-child {
     z-index: 9999;
     margin-left: -16px;
     margin-top: 8px;
+    width: fit-content;
 }
 
 .Notes .MentionList::after {
@@ -3421,7 +3423,7 @@ button.PenSizeFrame:nth-last-child {
     margin: 1rem;
 }
 
-.Notes .CustomInputContainer .NoteMentioninput {
+.Notes .NoteMentioninput {
     color: #ffffff;
     caret-color: #000000;
     border: none;
