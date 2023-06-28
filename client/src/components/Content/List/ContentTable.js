@@ -20,13 +20,13 @@ import axios from 'axios';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID } =
+    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen } =
         props;
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
     const page = useSelector(state => state.contents.page);
     const currentUser = useSelector(state => state.current_user);
-    const columnList = commonTypes.COLUMN_LIST;
+    const columnList = isDetailDrawerOpen ? commonTypes.DETAIL_OPEN_COLUMN_LIST : commonTypes.COLUMN_LIST;
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);

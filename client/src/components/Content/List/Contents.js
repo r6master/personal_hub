@@ -485,6 +485,7 @@ const Contents = props => {
                     selectedRow={selectedRow}
                     onSearchContents={onSearchContents}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
+                    isDetailDrawerOpen={isDetailDrawerOpen}
                 />
                 {isContentUploadModal ? (
                     <ContentUploadModal
