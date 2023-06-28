@@ -103,6 +103,7 @@ const Space = props => {
         progress: 0,
     });
     const contentListRef = React.useRef(null);
+    const isQuickCapturing = React.useRef(null);
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
@@ -201,7 +202,7 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            if(result.space_option.split_screen){
+            if (result.space_option.split_screen) {
                 const splitScreen = result.space_option.split_screen;
                 let ratio = {};
                 let content = [];
@@ -462,9 +463,15 @@ const Space = props => {
 
         notifyCloseContent(space_content_id);
 
-        if(candidateActiveContents[candidateActiveContents.length-1]){
-            notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].info.id);
-            dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
+        if (candidateActiveContents[candidateActiveContents.length - 1]) {
+            notifyActivateContent(
+                candidateActiveContents[candidateActiveContents.length - 1].info.id,
+            );
+            dispatch(
+                setSpaceActivatedContent(
+                    candidateActiveContents[candidateActiveContents.length - 1],
+                ),
+            );
         }
     };
 
@@ -727,13 +734,21 @@ const Space = props => {
                         {
                             <SideToolButton
                                 key={`qc_icon`}
-                                onClick={handleChangeQuickcapture}
+                                onClick={() => {
+                                    if (!isQuickCapturing.current) {
+                                        handleChangeQuickcapture(true);
+                                        isQuickCapturing.current = true;
+                                    } else {
+                                        console.log(isQuickCapturing.current);
+                                    }
+                                }}
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
                                     space.controller !== currentUser.data.id ||
                                     space.contents?.length === 0 ||
-                                    isSplitView
+                                    isSplitView ||
+                                    isQuickCapturing.current === true
                                 }
                                 icon={
                                     <QuickCaptureIcon
@@ -798,8 +813,8 @@ const Space = props => {
         );
     };
 
-    const handleChangeQuickcapture = () => {
-        setIsQuickCapture(!isQuickCapture);
+    const handleChangeQuickcapture = value => {
+        setIsQuickCapture(value);
     };
 
     /** Safari가 13+ 버전 이상인지 체크 **/
@@ -957,7 +972,10 @@ const Space = props => {
                             notificationStatus={notificationStatus}
                             isChat={isChat}
                             isContentList={isContentList}
-                            setIsQuickCapture={handleChangeQuickcapture}
+                            setIsQuickCapture={value => {
+                                handleChangeQuickcapture(value);
+                                isQuickCapturing.current = false;
+                            }}
                             onSplitView={handleSplitView}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
@@ -975,7 +993,7 @@ const Space = props => {
                                 isComponentReset={isComponentReset}
                                 isQuickCapture={isQuickCapture}
                                 isNoteCapture={isNoteCapture}
-                                setIsQuickCapture={handleChangeQuickcapture}
+                                // setIsQuickCapture={handleChangeQuickcapture}
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}
