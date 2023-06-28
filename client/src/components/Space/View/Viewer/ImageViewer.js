@@ -88,6 +88,7 @@ const ImageViewer = props => {
         object: null,
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
+    const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     let isDrag = false;
     let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
@@ -202,9 +203,9 @@ const ImageViewer = props => {
                     { width: originImage.current.width, height: originImage.current.height },
                     content.control.sync_ratio,
                 );
-                applyZoom(syncData.zoom)
+                applyZoom(syncData.zoom);
                 localPan.current = { ...localPan.current, top: 0 };
-                applyScroll(syncData)
+                applyScroll(syncData);
                 setScrollPosition(imageRef.current, syncData);
 
                 console.log(
@@ -358,15 +359,18 @@ const ImageViewer = props => {
                         privacyLevel: space.privacy_level,
                         userId: currentUserID,
                         originalTitle: content.info.title,
-                        spaceGroup: space.space_group
-                    }
+                        spaceGroup: space.space_group,
+                    };
                     const file = {
                         size: blob.size,
-                        type: isQuickCapture ? 'quick_capture': 'note',
+                        type: isQuickCapture ? 'quick_capture' : 'note',
                         blob,
-                    }
-                    
-                    const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+                    };
+
+                    const result = await captureUploader(info, file, {
+                        data: notificationStatus,
+                        set: setNotificationStatus,
+                    });
 
                     if (result.success) {
                         if (isQuickCapture) {
@@ -434,7 +438,10 @@ const ImageViewer = props => {
                 const screenSize = getTargetScreenSize(content.info.id);
 
                 //set zoom
-                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {width : image.width, height: image.height + 56});
+                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
+                    width: image.width,
+                    height: image.height + 56,
+                });
 
                 setZoomDisplay(localZoom.current);
 
@@ -734,19 +741,19 @@ const ImageViewer = props => {
         dispatch(addContentMarkUps(markup_data));
     };
 
-    const searchObject = (id) =>{
-        for(let o of fabricObject.current.getObjects()){
+    const searchObject = id => {
+        for (let o of fabricObject.current.getObjects()) {
             if (o.temporary !== false && o.id === id) {
-                return o
+                return o;
             }
         }
-    }
+    };
 
     /**local object add function */
     const handleObjectTransform = e => {
         let target = e.target;
         if (!target.text) return;
-        if(!searchObject(target.id)) return;
+        if (!searchObject(target.id)) return;
 
         let markup_data = {
             space_content_id: content.info.id,
@@ -1290,6 +1297,8 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current) return;
+        
+        setIsZoomPlusDisable(false);
 
         if (isFit) {
             targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
@@ -1313,6 +1322,7 @@ const ImageViewer = props => {
                 open: true,
                 text: 'The maximum zoom size has been exceeded.',
             });
+            setIsZoomPlusDisable(true);
             return;
         }
 
@@ -1575,6 +1585,7 @@ const ImageViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 zoom={zoomDisplay}
+                                isZoomPlusDisable={isZoomPlusDisable}
                                 onZoom={handleZoom}
                                 onUndo={handleUndo}
                                 onRedo={handleRedo}
