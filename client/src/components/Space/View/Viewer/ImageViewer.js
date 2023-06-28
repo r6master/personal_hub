@@ -435,12 +435,15 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(content.info.id);
+                const screenSize = {
+                    width: imageRef.current.clientWidth,
+                    height: imageRef.current.clientHeight
+                };
 
                 //set zoom
                 localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
                     width: image.width,
-                    height: image.height + 56,
+                    height: image.height,
                 });
 
                 setZoomDisplay(localZoom.current);
@@ -1300,10 +1303,15 @@ const ImageViewer = props => {
         
         setIsZoomPlusDisable(false);
 
+        let screenSize = {
+            width: imageRef.current.clientWidth,
+            height: imageRef.current.clientHeight
+        }
+
         if (isFit) {
-            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
+            targetZoom = calculateFitRatio(types.FIT_SIZE, screenSize, {
                 width: originImage.current.width,
-                height: originImage.current.height + 56,
+                height: originImage.current.height,
             });
         }
 
@@ -1328,7 +1336,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            getTargetScreenSize(content.info.id),
+            screenSize,
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1399,7 +1407,10 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(content.info.id);
+            const screenSize = {
+                width: imageRef.current.clientWidth,
+                height: imageRef.current.clientHeight
+            };
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
