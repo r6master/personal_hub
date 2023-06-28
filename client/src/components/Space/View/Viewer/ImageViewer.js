@@ -435,7 +435,10 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(content.info.id);
+                const screenSize = {
+                    width: imageRef.current.clientWidth,
+                    height: imageRef.current.clientHeight
+                };
 
                 //set zoom
                 localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
