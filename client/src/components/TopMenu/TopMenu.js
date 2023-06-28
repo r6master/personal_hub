@@ -13,12 +13,7 @@ import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
-import {
-    extractMenuByID,
-    setToken,
-    setRefreshToken,
-    checkTokenExpire,
-} from '../../utils/auth';
+import { extractMenuByID, setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
@@ -179,9 +174,17 @@ const TopMenu = props => {
         }
     };
 
-    const renderIcon = (active) => {        
-        if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
-        else return <SpaceInactive size={16} color={'#2D3E60'} />;
+    const renderIcon = (active, iconName) => {
+        switch (iconName) {
+            case 'space':
+                if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
+                else return <SpaceInactive size={16} color={'#2D3E60'} />;
+                break;
+            case 'content':
+                if (active) return <ContentActive size={16} color={'#2D3E60'} />;
+                else return <ContentInactive size={16} color={'#2D3E60'} />;
+                break;
+        }
     };
 
     const renderNotificationMenu = (feature_id, feature_name) => {
@@ -255,7 +258,7 @@ const TopMenu = props => {
         window.location.href = '/';
     };
 
-    const renderMyMenu = (feature_id) => {
+    const renderMyMenu = feature_id => {
         return (
             <React.Fragment key={feature_id}>
                 <StyledToolTip
@@ -338,7 +341,7 @@ const TopMenu = props => {
 
     const renderSubMenu = feature_id => {
         const subMenuTitles = ['Settings'];
-        let subMenuContents = subMenus.filter(element=>element.parent_id === feature_id);
+        let subMenuContents = subMenus.filter(element => element.parent_id === feature_id);
         let subMenuContentNodes = [];
         for (let i = 0; i < subMenuContents.length; i++) {
             subMenuContentNodes.push({
@@ -349,7 +352,7 @@ const TopMenu = props => {
         return [subMenuTitles, [subMenuContentNodes]];
     };
 
-    const renderSetting = (feature_id) => {
+    const renderSetting = feature_id => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
@@ -436,9 +439,11 @@ const TopMenu = props => {
                                             'Menu ' +
                                             (active ? 'ButtonText1 Active' : 'ButtonText2')
                                         }
-                                        onClick={() => handleMenuClick(element.feature_id, element.url)}
+                                        onClick={() =>
+                                            handleMenuClick(element.feature_id, element.url)
+                                        }
                                     >
-                                        {renderIcon(active)}
+                                        {renderIcon(active, element.icon_name)}
                                         {element.feature_name}
                                     </button>
                                 );

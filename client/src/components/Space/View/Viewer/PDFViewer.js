@@ -78,6 +78,7 @@ const PDFViewer = props => {
         object: null,
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
+    const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
     const pageInfo = React.useRef({
@@ -2079,6 +2080,8 @@ const PDFViewer = props => {
         if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
 
+        setIsZoomPlusDisable(false);
+        
         if (isFit) {
             targetZoom = calculateFitRatio(
                 types.FIT_WIDTH,
@@ -2102,6 +2105,7 @@ const PDFViewer = props => {
                 open: true,
                 text: 'The maximum zoom size has been exceeded.',
             });
+            setIsZoomPlusDisable(true);
             return;
         }
 
@@ -2349,6 +2353,7 @@ const PDFViewer = props => {
                                 onUndo={handleUndo}
                                 onRedo={handleRedo}
                                 onReset={handleReset}
+                                isZoomPlusDisable={isZoomPlusDisable}
                                 orginWidth={
                                     !splitScreenId
                                         ? document.getElementsByClassName('RenderingViewer')[0] &&

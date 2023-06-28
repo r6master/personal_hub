@@ -56,6 +56,7 @@ const ToolBar = props => {
         currentPage,
         onPage,
         activeObject,
+        isZoomPlusDisable
     } = props;
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -827,7 +828,12 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <PlusCircleButton
                     onClick={handleClickZoom('in')}
-                    color={ColorTypes.TOOL_BAR_ICON}
+                    color={
+                        !isZoomPlusDisable
+                            ? ColorTypes.TOOL_BAR_ICON
+                            : 'rgba(45,62,96, 0.5)'
+                    }
+                    disabled={isZoomPlusDisable}
                 />
             </div>
         </>

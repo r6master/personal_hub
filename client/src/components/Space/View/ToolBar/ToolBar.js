@@ -21,6 +21,7 @@ const ToolBar = props => {
         onReset,
         onPlay,
         activeObject,
+        isZoomPlusDisable
     } = props;
 
     const toolBarRef = React.useRef();
@@ -145,6 +146,7 @@ const ToolBar = props => {
                 toolType={toolType}
                 zoom={zoom}
                 onZoom={onZoom}
+                isZoomPlusDisable={isZoomPlusDisable}
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
             />,
         );
@@ -226,6 +228,7 @@ const ToolBar = props => {
                 zoom={zoom}
                 onZoom={onZoom}
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
+                isZoomPlusDisable={isZoomPlusDisable}
             />,
         );
         result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>);
