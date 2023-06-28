@@ -146,6 +146,7 @@ const ToolBar = props => {
                 toolType={toolType}
                 zoom={zoom}
                 onZoom={onZoom}
+                isZoomPlusDisable={isZoomPlusDisable}
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
             />,
         );
