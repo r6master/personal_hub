@@ -65,7 +65,7 @@ const ToolBar = props => {
     const pageInputRef = React.useRef(null);
     const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
-    const MIN_ZOOM = 25;
+    const MIN_ZOOM = 0;
 
     React.useEffect(() => {
         if (zoom) {
@@ -289,8 +289,8 @@ const ToolBar = props => {
 
         if (result >= 4) {
             result = 4.0;
-        } else if (result < 0.25) {
-            result = 0.25;
+        } else if (result < 0) {
+            result = 0;
         }
 
         onZoom(result);

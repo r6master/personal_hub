@@ -1303,8 +1303,13 @@ const ImageViewer = props => {
         
         setIsZoomPlusDisable(false);
 
+        let screenSize = {
+            width: imageRef.current.clientWidth,
+            height: imageRef.current.clientHeight
+        }
+
         if (isFit) {
-            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
+            targetZoom = calculateFitRatio(types.FIT_SIZE, screenSize, {
                 width: originImage.current.width,
                 height: originImage.current.height + 56,
             });
@@ -1331,7 +1336,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            getTargetScreenSize(content.info.id),
+            screenSize,
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
