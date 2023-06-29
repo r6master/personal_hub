@@ -195,7 +195,7 @@ const ImageViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-
+            if (!content.control.sync_ratio) return;
             if (targetNode) {
                 screenSize = getTargetScreenSize(targetNode);
                 let syncData = calculateAudienceCoordSync(
