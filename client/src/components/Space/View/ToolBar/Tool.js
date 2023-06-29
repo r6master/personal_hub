@@ -819,7 +819,7 @@ const ToolBar = props => {
                 <button
                     className="Label_L3 FitButton"
                     onClick={() => {
-                        onZoom(1, true);
+                        onZoom(0, true);
                     }}
                 >
                     Fit
