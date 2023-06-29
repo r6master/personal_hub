@@ -65,7 +65,7 @@ const ToolBar = props => {
     const pageInputRef = React.useRef(null);
     const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
-    const MIN_ZOOM = 0;
+    const MIN_ZOOM = 1;
 
     React.useEffect(() => {
         if (zoom) {
@@ -287,9 +287,7 @@ const ToolBar = props => {
             result = currentZoom - currentZoom * increment;
         }
 
-        if (result >= 4) {
-            result = 4.0;
-        } else if (result < 0) {
+        if (result < 0) {
             result = 0;
         }
 
@@ -805,7 +803,8 @@ const ToolBar = props => {
             {toolType !== types.AR_CAM_TOOL &&
             toolType !== types.MODEL_TOOL &&
             toolType !== types.IMAGE_TOOL &&
-            toolType !== types.PDF_TOOL ? (
+            toolType !== types.PDF_TOOL && 
+            toolType !== types.QUICK_CAPTURE_TOOL ? (
                 <div className="ZoomFrame">
                     <input
                         value={parseInt(zoom * 100)}
@@ -819,7 +818,7 @@ const ToolBar = props => {
                 <button
                     className="Label_L3 FitButton"
                     onClick={() => {
-                        onZoom(1, true);
+                        onZoom(0, true);
                     }}
                 >
                     Fit
