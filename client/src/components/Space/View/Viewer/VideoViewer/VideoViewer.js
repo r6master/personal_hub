@@ -782,6 +782,7 @@ const VideoViewer = props => {
             data: { is_play: false, timeline: timeLine.currentTime },
         };
         notifyUpdateNavigation(control_data);
+        setIsPlay(false);
         // applyControl({ is_play: value, timeline: timeLine.currentTime });
     }
 
