@@ -83,8 +83,8 @@ export const getLocalTime = date => {
     } else if (diffDays < 7 && diffHours >= 24) {
         return {
             daysAgo: isSeoul
-                ? `${Math.floor(diffHours / 24)}일 전`
-                : `${Math.floor(diffHours / 24)}d ago`,
+                ? `${Math.ceil(diffHours / 24)}일 전`
+                : `${Math.ceil(diffHours / 24)}d ago`,
             fullDateTime,
             fullDate,
         };
