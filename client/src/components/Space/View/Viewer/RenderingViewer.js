@@ -864,8 +864,8 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = e => {
         e.stopPropagation();
-        console.log(splitOption);
-        console.log('====over here2 ====')
+   
+      
         if (
             !splitContents ||
             !splitContents.content[1] ||

@@ -11,7 +11,7 @@ const SubContentFrame = props => {
         onChangePage(prop)();
     }
 
-    console.log(props)
+
     return (
         <div className="SubContentFrame">
             <label className="Headline Title">{status}</label>
