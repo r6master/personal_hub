@@ -75,6 +75,10 @@ const VideoViewer = props => {
         if (activeChapter === null && content.sub_contents)
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
+    React.useEffect(() => {
+       console.log('controller changed =====')
+       handleVideoPlay(false)
+    }, [isControl]);
 
     const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
