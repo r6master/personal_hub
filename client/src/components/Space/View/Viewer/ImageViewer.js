@@ -1391,14 +1391,6 @@ const ImageViewer = props => {
             return;
         }
 
-        if (targetZoom >= 4) {
-            setNotificationStatus({
-                success: false,
-                open: true,
-                text: `The maximum zoom size has been exceeded.`,
-            });
-            return;
-        }
         try {
             //update local zoom value
             localZoom.current = targetZoom;
