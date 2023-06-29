@@ -18,7 +18,7 @@ const Start = props => {
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
     const [isWarningOpen, setIsWarningOpen] = React.useState(false);
 
-    console.log(props);
+   
 
     const handleLogoClick = () => {
         history.push('/');

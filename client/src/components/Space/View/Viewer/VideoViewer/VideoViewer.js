@@ -76,7 +76,7 @@ const VideoViewer = props => {
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
     React.useEffect(() => {
-       console.log('controller changed =====')
+
        handleVideoPlay(false)
     }, [isControl]);
 

@@ -36,7 +36,7 @@ export async function captureUploader(info, file, notification) {
 
         const { is_success, result } = DBrequest.data;
         if (!is_success) {
-            console.log(result);
+          
             notification.set({
                 ...notification.data,
                 open: true,
@@ -70,7 +70,7 @@ export async function captureUploader(info, file, notification) {
                 let value = Math.round(
                     (progressEvent.loaded * 100) / progressEvent.total
                 );
-                console.log(value);
+           
                 notification.set({
                     success: undefined,
                     open: true,
