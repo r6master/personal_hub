@@ -20,6 +20,7 @@ const CreateModal = props => {
         groups: [],
     });
     const currentUser = useSelector(state => state.current_user.data);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -32,7 +33,7 @@ const CreateModal = props => {
 
     React.useEffect(async () => {
         if (currentUser && currentUser.space_privacy_levels.length > 0) {
-            let priavate = currentUser.space_privacy_levels.find(
+            let privateLevel = currentUser.space_privacy_levels.find(
                 element => element.privacy_level.toUpperCase() === 'PRIVATE',
             );
             let result = [];
@@ -45,14 +46,45 @@ const CreateModal = props => {
             }
             setPrivacyLevelCombo(result);
             setComboValue({
-                type: priavate.id,
-                name: priavate.privacy_level.toLowerCase(),
-                description: priavate.description,
+                type: privateLevel.id,
+                name: privateLevel.privacy_level.toLowerCase(),
+                description: privateLevel.description,
             });
             setValues({
                 ...values,
                 title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-                privacy_level: priavate.id,
+                privacy_level: privateLevel.id,
+                description: '',
+            })
+        } else {
+            let privateLevel = privacy_level.find(
+                element => element.level.toUpperCase() === 'PRIVATE',
+            );
+            let publicLevel = privacy_level.find(
+                element => element.level.toUpperCase() === 'PUBLIC',
+            );
+            let result = [];
+            result.push({
+                type: privateLevel.id,
+                name: privateLevel.level.toLowerCase(),
+                description: privateLevel.description,
+            });
+            result.push({
+                type: publicLevel.id,
+                name: publicLevel.level.toLowerCase(),
+                description: publicLevel.description,
+            });
+
+            setPrivacyLevelCombo(result);
+            setComboValue({
+                type: privateLevel.id,
+                name: privateLevel.level.toLowerCase(),
+                description: privateLevel.description,
+            });
+            setValues({
+                ...values,
+                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
+                privacy_level: privateLevel.id,
                 description: '',
             })
         }
