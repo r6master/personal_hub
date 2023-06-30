@@ -46,6 +46,10 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
     let panLeft = 0;
     let zoomRatio = 1;
 
+    if(screenSize.width === 0 || screenSize.height === 0|| contentSize.height === 0|| contentSize.height === 0){
+        return { top: 0, left: 0, zoom: 0 };
+    }
+
     try {
         let allowanceHorizontal, allowanceVertical;
         let renderSizeWidth, renderSizeHeight;
@@ -53,7 +57,24 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
         //calculate zoom allowance for each axis
-        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
+
+        // zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
+        const FitRatio = calculateFitRatio(types.FIT_SIZE, screenSize, contentSize);
+        const contentRect = {width: contentSize.width * FitRatio, height: contentSize.height * FitRatio}
+        const clientRatio = screenSize.height / screenSize.width;
+        const syncRectRatio = contentRect.height / contentRect.width;
+
+        const presentViewPixelX = contentRect.width / syncRatio.width;
+        const presentViewPixelY = contentRect.height / syncRatio.height;
+
+        const widthZoom = contentRect.width / presentViewPixelX * screenSize.width / contentRect.width;
+        const heightZoom = contentRect.height / presentViewPixelY * screenSize.height / contentRect.height;
+
+        if(clientRatio >= syncRectRatio) zoomRatio = widthZoom;
+        if(clientRatio < syncRectRatio) zoomRatio = heightZoom;
+
+
+        
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
