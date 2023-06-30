@@ -501,6 +501,7 @@ const VideoViewer = props => {
         const observedVideoElement = ref && ref.current;
 
         if (observedVideoElement) {
+            observedVideoElement.volume = 1;
             applyControl({
                 is_play: isPlay,
                 timeline: content.control.timeline ? content.control.timeline : 0,
@@ -679,7 +680,7 @@ const VideoViewer = props => {
         try {
             const observedVideoElement = ref && ref.current;
             if (element.is_play === true) {
-                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 0.5) {
+                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 1) {
                     observedVideoElement.currentTime = element.timeline;
                 }
                 observedVideoElement.play();
@@ -851,7 +852,7 @@ const VideoViewer = props => {
                             crossOrigin="anonymous"
                             ref={ref}
                             onTimeUpdate={addTimeUpdate}
-                            onLoadedData={initVideo}
+                            onCanPlay={initVideo}
                             onEnded={handleEnded}
                             onPause={sendControlDataOnPause}
                             playsInline
