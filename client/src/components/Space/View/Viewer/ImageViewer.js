@@ -436,7 +436,7 @@ const ImageViewer = props => {
 
                 //calcuate zoom ratio
                 let screenSize;
-                if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+                if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
                     screenSize = {
                         width: imageRef.current.clientWidth,
                         height: imageRef.current.clientHeight
