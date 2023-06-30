@@ -163,7 +163,7 @@ const PDFViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-
+            if (!content.control.sync_ratio) return;
             if (targetNode) {
                 screenSize = getTargetScreenSize(targetNode);
                 let syncData = calculateAudienceCoordSync(
@@ -2081,11 +2081,21 @@ const PDFViewer = props => {
             return;
 
         setIsZoomPlusDisable(false);
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
         
         if (isFit) {
             targetZoom = calculateFitRatio(
                 types.FIT_WIDTH,
-                getTargetScreenSize(content.info.id),
+                screenSize,
                 originImages.current[pageInfo.current.currentPage],
             );
         }
@@ -2124,15 +2134,6 @@ const PDFViewer = props => {
                 return;
             }
         }
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
-        }
-
-        const screenSize = getTargetParentScreenSize(content.info.id);
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
@@ -2168,15 +2169,15 @@ const PDFViewer = props => {
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
 
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
         }
-
-        const screenSize = getTargetScreenSize(targetNode);
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {

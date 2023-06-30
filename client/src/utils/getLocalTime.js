@@ -22,9 +22,7 @@ export const getLocalTime = date => {
     const diffHours = Math.floor((today - timestamp) / (60 * 60 * 1000));
     const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 0, 0, 0);
     const lastDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 23, 59, 59);
-    const startTime = new Date(startDate.getTime() + startDate.getTimezoneOffset() * 60 * 1000);
-    const lastTime = new Date(lastDate.getTime() + lastDate.getTimezoneOffset() * 60 * 1000);
-    if (newDate >= startTime && newDate <= lastTime) {
+    if (newDate.getTime() >= startDate.getTime() && newDate.getTime() <= lastDate.getTime()) {
         return {
             daysAgo: isSeoul
                 ? `어제`
@@ -85,8 +83,8 @@ export const getLocalTime = date => {
     } else if (diffDays < 7 && diffHours >= 24) {
         return {
             daysAgo: isSeoul
-                ? `${Math.floor(diffHours / 24)}일 전`
-                : `${Math.floor(diffHours / 24)}d ago`,
+                ? `${Math.ceil(diffHours / 24)}일 전`
+                : `${Math.ceil(diffHours / 24)}d ago`,
             fullDateTime,
             fullDate,
         };
