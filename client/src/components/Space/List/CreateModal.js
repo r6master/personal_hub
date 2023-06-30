@@ -10,7 +10,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 
 const CreateModal = props => {
-    const { isOpen, onCreate, onClose } = props;
+    const { isOpen, onCreate, onClose, privacy_level } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
@@ -20,7 +20,6 @@ const CreateModal = props => {
         groups: [],
     });
     const currentUser = useSelector(state => state.current_user.data);
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -55,7 +54,7 @@ const CreateModal = props => {
                 title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
                 privacy_level: privateLevel.id,
                 description: '',
-            })
+            });
         } else {
             let privateLevel = privacy_level.find(
                 element => element.level.toUpperCase() === 'PRIVATE',
@@ -86,7 +85,7 @@ const CreateModal = props => {
                 title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
                 privacy_level: privateLevel.id,
                 description: '',
-            })
+            });
         }
 
         if (currentUser && currentUser.assigned_groups.length > 0) {
@@ -103,13 +102,13 @@ const CreateModal = props => {
             for (let element of currentUser.assigned_groups) {
                 result = [...result, ...groups.filter(item => item.id === element.id)];
                 let parent = groups.find(item => item.id === element.parent_id);
-                if(!parent) continue;
-                for(let i = parent.level; i >= 1; i--){
-                    let findData =  result.find(item => item.id === parent.id)
-                    if(!findData){
+                if (!parent) continue;
+                for (let i = parent.level; i >= 1; i--) {
+                    let findData = result.find(item => item.id === parent.id);
+                    if (!findData) {
                         result = [...result, parent];
                     }
-                    parent = groups.find(item => item.id === parent.parent_id)
+                    parent = groups.find(item => item.id === parent.parent_id);
                 }
             }
 
@@ -159,8 +158,7 @@ const CreateModal = props => {
                 type: 'error',
             });
             return;
-        }
-        else if(group && group.id === values.privacy_level){
+        } else if (group && group.id === values.privacy_level) {
             if (values.groups === null || values.groups.length <= 0) {
                 setNotification({
                     open: true,
@@ -174,7 +172,7 @@ const CreateModal = props => {
         const request = await axios.post(
             '/api/space',
             {
-                ...values
+                ...values,
             },
             await checkTokenExpire(),
         );
@@ -208,31 +206,31 @@ const CreateModal = props => {
     };
 
     const handleChangePrivacyOption = element => {
-        if(element === {}){
+        if (element === {}) {
             setValues({
                 ...values,
-                privacy_level: null
-            })
+                privacy_level: null,
+            });
             return;
         }
         setComboValue(element);
         setValues({
             ...values,
-            privacy_level: element.type
-        })
+            privacy_level: element.type,
+        });
     };
 
-    const handleChangeSelectTreeItem = (groupIds) =>{
+    const handleChangeSelectTreeItem = groupIds => {
         let result = [];
-        for(let value of groupIds){
-            let data = currentUser.assigned_groups.find(element=>element.id === value);
-            if(data) result.push(value);
+        for (let value of groupIds) {
+            let data = currentUser.assigned_groups.find(element => element.id === value);
+            if (data) result.push(value);
         }
         setValues({
             ...values,
-            groups: result
-        })
-    }
+            groups: result,
+        });
+    };
 
     const customPrivacyLevelSetting = () => {
         return (
@@ -256,7 +254,11 @@ const CreateModal = props => {
                             Only the One machine per customer.
                         </label>
                         <div className="TreeConatiner">
-                            <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} isCheckSiblingMode={true}/>
+                            <TreeCheckBox
+                                data={groupsTreeData}
+                                onChange={handleChangeSelectTreeItem}
+                                isCheckSiblingMode={true}
+                            />
                         </div>
                         <label className="Stylized_Caption2 Description">
                             Anyone in this group can find and view

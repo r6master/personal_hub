@@ -13,6 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { fetchPrivacyLevelData } from '../../../actions';
 
 let initParam = {
     searchParam: {
@@ -75,7 +76,7 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        
+        dispatch(fetchPrivacyLevelData());
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -131,8 +132,7 @@ const Spaces = props => {
             setSpaces(result.spaces);
 
             return true;
-        }
-        else{
+        } else {
             setSpaces([]);
         }
         console.error('Error cannot fetch space list');
@@ -310,11 +310,14 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                <CreateModal
-                    isOpen={isCreateSpace}
-                    onCreate={handleCreateSpaceClick}
-                    onClose={handleCloseCreateSpaceClick}
-                />
+                {privacy_level && privacy_level.length > 0 && (
+                    <CreateModal
+                        privacy_level={privacy_level}
+                        isOpen={isCreateSpace}
+                        onCreate={handleCreateSpaceClick}
+                        onClose={handleCloseCreateSpaceClick}
+                    />
+                )}
             </div>
         </div>
     );
