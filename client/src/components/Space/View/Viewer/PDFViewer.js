@@ -165,7 +165,16 @@ const PDFViewer = props => {
             }
             if (!content.control.sync_ratio) return;
             if (targetNode) {
-                screenSize = getTargetScreenSize(targetNode);
+                let screenSize;
+                if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                    screenSize = {
+                        width: pdfViewerRef.current.clientWidth,
+                        height: pdfViewerRef.current.clientHeight,
+                    };
+                } else {
+                    screenSize = getTargetParentScreenSize(content.info.id);
+                }
+
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: maxWidth, height: totalHeight },
@@ -222,7 +231,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         let syncData = calculateAudienceCoordSync(
             screenSize,
@@ -242,7 +259,15 @@ const PDFViewer = props => {
                 if (idx > -1) targetNode = `Screen${idx + 1}`;
             }
 
-            const screenSize = getTargetScreenSize(targetNode);
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
 
             const data = calculatePresenterCoordSync(
                 screenSize,
@@ -503,7 +528,18 @@ const PDFViewer = props => {
                                 if (idx > -1) targetNode = `Screen${idx + 1}`;
                             }
 
-                            const screenSize = getTargetScreenSize(targetNode);
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
 
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
@@ -700,7 +736,15 @@ const PDFViewer = props => {
                 if (idx > -1) targetNode = `Screen${idx + 1}`;
             }
 
-            const screenSize = getTargetScreenSize(targetNode);
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
@@ -825,7 +869,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
@@ -1037,7 +1089,18 @@ const PDFViewer = props => {
                                 if (idx > -1) targetNode = `Screen${idx + 1}`;
                             }
 
-                            const screenSize = getTargetScreenSize(targetNode);
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
 
                             if (!content.control.sync_ratio) return;
                             const syncData = calculateAudienceCoordSync(
@@ -1783,7 +1846,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
@@ -2086,12 +2157,12 @@ const PDFViewer = props => {
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
             screenSize = {
                 width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.clientHeight
+                height: pdfViewerRef.current.clientHeight,
             };
         } else {
             screenSize = getTargetParentScreenSize(content.info.id);
         }
-        
+
         if (isFit) {
             targetZoom = calculateFitRatio(
                 types.FIT_WIDTH,
@@ -2173,7 +2244,7 @@ const PDFViewer = props => {
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
             screenSize = {
                 width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.clientHeight
+                height: pdfViewerRef.current.clientHeight,
             };
         } else {
             screenSize = getTargetParentScreenSize(content.info.id);
