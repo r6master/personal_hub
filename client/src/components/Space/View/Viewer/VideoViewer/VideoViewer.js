@@ -108,8 +108,14 @@ const VideoViewer = props => {
                 fabricObject.current = null;
                 document.getElementById('video-' + content.info.id).remove();
             }
-            const observedVideoElement = ref && ref.current;
-            observedVideoElement.pause();
+            const element = document.getElementById('VideoViewer_' + content.info.id);
+            let isPlaying = element.currentTime > 0 && !element.paused 
+            && !element.ended && element.readyState > element.HAVE_CURRENT_DATA;
+
+            if (isPlaying) {
+                element.pause();
+                setIsPlay(false);
+            }
         } else {
             initVideo();
         }
@@ -498,16 +504,16 @@ const VideoViewer = props => {
     };
 
     const initVideo = () => {
-        const observedVideoElement = ref && ref.current;
+        const element = document.getElementById('VideoViewer_' + content.info.id);
 
-        if (observedVideoElement) {
+        if (element) {
             applyControl({
                 is_play: isPlay,
                 timeline: content.control.timeline ? content.control.timeline : 0,
             });
             setTimeLine({
                 ...timeLine,
-                totalTime: observedVideoElement.duration,
+                totalTime: element.duration,
             });
         }
     };
@@ -613,34 +619,34 @@ const VideoViewer = props => {
 
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
-        const observedVideoElement = ref && ref.current;
+        const element = document.getElementById('VideoViewer_' + content.info.id);
 
-        if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.sub_contents);
+        if (element) {
+            checkActiveChapter(element.currentTime.toFixed(5), content.sub_contents);
 
             if (
                 isControl &&
-                (Math.abs(localControl.current - observedVideoElement.currentTime) > 1 ||
-                    timeLine.totalTime === observedVideoElement.currentTime)
+                (Math.abs(localControl.current - element.currentTime) > 1 ||
+                    timeLine.totalTime === element.currentTime)
             ) {
                 let control_data = {
                     space_content_id: content.info.id,
                     type: types.TIMELINE_TOOL,
-                    data: { is_play: isPlay, timeline: observedVideoElement.currentTime },
+                    data: { is_play: isPlay, timeline: element.currentTime },
                 };
                 const space_content_id = control_data.space_content_id;
                 const timeline = control_data.data.timeline;
-                localControl.current = observedVideoElement.currentTime;
+                localControl.current = element.currentTime;
 
                 notifyUpdateNavigation(control_data);
                 dispatch(setSpaceContentControlTimeline(space_content_id, isPlay, timeline));
 
-                console.log('time sync sent', observedVideoElement.currentTime);
+                console.log('time sync sent', element.currentTime);
             }
 
             setTimeLine({
                 ...timeLine,
-                currentTime: observedVideoElement.currentTime,
+                currentTime: element.currentTime,
             });
         }
     };
@@ -677,38 +683,45 @@ const VideoViewer = props => {
 
     const applyControl = element => {
         try {
-            const observedVideoElement = ref && ref.current;
+            const videoEl = document.getElementById('VideoViewer_' + content.info.id);
+            let isPlaying = videoEl.currentTime > 0 && !videoEl.paused && !videoEl.ended && videoEl.readyState > videoEl.HAVE_CURRENT_DATA;
+
             if (element.is_play === true) {
-                if (Math.abs(element.timeline - observedVideoElement.currentTime) > 0.5) {
-                    observedVideoElement.currentTime = element.timeline;
+                if (Math.abs(element.timeline - videoEl.currentTime) >= 0.5) {
+                    videoEl.currentTime = element.timeline;
                 }
-                observedVideoElement.play();
-                setIsPlay(true);
+                if (!isPlaying) {
+                    videoEl.play();
+                    setIsPlay(true);
+                }
+                
             } else if (element.is_play === false) {
-                observedVideoElement.currentTime = element.timeline;
-                observedVideoElement.pause();
-                setIsPlay(false);
+                videoEl.currentTime = element.timeline;
+                if (isPlaying) {
+                    videoEl.pause();
+                    setIsPlay(false);
+                }
             }
         } catch (e) {}
     };
 
     const handlePlayChange = timeline => {
         if (!isControl || !timeLine.totalTime) return;
-        const observedVideoElement = ref && ref.current;
-        if (observedVideoElement) {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (element) {
             setTimeLine({
                 ...timeLine,
                 currentTime: (timeline / 100) * timeLine.totalTime,
             });
 
-            observedVideoElement.currentTime = (timeline / 100) * timeLine.totalTime;
+            element.currentTime = (timeline / 100) * timeLine.totalTime;
         }
     };
 
     const handlePlayChangeCommitted = () => {
         if (!isControl || !timeLine.totalTime) return;
-        const observedVideoElement = ref && ref.current;
-        if (observedVideoElement) {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (element) {
             let control_data = {
                 space_content_id: content.info.id,
                 type: types.TIMELINE_TOOL,
@@ -747,9 +760,13 @@ const VideoViewer = props => {
     };
 
     const handleEnded = () => {
-        const observedVideoElement = ref && ref.current;
-        setIsPlay(false);
-        observedVideoElement.pause();
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        let isPlaying = element.currentTime > 0 && !element.paused 
+        && !element.ended && element.readyState > element.HAVE_CURRENT_DATA;
+        if (isPlaying) {
+            element.pause();
+            setIsPlay(false);
+        }
     };
 
     const handleVideoChapterNotificationOpen = title => {
@@ -764,14 +781,14 @@ const VideoViewer = props => {
         if (seconds > timeLine.totalTime)
             setActiveChapter(content.sub_contents[content.sub_contents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
-        const observedVideoElement = ref && ref.current;
-        if (isControl && observedVideoElement) {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (isControl && element) {
             let control_data = {
                 space_content_id: content.info.id,
                 type: types.TIMELINE_TOOL,
                 data: {
                     state: true,
-                    timeline: observedVideoElement.currentTime,
+                    timeline: element.currentTime,
                 },
             };
             notifyUpdateNavigation(control_data);
