@@ -78,7 +78,7 @@ const CreateModal = props => {
             setPrivacyLevelCombo(result);
             setComboValue({
                 type: privateLevel.id,
-                name: privateLevel.privacy_level.toLowerCase(),
+                name: privateLevel.level.toLowerCase(),
                 description: privateLevel.description,
             });
             setValues({
