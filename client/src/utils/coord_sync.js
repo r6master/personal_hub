@@ -58,19 +58,20 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
 
         //calculate zoom allowance for each axis
 
-        const FitRatio = calculateFitRatio(types.FIT_SIZE, screenSize, contentSize);
+        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
+        // const FitRatio = calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
         // zoomRatio = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
 
-        const contentRect = {width: contentSize.width * FitRatio, height: contentSize.height * FitRatio}
-        const syncRect = {width: contentRect.width * syncRatio.width, height: contentRect.height * syncRatio.height}
-        const clientRatio = screenSize.height / screenSize.width;
-        const syncRectRatio = syncRect.height / syncRect.width;
+        // const contentRect = {width: contentSize.width * FitRatio, height: contentSize.height * FitRatio}
+        // const syncRect = {width: contentRect.width * syncRatio.width, height: contentRect.height * syncRatio.height}
+        // const clientRatio = screenSize.height / screenSize.width;
+        // const syncRectRatio = syncRect.height / syncRect.width;
 
-        const widthZoom = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
-        const heightZoom = screenSize.height / contentSize.height * FitRatio / syncRatio.height;
+        // const widthZoom = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
+        // const heightZoom = screenSize.height / contentSize.height * FitRatio / syncRatio.height;
 
-        if(clientRatio >= syncRectRatio) zoomRatio = widthZoom;
-        if(clientRatio < syncRectRatio) zoomRatio = heightZoom;
+        // if(clientRatio >= syncRectRatio) zoomRatio = widthZoom;
+        // if(clientRatio < syncRectRatio) zoomRatio = heightZoom;
 
 
         
