@@ -16,13 +16,13 @@ export const getLocalTime = date => {
     const newDate = new Date(utcDate.getTime() + utcDate.getTimezoneOffset() * 60 * 1000);
     const hours = utcDate.getHours();
     newDate.setHours(hours);
-    const fullDateTime = newDate.toLocaleString();
-    const fullDate = newDate.toLocaleDateString();
+    const fullDateTime = utcDate.toLocaleString();
+    const fullDate = utcDate.toLocaleDateString();
     const isSeoul = Intl.DateTimeFormat().resolvedOptions().locale.includes('ko');
     const diffHours = Math.floor((today - timestamp) / (60 * 60 * 1000));
-    const startDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 1, 0, 0, 0));
-    const lastDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 1, 23, 59, 59));
-    if (newDate.getTime() >= startDate.getTime() && newDate.getTime() <= lastDate.getTime()) {
+    const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 0, 0, 0);
+    const lastDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 23, 59, 59);
+    if (utcDate.getTime() >= startDate.getTime() && utcDate.getTime() <= lastDate.getTime()) {
         return {
             daysAgo: isSeoul
                 ? `어제`
