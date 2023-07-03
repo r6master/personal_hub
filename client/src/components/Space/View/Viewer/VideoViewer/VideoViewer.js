@@ -798,6 +798,8 @@ const VideoViewer = props => {
     };
 
     const sendControlDataOnPause = () => {
+        if (!isControl) return;
+
         let control_data = {
             space_content_id: content.info.id,
             type: types.TIMELINE_TOOL,
