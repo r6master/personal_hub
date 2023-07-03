@@ -11,7 +11,8 @@ export const getLocalTime = date => {
 
     const oneDay = 24 * 60 * 60 * 1000;
     const today = new Date();
-    const diffDays = Math.round(Math.abs((today - timestamp) / oneDay));
+    const todayUtcTime = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), today.getHours(), today.getMinutes(), today.getSeconds());
+    const diffDays = Math.round(Math.abs((todayUtcTime - timestamp) / oneDay));
     const utcDate = new Date(timestamp);
     const newDate = new Date(utcDate.getTime() + utcDate.getTimezoneOffset() * 60 * 1000);
     const hours = utcDate.getHours();
@@ -83,8 +84,8 @@ export const getLocalTime = date => {
     } else if (diffDays < 7 && diffHours >= 24) {
         return {
             daysAgo: isSeoul
-                ? `${Math.ceil(diffHours / 24)}일 전`
-                : `${Math.ceil(diffHours / 24)}d ago`,
+                ? `${diffDays}일 전`
+                : `${diffDays}d ago`,
             fullDateTime,
             fullDate,
         };
