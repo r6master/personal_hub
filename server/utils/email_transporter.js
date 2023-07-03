@@ -14,19 +14,18 @@ const accessToken = oauth2Client.getAccessToken();
 
 let transporter = null;
 
-if(process.env.MAIL_TYPE === 'smtp'){
+if (process.env.MAIL_TYPE === 'smtp') {
   transporter = nodemailer.createTransport({
-pool:true,
-host: process.env.MAIL_HOST,
+    pool: true,
+    host: process.env.MAIL_HOST,
     secure: false,
     port: process.env.MAIL_PORT,
     auth: {
       user: process.env.MAIL_USER,
-      pass: process.env.MAIL_PASSWORD
+      pass: process.env.MAIL_PASSWORD,
     },
   });
-}
-else{
+} else {
   transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
