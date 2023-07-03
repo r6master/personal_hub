@@ -12,7 +12,7 @@ export const getLocalTime = date => {
     const oneDay = 24 * 60 * 60 * 1000;
     const today = new Date();
     const todayUtcTime = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), today.getHours(), today.getMinutes(), today.getSeconds());
-    const diffDays = Math.round(Math.abs((todayUtcTime - timestamp) / oneDay));
+    const diffDays = Math.floor(Math.abs((todayUtcTime - timestamp) / oneDay));
     const utcDate = new Date(timestamp);
     const newDate = new Date(utcDate.getTime() + utcDate.getTimezoneOffset() * 60 * 1000);
     const hours = utcDate.getHours();
