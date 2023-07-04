@@ -2333,10 +2333,8 @@ const PDFViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-
+            const removeArray = targetArray.filter(x => !sourceArray.includes(x));
+            for (let element of removeArray) {
                 notifyAddMarkup(element);
                 dispatch(updateSpaceContentMarkup(element));
                 if (fabricObjects[element.data.page])
