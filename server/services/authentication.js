@@ -287,8 +287,10 @@ passport.use(
     try {
       const { email, password } = decodeAES(req.query.qr);
 
+      const module_id_result = await query.get_module_id(req.query.module_name);
+
       //get user info
-      const user = await getUserInformation(email);
+      const user = await getUserInformation(email, module_id_result.rows[0].id);
 
       //check auth
       await checkUserAuth(user, password === user.password ? true : false);
