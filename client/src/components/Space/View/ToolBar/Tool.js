@@ -288,7 +288,7 @@ const ToolBar = props => {
         }
 
         if (result < 0) {
-            result = 0;
+            result = 1;
         }
 
         onZoom(result);
