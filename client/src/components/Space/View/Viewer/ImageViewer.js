@@ -1044,6 +1044,7 @@ const ImageViewer = props => {
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1179,6 +1180,7 @@ const ImageViewer = props => {
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
                     temporary: true,
+                    erasable: false,
                 });
                 renderObjectConrol(object);
             }

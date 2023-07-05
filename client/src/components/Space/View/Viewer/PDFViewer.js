@@ -1519,6 +1519,7 @@ const PDFViewer = props => {
             lockScalingFlip: true,
             fontFamily: 'Noto Sans',
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1660,6 +1661,7 @@ const PDFViewer = props => {
                         selectable: false,
                         fontFamily: 'Noto Sans',
                         temporary: true,
+                        erasable: false,
                     });
                     renderObjectConrol(object);
                     canvas.discardActiveObject();
