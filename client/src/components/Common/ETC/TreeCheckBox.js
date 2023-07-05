@@ -36,8 +36,17 @@ const StyledTreeItemRoot = styled(TreeItem)(({ theme }) => ({
 }));
 
 function StyledTreeItem(props) {
-    const { title, id, parentId, isCheck, isIndeterminate, onClickCheckBox,isCheckSiblingMode, isDisabled, ...other } =
-        props;
+    const {
+        title,
+        id,
+        parentId,
+        isCheck,
+        isIndeterminate,
+        onClickCheckBox,
+        isCheckSiblingMode,
+        isDisabled,
+        ...other
+    } = props;
 
     let result = [];
     if (isCheck) {
@@ -45,17 +54,35 @@ function StyledTreeItem(props) {
     } else if (isIndeterminate) {
         result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
     } else {
-        result.push(<EmptyCheckBoxIcon size={16} color={isCheckSiblingMode && isDisabled ? '#B2B2B2' : '#3E7BFA'} />);
+        result.push(
+            <EmptyCheckBoxIcon
+                size={16}
+                color={isCheckSiblingMode && isDisabled ? '#B2B2B2' : '#3E7BFA'}
+            />,
+        );
     }
 
     return (
         <StyledTreeItemRoot
             label={
                 <div className="TreeCheckBoxItemContainer">
-                    <button className="CheckBox" onClick={e => onClickCheckBox(e, id, parentId)}>
+                    <button
+                        className="CheckBox"
+                        onClick={
+                            isCheckSiblingMode && isDisabled
+                                ? null
+                                : e => onClickCheckBox(e, id, parentId)
+                        }
+                    >
                         {result}
                     </button>
-                    <lable className={isCheckSiblingMode && isDisabled ?"InputText Disabled" : "InputText"}>{title}</lable>
+                    <lable
+                        className={
+                            isCheckSiblingMode && isDisabled ? 'InputText Disabled' : 'InputText'
+                        }
+                    >
+                        {title}
+                    </lable>
                 </div>
             }
             {...other}
@@ -89,13 +116,14 @@ export default function GmailTreeView(props) {
         const childList = getChildList(searchList, id);
         if (parentList) {
             for (let i of parentList) {
-                if (!isCheck) {
+                let checkCount =
+                    values[i.key] && values[i.key].checkCount ? values[i.key].checkCount : 0;
+
+                if (!isCheck && checkCount === 0) {
                     delete result[i.key];
                     continue;
                 }
 
-                let checkCount =
-                    values[i.key] && values[i.key].checkCount ? values[i.key].checkCount : 0;
                 let isIndeterminate = false;
                 let isParentCheck = false;
                 if (values[id] && values[id].isCheck) {
@@ -151,7 +179,7 @@ export default function GmailTreeView(props) {
         }
 
         let item = [];
-        for(let key of Object.keys(result)){
+        for (let key of Object.keys(result)) {
             item.push(key);
         }
         onChange(item);
