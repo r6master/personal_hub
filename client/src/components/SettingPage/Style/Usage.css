@@ -58,18 +58,18 @@
     color: #8F90A6;
 }
 
-.UsageContainer .Content div:nth-child(1):nth-last-child(2),
-.UsageContainer .Content div:nth-child(1):nth-last-child(2)~div {
+.UsageContainer .Content .SummaryContainer div:nth-child(1):nth-last-child(2),
+.UsageContainer .Content .SummaryContainer div:nth-child(1):nth-last-child(2)~div {
     width: 50%;
 }
 
-.UsageContainer .Content div:nth-child(1):nth-last-child(3),
-.UsageContainer .Content div:nth-child(1):nth-last-child(3)~div {
+.UsageContainer .Content .SummaryContainer div:nth-child(1):nth-last-child(3),
+.UsageContainer .Content .SummaryContainer div:nth-child(1):nth-last-child(3)~div {
     width: 33.333%;
 }
 
-.UsageContainer .Content div:nth-child(1):nth-last-child(4),
-.UsageContainer .Content div:nth-child(1):nth-last-child(4)~div {
+.UsageContainer .Content .CurrentUsage div:nth-child(1):nth-last-child(4),
+.UsageContainer .Content .CurrentUsage div:nth-child(1):nth-last-child(4)~div {
     width: 25%;
 }
 
@@ -92,6 +92,46 @@
     width: 100%;
     margin-top: 34px;
 }
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .CalendarBox {
+    display: flex;
+    width: 138px;
+    padding: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid #E4E4EB;
+    background: #F2F2F5;
+    cursor: pointer;
+    color: #28293D;
+}
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .On {
+    border: 1px solid #3E7BFA;
+    background: #ffffff;
+}
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DateValue {
+    text-transform: capitalize;
+}
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOn {
+    display: flex;
+    transition: all ease 0.5s;
+    transform: rotate(-180deg);
+}
+
+.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOff {
+    display: flex;
+    transition: all ease 0.5s;
+}
+
 
 .UsageContainer .Content .MonthlyUsage .SummaryContainer {
     width: 100%;

@@ -10,6 +10,8 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { setCompanies, resetCompanyUsageData } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
+import Calendar from '../../../Common/Icon/Calendar';
+import ChevronDown from '../../../Common/Icon/ChevronDown';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
@@ -19,6 +21,7 @@ const CompanyUsage = () => {
     const [companyId, setCompanyId] = useState('');
     const ref = React.useRef();
     const [targetDate, setTargetDate] = useState(new Date());
+    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
     useEffect(() => {
         return () => dispatch(resetCompanyUsageData());
@@ -391,6 +394,7 @@ const CompanyUsage = () => {
     };
 
     const handleDateChange = async newValue => {
+        setIsCalendarOpen(false)
         setTargetDate(newValue);
         const startDate = new Date(
             Date.UTC(newValue.getFullYear(), newValue.getMonth(), 1, 0, 0, 0),
@@ -400,6 +404,31 @@ const CompanyUsage = () => {
         );
         fetchUsageData(companyId, null, startDate.toUTCString(), lastDate.toUTCString());
     };
+
+    const changeButtonCSS = () => {
+        let result = 'CalendarBox';
+        if (isCalendarOpen) {
+            result = result + ' On';
+        }
+        return result;
+    };
+
+    const CustomInput = ({ value, onClick }) => (
+        <div className="DatePickerInputContainer">
+            <button
+                className={changeButtonCSS()}
+                onClick={() => {
+                    setIsCalendarOpen(!isCalendarOpen);
+                }}
+            >
+                <Calendar color="#3E7BFA" size="20" />
+                <div className="Label_L4 DateValue">{value}</div>
+                <div className={isCalendarOpen ? 'DropDownOn' : 'DropDownOff'}>
+                    <ChevronDown color="#28293D" />
+                </div>
+            </button>
+        </div>
+    );
 
     return (
         <div className="UsageContainer">
@@ -416,8 +445,10 @@ const CompanyUsage = () => {
                         <DatePicker
                             selected={targetDate}
                             onChange={date => handleDateChange(date)}
-                            dateFormat="MM/yyyy"
+                            dateFormat="MMMM yyyy"
                             showMonthYearPicker
+                            customInput={<CustomInput />}
+                            open={isCalendarOpen}
                         />
                     </div>
                     <div className="SummaryContainer">
