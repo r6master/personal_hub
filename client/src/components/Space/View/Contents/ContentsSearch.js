@@ -79,12 +79,12 @@ function ContentsSearch(props) {
 
     const handleKeyPress = e => {
         if (e.key === 'Enter') {
-        setContents([]);
-        setQuery({
-            ...query,
-            keyword: keyword,
-        });
-        setPage(0);
+            setContents([]);
+            setQuery({
+                ...query,
+                keyword: keyword,
+            });
+            setPage(0);
         }
     };
 
