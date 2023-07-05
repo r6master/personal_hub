@@ -2,6 +2,7 @@ import * as React from 'react';
 import '../Style/Common.css';
 import ChevronDownIcon from '../Icon/ChevronDown';
 import OptionDropDown from '../ETC/OptionDropDown';
+import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
 const BaseFrame = props => {
     const { title, item, onChange, borderRadius, color, value, isRefresh } = props;
@@ -64,9 +65,7 @@ const BaseFrame = props => {
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (
-                    <label className="Body1" key={i}>
-                        {item[i].name}
-                    </label>
+                    <StyledTooltipItem value={item[i].name} className="Body1 SelectBoxItem " />
                 ),
                 onClick: () => handleClick(item[i]),
             });

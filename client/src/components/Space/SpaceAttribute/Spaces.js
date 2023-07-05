@@ -53,9 +53,9 @@ const spaceCreateBtnStyle = {
 
 // start tmp data
 const dateLevelCombo = [
-    { type: '123', name: 'Today', filter: 'date' },
-    { type: '567', name: 'Last 1 Week', filter: 'date' },
-    { type: '690797', name: 'Last 6 Month', filter: 'date' },
+    { type: 'today', name: 'Today', filter: 'date' },
+    { type: 'last_1_week', name: 'Last 1 Week', filter: 'date' },
+    { type: 'last_6_month', name: 'Last 6 Month', filter: 'date' },
 ];
 // end tmp data
 
@@ -73,6 +73,7 @@ const Spaces = props => {
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
     const [customerLevelCombo, setCustomerLevelCombo] = React.useState([]);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -302,7 +303,7 @@ const Spaces = props => {
         <div className="SpacesMainLayout">
             <div className="SpacesPageLayout">
                 <div className="TitleLayout">
-                    <label className="LargeTitle Title">Space</label>
+                    <label className="LargeTitle Title">Home</label>
                     <Button
                         variant="contained"
                         disableElevation
@@ -377,11 +378,14 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                <CreateModal
-                    isOpen={isCreateSpace}
-                    onCreate={handleCreateSpaceClick}
-                    onClose={handleCloseCreateSpaceClick}
-                />
+                {privacy_level && privacy_level.length > 0 && (
+                    <CreateModal
+                        privacy_level={privacy_level}
+                        isOpen={isCreateSpace}
+                        onCreate={handleCreateSpaceClick}
+                        onClose={handleCloseCreateSpaceClick}
+                    />
+                )}
             </div>
         </div>
     );

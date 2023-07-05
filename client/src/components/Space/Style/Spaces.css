@@ -180,7 +180,6 @@
     align-items: flex-start;
     color: #4C4C4C;
 }
-s
 .SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
     white-space: nowrap;
 }
@@ -640,6 +639,12 @@ s
   flex-direction: column;
   width: 100%;
   align-items: center;
+  overflow-y: auto;
+  scrollbar-width: 0;
+}
+
+.SpacesModalFrame .SpacesModalContent::-webkit-scrollbar {
+    display: none;
 }
 
 .SpacesModalAction {
@@ -650,6 +655,12 @@ s
   height: auto;
   justify-content: flex-end;
   align-items: center;
+}
+
+@media(max-height: 900px) {
+    .SpacesModalFrame .SpacesModalContent {
+        max-height: 547px;
+    }
 }
 
 
@@ -736,7 +747,7 @@ s
 
 .SpaceAttribute .Customer {
     width: 80px;
-    min-width: 33px;
+    min-width: 80px;
 }
 
 .SpaceAttribute .Machine {

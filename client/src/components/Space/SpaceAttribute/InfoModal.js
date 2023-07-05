@@ -34,21 +34,24 @@ const InfoModal = props => {
     const renderContents = () => {
         let parent = [];
         let child = [];
-        if(!space.attributes) return;
-        for (let attribute of space.attributes) {
-            parent.push(attribute.split('|')[0]);
-            if(attribute.split('|')[1])
-            child.push(attribute.split('|')[1]);
+        if (space.attributes) {
+            for (let attribute of space.attributes) {
+                parent.push(attribute.split('|')[0]);
+                if(attribute.split('|')[1])
+                child.push(attribute.split('|')[1]);
+            }
         }
 
         return (
             <div className="SpaceInfoModal">
                 <div className="SpaceInfos">
-                    <div className="SpaceAttribute TextClip Body_14pt">
-                        <label className="SpaceCustomer">{parent[0]}</label>
-                        <label className="AttributeSeparator">|</label>
-                        <label className="SpaceMachine">{child.join(',')}</label>
-                    </div>
+                    {(parent.length > 0 || child.length > 0) ? 
+                        <div className="SpaceAttribute TextClip Body_14pt">
+                            <label className="SpaceCustomer">{parent[0]}</label>
+                            <label className="AttributeSeparator">|</label>
+                            <label className="SpaceMachine">{child.join(',')}</label>
+                        </div>
+                    : null}
                     <div className="SpaceTitle Title2">
                         <span className="TextClip">
                             {space.title}

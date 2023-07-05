@@ -1323,6 +1323,11 @@ button.PenSizeFrame:nth-last-child {
         flex-wrap: wrap;
         gap: 40px;
     }
+
+    .SpaceModalFrame .SpaceModalContent {
+        max-height: 547px;
+    }
+
 }
 
 /* invisible scrollbar */
@@ -2369,7 +2374,13 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: column;
     width: 100%;
     align-items: center;
-}
+    overflow-y: auto;
+    scrollbar-width: 0;
+  }
+  
+  .SpaceModalFrame .SpaceModalContent::-webkit-scrollbar {
+      display: none;
+  }
 
 .SpaceModalAction {
     position: relative;
