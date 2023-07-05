@@ -180,7 +180,6 @@
     align-items: flex-start;
     color: #4C4C4C;
 }
-s
 .SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
     white-space: nowrap;
 }
@@ -748,7 +747,7 @@ s
 
 .SpaceAttribute .Customer {
     width: 80px;
-    min-width: 33px;
+    min-width: 80px;
 }
 
 .SpaceAttribute .Machine {
