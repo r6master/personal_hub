@@ -73,6 +73,7 @@ const Spaces = props => {
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
     const [customerLevelCombo, setCustomerLevelCombo] = React.useState([]);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -377,11 +378,14 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                <CreateModal
-                    isOpen={isCreateSpace}
-                    onCreate={handleCreateSpaceClick}
-                    onClose={handleCloseCreateSpaceClick}
-                />
+                {privacy_level && privacy_level.length > 0 && (
+                    <CreateModal
+                        privacy_level={privacy_level}
+                        isOpen={isCreateSpace}
+                        onCreate={handleCreateSpaceClick}
+                        onClose={handleCloseCreateSpaceClick}
+                    />
+                )}
             </div>
         </div>
     );

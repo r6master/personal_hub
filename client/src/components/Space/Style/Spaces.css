@@ -640,6 +640,12 @@ s
   flex-direction: column;
   width: 100%;
   align-items: center;
+  overflow-y: auto;
+  scrollbar-width: 0;
+}
+
+.SpacesModalFrame .SpacesModalContent::-webkit-scrollbar {
+    display: none;
 }
 
 .SpacesModalAction {
@@ -650,6 +656,12 @@ s
   height: auto;
   justify-content: flex-end;
   align-items: center;
+}
+
+@media(max-height: 900px) {
+    .SpacesModalFrame .SpacesModalContent {
+        max-height: 547px;
+    }
 }
 
 
