@@ -847,7 +847,7 @@ const ContentUploadModal = props => {
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
-                value={contentData.type}
+                value={contentType ? contentType.find(el => el.type === contentData.type) : null}
                 isHideAll={true}
             />
             {!fileSelectDisabled ? (
@@ -929,7 +929,7 @@ const ContentUploadModal = props => {
                         title={'Privacy Level'}
                         optionType={'privacy_level'}
                         item={privacyLevelItemList}
-                        value={contentData.privacy_level ? contentData.privacy_level : null}
+                        value={contentData.privacy_level ? privacyLevelItemList.find(el => el.type == contentData.privacy_level) : null}
                         onChange={handleChangePrivacyLevel}
                         isHideAll={true}
                     />

@@ -25,7 +25,7 @@ const BaseFrame = props => {
     }, [isRefresh]);
 
     React.useEffect(() => {
-        if (value) setSelectionItem(item.find(element => element.type === value));
+        if (value) setSelectionItem(value);
     }, [item, value]);
 
     const handleChangeSelect = value => {

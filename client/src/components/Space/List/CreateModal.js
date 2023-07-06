@@ -241,7 +241,7 @@ const CreateModal = props => {
                         title="Privacy level"
                         item={privacyLevelCombo}
                         onChange={handleChangePrivacyOption}
-                        value={comboValue ? comboValue.type : undefined}
+                        value={comboValue}
                         isHideAll={true}
                     />
                 </div>

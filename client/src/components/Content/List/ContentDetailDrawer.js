@@ -380,7 +380,7 @@ function ContentDetailDrawer(props) {
                                     <BaseSelectBox
                                         title={'Privacy level'}
                                         item={privacyLevelItem}
-                                        value={privacyLevel.id ? privacyLevel.id : null}
+                                        value={privacyLevelItem ? privacyLevelItem.find(el => el.type == privacyLevel.id) : null}
                                         onChange={handleChangePrivacyLevel}
                                     />
                                     {privacyLevel.description ? (
