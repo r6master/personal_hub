@@ -469,7 +469,7 @@ const CreateBundleContentModal = props => {
                                             onChange={e => handleChangeSelectContent(e, content)}
                                             value={editContent.description}
                                         />
-                                        <span className="Caption1 WordCount">{`${editContent.description.length} / 150`}</span>
+                                        <span className="Caption1 WordCount">{`${editContent.description ? editContent.description.length : 0} / 150`}</span>
                                         <div className="ExtensionButtonContainer">
                                             <button
                                                 className="ExtensionCancelBtn"
@@ -535,6 +535,7 @@ const CreateBundleContentModal = props => {
                     item={privacyLevelItemList}
                     value={values.privacy_level ? values.privacy_level.type : null}
                     onChange={handleChangePrivacyLevel}
+                    isHideAll={true}
                 />
                 {values.privacy_level ? (
                     <div className="Caption1 PrivacyLevelDescription">

@@ -242,6 +242,7 @@ const CreateModal = props => {
                         item={privacyLevelCombo}
                         onChange={handleChangePrivacyOption}
                         value={comboValue ? comboValue.type : undefined}
+                        isHideAll={true}
                     />
                 </div>
                 <label className="Stylized_Caption1 Description">

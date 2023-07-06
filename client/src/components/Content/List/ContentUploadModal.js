@@ -848,6 +848,7 @@ const ContentUploadModal = props => {
                 item={contentType}
                 onChange={handleChangeContentType}
                 value={contentData.type}
+                isHideAll={true}
             />
             {!fileSelectDisabled ? (
                 <label htmlFor="contained-button-file">
@@ -930,6 +931,7 @@ const ContentUploadModal = props => {
                         item={privacyLevelItemList}
                         value={contentData.privacy_level ? contentData.privacy_level : null}
                         onChange={handleChangePrivacyLevel}
+                        isHideAll={true}
                     />
                     {contentData.privacy_level_description ? (
                         <span className="Caption1 PrivacyLevelDescription">
