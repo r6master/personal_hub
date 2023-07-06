@@ -1384,6 +1384,10 @@
     color: #3E7BFA;
 }
 
+.DropDownContainer .DropDownItem .SelectBoxItem {
+    width: 139px;
+}
+
 .DropDownContainer .DropDownItem label {
     cursor: pointer;
 }

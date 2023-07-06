@@ -163,9 +163,18 @@ const PDFViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-
+            if (!content.control.sync_ratio) return;
             if (targetNode) {
-                screenSize = getTargetScreenSize(targetNode);
+                let screenSize;
+                if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                    screenSize = {
+                        width: pdfViewerRef.current.clientWidth,
+                        height: pdfViewerRef.current.clientHeight,
+                    };
+                } else {
+                    screenSize = getTargetParentScreenSize(content.info.id);
+                }
+
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: maxWidth, height: totalHeight },
@@ -222,7 +231,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         let syncData = calculateAudienceCoordSync(
             screenSize,
@@ -242,7 +259,15 @@ const PDFViewer = props => {
                 if (idx > -1) targetNode = `Screen${idx + 1}`;
             }
 
-            const screenSize = getTargetScreenSize(targetNode);
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
 
             const data = calculatePresenterCoordSync(
                 screenSize,
@@ -356,7 +381,7 @@ const PDFViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture) && pageInfo.current.totalPage > 0) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
@@ -503,7 +528,18 @@ const PDFViewer = props => {
                                 if (idx > -1) targetNode = `Screen${idx + 1}`;
                             }
 
-                            const screenSize = getTargetScreenSize(targetNode);
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
 
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
@@ -700,7 +736,15 @@ const PDFViewer = props => {
                 if (idx > -1) targetNode = `Screen${idx + 1}`;
             }
 
-            const screenSize = getTargetScreenSize(targetNode);
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
@@ -825,7 +869,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
@@ -1037,7 +1089,18 @@ const PDFViewer = props => {
                                 if (idx > -1) targetNode = `Screen${idx + 1}`;
                             }
 
-                            const screenSize = getTargetScreenSize(targetNode);
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
 
                             if (!content.control.sync_ratio) return;
                             const syncData = calculateAudienceCoordSync(
@@ -1456,6 +1519,7 @@ const PDFViewer = props => {
             lockScalingFlip: true,
             fontFamily: 'Noto Sans',
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1597,6 +1661,7 @@ const PDFViewer = props => {
                         selectable: false,
                         fontFamily: 'Noto Sans',
                         temporary: true,
+                        erasable: false,
                     });
                     renderObjectConrol(object);
                     canvas.discardActiveObject();
@@ -1783,7 +1848,15 @@ const PDFViewer = props => {
             if (idx > -1) targetNode = `Screen${idx + 1}`;
         }
 
-        const screenSize = getTargetScreenSize(targetNode);
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
@@ -2081,11 +2154,21 @@ const PDFViewer = props => {
             return;
 
         setIsZoomPlusDisable(false);
-        
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
+
         if (isFit) {
             targetZoom = calculateFitRatio(
                 types.FIT_WIDTH,
-                getTargetScreenSize(content.info.id),
+                screenSize,
                 originImages.current[pageInfo.current.currentPage],
             );
         }
@@ -2124,15 +2207,6 @@ const PDFViewer = props => {
                 return;
             }
         }
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
-        }
-
-        const screenSize = getTargetParentScreenSize(content.info.id);
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
@@ -2168,15 +2242,15 @@ const PDFViewer = props => {
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
 
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
         }
-
-        const screenSize = getTargetScreenSize(targetNode);
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {
@@ -2261,10 +2335,8 @@ const PDFViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-
+            const removeArray = targetArray.filter(x => !sourceArray.includes(x));
+            for (let element of removeArray) {
                 notifyAddMarkup(element);
                 dispatch(updateSpaceContentMarkup(element));
                 if (fabricObjects[element.data.page])

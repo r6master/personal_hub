@@ -579,7 +579,7 @@
     /* position: relative; */
     position: absolute;
     left: 0;
-    z-index: 1;
+    z-index: 3;
     background-color: white;
     animation: slideUp 0.7s forwards;
 }
@@ -1323,6 +1323,11 @@ button.PenSizeFrame:nth-last-child {
         flex-wrap: wrap;
         gap: 40px;
     }
+
+    .SpaceModalFrame .SpaceModalContent {
+        max-height: 547px;
+    }
+
 }
 
 /* invisible scrollbar */
@@ -2369,7 +2374,13 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: column;
     width: 100%;
     align-items: center;
-}
+    overflow-y: auto;
+    scrollbar-width: 0;
+  }
+  
+  .SpaceModalFrame .SpaceModalContent::-webkit-scrollbar {
+      display: none;
+  }
 
 .SpaceModalAction {
     position: relative;
@@ -3271,7 +3282,7 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
 }
 
-.Notes .ReplyInputContainer .ReplyInput {
+.Notes .ReplyInput {
     color: #ffffff;
     caret-color: #000000;
     border: none;
@@ -3356,6 +3367,7 @@ button.PenSizeFrame:nth-last-child {
 /* Note Mention List Box */
 
 .Notes .MentionList {
+    display: none;
     position: absolute;
     /* transform: translate(5%, -70%); */
     transform: translate(16px, 16px);
@@ -3364,6 +3376,7 @@ button.PenSizeFrame:nth-last-child {
     z-index: 9999;
     margin-left: -16px;
     margin-top: 8px;
+    width: fit-content;
 }
 
 .Notes .MentionList::after {
@@ -3421,7 +3434,7 @@ button.PenSizeFrame:nth-last-child {
     margin: 1rem;
 }
 
-.Notes .CustomInputContainer .NoteMentioninput {
+.Notes .NoteMentioninput {
     color: #ffffff;
     caret-color: #000000;
     border: none;

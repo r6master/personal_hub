@@ -330,7 +330,7 @@ const TopMenu = props => {
                         <div className="MyMenuListItem Body1" onClick={handleUsageClick}>
                             Usage
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchStart={handleLogoutClick}>
                             <div style={{ color: '#FF6565' }}>Log Out</div>
                         </div>
                     </div>

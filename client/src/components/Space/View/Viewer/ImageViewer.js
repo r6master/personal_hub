@@ -195,7 +195,7 @@ const ImageViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-
+            if (!content.control.sync_ratio) return;
             if (targetNode) {
                 screenSize = getTargetScreenSize(targetNode);
                 let syncData = calculateAudienceCoordSync(
@@ -351,7 +351,7 @@ const ImageViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
@@ -435,12 +435,20 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(content.info.id);
+                let screenSize;
+                if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
+                    screenSize = {
+                        width: imageRef.current.clientWidth,
+                        height: imageRef.current.clientHeight
+                    };
+                } else {
+                    screenSize = getTargetScreenSize(content.info.id);
+                }
 
                 //set zoom
                 localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
                     width: image.width,
-                    height: image.height + 56,
+                    height: image.height,
                 });
 
                 setZoomDisplay(localZoom.current);
@@ -1036,6 +1044,7 @@ const ImageViewer = props => {
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1171,6 +1180,7 @@ const ImageViewer = props => {
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
                     temporary: true,
+                    erasable: false,
                 });
                 renderObjectConrol(object);
             }
@@ -1231,9 +1241,8 @@ const ImageViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+            const removeArray = targetArray.filter(x => !sourceArray.includes(x));
+            for (let element of removeArray) {
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
                 dispatch(updateSpaceContentMarkup(element));
@@ -1300,10 +1309,20 @@ const ImageViewer = props => {
         
         setIsZoomPlusDisable(false);
 
+        let screenSize;
+        if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+            screenSize = {
+                width: imageRef.current.clientWidth,
+                height: imageRef.current.clientHeight
+            };
+        } else {
+            screenSize = getTargetScreenSize(content.info.id);
+        }
+
         if (isFit) {
-            targetZoom = calculateFitRatio(types.FIT_SIZE, getTargetScreenSize(content.info.id), {
+            targetZoom = calculateFitRatio(types.FIT_SIZE, screenSize, {
                 width: originImage.current.width,
-                height: originImage.current.height + 56,
+                height: originImage.current.height,
             });
         }
 
@@ -1328,7 +1347,7 @@ const ImageViewer = props => {
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            getTargetScreenSize(content.info.id),
+            screenSize,
             { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
@@ -1373,14 +1392,6 @@ const ImageViewer = props => {
             return;
         }
 
-        if (targetZoom >= 4) {
-            setNotificationStatus({
-                success: false,
-                open: true,
-                text: `The maximum zoom size has been exceeded.`,
-            });
-            return;
-        }
         try {
             //update local zoom value
             localZoom.current = targetZoom;
@@ -1399,8 +1410,15 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(content.info.id);
-
+            let screenSize;
+            if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+                screenSize = {
+                    width: imageRef.current.clientWidth,
+                    height: imageRef.current.clientHeight
+                };
+            } else {
+                screenSize = getTargetScreenSize(content.info.id);
+            }
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };

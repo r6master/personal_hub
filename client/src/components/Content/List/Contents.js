@@ -496,10 +496,12 @@ const Contents = props => {
                         setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
-                <CreateBundleContentModal
+               <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    privacyLevelItemList={privacyLevel}
+                    privacyLevelItemList={privacyLevel.filter((item)=> {
+                        return item.name !== "group"
+                    })}
                     onUploadBundle={onUploadBundle}
                 />
             </div>

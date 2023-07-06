@@ -6,7 +6,7 @@ const SearchClear = props => {
     const { onClick, size } = props;
 
     const handleClick = event => {
-        onClick(event);
+        if (onClick) onClick(event);
     };
 
     let iconSize = 16;

@@ -214,7 +214,7 @@ module.exports = app => {
             const moduleID = await checkModuleAccessibility(module_name, id);
 
             //2. retrieve features
-            const featureList = await getAccessibleFeature(module_name, id);
+            const featureList = await getAccessibleFeature(moduleID, id);
 
             //TOKEN ISSUING STAGE
             const {
@@ -249,7 +249,7 @@ module.exports = app => {
 
             logger.info(`${req.user.email} logged in`);
 
-            if (module_name === "glass") {
+            if (module_name === "web") {
                 return res.redirect(
                     url.format({
                         pathname: "/",
