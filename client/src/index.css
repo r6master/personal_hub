@@ -17,7 +17,7 @@ body {
   height: 100%;
 }
 
-img, video, canvas {
+img, video {
     pointer-events: none;
     -webkit-user-drag: none;
     -khtml-user-drag: none;
