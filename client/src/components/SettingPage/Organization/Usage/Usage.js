@@ -6,12 +6,9 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import numberFormatter from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import { setCompanies, resetCompanyUsageData } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
-import Calendar from '../../../Common/Icon/Calendar';
-import ChevronDown from '../../../Common/Icon/ChevronDown';
+import CustomDatePicker from './CustomDatePicker';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
@@ -21,7 +18,6 @@ const CompanyUsage = () => {
     const [companyId, setCompanyId] = useState('');
     const ref = React.useRef();
     const [targetDate, setTargetDate] = useState(new Date());
-    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
     useEffect(() => {
         return () => dispatch(resetCompanyUsageData());
@@ -394,7 +390,6 @@ const CompanyUsage = () => {
     };
 
     const handleDateChange = async newValue => {
-        setIsCalendarOpen(false)
         setTargetDate(newValue);
         const startDate = new Date(
             Date.UTC(newValue.getFullYear(), newValue.getMonth(), 1, 0, 0, 0),
@@ -405,31 +400,6 @@ const CompanyUsage = () => {
         fetchUsageData(companyId, null, startDate.toUTCString(), lastDate.toUTCString());
     };
 
-    const changeButtonCSS = () => {
-        let result = 'CalendarBox';
-        if (isCalendarOpen) {
-            result = result + ' On';
-        }
-        return result;
-    };
-
-    const CustomInput = ({ value, onClick }) => (
-        <div className="DatePickerInputContainer">
-            <button
-                className={changeButtonCSS()}
-                onClick={() => {
-                    setIsCalendarOpen(!isCalendarOpen);
-                }}
-            >
-                <Calendar color="#3E7BFA" size="20" />
-                <div className="Label_L4 DateValue">{value}</div>
-                <div className={isCalendarOpen ? 'DropDownOn' : 'DropDownOff'}>
-                    <ChevronDown color="#28293D" />
-                </div>
-            </button>
-        </div>
-    );
-
     return (
         <div className="UsageContainer">
             <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
@@ -437,27 +407,22 @@ const CompanyUsage = () => {
                 <label className="Headings_H2 MainTitle">Company Usage</label>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
-                    <div className="Content">{renderCurrentUsage()}</div>
+                    <div className="Content ContentList">{renderCurrentUsage()}</div>
                 </div>
                 <div className="MonthlyUsage">
-                    <label className="Headings_H5 MainTitle">Monthly Usage</label>
-                    <div>
-                        <DatePicker
-                            selected={targetDate}
-                            onChange={date => handleDateChange(date)}
-                            dateFormat="MMMM yyyy"
-                            showMonthYearPicker
-                            customInput={<CustomInput />}
-                            open={isCalendarOpen}
-                        />
+                    <div className="HeaderContainer">
+                        <label className="Headings_H5 MainTitle">Monthly Usage</label>
+                        <div>
+                            <CustomDatePicker onChange={handleDateChange} value={targetDate} />
+                        </div>
                     </div>
                     <div className="SummaryContainer">
                         <label className="Headings_H6 SubTitle">Summary</label>
-                        <div className="Content">{renderMonthlyUsage()}</div>
+                        <div className="Content ContentList">{renderMonthlyUsage()}</div>
                     </div>
                     <div className="SpaceUsageGraph">
                         <label className="Headings_H6 SubTitle">Space Usage Graph</label>
-                        <div className="Content" ref={ref}></div>
+                        <div className="Content ContentList" ref={ref}></div>
                     </div>
                 </div>
             </div>
