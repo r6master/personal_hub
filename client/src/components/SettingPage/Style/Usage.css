@@ -93,7 +93,8 @@
     margin-top: 34px;
 }
 
-.UsageContainer .Content .MonthlyUsage .HeaderContainer {
+.UsageContainer .Content .HeaderContainer {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
