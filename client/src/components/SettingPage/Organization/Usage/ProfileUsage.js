@@ -25,7 +25,7 @@ const ProfileUsage = () => {
         const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
 
         fetchPersonalUsageData(currentUser.id, startDate.toUTCString(), lastDate.toUTCString());
-    }, []);
+    }, [currentUser]);
 
     const fetchPersonalUsageData = async (user_id, startDate, lastDate) => {
         const request = await axios.get(
