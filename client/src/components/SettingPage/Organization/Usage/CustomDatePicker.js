@@ -24,7 +24,7 @@ const CustomDatePicker = props => {
         return result;
     };
 
-    const CustomInput = ({ value }) => (
+    const CustomInput = React.forwardRef(({ value }, ref) => (
         <div className="DatePickerInputContainer">
             <button
                 className={changeButtonCSS()}
@@ -39,7 +39,7 @@ const CustomDatePicker = props => {
                 </div>
             </button>
         </div>
-    );
+    ));
 
     const CustomHeader = ({
         date,
