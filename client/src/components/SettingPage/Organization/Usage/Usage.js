@@ -206,7 +206,7 @@ const CompanyUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            result.push(<div key={`${currentUser.company_id} ${item.title}`}>{renderItemBox(item)}</div>);
         }
         return result;
     };
@@ -296,14 +296,14 @@ const CompanyUsage = () => {
         }
 
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-1row`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
             </div>,
         );
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-2row`}>
                 {items[3]}
                 {items[4]}
             </div>,

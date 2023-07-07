@@ -145,7 +145,7 @@ const ProfileUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            result.push(<div key={`${currentUser.id} ${item.title}`}>{renderItemBox(item)}</div>);
         }
         return result;
     };
@@ -202,7 +202,7 @@ const ProfileUsage = () => {
             items.push(<>{renderItemBox(item)}</>);
         }
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.id}-boxContainer`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
