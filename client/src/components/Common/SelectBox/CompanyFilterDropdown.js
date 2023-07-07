@@ -10,7 +10,6 @@ const CompanyFilterDropdown = props => {
     const companies = useSelector(state => state.companies.companies);
     const isSystemAdmin = useSelector(state => state.current_user.data.is_system_admin);
     const { onChange, defaultValue, isExcludeAll } = props;
-    const [companyCombo, setCompanyCombo] = React.useState([]);
 
     React.useEffect(() => {
         if (!companies || companies.length === 0) {
@@ -20,17 +19,6 @@ const CompanyFilterDropdown = props => {
             dispatch(resetCompanies());
         };
     }, []);
-
-    React.useEffect(() => {
-        let result = [];
-        for (let element of companies) {
-            result.push({
-                type : element.id,
-                name: element.name
-            })
-        }
-        setCompanyCombo(result);
-    }, [companies])
 
     const fetchCompanies = async isExcludeAll => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());
@@ -49,8 +37,10 @@ const CompanyFilterDropdown = props => {
             {companies && companies.length > 0 && isSystemAdmin && (
                 <BaseSelectBox
                     title="Company"
-                    item={companyCombo}
-                    value={defaultValue ? defaultValue : companies[0]}
+                    item={companies}
+                    value={defaultValue
+                        ? companies.find(element => element.id === defaultValue)
+                        : companies[0]}
                     onChange={onChange}
                     isHideAll={true}
                 />
