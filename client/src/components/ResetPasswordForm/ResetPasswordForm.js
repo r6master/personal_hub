@@ -23,6 +23,7 @@ class ResetPasswordForm extends Component {
                 const request = await axios.post('/api/reset_password', {
                     email,
                     first_name,
+                    url: window.location.hostname
                 });
                 if (request.data.message === 'Error: Email not found') {
                     this.setState({ isSubmitting: false });

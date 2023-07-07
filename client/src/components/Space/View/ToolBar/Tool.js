@@ -56,17 +56,19 @@ const ToolBar = props => {
         currentPage,
         onPage,
         activeObject,
+        isZoomPlusDisable
     } = props;
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const [currentZoom, setCurrentZoom] = React.useState(0);
     const [isEditPage, setIsEditPage] = React.useState(false);
     const pageInputRef = React.useRef(null);
-    const [page, setPage] = React.useState(0);
+    const [page, setPage] = React.useState(null);
     const [isOptionTool, setIsOptionTool] = React.useState(false);
+    const MIN_ZOOM = 1;
 
     React.useEffect(() => {
-        if(zoom) {
+        if (zoom) {
             setCurrentZoom(zoom);
         }
     }, [zoom]);
@@ -102,7 +104,20 @@ const ToolBar = props => {
             );
         }
 
-        if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
+        if (prop === types.PEN_TOOL) {
+            dispatch(
+                setSpaceToolBar({
+                    type: prop,
+                    option: {
+                        weight: types.SIZE_EXTRA_SMALL,
+                        color: types.MARK_UP_COLOR_BLUE,
+                        plane_mode: types.BY_SURFACE,
+                    },
+                }),
+            );
+        }
+
+        if (prop === types.HIGHLIGHT_TOOL) {
             dispatch(
                 setSpaceToolBar({
                     type: prop,
@@ -272,10 +287,8 @@ const ToolBar = props => {
             result = currentZoom - currentZoom * increment;
         }
 
-        if (result >= 5) {
-            result = 5.00;
-        } else if (result < 0.25) {
-            result = 0.25;
+        if (result < 0) {
+            result = 1;
         }
 
         onZoom(result);
@@ -313,7 +326,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page <= 1) {
+            if ((page !== null) & (page <= 1)) {
                 result = 1;
             }
             setIsEditPage(false);
@@ -328,7 +341,7 @@ const ToolBar = props => {
                 result = totalPage;
             }
 
-            if (page <= 1) {
+            if ((page !== null) & (page <= 1)) {
                 result = 1;
             }
             setIsEditPage(false);
@@ -595,7 +608,11 @@ const ToolBar = props => {
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
                 isActivate={toolbar.type === types.HAND_TOOL}
-                color={toolbar.type === types.HAND_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK}
+                color={
+                    toolbar.type === types.HAND_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.TOOL_BAR_ICON
+                }
             />
         </div>
     );
@@ -615,9 +632,7 @@ const ToolBar = props => {
             <PenButton
                 onClick={handleOpenDrawToolClick}
                 iconColor={
-                    toolbar.type === types.PEN_TOOL
-                        ? ColorTypes.MAINBLUE
-                        : ColorTypes.PEN_COLOR_BLACK
+                    toolbar.type === types.PEN_TOOL ? ColorTypes.MAINBLUE : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.PEN_TOOL}
                 isActivate={toolbar.type === types.PEN_TOOL}
@@ -647,7 +662,7 @@ const ToolBar = props => {
                 iconColor={
                     toolbar.type === types.HIGHLIGHT_TOOL
                         ? ColorTypes.MAINBLUE
-                        : ColorTypes.PEN_COLOR_BLACK
+                        : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.HIGHLIGHT_TOOL}
                 isActivate={toolbar.type === types.HIGHLIGHT_TOOL}
@@ -670,7 +685,9 @@ const ToolBar = props => {
             <TextButton
                 onClick={handleOpenDrawToolClick}
                 iconColor={
-                    toolbar.type === types.TEXT_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK
+                    toolbar.type === types.TEXT_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.TEXT_TOOL}
                 isActivate={toolbar.type === types.TEXT_TOOL}
@@ -681,7 +698,11 @@ const ToolBar = props => {
     const renderingUndo = (
         <div className="ToolBarButton">
             <UndoButton
-                color={contentMarkups.past.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={
+                    contentMarkups.past.length > 0
+                        ? ColorTypes.TOOL_BAR_ICON
+                        : 'rgba(45,62,96, 0.5)'
+                }
                 disabled={contentMarkups.past.length <= 0}
                 onClick={handleClickUndo}
             />
@@ -691,7 +712,11 @@ const ToolBar = props => {
     const renderingRedo = (
         <div className="ToolBarButton">
             <RedoButton
-                color={contentMarkups.future.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={
+                    contentMarkups.future.length > 0
+                        ? ColorTypes.TOOL_BAR_ICON
+                        : 'rgba(45,62,96, 0.5)'
+                }
                 disabled={contentMarkups.future.length <= 0}
                 onClick={handleClickRedo}
             />
@@ -701,7 +726,8 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={markupLength !== 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                disabled={markupLength == 0}
                 onClick={handleClickClean}
             />
         </div>
@@ -723,7 +749,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <ChevronBoldLeftButton
                     onClick={handleControlPage('Prev')}
-                    iconColor={ColorTypes.BLACK}
+                    iconColor={ColorTypes.TOOL_BAR_ICON}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}
@@ -745,13 +771,14 @@ const ToolBar = props => {
             ) : (
                 <div className="PageFrame" onClick={handlePageEditClick}>
                     <label className="CurrentPageInput">{currentPage}</label>
-                    <label className="TotalPageInput">&nbsp;/{totalPage}</label>
+                    <label className="TotalPageInput">/</label>
+                    <label className="TotalPageInput">{totalPage}</label>
                 </div>
             )}
             <div className="ToolBarButton">
                 <ChevronBoldRightButton
                     onClick={handleControlPage('Next')}
-                    iconColor={ColorTypes.BLACK}
+                    iconColor={ColorTypes.TOOL_BAR_ICON}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}
@@ -763,9 +790,21 @@ const ToolBar = props => {
     const renderingZoom = (
         <>
             <div className="ToolBarButton">
-                <MinusCircleButton onClick={handleClickZoom('out')} />
+                <MinusCircleButton
+                    onClick={handleClickZoom('out')}
+                    color={
+                        parseInt(zoom * 100) > MIN_ZOOM
+                            ? ColorTypes.TOOL_BAR_ICON
+                            : 'rgba(45,62,96, 0.5)'
+                    }
+                    disabled={parseInt(zoom * 100) <= MIN_ZOOM}
+                />
             </div>
-            {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
+            {toolType !== types.AR_CAM_TOOL &&
+            toolType !== types.MODEL_TOOL &&
+            toolType !== types.IMAGE_TOOL &&
+            toolType !== types.PDF_TOOL && 
+            toolType !== types.QUICK_CAPTURE_TOOL ? (
                 <div className="ZoomFrame">
                     <input
                         value={parseInt(zoom * 100)}
@@ -777,16 +816,24 @@ const ToolBar = props => {
                 </div>
             ) : (
                 <button
-                    className="ButtonText3 FitButton"
+                    className="Label_L3 FitButton"
                     onClick={() => {
-                        onZoom(1.00);
+                        onZoom(0, true);
                     }}
                 >
                     Fit
                 </button>
             )}
             <div className="ToolBarButton">
-                <PlusCircleButton onClick={handleClickZoom('in')} color="#000" />
+                <PlusCircleButton
+                    onClick={handleClickZoom('in')}
+                    color={
+                        !isZoomPlusDisable
+                            ? ColorTypes.TOOL_BAR_ICON
+                            : 'rgba(45,62,96, 0.5)'
+                    }
+                    disabled={isZoomPlusDisable}
+                />
             </div>
         </>
     );

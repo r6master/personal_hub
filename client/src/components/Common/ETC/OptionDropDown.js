@@ -42,6 +42,7 @@ const OptionDropDown = props => {
             boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
             borderRadius: '12px',
             width: size,
+            minWidth: '172px',
         };
         result.margin = margin;
         return result;
@@ -86,9 +87,9 @@ const OptionDropDown = props => {
         <Menu
             PaperProps={{
                 className: 'DropDownContainer',
-                sx: dropDownContainerStyle(margin, size),
+                style: dropDownContainerStyle(margin, size),
             }}
-            MenuListProps={{ className: 'DropDownList', sx: dropDownListStyle }}
+            MenuListProps={{ className: 'DropDownList', style: dropDownListStyle }}
             open={isMoreOptions}
             onClose={handleOptionsClose}
             onContextMenu={e => {

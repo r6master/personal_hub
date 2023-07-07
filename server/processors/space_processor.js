@@ -144,6 +144,16 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   await query.update_space_user_time_disconnect(space_id, user_id);
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
+  const space_option = await query.get_space_option(space_id);
+
+  for(let data of content.rows){
+    const split = space_option.rows[0]?.data.find(element=>element.space_content_id === data.space_content_id)
+    if(split){
+      await query.delete_space_option(space_id, 'split_screen');
+      break;
+    }
+  }
+  
 
   const result = {
     contents: content.rows,
@@ -156,9 +166,12 @@ const spaceChat = async (user_id) => {
     const user = await query.get_user_by_value('id', user_id);
 
     const result = {
+      id: user_id,
       first_name: user.rows[0].first_name,
       last_name: user.rows[0].last_name,
-      profile_url: await storage.convertResourceAddress(user.rows[0].profile_url),
+      profile_url: await storage.convertResourceAddress(
+        user.rows[0].profile_url
+      ),
     };
 
     return result;
@@ -179,8 +192,8 @@ const updateSpaceSplitScreen = async (space_id, data) => {
       'split_screen',
       data
     );
-
-    const result = [...option.rows[0].data];
+    
+    const result = { split_screen: [...option.rows[0].data] };
 
     return result;
   } catch (e) {

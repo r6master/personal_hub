@@ -45,7 +45,6 @@ const Contents = props => {
     // const abortControllerRef = React.useRef();
 
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const resource_group = useSelector(state => state.resource_group);
     const contents = useSelector(state => state.contents);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
@@ -229,7 +228,7 @@ const Contents = props => {
     const onUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -237,8 +236,6 @@ const Contents = props => {
                 });
                 return;
             }
-            // axiosConfig.signal = abortControllerRef.current.signal;
-            // axiosConfig.signal = signal;
 
             const DBrequest = await axios.post(
                 '/api/resource',
@@ -326,12 +323,12 @@ const Contents = props => {
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
             }
-            if (values.privacy_level === groupPrivacyLevel) {
+            if (values.privacy_level === groupPrivacyLevel.id) {
                 await axios.post(
                     '/api/resource_group_info',
                     {
-                        resource_id: FileRequest.data.id,
-                        groups: resource_group.data,
+                        resource_id: result,
+                        groups: values.groups,
                     },
                     await checkTokenExpire(),
                 );
@@ -350,26 +347,30 @@ const Contents = props => {
         }
     };
 
+    // redux 의 bundle 컨텐츠에는 sub_resource 들이 없음
     const handleContentItemClick = async data => {
-        let id = '';
-        if (typeof data === 'string') {
-            id = data;
-        } else if (selectedRow === data.id) return;
-        else {
-            id = data.id;
-        }
-        let request = null;
-        if (typeof data !== 'string' && data.type === 'bundle') {
+        if (selectedRow === data.id) return;
+        let item;
+        let attributes = null;
+        if (data.type === 'bundle') {
             const { headers } = await checkTokenExpire();
-            request = await axios.get('/api/bundle_resource', { params: { id: id }, headers });
+            const request = await axios.get('/api/bundle_resource', { params: { id: data.id }, headers });
+            let { is_success, result } = request.data;
+            if (is_success) {
+                item = result;
+            }
         } else {
-            request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
+            const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
+            let { is_success, result } = request.data;
+            if (is_success) {
+                attributes = result.attributes;
+            }
+            item = contents.contents.filter(el => el.id === data.id)[0];
         }
-        let { is_success, result } = request.data;
-        if (is_success) {
-            dispatch(setContentData(result));
-            fetchContentAccess(result.type, result.id);
-            setSelectedRow(result.id);
+        if (item) {
+            dispatch(setContentData({...item, attributes}));
+            fetchContentAccess(item.type, item.id);
+            setSelectedRow(item.id);
             setIsDetailDrawerOpen(true);
         }
     };
@@ -484,6 +485,7 @@ const Contents = props => {
                     selectedRow={selectedRow}
                     onSearchContents={onSearchContents}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
+                    isDetailDrawerOpen={isDetailDrawerOpen}
                 />
                 {isContentUploadModal ? (
                     <ContentUploadModal
@@ -494,10 +496,12 @@ const Contents = props => {
                         setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
-                <CreateBundleContentModal
+               <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    privacyLevelItemList={privacyLevel}
+                    privacyLevelItemList={privacyLevel.filter((item)=> {
+                        return item.name !== "group"
+                    })}
                     onUploadBundle={onUploadBundle}
                 />
             </div>
@@ -511,7 +515,7 @@ const Contents = props => {
                     <ContentDetailDrawer
                         isOpen={isDetailDrawerOpen}
                         onClose={handleDetailClose}
-                        onItemClick={handleContentItemClick}
+                        onSearchContents={onSearchContents}
                         getPrivacyLevelUUID={getPrivacyLevelUUID}
                         privacyLevelItem={privacyLevel}
                         fetchContentAccess={fetchContentAccess}

@@ -34,9 +34,9 @@ async function issueToken(channelName, userID) {
     let tokenInfo = {
       agora_channel_name: channelName,
       agora_appid: encodeAES(appID),
-      uid: uid,
       token,
       zinnospace_userid: userID,
+      uid: uid
     };
 
     return tokenInfo;

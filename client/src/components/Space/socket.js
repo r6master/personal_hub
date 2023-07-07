@@ -2,7 +2,8 @@ import { io } from 'socket.io-client';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
 import {
-    setSpace,
+    updateSpaceSplitScreenRatio,
+    updateSpaceSplitScreenContent,
     updateSpaceUser,
     setSpaceController,
     removeSpaceUser,
@@ -15,45 +16,53 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentMarkupLaser,
-    setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
-    updateSpaceSplitScreen,
     removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
+    setSocketConnectionStatus,
 } from '../../actions';
 import * as types from './type';
 
 let socket = null;
 let sender_id = '';
 let space_id = '';
+let is_rest_mode = false;
 
 export const subscribeHubSocket = (
     dispatch,
-    spaceId,
-    currentUserId,
     handleOpenCloseSpaceMessage,
     isAccess,
     onSetChatData,
 ) => {
-    sender_id = currentUserId;
-    space_id = spaceId;
+    sender_id = store.getState().current_user.data.id;
+    space_id = store.getState().space.info.id;
+
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
 
     socket.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('zinnoHUB socket connected');
+            console.log('zinnoSPACE socket connected');
         }
+
+        is_rest_mode = false;
         if (!isAccess) {
             socketSender(types.SPACE_CLOSE);
             socket.disconnect();
             return;
         }
-        notifyJoinSpace(spaceId);
+        notifyJoinSpace(space_id);
+        dispatch(setSocketConnectionStatus(true));
+        if (!sender_id) {
+            console.log(`sender_id not exist : sender_id ${sender_id}`);
+        }
+        if (!space_id) {
+            console.log(`space_id not exist : space_id ${space_id}`);
+        }
     });
 
     socket.on('zinno_event', async transaction => {
@@ -63,6 +72,24 @@ export const subscribeHubSocket = (
                 dispatch(setSpaceController(users.controller));
             }
             dispatch(updateSpaceUser(users.user));
+        }
+
+        if (transaction.event === types.AGORA_JOIN) {
+            dispatch(
+                updateSpaceAgoraUser({
+                    ...transaction.data,
+                }),
+            );
+        }
+
+        if (transaction.event === types.AGORA_JOINED) {
+            for (let key of Object.keys(transaction.data)) {
+                dispatch(
+                    updateSpaceAgoraUser({
+                        [key]: { uid: transaction.data[key].uid },
+                    }),
+                );
+            }
         }
 
         if (transaction.event === types.SPACE_EXIT) {
@@ -93,6 +120,18 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
+            const splitContents = store
+                .getState()
+                .space?.space_option?.split_screen?.content.find(
+                    element => element.space_content_id === transaction.data.space_content_id,
+                );
+            if (
+                splitContents &&
+                splitContents.space_content_id === transaction.data.space_content_id
+            ) {
+                dispatch(removeSpaceSplitScreen());
+            }
+
             dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 
@@ -121,8 +160,8 @@ export const subscribeHubSocket = (
             dispatch(
                 setSpaceContentMarkupLaser({
                     space_content_id: transaction.data.space_content_id,
-                    page: transaction.data.page,
-                    data: transaction.data.data,
+                    page: transaction.data.data.page,
+                    data: transaction.data.data.points,
                 }),
             );
         }
@@ -183,8 +222,33 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
-            dispatch(updateSpaceSplitScreen(transaction.data));
+            const splitScreen = transaction.data.split_screen;
+            let ratio = {};
+            let content = [];
+
+            for (let item of splitScreen) {
+                content.push({
+                    space_content_id: item.space_content_id,
+                    isActivated: item.isActivated,
+                });
+                ratio[item.space_content_id] = item.screen_ratio;
+            }
+
+            let sourceRatio = store.getState().space.space_option?.split_screen?.ratio;
+            if (
+                !sourceRatio ||
+                (sourceRatio &&
+                    (sourceRatio[content[0].space_content_id] !==
+                        ratio[content[0].space_content_id] ||
+                        sourceRatio[content[1].space_content_id] !==
+                            ratio[content[1].space_content_id]))
+            ) {
+                dispatch(updateSpaceSplitScreenRatio(ratio));
+            }
+
+            dispatch(updateSpaceSplitScreenContent(content));
         }
+
         if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
             dispatch(removeSpaceSplitScreen(transaction.data));
         }
@@ -192,7 +256,10 @@ export const subscribeHubSocket = (
 
     socket.on('disconnect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('zinnoHUB socket disconnected');
+            console.log('zinnoSPACE socket disconnected');
+        }
+        if (is_rest_mode === false) {
+            dispatch(setSocketConnectionStatus(false));
         }
     });
 
@@ -217,6 +284,7 @@ const socketSender = (isExceptSender, event, data, target_id) => {
 };
 
 export const socketDisconnect = () => {
+    is_rest_mode = true;
     socket.disconnect();
 };
 
@@ -286,8 +354,8 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
-export const notifySplitContent = data => {
-    socketSender(true, types.SPLIT_SCREEN_UPDATE, data);
+export const notifyUpdateSplitContent = data => {
+    socketSender(true, types.SPLIT_SCREEN_UPDATE, { split_screen: data });
 };
 export const notifyRemoveSplitContent = () => {
     socketSender(false, types.SPLIT_SCREEN_REMOVE, { space_id });
@@ -304,6 +372,9 @@ export const notifyAddNoteThread = data => {
     socketSender(false, types.NOTE_THREAD_ADD, { ...data });
 };
 
+export const notifyAgoraJoin = data => {
+    socketSender(true, types.AGORA_JOIN, { ...data });
+};
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();

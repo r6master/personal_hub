@@ -7,7 +7,7 @@ import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
-import * as types from './types';
+import * as types from '../type';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
@@ -31,10 +31,10 @@ function LobbyTable(props) {
     const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user);
     const columns = types.COLUMNS;
+    const spaceList = spaces;
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');
-
 
     const handleDetailClick = space => {
         onOpenSpace(space);
@@ -62,7 +62,7 @@ function LobbyTable(props) {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(null, space.id, currentUser.data.id, null, false);
+            subscribeHubSocket(dispatch, null, false);
             onRefresh();
         }
         setIsDeleteModalOpen(false);
@@ -84,14 +84,14 @@ function LobbyTable(props) {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        <span className="TextEllipsis Body1">{space.title}</span>
+                        <span className="TextEllipsis Body_16pt">{space.title}</span>
                         <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
                     </div>
                 );
             case 'company_name':
                 return (
                     <div className="CompanyName isOverFlow">
-                        <p className="TextEllipsis Body1">{space.company_name}</p>
+                        <p className="TextEllipsis Body_16pt">{space.company_name}</p>
                     </div>
                 );
             case 'creator':
@@ -110,7 +110,7 @@ function LobbyTable(props) {
             case 'time_created':
                 return (
                     <div className="CreatedTime isOverFlow">
-                        <span className="TextEllipsis Body1">
+                        <span className="TextEllipsis Body_16pt">
                             {getLocalTime(space.time_created).daysAgo}
                         </span>
                     </div>
@@ -128,6 +128,21 @@ function LobbyTable(props) {
                         childNodes={renderMoreOption(space)}
                     />
                 );
+            case 'attribute':
+                const attribute = space.attribute.split('|');
+                return (
+                    <div className="SpaceAttribute isOverFlow">
+                        <div className="Customer TextEllipsis Body_16pt">
+                            {attribute[0]}
+                        </div>
+                        <div className="Separator Body_14pt">
+                        |
+                        </div>
+                        <div className="Machine TextEllipsis Body_16pt">
+                            {attribute[1]}
+                        </div>
+                    </div>
+                )
         }
     };
 
@@ -157,7 +172,7 @@ function LobbyTable(props) {
                 selectedRow={selectedRow}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}
-                dataSet={spaces}
+                dataSet={spaceList}
                 onRowClick={handleRowClick}
                 renderContent={renderSpaceTableContent}
             />

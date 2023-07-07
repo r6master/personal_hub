@@ -56,7 +56,7 @@ function ContentsSearch(props) {
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
-            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}&isExceptNote=${true}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
@@ -78,8 +78,6 @@ function ContentsSearch(props) {
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
-
         if (e.key === 'Enter') {
             setContents([]);
             setQuery({
@@ -194,7 +192,7 @@ function ContentsSearch(props) {
                     <div className="LeftItem">
                         <BaseSelectBox
                             title="Type"
-                            item={types.CONTENT_TYPE}
+                            item={types.CONTENT_TYPE.filter(element=>element.type !== 'note')}
                             onChange={handleChangeTypeOption}
                         />
                         <BaseSelectBox

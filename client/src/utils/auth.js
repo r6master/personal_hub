@@ -2,9 +2,9 @@ import axios from 'axios';
 import jwt_decode from 'jwt-decode';
 
 const refreshInterval = 5 * 60 * 1000; // 5min
-const MENU = '__ZINNOHUB_MENU__';
-const TOKEN = '__ZINNOHUB_TOKEN__';
-const REFRESH_TOKEN = '__ZINNOHUB_REFRESHTOKEN__';
+const MENU = '__ZINNOSPACE_MENU__';
+const TOKEN = '__ZINNOSPACE_TOKEN__';
+const REFRESH_TOKEN = '__ZINNOSPACE_REFRESHTOKEN__';
 
 export const setMenu = value => {
     let settingValue;
@@ -24,28 +24,52 @@ const fetchMenu = () => {
 
 export const extractMenuStructure = () => {
     const menus = fetchMenu();
-    let level_1_menus,
-        level_2_menus,
-        level_3_menus,
+    let main_menus,
+        side_menus,
+        sub_menus,
         buttons = null;
 
     if (Array.isArray(menus)) {
-        level_1_menus = menus.filter(d => d.type === 'MENU_L1');
-        level_2_menus = menus.filter(d => d.type === 'MENU_L2');
-        level_3_menus = menus.filter(d => d.type === 'MENU_L3');
+        main_menus = menus.filter(d => d.type === 'MAIN_MENU');
+        side_menus = menus.filter(d => d.type === 'SIDE_MENU');
+        sub_menus = menus.filter(d => d.type === 'SUB_MENU');
         buttons = menus.filter(d => d.type === 'BUTTON');
     }
 
-    return { level_1_menus, level_2_menus, level_3_menus, buttons };
+    return { main_menus, side_menus, sub_menus, buttons };
 };
 
 export const extractMenuByNames = (targetMenu, featureNames) => {
-    return featureNames.flatMap(feature => targetMenu.filter(menu => menu.feature_name === feature));
+    return featureNames.flatMap(feature =>
+        targetMenu.filter(menu => menu.feature_name === feature),
+    );
 };
 
 export const extractMenuByID = (targetMenu, parentID) => {
     return targetMenu.filter(menu => menu.parent_id === parentID);
 };
+
+// 로컬 스토리지 사용가능한지 검사 (쿠키 차단 등의 이유)
+export const CheckStorageAllowance = () => {
+    let storage;
+    try {
+        storage = window['localStorage'];
+        let x = '__storage_test__';
+        storage.setItem(x, x);
+        storage.removeItem(x);
+        return true;
+    } catch (e) {
+        return (
+            e instanceof window.DOMException &&
+            (e.code === 22 ||
+                e.code === 1014 ||
+                e.name === 'QuotaExceededError' ||
+                e.name === 'NS_ERROR_DOM_QUOTA_REACHED') &&
+            storage &&
+            storage.length !== 0
+        );
+    }
+}
 
 // 로컬스토리지에 저장되어있는 token을 출력함
 export const setToken = value => {
@@ -86,14 +110,18 @@ export const checkTokenExpire = async () => {
     if (token) {
         //check expiration before 5min
         const decoded = jwt_decode(token);
-        const currentTime = new Date() / 1000 - refreshInterval;
+        const currentTime = new Date().getTime() - refreshInterval;
 
         if (currentTime > decoded.exp) {
             // reterieve refresh token
             const refreshToken = fetchRefreshToken();
 
             // request new token
-            const request = await axios.put('/api/refresh_token', { refresh_token: refreshToken });
+            const request = await axios.put(
+                '/api/refresh_token',
+                { refresh_token: refreshToken },
+                { headers: { Authorization: `Bearer ${token}` } },
+            );
             const { is_success, result } = request.data;
 
             if (is_success) {

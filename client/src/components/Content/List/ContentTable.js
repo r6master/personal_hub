@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
+import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
@@ -19,13 +20,13 @@ import axios from 'axios';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID } =
+    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen } =
         props;
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
     const page = useSelector(state => state.contents.page);
     const currentUser = useSelector(state => state.current_user);
-    const columnList = commonTypes.COLUMN_LIST;
+    const columnList = isDetailDrawerOpen ? commonTypes.DETAIL_OPEN_COLUMN_LIST : commonTypes.COLUMN_LIST;
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
@@ -48,6 +49,8 @@ const ContentTable = props => {
                 return <PrivateIcon color="#B8BEC5" size={16} />;
             case 'PUBLIC':
                 return <PublicIcon color="#B8BEC5" size={16} />;
+            case 'GROUP':
+                return <GroupIcon color="#B2B2B2" size={16} />
             default:
                 return '';
         }
@@ -59,6 +62,12 @@ const ContentTable = props => {
 
     const handleChangePage = value => {
         dispatch(setContentsPage(value));
+    };
+
+    const handleRenameClick = content => {
+        setIsRenameModalOpen(true);
+        setSelectedContent(content);
+        setNewTitle(content.title);
     };
 
     const handleRenameClose = () => {
@@ -149,8 +158,9 @@ const ContentTable = props => {
         </div>
     );
 
-    const handleDeleteClick = () => {
+    const handleDeleteClick = content => {
         setIsDeleteModalOpen(true);
+        setSelectedContent(content);
     };
 
     const handleDeleteModalClose = () => {
@@ -182,10 +192,6 @@ const ContentTable = props => {
         handleDeleteModalClose();
     };
 
-    const handleDetailClick = content => {
-        setSelectedContent(content);
-    };
-
     const renderMoreOption = content => {
         let result = [];
         result.push({
@@ -199,11 +205,12 @@ const ContentTable = props => {
                 content.creator_id === currentUser.data.id)
         ) {
             result.push({
+                title: <span className="Body1">Rename</span>,
+                onClick: () => handleRenameClick(content),
+            })
+            result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
-                onClick: () => {
-                    setSelectedContent(content);
-                    handleDeleteClick(content);
-                },
+                onClick: () => handleDeleteClick(content),
             });
         }
         return result;
@@ -253,7 +260,7 @@ const ContentTable = props => {
                     </div>
                 );
             case 'size':
-                let size = numberFormatter(content['size'], 2);
+                let size = numberFormatter(content['size'], 1);
                 return (
                     <div className="ContentSize">
                         <span className="Body1">{size != '0 B' ? size : '-'}</span>

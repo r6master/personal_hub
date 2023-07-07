@@ -1,11 +1,9 @@
 import * as React from 'react';
-import axios from 'axios';
 import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
-import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { v4 as uuid_v4 } from 'uuid';
 import {
     notifyAddMarkup,
@@ -24,7 +22,6 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
-    setSpaceContentControlZoom,
     setSpaceContentControlPan,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
@@ -37,22 +34,19 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
-    getTargetScreenSize,
+    //getTargetScreenSize,
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
-    checkDeviceScreenLimit
+    checkDeviceScreenLimit,
+    calculateFitRatio,
 } from '../../../../utils/coord_sync';
-
-const THUMBNAIL_WIDTH = 640;
-const THUMBNAIL_HEIGHT = 360;
+import { captureUploader } from '../../../../utils/uploader';
 
 const ImageViewer = props => {
     const {
@@ -67,25 +61,34 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
+        isSplitMode,
+        getTargetScreenSize,
+        isContentList,
+        isChat,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+    const groupPrivacyLevel = useSelector(state =>
+        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    );
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
 
-    const [isScroll, setIsScroll] = React.useState(true);
+    const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [targetText, setTargetText] = React.useState(null);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
+    const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     let isDrag = false;
     let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
@@ -166,6 +169,54 @@ const ImageViewer = props => {
         }
     }, [toolbar.option]);
 
+    React.useEffect(() => {
+        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
+        if (!originImage.current) return;
+        if (reArrangeStatus == 'completed') {
+            //apply zoom pan
+            let targetNode;
+            let screenSize;
+
+            //adjust width for split screen
+            if (splitContents) {
+                //split window
+                const ratio = splitContents.ratio[content.info.id];
+                if (ratio && ratio > 0) {
+                    for (let i = 0; i < splitContents.content.length; i++) {
+                        if (
+                            splitContents.content[i].space_content_id &&
+                            splitContents.content[i].space_content_id == content.info.id
+                        ) {
+                            targetNode = 'Screen' + (i + 1);
+                            break;
+                        }
+                    }
+                }
+            } else {
+                targetNode = 'SingleScreen';
+            }
+            if (!content.control.sync_ratio) return;
+            if (targetNode) {
+                screenSize = getTargetScreenSize(targetNode);
+                let syncData = calculateAudienceCoordSync(
+                    screenSize,
+                    { width: originImage.current.width, height: originImage.current.height },
+                    content.control.sync_ratio,
+                );
+                applyZoom(syncData.zoom);
+                localPan.current = { ...localPan.current, top: 0 };
+                applyScroll(syncData);
+                setScrollPosition(imageRef.current, syncData);
+
+                console.log(
+                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
+                        content.control.sync_ratio,
+                    )}->${JSON.stringify(syncData)}`,
+                );
+            }
+        }
+    }, [reArrangeStatus]);
+
     //control 동기화
     React.useEffect(() => {
         if (
@@ -176,13 +227,11 @@ const ImageViewer = props => {
         )
             return;
 
-        setIsScroll(false);
-
         const width = originImage.current.width;
         const height = originImage.current.height;
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            getTargetScreenSize(content.info.id),
             { width, height },
             content.control.sync_ratio,
         );
@@ -191,9 +240,18 @@ const ImageViewer = props => {
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
-            syncData.top = syncData.top * (localZoom.current/syncData.zoom);
-            syncData.left = syncData.left * (localZoom.current/syncData.zoom);
+        if (isMobile && syncData.zoom != localZoom.current) {
+            const data = calculatePresenterCoordSync(
+                getTargetScreenSize(content.info.id),
+                { width: width * localZoom.current, height: height * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
+            let diffTop =
+                imageRef.current.scrollTop * (data.height - content.control.sync_ratio.height);
+            let diffLeft =
+                imageRef.current.scrollLeft * (data.width - content.control.sync_ratio.width);
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
 
         // apply scroll related data
@@ -216,11 +274,15 @@ const ImageViewer = props => {
             }
 
             //re-adjust scroll, when pdf is initialized in background
-            if(imageRef.current.clientTop != localPan.current.top) {
+            if (imageRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(imageRef.current, localPan.current);
             }
 
-            syncMarkups(fabricObject.current);
+            dispatch(resetContentMarkUps());
+            for (let markup of content.markups) {
+                dispatch(updateContentMarkUps(markup));
+            }
+            dispatch(ActionCreators.clearHistory());
 
             if (isControl) {
                 setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
@@ -289,27 +351,31 @@ const ImageViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
-                    const date = new Date();
-
-                    const result = await handleUploadContent({
-                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    const info = {
+                        companyID: space.company_id,
+                        privacyLevel: space.privacy_level,
+                        userId: currentUserID,
+                        originalTitle: content.info.title,
+                        spaceGroup: space.space_group,
+                    };
+                    const file = {
                         size: blob.size,
-                        blob: blob,
+                        type: isQuickCapture ? 'quick_capture' : 'note',
+                        blob,
+                    };
+
+                    const result = await captureUploader(info, file, {
+                        data: notificationStatus,
+                        set: setNotificationStatus,
                     });
+
                     if (result.success) {
                         if (isQuickCapture) {
                             notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Capture completed!',
-                                progress: 100,
-                            });
                         }
 
                         if (isNoteCapture) {
@@ -320,24 +386,11 @@ const ImageViewer = props => {
                                     url: result.url,
                                 }),
                             );
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Uploaded!',
-                                progress: 100,
-                            });
                         }
                     } else {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';
-                        setNotificationStatus({
-                            ...notificationStatus,
-                            open: true,
-                            text: `${content} could not be added`,
-                            success: false,
-                        });
                     }
                 });
             });
@@ -360,6 +413,7 @@ const ImageViewer = props => {
         let div = document.createElement('div');
         div.className = `image-canvas`;
         div.id = 'image-' + content.info.id;
+        div.style.position = 'absolute';
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
@@ -367,6 +421,8 @@ const ImageViewer = props => {
         div.appendChild(originCanvas);
 
         const canvas = new fabric.Canvas(originCanvas.id);
+        //to prevent ipad white screen
+        canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
 
         fabric.Image.fromURL(
@@ -379,16 +435,21 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 //calcuate zoom ratio
-                const screenSize = getTargetScreenSize(
-                    splitScreenId ? splitScreenId : 'ContentsScreen',
-                );
+                let screenSize;
+                if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
+                    screenSize = {
+                        width: imageRef.current.clientWidth,
+                        height: imageRef.current.clientHeight
+                    };
+                } else {
+                    screenSize = getTargetScreenSize(content.info.id);
+                }
 
                 //set zoom
-                if (image.width > 0) {
-                    localZoom.current = screenSize.width / image.width;
-                } else {
-                    localZoom.current = 1.0;
-                }
+                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
+                    width: image.width,
+                    height: image.height,
+                });
 
                 setZoomDisplay(localZoom.current);
 
@@ -421,7 +482,7 @@ const ImageViewer = props => {
                 canvas.setHeight(renderinsSize.height);
                 canvas.add(image);
 
-                updateCanvasTranslate(div, renderinsSize, screenSize);
+                updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
 
                 canvas.on('object:added', handleAddedObject);
@@ -430,12 +491,14 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        splitScreenId ? splitScreenId : 'ContentsScreen',
+                        getTargetScreenSize(),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
+                } else {
+                    applyZoom(localZoom.current);
                 }
 
                 syncMarkups(canvas);
@@ -482,7 +545,13 @@ const ImageViewer = props => {
     const setToolEvent = (tool, fCanvas) => {
         try {
             if (!isControl) return;
-            fCanvas.discardActiveObject();
+            if (tool.type !== types.TEXT_TOOL) {
+                fCanvas.discardActiveObject();
+                setTextSubToolOption({
+                    ...textSubToolOption,
+                    object: null,
+                });
+            }
             eventOff(fCanvas);
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
@@ -586,7 +655,9 @@ const ImageViewer = props => {
                 laserBuffer.current.data = [];
             }
 
-            laserBuffer.current.data.push(data);
+            data.map(point => {
+                laserBuffer.current.data.push(point);
+            });
         } else {
             laserBuffer.current.data = [];
         }
@@ -599,7 +670,7 @@ const ImageViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup(sendData);
+            notifyAddMarkup({ ...sendData, data: { points: sendData.data } });
 
             //clear sent window buffer
             setLaserBufferData();
@@ -678,10 +749,19 @@ const ImageViewer = props => {
         dispatch(addContentMarkUps(markup_data));
     };
 
+    const searchObject = id => {
+        for (let o of fabricObject.current.getObjects()) {
+            if (o.temporary !== false && o.id === id) {
+                return o;
+            }
+        }
+    };
+
     /**local object add function */
     const handleObjectTransform = e => {
         let target = e.target;
         if (!target.text) return;
+        if (!searchObject(target.id)) return;
 
         let markup_data = {
             space_content_id: content.info.id,
@@ -701,10 +781,6 @@ const ImageViewer = props => {
         notifyAddMarkup({ ...markup_data, type: target.type });
         dispatch(updateContentMarkUps(markup_data));
         dispatch(updateSpaceContentMarkup(markup_data));
-        setTextSubToolOption({
-            ...textSubToolOption,
-            object: null
-        })
     };
 
     /** text transform control ui mapping */
@@ -763,7 +839,6 @@ const ImageViewer = props => {
     function deleteObject(eventData, transform) {
         const target = transform.target;
         target.off('mouseup');
-        fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
         removeObject(target.id);
     }
@@ -779,6 +854,12 @@ const ImageViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
+        if (e.target.type === 'text' && e.target.text) {
+            setTextSubToolOption({
+                ...textSubToolOption,
+                object: null,
+            });
+        }
     };
 
     const eventConvertData = e => {
@@ -836,15 +917,13 @@ const ImageViewer = props => {
             if (!fabricObject.current) return;
 
             if (!laser.current) laser.current = [];
-
-            laser.current = pathArray.flat();
+            laser.current = pathArray;
 
             if (laser.current.length >= 2) {
                 isRendering.current = true;
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
-                // console.log('[Laser]' + arrPoint);
 
                 let path = null;
 
@@ -880,7 +959,10 @@ const ImageViewer = props => {
                 });
                 fabricObject.current.renderAll();
 
-                lastPoint.current = pathArray[pathArray.length - 1];
+                lastPoint.current = [
+                    laser.current[laser.current.length - 2],
+                    laser.current[laser.current.length - 1],
+                ];
 
                 laser.current = [];
                 isRendering.current = false;
@@ -917,7 +999,7 @@ const ImageViewer = props => {
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
 
-        renderingManager({ data: [[x, y]] });
+        renderingManager({ data: [x, y] });
 
         setLaserBufferData([x, y]);
     };
@@ -943,8 +1025,8 @@ const ImageViewer = props => {
     const handleAddText = event => {
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleTextTransform(event);
             handleObjectTransform(event);
+            handleTextTransform(event);
             return;
         }
         let target = new fabric.IText('', {
@@ -962,6 +1044,7 @@ const ImageViewer = props => {
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1097,6 +1180,7 @@ const ImageViewer = props => {
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
                     temporary: true,
+                    erasable: false,
                 });
                 renderObjectConrol(object);
             }
@@ -1157,9 +1241,8 @@ const ImageViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+            const removeArray = targetArray.filter(x => !sourceArray.includes(x));
+            for (let element of removeArray) {
                 notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
                 dispatch(updateSpaceContentMarkup(element));
@@ -1221,31 +1304,57 @@ const ImageViewer = props => {
     /** End undo, redo, clean */
 
     //zoom option 변경
-    const handleZoom = targetZoom => {
+    const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current) return;
-        if (!isScroll) {
-            return;
-        }
         
+        setIsZoomPlusDisable(false);
+
+        let screenSize;
+        if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+            screenSize = {
+                width: imageRef.current.clientWidth,
+                height: imageRef.current.clientHeight
+            };
+        } else {
+            screenSize = getTargetScreenSize(content.info.id);
+        }
+
+        if (isFit) {
+            targetZoom = calculateFitRatio(types.FIT_SIZE, screenSize, {
+                width: originImage.current.width,
+                height: originImage.current.height,
+            });
+        }
+
+        if (!isScroll.current) {
+            isScroll.current = true;
+        }
+
         const renderingSize = {
             width: originImage.current.width * targetZoom,
-            height: originImage.current.height * targetZoom
+            height: originImage.current.height * targetZoom,
         };
 
-        if (isMobile) {   
-            if (checkDeviceScreenLimit(renderingSize)) {
-                setNotificationStatus({
-                    success: false,
-                    open: true,
-                    text: `The maximum zoom size has been exceeded.`,
-                }); 
-                return;
-            }
+        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: 'The maximum zoom size has been exceeded.',
+            });
+            setIsZoomPlusDisable(true);
+            return;
         }
 
         //calculate original AOI center
-        const panAdjustment = calculateAreaOfInterestAdjustment(splitScreenId ? splitScreenId : 'ContentsScreen', {top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft}, localZoom.current, targetZoom);
+        const panAdjustment = calculateAreaOfInterestAdjustment(
+            screenSize,
+            { top: imageRef.current.scrollTop, left: imageRef.current.scrollLeft },
+            localZoom.current,
+            targetZoom,
+        );
 
+        //prevent sending duplicated scroll data
+        isScroll.current = false;
         applyZoom(targetZoom);
 
         //adjust scroll
@@ -1254,33 +1363,36 @@ const ImageViewer = props => {
         //update local pan data
         setLocalPan(panAdjustment);
 
+        setNotificationStatus({
+            ...notificationStatus,
+            open: true,
+            success: undefined,
+            text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
+            progress: null,
+        });
+
         if (isControl) {
             sendPan();
-            //prevent sending duplicated scroll data
-            setIsScroll(false);
         }
     };
 
     const applyZoom = targetZoom => {
         if (targetZoom == localZoom.current) return;
+        const renderingSize = {
+            width: originImage.current.width * targetZoom,
+            height: originImage.current.height * targetZoom,
+        };
 
-        try {            
-            if(isMobile) {
-                const renderingSize = {
-                    width: originImage.current.width * targetZoom,
-                    height: originImage.current.height * targetZoom
-                };
+        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: 'The maximum zoom size has been exceeded.',
+            });
+            return;
+        }
 
-                if (checkDeviceScreenLimit(renderingSize)) {
-                    setNotificationStatus({
-                        success: false,
-                        open: true,
-                        text: 'The maximum zoom size has been exceeded.',
-                    });
-                    return;
-                }
-            }
-          
+        try {
             //update local zoom value
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
@@ -1298,10 +1410,15 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'ContentsScreen',
-            );
-
+            let screenSize;
+            if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+                screenSize = {
+                    width: imageRef.current.clientWidth,
+                    height: imageRef.current.clientHeight
+                };
+            } else {
+                screenSize = getTargetScreenSize(content.info.id);
+            }
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
@@ -1311,29 +1428,21 @@ const ImageViewer = props => {
             let transform = '';
             if (screenSize.width <= renderingSize.width) {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
-                imageRef.current.style.justifyContent = 'flex-start';
-                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                imageRef.current.style.justifyContent = 'center';
-                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateX(-50%) ';
             }
             if (screenSize.height <= renderingSize.height) {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
-                imageRef.current.style.alignItem = 'flex-start';
-                imageRef.current.style.maxHeight = 'calc(100% - 43px)';
             } else {
                 document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                imageRef.current.style.alignItem = 'center';
-                imageRef.current.style.maxHeight = '100%';
                 transform += 'translateY(-50%)';
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             //update fabric size and translate
-            updateCanvasTranslate(canvasDOM, renderingSize, screenSize);
+            updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
             updateFabricSize(fabricObject.current, renderingSize, localZoom.current);
         } catch (error) {
             console.log(error.message);
@@ -1379,13 +1488,13 @@ const ImageViewer = props => {
             dx = e.clientX - pos.current.x;
             dy = e.clientY - pos.current.y;
         }
-        const pan = { 
-            top: pos.current.top - dy, 
-            left: pos.current.left - dx 
-        }
+        const pan = {
+            top: pos.current.top - dy,
+            left: pos.current.left - dx,
+        };
 
         setScrollPosition(imageRef.current, pan);
-        
+
         //update local pan data
         setLocalPan(pan);
 
@@ -1393,14 +1502,14 @@ const ImageViewer = props => {
         sendPan();
     };
 
-    const setLocalPan = (pan) => {
+    const setLocalPan = pan => {
         try {
             localPan.current.top = pan.top;
             localPan.current.left = pan.left;
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
     const sendPan = () => {
         const renderingHeight = originImage.current.height * localZoom.current;
@@ -1412,7 +1521,7 @@ const ImageViewer = props => {
 
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            getTargetScreenSize(content.info.id),
             { width: renderingWidth, height: renderingHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1449,8 +1558,8 @@ const ImageViewer = props => {
     };
 
     const handleScroll = e => {
-        if (!isScroll) {
-            setIsScroll(true);
+        if (!isScroll.current) {
+            isScroll.current = true;
             return;
         }
 
@@ -1459,7 +1568,7 @@ const ImageViewer = props => {
 
         // apply scroll related data
         applyScroll({ top, left });
-        
+
         if (isControl) {
             sendPan();
         }
@@ -1475,87 +1584,17 @@ const ImageViewer = props => {
         }
     };
 
-    const handleUploadContent = async values => {
-        try {
-            let axiosConfig = await checkTokenExpire();
-
-            const DBrequest = await axios.post(
-                '/api/resource',
-                {
-                    company_id: space.company_id,
-                    privacy_level: space.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: types.QUICK_CAPTURE_TOOL,
-                    updator_id: currentUserID,
-                },
-                await checkTokenExpire(),
-            );
-
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            }
-
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-                async data => {
-                    formData.append('thumbnailFile', data.file);
-                },
-            );
-            formData.append('id', result);
-            formData.append('type', types.QUICK_CAPTURE_TOOL);
-
-            if (axiosConfig) {
-                let timestamp = null;
-                axiosConfig.onUploadProgress = progressEvent => {
-                    timestamp = !timestamp ? Date.now() : timestamp;
-                    const timeElapsed = Date.now() - timestamp;
-                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                    setNotificationStatus({
-                        success: undefined,
-                        open: true,
-                        text: 'Uploading',
-                        progress: value,
-                    });
-                };
-            }
-
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-            return {
-                success: FileRequest.data.is_success,
-                contentId: result,
-                imageContentId: FileRequest.data.result.id,
-                url: FileRequest.data.result.url,
-            };
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
-    };
-
     return (
         <>
             <div
                 className="ImageViewer"
+                id={`imageViewer_${content.info.id}`}
                 ref={imageRef}
                 onScroll={handleScroll}
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
+                    isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (
@@ -1564,6 +1603,7 @@ const ImageViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 zoom={zoomDisplay}
+                                isZoomPlusDisable={isZoomPlusDisable}
                                 onZoom={handleZoom}
                                 onUndo={handleUndo}
                                 onRedo={handleRedo}

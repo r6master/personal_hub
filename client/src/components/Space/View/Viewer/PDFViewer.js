@@ -12,7 +12,6 @@ import {
     notifyOpenContent,
 } from '../../socket';
 import {
-    setSpaceContentControlPage,
     removeContentMarkUps,
     addContentMarkUps,
     updateContentMarkUps,
@@ -35,10 +34,6 @@ import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { ActionCreators } from 'redux-undo';
 import html2canvas from 'html2canvas';
-import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
@@ -48,11 +43,11 @@ import {
     calculateScrollArea,
     setScrollPosition,
     calculateAreaOfInterestAdjustment,
-    checkDeviceScreenLimit
+    checkDeviceScreenLimit,
+    calculateFitRatio,
 } from '../../../../utils/coord_sync';
 
-const THUMBNAIL_WIDTH = 640;
-const THUMBNAIL_HEIGHT = 360;
+import { captureUploader } from '../../../../utils/uploader';
 
 const PDFViewer = props => {
     const {
@@ -67,16 +62,23 @@ const PDFViewer = props => {
         splitScreenId,
         isDisabledSplitContent,
         isActivated,
+        getTargetParentScreenSize,
+        isContentList,
+        isChat,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
+    const contents = useSelector(state => state.space.contents);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
+    const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
     const pageInfo = React.useRef({
@@ -88,16 +90,17 @@ const PDFViewer = props => {
     const pdfDoc = React.useRef();
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
-    const renderingInterval = React.useRef();
+    const renderLimitTimer = React.useRef();
     const isRendering = React.useRef(false);
+    const isInitialized = React.useRef(false);
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
     const isEventControl = React.useRef(false);
+    const isPan = React.useRef(true);
 
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
     const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
-    const log = React.useRef('');
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };
 
@@ -109,9 +112,11 @@ const PDFViewer = props => {
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
     const RENDERING_INTERVAL = 50;
+    const RENDERING_LIMIT = 3000;
     const garbageCollectorDOM = React.useRef();
+    const scrollPosition = React.useRef();
 
-    const [isSendPan, setIsSendPan] = React.useState(true);
+    const isSendPan = React.useRef(true);
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -125,22 +130,69 @@ const PDFViewer = props => {
         };
     }, []);
 
-    // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
-        const observer = new ResizeObserver(() => {
-            updateContentSize();
-        });
+        // side menu가 열릴때 isSendPan = false 방지
+        isSendPan.current = true;
+    }, [isChat, isContentList]);
 
-        if (pdfViewerRef.current) {
-            observer.observe(pdfViewerRef.current);
-        }
+    React.useEffect(() => {
+        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
 
-        return () => {
-            if (pdfViewerRef.current) {
-                observer.unobserve(pdfViewerRef.current);
+        if (reArrangeStatus == 'completed') {
+            //apply zoom pan
+            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+            let targetNode;
+            let screenSize;
+
+            //adjust width for split screen
+            if (splitContents) {
+                //split window
+                const ratio = splitContents.ratio[content.info.id];
+                if (ratio && ratio > 0) {
+                    for (let i = 0; i < splitContents.content.length; i++) {
+                        if (
+                            splitContents.content[i].space_content_id &&
+                            splitContents.content[i].space_content_id == content.info.id
+                        ) {
+                            targetNode = 'Screen' + (i + 1);
+                            break;
+                        }
+                    }
+                }
+            } else {
+                targetNode = 'SingleScreen';
             }
-        };
-    }, []);
+            if (!content.control.sync_ratio) return;
+            if (targetNode) {
+                let screenSize;
+                if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                    screenSize = {
+                        width: pdfViewerRef.current.clientWidth,
+                        height: pdfViewerRef.current.clientHeight,
+                    };
+                } else {
+                    screenSize = getTargetParentScreenSize(content.info.id);
+                }
+
+                let syncData = calculateAudienceCoordSync(
+                    screenSize,
+                    { width: maxWidth, height: totalHeight },
+                    content.control.sync_ratio,
+                );
+                applyZoom(syncData.zoom);
+                localPan.current = { ...localPan.current, top: 0 };
+                applyScroll(syncData);
+                setScrollPosition(pdfViewerRef.current, syncData);
+
+                console.log(
+                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
+                        content.control.sync_ratio,
+                    )}->${JSON.stringify(syncData)}`,
+                );
+            }
+        }
+    }, [reArrangeStatus]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -169,24 +221,65 @@ const PDFViewer = props => {
         )
             return;
 
-        setIsSendPan(false);
-
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+        let targetNode = '';
+        if (splitContents) {
+            const idx = splitContents.content.findIndex(
+                element => element.space_content_id === content.info.id,
+            );
+            if (idx > -1) targetNode = `Screen${idx + 1}`;
+        }
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         let syncData = calculateAudienceCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            screenSize,
             { width: maxWidth, height: totalHeight },
             content.control.sync_ratio,
         );
 
-        //apply zoom
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
-        if (syncData.zoom != localZoom.current) {
-            syncData.top = syncData.top * (localZoom.current/syncData.zoom);
-            syncData.left = syncData.left * (localZoom.current/syncData.zoom);
+        if (isMobile && syncData.zoom != localZoom.current) {
+            let targetNode = '';
+            if (splitContents) {
+                const idx = splitContents.content.findIndex(
+                    element => element.space_content_id === content.info.id,
+                );
+                if (idx > -1) targetNode = `Screen${idx + 1}`;
+            }
+
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
+
+            const data = calculatePresenterCoordSync(
+                screenSize,
+                { width: maxWidth * localZoom.current, height: totalHeight * localZoom.current },
+                { left: localPan.current.left, top: localPan.current.top },
+            );
+            let diffTop =
+                pdfViewerRef.current.scrollTop * (data.height - content.control.sync_ratio.height);
+            let diffLeft =
+                pdfViewerRef.current.scrollLeft * (data.width - content.control.sync_ratio.width);
+            syncData.top = syncData.top * (localZoom.current / syncData.zoom) - diffTop;
+            syncData.left = syncData.left * (localZoom.current / syncData.zoom) - diffLeft;
         }
 
         // apply scroll related data
@@ -211,7 +304,16 @@ const PDFViewer = props => {
             //re-adjust scroll, when pdf is initialized in background
             if (pdfViewerRef.current.clientTop != localPan.current.top) {
                 setScrollPosition(pdfViewerRef.current, localPan.current);
+                const page = getScrollPage(pdfViewerRef.current);
+                if (page != pageInfo.current.currentPage) {
+                    renderPages(page, { type: types.WAND_TOOL, option: null });
+                }
             }
+            dispatch(resetContentMarkUps());
+            for (let markup of content.markups) {
+                dispatch(updateContentMarkUps(markup));
+            }
+            dispatch(ActionCreators.clearHistory());
 
             garbageCollector();
         } else {
@@ -221,7 +323,7 @@ const PDFViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.type) return;
+        if (!fabricObjects || Object.keys(fabricObjects).length <= 0 || !toolbar.type) return;
 
         if (isActivated) {
             setToolEvents(toolbar);
@@ -229,7 +331,7 @@ const PDFViewer = props => {
     }, [toolbar]);
 
     React.useEffect(() => {
-        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.type) return;
+        if (!fabricObjects || Object.keys(fabricObjects).length <= 0 || !toolbar.type) return;
 
         setToolEvents({ type: types.WAND_TOOL });
         dispatch(
@@ -279,27 +381,31 @@ const PDFViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture)) {
+        if (isActivated && (isQuickCapture || isNoteCapture) && pageInfo.current.totalPage > 0) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
-                    const date = new Date();
-
-                    const result = await handleUploadContent({
-                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    const info = {
+                        companyID: space.company_id,
+                        privacyLevel: space.privacy_level,
+                        userId: currentUserID,
+                        originalTitle: content.info.title,
+                        spaceGroup: space.space_group,
+                    };
+                    const file = {
                         size: blob.size,
-                        blob: blob,
+                        type: isQuickCapture ? 'quick_capture' : 'note',
+                        blob,
+                    };
+
+                    const result = await captureUploader(info, file, {
+                        data: notificationStatus,
+                        set: setNotificationStatus,
                     });
+
                     if (result.success) {
                         if (isQuickCapture) {
                             notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Capture completed!',
-                                progress: 100,
-                            });
                         }
 
                         if (isNoteCapture) {
@@ -310,24 +416,11 @@ const PDFViewer = props => {
                                     url: result.url,
                                 }),
                             );
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Uploaded!',
-                                progress: 100,
-                            });
                         }
                     } else {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';
-                        setNotificationStatus({
-                            ...notificationStatus,
-                            open: true,
-                            text: `${content} could not be added`,
-                            success: false,
-                        });
                     }
                 });
             });
@@ -342,7 +435,7 @@ const PDFViewer = props => {
                 element => element.id === textSubToolOption.object.id,
             );
 
-            if(!markup) return;
+            if (!markup) return;
 
             if (toolbar.type === types.TEXT_TOOL) {
                 if (
@@ -403,7 +496,7 @@ const PDFViewer = props => {
         let images = {};
         await loadingTask.promise.then(async pdf => {
             pdfDoc.current = pdf;
-            
+
             pageInfo.current = {
                 ...pageInfo.current,
                 totalPage: pdf.numPages,
@@ -427,18 +520,46 @@ const PDFViewer = props => {
                             originImages.current = { ...images };
 
                             //calcuate zoom ratio
-                            const screenSize = getTargetScreenSize(
-                                splitScreenId ? splitScreenId : 'ContentsScreen',
-                            );
+                            let targetNode = '';
+                            if (splitContents) {
+                                const idx = splitContents.content.findIndex(
+                                    element => element.space_content_id === content.info.id,
+                                );
+                                if (idx > -1) targetNode = `Screen${idx + 1}`;
+                            }
+
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
+
                             //get original content size
                             const maxWidth = getMaxWidth(pdf.numPages);
                             const totalHeight = getCumulatedHeight(pdf.numPages);
 
                             //set zoom
-                            if (maxWidth > 0) {
-                                localZoom.current = screenSize.width / maxWidth;
+                            if (content.control.sync_ratio) {
+                                const syncData = calculateAudienceCoordSync(
+                                    screenSize,
+                                    { width: maxWidth, height: totalHeight },
+                                    content.control.sync_ratio,
+                                );
+
+                                localZoom.current = syncData.zoom;
                             } else {
-                                localZoom.current = 1.0;
+                                if (maxWidth > 0) {
+                                    localZoom.current = screenSize.width / maxWidth;
+                                } else {
+                                    localZoom.current = 1.0;
+                                }
                             }
 
                             setZoomDisplay(localZoom.current);
@@ -459,28 +580,13 @@ const PDFViewer = props => {
                             scrollDiv.style.zIndex = 0;
 
                             const scrollPage = getScrollPage(pdfViewerRef.current);
-                            renderPages(scrollPage);
+                            renderPages(scrollPage, { type: types.WAND_TOOL, option: null });
                             dispatch(
                                 setSpaceToolBar({
                                     type: types.WAND_TOOL,
                                     option: null,
                                 }),
                             );
-
-                            if (content.control.sync_ratio) {
-                                const syncData = calculateAudienceCoordSync(
-                                    splitScreenId ? splitScreenId : 'ContentsScreen',
-                                    { width: maxWidth, height: totalHeight },
-                                    content.control.sync_ratio,
-                                );
-
-                                if (
-                                    content.control.sync_ratio.width > 1 &&
-                                    content.control.sync_ratio.height > 1
-                                )
-                                    applyZoom(syncData.zoom);
-                                applyScroll(syncData);
-                            }
 
                             setIsLoading(false);
                         }
@@ -580,25 +686,27 @@ const PDFViewer = props => {
             const minPage = 1;
 
             let leftWindow, rightWindow;
+
             //calculaet left window
-            leftWindow = targetPage - halfWindow;
+            if (maxPage == targetPage && maxPage > RENDER_WINDOW_SIZE) {
+                leftWindow = targetPage - RENDER_WINDOW_SIZE + 1;
+            } else {
+                leftWindow = targetPage - halfWindow;
+            }
 
             if (leftWindow < minPage) {
                 //adjust left
-                leftWindow = minPage;
+                // leftWindow = minPage;
 
                 //calculate right
                 rightWindow = leftWindow + RENDER_WINDOW_SIZE - 1;
             } else {
                 //calculate right
                 rightWindow = targetPage + halfWindow;
-
-                if (rightWindow > maxPage) {
-                    //adjust right
-                    rightWindow = maxPage;
-                }
             }
 
+            //total page boundray adjustment
+            leftWindow = Math.max(minPage, leftWindow);
             rightWindow = Math.min(maxPage, rightWindow);
 
             if (leftWindow && rightWindow) {
@@ -617,18 +725,34 @@ const PDFViewer = props => {
     };
 
     // fabric canvas render
-    const initFabric = (num, object, url, zoomRatio) => {
+    const initFabric = async (num, object, url, zoomRatio, tool) => {
         try {
             let result = fabricObjects;
-            const screenSize = getTargetScreenSize(
-                splitScreenId ? splitScreenId : 'ContentsScreen',
-            );
+            let targetNode = '';
+            if (splitContents) {
+                const idx = splitContents.content.findIndex(
+                    element => element.space_content_id === content.info.id,
+                );
+                if (idx > -1) targetNode = `Screen${idx + 1}`;
+            }
+
+            let screenSize;
+            if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+                screenSize = {
+                    width: pdfViewerRef.current.clientWidth,
+                    height: pdfViewerRef.current.clientHeight,
+                };
+            } else {
+                screenSize = getTargetParentScreenSize(content.info.id);
+            }
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
             });
+            //to prevent ipad white screen
+            canvas.enableRetinaScaling = false;
 
-            fabric.Image.fromURL(
+            await fabric.Image.fromURL(
                 url,
                 function (image) {
                     canvas.off('object:added');
@@ -640,17 +764,19 @@ const PDFViewer = props => {
                     canvas.add(image);
 
                     const renderSize = {
-                        width: image.width * localZoom.current,
-                        height: image.height * localZoom.current,
+                        width: image.width * zoomRatio,
+                        height: image.height * zoomRatio,
                     };
-                    const yAdjustment = (num - 1) * renderSize.height + num;
-
+                    // const yAdjustment = (num - 1) * renderSize.height + num;
+                    const yAdjustment = getCumulatedHeight(num - 1) * localZoom.current;
                     updateFabricSize(canvas, renderSize, zoomRatio);
+
                     updateCanvasTranslate(
                         document.getElementById('page-' + content.info.id + '-' + num),
                         renderSize,
                         screenSize,
                         yAdjustment,
+                        false,
                     );
 
                     if (content.markups && content.markups.length > 0) {
@@ -667,7 +793,6 @@ const PDFViewer = props => {
                             addObject(canvas, markup_data, markup.data.page);
                         });
                     }
-                    let tool = toolbar && toolbar.type ? toolbar : { type: types.WAND_TOOL };
                     setToolEvent(tool, canvas);
                     canvas.renderAll();
                     result[num] = canvas;
@@ -683,8 +808,8 @@ const PDFViewer = props => {
     };
 
     const handleScroll = () => {
-        if (!isSendPan) {
-            setIsSendPan(true);
+        if (!isSendPan.current) {
+            isSendPan.current = true;
             return;
         }
 
@@ -692,23 +817,33 @@ const PDFViewer = props => {
         const left = pdfViewerRef.current.scrollLeft;
 
         // apply scroll related data
-        if(applyScroll({ top, left })) {
+        if (applyScroll({ top, left })) {
             if (isControl) {
                 sendPan();
             }
         }
-
-    
     };
 
     const applyZoom = async targetZoom => {
-        // if (targetZoom == localZoom.current) return;
         if (
             !originImages.current ||
             Object.keys(originImages.current).length === 0 ||
             pageInfo.current.currentPage === 0
         )
             return;
+
+        const renderingPageSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+            height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+        };
+        if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: `The maximum zoom size has been exceeded.`,
+            });
+            return;
+        }
 
         try {
             //update local zoom value
@@ -718,7 +853,7 @@ const PDFViewer = props => {
             // scroll area adjust
             updateContentSize();
 
-            // updateScrollPanel(renderingPageSize, localZoom.current);
+            updateScrollPanel(renderingPageSize, localZoom.current);
             console.log(`zoom changed : ${localZoom.current}`);
         } catch (error) {
             console.log(error);
@@ -726,7 +861,23 @@ const PDFViewer = props => {
     };
 
     const updateScrollPanel = (renderingSize, zoom) => {
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+        let targetNode = '';
+        if (splitContents) {
+            const idx = splitContents.content.findIndex(
+                element => element.space_content_id === content.info.id,
+            );
+            if (idx > -1) targetNode = `Screen${idx + 1}`;
+        }
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * zoom + 'px';
@@ -749,25 +900,26 @@ const PDFViewer = props => {
     };
 
     const applyScroll = syncData => {
+        if (isInitialized && !isInitialized.current) return;
+        scrollPosition.current = syncData;
         let isUpdated = false;
         //check if the data is changed
         if (localPan.current.top != syncData.top || localPan.current.left != syncData.left) {
             //scroll to position
             setScrollPosition(pdfViewerRef.current, syncData);
-            
+
             //update local pan data
             setLocalPan(syncData);
 
             //get current page
             const page = getScrollPage(pdfViewerRef.current);
 
+            console.log(`scroll to page [${page}]`);
+
             // check if the page has changed
             if (page != pageInfo.current.currentPage) {
-                //request to update page number on toolbar
-                dispatch(setSpaceContentControlPage(content.info.id, page));
-
                 //render page
-                renderPages(page);
+                renderPages(page, toolbar);
             }
 
             isUpdated = true;
@@ -777,7 +929,7 @@ const PDFViewer = props => {
         return isUpdated;
     };
 
-    const renderPages = async targetPage => {
+    const renderPages = async (targetPage, tool) => {
         if (!targetPage) return;
 
         try {
@@ -806,7 +958,7 @@ const PDFViewer = props => {
                 console.log(
                     `initiate render queue for page ${targetPage} and QUEUE : ${renderQueue.current.toString()}`,
                 );
-                await addPages();
+                await addPages(tool);
             }
 
             //3. remove unnecessary paegs
@@ -824,25 +976,17 @@ const PDFViewer = props => {
         }
     };
 
-    const addPages = async retry => {
+    const addPages = async tool => {
+        // console.log(`renderQUEUE completed with ${retry ? retry : 1} attempts`);
         //queue end condition
         if (renderQueue.current.length == 0) {
-            console.log(`renderQUEUE completed with ${retry} attempts`);
-            log.current = log.current + `renderQUEUE completed with ${retry} attempts`
             return;
         }
-        
-        // const page = renderQueue.current.shift();
-        const page = renderQueue.current[0];
 
         //add page
         if (!isRendering.current) {
-            isRendering.current = true;
-            renderQueue.current.shift();
-            console.log(`adding page ${page}`);
-            log.current = log.current + `adding page ${page}\n`
-            
-            await addPage(page);
+            const page = renderQueue.current.shift();
+            await addPage(page, tool);
 
             //check if the rendered page is still valid
             const currentWindow = calculateRenderWindow(
@@ -855,26 +999,41 @@ const PDFViewer = props => {
                     `add unnessary page to destroy queue : ${page} for window [${currentWindow.toString()}]-> DQ : ${destroyQueue.current.toString()}`,
                 );
             }
-        } 
-
-        setTimeout(async()=>{
-            await addPages((retry ? retry : 0) + 1); 
-        }, RENDERING_INTERVAL)
+        }
     };
 
-    const addPage = async page => {
+    const addPage = async (targetPage, tool) => {
         if (!pdfDoc.current) {
-            log.current = log.current + `pdf is not ready: ${page}\n`
             return;
         }
 
-        log.current = log.current + `getting add page: ${page}\n`
+        console.log(`[${targetPage}] initiate rendering page`);
+
+        isRendering.current = true;
+
+        //set timer for rendering makeup
+        renderLimitTimer.current = setTimeout(() => {
+            //check rendering status
+            if (isRendering.current) {
+                isRendering.current = false;
+
+                //move to rendering queue
+                renderQueue.current.push(targetPage);
+
+                if (renderQueue.current.length > 0) {
+                    addPages(tool);
+                }
+
+                console.log(`[${targetPage}] page rendering failed, move it to render queue`);
+            }
+        }, RENDERING_LIMIT);
+
         await pdfDoc.current
-            .getPage(page)
+            .getPage(targetPage)
             .then(async function (pageObject) {
                 var viewport = pageObject.getViewport({ scale: 2 });
                 const canvas = document.createElement('canvas');
-                canvas.id = 'page-' + content.info.id + '-' + page + '-canvas';
+                canvas.id = 'page-' + content.info.id + '-' + targetPage + '-canvas';
                 const ctx = canvas.getContext('2d');
                 canvas.height = viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                 canvas.width =
@@ -886,29 +1045,81 @@ const PDFViewer = props => {
                     viewport: viewport,
                 };
 
-                log.current = log.current + `page get document success: ${page}\n`
-                
                 var renderTask = pageObject.render(renderContext);
                 // Wait for rendering to finish
-                await renderTask.promise.then(function () {
+                await renderTask.promise.then(async function () {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
-                    div.id = 'page-' + content.info.id + '-' + page;
+                    div.id = 'page-' + content.info.id + '-' + targetPage;
                     div.style.transform = `translateY(${
-                        (page - 1) * originImages.current[page].height * localZoom.current
+                        (targetPage - 1) *
+                        originImages.current[targetPage].height *
+                        localZoom.current
                     }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
-                    initFabric(page, canvas, canvas.toDataURL(), localZoom.current);
-                    isRendering.current = false;
+                    await initFabric(
+                        targetPage,
+                        canvas,
+                        canvas.toDataURL(),
+                        localZoom.current,
+                        tool,
+                    );
 
-                    log.current = log.current + `page render task sucess: ${page}\n`
+                    isRendering.current = false;
+                    clearTimeout(renderLimitTimer.current);
+                    renderLimitTimer.current = null;
+
+                    if (renderQueue.current.length > 0) {
+                        addPages(tool);
+                    } else {
+                        // check first time init
+                        if (!isInitialized.current) {
+                            isInitialized.current = true;
+
+                            //scroll
+                            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
+                            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+                            let targetNode = '';
+                            if (splitContents) {
+                                const idx = splitContents.content.findIndex(
+                                    element => element.space_content_id === content.info.id,
+                                );
+                                if (idx > -1) targetNode = `Screen${idx + 1}`;
+                            }
+
+                            let screenSize;
+                            if (
+                                pdfViewerRef.current.clientWidth &&
+                                pdfViewerRef.current.clientHeight
+                            ) {
+                                screenSize = {
+                                    width: pdfViewerRef.current.clientWidth,
+                                    height: pdfViewerRef.current.clientHeight,
+                                };
+                            } else {
+                                screenSize = getTargetParentScreenSize(content.info.id);
+                            }
+
+                            if (!content.control.sync_ratio) return;
+                            const syncData = calculateAudienceCoordSync(
+                                screenSize,
+                                { width: maxWidth, height: totalHeight },
+                                content.control.sync_ratio,
+                            );
+
+                            applyZoom(syncData.zoom);
+
+                            applyScroll(syncData);
+
+                            console.log('document init finished, scroll to target position');
+                        }
+                    }
                 });
             })
             .catch(error => {
-                console.log(`[${page}] : getting page failed`);
-                log.current = log.current +`[${page}] : getting page failed\n`
+                console.log(`[${targetPage}] : getting page failed`);
             });
     };
 
@@ -987,7 +1198,7 @@ const PDFViewer = props => {
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
                 //set buffer
-                setLaserBufferData(object.data[0]);
+                setLaserBufferData(object.data);
 
                 drawLaser(object.data, object.page);
                 // drawLaser2(object.data, object.page);
@@ -1023,6 +1234,10 @@ const PDFViewer = props => {
 
                 if (tool.type !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
+                    setTextSubToolOption({
+                        ...textSubToolOption,
+                        object: null,
+                    });
                 }
 
                 if (tool.type === types.WAND_TOOL) {
@@ -1125,17 +1340,21 @@ const PDFViewer = props => {
 
     const handleControlPage = value => {
         try {
-            setIsSendPan(false);
-            const renderScrolTop = getCumulatedHeight(value) * localZoom.current;
+            console.log(`[${value}] page change requested`);
+
+            isSendPan.current = false;
+            const renderScrolTop = getCumulatedHeight(value - 1) * localZoom.current;
 
             localPan.current.top = renderScrolTop;
             updatePageInfo({ currentScrollTop: renderScrolTop });
-            renderPages(parseInt(value));
+            renderPages(parseInt(value), toolbar);
 
             //scroll to page
             pdfViewerRef.current.scrollTop = renderScrolTop;
 
+            isSendPan.current = true;
             if (isControl) sendPan();
+            isSendPan.current = true;
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -1154,6 +1373,12 @@ const PDFViewer = props => {
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
+        if (e.target.type === 'text' && e.target.text) {
+            setTextSubToolOption({
+                ...textSubToolOption,
+                object: null,
+            });
+        }
     };
 
     const handleAddedObject = e => {
@@ -1239,7 +1464,7 @@ const PDFViewer = props => {
                 .replace(/[^0-9]/g, ''),
         );
         let target = e.target;
-        console.log(target);
+
         let markup_data = {
             space_content_id: content.info.id,
             id: target.id,
@@ -1273,8 +1498,8 @@ const PDFViewer = props => {
         if (!event.absolutePointer) return;
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            handleTextTransform(event);
             handleObjectTransform(event);
+            handleTextTransform(event);
             return;
         }
 
@@ -1294,6 +1519,7 @@ const PDFViewer = props => {
             lockScalingFlip: true,
             fontFamily: 'Noto Sans',
             temporary: true,
+            erasable: false,
         });
 
         renderObjectConrol(target);
@@ -1435,6 +1661,7 @@ const PDFViewer = props => {
                         selectable: false,
                         fontFamily: 'Noto Sans',
                         temporary: true,
+                        erasable: false,
                     });
                     renderObjectConrol(object);
                     canvas.discardActiveObject();
@@ -1529,6 +1756,7 @@ const PDFViewer = props => {
     }
 
     const getScrollPage = screen => {
+        if (!screen) return;
         const verticalScrollCenter = screen.scrollTop + screen.clientHeight * 0.5;
 
         let pageBoundIndex = 0;
@@ -1549,7 +1777,13 @@ const PDFViewer = props => {
                     pageBoundIndex += targetPageSize;
                 }
             }
+
+            if (i == pageInfo.current.totalPage) {
+                console.log(`scroll exceed max page`);
+                page = i;
+            }
         }
+
         return page;
     };
 
@@ -1563,7 +1797,6 @@ const PDFViewer = props => {
                 height += targetPageSize;
             }
         }
-
         return height;
     };
 
@@ -1581,22 +1814,22 @@ const PDFViewer = props => {
         return width;
     };
 
-    const setLocalPan = (pan) => {
+    const setLocalPan = pan => {
         try {
             localPan.current.top = pan.top;
             localPan.current.left = pan.left;
         } catch (error) {
             console.log(error.message);
         }
-    }
+    };
 
-    const displayNoti = (message) => {
+    const displayNoti = message => {
         setNotificationStatus({
             success: true,
             open: true,
             text: message,
-        }); 
-    }
+        });
+    };
 
     const sendPan = () => {
         const totalRenderHeight =
@@ -1607,9 +1840,27 @@ const PDFViewer = props => {
         const scrollTopRatio = pdfViewerRef.current.scrollTop / totalRenderHeight;
         const scrollLeftRatio = pdfViewerRef.current.scrollLeft / maxRenderWidth;
 
+        let targetNode = '';
+        if (splitContents) {
+            const idx = splitContents.content.findIndex(
+                element => element.space_content_id === content.info.id,
+            );
+            if (idx > -1) targetNode = `Screen${idx + 1}`;
+        }
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
+
         // calculate sync ratio
         coordSyncRatio.current = calculatePresenterCoordSync(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            screenSize,
             { width: maxRenderWidth, height: totalRenderHeight },
             { left: localPan.current.left, top: localPan.current.top },
         );
@@ -1626,7 +1877,7 @@ const PDFViewer = props => {
             },
         };
 
-        // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
+        console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
         dispatch(
             setSpaceContentControlPan(
@@ -1692,12 +1943,12 @@ const PDFViewer = props => {
 
         console.log(`grab event (${dx},${dy}), pos: ${JSON.stringify(pos)}`);
         const pan = {
-            top: pos.top - dy, 
-            left: pos.left - dx
-        }
+            top: pos.top - dy,
+            left: pos.left - dx,
+        };
         // Scroll the element
         setScrollPosition(pdfViewerRef.current, pan);
-        
+
         //update local pan data
         setLocalPan(pan);
 
@@ -1730,7 +1981,9 @@ const PDFViewer = props => {
                 laserBuffer.current.data = [];
             }
 
-            laserBuffer.current.data.push(data);
+            data.map(point => {
+                laserBuffer.current.data.push(point);
+            });
         } else {
             laserBuffer.current.data = [];
         }
@@ -1743,7 +1996,10 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            notifyAddMarkup(sendData);
+            notifyAddMarkup({
+                ...sendData,
+                data: { page: parseInt(sendData.page), points: sendData.data },
+            });
 
             //clear sent window buffer
             setLaserBufferData();
@@ -1785,11 +2041,10 @@ const PDFViewer = props => {
 
             if (!laser.current) laser.current = [];
 
-            laser.current = pathArray.flat();
+            laser.current = pathArray;
 
             if (laser.current.length >= 2) {
                 isRendering.current = true;
-
                 let arrPoint = laserBuffer.current.lastPoint.concat(laser.current);
 
                 let path = new fabric.Path(
@@ -1824,7 +2079,10 @@ const PDFViewer = props => {
                     },
                 });
 
-                laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
+                laserBuffer.current.lastPoint = [
+                    laser.current[laser.current.length - 2],
+                    laser.current[laser.current.length - 1],
+                ];
                 laserBuffer.current.page = drawPage;
 
                 laser.current = [];
@@ -1871,7 +2129,7 @@ const PDFViewer = props => {
             const x = event.absolutePointer.x / originImages.current[page].width;
             const y = event.absolutePointer.y / originImages.current[page].height;
 
-            renderingManager({ data: [[x, y]], page });
+            renderingManager({ data: [x, y], page });
         }
     };
 
@@ -1891,9 +2149,46 @@ const PDFViewer = props => {
     };
     /** end laser 기능 */
 
-    const handleZoom = targetZoom => {
-        if (targetZoom == localZoom.current) return;
-        if (!isSendPan) {
+    const handleZoom = (targetZoom, isFit) => {
+        if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
+            return;
+
+        setIsZoomPlusDisable(false);
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
+
+        if (isFit) {
+            targetZoom = calculateFitRatio(
+                types.FIT_WIDTH,
+                screenSize,
+                originImages.current[pageInfo.current.currentPage],
+            );
+        }
+
+        if (!isSendPan.current) {
+            isSendPan.current = true;
+        }
+
+        const renderingSize = {
+            width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
+            height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
+        };
+
+        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: 'The maximum zoom size has been exceeded.',
+            });
+            setIsZoomPlusDisable(true);
             return;
         }
 
@@ -1902,45 +2197,60 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
         };
 
-        if (isMobile) {   
-            if (checkDeviceScreenLimit(renderingPageSize)) {
+        if (isMobile) {
+            if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
                 setNotificationStatus({
                     success: false,
                     open: true,
                     text: `The maximum zoom size has been exceeded.`,
-                }); 
+                });
                 return;
             }
         }
 
         //calculate original AOI center
         const panAdjustment = calculateAreaOfInterestAdjustment(
-            splitScreenId ? splitScreenId : 'ContentsScreen',
+            screenSize,
             { top: pdfViewerRef.current.scrollTop, left: pdfViewerRef.current.scrollLeft },
             localZoom.current,
             targetZoom,
         );
 
+        //prevent sending duplicated scroll data
+        isSendPan.current = false;
         applyZoom(targetZoom);
+        setNotificationStatus({
+            ...notificationStatus,
+            open: true,
+            success: undefined,
+            text: isFit ? 'Zoom to fit' : `${parseInt(targetZoom * 100)}%`,
+            progress: null,
+        });
 
         //adjust scroll
         setScrollPosition(pdfViewerRef.current, panAdjustment);
-        
+
         //update local pan data
         setLocalPan(panAdjustment);
 
         updateScrollPanel(renderingPageSize, localZoom.current);
-        // setIsSendPan(false);
         if (isControl) {
             sendPan();
-            //prevent sending duplicated scroll data
-            setIsSendPan(false);
         }
     };
 
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
-        const screenSize = getTargetScreenSize(splitScreenId ? splitScreenId : 'ContentsScreen');
+
+        let screenSize;
+        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+            screenSize = {
+                width: pdfViewerRef.current.clientWidth,
+                height: pdfViewerRef.current.clientHeight,
+            };
+        } else {
+            screenSize = getTargetParentScreenSize(content.info.id);
+        }
 
         //DOM object resize
         Object.keys(canvasDOM).map((key, value) => {
@@ -1954,11 +2264,18 @@ const PDFViewer = props => {
                 const width = originImages.current[pageNum].width * localZoom.current;
                 const height = originImages.current[pageNum].height * localZoom.current;
                 const renderingSize = { height, width };
-                const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
+                // const yAdjustment = (pageNum - 1) * renderingSize.height + pageNum;
+                const yAdjustment = getCumulatedHeight(pageNum - 1) * localZoom.current;
 
                 //update fabric size and translate
                 updateFabricSize(fabricObjects[pageNum], renderingSize, localZoom.current);
-                updateCanvasTranslate(canvasDOM[value], renderingSize, screenSize, yAdjustment);
+                updateCanvasTranslate(
+                    canvasDOM[value],
+                    renderingSize,
+                    screenSize,
+                    yAdjustment,
+                    false,
+                );
             } catch (error) {
                 console.log(error.message);
             }
@@ -2018,10 +2335,8 @@ const PDFViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-
+            const removeArray = targetArray.filter(x => !sourceArray.includes(x));
+            for (let element of removeArray) {
                 notifyAddMarkup(element);
                 dispatch(updateSpaceContentMarkup(element));
                 if (fabricObjects[element.data.page])
@@ -2084,79 +2399,6 @@ const PDFViewer = props => {
         });
     };
 
-    const handleUploadContent = async values => {
-        try {
-            let axiosConfig = await checkTokenExpire();
-
-            const DBrequest = await axios.post(
-                '/api/resource',
-                {
-                    company_id: space.company_id,
-                    privacy_level: space.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: types.QUICK_CAPTURE_TOOL,
-                    updator_id: currentUserID,
-                },
-                await checkTokenExpire(),
-            );
-
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Content could not be added',
-                    success: false,
-                });
-                return;
-            }
-
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-                async data => {
-                    formData.append('thumbnailFile', data.file);
-                },
-            );
-            formData.append('id', result);
-            formData.append('type', types.QUICK_CAPTURE_TOOL);
-
-            if (axiosConfig) {
-                let timestamp = null;
-                axiosConfig.onUploadProgress = progressEvent => {
-                    timestamp = !timestamp ? Date.now() : timestamp;
-                    const timeElapsed = Date.now() - timestamp;
-                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                    console.log(value)
-                    setNotificationStatus({
-                        success: undefined,
-                        open: true,
-                        text: 'Uploading',
-                        progress: value,
-                    });
-                };
-            }
-
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-            return {
-                success: FileRequest.data.is_success,
-                contentId: result,
-                imageContentId: FileRequest.data.result.id,
-                url: FileRequest.data.result.url,
-            };
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
-    };
-
     return (
         <>
             <div
@@ -2167,6 +2409,7 @@ const PDFViewer = props => {
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&
+                    isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     isControl && (
@@ -2182,17 +2425,18 @@ const PDFViewer = props => {
                                 onUndo={handleUndo}
                                 onRedo={handleRedo}
                                 onReset={handleReset}
+                                isZoomPlusDisable={isZoomPlusDisable}
                                 orginWidth={
                                     !splitScreenId
-                                        ? document.getElementsByClassName('ContentsScreen')[0] &&
-                                          document.getElementsByClassName('ContentsScreen')[0]
+                                        ? document.getElementsByClassName('RenderingViewer')[0] &&
+                                          document.getElementsByClassName('RenderingViewer')[0]
                                               .clientWidth
                                         : document.getElementById(`${splitScreenId}`) &&
                                           document.getElementById(`${splitScreenId}`).clientWidth
                                 }
                                 activeObject={activeFabricObject}
                             />
-                        </div>                        
+                        </div>
                     )}
             </div>
             {isLoading && <PageLoading />}

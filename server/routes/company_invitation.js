@@ -3,7 +3,7 @@ const query = require('../query');
 
 module.exports = app => {
   app.post('/api/company_invitation', async (req, res) => {
-    const { company_id, email } = req.body;
+    const { company_id, email, url } = req.body;
     const company_data = await query.get_company_by_value('id', company_id);
     const user_data = await query.get_user_by_value('email', email);
 
@@ -23,7 +23,7 @@ module.exports = app => {
     const { name: company_name } = company_data.rows[0];
 
     try {
-      await notification.sendHUBInvitation(company_name, email);
+      await notification.sendHUBInvitation(company_name, email, url);
     
       return res
         .status(200)

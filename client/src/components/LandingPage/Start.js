@@ -5,6 +5,8 @@ import { getVersion } from '../../versionInfo';
 import * as types from './types';
 import SubContentFrame from './Content/SubContentFrame';
 import { useHistory } from 'react-router';
+import MessageBox from '../Common/Modal/MessageBox';
+import { CheckStorageAllowance } from '../../utils/auth';
 
 const Start = props => {
     const history = useHistory();
@@ -14,6 +16,9 @@ const Start = props => {
         }
     }, [props.status]);
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
+    const [isWarningOpen, setIsWarningOpen] = React.useState(false);
+
+   
 
     const handleLogoClick = () => {
         history.push('/');
@@ -25,7 +30,13 @@ const Start = props => {
                 history.push(`/signup`);
                 break;
             case 'Sign In':
-                history.push(`/signin`);
+                let check = CheckStorageAllowance();
+                if (check) {
+                    setIsWarningOpen(false);
+                    history.push(`/signin`);
+                } else {
+                    setIsWarningOpen(true);
+                }
                 break;
             case 'Find Password':
                 history.push(`/findpassword`);
@@ -76,7 +87,6 @@ const Start = props => {
                             className="Headline"
                             id="SignIn"
                             onClick={handleChangePage(types.PAGE_TYPE.signIn)}
-                            // onClick={handleChangePage(types.PAGE_TYPE.signIn)}
                         >
                             Sign In
                         </button>
@@ -91,10 +101,20 @@ const Start = props => {
                 </>
             ) : (
                 <>
-                    <SubContentFrame status={status} onChangePage={handleChangePage} />
+                    <SubContentFrame status={status} onChangePage={handleChangePage}/>
                 </>
             )}
+            {process.env.REACT_APP_START_TYPE === 'development' ? (
             <label className="Version">Ver.{getVersion()}</label>
+            ):''}
+            <MessageBox
+                title="Access Denied"
+                description="Unable to access cookies. Please, allow cookies from browser settings to continue."
+                isOpen={isWarningOpen}
+                onClick={() => {
+                    setIsWarningOpen(false);
+                }}
+            />
         </div>
     );
 };

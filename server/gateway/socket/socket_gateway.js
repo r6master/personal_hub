@@ -195,7 +195,7 @@ io.on('connection', async (socket) => {
       if (transaction.event === commonTypes.SPLIT_SCREEN_UPDATE) {
         const result = await spaceProcessor.updateSpaceSplitScreen(
           transaction.space_id,
-          transaction.data
+          transaction.data.split_screen
         );
 
         data = result;
@@ -237,6 +237,31 @@ io.on('connection', async (socket) => {
         );
 
         data = result;
+      }
+
+      if (transaction.event === commonTypes.AGORA_JOIN) {
+        state.setUserState(
+          'ADD',
+          transaction.space_id,
+          transaction.sender_id,
+          'agora_uid',
+          transaction.data[transaction.sender_id].uid
+        );
+        const users = state.getAgoraUserList(transaction.space_id);
+        const user = state.getUserState(
+          transaction.space_id,
+          transaction.sender_id
+        );
+
+        data = transaction.data;
+
+        responseRequester(
+          user.socket_id,
+          transaction.space_id,
+          transaction.sender_id,
+          commonTypes.AGORA_JOINED,
+          users
+        );
       }
 
       if (transaction.target_id) {
@@ -300,7 +325,9 @@ io.on('connection', async (socket) => {
       //remove user from state
       state.setUserState('REMOVE', socket.space_id, socket.user_id);
     }
-
+    if (socket.space_id) {
+        socket.leave(socket.space_id)
+      }
     socket.user_id = null;
     socket.space_id = null;
   });

@@ -4,7 +4,6 @@ import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
-import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
@@ -14,7 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
+import { fetchPrivacyLevelData } from '../../../actions';
 
 let initParam = {
     searchParam: {
@@ -63,11 +62,8 @@ const Spaces = props => {
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
+    const [privacyLevel, setPrivacyLevel] = React.useState([]);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
 
     useEffect(() => {
         if (document.body.clientHeight <= 820) {
@@ -80,8 +76,7 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        // dispatch(resetSpace());
-        // dispatch(resetSpaceActivatedContent());
+        dispatch(fetchPrivacyLevelData());
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -89,6 +84,21 @@ const Spaces = props => {
     }, []);
 
     useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            if (element.level !== 'GROUP') {
+                tempObject.push({
+                    type: element.id,
+                    name: element.level.toLowerCase(),
+                    description: element.description,
+                });
+            }
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    useEffect(() => {
+        if (!isRefresh) return;
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setIsRefresh(false);
         setKeyword('');
@@ -99,6 +109,7 @@ const Spaces = props => {
             `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             await checkTokenExpire(),
         );
+
         return request.data;
     };
 
@@ -119,7 +130,10 @@ const Spaces = props => {
             });
             setSearchParam(paramSearch);
             setSpaces(result.spaces);
+
             return true;
+        } else {
+            setSpaces([]);
         }
         console.error('Error cannot fetch space list');
         return console.error(`Error: ${message}`);
@@ -245,10 +259,7 @@ const Spaces = props => {
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={[
-                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
-                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
-                        ]}
+                        item={privacyLevel}
                         isRefresh={isRefresh}
                         onChange={handleChangePrivacyOption}
                     />
@@ -299,11 +310,14 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                <CreateModal
-                    isOpen={isCreateSpace}
-                    onCreate={handleCreateSpaceClick}
-                    onClose={handleCloseCreateSpaceClick}
-                />
+                {privacy_level && privacy_level.length > 0 && (
+                    <CreateModal
+                        privacy_level={privacy_level}
+                        isOpen={isCreateSpace}
+                        onCreate={handleCreateSpaceClick}
+                        onClose={handleCloseCreateSpaceClick}
+                    />
+                )}
             </div>
         </div>
     );

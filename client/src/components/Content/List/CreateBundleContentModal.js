@@ -445,7 +445,7 @@ const CreateBundleContentModal = props => {
                                                     style={{ color: '#7f7f7f' }}
                                                 >
                                                     {content.size &&
-                                                        numberFormatter(content.size, 2)}
+                                                        numberFormatter(content.size, 1)}
                                                 </label>
                                             )}
                                         </div>
@@ -535,7 +535,6 @@ const CreateBundleContentModal = props => {
                     item={privacyLevelItemList}
                     value={values.privacy_level ? values.privacy_level.type : null}
                     onChange={handleChangePrivacyLevel}
-                    clear={false}
                 />
                 {values.privacy_level ? (
                     <div className="Caption1 PrivacyLevelDescription">

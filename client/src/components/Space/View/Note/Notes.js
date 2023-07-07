@@ -1,4 +1,5 @@
 import React from 'react';
+import Highlighter from 'react-highlight-words';
 import '../../Style/Spaces.css';
 import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
@@ -64,11 +65,12 @@ const Notes = props => {
             }
         }
 
-        if(isThreadMode){
+        if (isThreadMode) {
             handleNoteReplyRead(notes.selected_note);
-            replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
+            if (replyScrollRef.current) {
+                replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
+            }
         }
-
     }, [notes?.data]);
 
     const handleNoteDeleteClick = note => {
@@ -93,6 +95,7 @@ const Notes = props => {
 
     const handleCloseNotes = () => {
         setIsNotes(false);
+        dispatch(resetSpaceSelectedNote());
     };
 
     const handleNoteReplyRead = async data => {
@@ -132,10 +135,14 @@ const Notes = props => {
     };
 
     const renderMoreOption = (note, isThread) => {
-        const isEditPossible =
+        let isEditPossible =
             currentUser.id === note.create_by.id ||
-            currentUser.is_system_admin ||
-            currentUser.is_company_admin;
+            currentUser.is_system_admin ? true : false;
+
+        if(!isEditPossible && currentUser.is_company_admin){
+            isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
+        }
+
         let result = [];
         if (isThread === true) {
             result.push({
@@ -179,90 +186,27 @@ const Notes = props => {
         return result;
     };
 
-    // 수정 필요
-    const renderDescription = note => {
-        let result = [];
-        let data = note.description;
+    const renderMentionDisplay = data => {
+        let list = [];
+        let newData = data;
         const reg = new RegExp(/\\\@.*?\\\@/, 'g');
         const mentionUsers = data.match(reg);
         if (mentionUsers) {
-            for (let user of mentionUsers) {
-                let tmp = user.substring(2, user.length - 2);
-                if (result.length > 0) {
-                    for (let j = 0; j < result.length; j++) {
-                        let tmpList = [];
-                        if (typeof result[j] === 'string' && result[j].includes(user)) {
-                            const l = result[j].split(user);
-                            for (let k = 0; k < l.length; k++) {
-                                tmpList.push(l[k]);
-                                if (k === l.length - 1) continue;
-                                tmpList.push(<span className="NameDisplay">@{tmp}</span>);
-                            }
-                            result.splice(j, 1, ...tmpList);
-                        }
-                    }
-                } else {
-                    const list = data.split(user);
-                    for (let i = 0; i < list.length; i++) {
-                        result.push(list[i]);
-                        if (i === list.length - 1) continue;
-
-                        result.push(<span className="NameDisplay">@{tmp}</span>);
-                    }
-                }
+            for (let mention of mentionUsers) {
+                const name = mention.substring(2, mention.length - 2);
+                let str = `\\\\@${name}\\\\@`;
+                const regexAll = new RegExp(str, 'g');
+                newData = newData.replaceAll(regexAll, `@${name}`);
+                list.push(`@${name}`);
             }
-        } else {
-            result.push(data);
         }
         return (
-            <div
-                readOnly
-                className="NoteDescription InputText"
-                onClick={() => handleThreadOpen(note)}
-            >
-                {result}
-            </div>
-        );
-    };
-
-    const renderReply = reply => {
-        let result = [];
-        let data = reply;
-        const reg = new RegExp(/\\\@.*?\\\@/, 'g');
-        const mentionUsers = data.match(reg);
-        if (mentionUsers) {
-            for (let user of mentionUsers) {
-                let tmp = user.substring(2, user.length - 2);
-                if (result.length > 0) {
-                    for (let j = 0; j < result.length; j++) {
-                        let tmpList = [];
-                        if (typeof result[j] === 'string' && result[j].includes(user)) {
-                            const l = result[j].split(user);
-                            for (let k = 0; k < l.length; k++) {
-                                tmpList.push(l[k]);
-                                if (k === l.length - 1) continue;
-                                tmpList.push(<span className="NameDisplay">@{tmp}</span>);
-                            }
-                            result.splice(j, 1, ...tmpList);
-                        }
-                    }
-                } else {
-                    const list = data.split(user);
-                    for (let i = 0; i < list.length; i++) {
-                        result.push(list[i]);
-                        if (i === list.length - 1) continue;
-
-                        result.push(<span className="NameDisplay">@{tmp}</span>);
-                    }
-                }
-            }
-        } else {
-            result.push(data);
-        }
-        return (
-            <div readOnly className="NoteDescription InputText CursorDefault">
-                {result}
-            </div>
+            <Highlighter
+                className="InputText"
+                highlightClassName="MentionDisplay"
+                searchWords={list}
+                textToHighlight={newData}
+            />
         );
     };
 
@@ -322,7 +266,9 @@ const Notes = props => {
                             </div>
                         ) : null}
                     </div>
-                    {renderDescription(note)}
+                    <div className="NoteDescription" onClick={() => handleThreadOpen(note)}>
+                        {renderMentionDisplay(note.description)}
+                    </div>
                     {note.thread && note.thread.count > 0 ? (
                         <div
                             className="ThreadReplyContainer"
@@ -333,7 +279,14 @@ const Notes = props => {
                             ) : (
                                 <Reply color={'#4C4C4C'} size={20} />
                             )}
-                            <span className={"Body1 " + (note.thread.count_unread > 0 ? "UnreadCount" : "DefaultCount")}>{note.thread.count} reply</span>
+                            <span
+                                className={
+                                    'Body1 ' +
+                                    (note.thread.count_unread > 0 ? 'UnreadCount' : 'DefaultCount')
+                                }
+                            >
+                                {note.thread.count} reply
+                            </span>
                             <span className="ReplyLastTime Body2">
                                 {getLocalTime(note.thread.time_last_thread).daysAgo}
                             </span>
@@ -397,7 +350,18 @@ const Notes = props => {
 
     const renderThreadReply = threads => {
         let result = [];
-        for (let thread of threads) {
+    
+
+        const threadList = threads.reduce((acc, cur) => {
+            const x = acc.find(item => item.id === cur.id);
+            if (!x) {
+                return acc.concat([cur]);
+            } else {
+                return acc;
+            }
+        }, []);
+
+        for (let thread of threadList) {
             result.push(
                 <div className="ReplyListItem" key={thread.id}>
                     <div className="ReplyListItemInfo">
@@ -420,7 +384,9 @@ const Notes = props => {
                             </label>
                         </div>
                     </div>
-                    <span className="ReplyContent">{renderReply(thread.reply)}</span>
+                    <div className="ReplyContent NoteDescription CursorDefault">
+                        {renderMentionDisplay(thread.reply)}
+                    </div>
                 </div>,
             );
         }
@@ -460,7 +426,7 @@ const Notes = props => {
                         </div>
                         <div className="InfoText">
                             <label className="Caption1 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
-                            <label className="Caption2 NoteDate">{fullDateTime}</label>
+                            <label className="Caption2 NoteDate">{fullDateTime} {note.time_updated ? '(Edited)' : null}</label>
                         </div>
                         {(currentUser.id === note.create_by.id ||
                             currentUser.is_system_admin ||
@@ -476,9 +442,13 @@ const Notes = props => {
                         <ContentIcon type={note.type} size={24} />
                         <label className="Caption1">{note.title}</label>
                     </div>
-                    {renderDescription(note)}
+                    <div className="NoteDescription" onClick={() => handleThreadOpen(note)}>
+                        {renderMentionDisplay(note.description)}
+                    </div>
                 </div>
-                <div className="ReplyListContainer" ref={replyScrollRef}>{renderThreadReply(note.thread.data)}</div>
+                <div className="ReplyListContainer" ref={replyScrollRef}>
+                    {renderThreadReply(note.thread.data)}
+                </div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
@@ -502,7 +472,10 @@ const Notes = props => {
                             onClick={() => handleSaveReply(note)}
                             disabled={!isSend}
                         >
-                            <Send size={24} color={(isSend === true && reply.length > 0) ? '#3E7BFA' : '#B2B2B2'} />
+                            <Send
+                                size={24}
+                                color={isSend === true && reply.length > 0 ? '#3E7BFA' : '#B2B2B2'}
+                            />
                         </div>
                     </div>
                 </div>

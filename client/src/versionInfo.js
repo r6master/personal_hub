@@ -1,11 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.8';
+const version = '0.9.91';
 const note = `
-As of 05042023
+As of 05302023
 
 Enhancements / Features
--mobile device limit and sync
--cam capture notification
+-TTA cert log added
 `
 export const getVersion = () => {
     return version;

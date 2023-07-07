@@ -12,10 +12,12 @@ module.exports = app => {
                 '/ar/**',
                 '/etc/**',
                 '/image/**',
+                '/quick_capture/**',
                 '/model/**',
                 '/pdf/**',
                 '/video/**',
                 '/contents/**',
+                '/note/**',
             ],
             {
                 target: 'http://localhost:5000',
@@ -28,5 +30,16 @@ module.exports = app => {
             changeOrigin: true,
             ws: true,
         }),
+    );
+    app.use(
+        createProxyMiddleware(
+            [
+                '/landing_page',
+            ],
+            {
+                target: 'http://localhost:3001',
+                changeOrigin: true,
+            },
+        ),
     );
 };

@@ -1993,6 +1993,15 @@ export const resetSpaceActivatedContent = () => ({
     type: types.RESET_SPACE_ACTIVATED_CONTENT,
 });
 
+export const setRearrangeStatus = rearrange_status => ({
+    type: types.SET_REARRANGE_STATUS,
+    payload: rearrange_status,
+});
+
+export const resetRearrangeStatus = () => ({
+    type: types.RESET_REARRANGE_STATUS,
+});
+
 export const setSpaceToolBar = spaceToolBar => ({
     type: types.SET_SPACE_TOOL_BAR,
     payload: spaceToolBar,
@@ -2118,13 +2127,18 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceSplitScreen = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+export const updateSpaceSplitScreenRatio = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN_RATIO,
+    payload: content,
+});
+
+export const updateSpaceSplitScreenContent = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
     payload: content,
 });
 
 export const removeSpaceSplitScreen = () => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    type: types.REMOVE_SPACE_SPLIT_SCREEN,
 });
 
 export const updateSpaceAgoraUser = agoraUser => ({
@@ -2143,4 +2157,14 @@ export const setSpaceContentIsFollow = (id, is_follow) => ({
         id: id,
         is_follow: is_follow,
     },
+});
+
+export const setSocketConnectionStatus = isSocektConnection => ({
+    type: types.SET_SOCKET_CONNECTION_STATUS,
+    payload: isSocektConnection,
+});
+
+export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
+    type: types.SET_AGORA_CONNECTION_STATUS,
+    payload: isAgoraConnectionStatus,
 });

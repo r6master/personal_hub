@@ -327,14 +327,14 @@
   height: auto;
   -webkit-backdrop-filter: blur(13px);
   backdrop-filter: blur(13px);
-  border-radius: 16px;
-  box-shadow: 0px 4px 30px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  box-shadow: 0px 16px 24px 0px rgba(96, 97, 112, 0.16), 0px 2px 8px 0px rgba(40, 41, 61, 0.04);
 
   z-index: 35000;
   top: 104px;
   left: 50%;
   transform: translateX(-50%);
-  background: #4C4C4C;
+  background: #28293D;
 
   color: #FFFFFF;
 }
@@ -531,14 +531,12 @@
 }
 
 .SearchBox .SearchInput::placeholder {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 400;
   font-size: 15px;
-  line-height: 20.43px;
+  font-family: Inter;
+  line-height: 24px;
   display: flex;
   align-items: center;
-  color: #7F7F7F;
+  color: #8F90A6;
 }
 
 
@@ -939,6 +937,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 1024px;
 }
 
 .CommonTableLayout .CommonTableBox {
@@ -950,7 +949,6 @@
   width: 100%;
   /* max-height: 40.68rem; */
   /* min-height: 540px; */
-  min-width: 684px;
 }
 
 .PaginationLayout {
@@ -1004,6 +1002,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.CommonTableLayout .PrivacyIcon {
+    width: 16px;
+    height: 16px;
 }
 
 .CommonTableLayout .CommonTableCell .Creator {
@@ -1104,7 +1107,7 @@
 /* Common SelectBox V2*/
 
 .SelectBoxBaseFrame {
-  height: 36px;
+  height: 40px;
   box-sizing: border-box;
 }
 
@@ -1115,12 +1118,12 @@
   align-items: center;
   justify-content: center;
   width: auto;
-  height: 36px;
-  border: none;
-  background: #F2F2F2;
+  height: 40px;
+  background: #FFFFFF;
+  border: 1px solid #E4E4EB;
   border-radius: 8px;
-  padding: 8px 16px;
-  color: #4C4C4C;
+  padding: 8px 8px 8px 16px;
+  color: #28293D;
 }
 
 .SelectBoxBaseFrame label {
@@ -1128,21 +1131,7 @@
 }
 
 .SelectBoxBaseFrame .On {
-  background: #2D3E60;
-  border-radius: 8px;
-}
-
-.SelectBoxBaseFrame .On label {
-  color: #FFFFFF;
-}
-
-.SelectBoxBaseFrame .Selected {
-  border: 2px solid #3E7BFA;
-  background-color: #FFFFFF;
-}
-
-.SelectBoxBaseFrame .Selected label {
-  color: #000000;
+    background: #F2F2F5;
 }
 
 .SelectBoxBaseFrame .SelectBox label {
@@ -1274,7 +1263,7 @@
 }
 
 .MessageBox .MessageBoxContent .Description {
-    text-align: center;
+  text-align: center;
   color: #000000;
 }
 
@@ -1384,14 +1373,27 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
   padding: 8px;
   cursor: pointer;
   text-transform: capitalize;
 }
 
+.DropDownContainer .DropDownItem .FilterDefaultValue {
+    color: #3E7BFA;
+}
+
+.DropDownContainer .DropDownItem .SelectBoxItem {
+    width: 139px;
+}
+
+.DropDownContainer .DropDownItem label {
+    cursor: pointer;
+}
+
 .DropDownContainer .DropDownItem:hover {
-  background-color: #F2F2F2;
+  background-color: #F2F2F5;
   cursor: pointer;
   border-radius: 10px;
 }
@@ -1401,3 +1403,30 @@
 }
 
 /*END DropBox Modal*/
+
+/*TreeCheckBox*/
+.TreeCheckBoxItemContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+
+.TreeCheckBoxItemContainer .CheckBox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+.TreeCheckBoxItemContainer .Disabled {
+  color: #B2B2B2 !important;
+}
+
+/*END TreeCheckBox*/

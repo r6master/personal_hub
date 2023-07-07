@@ -21,6 +21,7 @@ const ToolBar = props => {
         onReset,
         onPlay,
         activeObject,
+        isZoomPlusDisable
     } = props;
 
     const toolBarRef = React.useRef();
@@ -118,7 +119,6 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
         result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
@@ -146,6 +146,7 @@ const ToolBar = props => {
                 toolType={toolType}
                 zoom={zoom}
                 onZoom={onZoom}
+                isZoomPlusDisable={isZoomPlusDisable}
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
             />,
         );
@@ -181,7 +182,6 @@ const ToolBar = props => {
 
     const renderPdf = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
                 toolType={toolType}
@@ -189,7 +189,7 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
+        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
         result.push(
             <Tool
                 type={types.PEN_TOOL}
@@ -228,6 +228,7 @@ const ToolBar = props => {
                 zoom={zoom}
                 onZoom={onZoom}
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
+                isZoomPlusDisable={isZoomPlusDisable}
             />,
         );
         result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>);

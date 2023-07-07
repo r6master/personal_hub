@@ -9,18 +9,12 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import {
     notifyOpenScreenShare,
     notifyOpenCam,
-    notifyCloseContent,
-    notifyOpenContent,
+    notifyAgoraJoin,
     socketDisconnect,
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
-import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { updateSpaceTempNote, updateSpaceAgoraUser } from '../../../../actions';
-import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
-
-const THUMBNAIL_WIDTH = 640;
-const THUMBNAIL_HEIGHT = 360;
+import { updateSpaceAgoraUser } from '../../../../actions';
 
 const WebRTC = props => {
     const {
@@ -29,94 +23,218 @@ const WebRTC = props => {
         onOpenShareVideoSteam,
         isShareVideoStream,
         isComponentReset,
-        isQuickCapture,
-        setIsQuickCapture,
-        isNoteCapture,
         isSound,
-        isSplitView,
     } = props;
     const space = useSelector(state => state.space);
-    const agoraUser = useSelector(state => state.space.agora.users);
+    const storeAgoraUser = useSelector(state => state.space.agora.users);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
-    const attendees = useSelector(state => state.space.attendees);
-    const [isCAM, setIsCAM] = React.useState(false);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
     const localTracks = React.useRef({
         audioTrack: null,
         videoTrack: null,
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
+    const agoraUid = React.useRef();
+    const agoraUsers = React.useRef({});
+    const [agoraUser, setAgoraUser] = React.useState({});
+    const [trackHistory, setTrackHistory] = React.useState({});
+
+    React.useEffect(async () => {
+        try {
+            let users = agoraUsers.current ? agoraUsers.current : {};
+            let key = Object.keys(agoraUser)[0];
+            for (let key of Object.keys(users)) {
+                if (users[key] === agoraUser[key]) {
+                    delete users[key];
+                }
+            }
+            users = {
+                ...users,
+                [key]: {
+                    ...users[key],
+                    ...agoraUser[key],
+                },
+            };
+            agoraUsers.current = users;
+
+            if (storeAgoraUser === undefined) return;
+            for (let key of Object.keys(storeAgoraUser)) {
+                if (
+                    agoraUser[storeAgoraUser[key].uid] &&
+                    agoraUser[storeAgoraUser[key].uid].videoTrack
+                ) {
+                    dispatch(
+                        updateSpaceAgoraUser({
+                            [key]: { videoTrack: agoraUser[storeAgoraUser[key].uid].videoTrack },
+                        }),
+                    );
+                }
+            }
+        } catch (e) {
+            console.log(e);
+        }
+    }, [agoraUser]);
+
+    React.useEffect(() => {
+        if (storeAgoraUser === undefined || trackHistory === undefined || agoraUser === undefined)
+            return;
+        let historyList = trackHistory;
+        let isChange = false;
+        for (let userID of Object.keys(storeAgoraUser)) {
+            if (trackHistory[userID] && trackHistory[userID].length > 1) {
+                let trackList = trackHistory[userID];
+                for (let idx = 0; idx < trackList.length - 1; idx++) {
+                    let track = Object.values(trackList[idx]);
+                    if (track[0].videoTrack) {
+                        track[0].videoTrack.stop();
+                        track[0].videoTrack.close();
+                        isChange = true;
+                    }
+                    if (track[0].audioTrack) {
+                        track[0].audioTrack.stop();
+                        isChange = true;
+                    }
+                }
+                historyList[userID] = [trackList[trackList.length - 1]];
+            }
+        }
+        if (isChange)
+            setTrackHistory(prev => {
+                return { ...prev, ...historyList };
+            });
+    }, [trackHistory]);
+
+    React.useEffect(() => {
+        if (
+            storeAgoraUser === undefined ||
+            trackHistory === undefined ||
+            Object.keys(agoraUser).length === 0
+        )
+            return;
+
+        for (let userID of Object.keys(storeAgoraUser)) {
+            let uid = String(storeAgoraUser[userID].uid);
+            if (!agoraUser[uid]) continue;
+            if (trackHistory[userID]) {
+                if (trackHistory[userID].find(el => Object.keys(el).includes(uid))) continue;
+                setTrackHistory(prev => {
+                    return {
+                        ...prev,
+                        [userID]: [...trackHistory[userID], { [uid]: agoraUser[uid] }],
+                    };
+                });
+            } else {
+                setTrackHistory(prev => {
+                    return { ...prev, [userID]: [{ [uid]: agoraUser[uid] }] };
+                });
+            }
+        }
+    }, [storeAgoraUser, agoraUser]);
 
     React.useEffect(async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+            if(process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy'){
+                agoraEngine.current.startProxyServer(3);
+                agoraEngine.current.on('is-using-cloud-proxy', isUsingProxy => {
+                    if (isUsingProxy == true) {
+                        console.log('Cloud proxy service activated');
+                    } else {
+                        console.log('Proxy service failed');
+                    }
+                });
+            }
 
             const agoraAppid = decrypt(space.agora.agora_appid);
             const agoraChannelName = space.agora.agora_channel_name;
             const token = space.agora.token;
-            const uid = space.agora.uid;
+            const uid = null;
 
             await getAudio();
 
-            await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
+            const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
+            notifyAgoraJoin({
+                [currentUserID]: {
+                    uid: agora,
+                },
+            });
+            agoraUid.current = agora;
+
+            console.log(agoraEngine.current, '!!');
+            agoraEngine.current.on('connection-state-change', async e => {
+                console.log('Connection state changed:', e.prevState, '===>', e.curState);
+            });
+            agoraEngine.current.on('connection-lost', async e => {
+                console.log('Connection lost!!', e);
+            });
+            agoraEngine.current.on('connection-interrupted', async e => {
+                console.log('Connection interrupted!!', e);
+            });
+            agoraEngine.current.on('live-streaming-error', async e => {
+                console.log('Live streaming error!!', e);
+            });
+            agoraEngine.current.on('exception', async e => {
+                console.log('exception!!', e);
+            });
+            agoraEngine.current.on('content-inspect-error', async e => {
+                console.log('Content inspect error!!', e);
+            });
+            agoraEngine.current.on('user-left', async e => {
+                console.log('user left!!', e);
+            });
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 await agoraEngine.current.subscribe(user, mediaType);
                 console.log('subscribe success');
                 if (mediaType === 'video') {
-                    dispatch(
-                        updateSpaceAgoraUser({
-                            [user.uid]: { videoTrack: user.videoTrack },
-                        }),
-                    );
+                    setAgoraUser({
+                        [user.uid]: { videoTrack: user.videoTrack },
+                    });
                 }
 
                 if (mediaType === 'audio') {
-                    if (space.local_device.speaker) {
-                        user.audioTrack.play();
-                    } else {
-                        user.audioTrack.stop();
-                    }
-                    dispatch(
-                        updateSpaceAgoraUser({
+                    if (user.audioTrack) {
+                        if (space.local_device.speaker) {
+                            user.audioTrack.play();
+                        } else {
+                            user.audioTrack.stop();
+                        }
+                        setAgoraUser({
                             [user.uid]: { audioTrack: user.audioTrack },
-                        }),
-                    );
+                        });
+                    }
                 }
 
                 agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
                     if (mediaType === 'audio') {
-                        dispatch(
-                            updateSpaceAgoraUser({
-                                [user.uid]: { audioTrack: null },
-                            }),
-                        );
+                        if (user.audioTrack) {
+                            await agoraEngine.current.unsubscribe(user, mediaType);
+                        }
+                        setAgoraUser({
+                            [user.uid]: { audioTrack: null },
+                        });
                     }
 
                     if (mediaType === 'video') {
-                        dispatch(
-                            updateSpaceAgoraUser({
-                                [user.uid]: { videoTrack: null },
-                            }),
-                        );
+                        if (user.videoTrack) {
+                            await agoraEngine.current.unsubscribe(user, mediaType);
+                        }
+                        setAgoraUser({
+                            [user.uid]: { videoTrack: null },
+                        });
                     }
-                    await agoraEngine.current.unsubscribe(user, mediaType);
                 });
+            });
+
+            agoraEngine.current.on('ConnectionStateChanged', (newState, reason) => {
+                console.log('reason', reason);
             });
 
             await agoraEngine.current.publish(localTracks.current.audioTrack);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log(e.message);
+                console.error(e.message);
             }
         }
     }, []);
@@ -138,7 +256,9 @@ const WebRTC = props => {
                         if (!agoraUser[key].audioTrack) continue;
                         agoraUser[key].audioTrack.stop();
                     }
+                console.log('user left agora space!');
                 await agoraEngine.current.leave();
+                agoraEngine.stopProxyServer();
             }
         } catch (e) {
             console.log(e);
@@ -160,8 +280,9 @@ const WebRTC = props => {
                             if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
                         }
                     }
-
+                    console.log('user left agora space!!');
                     await agoraEngine.current.leave();
+                    agoraEngine.stopProxyServer();
                 }
             });
         } catch (e) {
@@ -200,14 +321,13 @@ const WebRTC = props => {
     };
 
     React.useEffect(async () => {
-        if (!agoraUser) return;
-        for (let key of Object.keys(agoraUser)) {
-            if (!agoraUser[key].audioTrack) continue;
-
+        if (!agoraUsers || !agoraUsers.current) return;
+        for (let key of Object.keys(agoraUsers.current)) {
+            if (!agoraUsers.current[key].audioTrack) continue;
             if (isSound) {
-                agoraUser[key].audioTrack.play();
+                agoraUsers.current[key].audioTrack.play();
             } else {
-                agoraUser[key].audioTrack.stop();
+                agoraUsers.current[key].audioTrack.stop();
             }
         }
     }, [isSound]);
@@ -224,24 +344,21 @@ const WebRTC = props => {
     React.useEffect(async () => {
         try {
             if (isShareVideoStream) {
-                const uid = space.agora.uid;
+                const uid = agoraUid.current;
                 if (isMobile) {
-                    if (localTracks.current.videoTrack) {
+                    if (localTracks.current?.videoTrack) {
                         localTracks.current.videoTrack.close();
                         localTracks.current.videoTrack.stop();
-                        await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                        await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                     }
                     localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
                         encoderConfig: '1080p',
                         facingMode: 'environment',
                     });
-                    await agoraEngine.current.publish(localTracks.current.videoTrack);
-
-                    dispatch(
-                        updateSpaceAgoraUser({
-                            [uid]: { videoTrack: localTracks.current.videoTrack },
-                        }),
-                    );
+                    await agoraEngine.current?.publish(localTracks.current.videoTrack);
+                    setAgoraUser({
+                        [uid]: { videoTrack: localTracks.current.videoTrack },
+                    });
 
                     notifyOpenCam({
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -253,21 +370,19 @@ const WebRTC = props => {
                     const stream = await openScreen();
 
                     if (stream) {
-                        if (localTracks.current.videoTrack) {
+                        if (localTracks.current?.videoTrack) {
                             localTracks.current.videoTrack.close();
                             localTracks.current.videoTrack.stop();
-                            await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                            await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                         }
                         var videoTracks = stream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                             mediaStreamTrack: videoTracks[0],
                         });
-                        await agoraEngine.current.publish(localTracks.current.videoTrack);
-                        dispatch(
-                            updateSpaceAgoraUser({
-                                [uid]: { videoTrack: localTracks.current.videoTrack },
-                            }),
-                        );
+                        await agoraEngine.current?.publish(localTracks.current.videoTrack);
+                        setAgoraUser({
+                            [uid]: { videoTrack: localTracks.current.videoTrack },
+                        });
                         notifyOpenScreenShare({
                             width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                                 .width,
@@ -293,14 +408,17 @@ const WebRTC = props => {
         const localContent = contents.find(element => element.open_by.id === currentUserID);
         if (!localContent) {
             onOpenShareVideoSteam(false);
-            if (localTracks.current.videoTrack && agoraUser[space.agora.uid].videoTrack) {
+            if (
+                localTracks.current &&
+                localTracks.current.videoTrack &&
+                agoraUser[agoraUid.current] &&
+                agoraUser[agoraUid.current].videoTrack
+            ) {
                 await agoraEngine.current.unpublish(localTracks.current.videoTrack);
-                localTracks.current.videoTrack.close(); 
-                dispatch(
-                    updateSpaceAgoraUser({
-                        [space.agora.uid]: { videoTrack: null },
-                    }),
-                );
+                localTracks.current.videoTrack.close();
+                setAgoraUser({
+                    [agoraUid.current]: { videoTrack: null },
+                });
             }
         }
     }, [space && space.contents]);

@@ -10,7 +10,6 @@ const TableLayout = props => {
         pageParam,
         handleChangePage,
         dataSet,
-        isOpenDetail,
         onRowClick,
         renderContent,
         onRightClick,
@@ -39,7 +38,7 @@ const TableLayout = props => {
                 textAlign: column.align,
             }}
         >
-            <label className="Body2">{column.label}</label>
+            <label className="Body_14pt">{column.label}</label>
         </div>
     ));
     let isIOS =
@@ -55,12 +54,7 @@ const TableLayout = props => {
                             dataSet.map(data => (
                                 <div
                                     key={data.id}
-                                    className={
-                                        'CommonTableRow ' +
-                                        (selectedRow === data.id && isOpenDetail
-                                            ? 'SelectedRow'
-                                            : '')
-                                    }
+                                    className="CommonTableRow"
                                     onClick={e => {
                                         onRowClick(data);
                                         if (onRightClick && selectedRow === data.id && isIOS) {

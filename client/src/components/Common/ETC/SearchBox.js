@@ -65,7 +65,7 @@ const SearchBox = props => {
                     value={keyword}
                 />
                 <div className="ResetKeywordButton">
-                    <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
+                    <span className={onResetKeyword && (keyword.length > 0 || isTyping) ? 'ShowResetButton' : 'HideResetButton'}>
                         <SearchClear onClick={onResetKeyword} />
                     </span>
                 </div>

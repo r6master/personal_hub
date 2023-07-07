@@ -10,8 +10,8 @@ class PrivateRouteWithModule extends Component {
   render() {
     const { component: Component, path, featureID } = this.props;
     const { is_fetching, error_msg } = this.props.current_user;
-    const { level_1_menus, level_2_menus, level_3_menus } = this.props.current_user.data.menu || {};
-    const allMenus = [level_1_menus, level_2_menus, level_3_menus].reduce(
+    const { main_menus, side_menus, sub_menus } = this.props.current_user.data.menu || {};
+    const allMenus = [main_menus, side_menus, sub_menus].reduce(
       (acc, curr) => acc.concat(curr),
       []
     );

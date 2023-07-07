@@ -14,7 +14,7 @@ const ContentBox = props => {
         if (content.thumbnail_url) {
             thumbnail = content.thumbnail_url;
         } else {
-            if (content.type === 'quick_capture' || content.type === 'image') {
+            if (content.type === 'quick_capture' || content.type === 'image' || content.type === 'note') {
                 thumbnail = content.url;
             }
         }
@@ -56,7 +56,7 @@ const ContentBox = props => {
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
                     <div className="Info Caption2">
-                        {content.size && numberFormatter(content.size, 2)}
+                        {content.size && numberFormatter(content.size, 1)}
                     </div>
                 </div>
             )}

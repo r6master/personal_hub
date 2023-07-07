@@ -10,7 +10,7 @@
     padding: 1.25rem 1rem;
     background: #FFFFFF;
     border-bottom: 1px solid #E6E6E6;
-    z-index: 1000;
+    z-index: 1200;
 }
 
 .TopMenu .LeftContent {
@@ -98,7 +98,7 @@
 }
 
 .TopMenu .LeftContent .Active {
-    color: black;
+    color: #2D3E60;
     background: #F2F2F2;
     border-radius: 20px;
 }

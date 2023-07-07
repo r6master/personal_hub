@@ -9,7 +9,9 @@ const url = require('url');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
 const agora = require('../utils/agora');
-const {exportBroadcastIncludeRequester} = require('../gateway/socket/socket_gateway');
+const {
+  exportBroadcastIncludeRequester,
+} = require('../gateway/socket/socket_gateway');
 
 module.exports = (app) => {
   app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
@@ -20,9 +22,11 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
         sort_key,
         sort_order,
+        attribute,
         page,
         limit,
       } = req.query;
@@ -31,13 +35,13 @@ module.exports = (app) => {
       let space_list;
 
       // validate filters
+      start_date_time = apiFilter.validateFilter(start_date_time, false);
+      end_date_time = apiFilter.validateFilter(end_date_time, false);
+      attribute = apiFilter.validateFilter(attribute, false);
       keyword = apiFilter.validateFilter(keyword, false);
       creator_name = apiFilter.validateFilter(creator_name, false);
       company_name = apiFilter.validateFilter(company_name, false);
       privacy_level = apiFilter.validateFilter(privacy_level);
-
-      // DURATION AS MINUTE : 60 == 1HR
-      duration = apiFilter.validateFilter(duration);
       sort_key = apiFilter.validateSortKey('content', sort_key);
       sort_order = apiFilter.validateSortOrder(sort_order);
 
@@ -48,7 +52,9 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
+        attribute,
       });
 
       space_list = await query.get_space_list({
@@ -57,9 +63,11 @@ module.exports = (app) => {
         creator_name,
         company_name,
         privacy_level,
-        duration,
+        start_date_time,
+        end_date_time,
         sort_key,
         sort_order,
+        attribute,
         page,
         limit,
       });
@@ -75,17 +83,19 @@ module.exports = (app) => {
         }
 
         let creator = await query.get_user_by_value('id', space.creator_id);
-        if (creator.rows[0].profile_url !== null) {
-          creator.rows[0].profile_url = await storage.convertResourceAddress(
-            creator.rows[0].profile_url
-          );
+        if (creator.rowCount) {
+          if (creator.rows[0].profile_url !== null) {
+            creator.rows[0].profile_url = await storage.convertResourceAddress(
+              creator.rows[0].profile_url
+            );
+          }
+          space['creator'] = {
+            id: creator.rows[0].id,
+            profile_url: creator.rows[0].profile_url,
+            first_name: creator.rows[0].first_name,
+            last_name: creator.rows[0].last_name,
+          };
         }
-        space['creator'] = {
-          id: creator.rows[0].id,
-          profile_url: creator.rows[0].profile_url,
-          first_name: creator.rows[0].first_name,
-          last_name: creator.rows[0].last_name,
-        };
 
         let users = await query.get_space_users(space.id);
         let user_list = [];
@@ -140,7 +150,8 @@ module.exports = (app) => {
       const { id, company_id, module_id } = req.user;
 
       //2. 생성할 방 정보
-      let { title, description, privacy_level, thumbnail_url } = req.body;
+      let { title, description, privacy_level, thumbnail_url, groups } =
+        req.body;
 
       title = apiFilter.validateFilter(title);
       thumbnail_url = apiFilter.validateFilter(thumbnail_url);
@@ -184,6 +195,13 @@ module.exports = (app) => {
         true,
         module_id
       );
+
+      if (groups) {
+        // 6. space 생성 group 정보 저장
+        for (let group of groups) {
+          await query.insert_group_space(space.rows[0].id, group);
+        }
+      }
 
       logger.info(`Space created: ${space.rows[0].id}`);
       return res.status(201).send({
@@ -275,6 +293,8 @@ module.exports = (app) => {
       const space = await query.get_space_by_id(space_id);
       const space_option = await query.get_space_option(space_id);
       const users = await query.get_space_users(space_id);
+      const space_group = await query.get_space_group_by_space_id(space_id);
+      const groups = space_group.rows.map(element=>element.group_id)
 
       result = {
         ...result,
@@ -284,6 +304,7 @@ module.exports = (app) => {
           description: space.rows[0].description,
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
+          space_group: groups
         },
         host: space.rows[0].user_id,
         space_option: {},
@@ -373,7 +394,9 @@ module.exports = (app) => {
             first_name: element.first_name,
             last_name: element.last_name,
             email: element.email,
-            profile_url:  await storage.convertResourceAddress(element.profile_url),
+            profile_url: await storage.convertResourceAddress(
+              element.profile_url
+            ),
           },
           control: {
             page: pan && pan.data.page,
@@ -510,6 +533,10 @@ module.exports = (app) => {
       result.notes = resultNotes;
       result.agora = tokenInfo;
 
+      //assigned groups
+      const group_result = await query.get_space_assigned_groups(space_id);
+      result.info.assigned_groups = group_result.rowCount > 0 ? group_result.rows.map(d=>d.group_id) : null;
+
       return res.status(201).send({
         is_success: true,
         result: result,
@@ -548,7 +575,7 @@ module.exports = (app) => {
             id,
             user.id,
             encodeURIComponent(encrypted),
-            'zinnoHUB',
+            'web',
             space.rows[0].title,
             space.rows[0].description ? space.rows[0].description : '',
             `${space.rows[0].first_name} ${space.rows[0].last_name}`
@@ -623,7 +650,12 @@ module.exports = (app) => {
 
       await query.quit_space(space_id);
 
-      exportBroadcastIncludeRequester(space_id, id, commonTypes.SPACE_CLOSE, null)
+      exportBroadcastIncludeRequester(
+        space_id,
+        id,
+        commonTypes.SPACE_CLOSE,
+        null
+      );
 
       return res.status(201).send({
         is_success: true,
@@ -694,7 +726,7 @@ module.exports = (app) => {
         module_id
       );
 
-      if (module_name === 'zinnoHUB') {
+      if (module_name !== 'glass') {
         return res.redirect(
           url.format({
             pathname: `/space/view`,

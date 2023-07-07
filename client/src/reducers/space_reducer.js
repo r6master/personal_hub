@@ -9,6 +9,8 @@ import {
     REMOVE_SPACE_CONTENT,
     SET_SPACE_ACTIVATED_CONTENT,
     RESET_SPACE_ACTIVATED_CONTENT,
+    SET_REARRANGE_STATUS,
+    RESET_REARRANGE_STATUS,
     SET_SPACE_TOOL_BAR,
     RESET_SPACE_TOOL_BAR,
     SET_SPACE_CONTENT_CONTROL_PAGE,
@@ -21,7 +23,8 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    UPDATE_SPACE_SPLIT_SCREEN,
+    UPDATE_SPACE_SPLIT_SCREEN_RATIO,
+    UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
     REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     SET_SPACE_NOTES,
@@ -36,9 +39,15 @@ import {
     RESET_SPACE_SELECTED_NOTE,
     UPDATE_SPACE_AGORA_USER,
     REMOVE_SPACE_AGORA_USER,
+    SET_SOCKET_CONNECTION_STATUS,
+    SET_AGORA_CONNECTION_STATUS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
+    status: {
+        is_socket_connection: false,
+        is_agora_connection: false,
+    },
     info: {
         id: null, //uuid
         title: null, //text
@@ -117,6 +126,7 @@ const INITIAL_STATE = {
         //     ],
         // }
     ],
+    rearrange_status: null,
     notes: {
         temp_data: {},
         selected_note: {},
@@ -143,6 +153,26 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
+        case SET_SOCKET_CONNECTION_STATUS: {
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_socket_connection: payload,
+                },
+            };
+        }
+
+        case SET_AGORA_CONNECTION_STATUS: {
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_agora_connection: payload,
+                },
+            };
+        }
+
         case SET_SPACE: {
             for (let key in payload.contents) {
                 payload.contents[key].is_follow = true;
@@ -230,18 +260,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             //check if the closing content is active content
             if (remainingContents.length > 0) {
-                if(payload == state.active_content) {
-                    activateContent = remainingContents[remainingContents.length-1].info.id;
+                if (payload == state.active_content) {
+                    activateContent = remainingContents[remainingContents.length - 1].info.id;
                 } else {
                     activateContent = state.active_content;
                 }
             }
-          
 
             return {
                 ...state,
                 contents: remainingContents,
-                active_content: activateContent
+                active_content: activateContent,
             };
         }
 
@@ -256,6 +285,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 active_content: INITIAL_STATE.active_content,
+            };
+        }
+
+        case SET_REARRANGE_STATUS: {
+            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
+            let rearrange_status = payload;
+            return {
+                ...state,
+                rearrange_status,
+            };
+        }
+
+        case RESET_REARRANGE_STATUS: {
+            return {
+                ...state,
+                rearrange_status: INITIAL_STATE.rearrange_status,
             };
         }
 
@@ -291,6 +336,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_CONTENT_CONTROL_PAN: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.info.id === payload.id);
+            if (!contents[idx]) return state;
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -693,17 +739,37 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case UPDATE_SPACE_SPLIT_SCREEN: {
+        case UPDATE_SPACE_SPLIT_SCREEN_RATIO: {
             return {
                 ...state,
                 space_option: {
-                    split_screen: payload,
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        ratio: payload,
+                    },
                 },
             };
         }
+
+        case UPDATE_SPACE_SPLIT_SCREEN_CONTENT: {
+            return {
+                ...state,
+                space_option: {
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        content: payload,
+                    },
+                },
+            };
+        }
+
         case REMOVE_SPACE_SPLIT_SCREEN: {
             let split_option = state.space_option;
             delete split_option['split_screen'];
+            return {
+                ...state,
+                space_option: split_option,
+            };
         }
 
         default:

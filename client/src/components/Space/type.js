@@ -1,7 +1,10 @@
 import * as ColorTypes from '../Common/Style/ColorType';
 import { convertHexToRGBA } from '../../utils/convertColor';
 
+// Space View
+
 export const QUICK_CAPTURE_TOOL = 'quick_capture';
+export const QUICK_NOTE_TOOL = 'note';
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
@@ -126,6 +129,8 @@ export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';
 export const AGORA_UID = 'agora_uid';
+export const AGORA_JOIN = 'agora_join';
+export const AGORA_JOINED = 'agora_joined';
 
 export const CONTENT_OPEN = 'content_open';
 export const CONTENT_OPENED = 'content_opened';
@@ -179,6 +184,10 @@ export const SCREEN_SHOT = 'screen_shot';
 export const SPLIT_SCREEN_UPDATE = 'split_screen_update';
 export const SPLIT_SCREEN_REMOVE = 'split_screen_remove';
 
+export const FIT_SIZE = 'fit_size';
+export const FIT_WIDTH = 'fit_width';
+export const FIT_HEIGHT = 'fit_height';
+
 // SplitViewer
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
@@ -195,3 +204,95 @@ export const CONTENT_TITLE = content => {
             return content.info.title;
     }
 };
+
+// Space List
+
+export const COLUMNS = [
+    {
+        id: 'title',
+        label: 'Title',
+        minWidth: 400,
+        width: '60%',
+        align: 'left',
+    },
+    {
+        id: 'company_name',
+        label: 'Company',
+        minWidth: 120,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Host',
+        minWidth: 40,
+        width: '10%',
+        align: 'center',
+    },
+    {
+        id: 'time_created',
+        label: 'Created at',
+        minWidth: 73,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'users',
+        label: 'Participants',
+        minWidth: 168,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '24px',
+        align: 'center',
+    },
+];
+
+export const CUSTOM_COLUMNS = [
+    {
+        id: 'title',
+        label: 'Project Name',
+        minWidth: 90,
+        width: '23%',
+        align: 'left',
+    },
+    {
+        id: 'attribute',
+        label: 'Attribute',
+        minWidth: 130,
+        width: '27%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Manager',
+        minWidth: 40,
+        width: '10%',
+        align: 'center',
+    },
+    {
+        id: 'time_created',
+        label: 'Created at',
+        minWidth: 73,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'users',
+        label: 'Participants',
+        minWidth: 168,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '24px',
+        align: 'center',
+    },
+];

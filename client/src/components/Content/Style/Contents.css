@@ -16,13 +16,26 @@
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    min-width: 768px;
+    min-width: 872px;
     transition: min-width 2s;
 }
 
 .ContentsPageLayout .DetailDrawerClose {
     min-width: 100%;
     transition: min-width .7s;
+}
+
+.ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
+    min-width: 1024px;
+}
+
+.ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
+    min-width: 704px;
+}
+
+.ContentsPageLayout .DetailDrawerOpen .CommonTableLayout .CommonTableHeader,
+.CommonTableCell {
+    white-space: nowrap;
 }
 
 .ContentsMainLayout .TitleBar {
@@ -32,6 +45,14 @@
     flex-direction: row;
     justify-content: space-between;
     margin-bottom: 1rem;
+}
+
+.ContentsPageLayout .DetailDrawerClose .TitleBar {
+    min-width: 1024px;
+}
+
+.ContentsPageLayout .DetailDrawerOpen .TitleBar {
+    min-width: 704px;
 }
 
 /* .ContentsMainLayout .TitleBar .ButtonContainer {
@@ -105,6 +126,7 @@
     background: #FFFFFF;
 
     border-left: 1px solid #E6E6E6;
+    z-index: 1001;
 }
 
 .ContentsPageLayout .DetailShow {
@@ -242,6 +264,10 @@
     max-height: 527px;
 }
 
+.ContentDetail .ContentDetailList .FileDetailTitle {
+    color: #4c4c4c;
+}
+
 .ContentDetail .ContentDetailList .FileDetail {
     border-top: 1px solid #E6E6E6;
 }
@@ -265,6 +291,11 @@
     display: flex;
     flex-direction: column;
     color: #B2B2B2;
+}
+
+.ContentDetail .ContentDetailList .FileAttribute {
+    color: #7f7f7f;
+    gap: 4px;
 }
 
 .ContentDetail .ContentDetailList .ContentDescription {
@@ -315,6 +346,14 @@
     margin-bottom: 1rem;
 }
 
+.ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
+    min-width: 1024px;
+}
+
+.ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {
+    min-width: 704px;
+}
+
 .ContentSearchBar .RightItem {
     display: flex;
     flex-direction: row;
@@ -346,10 +385,6 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
-
-.PrivacyIcon {
-    margin-top: 8px
 }
 
 /*End ContentTable*/
@@ -1063,7 +1098,7 @@
 
 @media (max-height: 820px) {
     .ContentsModalFrame {
-        height: 800px !important
+        height: 640px !important
     }
 
     .ContentsModalContent {

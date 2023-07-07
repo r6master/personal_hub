@@ -68,7 +68,7 @@ const UserRoleModal = props => {
                                         name={role.name}
                                         value={JSON.stringify(role)}
                                         onChange={handleRoleType}
-                                        checked={currentRole.id === role.id ? true : false}
+                                        checked={currentRole?.id === role?.id ? true : false}
                                     />
                                 }
                                 label={role.name}

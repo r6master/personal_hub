@@ -37,11 +37,11 @@ const AddNote = props => {
         if (!isSave) return;
         await axios.delete('/api/resource', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: editingNote.spaceContentId },
+            data: { id: editingNote.contentId },
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        dispatch(resetSpaceTempNote(editingNote.spaceContentId))
+        dispatch(resetSpaceTempNote(editingNote.contentId))
     };
 
     const handleSave = async () => {
@@ -71,15 +71,14 @@ const AddNote = props => {
             company_id: space.info.company_id,
             creator_id: currentUser.data.id,
             privacy_level: space.info.privacy_level,
-            space_content_id: editingNote.space_content_id,
+            space_content_id: editingNote.info.id,
             title: title,
             resource_id: editingNote.contentId,
             description: tmpData,
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        setIsSave(true);
-        dispatch(resetSpaceTempNote(editingNote.spaceContentId));
+        dispatch(resetSpaceTempNote(editingNote.contentId));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
 

@@ -135,13 +135,13 @@ module.exports = (app) => {
   app.post('/api/note_mention', AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
-      const { space_id, users } = req.body;
+      const { space_id, users, url } = req.body;
       let success_count = 0;
       const space = await query.get_space_by_id(space_id);
 
       for (let user of users) {
         await notification
-          .sendSpaceNoteMention(id, user, space.rows[0].title)
+          .sendSpaceNoteMention(id, user, space.rows[0].title, url)
           .then(() => {
             success_count++;
           });
