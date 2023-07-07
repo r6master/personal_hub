@@ -24,14 +24,14 @@ const CompanyUsage = () => {
     }, []);
 
     const handleSelect = element => {
-        setCompanyId(element.type);
+        setCompanyId(element.id);
         const startDate = new Date(
             Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), 1, 0, 0, 0),
         );
         const lastDate = new Date(
             Date.UTC(targetDate.getFullYear(), targetDate.getMonth() + 1, 0, 23, 59, 59),
         );
-        fetchUsageData(element.type, null, startDate.toUTCString(), lastDate.toUTCString());
+        fetchUsageData(element.id, null, startDate.toUTCString(), lastDate.toUTCString());
     };
 
     React.useEffect(async () => {
@@ -405,7 +405,7 @@ const CompanyUsage = () => {
             <div className="Content">
                 <div className="HeaderContainer">
                 <label className="Headings_H2 MainTitle">Company Usage</label>
-                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} defaultValue={companies.find(element => element.id === currentUser.company_id)} />
+                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} defaultValue={companyId} />
                 </div>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
