@@ -5,7 +5,7 @@ const firebase = require("../utils/firebase_transporter");
 
 const logger = require("./logger")("/utils/notification.js");
 
-const defaultEmailAddress = 'noreply@zinnotech.com';
+const defaultEmailAddress = process.env.MAIL_USER;
 
 async function sendPush(notification) {
     await firebase.sendPush(notification);
@@ -115,7 +115,7 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_na
 }
 
 
-async function sendHUBInvitation(senderCompanyName, receiverEmail, url) {
+async function sendHUBInvitation(senderCompanyName, receiverEmail) {
     const subject = 'zinnoSPACE invitation'
 
     try {
@@ -129,7 +129,7 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail, url) {
                 html: `
                     <p>${senderCompanyName} sent you an invitation to join zinnoSPACE.</p>
                     <p>Click the link below to create your account and get started.</p>
-                    <a href='${url}' style='text-decoration: none; color: white'>
+                    <a href='${config.server_address}' style='text-decoration: none; color: white'>
                     <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
                         GO TO zinnoSPACE
                     </button>
@@ -148,7 +148,7 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail, url) {
     }
 }
 
-async function sendEmailVerification(receiverEmail, token, url) {
+async function sendEmailVerification(receiverEmail, token) {
     const subject = 'Please verify your email for zinnoSPACE'
 
     try {
@@ -162,7 +162,7 @@ async function sendEmailVerification(receiverEmail, token, url) {
                 html: `
                     <p>We've received a request to verify your email account.</p>
                     <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
-                    <a href='${url}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>
+                    <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>
                     <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
                     VERIFY
                     </button>
@@ -181,7 +181,7 @@ async function sendEmailVerification(receiverEmail, token, url) {
     }
 }
 
-async function sendPasswordReset(receiverEmail, token, url) {
+async function sendPasswordReset(receiverEmail, token) {
     const subject = 'Please verify your email for zinnoSPACE'
 
     try {
@@ -195,7 +195,7 @@ async function sendPasswordReset(receiverEmail, token, url) {
                 html: `
                     <p>We've received a request to reset your password.</p>
                     <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
-                    <a href='${url}/api/reset_password?token=${token}' style='text-decoration: none;'>
+                    <a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
                     <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
                     </a>
                     <p>If you didn't ask to reset your password, you can discard this email.</p>
@@ -212,7 +212,7 @@ async function sendPasswordReset(receiverEmail, token, url) {
     }
 }
 
-async function sendSpaceNoteMention(senderID, receiverID, title, url) {
+async function sendSpaceNoteMention(senderID, receiverID, title) {
     const subject = 'zinnoSPACE note mention'
 
     try {
@@ -227,8 +227,7 @@ async function sendSpaceNoteMention(senderID, receiverID, title, url) {
                     from: defaultEmailAddress,
                     to: user.receiver.email,
                     html: `
-                    <p>${user.sender.first_name} ${user.sender.last_name} sent an mention.</p>
-                    <p>Press this button to move to that space.</p>		
+                    <p>${user.sender.first_name} ${user.sender.last_name} sent an mention.</p>	
                     <p>Space Title: ${title}</p>
                     <p>Thank you</p>
                     `

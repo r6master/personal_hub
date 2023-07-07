@@ -726,7 +726,7 @@ module.exports = (app) => {
         module_id
       );
 
-      if (module_name === 'glass') {
+      if (module_name !== 'glass') {
         return res.redirect(
           url.format({
             pathname: `/space/view`,

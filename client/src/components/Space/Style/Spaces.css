@@ -661,6 +661,17 @@
     .SpacesModalFrame .SpacesModalContent {
         max-height: 547px;
     }
+
+    .SpacesModalFrame .SpacesModalContent .TreeConatiner {
+        height: min-content;
+        max-height: 10.25rem;
+        overflow-y: auto;
+        -ms-overflow-style: none;
+    }
+
+    .SpacesModalFrame .SpacesModalContent .TreeConatiner::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 
