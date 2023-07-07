@@ -38,7 +38,7 @@ async function getSenderReceiverInfo(senderID, receiverID) {
 }
 
 async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_name, title, description, creator) {
-    const subject = 'zinnoVERSE Space invitation'
+    const subject = 'zinnoSPACE Space invitation'
 
     try {
         const user = await getSenderReceiverInfo(senderID, receiverID);
