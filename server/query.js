@@ -49,6 +49,10 @@ const query = {
     ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
+
+  remove_user_from_user_group_by_user_id: (user_id) =>
+    pool.query('DELETE FROM user_group WHERE user_id = $1', [user_id]),
+
   set_refresh_token: (email, token) =>
     pool.query(
       `
@@ -546,7 +550,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote
+    isExceptNote,
   }) => {
     return pool.query(
       `
@@ -652,7 +656,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote
+    isExceptNote,
   }) => {
     return pool.query(
       `
@@ -737,14 +741,14 @@ const query = {
     );
   },
 
-  get_space_assigned_groups:(space_id) =>
-  pool.query(
-    `SELECT group_id
+  get_space_assigned_groups: (space_id) =>
+    pool.query(
+      `SELECT group_id
     FROM space_group
     WHERE space_id = $1
     ORDER BY group_id;`,
-    [space_id]
-  ),
+      [space_id]
+    ),
 
   get_guide_list: ({
     user_id,
@@ -2900,6 +2904,13 @@ const query = {
     ),
   get_user_role_by_value: (key, value) =>
     pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
+
+  delete_user_role_by_value: (value) =>
+    pool.query(`delete from user_role where user_id=$1`, [value]),
+
+  get_user_role_by_value: (key, value) =>
+    pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
+
   get_company_default_role: (company_id) =>
     pool.query(
       'SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE',
