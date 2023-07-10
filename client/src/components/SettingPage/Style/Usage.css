@@ -248,6 +248,7 @@
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .On {
     border: 1px solid #E4E4EB;
     background: #F2F2F5;
+    cursor: pointer;
 }
 
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DateValue {
