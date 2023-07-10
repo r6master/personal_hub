@@ -87,6 +87,7 @@ const CustomDatePicker = props => {
                 popperClassName="CustomUsageCalendarPopper"
                 calendarClassName="CustomUsageCalendar"
                 monthClassName={() => 'Stylized_Caption1'}
+                wrapperClassName="CustomUsageWrapper"
             />
         </>
     );

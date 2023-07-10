@@ -102,7 +102,11 @@
 
 /* START Custom Date Picker */
 
-.UsageContainer .Content .MonthlyUsage .CustomUsageCalendar .CustomUsageCalendarPopper {
+.UsageContainer .Content .MonthlyUsage .CustomUsageWrapper {
+    height: 0;
+}
+
+.UsageContainer .Content .MonthlyUsage .CustomUsageCalendarPopper {
     padding-top: 8px;
 }
 
