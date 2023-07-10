@@ -2625,20 +2625,24 @@ const query = {
   },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
-      `
-      SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
+    `
+    SELECT coalesce(sum(time_stay)/60, 0) AS current,
         (
-        SELECT distinct PL.max_streaming 
-        FROM plan_company AS PC
-        JOIN plan AS PL
-          ON PC.plan_id = PL.id
-        WHERE PC.company_id = $1
+            SELECT distinct PL.max_streaming 
+            FROM plan_company AS PC
+            JOIN plan AS PL
+            ON PC.plan_id = PL.id
+            WHERE PC.company_id = $1
         ) AS max
-      FROM space_stream AS SS
-      JOIN space AS SP
-        ON SS.space_id = SP.id
-      WHERE SP.company_id = $1
-        AND SS.time_start >= $2 AND SS.time_finish <= $3
+    FROM (
+        SELECT SP.id AS space_id,
+            CASE WHEN SU.time_exit IS NULL THEN EXTRACT(EPOCH FROM($3 - SU.time_entry)) ELSE EXTRACT(EPOCH FROM(SU.time_exit - SU.time_entry)) END AS time_stay
+        FROM space_users AS SU
+        JOIN space AS SP
+            ON SP.id = SU.space_id
+        WHERE SP.company_id = $1
+            AND SU.time_entry >= $2 AND (SU.time_exit <= $3 OR (SU.time_exit IS NULL AND SU.time_entry <= $3))
+    ) AS INNER_TABLE
       `,
       [company_id, start, end]
     ),

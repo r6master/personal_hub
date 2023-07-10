@@ -14,7 +14,7 @@ import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 import Camera from '../../Common/Icon/Camera';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentCut from '../../Common/Icon/ContentCut';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
@@ -786,7 +786,7 @@ const ContentUploadModal = props => {
                         ) : (
                             <>
                                 <span className="Caption1 FileSize">
-                                    {numberFormatter(infoFile.size, 1)}
+                                    {formatDiskSize(infoFile.size, 1)}
                                 </span>
                                 <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
                                     <CrossSmall size={24} color={'#B2B2B2'} />
@@ -832,7 +832,7 @@ const ContentUploadModal = props => {
                 </div>
 
                 <span className="FileName Body1">{fileName}</span>
-                <span className="Caption1 FileSize">{numberFormatter(contentData.size, 2)}</span>
+                <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
                 <div className="RemoveFileButton" onClick={resetFileData}>
                     <CrossSmall size={24} color={'#B2B2B2'} />
                 </div>

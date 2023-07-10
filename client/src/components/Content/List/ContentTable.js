@@ -9,7 +9,7 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
@@ -260,7 +260,7 @@ const ContentTable = props => {
                     </div>
                 );
             case 'size':
-                let size = numberFormatter(content['size'], 1);
+                let size = formatDiskSize(content['size'], 1);
                 return (
                     <div className="ContentSize">
                         <span className="Body1">{size != '0 B' ? size : '-'}</span>
