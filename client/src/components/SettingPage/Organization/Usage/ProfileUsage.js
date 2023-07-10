@@ -6,8 +6,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import numberFormatter from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import CustomDatePicker from './CustomDatePicker';
 
 const ProfileUsage = () => {
     const dispatch = useDispatch();
@@ -26,7 +25,7 @@ const ProfileUsage = () => {
         const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
 
         fetchPersonalUsageData(currentUser.id, startDate.toUTCString(), lastDate.toUTCString());
-    }, []);
+    }, [currentUser]);
 
     const fetchPersonalUsageData = async (user_id, startDate, lastDate) => {
         const request = await axios.get(
@@ -146,7 +145,7 @@ const ProfileUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            result.push(<div key={`${currentUser.id} ${item.title}`}>{renderItemBox(item)}</div>);
         }
         return result;
     };
@@ -203,7 +202,7 @@ const ProfileUsage = () => {
             items.push(<>{renderItemBox(item)}</>);
         }
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.id}-boxContainer`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
@@ -291,25 +290,22 @@ const ProfileUsage = () => {
                 <label className="Headings_H2 MainTitle">Usage</label>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
-                    <div className="Content">{renderCurrentUsage()}</div>
+                    <div className="Content ContentList">{renderCurrentUsage()}</div>
                 </div>
                 <div className="MonthlyUsage">
-                    <label className="Headings_H5 MainTitle">Monthly Usage</label>
-                    <div>
-                        <DatePicker
-                            selected={targetDate}
-                            onChange={date => handleDateChange(date)}
-                            dateFormat="MM/yyyy"
-                            showMonthYearPicker
-                        />
+                    <div className="HeaderContainer">
+                        <label className="Headings_H5 MainTitle">Monthly Usage</label>
+                        <div>
+                            <CustomDatePicker onChange={handleDateChange} value={targetDate} />
+                        </div>
                     </div>
                     <div className="SummaryContainer">
                         <label className="Headings_H6 SubTitle">Summary</label>
-                        <div className="Content">{renderMonthlyUsage()}</div>
+                        <div className="Content ContentList">{renderMonthlyUsage()}</div>
                     </div>
                     <div className="SpaceUsageGraph">
                         <label className="Headings_H6 SubTitle">Space Usage Graph</label>
-                        <div className="Content" ref={ref}></div>
+                        <div className="Content ContentList" ref={ref}></div>
                     </div>
                 </div>
             </div>
