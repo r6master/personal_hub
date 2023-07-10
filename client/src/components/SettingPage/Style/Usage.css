@@ -225,10 +225,6 @@
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer {
     height: 40px;
     box-sizing: border-box;
-    -webkit-transition:all 0.3s ease; 
-    -moz-transition:all 0.3s ease; 
-    -o-transition:all 0.3s ease; 
-    transition:all 0.3s ease;
 }
 
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .CalendarBox {
@@ -260,12 +256,18 @@
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOn {
     display: flex;
     transition: all ease 0.5s;
+    -webkit-transition: all ease 0.5s;
+    -moz-transition: all ease 0.5s;
+    -o-transition: all ease 0.5s;
     transform: rotate(-180deg);
 }
 
 .UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOff {
     display: flex;
     transition: all ease 0.5s;
+    -webkit-transition: all ease 0.5s;
+    -moz-transition: all ease 0.5s;
+    -o-transition: all ease 0.5s;
 }
 
 /* END Custom Date Picker */
