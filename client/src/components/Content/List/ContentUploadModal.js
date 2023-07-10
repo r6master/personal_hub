@@ -760,7 +760,7 @@ const ContentUploadModal = props => {
     //// Rendering ////
     const renderVideoOptions = (
         <div className="VideoOptions">
-            <button
+            {/* <button
                 className="ButtonText4 CapturingButton BoxStyle"
                 onClick={() => {
                     if (contentData.blob) setIsAutoCut(!isAutoCut);
@@ -771,8 +771,8 @@ const ContentUploadModal = props => {
                     Use Auto Cut
                 </div>
                 <ChevronBoldRight size={16} color="#000000" />
-            </button>
-            <hr className="VideoOptionsDivider" />
+            </button> */}
+            {/* <hr className="VideoOptionsDivider" /> */}
             {infoFile.name && infoFile.size ? (
                 <div className="FileInfo">
                     <div className="FileIcon">

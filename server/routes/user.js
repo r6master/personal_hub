@@ -64,6 +64,19 @@ module.exports = app => {
     }
   });
 
+  app.put('/api/unsuspend_user', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.unban_user(req.body.id);
+      logger.info(`User unsuspended: ${req.body.id}`);
+      return res
+        .status(201)
+        .send({is_success:true, message: 'User has been successfully unbanned' });
+    } catch (err) {
+      logger.error(`Error while suspending user: ${err}`);
+      return res.status(200).send({is_success:false, message:err.message});
+    }
+  });
+
   app.get('/api/personal_access_log', AUTHENTICATE, async (req, res) => {
     let {
       user_id,

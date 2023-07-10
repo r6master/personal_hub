@@ -20,10 +20,9 @@ if (process.env.MAIL_TYPE === 'smtp') {
     host: process.env.MAIL_HOST,
     secure: false,
     port: process.env.MAIL_PORT,
-    auth: {
-      user: process.env.MAIL_USER,
-      pass: process.env.MAIL_PASSWORD,
-    },
+    tls:{
+      rejectUnauthorize:false
+  },
   });
 } else {
   transporter = nodemailer.createTransport({
