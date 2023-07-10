@@ -1,5 +1,5 @@
 import * as React from 'react';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatNumber } from '../../../utils/numberFormatter';
 import '../Style/Common.css';
 import {
     Box,
@@ -119,7 +119,7 @@ function Table(props) {
                     <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
                         {isNaN(item[column.id]) || column.id === 'title' || !item[column.id]
                             ? item[column.id]
-                            : numberFormatter(item[column.id], 1)}
+                            : formatNumber(item[column.id], 1)}
                     </TableCell>
                 );
         }

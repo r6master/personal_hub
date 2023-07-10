@@ -4,7 +4,7 @@ import '../../Style/Usage.css';
 import { BorderLinearRedProgress, BorderLinearBlueProgress } from '../../Style/UsageStyle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
-import numberFormatter from '../../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
 import CustomDatePicker from './CustomDatePicker';
 
@@ -87,10 +87,10 @@ const ProfileUsage = () => {
                     (personalData.storage.current / personalData.storage.max) * 100,
                 )}%`,
                 value: (personalData.storage.current / personalData.storage.max) * 100,
-                description: `${numberFormatter(
+                description: `${formatDiskSize(
                     personalData.storage.current,
                     1,
-                )} of ${numberFormatter(personalData.storage.max, 1)} used`,
+                )} of ${formatDiskSize(personalData.storage.max, 1)} used`,
             });
         } else {
             data.push({

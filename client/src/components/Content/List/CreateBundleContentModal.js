@@ -17,7 +17,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ChevronRight from '../../Common/Icon/ChevronRight';
 import ContentSearch from './ContentSearch';
 import { useDispatch, useSelector } from 'react-redux';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 
@@ -445,7 +445,7 @@ const CreateBundleContentModal = props => {
                                                     style={{ color: '#7f7f7f' }}
                                                 >
                                                     {content.size &&
-                                                        numberFormatter(content.size, 1)}
+                                                        formatDiskSize(content.size, 1)}
                                                 </label>
                                             )}
                                         </div>
