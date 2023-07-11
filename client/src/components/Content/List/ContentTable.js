@@ -95,7 +95,7 @@ const ContentTable = props => {
                 sub_resource,
                 title: newTitle,
                 description,
-                privacy_level,
+                privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
                 version,
                 thumbnail: thumbnailBlob,
                 is_edit_thumbnail: false,
@@ -263,7 +263,7 @@ const ContentTable = props => {
                 let size = formatDiskSize(content['size'], 1);
                 return (
                     <div className="ContentSize">
-                        <span className="Body1">{size != '0 B' ? size : '-'}</span>
+                        <span className="Body1">{content['size'] ? size : '-'}</span>
                     </div>
                 );
 
