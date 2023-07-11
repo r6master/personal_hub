@@ -10,6 +10,20 @@ import ChevronRight from '../../../Common/Icon/ChevronRight';
 const CustomDatePicker = props => {
     const { onChange, value } = props;
     const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
+    const ref = React.useRef(null);
+
+    const handleClickOutside = (event) => {
+        if (ref.current && !ref.current.contains(event.target)) {
+            setIsCalendarOpen(false);
+        }
+    };
+
+    React.useEffect(() => {
+        document.addEventListener('click', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true);
+        };
+    }, []);
 
     const handleDateChange = newValue => {
         setIsCalendarOpen(false);
@@ -70,7 +84,7 @@ const CustomDatePicker = props => {
     );
 
     return (
-        <>
+        <div ref={ref}>
             {CustomInput()}
             <DatePicker
                 open={isCalendarOpen}
@@ -89,7 +103,7 @@ const CustomDatePicker = props => {
                 monthClassName={() => 'Stylized_Caption1'}
                 wrapperClassName="CustomUsageWrapper"
             />
-        </>
+        </div>
     );
 };
 
