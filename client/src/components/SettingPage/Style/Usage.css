@@ -110,6 +110,11 @@
     padding-top: 8px;
 }
 
+.UsageContainer .Content .MonthlyUsage .CustomUsageCalendarPopper[data-placement^=top] {
+    padding-bottom: 0px;
+    margin-bottom: 46px;
+}
+
 .UsageContainer .Content .MonthlyUsage .CustomUsageCalendar {
     width: 334px;
     height: 334px;
