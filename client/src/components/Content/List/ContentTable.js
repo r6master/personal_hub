@@ -95,7 +95,7 @@ const ContentTable = props => {
                 sub_resource,
                 title: newTitle,
                 description,
-                privacy_level,
+                privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
                 version,
                 thumbnail: thumbnailBlob,
                 is_edit_thumbnail: false,
