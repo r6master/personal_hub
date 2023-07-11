@@ -10,6 +10,7 @@ const keys = require("../../config/keys");
 module.exports = app => {
     app.post("/api/signup", async (req, res, next) => {
         let { email, password, first_name, last_name } = req.body;
+        let { company_id } = req.query;
 
         if(!email){
             return res.status(200).send({
@@ -53,7 +54,8 @@ module.exports = app => {
                         email,
                         hash,
                         first_name,
-                        last_name
+                        last_name,
+                        company_id
                     );
 
                     logger.info(`New account created: ${email}`);
