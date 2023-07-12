@@ -3325,17 +3325,17 @@ const query = {
     page,
     limit,
     status,
-    keyword
+    keyword,
+    space_id,
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
         FROM
         (
           SELECT 
             distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
             UL.time_access, FT.name AS module_name,
-            US.company_id,
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
@@ -3354,6 +3354,7 @@ const query = {
               ON UR.role_id = R.id
           WHERE 1=1
             ${company_id ? `AND US.company_id = '${company_id}'` : ''}
+            ${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id in ('${space_id}') AND time_exit IS NULL)` : ''}
             ${
               status === 'active'
                 ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'

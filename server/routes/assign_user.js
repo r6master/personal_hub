@@ -37,7 +37,7 @@ module.exports = (app) => {
   });
 
   app.get('/api/company_user', AUTHENTICATE, async (req, res) => {
-    let { company_id, status, keyword, sort_key, sort_order, page, limit } =
+    let { company_id, status, keyword, sort_key, sort_order, page, limit, space_id } =
       req.query;
 
     try {
@@ -49,6 +49,7 @@ module.exports = (app) => {
       sort_key = apiFilter.validateSortKey('user', sort_key);
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
+      space_id =  apiFilter.validateFilter(space_id, false);
 
       const total_count = await query.get_company_user_count(
         company_id,
@@ -62,7 +63,8 @@ module.exports = (app) => {
         page,
         limit,
         status,
-        keyword
+        keyword,
+        space_id,
       );
 
       for (let key in users.rows) {
