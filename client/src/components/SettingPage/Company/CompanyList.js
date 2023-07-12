@@ -177,11 +177,11 @@ const CompanyList = props => {
         const handleRemoveCompanyModal = () => {
             setModelMessage({
                 isOpen: true,
-                title: 'Remove Company',
+                title: 'Delete Company',
                 message: (
                     <>
                         <WarningAmberIcon fontSize="small" color="warning" />
-                        <label>Do you really want to remove?</label>
+                        <label>Do you really want to delete?</label>
                     </>
                 ),
                 onClick: () => handleRemoveCompany(company),

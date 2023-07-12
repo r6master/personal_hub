@@ -113,10 +113,10 @@ const SignIn = props => {
                     }
                     window.location.href = '/';
                 } else {
-                    if (message === 'Email is not verified') {
+                    if (message.toLowerCase().includes('email')) {
                         setIsVerificationModalVisible(true);
                         setUnVerifiedEmail(email);
-                    } else if (message === 'Your account has been suspended') {
+                    } else if (message.toLowerCase().includes('suspend')) {
                         setIsSuspendedModalVisible(true);
                     } else if (message === 'Accessible module and connected module does not match') {
                         this.setState({
