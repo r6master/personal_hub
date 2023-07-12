@@ -3329,12 +3329,13 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name
         FROM
         (
           SELECT 
             distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
             UL.time_access, FT.name AS module_name,
+            US.company_id,
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,

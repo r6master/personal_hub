@@ -94,17 +94,6 @@ const CompanyInformation = props => {
         });
     };
 
-    // const handleChangeThumbnail = async event => {
-    //     setIsSave(true);
-    //     setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
-    //     setValues({
-    //         ...values,
-    //         is_logo_changed: true,
-    //         blob: await getBase64Async(event.target.files[0]),
-    //     });
-
-    // };
-
     const handleLogoEditorOpen = () => {
         setIsEditLogo(!isEditLogo);
     };
@@ -334,7 +323,7 @@ const CompanyInformation = props => {
                         <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 planID={values.plan_id}
                                 onClick={(prop, value) => {
                                     handleInputChange(prop)({ target: { value: value } });
@@ -343,7 +332,7 @@ const CompanyInformation = props => {
                         </div>
                         <div className="DatePicker">
                             <DatePicker
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="From"
                                 selected={values.time_from}
                                 onChange={date => {
@@ -354,7 +343,7 @@ const CompanyInformation = props => {
                             />
                             <label className="SmallTitle"> ~ </label>
                             <DatePicker
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="To"
                                 selected={values.time_to}
                                 onChange={date => {

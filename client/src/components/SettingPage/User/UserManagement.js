@@ -610,7 +610,7 @@ const UserManagement = () => {
                         onClose={handleCloseRoleModal}
                         onConfirm={handleNotificationOpen}
                         user={user}
-                        companyId={searchParam.company_id}
+                        companyId={user.company_id}
                     />
                 )}
                 <Notification
