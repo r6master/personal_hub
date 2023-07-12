@@ -14,7 +14,7 @@ import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 import Camera from '../../Common/Icon/Camera';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentCut from '../../Common/Icon/ContentCut';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
@@ -760,7 +760,7 @@ const ContentUploadModal = props => {
     //// Rendering ////
     const renderVideoOptions = (
         <div className="VideoOptions">
-            <button
+            {/* <button
                 className="ButtonText4 CapturingButton BoxStyle"
                 onClick={() => {
                     if (contentData.blob) setIsAutoCut(!isAutoCut);
@@ -771,8 +771,8 @@ const ContentUploadModal = props => {
                     Use Auto Cut
                 </div>
                 <ChevronBoldRight size={16} color="#000000" />
-            </button>
-            <hr className="VideoOptionsDivider" />
+            </button> */}
+            {/* <hr className="VideoOptionsDivider" /> */}
             {infoFile.name && infoFile.size ? (
                 <div className="FileInfo">
                     <div className="FileIcon">
@@ -786,7 +786,7 @@ const ContentUploadModal = props => {
                         ) : (
                             <>
                                 <span className="Caption1 FileSize">
-                                    {numberFormatter(infoFile.size, 1)}
+                                    {formatDiskSize(infoFile.size, 1)}
                                 </span>
                                 <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
                                     <CrossSmall size={24} color={'#B2B2B2'} />
@@ -832,7 +832,7 @@ const ContentUploadModal = props => {
                 </div>
 
                 <span className="FileName Body1">{fileName}</span>
-                <span className="Caption1 FileSize">{numberFormatter(contentData.size, 2)}</span>
+                <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
                 <div className="RemoveFileButton" onClick={resetFileData}>
                     <CrossSmall size={24} color={'#B2B2B2'} />
                 </div>
@@ -847,7 +847,8 @@ const ContentUploadModal = props => {
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
-                value={contentData.type}
+                value={contentType ? contentType.find(el => el.type === contentData.type) : null}
+                isHideAll={true}
             />
             {!fileSelectDisabled ? (
                 <label htmlFor="contained-button-file">
@@ -928,8 +929,9 @@ const ContentUploadModal = props => {
                         title={'Privacy Level'}
                         optionType={'privacy_level'}
                         item={privacyLevelItemList}
-                        value={contentData.privacy_level ? contentData.privacy_level : null}
+                        value={contentData.privacy_level ? privacyLevelItemList.find(el => el.type == contentData.privacy_level) : null}
                         onChange={handleChangePrivacyLevel}
+                        isHideAll={true}
                     />
                     {contentData.privacy_level_description ? (
                         <span className="Caption1 PrivacyLevelDescription">

@@ -4,12 +4,11 @@ import '../../Style/Usage.css';
 import { BorderLinearRedProgress, BorderLinearBlueProgress } from '../../Style/UsageStyle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
-import numberFormatter from '../../../../utils/numberFormatter';
+import { formatDiskSize, formatNumber } from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import { setCompanies, resetCompanyUsageData } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
+import CustomDatePicker from './CustomDatePicker';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
@@ -134,19 +133,19 @@ const CompanyUsage = () => {
                 title: 'Storage',
                 data: `${Math.round(
                     (companyData.storage.current / companyData.storage.max) * 100,
-                )}%`,
+                )} %`,
                 value: (companyData.storage.current / companyData.storage.max) * 100,
-                description: `${numberFormatter(
+                description: `${formatDiskSize(
                     companyData.storage.current,
                     1,
-                )} of ${numberFormatter(companyData.storage.max, 1)} used`,
+                )} out of ${formatDiskSize(companyData.storage.max, 1)} used`,
             });
         } else {
             data.push({
                 title: 'Storage',
-                data: `0%`,
+                data: `0 %`,
                 value: 0,
-                description: `0 of 0 used`,
+                description: `0 out of 0 used`,
             });
         }
         if (
@@ -157,18 +156,18 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Streaming',
-                data: `${Math.round(companyData.streaming.current)}min`,
+                data: `${formatNumber(companyData.streaming.current)} min`,
                 value: (companyData.streaming.current / companyData.streaming.max) * 100,
-                description: `${companyData.streaming.max - companyData.streaming.current}min of ${
-                    companyData.streaming.max
-                } min left`,
+                description: `${formatNumber(companyData.streaming.current)} min out of ${
+                    formatNumber(companyData.streaming.max)
+                } min streamed`,
             });
         } else {
             data.push({
                 title: 'Streaming',
-                data: `0min`,
+                data: `0 min`,
                 value: 0,
-                description: `0min of 0min left`,
+                description: `0 min out of 0 min streamed`,
             });
         }
         if (
@@ -179,35 +178,35 @@ const CompanyUsage = () => {
         ) {
             data.push({
                 title: 'Content',
-                data: `${Math.round(companyData.content.current)}ea`,
+                data: `${formatNumber(companyData.content.current)} ea`,
                 value: (companyData.content.current / companyData.content.max) * 100,
-                description: `${companyData.content.current}ea of ${companyData.storage.max}ea used`,
+                description: `${formatNumber(companyData.content.current)}ea out of ${formatNumber(companyData.storage.max)}ea used`,
             });
         } else {
             data.push({
                 title: 'Content',
-                data: `0ea`,
+                data: `0 ea`,
                 value: 0,
-                description: `0ea of 0 ea`,
+                description: `0ea out of 0 ea`,
             });
         }
         if (companyData && companyData.user && companyData.user.current && companyData.user.max) {
             data.push({
                 title: 'User',
-                data: `${Math.round(companyData.user.current)}ea`,
+                data: `${formatNumber(companyData.user.current)} users`,
                 value: (companyData.user.current / companyData.user.max) * 100,
-                description: `${companyData.user.current}ea of ${companyData.user.max}ea used`,
+                description: `${formatNumber(companyData.user.current)}out of ${formatNumber(companyData.user.max)} used`,
             });
         } else {
             data.push({
                 title: 'User',
-                data: `0ea`,
+                data: `0 user`,
                 value: 0,
-                description: `0ea of 0 ea`,
+                description: `0 out of 0`,
             });
         }
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            result.push(<div key={`${currentUser.company_id} ${item.title}`}>{renderItemBox(item)}</div>);
         }
         return result;
     };
@@ -216,12 +215,9 @@ const CompanyUsage = () => {
         let result = [];
         let data = [];
         if (companyData && companyData.space && companyData.space.total_count) {
-            const n1 = Math.round(companyData.space.total_count);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
             data.push({
                 title: 'Total created spaces',
-                data: `${cn1}`,
+                data: `${formatNumber(companyData.space.total_count)}`,
             });
         } else {
             data.push({
@@ -231,12 +227,9 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.total_users_count) {
-            const n1 = Math.round(companyData.space.total_users_count);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
             data.push({
                 title: 'Total Users',
-                data: `${cn1}`,
+                data: `${formatNumber(companyData.space.total_users_count)}`,
             });
         } else {
             data.push({
@@ -246,12 +239,9 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.sum) {
-            const n1 = Math.round(companyData.space.sum);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
             data.push({
                 title: 'Total Streaming',
-                data: `${cn1}min`,
+                data: `${formatNumber(companyData.space.sum)}min`,
             });
         } else {
             data.push({
@@ -261,12 +251,9 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.avg) {
-            const n1 = Math.round(companyData.space.avg);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
             data.push({
                 title: 'Average duration/space',
-                data: `${cn1}min`,
+                data: `${formatNumber(companyData.space.avg)} min`,
             });
         } else {
             data.push({
@@ -276,12 +263,9 @@ const CompanyUsage = () => {
         }
 
         if (companyData && companyData.space && companyData.space.day_users_count_avg) {
-            const n1 = Math.round(companyData.space.day_users_count_avg);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
             data.push({
                 title: 'Average user/day',
-                data: `${cn1}`,
+                data: `${formatNumber(companyData.space.day_users_count_avg)}`,
             });
         } else {
             data.push({
@@ -297,14 +281,14 @@ const CompanyUsage = () => {
         }
 
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-1row`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
             </div>,
         );
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-2row`}>
                 {items[3]}
                 {items[4]}
             </div>,
@@ -403,30 +387,29 @@ const CompanyUsage = () => {
 
     return (
         <div className="UsageContainer">
-            <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
             <div className="Content">
+                <div className="HeaderContainer">
                 <label className="Headings_H2 MainTitle">Company Usage</label>
+                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} defaultValue={companyId} />
+                </div>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
-                    <div className="Content">{renderCurrentUsage()}</div>
+                    <div className="Content ContentList">{renderCurrentUsage()}</div>
                 </div>
                 <div className="MonthlyUsage">
-                    <label className="Headings_H5 MainTitle">Monthly Usage</label>
-                    <div>
-                        <DatePicker
-                            selected={targetDate}
-                            onChange={date => handleDateChange(date)}
-                            dateFormat="MM/yyyy"
-                            showMonthYearPicker
-                        />
+                    <div className="HeaderContainer">
+                        <label className="Headings_H5 MainTitle">Monthly Usage</label>
+                        <div>
+                            <CustomDatePicker onChange={handleDateChange} value={targetDate} />
+                        </div>
                     </div>
                     <div className="SummaryContainer">
                         <label className="Headings_H6 SubTitle">Summary</label>
-                        <div className="Content">{renderMonthlyUsage()}</div>
+                        <div className="Content ContentList">{renderMonthlyUsage()}</div>
                     </div>
                     <div className="SpaceUsageGraph">
                         <label className="Headings_H6 SubTitle">Space Usage Graph</label>
-                        <div className="Content" ref={ref}></div>
+                        <div className="Content ContentList" ref={ref}></div>
                     </div>
                 </div>
             </div>

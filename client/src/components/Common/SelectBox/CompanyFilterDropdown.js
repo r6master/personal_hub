@@ -1,8 +1,5 @@
 import * as React from 'react';
-import TextField from '@mui/material/TextField';
-import { Autocomplete } from '@mui/material';
-import { CompanyListStyle } from '../Style/CommonComponentStyle';
-import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
+import BaseSelectBox from '../SelectBox/BaseFrameV2';
 import { setCompanies, resetCompanies } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkTokenExpire } from '../../../utils/auth';
@@ -35,30 +32,17 @@ const CompanyFilterDropdown = props => {
         }
     };
 
-    const handleClick = (event, value) => {
-        if (value === null) return;
-        onChange(value);
-    };
-
     return (
         <>
             {companies && companies.length > 0 && isSystemAdmin && (
-                <Autocomplete
-                    disablePortal
-                    size="small"
-                    id="combo-box-demo"
-                    options={companies}
-                    getOptionLabel={option => option.name}
-                    defaultValue={
-                        defaultValue
-                            ? companies.find(element => element.id === defaultValue)
-                            : companies[0]
-                    }
-                    disableClearable={true}
-                    popupIcon={<KeyboardArrowDownOutlinedIcon />}
-                    onChange={handleClick}
-                    style={CompanyListStyle}
-                    renderInput={params => <TextField {...params} label={'Company'} />}
+                <BaseSelectBox
+                    title="Company"
+                    item={companies}
+                    value={defaultValue
+                        ? companies.find(element => element.id === defaultValue)
+                        : companies[0]}
+                    onChange={onChange}
+                    isHideAll={true}
                 />
             )}
         </>

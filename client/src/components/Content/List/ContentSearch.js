@@ -33,7 +33,7 @@ function ContentsSearch(props) {
     });
 
     useEffect(() => {
-        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
+        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle' && element.type !== 'note'));
     }, []);
 
     useEffect(() => {

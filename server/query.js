@@ -49,6 +49,10 @@ const query = {
     ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
+
+  remove_user_from_user_group_by_user_id: (user_id) =>
+    pool.query('DELETE FROM user_group WHERE user_id = $1', [user_id]),
+
   set_refresh_token: (email, token) =>
     pool.query(
       `
@@ -546,7 +550,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote
+    isExceptNote,
   }) => {
     return pool.query(
       `
@@ -652,7 +656,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote
+    isExceptNote,
   }) => {
     return pool.query(
       `
@@ -737,14 +741,14 @@ const query = {
     );
   },
 
-  get_space_assigned_groups:(space_id) =>
-  pool.query(
-    `SELECT group_id
+  get_space_assigned_groups: (space_id) =>
+    pool.query(
+      `SELECT group_id
     FROM space_group
     WHERE space_id = $1
     ORDER BY group_id;`,
-    [space_id]
-  ),
+      [space_id]
+    ),
 
   get_guide_list: ({
     user_id,
@@ -2621,20 +2625,24 @@ const query = {
   },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
-      `
-      SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
+    `
+    SELECT coalesce(sum(time_stay)/60, 0) AS current,
         (
-        SELECT distinct PL.max_streaming 
-        FROM plan_company AS PC
-        JOIN plan AS PL
-          ON PC.plan_id = PL.id
-        WHERE PC.company_id = $1
+            SELECT distinct PL.max_streaming 
+            FROM plan_company AS PC
+            JOIN plan AS PL
+            ON PC.plan_id = PL.id
+            WHERE PC.company_id = $1
         ) AS max
-      FROM space_stream AS SS
-      JOIN space AS SP
-        ON SS.space_id = SP.id
-      WHERE SP.company_id = $1
-        AND SS.time_start >= $2 AND SS.time_finish <= $3
+    FROM (
+        SELECT SP.id AS space_id,
+            CASE WHEN SU.time_exit IS NULL THEN EXTRACT(EPOCH FROM($3 - SU.time_entry)) ELSE EXTRACT(EPOCH FROM(SU.time_exit - SU.time_entry)) END AS time_stay
+        FROM space_users AS SU
+        JOIN space AS SP
+            ON SP.id = SU.space_id
+        WHERE SP.company_id = $1
+            AND SU.time_entry >= $2 AND (SU.time_exit <= $3 OR (SU.time_exit IS NULL AND SU.time_entry <= $3))
+    ) AS INNER_TABLE
       `,
       [company_id, start, end]
     ),
@@ -2900,6 +2908,13 @@ const query = {
     ),
   get_user_role_by_value: (key, value) =>
     pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
+
+  delete_user_role_by_value: (value) =>
+    pool.query(`delete from user_role where user_id=$1`, [value]),
+
+  get_user_role_by_value: (key, value) =>
+    pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
+
   get_company_default_role: (company_id) =>
     pool.query(
       'SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE',

@@ -678,6 +678,8 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
+        const contentType = space.contents.find(element => element.info.id === space.active_content)?.info.type;
+        const isBundleContent = contentType === 'bundle' ? true : false
         return (
             <div
                 className={
@@ -747,15 +749,15 @@ const Space = props => {
                                 disabled={
                                     space.controller !== currentUser.data.id ||
                                     space.contents?.length === 0 ||
-                                    isSplitView ||
-                                    isQuickCapturing.current === true
+                                    isSplitView || 
+                                    isQuickCapturing.current === true || isBundleContent
                                 }
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
                                             space.controller !== currentUser.data.id ||
                                             space.contents?.length === 0 ||
-                                            isSplitView
+                                            isSplitView || isBundleContent
                                                 ? '0.6'
                                                 : null
                                         }

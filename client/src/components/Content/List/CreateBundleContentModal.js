@@ -17,7 +17,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ChevronRight from '../../Common/Icon/ChevronRight';
 import ContentSearch from './ContentSearch';
 import { useDispatch, useSelector } from 'react-redux';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 
@@ -445,7 +445,7 @@ const CreateBundleContentModal = props => {
                                                     style={{ color: '#7f7f7f' }}
                                                 >
                                                     {content.size &&
-                                                        numberFormatter(content.size, 1)}
+                                                        formatDiskSize(content.size, 1)}
                                                 </label>
                                             )}
                                         </div>
@@ -469,7 +469,7 @@ const CreateBundleContentModal = props => {
                                             onChange={e => handleChangeSelectContent(e, content)}
                                             value={editContent.description}
                                         />
-                                        <span className="Caption1 WordCount">{`${editContent.description.length} / 150`}</span>
+                                        <span className="Caption1 WordCount">{`${editContent.description ? editContent.description.length : 0} / 150`}</span>
                                         <div className="ExtensionButtonContainer">
                                             <button
                                                 className="ExtensionCancelBtn"
@@ -533,8 +533,9 @@ const CreateBundleContentModal = props => {
                 <BaseSelectBox
                     title={'Privacy level'}
                     item={privacyLevelItemList}
-                    value={values.privacy_level ? values.privacy_level.type : null}
+                    value={privacyLevelItemList ? privacyLevelItemList.find(el => el.type == values.privacy_level) : null}
                     onChange={handleChangePrivacyLevel}
+                    isHideAll={true}
                 />
                 {values.privacy_level ? (
                     <div className="Caption1 PrivacyLevelDescription">
