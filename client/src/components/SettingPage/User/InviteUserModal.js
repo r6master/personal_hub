@@ -19,10 +19,10 @@ function InviteUserModal(props) {
     const [ErrorMessage, setErrorMessage] = React.useState('');
     const [keyword, setKeyword] = React.useState('');
 
-    React.useEffect(()=>{
+    React.useEffect(() => {
         resetData();
-        setKeyword('')
-    },[isOpen])
+        setKeyword('');
+    }, [isOpen]);
 
     const resetData = () => {
         setErrorMessage(``);
@@ -36,7 +36,7 @@ function InviteUserModal(props) {
     };
 
     const handleChange = event => {
-        setKeyword(event.target.value)
+        setKeyword(event.target.value);
     };
 
     const handleAddInviteList = e => {
@@ -50,20 +50,44 @@ function InviteUserModal(props) {
             if (regex.test(e.target.value)) {
                 setInviteList([...inviteList, e.target.value]);
             }
-            setKeyword('')
+            setKeyword('');
         }
         resetData();
     };
 
-    const handleSendMail = () => {
+    const handleSendMail = async () => {
+        let result = [];
         let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
         if (!isMultiUserMode) {
             if (regex.test(keyword)) {
+                result.push(keyword);
             } else {
                 setErrorMessage(`Can not invite with wrong email address,
                 Please input correct email address`);
+                resetData();
+                onClose();
+                return;
             }
+        } else {
+            result = inviteList;
         }
+
+        const request = await axios.put(
+            '/api/invite_user',
+            {
+                company_id: companyId,
+                receiver: result,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, message } = request.data;
+        if (is_success) {
+            
+        }
+        else{
+            
+        }
+
         resetData();
         onClose();
     };
