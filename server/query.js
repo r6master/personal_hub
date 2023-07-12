@@ -2001,9 +2001,11 @@ const query = {
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   delete_role_permission_by_company_id: (company_id) =>
-    pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
+    pool.query('DELETE FROM company_feature WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
-    pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
+    pool.query('SELECT is_email_auth FROM users WHERE email = $1 limit 1', [email]),
+  check_if_existed_user: (email) =>
+    pool.query('SELECT id, company_id FROM users WHERE email = $1 limit 1', [email]),
   verify_user_email: (email) =>
     pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
       email,
@@ -2291,7 +2293,7 @@ const query = {
   `,
       [id]
     ),
-  accept_company_invitation: (company_id, email) =>
+  user_assign_company: (company_id, email) =>
     pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [
       company_id,
       email,
