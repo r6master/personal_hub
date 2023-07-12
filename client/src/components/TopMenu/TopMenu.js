@@ -203,6 +203,9 @@ const TopMenu = props => {
                         onClick={e => {
                             handleClick(e, feature_id);
                         }}
+                        onTouchEnd={e => {
+                            handleClick(e, feature_id);
+                        }}
                     >
                         <NotificationIcon isRemain={isRemain} />
                     </div>
@@ -274,6 +277,9 @@ const TopMenu = props => {
                         onClick={e => {
                             handleClick(e, feature_id);
                         }}
+                        onTouchEnd={e => {
+                            handleClick(e, feature_id);
+                        }}
                     >
                         {current_user.id && (
                             <div>
@@ -321,16 +327,16 @@ const TopMenu = props => {
                                 {current_user.email}
                             </div>
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleProfileClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleProfileClick} onTouchEnd={handleProfileClick}>
                             Profile
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick} onTouchEnd={handleQRMenuClick}>
                             QR Code
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleUsageClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleUsageClick} onTouchEnd={handleUsageClick}>
                             Usage
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchStart={handleLogoutClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchEnd={handleLogoutClick}>
                             <div style={{ color: '#FF6565' }}>Log Out</div>
                         </div>
                     </div>
@@ -367,6 +373,10 @@ const TopMenu = props => {
                     <div
                         className="MenuIcon"
                         onClick={e => {
+                            handleClick(e, feature_id);
+                            handleMenuSelect('Setting', feature_id);
+                        }}
+                        onTouchEnd={e => {
                             handleClick(e, feature_id);
                             handleMenuSelect('Setting', feature_id);
                         }}
