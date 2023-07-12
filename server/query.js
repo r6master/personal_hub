@@ -2000,8 +2000,8 @@ const query = {
     ),
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
-  delete_role_permission_by_company_id: (company_id) =>
-    pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
+  delete_permission_by_company_id: (company_id) =>
+    pool.query('DELETE FROM company_feature WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email) =>
