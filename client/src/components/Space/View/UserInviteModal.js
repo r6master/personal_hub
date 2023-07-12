@@ -60,7 +60,7 @@ function UserInviteModal(props) {
                 searchOption.status.type
             }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
                 searchOption.sort_order
-            }&page=${0}&limit=${5}`,
+            }&page=${0}&limit=${5}&space_id=${spaceID}`,
             await checkTokenExpire(),
         );
 
