@@ -40,7 +40,9 @@ module.exports = app => {
     }
 
     try {
+      await query.update_company_manager_user(user_id, false);
       await query.remove_user_from_company(req.body.id);
+      
       logger.info(`User removed: ${req.body.id}`);
       return res
         .status(200)
