@@ -237,7 +237,7 @@ const UserManagement = () => {
                 onClick: () => handleRemoveUser(user),
                 targetObject: `User: ${user.email}`,
                 okButtonColor: '#FF3B3B',
-                okButtonName: 'Delete',
+                okButtonName: 'Remove',
                 okIcon: <DeleteIcon />,
             });
         };
@@ -291,7 +291,7 @@ const UserManagement = () => {
                     id="UserRemove"
                     onClick={handleRemoveUserModal}
                 >
-                    Delete User
+                    Remove User
                 </a>
                 <a key="UserRole" id="UserRole" onClick={handleUserRoleModal}>
                     User Role

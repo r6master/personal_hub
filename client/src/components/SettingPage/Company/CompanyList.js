@@ -187,7 +187,7 @@ const CompanyList = props => {
                 onClick: () => handleRemoveCompany(company),
                 targetObject: `Company: ${company.name}`,
                 okButtonColor: '#FF3B3B',
-                okButtonName: 'Delete',
+                okButtonName: 'Remove',
                 okIcon: <DeleteIcon />,
             });
         };
