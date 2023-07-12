@@ -1986,7 +1986,7 @@ const query = {
     ON PM.role_id = RL.id
     LEFT OUTER JOIN company_feature AS CF
     ON PM.company_feature_id = CF.id
-    JOIN feature AS FT
+    LEFT OUTER JOIN feature AS FT
         ON FT.id = CF.feature_id
     WHERE RL.company_id = $1
     ORDER BY LOWER(RL.name) ASC
