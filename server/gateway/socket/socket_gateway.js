@@ -335,7 +335,7 @@ io.on('connection', async (socket) => {
 
     socket.on('zinno_client_log', async (log) => {
         try {
-            clientLogger.debug(`${log.space_id} - ${log.sender_id}> ${log.message}`);
+            clientLogger.debug(`${log.space_id} by ${log.sender_id}> ${log.message}`);
         } catch (error) {
             clientLogger.error(error.message);
         }

@@ -188,10 +188,10 @@ const WebRTC = props => {
                 logger.debug(`using proxy ${isUsingProxy}`, true);
             });
             agoraEngine.current.on('user-joined', async user => {
-                logger.debug(`using joined ${user.uid}`, true);
+                logger.debug(`user joined as ${user.uid}`, true);
             });
             agoraEngine.current.on('uesr-left', async user => {
-                logger.debug(`using left ${user.uid}`, true);
+                logger.debug(`user left as ${user.uid}`, true);
             });
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
