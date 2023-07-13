@@ -157,7 +157,8 @@ module.exports = (app) => {
       let users;
       users = await query.get_invite_user_list_by_company(
         req.query.company_id,
-        req.query.email
+        req.query.email,
+        req.query.space_id,
       );
 
       await Promise.all(
@@ -188,7 +189,7 @@ module.exports = (app) => {
   app.get('/api/assign_user_domain_user', AUTHENTICATE, async (req, res) => {
     try {
       let users;
-      users = await query.get_invite_user_list_by_email(req.query.email);
+      users = await query.get_invite_user_list_by_email(req.query.email, req.query.space_id);
 
       await Promise.all(
         users.rows.map(async (element) => {

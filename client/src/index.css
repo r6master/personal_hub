@@ -330,6 +330,20 @@ img, video {
   animation: spin-animation 3s;
 }
 
+.ant-notification {
+    z-index: 1400;
+    margin-top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ant-modal-mask {
+    z-index: 1300;
+}
+
+.ant-modal-wrap  {
+    z-index: 1400;
+}
 
 .RefreshButton:active {
   animation: none;

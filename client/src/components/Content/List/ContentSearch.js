@@ -75,7 +75,7 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const contentList = result.contents.filter(element => element.type !== 'bundle');
+        const contentList = result.contents.filter(element => element.type !== 'bundle' && element.type !== 'note');
         if (is_success) {
             setContents(prev => {
                 let li = contentList.filter(content => !prev.some(el => el.id === content.id));
@@ -96,7 +96,6 @@ function ContentsSearch(props) {
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
         if (e.key === 'Enter') {
             setContents([]);
             setQuery({

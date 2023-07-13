@@ -36,6 +36,7 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import InviteUserModal from './InviteUserModal';
 import InfoNotification from '../../Common/ETC/InfoNotification';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
@@ -44,6 +45,7 @@ const UserManagement = () => {
     const dispatch = useDispatch();
     const [keyword, setKeyword] = React.useState('');
     const [company, setCompany] = React.useState(null);
+    const [anchorEl, setAnchorEl] = React.useState(null);
     const [modalMessage, setModelMessage] = React.useState({
         isOpen: false,
         title: '',
@@ -261,7 +263,7 @@ const UserManagement = () => {
                 onClick: () => handleRemoveUser(user),
                 targetObject: `User: ${user.email}`,
                 okButtonColor: '#FF3B3B',
-                okButtonName: 'Delete',
+                okButtonName: 'Remove',
                 okIcon: <DeleteIcon />,
             });
         };
@@ -305,23 +307,55 @@ const UserManagement = () => {
         };
 
         return (
-            <>
-                <a key="IsBan" data-value="IsBan" id="IsBan" onClick={handleSuspendedUserModal}>
-                    {user.is_banned ? 'Un-suspend User' : 'Suspend User'}
-                </a>
-                <a
-                    key="UserRemove"
-                    data-value="UserRemove"
-                    id="UserRemove"
-                    onClick={handleRemoveUserModal}
-                >
-                    Delete User
-                </a>
-                <a key="UserRole" id="UserRole" onClick={handleUserRoleModal}>
-                    User Role
-                </a>
-            </>
+            <OptionDropDown
+                isMoreOptions={isMoreOption}
+                closeMoreOptions={handleFilterOpenClick}
+                anchorEl={anchorEl}
+                childNodes={renderOption(
+                    user,
+                    handleSuspendedUserModal,
+                    handleRemoveUserModal,
+                    handleUserRoleModal,
+                )}
+                width="139px"
+                margin="8px 0px 0px 0px"
+                horizontalBoxPosition="left"
+            />
         );
+    };
+
+    const renderOption = (
+        user,
+        handleSuspendedUserModal,
+        handleRemoveUserModal,
+        handleUserRoleModal,
+    ) => {
+        let result = [];
+        result.push({
+            title: (
+                <div key="IsBan" data-value="IsBan" id="IsBan">
+                    {user.is_banned ? 'Un-suspend User' : 'Suspend User'}
+                </div>
+            ),
+            onClick: () => handleSuspendedUserModal(),
+        });
+        result.push({
+            title: (
+                <div key="UserRemove" data-value="UserRemove" id="UserRemove">
+                    Remove User
+                </div>
+            ),
+            onClick: () => handleRemoveUserModal(),
+        });
+        result.push({
+            title: (
+                <div key="UserRole" id="UserRole">
+                    User Role
+                </div>
+            ),
+            onClick: () => handleUserRoleModal(),
+        });
+        return result;
     };
 
     const handleRemoveUser = async user => {
@@ -594,9 +628,10 @@ const UserManagement = () => {
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
-                                                    onClick={() => {
+                                                    onClick={(e) => {
                                                         setUser(row);
                                                         handleFilterOpenClick();
+                                                        setAnchorEl(e.currentTarget);
                                                     }}
                                                 />
                                                 {user && user.id === row.id && isMoreOption && (
@@ -646,7 +681,7 @@ const UserManagement = () => {
                         onClose={handleCloseRoleModal}
                         onConfirm={handleNotificationOpen}
                         user={user}
-                        companyId={searchParam.company_id}
+                        companyId={user.company_id}
                     />
                 )}
                 <Notification

@@ -1993,7 +1993,7 @@ const query = {
     ON PM.role_id = RL.id
     LEFT OUTER JOIN company_feature AS CF
     ON PM.company_feature_id = CF.id
-    JOIN feature AS FT
+    LEFT OUTER JOIN feature AS FT
         ON FT.id = CF.feature_id
     WHERE RL.company_id = $1
     ORDER BY LOWER(RL.name) ASC
@@ -2007,10 +2007,8 @@ const query = {
     ),
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
-  delete_role_permission_by_company_id: (company_id) =>
-    pool.query('DELETE FROM company_feature WHERE company_id = $1', [
-      company_id,
-    ]),
+  delete_permission_by_company_id: (company_id) =>
+    pool.query('DELETE FROM company_feature WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1 limit 1', [
       email,
@@ -3344,12 +3342,13 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name
         FROM
         (
           SELECT 
             distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
             UL.time_access, FT.name AS module_name,
+            US.company_id,
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
@@ -3425,7 +3424,7 @@ const query = {
         `,
       [user_id, is_company_admin]
     ),
-  get_invite_user_list_by_company: (company_id, email) => {
+  get_invite_user_list_by_company: (company_id, email, space_id) => {
     let strEmail = '';
     if (email !== 'null') {
       strEmail =
@@ -3445,21 +3444,24 @@ const query = {
         US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
         FROM users AS US
         WHERE US.company_id = $1` +
-        strEmail +
+        strEmail 
+        + `${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL)` : ''}` 
+        +
         `ORDER BY LOWER(US.first_name) ASC`,
-      [company_id]
+      [company_id, space_id]
     );
   },
-  get_invite_user_list_by_email: (email) =>
+  get_invite_user_list_by_email: (email, space_id) =>
     pool.query(
       `
       SELECT
       US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
       FROM users AS US
       WHERE US.email = $1
+      ${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL)` : ''}
       ORDER BY LOWER(US.first_name) ASC
     `,
-      [email]
+      [email, space_id]
     ),
   update_resource_thumbnail_name: (resource_id, folder, thumbnail_name) =>
     pool.query(
