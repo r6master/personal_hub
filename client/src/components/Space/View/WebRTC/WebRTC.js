@@ -15,6 +15,7 @@ import {
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
 import { updateSpaceAgoraUser } from '../../../../actions';
+import * as logger from '../../../../utils/logger';
 
 const WebRTC = props => {
     const {
@@ -162,31 +163,40 @@ const WebRTC = props => {
             agoraUid.current = agora;
 
             console.log(agoraEngine.current, '!!');
-            agoraEngine.current.on('connection-state-change', async e => {
-                console.log('Connection state changed:', e.prevState, '===>', e.curState);
+            agoraEngine.current.on('connection-state-change', async curState => {
+                logger.debug(`Connection state changed ${curState}`, true);
             });
             agoraEngine.current.on('connection-lost', async e => {
-                console.log('Connection lost!!', e);
+                logger.debug(`Connection lost ${e}`, true);
             });
             agoraEngine.current.on('connection-interrupted', async e => {
-                console.log('Connection interrupted!!', e);
+                logger.debug(`Connection interrupted ${e}`, true);
             });
-            agoraEngine.current.on('live-streaming-error', async e => {
-                console.log('Live streaming error!!', e);
+            agoraEngine.current.on('live-streaming-warning', async warning => {
+                logger.debug(`live-streaming-warning ${warning}`, true);
             });
-            agoraEngine.current.on('exception', async e => {
-                console.log('exception!!', e);
+            agoraEngine.current.on('live-streaming-error', async err => {
+                logger.debug(`Live streaming error ${err}`, true);
             });
             agoraEngine.current.on('content-inspect-error', async e => {
                 console.log('Content inspect error!!', e);
             });
-            agoraEngine.current.on('user-left', async e => {
-                console.log('user left!!', e);
+            agoraEngine.current.on('exception', async e => {
+                logger.debug(`exception occured ${e.message}`, true);
+            });
+            agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
+                logger.debug(`using proxy ${isUsingProxy}`, true);
+            });
+            agoraEngine.current.on('user-joined', async user => {
+                logger.debug(`using joined ${user.uid}`, true);
+            });
+            agoraEngine.current.on('uesr-left', async user => {
+                logger.debug(`using left ${user.uid}`, true);
             });
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 await agoraEngine.current.subscribe(user, mediaType);
-                console.log('subscribe success');
+                logger.debug(`user-published ${mediaType} success`, true);
                 if (mediaType === 'video') {
                     setAgoraUser({
                         [user.uid]: { videoTrack: user.videoTrack },
@@ -207,6 +217,8 @@ const WebRTC = props => {
                 }
 
                 agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
+                    logger.debug(`user-unpublished ${mediaType} success`, true);
+
                     if (mediaType === 'audio') {
                         if (user.audioTrack) {
                             await agoraEngine.current.unsubscribe(user, mediaType);
@@ -228,7 +240,7 @@ const WebRTC = props => {
             });
 
             agoraEngine.current.on('ConnectionStateChanged', (newState, reason) => {
-                console.log('reason', reason);
+                logger.debug(`ConnectionStateChanged to ${newState}, ${reason}`, true);
             });
 
             await agoraEngine.current.publish(localTracks.current.audioTrack);
@@ -300,6 +312,8 @@ const WebRTC = props => {
             oldMicrophones[0] &&
                 localTracks.current.audioTrack.setDevice(oldMicrophones[0].deviceId);
         }
+
+        logger.debug(`MicrophoneChanged to ${changedDevice.state}`, true);
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
         // When plugging in a device, switch to a device that is newly plugged in.
@@ -310,6 +324,14 @@ const WebRTC = props => {
             const oldCameras = await AgoraRTC.getCameras();
             oldCameras[0] && localTracks.current.videoTrack.setDevice(oldCameras[0].deviceId);
         }
+
+        logger.debug(`CameraChanged to ${changedDevice.state}`, true);
+    };
+
+    AgoraRTC.onPlaybackDeviceChanged = (info) => {
+        console.log("speaker changed!", info.state, info.device);
+
+        logger.debug(`PlaybackDeviceChanged to ${info.state}`, true);
     };
 
     const getAudio = async () => {

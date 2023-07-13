@@ -5,6 +5,7 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const logger = require('../../utils/logger')('socket_gateway.js');
+const clientLogger = require('../../utils/clientLogger')('socket_gateway.js');
 const commonTypes = require('../../common_types');
 const state = require('./space_state');
 const spaceProcessor = require('../../processors/space_processor');
@@ -331,6 +332,14 @@ io.on('connection', async (socket) => {
     socket.user_id = null;
     socket.space_id = null;
   });
+
+    socket.on('zinno_client_log', async (log) => {
+        try {
+            clientLogger.debug(`${log.space_id} - ${log.sender_id}> ${log.message}`);
+        } catch (error) {
+            clientLogger.error(error.message);
+        }
+    })
 });
 
 httpServer.listen(4000, () => {

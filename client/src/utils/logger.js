@@ -1,3 +1,4 @@
+import { loggingServer } from '../components/Space/socket';
 import { formatTimeYYMMDDHHmmssms } from './formatTime';
 
 export function tta(message) {
@@ -10,7 +11,7 @@ export function tta(message) {
 }
 
 
-export function debug(message) {
+export function debug(message, isServerLogging) {
     try {
         let prefix;
         let body;
@@ -26,12 +27,19 @@ export function debug(message) {
         }
 
         console.log(prefix + message);
+        if (loggingServer) {
+            loggingServer(message) ;
+        }
     } catch (error) {
         console.log(error.message);
+
+        if (loggingServer) {
+            loggingServer(error.message) ;
+        }
     }
 }
 
-export function error(message) {
+export function error(message, isServerLogging) {
     try {
         let prefix;
         let body;
@@ -47,7 +55,15 @@ export function error(message) {
         }
 
         console.log(prefix + message);
+
+        if (loggingServer) {
+            loggingServer(message) ;
+        }
     } catch (error) {
         console.log(error.message);
+
+        if (loggingServer) {
+            loggingServer(error.message) ;
+        }
     }
 }
