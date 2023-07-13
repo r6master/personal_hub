@@ -20,7 +20,7 @@ function InviteUserModal(props) {
     const [keyword, setKeyword] = React.useState('');
 
     React.useEffect(() => {
-        setIsMultiUserMode(false)
+        setIsMultiUserMode(false);
         resetData();
         setKeyword('');
     }, [isOpen]);
@@ -51,26 +51,29 @@ function InviteUserModal(props) {
             return;
         }
 
-        if (e.type === 'blur' || e.key === 'Enter') {
-            let emailList = e.target.value.split((/,| |\n/));
+        if ((e.type === 'blur' || e.key === 'Enter') && e.target.value !== '') {
+            let emailList = e.target.value.split(/,| |\n/);
             let result = [];
             let failResult = [];
-            for(let email of emailList){
+            for (let email of emailList) {
                 if (regex.test(email)) {
-                    result.push(email)
-                }
-                else{
-                    failResult.push(email)
+                    result.push(email);
+                } else {
+                    failResult.push(email);
                 }
             }
             setInviteList([...inviteList, ...result]);
-            let outputText = []
-            for(let data of failResult){
-                outputText.push(<div>{data}</div>)
+            let outputText = [];
+            if (failResult.length > 0) {
+                for (let data of failResult) {
+                    outputText.push(<div>{data}</div>);
+                }
+                outputText.push(
+                    <div>{`Some email addresses are incorrect,
+                only correct addresses will be invited`}</div>,
+                );
+                setErrorMessage(outputText);
             }
-            outputText.push(<div>{`Some email addresses are incorrect,
-            only correct addresses will be invited`}</div>)
-            setErrorMessage(outputText);
             setKeyword('');
         }
     };
@@ -79,7 +82,7 @@ function InviteUserModal(props) {
         let result = [];
         let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
         if (!isMultiUserMode) {
-            let emailList = keyword.split((/,| |\n/));
+            let emailList = keyword.split(/,| |\n/);
             if (emailList.length === 1 && regex.test(keyword)) {
                 result.push(keyword);
             } else {
@@ -101,9 +104,12 @@ function InviteUserModal(props) {
         );
         const { is_success, message } = request.data;
         if (is_success) {
-            setNotificationStatus({ open: true, success: true, text: 'Invitation sent successfully' });
-        }
-        else{
+            setNotificationStatus({
+                open: true,
+                success: true,
+                text: 'Invitation sent successfully',
+            });
+        } else {
             setNotificationStatus({ open: true, success: false, text: 'fail to send invitation' });
         }
 
