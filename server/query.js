@@ -3411,7 +3411,7 @@ const query = {
         `,
       [user_id, is_company_admin]
     ),
-  get_invite_user_list_by_company: (company_id, email) => {
+  get_invite_user_list_by_company: (company_id, email, space_id) => {
     let strEmail = '';
     if (email !== 'null') {
       strEmail =
@@ -3431,21 +3431,24 @@ const query = {
         US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
         FROM users AS US
         WHERE US.company_id = $1` +
-        strEmail +
+        strEmail 
+        + `${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL)` : ''}` 
+        +
         `ORDER BY LOWER(US.first_name) ASC`,
-      [company_id]
+      [company_id, space_id]
     );
   },
-  get_invite_user_list_by_email: (email) =>
+  get_invite_user_list_by_email: (email, space_id) =>
     pool.query(
       `
       SELECT
       US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
       FROM users AS US
       WHERE US.email = $1
+      ${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id in = $2 AND time_exit IS NULL)` : ''}
       ORDER BY LOWER(US.first_name) ASC
     `,
-      [email]
+      [email, space_id]
     ),
   update_resource_thumbnail_name: (resource_id, folder, thumbnail_name) =>
     pool.query(
