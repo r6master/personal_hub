@@ -83,7 +83,7 @@ class AssignUserModal extends Component {
                         loading={this.state.isSubmitting}
                         onClick={this.handleInviteUser}
                         type="primary"
-                    >a
+                    >
                         Invite
                     </Button>
                 </div>
