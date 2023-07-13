@@ -74,6 +74,7 @@ const OptionDropDown = props => {
             return (
                 <MenuItem
                     onClick={() => handleChildClick(item.onClick)}
+                    onTouchEnd={() => handleChildClick(item.onClick)}
                     key={i}
                     disableRipple
                     className="DropDownItem"
