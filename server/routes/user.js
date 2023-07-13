@@ -173,7 +173,6 @@ module.exports = (app) => {
         const targetUser = receiver[i];
         let email;
 
-        await notification.sendSpaceCompanyInvitation(targetUser);
 
         //check user status
         const checkResult = await query.check_if_existed_user(targetUser);
@@ -187,20 +186,15 @@ module.exports = (app) => {
             //assign to target company
             await query.user_assign_company(company_id, targetUser);
 
-            await notification.sendSpaceCompanyInvitation(email, token, url);
-
             //compose email
             email = 'ASSIGNED EMAIL HERE';
           }
         } else {
           //not joined yet
           //compose email
-          email = 'USER INVITATION EMAIL HERE';
+          await notification.sendSpaceCompanyInvitation(email, company_id);
         }
 
-        if (email) {
-          //send email
-        }
       }
 
       return res.status(200).send({

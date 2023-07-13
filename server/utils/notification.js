@@ -250,7 +250,7 @@ async function sendSpaceNoteMention(senderID, receiverID, title) {
   }
 }
 
-async function sendSpaceCompanyInvitation(email) {
+async function sendSpaceCompanyInvitation(email, company_id) {
   const subject = 'zinnoSPACE invitation';
 
   try {
@@ -290,6 +290,7 @@ async function sendSpaceCompanyInvitation(email) {
                     <span>COMPANY_NAME</span>
                     </div>
                 <div class="EmailAction">
+                <a href='${config.server_address}/signup?company_id=${company_id}' style='text-decoration: none;'>
                     <button>Accept Invitation</button>
                 </div>
             </div>`,

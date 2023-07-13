@@ -7,6 +7,7 @@ import * as types from '../types';
 import ModalBaseFrame from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import * as firebase from '../../../utils/firebaseStore';
+import { useLocation } from 'react-router';
 
 const EMAIL = 'Email';
 const FIRST_NAME = 'First name';
@@ -17,6 +18,7 @@ const AGREEMENT = 'Agreement';
 
 const SignUp = props => {
     const { onChangePage } = props;
+    const location = useLocation();
     const [agreement, setAgreement] = React.useState(false);
     const [verificationModalVisible, setVerificationModalVisible] = React.useState(null);
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
@@ -43,6 +45,7 @@ const SignUp = props => {
 
     // call stored email
     React.useEffect(() => {
+        if (location.search.company_id) console.log('location.search.company_id');
         return () => {
             setAgreement(false);
             setInputValues({
@@ -143,14 +146,19 @@ const SignUp = props => {
         }
         if (errorMessages[PASSWORD] || errorMessages[PASSWORD_CONFIRM]) return;
 
+        const params = new URLSearchParams(location.search);
+        let company_id = params.get('company_id');
+
         const formData = {
             email: inputValues[EMAIL].toLowerCase().trim(),
             password: inputValues[PASSWORD].trim(),
             first_name: inputValues[FIRST_NAME].trim(),
             last_name: inputValues[LAST_NAME].trim(),
+            company_id: company_id
         };
 
-        const request = await axios.post('/api/signup', formData);
+        const request = await axios.post('/api/signup?company_id='+company_id, formData);
+        
         const { is_success } = request.data;
 
         if (is_success) {
