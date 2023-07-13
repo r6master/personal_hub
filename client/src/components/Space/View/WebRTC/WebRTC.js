@@ -358,8 +358,10 @@ const WebRTC = props => {
         if (!localTracks || !localTracks.current || !localTracks.current.audioTrack) return;
         if (isMute) {
             localTracks.current.audioTrack.setEnabled(false);
+            logger.debug(`user requested to mute`, true);
         } else {
             localTracks.current.audioTrack.setEnabled(true);
+            logger.debug(`user requested to unmute`, true);
         }
     }, [isMute]);
 
