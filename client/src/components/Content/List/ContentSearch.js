@@ -10,6 +10,7 @@ import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
 import * as types from '../type';
 import { useSelector } from 'react-redux';
+import ButtonFrame from './ButtonFrame';
 
 function ContentsSearch(props) {
     const { isAddContentMode, onDoubleClick, privacyLevelItemList } = props;
@@ -224,13 +225,18 @@ function ContentsSearch(props) {
                     </>
                 </div>
                 <div className="ActionFrame">
-                    <button
+                    <ButtonFrame
+                        text={'Add Content'}
+                        disabled={content !== null ? false : true}
+                        onClick={() => onDoubleClick(content)}
+                    />
+                    {/* <button
                         disabled={content !== null ? false : true}
                         className="AddContentButton"
                         onClick={() => onDoubleClick(content)}
                     >
                         <span className="ButtonText3">Add Content</span>
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </>

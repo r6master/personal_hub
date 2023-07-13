@@ -24,6 +24,8 @@ import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import { TreeView } from '@mui/lab';
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
+import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import ButtonFrame from './ButtonFrame';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -580,20 +582,31 @@ const CreateBundleContentModal = props => {
         />
     );
 
+    const renderActionContent = (
+       <ButtonFrame
+        onClick={handleCreateBundleContent}
+        text={'Upload'}
+        disabled={isUploadBundleDisabled}
+        // width={'164px'}
+        // height={'48px'}
+       />
+    )
+
     return (
         <>
             <BaseFrameModal
                 title={'Create Bundle'}
-                confirmButtonText={'Upload'}
+                // confirmButtonText={'Upload'}
                 contents={renderContents}
                 isOpen={isOpen}
-                isClose={true}
+
+                isRightClose={true}
                 onClick={handleBundleClose}
-                onConfirm={handleCreateBundleContent}
+                // onConfirm={handleCreateBundleContent}
                 width={'43.25rem'}
                 height={'50.75rem'}
-                action={null}
-                isDisabled={isUploadBundleDisabled}
+                action={renderActionContent}
+                // isDisabled={isUploadBundleDisabled}
             />
             <BaseFrameModal
                 title={'Select Content'}
