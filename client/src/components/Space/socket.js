@@ -292,6 +292,16 @@ const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
 };
 
+export const loggingServer = (message) => {
+    if (!socket) return;
+
+    socket.emit('zinno_client_log', {
+        sender_id: sender_id,
+        space_id: space_id,
+        message,
+    });
+};
+
 export const nofityExitSpace = () => {
     socketSender(false, types.SPACE_EXIT);
     if (socket) socket.disconnect();
