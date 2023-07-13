@@ -266,7 +266,6 @@ async function sendSpaceCompanyInvite(email, company_id, company_name) {
                 display: flex;
                 align-items: center;
                 gap: 3px;'>
-                <img src="/ZinnoSpaceIcon.svg" />
                     <span style='font-weight: 800;'>zinnoSpace</span>
                 </div>
                 <div style='padding-left: 9px;'>
@@ -318,7 +317,6 @@ async function sendZinnoSpaceInvite(email, company_name) {
                 display: flex;
                 align-items: center;
                 gap: 3px;'>
-                <img src="/ZinnoSpaceIcon.svg" />
                     <span style='font-weight: 800;'>zinnoSpace</span>
                 </div>
                 <div style='padding-left: 9px;'>
