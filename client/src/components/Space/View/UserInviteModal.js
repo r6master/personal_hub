@@ -52,23 +52,43 @@ function UserInviteModal(props) {
         setSearchParam({ ...searchParam, keyword: event.target.value });
     };
 
+    const handleKeyUp = async e => {
+        if (e.key == 'Enter' || e.key == ' ') {
+            const request = await axios.get(
+                `/api/assign_user_domain_user?email=${e.target.value}&space_id=${spaceID}`,
+                await checkTokenExpire(),
+            );
+
+            const { is_success, users } = request.data;
+            if (is_success) {
+                dispatch(resetUsers());
+                dispatch(setUsers(users));
+                setSearchedUserList(users);
+            }
+        }
+    }
+
     const fetchUsers = async searchOption => {
         if (searchOption.keyword === '') return setSearchedUserList([]);
 
+        // const request = await axios.get(
+        //     `/api/company_user?company_id=${searchOption.company_id}&status=${
+        //         searchOption.status.type
+        //     }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
+        //         searchOption.sort_order
+        //     }&page=${0}&limit=${5}&space_id=${spaceID}`,
+        //     await checkTokenExpire(),
+        // );
         const request = await axios.get(
-            `/api/company_user?company_id=${searchOption.company_id}&status=${
-                searchOption.status.type
-            }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
-                searchOption.sort_order
-            }&page=${0}&limit=${5}&space_id=${spaceID}`,
+            `/api/assign_user_company_users?company_id=${currentUser.company_id}&email=${searchOption.keyword}&space_id=${spaceID}`,
             await checkTokenExpire(),
         );
 
-        const { is_success, result } = request.data;
+        const { is_success, users } = request.data;
         if (is_success) {
             dispatch(resetUsers());
-            dispatch(setUsers(result.users));
-            setSearchedUserList(result.users);
+            dispatch(setUsers(users));
+            setSearchedUserList(users);
         }
     };
 
@@ -168,6 +188,7 @@ function UserInviteModal(props) {
                         className="UserSearchInput"
                         placeholder={inviteList.length === 0 ? 'Search' : ''}
                         value={searchParam.keyword}
+                        onKeyUp={e => handleKeyUp(e)}
                         onChange={e => {
                             handleChange(e);
                             handleUserSearch(e);
