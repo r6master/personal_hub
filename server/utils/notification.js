@@ -250,7 +250,7 @@ async function sendSpaceNoteMention(senderID, receiverID, title) {
   }
 }
 
-async function sendSpaceCompanyInvitation(email, company_id) {
+async function sendSpaceCompanyInvite(email, company_id, company_name) {
   const subject = 'zinnoSPACE invitation';
 
   try {
@@ -270,14 +270,15 @@ async function sendSpaceCompanyInvitation(email, company_id) {
                     <span style='font-weight: 800;'>zinnoSpace</span>
                 </div>
                 <div style='padding-left: 9px;'>
-                    <span style='font-weight: 800;'>USER_NAME </span> 
+                    <span style='font-weight: 800;'>${email}</span> 
                     has invited you to the 
-                    <span style='font-weight: 800;'>COMPANY_NAME</span>
+                    <span style='font-weight: 800;'>${company_name}</span>
                     </div>
                 <div style='display: flex;
                             justify-content: center;
                             height: 35px;'
                 >
+                <a href='${config.server_address}/signup?company_id=${company_id}' style='text-decoration: none;'>
                     <button style='cursor: pointer;
                         width: 115px;
                         height: 35px;
@@ -301,7 +302,7 @@ async function sendSpaceCompanyInvitation(email, company_id) {
   }
 }
 
-async function sendSpaceInvitation(email) {
+async function sendZinnoSpaceInvite(email, company_name) {
     const subject = 'zinnoSPACE invitation';
 
     try {
@@ -321,9 +322,9 @@ async function sendSpaceInvitation(email) {
                     <span style='font-weight: 800;'>zinnoSpace</span>
                 </div>
                 <div style='padding-left: 9px;'>
-                    <span style='font-weight: 800;'>USER_NAME </span> 
+                    <span style='font-weight: 800;'>${email}</span> 
                     has assigned you as a member of 
-                    <span style='font-weight: 800;'>COMPANY_NAME</span>
+                    <span style='font-weight: 800;'>${company_name}</span>
                     </div>
                 <div style='display: flex;
                             justify-content: center;
@@ -353,5 +354,6 @@ module.exports = {
   sendEmailVerification,
   sendPasswordReset,
   sendSpaceNoteMention,
-  sendSpaceCompanyInvitation,
+  sendSpaceCompanyInvite,
+  sendZinnoSpaceInvite
 };

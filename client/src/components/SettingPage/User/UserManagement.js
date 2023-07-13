@@ -35,6 +35,7 @@ import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import InviteUserModal from './InviteUserModal';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
@@ -55,6 +56,14 @@ const UserManagement = () => {
     const [isAccessLogOpen, setIsAccessLogOpen] = React.useState(false);
     const [isAddAssignUser, setIsAddAssignUser] = React.useState(false);
     const [user, setUser] = React.useState(null);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -143,6 +152,17 @@ const UserManagement = () => {
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
+    };
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const handleSelectStatus = (prop, element) => {
@@ -514,7 +534,9 @@ const UserManagement = () => {
                             title="Invite"
                             isOutlined={true}
                             isLoading={false}
-                            onClick={()=>{setIsInvitationModalOpen(true)}}
+                            onClick={() => {
+                                setIsInvitationModalOpen(true);
+                            }}
                             baseColor="#3E7BFA"
                             width="1rem"
                             height="30px"
@@ -647,8 +669,19 @@ const UserManagement = () => {
                         onClose={() => setIsInvitationModalOpen(false)}
                         companyId={company.id}
                         companyName={company.name}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 )}
+                <InfoNotification
+                    isOpen={notificationStatus.open}
+                    progressValue={notificationStatus.progress}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                    buttonText={'Cancel'}
+                    isSuccess={notificationStatus.success}
+                    successText={notificationStatus.successText}
+                    failText={notificationStatus.failText}
+                />
             </div>
         </>
     );

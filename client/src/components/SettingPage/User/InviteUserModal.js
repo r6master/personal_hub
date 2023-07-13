@@ -11,7 +11,7 @@ import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 
 function InviteUserModal(props) {
-    const { companyId, companyName, isOpen, onClose } = props;
+    const { companyId, companyName, isOpen, onClose, setNotificationStatus } = props;
     const dispatch = useDispatch();
     const [inviteList, setInviteList] = React.useState([]);
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
@@ -101,10 +101,10 @@ function InviteUserModal(props) {
         );
         const { is_success, message } = request.data;
         if (is_success) {
-            
+            setNotificationStatus({ open: true, success: true, text: 'Invitation sent successfully' });
         }
         else{
-            
+            setNotificationStatus({ open: true, success: false, text: 'fail to send invitation' });
         }
 
         resetData();

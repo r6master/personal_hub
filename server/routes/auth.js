@@ -54,6 +54,7 @@ module.exports = (app) => {
 
     first_name = apiFilter.validateFilter(first_name);
     last_name = apiFilter.validateFilter(last_name);
+    company_id = apiFilter.validateFilter(company_id);
 
     try {
       // Check if email is already in use

@@ -176,7 +176,7 @@ module.exports = (app) => {
 
         //check user status
         const checkResult = await query.check_if_existed_user(targetUser);
-
+        let company_data = await query.get_company_info(company_id);
         //check already joined
         if (checkResult.rowCount == 1) {
           const isAssigned = checkResult.rows[0].company_id;
@@ -187,12 +187,12 @@ module.exports = (app) => {
             await query.user_assign_company(company_id, targetUser);
 
             //compose email
-            email = 'ASSIGNED EMAIL HERE';
+            await notification.sendZinnoSpaceInvite(targetUser, company_data.rows[0].name);
           }
         } else {
           //not joined yet
           //compose email
-          await notification.sendSpaceCompanyInvitation(email, company_id);
+          await notification.sendSpaceCompanyInvite(targetUser, company_id, company_data.rows[0].name);
         }
 
       }
