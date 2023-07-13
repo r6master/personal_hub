@@ -34,6 +34,8 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
+import InviteUserModal from './InviteUserModal';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
 
 const UserManagement = () => {
@@ -52,9 +54,18 @@ const UserManagement = () => {
     });
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [isRoleModalOpen, setIsRoleModalOpen] = React.useState(false);
+    const [isInvitationModalOpen, setIsInvitationModalOpen] = React.useState(false);
     const [isAccessLogOpen, setIsAccessLogOpen] = React.useState(false);
     const [isAddAssignUser, setIsAddAssignUser] = React.useState(false);
     const [user, setUser] = React.useState(null);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -98,7 +109,9 @@ const UserManagement = () => {
 
     React.useEffect(async () => {
         if (companies.length === 0) return;
-        fetchUsers(searchParam, pageParam);
+        const company = companies.find(element => element.id === currentUser.company_id);
+        setCompany(company);
+        fetchUsers({ ...searchParam, company_id: company.id }, pageParam);
         setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
 
@@ -141,6 +154,17 @@ const UserManagement = () => {
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
+    };
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const handleSelectStatus = (prop, element) => {
@@ -246,7 +270,7 @@ const UserManagement = () => {
 
         const handleUserRoleModal = () => {
             setIsRoleModalOpen(true);
-        }
+        };
 
         const handleSuspendedUserModal = () => {
             if (user.is_banned) {
@@ -380,7 +404,7 @@ const UserManagement = () => {
 
     const handleCloseRoleModal = () => {
         setIsRoleModalOpen(false);
-    }
+    };
 
     const handleMoreOptionOpenClick = value => {
         setIsMoreOption(value);
@@ -485,12 +509,12 @@ const UserManagement = () => {
     return (
         <>
             <div className="UserContainer">
-                {currentUser.is_system_admin && (
+                <div className={currentUser.is_system_admin ? '' : 'DisplayNone'}>
                     <CompanyFilterDropdown
                         onChange={handleCompanySelect}
                         defaultValue={searchParam.company_id}
                     />
-                )}
+                </div>
                 <div className="SmallTitle UserLabel">
                     <label>
                         User : {pageParam.totalCount}{' '}
@@ -535,6 +559,18 @@ const UserManagement = () => {
                             isOutlined={true}
                             isLoading={false}
                             onClick={handleAddAssignUserOpenClick}
+                            baseColor="#3E7BFA"
+                            width="1rem"
+                            height="30px"
+                            fontSize="0.8rem"
+                        />
+                        <ButtonBaseFrame
+                            title="Invite"
+                            isOutlined={true}
+                            isLoading={false}
+                            onClick={() => {
+                                setIsInvitationModalOpen(true);
+                            }}
                             baseColor="#3E7BFA"
                             width="1rem"
                             height="30px"
@@ -588,7 +624,7 @@ const UserManagement = () => {
                                         </TableCell>
                                         <TableCell align="left">{row.company_name}</TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
-                                        <TableCell align='left'>{row.role_name}</TableCell>
+                                        <TableCell align="left">{row.role_name}</TableCell>
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
@@ -661,12 +697,25 @@ const UserManagement = () => {
                         onClose={handleAccessLogOpen}
                     />
                 )}
-                <AddAssignUserModal
-                    isOpen={isAddAssignUser}
-                    onClick={handleAddAssignUser}
-                    onClose={handleAddAssignUserOpenClick}
-                    onFetchList={fetchAssignableList}
-                    searchParam={searchAssignableParam}
+                <AddAssignUserModal />
+                {company && (
+                    <InviteUserModal
+                        isOpen={isInvitationModalOpen}
+                        onClose={() => setIsInvitationModalOpen(false)}
+                        companyId={company.id}
+                        companyName={company.name}
+                        setNotificationStatus={setNotificationStatus}
+                    />
+                )}
+                <InfoNotification
+                    isOpen={notificationStatus.open}
+                    progressValue={notificationStatus.progress}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                    buttonText={'Cancel'}
+                    isSuccess={notificationStatus.success}
+                    successText={notificationStatus.successText}
+                    failText={notificationStatus.failText}
                 />
             </div>
         </>

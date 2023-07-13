@@ -20,10 +20,17 @@ const query = {
       [domain]
     ),
   create_user: (email, password, first_name, last_name, company_id) =>
-    pool.query(
-      'INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-      [email, password, first_name, last_name, company_id]
-    ),
+    {
+      return pool.query(
+      `INSERT INTO users (email, password, first_name, last_name
+        
+        ${company_id ? ',company_id' : ''}
+        
+        ) VALUES ($1, $2, $3, $4 ${
+          company_id ? `,'` + company_id + `'` : ''
+        }) RETURNING *`,
+      [email, password, first_name, last_name]
+    )},
   delete_user_account: (id) =>
     pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (
@@ -2003,7 +2010,13 @@ const query = {
   delete_permission_by_company_id: (company_id) =>
     pool.query('DELETE FROM company_feature WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
-    pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
+    pool.query('SELECT is_email_auth FROM users WHERE email = $1 limit 1', [
+      email,
+    ]),
+  check_if_existed_user: (email) =>
+    pool.query('SELECT id, company_id FROM users WHERE email = $1 limit 1', [
+      email,
+    ]),
   verify_user_email: (email) =>
     pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
       email,
@@ -2291,7 +2304,7 @@ const query = {
   `,
       [id]
     ),
-  accept_company_invitation: (company_id, email) =>
+  user_assign_company: (company_id, email) =>
     pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [
       company_id,
       email,
@@ -2625,7 +2638,7 @@ const query = {
   },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
-    `
+      `
     SELECT coalesce(sum(time_stay)/60, 0) AS current,
         (
             SELECT distinct PL.max_streaming 
