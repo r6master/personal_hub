@@ -190,7 +190,7 @@ const ProductManagement = () => {
                 <div className={styles.ProductManagementDropdown}>
                     <CompanyFilterDropdown
                         onChange={element => handleSelect(element.id)}
-                        // isExcludeAll={true}
+                        isExcludeAll={true}
                     />
                 </div>
                 <div>

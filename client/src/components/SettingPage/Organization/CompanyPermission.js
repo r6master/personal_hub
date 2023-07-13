@@ -288,7 +288,7 @@ class CompanyPermission extends Component {
             <div className={styles.Container}>
                 <React.Fragment>
                     <div className={styles.CompanyPermissionDropdown}>
-                        <CompanyFilterDropdown onChange={this.handleCompanySelect} />
+                        <CompanyFilterDropdown onChange={this.handleCompanySelect} isExcludeAll={true} />
                     </div>
                     <MaterialTable
                         columns={
