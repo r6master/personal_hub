@@ -37,7 +37,7 @@ module.exports = (app) => {
   });
 
   app.get('/api/company_user', AUTHENTICATE, async (req, res) => {
-    let { company_id, status, keyword, sort_key, sort_order, page, limit, space_id } =
+    let { company_id, status, keyword, sort_key, sort_order, page, limit } =
       req.query;
 
     try {
@@ -49,7 +49,6 @@ module.exports = (app) => {
       sort_key = apiFilter.validateSortKey('user', sort_key);
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
-      space_id =  apiFilter.validateFilter(space_id, false);
 
       const total_count = await query.get_company_user_count(
         company_id,
@@ -63,8 +62,7 @@ module.exports = (app) => {
         page,
         limit,
         status,
-        keyword,
-        space_id,
+        keyword
       );
 
       for (let key in users.rows) {
@@ -158,7 +156,8 @@ module.exports = (app) => {
       let users;
       users = await query.get_invite_user_list_by_company(
         req.query.company_id,
-        req.query.email
+        req.query.email,
+        req.query.space_id,
       );
 
       await Promise.all(
@@ -189,7 +188,7 @@ module.exports = (app) => {
   app.get('/api/assign_user_domain_user', AUTHENTICATE, async (req, res) => {
     try {
       let users;
-      users = await query.get_invite_user_list_by_email(req.query.email);
+      users = await query.get_invite_user_list_by_email(req.query.email, req.query.space_id);
 
       await Promise.all(
         users.rows.map(async (element) => {
