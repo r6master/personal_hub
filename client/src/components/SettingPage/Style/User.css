@@ -338,6 +338,8 @@
 }
 
 .UserInviteation .ErrorBox{
+    height: 100px;
+    overflow-y: auto;
     color: rgb(211, 47, 47);
 }
 /*End User Invitation*/

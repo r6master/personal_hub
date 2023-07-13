@@ -20,6 +20,7 @@ function InviteUserModal(props) {
     const [keyword, setKeyword] = React.useState('');
 
     React.useEffect(() => {
+        setIsMultiUserMode(false)
         resetData();
         setKeyword('');
     }, [isOpen]);
@@ -29,9 +30,9 @@ function InviteUserModal(props) {
         setInviteList([]);
     };
 
-    const handleCancelInvite = userID => {
+    const handleCancelInvite = email => {
         setInviteList(prevList => {
-            return prevList.filter(user => user.id !== userID);
+            return prevList.filter(user => user !== email);
         });
     };
 
@@ -41,31 +42,49 @@ function InviteUserModal(props) {
 
     const handleAddInviteList = e => {
         let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
+        if (!isMultiUserMode && e.type === 'blur') {
+            return;
+        }
+
         if (!isMultiUserMode && e.key === 'Enter') {
             handleSendMail();
             return;
         }
 
         if (e.type === 'blur' || e.key === 'Enter') {
-            if (regex.test(e.target.value)) {
-                setInviteList([...inviteList, e.target.value]);
+            let emailList = e.target.value.split((/,| |\n/));
+            let result = [];
+            let failResult = [];
+            for(let email of emailList){
+                if (regex.test(email)) {
+                    result.push(email)
+                }
+                else{
+                    failResult.push(email)
+                }
             }
+            setInviteList([...inviteList, ...result]);
+            let outputText = []
+            for(let data of failResult){
+                outputText.push(<div>{data}</div>)
+            }
+            outputText.push(<div>{`Some email addresses are incorrect,
+            only correct addresses will be invited`}</div>)
+            setErrorMessage(outputText);
             setKeyword('');
         }
-        resetData();
     };
 
     const handleSendMail = async () => {
         let result = [];
         let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
         if (!isMultiUserMode) {
-            if (regex.test(keyword)) {
+            let emailList = keyword.split((/,| |\n/));
+            if (emailList.length === 1 && regex.test(keyword)) {
                 result.push(keyword);
             } else {
                 setErrorMessage(`Can not invite with wrong email address,
                 Please input correct email address`);
-                resetData();
-                onClose();
                 return;
             }
         } else {
@@ -99,7 +118,7 @@ function InviteUserModal(props) {
                     return (
                         <div className="InvitingUser">
                             <span className="Caption2">{`${user}`}</span>
-                            <CrossBold size={10} onClick={() => handleCancelInvite(user.id)} />
+                            <CrossBold size={10} onClick={() => handleCancelInvite(user)} />
                         </div>
                     );
                 })}
@@ -149,7 +168,7 @@ function InviteUserModal(props) {
                         resetData();
                     }}
                 >
-                    {isMultiUserMode ? `Invite multiple users` : `Invite single user`}
+                    {!isMultiUserMode ? `Invite multiple users` : `Invite single user`}
                 </button>
                 <div className="Footer">
                     <div className="ErrorBox">{ErrorMessage}</div>
