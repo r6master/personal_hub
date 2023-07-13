@@ -190,7 +190,7 @@ const WebRTC = props => {
             agoraEngine.current.on('user-joined', async user => {
                 logger.debug(`user joined as ${user.uid}`, true);
             });
-            agoraEngine.current.on('uesr-left', async user => {
+            agoraEngine.current.on('user-left', async user => {
                 logger.debug(`user left as ${user.uid}`, true);
             });
 
