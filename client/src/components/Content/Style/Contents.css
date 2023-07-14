@@ -80,6 +80,11 @@
     gap: 8px;
 }
 
+.ContentsMainLayout .TitleBar .ContentUploadBtn:disabled {
+    background: #B2B2B2;
+    cursor: default;
+}
+
 .ContentsMainLayout .TitleBar .ContentUploadBtn .UploadPlusBtn {
     float: right;
     display: flex;
