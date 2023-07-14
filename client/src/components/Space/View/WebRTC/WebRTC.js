@@ -182,7 +182,7 @@ const WebRTC = props => {
                 console.log('Content inspect error!!', e);
             });
             agoraEngine.current.on('exception', async e => {
-                logger.debug(`exception occured ${e.message}`, true);
+                logger.debug(`exception occured ${JSON.stringify(e)}`, true);
             });
             agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
                 logger.debug(`using proxy ${isUsingProxy}`, true);
