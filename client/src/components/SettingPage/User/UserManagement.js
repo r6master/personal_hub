@@ -628,7 +628,7 @@ const UserManagement = () => {
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
-                                                    onClick={(e) => {
+                                                    onClick={e => {
                                                         setUser(row);
                                                         handleFilterOpenClick();
                                                         setAnchorEl(e.currentTarget);
@@ -697,7 +697,13 @@ const UserManagement = () => {
                         onClose={handleAccessLogOpen}
                     />
                 )}
-                <AddAssignUserModal />
+                <AddAssignUserModal
+                    isOpen={isAddAssignUser}
+                    onClick={handleAddAssignUser}
+                    onClose={handleAddAssignUserOpenClick}
+                    onFetchList={fetchAssignableList}
+                    searchParam={searchAssignableParam}
+                />
                 {company && (
                     <InviteUserModal
                         isOpen={isInvitationModalOpen}
