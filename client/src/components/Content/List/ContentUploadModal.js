@@ -23,6 +23,7 @@ import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
+import ButtonFrame from './ButtonFrame';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -1022,6 +1023,16 @@ const ContentUploadModal = props => {
         </>
     );
 
+    const renderActionContent = (
+        <ButtonFrame
+         onClick={handleUpload}
+         text={'Upload'}
+         disabled={isUploadDisabled}
+         // width={'164px'}
+         // height={'48px'}
+        />
+     )
+
     const renderModalContent = (
         <div className="UploadContentModal">
             {fileName ? (
@@ -1049,13 +1060,13 @@ const ContentUploadModal = props => {
                 confirmButtonText={'Upload'}
                 contents={renderModalContent}
                 isOpen={isOpen}
-                isClose={true}
-                isDisabled={isUploadDisabled}
+                isRightClose={true}
+                // isDisabled={isUploadDisabled}
                 onClick={handleClose}
-                onConfirm={handleUpload}
+                // onConfirm={handleUpload}
                 width={'43.25rem'}
                 height={'50.75rem'}
-                action={null}
+                action={renderActionContent}
                 // isDisabled={ableToUpload}
             />
             <AutoChapterCapturingModal
