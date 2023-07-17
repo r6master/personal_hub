@@ -35,6 +35,16 @@ const SignIn = props => {
         };
     }, []);
 
+    const handleCheckEmail = value => {
+        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        if (value && !regex.test(value)) {
+            setEmailError('Please enter valid email address.');
+        }
+        if (regex.test(value)) {
+            setEmailError('');
+        }
+    }
+
     const handleModalOpen = () => {
         setIsTermsModalVisible(true);
     };
@@ -84,6 +94,7 @@ const SignIn = props => {
         try {
             // const ipAddress = await Axios.get('https://api.ipify.org');
             if (email && password) {
+                handleCheckEmail(email);
                 const formData = {
                     email: email.toLowerCase().trim(),
                     password: password.trim(),

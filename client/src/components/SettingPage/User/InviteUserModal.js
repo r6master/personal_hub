@@ -41,7 +41,7 @@ function InviteUserModal(props) {
     };
 
     const handleAddInviteList = e => {
-        let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
+        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
         if (!isMultiUserMode && e.type === 'blur') {
             return;
         }
@@ -80,7 +80,7 @@ function InviteUserModal(props) {
 
     const handleSendMail = async () => {
         let result = [];
-        let regex = new RegExp('[a-z0-9]+@[a-z]+.[a-z]{2,3}');
+        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
         if (!isMultiUserMode) {
             let emailList = keyword.split(/,| |\n/);
             if (emailList.length === 1 && regex.test(keyword)) {
