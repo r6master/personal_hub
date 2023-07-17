@@ -2,7 +2,7 @@ const query = require('../query');
 const apiFilter = require('../utils/api_filter');
 const logger = require('../utils/logger')('user.js');
 const { AUTHENTICATE } = require('../services/authentication');
-const notification = require("../utils/notification");
+const notification = require('../utils/notification');
 
 module.exports = (app) => {
   // Get all users by company id
@@ -160,20 +160,15 @@ module.exports = (app) => {
 
     try {
       if (!company_id) {
-        return res
-          .status(200)
-          .send({
-            is_success: false,
-            message: 'Not possible to bind company info',
-          });
+        return res.status(200).send({
+          is_success: false,
+          message: 'Not possible to bind company info',
+        });
       }
 
       //send
       for (let i = 0; i < receiver.length; i++) {
         const targetUser = receiver[i];
-        let email;
-
-
         //check user status
         const checkResult = await query.check_if_existed_user(targetUser);
         let company_data = await query.get_company_info(company_id);
@@ -187,14 +182,25 @@ module.exports = (app) => {
             await query.user_assign_company(company_id, targetUser);
 
             //compose email
-            await notification.sendZinnoSpaceInvite(targetUser, company_data.rows[0].name);
+            await notification.sendZinnoSpaceInvite(
+              targetUser,
+              company_data.rows[0].name
+            );
+          } else {
+            return res.status(200).send({
+              is_success: false,
+              message: 'This Comany exists already',
+            });
           }
         } else {
           //not joined yet
           //compose email
-          await notification.sendSpaceCompanyInvite(targetUser, company_id, company_data.rows[0].name);
+          await notification.sendSpaceCompanyInvite(
+            targetUser,
+            company_id,
+            company_data.rows[0].name
+          );
         }
-
       }
 
       return res.status(200).send({

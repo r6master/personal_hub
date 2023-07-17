@@ -110,7 +110,7 @@ function InviteUserModal(props) {
                 text: 'Invitation sent successfully',
             });
         } else {
-            setNotificationStatus({ open: true, success: false, text: 'fail to send invitation' });
+            setNotificationStatus({ open: true, success: false, text: message });
         }
 
         resetData();
