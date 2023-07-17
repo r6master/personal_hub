@@ -812,6 +812,7 @@ const Space = props => {
                         isOpen={isAttendeesModal}
                         space={space}
                         onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
             </>

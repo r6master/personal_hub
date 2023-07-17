@@ -11,10 +11,11 @@ import SearchIcon from '../../Common/Icon/Search';
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
     const spaceID = useSelector(state => state.space?.info.id);
-    const { onClose, onInviteModalClose } = props;
+    const { onClose, onInviteModalClose, setNotificationStatus } = props;
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [searchedUserList, setSearchedUserList] = React.useState([]);
     const [inviteList, setInviteList] = React.useState([]);
+    const [isInviteDisabled, setIsInviteDisabled] = React.useState(false);
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
         status: 'all',
@@ -46,6 +47,7 @@ function UserInviteModal(props) {
 
     const handleArrowBack = () => {
         setSearchParam(initSearchParam);
+        setInviteList([]);
         onInviteModalClose();
     };
     const handleChange = event => {
@@ -100,6 +102,7 @@ function UserInviteModal(props) {
 
     const handleInvite = async () => {
         if (inviteList.length === 0) return;
+        setIsInviteDisabled(true);
         const request = await axios.post(
             '/api/space_invite_user',
             {
@@ -109,7 +112,14 @@ function UserInviteModal(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        handleModalClose();
+        if (is_success) {
+            setNotificationStatus({ open: true, success: true, text: 'Space Invitation sent successfully' });
+            handleModalClose();
+        } else {
+            setNotificationStatus({ open: true, success: false, text: 'Fail to send Space Invitation' });
+        }
+        setInviteList([]);
+        setIsInviteDisabled(false);
     };
 
     const handleUserClick = user => {
@@ -130,9 +140,9 @@ function UserInviteModal(props) {
             <div className="InviteListBox">
                 {inviteList.map(user => {
                     return (
-                        <div className="InvitingUser">
-                            <span className="Caption2">{`${user.first_name} ${user.last_name}`}</span>
-                            <Cross size={10} onClick={() => handleCancelInvite(user.id)} />
+                        <div className="InvitingUser" key={user.id}>
+                            <span className="Stylized_Caption2">{`${user.first_name} ${user.last_name}`}</span>
+                            <Cross size={10} color="#28293D" onClick={() => handleCancelInvite(user.id)} />
                         </div>
                     );
                 })}
@@ -214,7 +224,7 @@ function UserInviteModal(props) {
             <div className="InviteModalAction">
                 <button
                     className="SpaceModalButton ButtonText2"
-                    disabled={inviteList.length === 0}
+                    disabled={inviteList.length === 0 || isInviteDisabled}
                     onClick={handleInvite}
                 >
                     Invite
