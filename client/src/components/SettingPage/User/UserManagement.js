@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { setUsers, resetUsers, updateUser } from '../../../actions';
+import { setUsers, resetUsers, updateUser, setCompanies, resetCompanies } from '../../../actions';
 import {
     TableContainer,
     Table,
@@ -93,7 +93,7 @@ const UserManagement = () => {
 
     React.useEffect(async () => {
         if (currentUser.is_system_admin) {
-            if (companies.length === 0) return;
+            fetchCompanies()
             fetchUsers(searchParam, pageParam);
             setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
         } else {
@@ -105,6 +105,10 @@ const UserManagement = () => {
                 company_id: currentUser.company_id,
             });
         }
+
+        return(()=>{
+            dispatch(resetCompanies());
+        })
     }, []);
 
     React.useEffect(async () => {
@@ -114,6 +118,14 @@ const UserManagement = () => {
         fetchUsers({ ...searchParam, company_id: company.id }, pageParam);
         setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
+
+    const fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
+        }
+    };
 
     const initParam = () => {
         const searchOption = {

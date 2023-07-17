@@ -11,27 +11,6 @@ const CompanyFilterDropdown = props => {
     const isSystemAdmin = useSelector(state => state.current_user.data.is_system_admin);
     const { onChange, defaultValue, isExcludeAll } = props;
 
-    React.useEffect(() => {
-        if (!companies || companies.length === 0) {
-            fetchCompanies(isExcludeAll);
-        }
-        return () => {
-            dispatch(resetCompanies());
-        };
-    }, []);
-
-    const fetchCompanies = async isExcludeAll => {
-        const request = await axios.get(`/api/companies`, await checkTokenExpire());
-        const { is_success, result } = request.data;
-        if (is_success) {
-            if (isExcludeAll) {
-                dispatch(setCompanies(result.companies));
-            } else {
-                dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
-            }
-        }
-    };
-
     return (
         <>
             {companies && companies.length > 0 && isSystemAdmin && (

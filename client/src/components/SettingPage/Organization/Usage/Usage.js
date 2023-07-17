@@ -6,7 +6,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { formatDiskSize, formatNumber } from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import { setCompanies, resetCompanyUsageData } from '../../../../actions';
+import { setCompanies, resetCompanyUsageData, resetCompanies } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import CustomDatePicker from './CustomDatePicker';
 
@@ -20,7 +20,11 @@ const CompanyUsage = () => {
     const [targetDate, setTargetDate] = useState(new Date());
 
     useEffect(() => {
-        return () => dispatch(resetCompanyUsageData());
+        fetchCompanies();
+        return () => {
+            dispatch(resetCompanyUsageData());
+            dispatch(resetCompanies());
+        };
     }, []);
 
     const handleSelect = element => {
@@ -36,7 +40,6 @@ const CompanyUsage = () => {
 
     React.useEffect(async () => {
         if (!companies || companies.length === 0) {
-            fetchCompanies();
             return;
         }
         const date = new Date();
@@ -158,9 +161,9 @@ const CompanyUsage = () => {
                 title: 'Streaming',
                 data: `${formatNumber(companyData.streaming.current)} min`,
                 value: (companyData.streaming.current / companyData.streaming.max) * 100,
-                description: `${formatNumber(companyData.streaming.current)} min out of ${
-                    formatNumber(companyData.streaming.max)
-                } min streamed`,
+                description: `${formatNumber(
+                    companyData.streaming.current,
+                )} min out of ${formatNumber(companyData.streaming.max)} min streamed`,
             });
         } else {
             data.push({
@@ -180,7 +183,9 @@ const CompanyUsage = () => {
                 title: 'Content',
                 data: `${formatNumber(companyData.content.current)} ea`,
                 value: (companyData.content.current / companyData.content.max) * 100,
-                description: `${formatNumber(companyData.content.current)}ea out of ${formatNumber(companyData.storage.max)}ea used`,
+                description: `${formatNumber(companyData.content.current)}ea out of ${formatNumber(
+                    companyData.storage.max,
+                )}ea used`,
             });
         } else {
             data.push({
@@ -195,7 +200,9 @@ const CompanyUsage = () => {
                 title: 'User',
                 data: `${formatNumber(companyData.user.current)} users`,
                 value: (companyData.user.current / companyData.user.max) * 100,
-                description: `${formatNumber(companyData.user.current)}out of ${formatNumber(companyData.user.max)} used`,
+                description: `${formatNumber(companyData.user.current)}out of ${formatNumber(
+                    companyData.user.max,
+                )} used`,
             });
         } else {
             data.push({
@@ -206,7 +213,9 @@ const CompanyUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<div key={`${currentUser.company_id} ${item.title}`}>{renderItemBox(item)}</div>);
+            result.push(
+                <div key={`${currentUser.company_id} ${item.title}`}>{renderItemBox(item)}</div>,
+            );
         }
         return result;
     };
@@ -389,8 +398,8 @@ const CompanyUsage = () => {
         <div className="UsageContainer">
             <div className="Content">
                 <div className="HeaderContainer">
-                <label className="Headings_H2 MainTitle">Company Usage</label>
-                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} defaultValue={companyId} />
+                    <label className="Headings_H2 MainTitle">Company Usage</label>
+                    <CompanyFilterDropdown onChange={handleSelect} defaultValue={companyId} />
                 </div>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
