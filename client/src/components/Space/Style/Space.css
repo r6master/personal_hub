@@ -1327,7 +1327,12 @@ button.PenSizeFrame:nth-last-child {
     .SpaceModalFrame .SpaceModalContent {
         max-height: 547px;
     }
+}
 
+@media (max-height: 750px) {
+    .SpaceModalFrame .SpaceContentsSearchContainer {
+        max-height : 350px;
+    }
 }
 
 /* invisible scrollbar */
