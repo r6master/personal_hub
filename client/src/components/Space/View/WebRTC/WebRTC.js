@@ -136,7 +136,7 @@ const WebRTC = props => {
     React.useEffect(async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-            if(process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy'){
+            if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
                 agoraEngine.current.startProxyServer(3);
                 agoraEngine.current.on('is-using-cloud-proxy', isUsingProxy => {
                     if (isUsingProxy == true) {
@@ -182,7 +182,7 @@ const WebRTC = props => {
                 console.log('Content inspect error!!', e);
             });
             agoraEngine.current.on('exception', async e => {
-                logger.debug(`exception occured ${e.message}`, true);
+                logger.debug(`exception occured ${JSON.stringify(e)}`, true);
             });
             agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
                 logger.debug(`using proxy ${isUsingProxy}`, true);
@@ -328,18 +328,19 @@ const WebRTC = props => {
         logger.debug(`CameraChanged to ${changedDevice.state}`, true);
     };
 
-    AgoraRTC.onPlaybackDeviceChanged = (info) => {
-        console.log("speaker changed!", info.state, info.device);
+    AgoraRTC.onPlaybackDeviceChanged = info => {
+        console.log('speaker changed!', info.state, info.device);
 
         logger.debug(`PlaybackDeviceChanged to ${info.state}`, true);
     };
 
     const getAudio = async () => {
-        if (!localTracks.current.audioTrack) {
-            localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack({
-                encoderConfig: 'speech_standard',
-            });
+        if (localTracks.current.audioTrack) {
+            localTracks.current.audioTrack.stop();
         }
+        localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack({
+            optimizationMode: "detail",
+        });
     };
 
     React.useEffect(async () => {
@@ -354,13 +355,16 @@ const WebRTC = props => {
         }
     }, [isSound]);
 
-    React.useEffect(() => {
-        if (!localTracks || !localTracks.current || !localTracks.current.audioTrack) return;
+    React.useEffect(async () => {
+        if (!localTracks || !localTracks.current || !agoraEngine.current._channelName) return;
         if (isMute) {
-            localTracks.current.audioTrack.setEnabled(false);
+            await agoraEngine.current.unpublish(localTracks.current.audioTrack);
+            // localTracks.current.audioTrack.setEnabled(false);
             logger.debug(`user requested to mute`, true);
         } else {
-            localTracks.current.audioTrack.setEnabled(true);
+            if (!localTracks.current.audioTrack) await getAudio();
+            await agoraEngine.current.publish(localTracks.current.audioTrack);
+            // localTracks.current.audioTrack.setEnabled(true);
             logger.debug(`user requested to unmute`, true);
         }
     }, [isMute]);
