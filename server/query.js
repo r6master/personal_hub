@@ -1134,7 +1134,7 @@ const query = {
       `SELECT id, name, description, is_default 
       FROM feature 
       WHERE type = 'MODULE'
-      ORDER BY LOWER(name) ASC`
+      ORDER BY LOWER(name) ASC;`
     ),
   get_company_module: (company_id) =>
     pool.query(
