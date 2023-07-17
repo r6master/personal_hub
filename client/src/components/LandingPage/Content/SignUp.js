@@ -24,7 +24,7 @@ const SignUp = props => {
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
     const [openAlert, setOpenAlert] = React.useState(false);
     const [isOpenWarning, setIsOpenWarning] = React.useState(false);
-    const [isNext, setIsNext] = React.useState(false);
+    const [isNextDisabled, setIsNextDisabled] = React.useState(true);
 
     const [inputValues, setInputValues] = React.useState({
         Email: '',
@@ -91,6 +91,31 @@ const SignUp = props => {
         }
     }, [inputValues[PASSWORD], inputValues[PASSWORD_CONFIRM]]);
 
+    React.useEffect(() => {
+        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        if (inputValues[EMAIL] && !regex.test(inputValues[EMAIL])) {
+            setErrorMessages(errorMessages => {
+                return { ...errorMessages, [EMAIL]: 'Please enter valid email address.' };
+            });
+        }
+    }, [inputValues[EMAIL]]);
+
+    React.useEffect(() => {
+        let flag = true;
+        if (!agreement) flag = false;
+        for (const [key, value] of Object.entries(inputValues)) {
+            if (!value) {
+                flag = false;
+            }
+        }
+        for (const [key, value] of Object.entries(errorMessages)) {
+            if (value) {
+                flag = false;
+            }
+        }
+        setIsNextDisabled(!flag);
+    }, [errorMessages, inputValues])
+
     const handleClose = (event, reason) => {
         if (reason === 'clickaway') {
             return;
@@ -107,7 +132,6 @@ const SignUp = props => {
             ...errorMessages,
             [option]: ``,
         });
-        setIsNext(true);
     };
 
     const handleErrorMessage = () => {
@@ -164,7 +188,7 @@ const SignUp = props => {
         if (is_success) {
             await firebase.storeApiAddress(formData.email, window.location.hostname);
 
-            setIsNext(false);
+            setIsNextDisabled(true);
 
             if (!checkIfDomainExist()) {
                 setIsOpenWarning(true);
@@ -222,9 +246,9 @@ const SignUp = props => {
     return (
         <>
             <a
-                className={isNext ? 'Headline NextButton' : 'Headline NextButtonDisabled'}
+                className={!isNextDisabled ? 'Headline NextButton' : 'Headline NextButtonDisabled'}
                 onClick={handleFormSubmit}
-                disabled={isNext}
+                disabled={isNextDisabled}
             >
                 Next
             </a>
