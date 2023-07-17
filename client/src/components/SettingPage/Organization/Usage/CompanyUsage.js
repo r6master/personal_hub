@@ -4,12 +4,15 @@ import {
     fetchCompanyUsageChartData,
     fetchCompanyUsageData,
     resetCompanyUsageData,
+    resetCompanies,
+    setCompanies
 } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import BarType from './BarType';
 import ChartType from './ChartType';
 import DatePicker from 'react-datepicker';
-
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 import 'react-datepicker/dist/react-datepicker.css';
 import styles from '../../Style/Organization.module.css';
 
@@ -27,7 +30,11 @@ const CompanyUsage = () => {
     const chart_type = companyUsage.chart_type;
 
     useEffect(() => {
-        return () => dispatch(resetCompanyUsageData());
+        fetchCompanies();
+        return () => {
+            dispatch(resetCompanyUsageData());
+            dispatch(resetCompanies());
+        };
     }, []);
 
     React.useEffect(async () => {
@@ -45,6 +52,14 @@ const CompanyUsage = () => {
             }
         }
     }, [companies]);
+
+    const fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setCompanies(result.companies));
+        }
+    };
 
     const handleDateChange = async newValue => {
         setTargetDate(newValue);
@@ -74,7 +89,7 @@ const CompanyUsage = () => {
     return (
         <div className={styles.Container}>
             <>
-                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
+                <CompanyFilterDropdown onChange={handleSelect} />
                 <DatePicker
                     selected={targetDate}
                     onChange={date => handleDateChange(date)}

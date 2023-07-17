@@ -10,6 +10,8 @@ import {
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
+    setCompanies,
+    resetCompanies
 } from '../../../actions';
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
@@ -47,12 +49,22 @@ class CompanyPermission extends Component {
         const { company_id } = this.props.current_user.data;
         this.props.fetchPermissions(company_id);
         this.props.fetchRolePermissions(company_id);
+        this.fetchCompanies();
     }
 
     componentWillUnmount() {
         this.props.resetPermissions();
         this.props.resetRolePermissions();
+        this.props.resetCompanies();
     }
+
+    fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            this.props.setCompanies(result.companies);
+        }
+    };
 
     handleCompanySelect(element) {
         this.setState({ isChanged: false, selectedCompanyId: element.id });
@@ -288,7 +300,7 @@ class CompanyPermission extends Component {
             <div className={styles.Container}>
                 <React.Fragment>
                     <div className={styles.CompanyPermissionDropdown}>
-                        <CompanyFilterDropdown onChange={this.handleCompanySelect} isExcludeAll={true} />
+                        <CompanyFilterDropdown onChange={this.handleCompanySelect} />
                     </div>
                     <MaterialTable
                         columns={
@@ -331,4 +343,6 @@ export default connect(mapStateToProps, {
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
+    setCompanies,
+    resetCompanies
 })(CompanyPermission);

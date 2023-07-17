@@ -32,7 +32,7 @@ export const getLocalTime = date => {
             fullDate,
         };
     } else if (diffDays === 0 || diffDays === 1) {
-        if (diffHours === 0) {
+        if (diffHours <= 0) {
             const diffMinutes = Math.floor((today - timestamp) / (60 * 1000));
 
             if (diffMinutes === 0) {
