@@ -220,7 +220,7 @@ function ContentsSearch(props) {
                 <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
                     <>
                         {renderCardList()}
-                        <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
+                        <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
                     </>
                 </div>
                 <div className="ActionFrame">
