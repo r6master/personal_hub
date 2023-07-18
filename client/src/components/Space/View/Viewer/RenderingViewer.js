@@ -734,7 +734,7 @@ const RenderingViewer = props => {
                 newActiveContentID = newActiveContent.info.id;
             }
 
-            notifyActivateContent(newActiveContentID);
+            notifyActivateContent(newActiveContent.target_window, newActiveContentID);
             dispatch(setSpaceActivatedContent(newActiveContent));
         } catch (error) {
             console.log(error.message);
@@ -930,7 +930,7 @@ const RenderingViewer = props => {
             if (space.controller === currentUser.id) {
                 const content = space.contents.find(element => element.info.id === targetContent);
                 notifyUpdateSplitContent(JSON.stringify(currentSplitInfo));
-                notifyActivateContent(targetContent);
+                notifyActivateContent(content.target_window, targetContent);
 
                 const splitScreen = currentSplitInfo;
                 let ratio = {};

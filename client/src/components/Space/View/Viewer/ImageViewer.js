@@ -65,6 +65,7 @@ const ImageViewer = props => {
         getTargetScreenSize,
         isContentList,
         isChat,
+        targetWindow
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -374,7 +375,7 @@ const ImageViewer = props => {
 
                     if (result.success) {
                         if (isQuickCapture) {
-                            notifyOpenContent(result.contentId);
+                            notifyOpenContent(targetWindow, result.contentId);
                             setIsQuickCapture(false);
                         }
 

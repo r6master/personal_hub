@@ -305,7 +305,7 @@ const Space = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent(content.info.id);
+            notifyActivateContent(content.target_window, content.info.id);
         }
     };
 
@@ -457,14 +457,19 @@ const Space = props => {
             }
         }
 
+        const content = space.contents.finx(
+            element => element.space_content_id === space_content_id,
+        );
+
         const candidateActiveContents = space.contents.filter(splitContent => {
             return space_content_id !== splitContent.space_content_id;
         });
 
-        notifyCloseContent(space_content_id);
+        notifyCloseContent(content.target_window, space_content_id);
 
         if (candidateActiveContents[candidateActiveContents.length - 1]) {
             notifyActivateContent(
+                content.target_window,
                 candidateActiveContents[candidateActiveContents.length - 1].info.id,
             );
             dispatch(

@@ -46,7 +46,7 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
-        isSplitView,
+        targetWindow
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -202,7 +202,7 @@ const VideoViewer = props => {
 
                 if (result.success) {
                     if (isQuickCapture) {
-                        notifyOpenContent(result.contentId);
+                        notifyOpenContent(targetWindow, result.contentId);
                         setIsQuickCapture(false);
                     }
 

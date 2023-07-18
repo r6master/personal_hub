@@ -11,6 +11,7 @@ import {
     notifyOpenCam,
     notifyAgoraJoin,
     socketDisconnect,
+    notifyAgoraLeft
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
@@ -25,6 +26,7 @@ const WebRTC = props => {
         isShareVideoStream,
         isComponentReset,
         isSound,
+        targetWindow
     } = props;
     const space = useSelector(state => state.space);
     const storeAgoraUser = useSelector(state => state.space.agora.users);
@@ -271,6 +273,7 @@ const WebRTC = props => {
                 console.log('user left agora space!');
                 await agoraEngine.current.leave();
                 agoraEngine.stopProxyServer();
+                notifyAgoraLeft();
             }
         } catch (e) {
             console.log(e);
@@ -295,6 +298,7 @@ const WebRTC = props => {
                     console.log('user left agora space!!');
                     await agoraEngine.current.leave();
                     agoraEngine.stopProxyServer();
+                    notifyAgoraLeft();
                 }
             });
         } catch (e) {
@@ -388,7 +392,7 @@ const WebRTC = props => {
                         [uid]: { videoTrack: localTracks.current.videoTrack },
                     });
 
-                    notifyOpenCam({
+                    notifyOpenCam(targetWindow, {
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                             .width,
                         height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -411,7 +415,7 @@ const WebRTC = props => {
                         setAgoraUser({
                             [uid]: { videoTrack: localTracks.current.videoTrack },
                         });
-                        notifyOpenScreenShare({
+                        notifyOpenScreenShare(targetWindow, {
                             width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                                 .width,
                             height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()

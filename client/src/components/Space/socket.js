@@ -292,7 +292,7 @@ const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
 };
 
-export const loggingServer = (message) => {
+export const loggingServer = message => {
     if (!socket) return;
 
     socket.emit('zinno_client_log', {
@@ -320,28 +320,28 @@ export const notifySendChat = (message, time) => {
     socketSender(true, types.CHAT, { message, time });
 };
 
-export const notifyOpenContent = (content_id, option) => {
-    socketSender(false, types.CONTENT_OPEN, { content_id, option });
+export const notifyOpenContent = (target_window, content_id, option) => {
+    socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
 };
 
-export const notifyOpenScreenShare = option => {
-    socketSender(false, types.SCREEN_SHARE, { option });
+export const notifyOpenScreenShare = (target_window, option) => {
+    socketSender(false, types.SCREEN_SHARE, { target_window, option });
 };
 
-export const notifyOpenCam = option => {
-    socketSender(false, types.CAM_OPEN, { option });
+export const notifyOpenCam = (target_window, option) => {
+    socketSender(false, types.CAM_OPEN, { target_window, option });
 };
 
-export const notifyCloseContent = space_content_id => {
-    socketSender(false, types.CONTENT_CLOSE, { space_content_id });
+export const notifyCloseContent = (target_window, space_content_id) => {
+    socketSender(false, types.CONTENT_CLOSE, { target_window, space_content_id });
 };
 
-export const notifyActivateContent = space_content_id => {
-    socketSender(true, types.CONTENT_ACTIVATE, { space_content_id });
+export const notifyActivateContent = (target_window, space_content_id) => {
+    socketSender(true, types.CONTENT_ACTIVATE, { target_window, space_content_id });
 };
 
-export const notifyOpenRequestContent = (content_id, target_id) => {
-    socketSender(null, types.CONTENT_REQUEST, { content_id }, target_id);
+export const notifyOpenRequestContent = (target_window, content_id, target_id) => {
+    socketSender(null, types.CONTENT_REQUEST, { target_window, content_id }, target_id);
 };
 
 export const notifyAddMarkup = data => {
@@ -385,6 +385,31 @@ export const notifyAddNoteThread = data => {
 export const notifyAgoraJoin = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });
 };
+
+export const notifyAgoraLeft = data => {
+    socketSender(true, types.AGORA_LEFT);
+};
+
+export const notifyWindowAdd = (target_window, active_window, windows) => {
+    socketSender(true, types.WINDOW_ADD, { target_window, active_window, windows });
+};
+
+export const notifyWindowResize = windows => {
+    socketSender(true, types.WINDOW_RESIZE, { windows });
+};
+
+export const notifyWindowRemove = windows => {
+    socketSender(true, types.WINDOW_REMOVE, { windows });
+};
+
+export const notifyWindowActivate = active_window => {
+    socketSender(true, types.WINDOW_ACTIVATE, { active_window });
+};
+
+export const notifyWindowSwap = windows => {
+    socketSender(true, types.WINDOW_SWAP, { windows });
+};
+
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();

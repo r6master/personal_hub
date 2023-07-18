@@ -68,9 +68,14 @@
  const NOTE_MENTION = 'note_mention';
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
+ 
+ const AGORA_LEFT='agora_left';
 
- const SPLIT_SCREEN_UPDATE='split_screen_update';
- const SPLIT_SCREEN_REMOVE='split_screen_remove';
+const WINDOW_ADD = 'window_add';
+const WINDOW_RESIZE = 'window_resize';
+const WINDOW_REMOVE = 'window_remove';
+const WINDOW_ACTIVATE = 'window_activate';
+const WINDOW_SWAP = 'window_swap';
 
  module.exports = {
      REQUEST,
@@ -127,8 +132,12 @@
      SCREEN_SHOT,
      CHAT,
      CONTENT_NAVIGATION,
-     SPLIT_SCREEN_UPDATE,
-     SPLIT_SCREEN_REMOVE,
      NOTE_DELETE,
-     NOTE_MENTION
+     NOTE_MENTION,
+     AGORA_LEFT,
+     WINDOW_ADD,
+     WINDOW_RESIZE,
+     WINDOW_REMOVE,
+     WINDOW_ACTIVATE,
+     WINDOW_SWAP
  };

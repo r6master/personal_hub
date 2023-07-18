@@ -146,14 +146,15 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   const content = await query.update_last_use_content_camera(space_id, user_id);
   const space_option = await query.get_space_option(space_id);
 
-  for(let data of content.rows){
-    const split = space_option.rows[0]?.data.find(element=>element.space_content_id === data.space_content_id)
-    if(split){
+  for (let data of content.rows) {
+    const split = space_option.rows[0]?.data.find(
+      (element) => element.space_content_id === data.space_content_id
+    );
+    if (split) {
       await query.delete_space_option(space_id, 'split_screen');
       break;
     }
   }
-  
 
   const result = {
     contents: content.rows,
@@ -185,25 +186,30 @@ const spaceChat = async (user_id) => {
   }
 };
 
-const updateSpaceSplitScreen = async (space_id, data) => {
+const updateSpaceWindowInfo = async (space_id, data) => {
   try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+    let windowInfoOption = {
+      ...space_option.rows[0].data,
+      ...data,
+    };
+
     const option = await query.upsert_space_option(
       space_id,
-      'split_screen',
-      data
+      'window_info',
+      windowInfoOption
     );
-    
-    const result = { split_screen: [...option.rows[0].data] };
-
-    return result;
   } catch (e) {
     console.log(e.message);
   }
 };
 
-const removeSpaceSplitScreen = async (space_id) => {
+const removeSpaceWindowInfo = async (space_id) => {
   try {
-    await query.delete_space_option(space_id, 'split_screen');
+    await query.delete_space_option(space_id, 'window_info');
 
     return true;
   } catch (e) {
@@ -218,6 +224,6 @@ module.exports = {
   spaceClose,
   spaceConnectionDisconnect,
   spaceChat,
-  updateSpaceSplitScreen,
-  removeSpaceSplitScreen,
+  updateSpaceWindowInfo,
+  removeSpaceWindowInfo,
 };

@@ -13,7 +13,12 @@ const spaceContentProcessor = require('../../processors/space_content_processor'
 const { v4: uuidv4 } = require('uuid');
 
 /* export include requester */
-exports.exportBroadcastIncludeRequester = (space_id, sender_id, event, data) => {
+exports.exportBroadcastIncludeRequester = (
+  space_id,
+  sender_id,
+  event,
+  data
+) => {
   io.in(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
@@ -193,20 +198,6 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
-      if (transaction.event === commonTypes.SPLIT_SCREEN_UPDATE) {
-        const result = await spaceProcessor.updateSpaceSplitScreen(
-          transaction.space_id,
-          transaction.data.split_screen
-        );
-
-        data = result;
-      }
-
-      if (transaction.event === commonTypes.SPLIT_SCREEN_REMOVE) {
-        await spaceProcessor.removeSpaceSplitScreen(transaction.space_id);
-        data = null;
-      }
-
       if (transaction.event === commonTypes.NOTE_ADD) {
         const result = await spaceContentProcessor.spaceNoteAdd(
           transaction.data
@@ -263,6 +254,36 @@ io.on('connection', async (socket) => {
           commonTypes.AGORA_JOINED,
           users
         );
+      }
+
+      if (transaction.event === commonTypes.AGORA_LEFT) {
+        state.setUserState(
+          'REMOVE',
+          transaction.space_id,
+          transaction.sender_id,
+          'agora_uid'
+        );
+
+        data = transaction.data;
+      }
+
+      if (
+        transaction.event === commonTypes.WINDOW_ADD ||
+        transaction.event === commonTypes.WINDOW_RESIZE ||
+        transaction.event === commonTypes.WINDOW_REMOVE ||
+        transaction.event === commonTypes.WINDOW_SWAP ||
+        transaction.event === commonTypes.WINDOW_ACTIVATE
+      ) {
+        spaceProcessor.updateSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.WINDOW_REMOVE) {
+        spaceProcessor.removeSpaceWindowInfo(transaction.space_id);
+        data = transaction.data;
       }
 
       if (transaction.target_id) {
@@ -327,19 +348,19 @@ io.on('connection', async (socket) => {
       state.setUserState('REMOVE', socket.space_id, socket.user_id);
     }
     if (socket.space_id) {
-        socket.leave(socket.space_id)
-      }
+      socket.leave(socket.space_id);
+    }
     socket.user_id = null;
     socket.space_id = null;
   });
 
-    socket.on('zinno_client_log', async (log) => {
-        try {
-            clientLogger.debug(`${log.space_id} by ${log.sender_id}> ${log.message}`);
-        } catch (error) {
-            clientLogger.error(error.message);
-        }
-    })
+  socket.on('zinno_client_log', async (log) => {
+    try {
+      clientLogger.debug(`${log.space_id} by ${log.sender_id}> ${log.message}`);
+    } catch (error) {
+      clientLogger.error(error.message);
+    }
+  });
 });
 
 httpServer.listen(4000, () => {

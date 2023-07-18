@@ -65,6 +65,7 @@ const PDFViewer = props => {
         getTargetParentScreenSize,
         isContentList,
         isChat,
+        targetWindow
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -404,7 +405,7 @@ const PDFViewer = props => {
 
                     if (result.success) {
                         if (isQuickCapture) {
-                            notifyOpenContent(result.contentId);
+                            notifyOpenContent(targetWindow, result.contentId);
                             setIsQuickCapture(false);
                         }
 

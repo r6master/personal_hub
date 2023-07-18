@@ -6,13 +6,13 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { notifyOpenContent } from '../../socket';
 
 const BundleViewer = props => {
-    const { content, spaceID, isControl } = props;
+    const { content, spaceID, isControl, targetWindow } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 
     const handleOpenContent = contents => {
         contents.map(async element => {
-            notifyOpenContent(element);
+            notifyOpenContent(targetWindow, element);
         });
     };
 
@@ -70,7 +70,7 @@ const BundleViewer = props => {
                                                     <div
                                                         className="InfoBox"
                                                         onDoubleClick={() => {
-                                                            notifyOpenContent(element.id);
+                                                            notifyOpenContent(targetWindow, element.id);
                                                         }}
                                                     >
                                                         <label className="Body1 Name">

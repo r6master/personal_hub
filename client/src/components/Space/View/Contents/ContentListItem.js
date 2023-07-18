@@ -58,7 +58,7 @@ const ContentListItem = props => {
             setIsActivate(!isActivate);
         }
         if (isControl) {
-            notifyActivateContent(content.info.id);
+            notifyActivateContent(content.target_window, content.info.id);
         }
         dispatch(setSpaceActivatedContent(content));
     };
