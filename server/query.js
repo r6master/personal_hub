@@ -3692,7 +3692,7 @@ const query = {
             ct.name as type,
             sc.time_last_use,
             m."name" as module_name
-    FROM   space_contents AS sc
+    FROM space_contents AS sc
             LEFT OUTER JOIN get_resource_list()
                     AS rl
                     ON sc.resource_id = rl.id
@@ -3708,7 +3708,7 @@ const query = {
             ON su.module_id = m.id
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL
-    ORDER BY sc.time_last_use asc`,
+    ORDER BY sc.time_opened, sc.id asc`,
       [space_id]
     );
   },
