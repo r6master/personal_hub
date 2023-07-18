@@ -15,6 +15,7 @@ import {
     setContentsPage,
     setUsers,
     fetchGroupData,
+    fetchCurrentUserData,
 } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
@@ -397,6 +398,7 @@ const Contents = props => {
     const handleContentUploadClick = e => {
         setIsUploadOption(!isUploadOption);
         setAnchorEl(e.currentTarget);
+        dispatch(fetchCurrentUserData());
     };
 
     const handleContentUploadClose = () => {
