@@ -55,6 +55,7 @@ const VideoViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const space = useSelector(state => state.space.info);
     const activeContent = useSelector(state => state.space.active_content);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
         totalTime: 0,
@@ -99,8 +100,59 @@ const VideoViewer = props => {
         });
     };
 
+    const handleAddSource = () => {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (!element || element.firstChild) return;
+
+        var source = document.createElement("source");
+        source.src = content.info.url;
+        source.type = "video/mp4";
+        element.appendChild(source);
+        element.load();
+        if (!isPlay) element.pause();
+    };
+
+    const handleRemoveSource = () => {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (!element || !element.firstChild) return;
+
+        let videoSrc = element.firstChild;
+        element.removeChild(videoSrc);
+        element.load();
+    }
+
+    const handleManagementtSource = () => {
+        const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (!element) return;
+        // Activate X
+        if (activeContent !== content.info.id) {
+            // Split Mode O
+            if (splitContents && splitContents.content) {
+                let splitIdx = splitContents.content.findIndex(el => el.space_content_id == content.info.id);
+                // Split Content X
+                if (splitIdx == -1) {
+                    handleRemoveSource();
+                // Split Content O
+                } else {
+                    handleAddSource();
+                }
+            // Split Mode X
+            } else {
+                handleRemoveSource();
+            }
+        // Activate O
+        } else {
+            handleAddSource();
+        }
+    };
+
+    React.useEffect(() => {
+        handleManagementtSource();
+    }, [splitContents]);
+
     // initialize
     React.useEffect(() => {
+        handleManagementtSource();
         if(!isControl) return;
         if (activeContent !== content.info.id) {
             setIsControlIcon(false);
@@ -622,7 +674,7 @@ const VideoViewer = props => {
     const addTimeUpdate = () => {
         const element = document.getElementById('VideoViewer_' + content.info.id);
 
-        if (element) {
+        if (element && element.firstChild) {
             checkActiveChapter(element.currentTime.toFixed(5), content.sub_contents);
 
             if (
@@ -876,7 +928,7 @@ const VideoViewer = props => {
                             onPause={sendControlDataOnPause}
                             playsInline
                         >
-                            <source src={content.info.url} type="video/mp4" />
+                            {/* <source src={content.info.url} type="video/mp4" /> */}
                         </video>
                     </div>
                     {isTimeDisplay === true || !isPlay ? (
