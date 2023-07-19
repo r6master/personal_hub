@@ -92,8 +92,8 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
+        fetchCompanies();
         if (currentUser.is_system_admin) {
-            fetchCompanies()
             fetchUsers(searchParam, pageParam);
             setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
         } else {
