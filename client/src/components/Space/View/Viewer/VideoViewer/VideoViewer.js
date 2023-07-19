@@ -109,7 +109,9 @@ const VideoViewer = props => {
         source.type = "video/mp4";
         element.appendChild(source);
         element.load();
-        if (!isPlay) element.pause();
+
+        element.pause();
+        setIsPlay(false);
     };
 
     const handleRemoveSource = () => {
