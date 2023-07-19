@@ -1016,6 +1016,9 @@ const query = {
     ),
   delete_resource: (id) =>
     pool.query('DELETE FROM resource WHERE id = $1', [id]),
+
+  delete_space_content: (id) =>
+    pool.query('DELETE FROM space_contents WHERE resource_id = $1', [id]),
   modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
       'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
