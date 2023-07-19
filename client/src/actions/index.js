@@ -2127,20 +2127,6 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceSplitScreenRatio = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_RATIO,
-    payload: content,
-});
-
-export const updateSpaceSplitScreenContent = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
-    payload: content,
-});
-
-export const removeSpaceSplitScreen = () => ({
-    type: types.REMOVE_SPACE_SPLIT_SCREEN,
-});
-
 export const updateSpaceAgoraUser = agoraUser => ({
     type: types.UPDATE_SPACE_AGORA_USER,
     payload: agoraUser,
@@ -2167,4 +2153,40 @@ export const setSocketConnectionStatus = isSocektConnection => ({
 export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
     type: types.SET_AGORA_CONNECTION_STATUS,
     payload: isAgoraConnectionStatus,
+});
+
+export const addWindow = (windowInfo) => ({
+    type: types.WINDOW_ADD,
+    payload: windowInfo,
+});
+
+export const resizeWindow = (index, ratio) => ({
+    type: types.WINDOW_RESIZE,
+    payload: {
+        index,
+        ratio
+    }
+});
+
+export const swapWindow = (index, content_id) => ({
+    type: types.WINDOW_SWAP,
+    payload: {
+        index,
+        content_id
+    }
+});
+
+export const activateWindow = (index) => ({
+    type: types.WINDOW_ACTIVATE,
+    payload: {
+        index
+    }
+});
+
+export const removeWindow = (remove_window, alternate_window) => ({
+    type: types.WINDOW_REMOVE,
+    payload: {
+        remove_window,
+        alternate_window
+    }
 });

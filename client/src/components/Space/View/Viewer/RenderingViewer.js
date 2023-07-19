@@ -15,12 +15,8 @@ import {
     notifyActivateContent,
 } from '../../socket';
 import {
-    updateSpaceSplitScreenRatio,
-    updateSpaceSplitScreenContent,
-    removeSpaceSplitScreen,
     setSpaceActivatedContent,
     setRearrangeStatus,
-    resetRearrangeStatus,
 } from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
@@ -116,8 +112,6 @@ const RenderingViewer = props => {
                 });
                 ratio[item.space_content_id] = item.screen_ratio;
             }
-
-            dispatch(updateSpaceSplitScreenRatio(ratio));
         }
     }
 
@@ -163,9 +157,6 @@ const RenderingViewer = props => {
                         });
                         ratio[item.space_content_id] = item.screen_ratio;
                     }
-
-                    dispatch(updateSpaceSplitScreenRatio(ratio));
-                    dispatch(updateSpaceSplitScreenContent(content));
                 }
             }
         }
@@ -690,9 +681,6 @@ const RenderingViewer = props => {
                         });
                         ratio[item.space_content_id] = item.screen_ratio;
                     }
-
-                    dispatch(updateSpaceSplitScreenRatio(ratio));
-                    dispatch(updateSpaceSplitScreenContent(content));
                 }
 
                 console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
@@ -705,7 +693,6 @@ const RenderingViewer = props => {
                     console.log(`CLOSING: ${localCloseContent.current}`);
                     localCloseContent.current = null;
                 }
-                dispatch(removeSpaceSplitScreen());
                 console.log(`split screen closed`);
             }
         } catch (error) {
@@ -895,7 +882,6 @@ const RenderingViewer = props => {
         }
 
         setSplitOption(newContents);
-        dispatch(updateSpaceSplitScreenContent(content));
         setContentTabMenuAnchor(null);
     };
 
@@ -943,9 +929,6 @@ const RenderingViewer = props => {
                     });
                     ratio[item.space_content_id] = item.screen_ratio;
                 }
-
-                dispatch(updateSpaceSplitScreenRatio(ratio));
-                dispatch(updateSpaceSplitScreenContent(contentList));
                 setSplitOption(contentList);
                 dispatch(setSpaceActivatedContent(content));
             }

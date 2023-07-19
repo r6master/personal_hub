@@ -5,8 +5,6 @@ import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-import * as ColorTypes from '../../Common/Style/ColorType';
-import BaseFrameButton from '../../Common/Button/BaseFrame';
 import Leave from '../../Common/Button/Leave';
 import Microphone from '../../Common/Icon/Microphone';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
@@ -59,13 +57,10 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    removeSpaceSplitScreen,
-    setSocketConnectionStatus,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
-    let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
 
@@ -152,8 +147,6 @@ const Space = props => {
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
-        restAPIPingResult = [];
-
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
@@ -452,7 +445,6 @@ const Space = props => {
 
             if (deletedSplitContent) {
                 setIsSplitView(false);
-                dispatch(removeSpaceSplitScreen());
                 notifyRemoveSplitContent();
             }
         }

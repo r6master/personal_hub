@@ -23,9 +23,6 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    UPDATE_SPACE_SPLIT_SCREEN_RATIO,
-    UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
-    REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     SET_SPACE_NOTES,
     UPDATE_SPACE_NOTE,
@@ -41,6 +38,11 @@ import {
     REMOVE_SPACE_AGORA_USER,
     SET_SOCKET_CONNECTION_STATUS,
     SET_AGORA_CONNECTION_STATUS,
+    WINDOW_ADD,
+    WINDOW_RESIZE,
+    WINDOW_SWAP,
+    WINDOW_ACTIVATE,
+    WINDOW_REMOVE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -132,7 +134,15 @@ const INITIAL_STATE = {
         selected_note: {},
         data: [],
     },
-    space_option: {},
+    space_option: {
+        window_info: {
+            // target_window: int,
+            // active_window: int,
+            // windows:{
+            //     [WINDOW_INDEX]:{ratio:float}
+            // }
+        },
+    },
     agora: {
         // agora_channel_name: text,
         // agora_appid: text,
@@ -739,36 +749,83 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case UPDATE_SPACE_SPLIT_SCREEN_RATIO: {
+        case WINDOW_ADD: {
             return {
                 ...state,
                 space_option: {
-                    split_screen: {
-                        ...state.space_option.split_screen,
-                        ratio: payload,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        ...payload,
                     },
                 },
             };
         }
 
-        case UPDATE_SPACE_SPLIT_SCREEN_CONTENT: {
+        case WINDOW_RESIZE: {
             return {
                 ...state,
                 space_option: {
-                    split_screen: {
-                        ...state.space_option.split_screen,
-                        content: payload,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        windows: {
+                            ...state.space_option.window_info.windows,
+                            [payload.index]: {
+                                ...state.space_option.window_info.windows[payload.index],
+                                ratio: payload.ratio,
+                            },
+                        },
                     },
                 },
             };
         }
 
-        case REMOVE_SPACE_SPLIT_SCREEN: {
-            let split_option = state.space_option;
-            delete split_option['split_screen'];
+        case WINDOW_SWAP: {
             return {
                 ...state,
-                space_option: split_option,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        windows: {
+                            ...state.space_option.window_info.windows,
+                            [payload.index]: {
+                                ...state.space_option.window_info.windows[payload.index],
+                                content_id: payload.content_id,
+                            },
+                        },
+                    },
+                },
+            };
+        }
+
+        case WINDOW_ACTIVATE: {
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        windows: {
+                            ...state.space_option.window_info.windows,
+                            active_window: payload
+                        },
+                    },
+                },
+            };
+        }
+
+        case WINDOW_REMOVE: {
+            let windows = state.space_option.window_info.windows;
+            delete windows[payload];
+
+            return {
+                ...state,
+                space_option: {
+                    target_window: payload.remove_window,
+                    active_window: payload.alternate_window,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        windows: windows,
+                    },
+                },
             };
         }
 

@@ -1,9 +1,6 @@
 import { io } from 'socket.io-client';
 import { store } from '../../index';
-import { v4 as uuid_v4 } from 'uuid';
 import {
-    updateSpaceSplitScreenRatio,
-    updateSpaceSplitScreenContent,
     updateSpaceUser,
     setSpaceController,
     removeSpaceUser,
@@ -18,7 +15,6 @@ import {
     setSpaceContentMarkupLaser,
     setSpaceContentControlTimeline,
     updateSpaceNote,
-    removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
@@ -120,18 +116,6 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            const splitContents = store
-                .getState()
-                .space?.space_option?.split_screen?.content.find(
-                    element => element.space_content_id === transaction.data.space_content_id,
-                );
-            if (
-                splitContents &&
-                splitContents.space_content_id === transaction.data.space_content_id
-            ) {
-                dispatch(removeSpaceSplitScreen());
-            }
-
             dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 
@@ -219,38 +203,6 @@ export const subscribeHubSocket = (
                     is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
             );
-        }
-
-        if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
-            const splitScreen = transaction.data.split_screen;
-            let ratio = {};
-            let content = [];
-
-            for (let item of splitScreen) {
-                content.push({
-                    space_content_id: item.space_content_id,
-                    isActivated: item.isActivated,
-                });
-                ratio[item.space_content_id] = item.screen_ratio;
-            }
-
-            let sourceRatio = store.getState().space.space_option?.split_screen?.ratio;
-            if (
-                !sourceRatio ||
-                (sourceRatio &&
-                    (sourceRatio[content[0].space_content_id] !==
-                        ratio[content[0].space_content_id] ||
-                        sourceRatio[content[1].space_content_id] !==
-                            ratio[content[1].space_content_id]))
-            ) {
-                dispatch(updateSpaceSplitScreenRatio(ratio));
-            }
-
-            dispatch(updateSpaceSplitScreenContent(content));
-        }
-
-        if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
-            dispatch(removeSpaceSplitScreen(transaction.data));
         }
     });
 
