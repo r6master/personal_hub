@@ -678,8 +678,8 @@ const VideoViewer = props => {
 
         if (element && element.firstChild) {
             checkActiveChapter(element.currentTime.toFixed(5), content.sub_contents);
-
             if (
+                activeContent == content.info.id &&
                 isControl &&
                 (Math.abs(localControl.current - element.currentTime) > 1 ||
                     timeLine.totalTime === element.currentTime)
