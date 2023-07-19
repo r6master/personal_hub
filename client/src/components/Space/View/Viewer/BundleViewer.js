@@ -4,8 +4,10 @@ import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { notifyOpenContent } from '../../socket';
+import { useDispatch } from 'react-redux';
 
 const BundleViewer = props => {
+    const dispatch = useDispatch();
     const { content, spaceID, isControl, targetWindow } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});

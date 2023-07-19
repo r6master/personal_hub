@@ -57,6 +57,7 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
+    addWindow,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
@@ -195,26 +196,6 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            if (result.space_option.split_screen) {
-                const splitScreen = result.space_option.split_screen;
-                let ratio = {};
-                let content = [];
-                for (let item of result.space_option.split_screen) {
-                    content.push({
-                        space_content_id: item.space_content_id,
-                        isActivated: item.isActivated,
-                    });
-                    ratio[item.space_content_id] = item.screen_ratio;
-                }
-                result.space_option = {
-                    ...result.space_option,
-                    split_screen: {
-                        ratio: ratio,
-                        content: content,
-                    },
-                };
-            }
-
             result.notes = {
                 selected_note: {},
                 data: result.notes,

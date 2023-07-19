@@ -19,6 +19,7 @@ import {
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
+    addWindow,
 } from '../../actions';
 import * as types from './type';
 
@@ -112,6 +113,11 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
+            dispatch(
+                addWindow(content.target_window, content.target_window, {
+                    ratio: 1,
+                }),
+            );
             dispatch(updateSpaceContent({ ...content }));
         }
 
@@ -343,23 +349,23 @@ export const notifyAgoraLeft = data => {
 };
 
 export const notifyWindowAdd = (target_window, active_window, windows) => {
-    socketSender(true, types.WINDOW_ADD, { target_window, active_window, windows });
+    socketSender(false, types.WINDOW_ADD, { target_window, active_window, windows });
 };
 
 export const notifyWindowResize = windows => {
-    socketSender(true, types.WINDOW_RESIZE, { windows });
+    socketSender(false, types.WINDOW_RESIZE, { windows });
 };
 
 export const notifyWindowRemove = windows => {
-    socketSender(true, types.WINDOW_REMOVE, { windows });
+    socketSender(false, types.WINDOW_REMOVE, { windows });
 };
 
 export const notifyWindowActivate = active_window => {
-    socketSender(true, types.WINDOW_ACTIVATE, { active_window });
+    socketSender(false, types.WINDOW_ACTIVATE, { active_window });
 };
 
 export const notifyWindowSwap = windows => {
-    socketSender(true, types.WINDOW_SWAP, { windows });
+    socketSender(false, types.WINDOW_SWAP, { windows });
 };
 
 export const unsubscribeHubSocket = () => {

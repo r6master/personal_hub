@@ -371,6 +371,7 @@ const RenderingViewer = props => {
                                 getTargetScreenSize={() =>
                                     getTargetScreenSize(space.contents[i].info.id)
                                 }
+                                targetWindow={windowInfo?.target_window}
                             />
                         </div>
                     </div>,
@@ -415,6 +416,7 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 getTargetParentScreenSize={getTargetScreenSize}
+                                targetWindow={windowInfo?.target_window}
                             />
                         </div>
                     </div>,
@@ -457,6 +459,7 @@ const RenderingViewer = props => {
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}
                                 isSplitMode={isSplitModeLocal}
+                                targetWindow={windowInfo?.target_window}
                             />
                         </div>
                     </div>,
@@ -493,6 +496,7 @@ const RenderingViewer = props => {
                                 spaceID={space.info.id}
                                 isActivated={space.contents[i].info.id === space.active_content}
                                 isSplitMode={isSplitModeLocal}
+                                targetWindow={windowInfo?.target_window}
                             />
                         </div>
                     </div>,
@@ -539,6 +543,7 @@ const RenderingViewer = props => {
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}
                                 isSplitMode={isSplitModeLocal}
+                                targetWindow={windowInfo?.target_window}
                             />
                         </div>
                     </div>,
@@ -659,6 +664,10 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
+                notifyWindowAdd(1,1,{
+                    ratio: 0.5
+                })
+
                 // //make split info
                 // const content = space.contents.find(
                 //     element => element.info.id === space.active_content,
@@ -685,7 +694,7 @@ const RenderingViewer = props => {
                 //     }
                 // }
 
-                console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
+                // console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
             } else {
                 // update state and propagate
                 notifyRemoveSplitContent();

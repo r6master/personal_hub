@@ -755,7 +755,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        ...payload,
+                        target_window: payload.target_window,
+                        active_window: payload.active_window,
+                        windows: {
+                            ...state.space_option.window_info.windows,
+                            ...payload.windows,
+                        },
                     },
                 },
             };
@@ -805,7 +810,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option.window_info,
                         windows: {
                             ...state.space_option.window_info.windows,
-                            active_window: payload
+                            active_window: payload,
                         },
                     },
                 },
