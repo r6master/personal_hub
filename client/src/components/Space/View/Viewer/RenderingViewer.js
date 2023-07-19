@@ -13,6 +13,7 @@ import {
     notifyUpdateSplitContent,
     notifyRemoveSplitContent,
     notifyActivateContent,
+    notifyWindowAdd
 } from '../../socket';
 import {
     setSpaceActivatedContent,
@@ -43,6 +44,7 @@ const RenderingViewer = props => {
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user.data);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
     const [splitOption, setSplitOption] = React.useState();
@@ -657,31 +659,31 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
-                //make split info
-                const content = space.contents.find(
-                    element => element.info.id === space.active_content,
-                );
-                const splitInfo = [
-                    { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: true },
-                    { space_content_id: null, screen_ratio: 0.5, isActivated: false },
-                ];
+                // //make split info
+                // const content = space.contents.find(
+                //     element => element.info.id === space.active_content,
+                // );
+                // const splitInfo = [
+                //     { space_content_id: content.info.id, screen_ratio: 0.5, isActivated: true },
+                //     { space_content_id: null, screen_ratio: 0.5, isActivated: false },
+                // ];
 
-                // update state and propagate
-                if (space.controller === currentUser.id) {
-                    notifyUpdateSplitContent(JSON.stringify(splitInfo));
+                // // update state and propagate
+                // if (space.controller === currentUser.id) {
+                //     notifyUpdateSplitContent(JSON.stringify(splitInfo));
 
-                    const splitScreen = splitInfo;
-                    let ratio = {};
-                    let content = [];
+                //     const splitScreen = splitInfo;
+                //     let ratio = {};
+                //     let content = [];
 
-                    for (let item of splitScreen) {
-                        content.push({
-                            space_content_id: item.space_content_id,
-                            isActivated: item.isActivated,
-                        });
-                        ratio[item.space_content_id] = item.screen_ratio;
-                    }
-                }
+                //     for (let item of splitScreen) {
+                //         content.push({
+                //             space_content_id: item.space_content_id,
+                //             isActivated: item.isActivated,
+                //         });
+                //         ratio[item.space_content_id] = item.screen_ratio;
+                //     }
+                // }
 
                 console.log(`split screen initiated: ${JSON.stringify(splitInfo)}`);
             } else {
