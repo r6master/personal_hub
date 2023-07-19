@@ -427,12 +427,22 @@ const TopMenu = props => {
         </Modal>
     );
 
+    const handleLogoClick = () => {
+        const isMainMenu = mainMenus.find(menu => {
+           return menu.url === location.pathname
+        })
+
+        if(isMainMenu) return setIsRefresh(!isRefresh);
+      
+        history.push(mainMenus[0].url)
+    }
+
     return (
         <>
             {!location.pathname.includes('/space/view') && (
                 <div className="TopMenu">
                     <div className="LeftContent">
-                        <button className="Logo" onClick={() => setIsRefresh(!isRefresh)}>
+                        <button className="Logo" onClick={handleLogoClick}>
                             {isLoadLogo === true ? (
                                 renderLogo()
                             ) : (
