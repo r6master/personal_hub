@@ -261,36 +261,38 @@ async function sendSpaceCompanyInvite(email, company_id, company_name) {
         subject,
         from: defaultEmailAddress,
         to: email,
-        html: `<div style='border: 1px solid black; padding: 16px; gap: 32px; display: flex; flex-direction: column; width: 300px;'>
-                <div style='font-family: 'Open Sans', sans-serif;
-                display: flex;
-                align-items: center;
-                gap: 3px;'>
-                    <span style='font-weight: 800;'>zinnoSpace</span>
-                </div>
-                <div style='padding-left: 9px;'>
-                    <span style='font-weight: 800;'>${email}</span> 
-                    has invited you to the 
-                    <span style='font-weight: 800;'>${company_name}</span>
-                    </div>
-                <div style='display: flex;
-                            justify-content: center;
-                            height: 35px;'
-                >
-                <a href='${config.server_address}/signup?company_id=${company_id}' style='text-decoration: none;'>
-                    <button style='cursor: pointer;
-                        width: 115px;
-                        height: 35px;
-                        border: none;
-                        background: #3E7BFA;
-                        border-radius: 8px;
-                        color: #FFFFFF;
-                        pointer-events: auto;
-                        border: unset'>
-                        Accept Invitation
-                    </button>
-                </div>
-            </div>`,
+        html: `<table center style="border: 1px solid black; color: #000;">
+                <tbody>
+                    <tr>
+                        <td center>
+                            <div style="width: 690px; margin:0 auto;">
+                                <table left style="width: 690px; margin-top:32px; margin-bottom:32px; font-family:'Open Sans', sans-serif; -webkit-text-size-adjust:100%;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 16px; font-weight: 800; font-size:20px; color: #000;">
+                                                zinnoSpace
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 16px; font-size: 15px; color: #000;" center>
+                                                <strong style="font-weight: 800; text-decortaion: none;">${email}</strong>
+                                                has invited you to the 
+                                                <strong style="font-weight: 800;">${company_name}</strong>
+                                                <div style="width:300px; margin-top:24px; background:#3E7BFA; line-height:40px; border-radius:20px; pointer-events: auto; border: none;">
+                                                    <a href="${config.server_address}/signup?company_id=${company_id}"
+                                                        style="display:block; font-size:17px; font-weight:600; text-align:center; color:#fff; text-decoration:none">
+                                                        Accept Invitation
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>`,
       };
       await sendEmail(emailNoti);
     }
@@ -312,24 +314,32 @@ async function sendZinnoSpaceInvite(email, company_name) {
         subject,
         from: defaultEmailAddress,
         to: email,
-        html: `<div style='border: 1px solid black; padding: 16px; gap: 32px; display: flex; flex-direction: column; width: 300px;'>
-                <div style='font-family: 'Open Sans', sans-serif;
-                display: flex;
-                align-items: center;
-                gap: 3px;'>
-                    <span style='font-weight: 800;'>zinnoSpace</span>
-                </div>
-                <div style='padding-left: 9px;'>
-                    <span style='font-weight: 800;'>${email}</span> 
-                    has assigned you as a member of 
-                    <span style='font-weight: 800;'>${company_name}</span>
-                    </div>
-                <div style='display: flex;
-                            justify-content: center;
-                            height: 35px;'
-                >
-                </div>
-            </div>`,
+        html: `<table center style="border: 1px solid black; color: #000;">
+                <tbody>
+                    <tr>
+                        <td center>
+                            <div style="width: 690px; margin:0 auto;">
+                                <table left style="width: 690px; margin-top:32px; margin-bottom:32px; font-family:'Open Sans', sans-serif; -webkit-text-size-adjust:100%;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 16px; font-weight: 800; font-size:20px; color: #000;">
+                                                zinnoSpace
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 16px; font-size: 15px;" center>
+                                                <strong style="font-weight: 800; text-decortaion: none;">${email}</strong>
+                                                has assigned you as a member of 
+                                                <strong style="font-weight: 800;">${company_name}</strong>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>`,
         };
         await sendEmail(emailNoti);
       }
