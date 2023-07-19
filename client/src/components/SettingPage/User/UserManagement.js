@@ -115,7 +115,9 @@ const UserManagement = () => {
         if (companies.length === 0) return;
         const company = companies.find(element => element.id === currentUser.company_id);
         setCompany(company);
-        fetchUsers({ ...searchParam, company_id: company.id }, pageParam);
+        const searchOption = { ...searchParam, company_id: currentUser.company_id };
+        fetchUsers(searchOption, pageParam);
+        setSearchParam(searchOption);
         setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
 
@@ -373,7 +375,7 @@ const UserManagement = () => {
     const handleRemoveUser = async user => {
         const request = await axios.delete('/api/company_user', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { company_id: searchParam.company_id, user_id: user.id },
+            data: { company_id: user.company_id, user_id: user.id },
         });
 
         const { is_success, message } = request.data;
