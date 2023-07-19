@@ -388,6 +388,7 @@ module.exports = (app) => {
               element.title && element.title.split('.').length > 0
                 ? element.title.split('.').pop()
                 : null,
+            time_last_use: element.time_last_use,
           },
           open_by: {
             id: element.user_id,
@@ -469,8 +470,14 @@ module.exports = (app) => {
         contentsResult.push(content);
       }
       if (contentsResult.length > 0) {
-        result.active_content =
-          contentsResult[contentsResult.length - 1].info.id;
+        let lastestContent = contentsResult?.reduce((prev, curr) => {
+            // 이전것과 비교해 더 큰 것을 리턴
+            return new Date(prev.info.time_last_use).getTime() <=
+              new Date(curr.info.time_last_use).getTime()
+              ? curr
+              : prev;
+          });
+        result.active_content = lastestContent.info.id;
       }
       result.contents = contentsResult;
 
