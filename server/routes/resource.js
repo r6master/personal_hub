@@ -269,6 +269,7 @@ module.exports = (app) => {
 
       // 3. delete fro db
       await query.delete_resource(id);
+      await query.delete_space_content(id);
 
       return res.status(200).send({
         is_success: true,
@@ -426,6 +427,7 @@ module.exports = (app) => {
 
       // 3. delete fro db
       await query.delete_sub_content(id);
+      await query.delete_space_content(id);
 
       return res.status(200).send({
         is_success: true,
