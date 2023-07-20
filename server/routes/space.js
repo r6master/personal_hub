@@ -418,26 +418,32 @@ module.exports = (app) => {
 
         if (element.type === 'bundle') {
           const bundle = await query.get_bundle_content(element.resource_id);
-          let resources = [];
-          const resource_list = await query.get_sub_resource_list(
-            element.resource_id
-          );
-
-          for (let data of resource_list.rows) {
-            resources.push({
-              id: data.id,
-              name: data.name,
-              type: data.type,
-              description: data.description,
-              info: {
-                size: data.size,
-              },
-            });
+          if(bundle.rowCount > 0) {
+            let resources = [];
+            const resource_list = await query.get_sub_resource_list(
+              element.resource_id
+            );
+  
+            for (let data of resource_list.rows) {
+              resources.push({
+                id: data.id,
+                name: data.name,
+                type: data.type,
+                description: data.description,
+                info: {
+                  size: data.size,
+                },
+              });
+            }
+  
+            content.info.title = bundle.rows[0].title;
+            content.info.description = bundle.rows[0].description;
+            content.sub_contents = resources;
+          } else {
+            //failed to find original bundle content
+            content = null;
           }
 
-          content.info.title = bundle.rows[0].title;
-          content.info.description = bundle.rows[0].description;
-          content.sub_contents = resources;
         } else if (element.type === 'video') {
           let chapters = [];
           const chapter = await query.get_video_chapter_list(
@@ -466,7 +472,9 @@ module.exports = (app) => {
             content.sub_contents = chapters;
           }
         }
-        contentsResult.push(content);
+        if(content) {
+            contentsResult.push(content);
+        }
       }
       if (contentsResult.length > 0) {
         result.active_content =
