@@ -81,6 +81,8 @@ const ImageViewer = props => {
     const fabricObject = React.useRef();
     const originImage = React.useRef();
 
+    const pinchDistance = React.useRef(0);
+
     const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
@@ -486,6 +488,39 @@ const ImageViewer = props => {
                 updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
 
                 canvas.on('object:added', handleAddedObject);
+                canvas.on('touch:gesture',e=> {
+                    if(e.e.type === 'touchmove'){
+                        const pinchZoom = e.e.touches;
+
+                        if(pinchZoom.length === 2) {
+                            const point1 = {
+                                x: pinchZoom[0].clientX,
+                                y: pinchZoom[0].clientY
+                            }
+                            const point2 = {
+                                x: pinchZoom[1].clientX,
+                                y: pinchZoom[1].clientY
+                            }
+
+                            let distance = Math.sqrt(
+                                Math.pow(point2.x - point1.x, 2) +
+                                Math.pow(point2.y - point2.x, 2)
+                            )
+                            distance = parseInt(distance/20,10) 
+                        // console.log("Pinch Distance:",pinchDistance.current)
+                        // console.log('Distance:',distance)
+                        if(distance === pinchDistance.current) return
+                            if(distance > pinchDistance.current){
+                                console.log('zoom in')
+                                handlePinchZoom('in')
+                            } else if(distance < pinchDistance.current){
+                                handlePinchZoom('out')
+                                console.log('zoom out')
+                            }
+                            pinchDistance.current = distance
+                        }
+                    }
+                })
                 canvas.on('object:removed', handleRemoveObject);
                 canvas.renderAll();
 
@@ -527,6 +562,25 @@ const ImageViewer = props => {
         }
     }
 
+    const handlePinchZoom = (prop) => {
+      
+            const increment = localZoom.current * 0.1;
+            let result;
+    
+            if (prop === 'in') {
+                result = localZoom.current + localZoom.current * increment;
+            } else if (prop === 'out') {
+                result = localZoom.current - localZoom.current * increment;
+            }
+    
+            if (result < 0) {
+                result = 1;
+            }
+    
+            handleZoom(result);
+    }
+    
+
     const syncMarkups = canvas => {
         canvas.off('object:added');
         canvas.off('object:removed');
@@ -563,6 +617,7 @@ const ImageViewer = props => {
                 fCanvas.on('mouse:up', handleLaserEnd);
                 fCanvas.on('mouse:down', handleLaserStart);
                 fCanvas.on('mouse:move', handleLaser);
+                
             } else {
                 fCanvas.on('object:added', handleAddedObject);
                 fCanvas.on('object:removed', handleRemoveObject);
@@ -570,6 +625,40 @@ const ImageViewer = props => {
 
             if (tool.type === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
+                fCanvas.on('touch:gesture',e=> {
+                    if(e.e.type === 'touchmove'){
+                        const pinchZoom = e.e.touches;
+
+                        if(pinchZoom.length === 2) {
+                            const point1 = {
+                                x: pinchZoom[0].clientX,
+                                y: pinchZoom[0].clientY
+                            }
+                            const point2 = {
+                                x: pinchZoom[1].clientX,
+                                y: pinchZoom[1].clientY
+                            }
+
+                            let distance = Math.sqrt(
+                                Math.pow(point2.x - point1.x, 2) +
+                                Math.pow(point2.y - point2.x, 2)
+                            )
+                            distance = parseInt(distance/20,10) 
+                        // console.log("Pinch Distance:",pinchDistance.current)
+                        // console.log('Distance:',distance)
+                        if(distance === pinchDistance.current) return
+                            if(distance > pinchDistance.current){
+                                console.log('zoom in')
+                                handlePinchZoom('in')
+                            } else if(distance < pinchDistance.current){
+                                handlePinchZoom('out')
+                                console.log('zoom out')
+                            }
+                            pinchDistance.current = distance
+                        }
+                    }
+                })
+
                 document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
                 document.getElementById(`scroll-${content.info.id}`).ontouchstart = handleMouseDown;
             }
@@ -717,6 +806,7 @@ const ImageViewer = props => {
         fabricObject.current.off('erasing:end');
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+        fabricObject.current.off('touch:gesture');
         //fabricObject.current.off('touch:gesture')
         fabricObject.current.requestRenderAll();
         fabricObject.current.isDrawingMode = false;
