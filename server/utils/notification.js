@@ -303,7 +303,7 @@ async function sendSpaceCompanyInvite(email, company_id, company_name, sender) {
   }
 }
 
-async function sendZinnoSpaceInvite(email, company_name, ) {
+async function sendZinnoSpaceInvite(email, company_name, sender) {
     const subject = 'zinnoSPACE invitation';
 
     try {
