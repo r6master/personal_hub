@@ -20,9 +20,6 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-    notifyUpdateSplitContent,
-    notifyRemoveSplitContent,
-    socketDisconnect,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -38,7 +35,6 @@ import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
@@ -57,18 +53,17 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    addWindow,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-
     const space = useSelector(state => state.space);
     const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
+
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
@@ -98,18 +93,19 @@ const Space = props => {
         text: '',
         progress: 0,
     });
-    const contentListRef = React.useRef(null);
-    const isQuickCapturing = React.useRef(null);
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
 
+    const contentListRef = React.useRef(null);
+    const isQuickCapturing = React.useRef(null);
+
     React.useEffect(() => {
-        fetchList(props.space_id);
+        if (!space.info.id) fetchList(props.space_id);
         return () => {
             dispatch(resetSpace());
         };
-    }, []);
+    }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
@@ -196,6 +192,23 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
+            const windows = result.space_option.window_info?.windows;
+            if (!windows || windows.length === 0) {
+                const target_window = 0;
+                const active_window = 0;
+                const windows = {
+                    [0]: { ratio: 1 },
+                };
+
+                if (result.controller === currentUser.data.id) {
+                    result.space_option.window_info = {
+                        target_window,
+                        active_window,
+                        windows,
+                    };
+                }
+            }
+
             result.notes = {
                 selected_note: {},
                 data: result.notes,
@@ -214,6 +227,7 @@ const Space = props => {
                 }
                 dispatch(setSpaceActivatedContent(content));
             }
+
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
@@ -426,7 +440,6 @@ const Space = props => {
 
             if (deletedSplitContent) {
                 setIsSplitView(false);
-                notifyRemoveSplitContent();
             }
         }
 
@@ -977,7 +990,6 @@ const Space = props => {
                                 isComponentReset={isComponentReset}
                                 isQuickCapture={isQuickCapture}
                                 isNoteCapture={isNoteCapture}
-                                // setIsQuickCapture={handleChangeQuickcapture}
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}
@@ -1045,5 +1057,4 @@ const Space = props => {
         </>
     );
 };
-
 export default Space;

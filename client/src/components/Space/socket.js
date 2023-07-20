@@ -20,6 +20,7 @@ import {
     updateSpaceNoteThread,
     setSocketConnectionStatus,
     addWindow,
+    resizeWindow
 } from '../../actions';
 import * as types from './type';
 
@@ -54,6 +55,7 @@ export const subscribeHubSocket = (
         }
         notifyJoinSpace(space_id);
         dispatch(setSocketConnectionStatus(true));
+
         if (!sender_id) {
             console.log(`sender_id not exist : sender_id ${sender_id}`);
         }
@@ -113,11 +115,6 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-            dispatch(
-                addWindow(content.target_window, content.target_window, {
-                    ratio: 1,
-                }),
-            );
             dispatch(updateSpaceContent({ ...content }));
         }
 
@@ -209,6 +206,18 @@ export const subscribeHubSocket = (
                     is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
             );
+        }
+
+        if (transaction.event === types.WINDOW_ADD) {
+            const windowInfo = transaction.data;
+            dispatch(
+                addWindow(windowInfo.target_window, windowInfo.active_window, windowInfo.windows),
+            );
+        }
+
+        if (transaction.event === types.WINDOW_RESIZE) {
+            const windowInfo = transaction.data;
+            dispatch(resizeWindow(windowInfo));
         }
     });
 
@@ -322,12 +331,6 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
-export const notifyUpdateSplitContent = data => {
-    socketSender(true, types.SPLIT_SCREEN_UPDATE, { split_screen: data });
-};
-export const notifyRemoveSplitContent = () => {
-    socketSender(false, types.SPLIT_SCREEN_REMOVE, { space_id });
-};
 export const notifyEditNote = data => {
     socketSender(false, types.NOTE_EDIT, { ...data });
 };
@@ -353,11 +356,11 @@ export const notifyWindowAdd = (target_window, active_window, windows) => {
 };
 
 export const notifyWindowResize = windows => {
-    socketSender(false, types.WINDOW_RESIZE, { windows });
+    socketSender(false, types.WINDOW_RESIZE, { ...windows });
 };
 
 export const notifyWindowRemove = windows => {
-    socketSender(false, types.WINDOW_REMOVE, { windows });
+    socketSender(false, types.WINDOW_REMOVE, { ...windows });
 };
 
 export const notifyWindowActivate = active_window => {

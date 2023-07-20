@@ -9,12 +9,11 @@ import { notifyOpenContent, notifyOpenRequestContent } from '../../socket';
 import ButtonFrame from '../../../Content/List/ButtonFrame';
 
 const ContentsSearchModal = props => {
-    const { isOpen, onClose, onNotificationOpen, spaceID, targetWindow } = props;
-    const dispatch = useDispatch();
+    const { isOpen, onClose, onNotificationOpen, spaceID } = props;
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState(null);
     const [selectContent, setSelectContent] = React.useState(null);
-    const currentUserID = useSelector(state => state.current_user.data.id);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     React.useEffect(() => {
         setSelectedUser(null);
@@ -55,7 +54,7 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        notifyOpenContent(targetWindow, resource_id);
+        notifyOpenContent(windowInfo.target_window, resource_id);
         onClose();
     };
 

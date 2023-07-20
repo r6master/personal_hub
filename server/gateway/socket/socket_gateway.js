@@ -134,7 +134,7 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        data = { target_window: transaction.data.target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CAM_OPEN) {
@@ -143,7 +143,7 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        data = { target_window: transaction.data.target_window, ...result };
       }
 
       if (transaction.event === commonTypes.SCREEN_SHARE) {
@@ -152,7 +152,7 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        data = { target_window: transaction.data.target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_CLOSE) {
@@ -160,7 +160,7 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        data = { target_window: transaction.data.target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
@@ -168,7 +168,7 @@ io.on('connection', async (socket) => {
           transaction.data
         );
 
-        data = result;
+        data = { target_window: transaction.data.target_id, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_REQUEST) {

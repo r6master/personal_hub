@@ -2155,16 +2155,19 @@ export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
     payload: isAgoraConnectionStatus,
 });
 
-export const addWindow = (windowInfo) => ({
+export const addWindow = (target_window, active_window, windows) => ({
     type: types.WINDOW_ADD,
-    payload: windowInfo,
+    payload: {
+        target_window,
+        active_window,
+        windows
+    },
 });
 
-export const resizeWindow = (index, ratio) => ({
+export const resizeWindow = (windows) => ({
     type: types.WINDOW_RESIZE,
     payload: {
-        index,
-        ratio
+        ...windows
     }
 });
 

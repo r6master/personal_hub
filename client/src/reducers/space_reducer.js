@@ -249,6 +249,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state,
                     contents: contents,
                     active_content: payload.info.id,
+                    space_option: {
+                        ...state.space_option,
+                        window_info: {
+                            ...state.space_option.window_info,
+                            target_window: payload.target_window,
+                            windows: {
+                                ...state.space_option.window_info?.windows,
+                                [payload.target_window]: {
+                                    ...state.space_option.window_info?.windows[
+                                        payload.target_window
+                                    ],
+                                    content_id: payload.info.id,
+                                },
+                            },
+                        },
+                    },
                 };
             } else {
                 contents[isNew] = {
@@ -259,6 +275,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state,
                     contents: contents,
                     active_content: contents[isNew].info.id,
+                    space_option: {
+                        ...state.space_option,
+                        window_info: {
+                            ...state.space_option.window_info,
+                            target_window: payload.target_window,
+                            windows: {
+                                ...state.space_option.window_info?.windows,
+                                [payload.target_window]: {
+                                    ...state.space_option.window_info?.windows[
+                                        payload.target_window
+                                    ],
+                                    content_id: payload.info.id,
+                                },
+                            },
+                        },
+                    },
                 };
             }
         }
@@ -281,6 +313,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: remainingContents,
                 active_content: activateContent,
+                space_option: {
+                    ...state.space_option,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        target_window: payload.target_window,
+                    },
+                },
             };
         }
 
@@ -758,7 +797,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         target_window: payload.target_window,
                         active_window: payload.active_window,
                         windows: {
-                            ...state.space_option.window_info.windows,
+                            ...state.space_option.window_info?.windows,
                             ...payload.windows,
                         },
                     },
@@ -767,36 +806,42 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_RESIZE: {
+            let windows = state.space_option.window_info.windows;
+
+            for (let i of Object.keys(payload)) {
+                windows[i] = {
+                    ...windows[i],
+                    ratio: payload[i].ratio ? payload[i].ratio : windows[i].ratio,
+                };
+            }
+
             return {
                 ...state,
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: {
-                            ...state.space_option.window_info.windows,
-                            [payload.index]: {
-                                ...state.space_option.window_info.windows[payload.index],
-                                ratio: payload.ratio,
-                            },
-                        },
+                        windows: windows,
                     },
                 },
             };
         }
 
         case WINDOW_SWAP: {
+            let windows = state.space_option.window_info.windows;
+
+            for (let i = 0; i < windows.length; i++) {
+                windows[i] = {
+                    ...windows[i],
+                    content_id: payload[i].content_id,
+                };
+            }
+
             return {
                 ...state,
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: {
-                            ...state.space_option.window_info.windows,
-                            [payload.index]: {
-                                ...state.space_option.window_info.windows[payload.index],
-                                content_id: payload.content_id,
-                            },
-                        },
+                        windows: windows,
                     },
                 },
             };

@@ -193,11 +193,11 @@ const updateSpaceWindowInfo = async (space_id, data) => {
       'window_info'
     );
     let windowInfoOption = {
-      ...space_option.rows[0].data,
+      ...space_option.rows[0]?.data,
       ...data,
     };
 
-    const option = await query.upsert_space_option(
+    await query.upsert_space_option(
       space_id,
       'window_info',
       windowInfoOption
