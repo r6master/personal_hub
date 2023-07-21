@@ -132,6 +132,7 @@ const TopMenu = props => {
     };
 
     const handleClick = (event, feature_id) => {
+        console.log(event.currentTarget)
         setAnchorEl(event.currentTarget);
         handleTooltipStatus(false, feature_id);
         switch (feature_id) {
@@ -277,9 +278,6 @@ const TopMenu = props => {
                         onClick={e => {
                             handleClick(e, feature_id);
                         }}
-                        onTouchEnd={e => {
-                            handleClick(e, feature_id);
-                        }}
                     >
                         {current_user.id && (
                             <div>
@@ -302,7 +300,7 @@ const TopMenu = props => {
                 <Menu
                     anchorOrigin={{
                         vertical: 'bottom',
-                        horizontal: 'right',
+                        horizontal: 'left',
                     }}
                     transformOrigin={{
                         vertical: 'top',
@@ -373,10 +371,6 @@ const TopMenu = props => {
                     <div
                         className="MenuIcon"
                         onClick={e => {
-                            handleClick(e, feature_id);
-                            handleMenuSelect('Setting', feature_id);
-                        }}
-                        onTouchEnd={e => {
                             handleClick(e, feature_id);
                             handleMenuSelect('Setting', feature_id);
                         }}
