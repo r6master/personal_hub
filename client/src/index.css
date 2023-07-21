@@ -12,9 +12,12 @@
 }
 
 /* GLOBAL CSS FILE */
-html,
+html {
+    height: 100%;
+    font-size: 100%;/*base size를 25px로 설정*/
+}
 body {
-  height: 100%;
+    height: 100%;
 }
 
 img, video {

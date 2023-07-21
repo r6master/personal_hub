@@ -130,9 +130,13 @@
     border-radius: 4px 4px 0px 0px;
 }
 
-@media(max-height: 850px){
-    .EntryImg{
-        width: 70%;
+.EntryImg{
+    width: 60%;
+}
 
+
+@media only screen and (max-height: 600px){
+    .EntryImg{
+        width: 40%;
     }
 }
