@@ -99,9 +99,8 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
-        if (Object.keys(windowInfo).length > 0)
-        applySplitStatusChange();
-    }, [windowInfo && windowInfo.ratio]);
+        if (Object.keys(windowInfo).length > 0) applySplitStatusChange();
+    }, [windowInfo && windowInfo.ratio, windowInfo && windowInfo.contents]);
 
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
@@ -116,10 +115,18 @@ const RenderingViewer = props => {
             return (
                 <div
                     className={
-                        content.info.id === space.active_content
+                        content.info.id === windowInfo?.contents[windowInfo?.active_window]
                             ? 'ContentTab'
                             : 'ContentTab TabDisabled'
                     }
+                    onClick={() => {
+                        for (let key of Object.keys(windowInfo?.contents)) {
+                            if (windowInfo.contents[key] === content.info.id) {
+                                notifyWindowActivate(key);
+                                return;
+                            }
+                        }
+                    }}
                 >
                     {space.controller === currentUser.id ? (
                         <div
@@ -664,7 +671,7 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-            {space.contents && space.contents.length ? (
+            {space.contents && space.contents.length && windowInfo ? (
                 <>
                     <div
                         id="SingleScreen"
@@ -684,9 +691,11 @@ const RenderingViewer = props => {
                                 id="SelectionScreen1"
                                 className="SelectionScreen"
                                 onClick={() => {
+                                    notifyWindowActivate(0);
                                     dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
+                                    notifyWindowActivate(0);
                                     dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
@@ -727,9 +736,11 @@ const RenderingViewer = props => {
                                 id="SelectionScreen2"
                                 className="SelectionScreen"
                                 onClick={() => {
+                                    notifyWindowActivate(1);
                                     dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
+                                    notifyWindowActivate(1);
                                     dispatch(setSpaceActivatedContent(null));
                                 }}
                             >

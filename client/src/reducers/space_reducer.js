@@ -254,12 +254,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         window_info: {
                             ...state.space_option.window_info,
                             target_window: payload.target_window,
-                            contents:{
+                            contents: {
                                 ...state.space_option.window_info?.contents,
-                                [payload.target_window]: {
-                                    content_id: payload.info.id,
-                                },
-                            }
+                                [payload.target_window]: payload.info.id,
+                            },
                         },
                     },
                 };
@@ -277,12 +275,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         window_info: {
                             ...state.space_option.window_info,
                             target_window: payload.target_window,
-                            contents:{
+                            contents: {
                                 ...state.space_option.window_info?.contents,
-                                [payload.target_window]: {
-                                    content_id: payload.info.id,
-                                },
-                            }
+                                [payload.target_window]: payload.info.id,
+                            },
                         },
                     },
                 };
@@ -318,6 +314,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
+            let contents = state.space_option.window_info?.contents;
+            let isCheckData = false;
+            for (let key of Object.keys(contents)) {
+                if (contents[key] === payload?.info.id) {
+                    isCheckData = true;
+                }
+            }
+
             return {
                 ...state,
                 active_content: payload?.info.id,
@@ -807,7 +811,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option.window_info,
                         target_window: payload.target_window,
                         active_window: payload.active_window,
-                        content: contents,
+                        contents: contents,
                         ratio: ratio,
                     },
                 },
@@ -862,7 +866,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        active_window: payload,
+                        target_window: payload.index,
+                        active_window: payload.index,
                     },
                 },
             };

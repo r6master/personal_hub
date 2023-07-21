@@ -20,7 +20,8 @@ import {
     updateSpaceNoteThread,
     setSocketConnectionStatus,
     addWindow,
-    resizeWindow
+    resizeWindow,
+    activateWindow
 } from '../../actions';
 import * as types from './type';
 
@@ -128,7 +129,7 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            dispatch(setSpaceActivatedContent(activateContent));
+            dispatch(setSpaceActivatedContent({...activateContent, target_window: transaction.data.target_window}));
         }
 
         if (
@@ -218,6 +219,11 @@ export const subscribeHubSocket = (
         if (transaction.event === types.WINDOW_RESIZE) {
             const windowInfo = transaction.data;
             dispatch(resizeWindow(windowInfo));
+        }
+
+        if (transaction.event === types.WINDOW_ACTIVATE) {
+            const windowInfo = transaction.data;
+            dispatch(activateWindow(windowInfo.active_window));
         }
     });
 

@@ -168,7 +168,7 @@ io.on('connection', async (socket) => {
           transaction.data
         );
 
-        data = { target_window: transaction.data.target_id, ...result };
+        data = { target_window: transaction.data.target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_REQUEST) {
@@ -284,9 +284,18 @@ io.on('connection', async (socket) => {
       }
 
       if (
-        transaction.event === commonTypes.WINDOW_REMOVE ||
-        transaction.event === commonTypes.WINDOW_SWAP ||
         transaction.event === commonTypes.WINDOW_ACTIVATE
+      ) {
+        spaceProcessor.activateSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (
+        transaction.event === commonTypes.WINDOW_REMOVE ||
+        transaction.event === commonTypes.WINDOW_SWAP
       ) {
         spaceProcessor.updateSpaceWindowInfo(
           transaction.space_id,

@@ -229,6 +229,24 @@ const resizeSpaceWindowInfo = async (space_id, data) => {
   }
 };
 
+const activateSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      active_window: data.active_window,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
 const removeSpaceWindowInfo = async (space_id) => {
   try {
     await query.delete_space_option(space_id, 'window_info');
@@ -248,5 +266,6 @@ module.exports = {
   spaceChat,
   addSpaceWindowInfo,
   removeSpaceWindowInfo,
-  resizeSpaceWindowInfo
+  resizeSpaceWindowInfo,
+  activateSpaceWindowInfo
 };
