@@ -156,7 +156,8 @@ module.exports = (app) => {
   });
 
   app.put('/api/invite_user', AUTHENTICATE, async (req, res) => {
-    const { company_id, sender, receiver } = req.body;
+    const { company_id, receiver } = req.body;
+    const { email } = req.user;
 
     try {
       if (!company_id) {
@@ -184,7 +185,8 @@ module.exports = (app) => {
             //compose email
             await notification.sendZinnoSpaceInvite(
               targetUser,
-              company_data.rows[0].name
+              company_data.rows[0].name,
+              email
             );
           } else {
             return res.status(200).send({
@@ -198,7 +200,8 @@ module.exports = (app) => {
           await notification.sendSpaceCompanyInvite(
             targetUser,
             company_id,
-            company_data.rows[0].name
+            company_data.rows[0].name,
+            email
           );
         }
       }

@@ -250,7 +250,7 @@ async function sendSpaceNoteMention(senderID, receiverID, title) {
   }
 }
 
-async function sendSpaceCompanyInvite(email, company_id, company_name) {
+async function sendSpaceCompanyInvite(email, company_id, company_name, sender) {
   const subject = 'zinnoSPACE invitation';
 
   try {
@@ -275,7 +275,7 @@ async function sendSpaceCompanyInvite(email, company_id, company_name) {
                                         </tr>
                                         <tr>
                                             <td style="padding: 16px; font-size: 15px; color: #000;" center>
-                                                <strong style="font-weight: 800; text-decortaion: none;">${email}</strong>
+                                                <strong style="font-weight: 800; text-decortaion: none;">${sender}</strong>
                                                 has invited you to the 
                                                 <strong style="font-weight: 800;">${company_name}</strong>
                                                 <div style="width:300px; margin-top:24px; background:#3E7BFA; line-height:40px; border-radius:20px; pointer-events: auto; border: none;">
@@ -303,7 +303,7 @@ async function sendSpaceCompanyInvite(email, company_id, company_name) {
   }
 }
 
-async function sendZinnoSpaceInvite(email, company_name) {
+async function sendZinnoSpaceInvite(email, company_name, sender) {
     const subject = 'zinnoSPACE invitation';
 
     try {
@@ -328,7 +328,7 @@ async function sendZinnoSpaceInvite(email, company_name) {
                                         </tr>
                                         <tr>
                                             <td style="padding: 16px; font-size: 15px;" center>
-                                                <strong style="font-weight: 800; text-decortaion: none;">${email}</strong>
+                                                <strong style="font-weight: 800; text-decortaion: none;">${sender}</strong>
                                                 has assigned you as a member of 
                                                 <strong style="font-weight: 800;">${company_name}</strong>
                                             </td>
