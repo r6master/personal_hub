@@ -3,7 +3,7 @@ const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
 const getExtension = require('../utils/get_extension');
 
-const spaceContentOpen = async (space_id, user_id, data) => {
+const spaceContentOpen = async (space_id, user_id, data, target_window) => {
   const { content_id, option } = data;
 
   try {
@@ -58,7 +58,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
           x: 0,
           y: 0,
         },
-        sync_ratio:null,//{top:0, left:0, width:1, height:1},
+        sync_ratio: null, //{top:0, left:0, width:1, height:1},
         is_play: false,
         timeline: 0,
       },
@@ -123,6 +123,26 @@ const spaceContentOpen = async (space_id, user_id, data) => {
       new Date().toUTCString(),
       null
     );
+
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      target_window: space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0,
+      active_window: space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0,
+      windows: {
+        ...space_option.rows[0]?.data.windows,
+        [target_window]: {
+          ...space_option.rows[0]?.data.windows[target_window],
+          content_id: space_content.rows[0].id,
+          ratio: space_option.rows[0]?.data.windows[target_window].ratio ? space_option.rows[0]?.data.windows[target_window].ratio : 1
+        },
+      },
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
 
     return result;
   } catch (e) {
@@ -260,7 +280,11 @@ const spaceContentRemoveAllMarkup = async (data) => {
 };
 
 const spaceContentAddControl = async (data) => {
-  await query.insert_content_cotrol(data.space_content_id, data.type, data.data);
+  await query.insert_content_cotrol(
+    data.space_content_id,
+    data.type,
+    data.data
+  );
 };
 
 const spaceContentClose = async (user_id, data) => {
@@ -322,7 +346,7 @@ const spaceNoteAdd = async (data) => {
       create_by: {
         id: addedNote.rows[0].creator_id,
         first_name: addedNote.rows[0].first_name,
-        last_name:addedNote.rows[0].last_name,
+        last_name: addedNote.rows[0].last_name,
         email: addedNote.rows[0].email,
         profile_url: await storage.convertResourceAddress(
           addedNote.rows[0].profile_url

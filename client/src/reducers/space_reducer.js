@@ -254,15 +254,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         window_info: {
                             ...state.space_option.window_info,
                             target_window: payload.target_window,
-                            windows: {
-                                ...state.space_option.window_info?.windows,
+                            contents:{
+                                ...state.space_option.window_info?.contents,
                                 [payload.target_window]: {
-                                    ...state.space_option.window_info?.windows[
-                                        payload.target_window
-                                    ],
                                     content_id: payload.info.id,
                                 },
-                            },
+                            }
                         },
                     },
                 };
@@ -280,15 +277,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         window_info: {
                             ...state.space_option.window_info,
                             target_window: payload.target_window,
-                            windows: {
-                                ...state.space_option.window_info?.windows,
+                            contents:{
+                                ...state.space_option.window_info?.contents,
                                 [payload.target_window]: {
-                                    ...state.space_option.window_info?.windows[
-                                        payload.target_window
-                                    ],
                                     content_id: payload.info.id,
                                 },
-                            },
+                            }
                         },
                     },
                 };
@@ -789,6 +783,23 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_ADD: {
+            let contents = state.space_option.window_info.contents;
+            let ratio = state.space_option.window_info.ratio;
+
+            for (let key of Object.keys(payload.windows)) {
+                if (payload.windows[key].content_id)
+                    contents = {
+                        ...contents,
+                        [key]: payload.windows[key].content_id,
+                    };
+
+                if (payload.windows[key].ratio)
+                    ratio = {
+                        ...ratio,
+                        [key]: payload.windows[key].ratio,
+                    };
+            }
+
             return {
                 ...state,
                 space_option: {
@@ -796,22 +807,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option.window_info,
                         target_window: payload.target_window,
                         active_window: payload.active_window,
-                        windows: {
-                            ...state.space_option.window_info?.windows,
-                            ...payload.windows,
-                        },
+                        content: contents,
+                        ratio: ratio,
                     },
                 },
             };
         }
 
         case WINDOW_RESIZE: {
-            let windows = state.space_option.window_info.windows;
+            let ratio = state.space_option.window_info.ratio;
 
             for (let i of Object.keys(payload)) {
-                windows[i] = {
-                    ...windows[i],
-                    ratio: payload[i].ratio ? payload[i].ratio : windows[i].ratio,
+                ratio = {
+                    ...ratio,
+                    [i]: payload[i].ratio,
                 };
             }
 
@@ -820,19 +829,19 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: windows,
+                        ratio: ratio,
                     },
                 },
             };
         }
 
         case WINDOW_SWAP: {
-            let windows = state.space_option.window_info.windows;
+            let contents = state.space_option.window_info.contents;
 
-            for (let i = 0; i < windows.length; i++) {
-                windows[i] = {
-                    ...windows[i],
-                    content_id: payload[i].content_id,
+            for (let i of Object.keys(payload)) {
+                contents = {
+                    ...contents,
+                    [i]: payload[i].content_id,
                 };
             }
 
@@ -841,7 +850,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: windows,
+                        contents: contents,
                     },
                 },
             };
@@ -853,18 +862,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: {
-                            ...state.space_option.window_info.windows,
-                            active_window: payload,
-                        },
+                        active_window: payload,
                     },
                 },
             };
         }
 
         case WINDOW_REMOVE: {
-            let windows = state.space_option.window_info.windows;
-            delete windows[payload];
+            let contents = state.space_option.window_info.contents;
+            let ratio = state.space_option.window_info.ratio;
+            delete contents[payload];
+            delete ratio[payload];
 
             return {
                 ...state,
@@ -873,7 +881,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     active_window: payload.alternate_window,
                     window_info: {
                         ...state.space_option.window_info,
-                        windows: windows,
+                        contents: contents,
+                        ratio: ratio,
                     },
                 },
             };

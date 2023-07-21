@@ -33,7 +33,6 @@ const RenderingViewer = props => {
         handleOpenShareVideoSteam,
         notificationStatus,
         setNotificationStatus,
-        setIsSplitView,
         isNoteViewOpen,
         isContentList,
         isChat,
@@ -100,8 +99,9 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
-        applySplitStatusChange(windowInfo.windows);
-    }, [windowInfo && windowInfo.windows]);
+        if (Object.keys(windowInfo).length > 0)
+        applySplitStatusChange();
+    }, [windowInfo && windowInfo.ratio]);
 
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
@@ -207,7 +207,7 @@ const RenderingViewer = props => {
     };
 
     const handleClickContentFrame = contentIndex => {
-        notifyWindowActivate();
+        // notifyWindowActivate();
     };
 
     const renderContents = () => {
@@ -502,20 +502,19 @@ const RenderingViewer = props => {
         notifyWindowSwap(windows);
     };
 
-    const applySplitStatusChange = windows => {
+    const applySplitStatusChange = () => {
         try {
             let isSplit = false;
 
-            if (Object.keys(windows).length > 1) {
+            if (Object.keys(windowInfo.ratio).length > 1) {
                 isSplit = true;
-                console.log(
-                    `split status updated, applying change -> ${JSON.stringify(windows)}`,
-                );
-
-                for (let i of Object.keys(windows)) {
+                for (let i of Object.keys(windowInfo.ratio)) {
                     //swap content to target window
-                    if (windows[i].content_id) {
-                        sendTargetContentToWindow(windows[i].content_id, `Screen${parseInt(i) + 1}`);
+                    if (windowInfo.contents && windowInfo.contents[i]) {
+                        sendTargetContentToWindow(
+                            windowInfo.contents[i],
+                            `Screen${parseInt(i) + 1}`,
+                        );
                     }
                 }
 
@@ -525,12 +524,36 @@ const RenderingViewer = props => {
                 clearSplitWindow();
             }
 
+            //set active window
+            applyActiveWindow(isSplit);
+
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
-            setTimeout(() => {
-                dispatch(setRearrangeStatus('completed'));
-            }, 10);
+
             console.log(`split screen DOM applied : ${isSplit}`);
+        } catch (error) {
+            console.log(error.message);
+        }
+    };
+
+    const applyActiveWindow = isSplitMode => {
+        try {
+            if (isSplitMode) {
+                //apply DOM
+                if (screen1Ref.current) {
+                    screen1Ref.current.style.display = 'flex';
+                    screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
+                }
+
+                if (screen2Ref.current) {
+                    screen2Ref.current.style.display = 'flex';
+                    screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
+                }
+            } else {
+                //apply DOM
+                if (screen1Ref.current) screen1Ref.current.style.display = 'none';
+                if (screen2Ref.current) screen2Ref.current.style.display = 'none';
+            }
         } catch (error) {
             console.log(error.message);
         }
@@ -540,10 +563,8 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
-                notifyWindowResize({
-                    [0]: { ratio: 0.5 },
-                });
                 notifyWindowAdd(1, 1, {
+                    [0]: { content_id: windowInfo.contents[0].content_id, ratio: 0.5 },
                     [1]: { ratio: 0.5 },
                 });
             } else {

@@ -10,7 +10,6 @@ const commonTypes = require('../../common_types');
 const state = require('./space_state');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
-const { v4: uuidv4 } = require('uuid');
 
 /* export include requester */
 exports.exportBroadcastIncludeRequester = (
@@ -132,7 +131,8 @@ io.on('connection', async (socket) => {
         const result = await spaceContentProcessor.spaceContentOpen(
           transaction.space_id,
           transaction.sender_id,
-          transaction.data
+          transaction.data,
+          transaction.data.target_window
         );
         data = { target_window: transaction.data.target_window, ...result };
       }
@@ -267,9 +267,23 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
+      if (transaction.event === commonTypes.WINDOW_ADD) {
+        spaceProcessor.addSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.WINDOW_RESIZE) {
+        spaceProcessor.resizeSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
       if (
-        transaction.event === commonTypes.WINDOW_ADD ||
-        transaction.event === commonTypes.WINDOW_RESIZE ||
         transaction.event === commonTypes.WINDOW_REMOVE ||
         transaction.event === commonTypes.WINDOW_SWAP ||
         transaction.event === commonTypes.WINDOW_ACTIVATE

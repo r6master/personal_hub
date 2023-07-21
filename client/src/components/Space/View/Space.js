@@ -196,7 +196,7 @@ const Space = props => {
             if (!windows || windows.length === 0) {
                 const target_window = 0;
                 const active_window = 0;
-                const windows = {
+                const ratio = {
                     [0]: { ratio: 1 },
                 };
 
@@ -204,9 +204,30 @@ const Space = props => {
                     result.space_option.window_info = {
                         target_window,
                         active_window,
-                        windows,
+                        ratio,
                     };
                 }
+            } else {
+                let contents = {};
+                let ratio = {};
+
+                for (let key of Object.keys(windows)) {
+                    if (windows[key].content_id)
+                        contents = {
+                            ...contents,
+                            [key]: windows[key].content_id,
+                        };
+
+                    if (windows[key].ratio)
+                        ratio = {
+                            ...ratio,
+                            [key]: windows[key].ratio,
+                        };
+                }
+
+                delete result.space_option.window_info.windows;
+                result.space_option.window_info.contents = contents;
+                result.space_option.window_info.ratio = ratio;
             }
 
             result.notes = {

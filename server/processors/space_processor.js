@@ -186,7 +186,7 @@ const spaceChat = async (user_id) => {
   }
 };
 
-const updateSpaceWindowInfo = async (space_id, data) => {
+const addSpaceWindowInfo = async (space_id, data) => {
   try {
     const space_option = await query.get_space_option_by_type(
       space_id,
@@ -197,11 +197,33 @@ const updateSpaceWindowInfo = async (space_id, data) => {
       ...data,
     };
 
-    await query.upsert_space_option(
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const resizeSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
       space_id,
-      'window_info',
-      windowInfoOption
+      'window_info'
     );
+
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of data) {
+      windows[key] = {
+        ...space_option.rows[0]?.data.windows[0],
+        ratio: data[key].ratio,
+      };
+    }
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      windows: windows,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);
   }
@@ -224,6 +246,7 @@ module.exports = {
   spaceClose,
   spaceConnectionDisconnect,
   spaceChat,
-  updateSpaceWindowInfo,
+  addSpaceWindowInfo,
   removeSpaceWindowInfo,
+  resizeSpaceWindowInfo
 };
