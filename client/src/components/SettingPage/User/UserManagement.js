@@ -445,7 +445,7 @@ const UserManagement = () => {
 
     const handleAddAssignUser = async user_id => {
         if (user_id === undefined || user_id === null) {
-            handleNotificationOpen('Please enter user id.', 'error');
+            handleNotificationOpen('Please enter valid user id.', 'error');
         } else {
             const request = await axios.put(
                 '/api/company_user',
