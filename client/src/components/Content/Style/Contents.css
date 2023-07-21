@@ -16,7 +16,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    min-width: 872px;
+    min-width: 600px;
     transition: min-width 2s;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
-    min-width: 1024px;
+    min-width: 800px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
@@ -48,7 +48,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerClose .TitleBar {
-    min-width: 1024px;
+    min-width: 800px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .TitleBar {
@@ -352,7 +352,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
-    min-width: 1024px;
+    min-width: 800px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {

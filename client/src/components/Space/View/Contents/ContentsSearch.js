@@ -99,12 +99,12 @@ function ContentsSearch(props) {
     };
 
     const handleChangeTypeOption = element => {
-        setContents([]);
-        setQuery({
-            ...query,
-            type: element.type ? element.type : null,
-        });
-        setPage(0);
+        // setContents([]);
+        // setQuery({
+        //     ...query,
+        //     type: element.type ? element.type : null,
+        // });
+        // setPage(0);
     };
 
     const handleChangePrivacyLevelOption = element => {

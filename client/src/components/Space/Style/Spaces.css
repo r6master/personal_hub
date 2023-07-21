@@ -60,7 +60,7 @@
   justify-content: space-between;
   height: 3rem;
   margin-bottom: 1rem;
-  min-width: 1024px;
+  min-width: 800px;
 }
 
 .SpacesPageLayout .TitleLayout .Title {
@@ -93,7 +93,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
-  min-width: 1024px;
+  min-width: 800px;
 }
 
 .SpacesHeaderBottom .SpaceFilterContainer {
