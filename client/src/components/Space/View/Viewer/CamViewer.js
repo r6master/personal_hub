@@ -21,7 +21,7 @@ const CamViewer = props => {
         currentUserID,
     } = props;
     const dispatch = useDispatch();
-    const agoraUser = useSelector(state => state.space.agora.users);
+    const storeAgoraUser = useSelector(state => state.space.agora.users);
     const attendees = useSelector(state => state.space.attendees);
     const space = useSelector(state => state.space);
     const history = createBrowserHistory();
@@ -29,7 +29,7 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         return(()=>{
-            const agora = agoraUser[content.open_by.id];
+            const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
                 onOpenShareVideoSteam(false);
                 agora.videoTrack.stop();
@@ -40,15 +40,17 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         try {
-            const agora = agoraUser[content.open_by.id];
-            if (agora && agora.videoTrack) {
+            console.log('UPDATED store agora user', storeAgoraUser);
+
+            const remoteUser = storeAgoraUser[content.open_by.id];
+            if (remoteUser && remoteUser.videoTrack) {
                 document.getElementById(`${content.info.type}_${content.open_by.id}`).replaceChildren()
-                agora.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                remoteUser.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: false,
                 });
                 if (content.open_by.id === currentUserID) {
-                    agora.videoTrack.on('track-ended', () => {
+                    remoteUser.videoTrack.on('track-ended', () => {
                         onOpenShareVideoSteam(false);
                         
                         if (!isMobile) {
@@ -71,13 +73,13 @@ const CamViewer = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [agoraUser]);
+    }, [storeAgoraUser]);
 
     React.useEffect(async () => {
         try {
             return history.listen(async location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
-                    const agora = agoraUser[content.open_by.id];
+                    const agora = storeAgoraUser[content.open_by.id];
                     if (agora && agora.videoTrack) {
                         agora.videoTrack.close();
                         agora.videoTrack.stop();
@@ -92,7 +94,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
-                const agora = agoraUser[content.open_by.id];
+                const agora = storeAgoraUser[content.open_by.id];
                 if (
                     content &&
                     content.info.id === space.active_content &&

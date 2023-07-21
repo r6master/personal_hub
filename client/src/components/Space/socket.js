@@ -75,6 +75,8 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.AGORA_JOIN) {
+            //다른 사용자 입장
+            console.log('UPDATE store agora user state', transaction.data)
             dispatch(
                 updateSpaceAgoraUser({
                     ...transaction.data,
@@ -83,7 +85,9 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.AGORA_JOINED) {
+            //내가 입장 확인
             for (let key of Object.keys(transaction.data)) {
+                console.log('UPDATE store agora user state', transaction.data)
                 dispatch(
                     updateSpaceAgoraUser({
                         [key]: { uid: transaction.data[key].uid },
