@@ -125,15 +125,15 @@ const Profile = props => {
     }
 
     const handleLogout = async () => {
-        const request = await axios.get('/api/logout');
-
         setToken('');
         setRefreshToken('');
+        window.location.href = '/';
+        const request = await axios.get('/api/logout');
+
 
         //set null time status
         await firebase.setLoginStatus(current_user.email);
 
-        window.location.href = '/';
     }
 
     const handleDeleteClick = () => {
