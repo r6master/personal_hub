@@ -82,6 +82,7 @@ const ImageViewer = props => {
     const originImage = React.useRef();
 
     const pinchDistance = React.useRef(0);
+    const wheelDeltaY = React.useRef(0)
 
     const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -106,6 +107,7 @@ const ImageViewer = props => {
 
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
+        imageRef.current.addEventListener('wheel',handleWheelZoom, false)
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
         isEventControl.current = isControl;
@@ -562,14 +564,14 @@ const ImageViewer = props => {
         }
     }
 
-    const handlePinchZoom = (prop) => {
+    const handlePinchZoom = (zoomOption) => {
       
             const increment = localZoom.current * 0.1;
             let result;
     
-            if (prop === 'in') {
+            if (zoomOption === 'in') {
                 result = localZoom.current + localZoom.current * increment;
-            } else if (prop === 'out') {
+            } else if (zoomOption === 'out') {
                 result = localZoom.current - localZoom.current * increment;
             }
     
@@ -578,6 +580,19 @@ const ImageViewer = props => {
             }
     
             handleZoom(result);
+    }
+
+    const handleWheelZoom = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const zoomDelta = Math.sign(e.deltaY);
+        console.log(zoomDelta)
+        if(zoomDelta === -1){
+            handlePinchZoom('in')
+        } else if(zoomDelta === 1){
+            handlePinchZoom('out')
+        }
+        // if(wheelDeltaY  event.deltaY)
     }
     
 
@@ -1681,6 +1696,9 @@ const ImageViewer = props => {
                 id={`imageViewer_${content.info.id}`}
                 ref={imageRef}
                 onScroll={handleScroll}
+                // onWheel={(e)=> handleWheelZoom(e)}
+                
+                // onWheel={(e)=> console.log(e)}
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
                 {Object.keys(toolbar).length !== 0 &&

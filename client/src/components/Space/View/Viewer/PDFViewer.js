@@ -120,6 +120,7 @@ const PDFViewer = props => {
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
+        pdfViewerRef.current.addEventListener('wheel',handleWheelZoom, false)
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
 
@@ -2398,6 +2399,36 @@ const PDFViewer = props => {
             data: null,
         });
     };
+
+    const handlePinchZoom = (zoomOption) => {   
+        const increment = localZoom.current * 0.1;
+        let result;
+
+        if (zoomOption === 'in') {
+            result = localZoom.current + localZoom.current * increment;
+        } else if (zoomOption === 'out') {
+            result = localZoom.current - localZoom.current * increment;
+        }
+
+        if (result < 0) {
+            result = 1;
+        }
+
+        handleZoom(result);
+}
+
+const handleWheelZoom = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const zoomDelta = Math.sign(e.deltaY);
+    console.log(zoomDelta)
+    if(zoomDelta === -1){
+        handlePinchZoom('in')
+    } else if(zoomDelta === 1){
+        handlePinchZoom('out')
+    }
+    // if(wheelDeltaY  event.deltaY)
+}
 
     return (
         <>
