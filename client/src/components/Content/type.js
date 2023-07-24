@@ -10,14 +10,14 @@ export const COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 400,
+        minWidth: 300,
         width: '60%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
-        minWidth: 120,
+        minWidth: 100,
         width: '10%',
         align: 'left',
     },

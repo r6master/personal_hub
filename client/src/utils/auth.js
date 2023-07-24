@@ -130,7 +130,8 @@ export const checkTokenExpire = async () => {
                 // update token
                 setToken(token);
             } else {
-                axios.get('/api/logout');
+                await axios.put('/api/logout', {email: decoded.email});
+
                 setToken('');
                 setRefreshToken('');
 
