@@ -1,4 +1,5 @@
 import React from 'react';
+import { isMobile } from 'react-device-detect';
 import { Menu, MenuItem } from '@mui/material';
 import '../Style/Common.css';
 
@@ -73,8 +74,8 @@ const OptionDropDown = props => {
         else
             return (
                 <MenuItem
-                    onClick={() => handleChildClick(item.onClick)}
-                    onTouchEnd={() => handleChildClick(item.onClick)}
+                    onClick={!isMobile ? handleChildClick(item.onClick): () => {}}
+                    onTouchEnd={isMobile ? (e) => {e.stopPropagation(); e.preventDefault(); handleChildClick(item.onClick)} : () => {}}
                     key={i}
                     disableRipple
                     className="DropDownItem"
