@@ -40,8 +40,6 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         try {
-            console.log(`[AGORA STATE] video user fetched: ${JSON.stringify(storeAgoraUser)}`);
-
             const remoteTrack = storeAgoraUser[content.open_by.id];
             if (remoteTrack && remoteTrack.videoTrack) {
                 document.getElementById(`${content.info.type}_${content.open_by.id}`).replaceChildren()
