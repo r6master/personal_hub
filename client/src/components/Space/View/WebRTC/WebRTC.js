@@ -41,8 +41,22 @@ const WebRTC = props => {
     const [agoraUser, setAgoraUser] = React.useState({});
     const [trackHistory, setTrackHistory] = React.useState({});
 
+    const videoTrackConfig =  {
+        encoderConfig : {
+            width: 640,
+            // Specify a value range and an ideal value
+            height: { ideal: 480, min: 400, max: 500 },
+            frameRate: 15,
+            bitrateMin: 600, bitrateMax: 1000
+        },
+        optimizationMode: 'detail'
+    }
+    
     React.useEffect(async () => {
+        //remote user publish에 대한 처리
         try {
+            if (!agoraUser) return;
+            console.log(`[AGORA STATE] remote user updated: ${JSON.stringify(agoraUser)}`);
             let users = agoraUsers.current ? agoraUsers.current : {};
             let key = Object.keys(agoraUser)[0];
             for (let key of Object.keys(users)) {
@@ -107,12 +121,15 @@ const WebRTC = props => {
     }, [trackHistory]);
 
     React.useEffect(() => {
+        //전체 user에 대한 관리
         if (
             storeAgoraUser === undefined ||
             trackHistory === undefined ||
             Object.keys(agoraUser).length === 0
         )
             return;
+
+        console.log(`[AGORA STATE] user list fetched: ${JSON.stringify(storeAgoraUser)}`);
 
         for (let userID of Object.keys(storeAgoraUser)) {
             let uid = String(storeAgoraUser[userID].uid);
@@ -201,6 +218,9 @@ const WebRTC = props => {
                     setAgoraUser({
                         [user.uid]: { videoTrack: user.videoTrack },
                     });
+
+                    // set low video mode when target user's network is not good
+                    agoraEngine.current.setStreamFallbackOption(user.uid, 1);
                 }
 
                 if (mediaType === 'audio') {
@@ -379,10 +399,7 @@ const WebRTC = props => {
                         localTracks.current.videoTrack.stop();
                         await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                     }
-                    localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
-                        encoderConfig: '1080p',
-                        facingMode: 'environment',
-                    });
+                    localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
                     await agoraEngine.current?.publish(localTracks.current.videoTrack);
                     setAgoraUser({
                         [uid]: { videoTrack: localTracks.current.videoTrack },
@@ -458,6 +475,9 @@ const WebRTC = props => {
             console.log('(ERROR)' + e.message);
         }
     };
+
+    const initWebRTC = () => {
+    }
 
     return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
