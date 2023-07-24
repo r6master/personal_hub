@@ -464,19 +464,17 @@ const Space = props => {
             }
         }
 
-        const content = space.contents.finx(
-            element => element.space_content_id === space_content_id,
-        );
+        const targetWindow = space.space_option.window_info.target_window;
 
         const candidateActiveContents = space.contents.filter(splitContent => {
             return space_content_id !== splitContent.space_content_id;
         });
 
-        notifyCloseContent(content.target_window, space_content_id);
+        notifyCloseContent(parseInt(targetWindow), space_content_id);
 
         if (candidateActiveContents[candidateActiveContents.length - 1]) {
             notifyActivateContent(
-                content.target_window,
+                targetWindow,
                 candidateActiveContents[candidateActiveContents.length - 1].info.id,
             );
             dispatch(

@@ -195,7 +195,7 @@ const RenderingViewer = props => {
                                     className="ContentTabMenuButton"
                                     onClick={e => {
                                         if (e) e.stopPropagation();
-                                        handleSplitScreen(false);
+                                        handleSplitScreen(false, content.info.id);
                                     }}
                                 >
                                     <EndSplit />
@@ -503,10 +503,11 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = () => {
         const windows = {
-            [0]: { content_id: windowInfo.windows[1].content_id },
-            [1]: { content_id: windowInfo.window[0].content_id },
+            [0]: { content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null },
+            [1]: { content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null },
         };
         notifyWindowSwap(windows);
+        setContentTabMenuAnchor(false);
     };
 
     const applySplitStatusChange = () => {
@@ -566,18 +567,38 @@ const RenderingViewer = props => {
         }
     };
 
-    const handleSplitScreen = isSplit => {
+    const handleSplitScreen = (isSplit, content_id) => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
                 notifyWindowAdd(1, 1, {
-                    [0]: { content_id: windowInfo.contents[0].content_id, ratio: 0.5 },
+                    [0]: { content_id: windowInfo.contents[0], ratio: 0.5 },
                     [1]: { ratio: 0.5 },
                 });
             } else {
-                notifyWindowRemove(1, 1, {
-                    ratio: 0.5,
-                });
+
+                let windows = {
+                    [0]: {
+                        ratio: 0.5,
+                    },
+                };
+                let space_content_id = null;
+
+                for (let key of Object.keys(windowInfo.contents)) {
+                    if (windowInfo.contents[0] !== content_id) {
+                        space_content_id = windowInfo.contents[key];
+                    }
+                }
+
+                if (!space_content_id && space.contents.length > 0) {
+                    space_content_id = space.contents[0].info.id;
+                }
+
+                if(space_content_id){
+                    windows[0]['content_id'] = space_content_id;
+                }
+
+                notifyWindowRemove(0, 0, windows);
 
                 // update state and propagate
                 setContentTabMenuAnchor(null);
@@ -692,11 +713,9 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
-                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
-                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">
@@ -737,11 +756,9 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
-                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
-                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">

@@ -1979,9 +1979,9 @@ export const updateSpaceContent = content => ({
     payload: content,
 });
 
-export const removeSpaceContent = space_content_id => ({
+export const removeSpaceContent = (target_window, space_content_id) => ({
     type: types.REMOVE_SPACE_CONTENT,
-    payload: space_content_id,
+    payload: { target_window, space_content_id },
 });
 
 export const setSpaceActivatedContent = content => ({
@@ -2160,36 +2160,34 @@ export const addWindow = (target_window, active_window, windows) => ({
     payload: {
         target_window,
         active_window,
-        windows
+        windows,
     },
 });
 
-export const resizeWindow = (windows) => ({
+export const resizeWindow = windows => ({
     type: types.WINDOW_RESIZE,
     payload: {
-        ...windows
-    }
+        ...windows,
+    },
 });
 
-export const swapWindow = (index, content_id) => ({
+export const swapWindow = (windows) => ({
     type: types.WINDOW_SWAP,
     payload: {
-        index,
-        content_id
-    }
+        ...windows
+    },
 });
 
-export const activateWindow = (index) => ({
+export const activateWindow = index => ({
     type: types.WINDOW_ACTIVATE,
     payload: {
-        index
-    }
+        index,
+    },
 });
 
-export const removeWindow = (remove_window, alternate_window) => ({
+export const removeWindow = (windowInfo) => ({
     type: types.WINDOW_REMOVE,
     payload: {
-        remove_window,
-        alternate_window
-    }
+        ...windowInfo
+    },
 });

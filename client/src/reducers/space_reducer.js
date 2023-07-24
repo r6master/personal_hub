@@ -242,13 +242,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_CONTENT: {
             let contents = state.contents ? state.contents : [];
-            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
+            const isNew = contents.findIndex(content => content.info.id === payload?.info?.id);
             if (isNew === -1) {
                 contents.push({ ...payload, is_follow: true });
                 return {
                     ...state,
                     contents: contents,
-                    active_content: payload.info.id,
+                    active_content: payload?.info?.id,
                     space_option: {
                         ...state.space_option,
                         window_info: {
@@ -287,16 +287,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_SPACE_CONTENT: {
             //remove content
-            let remainingContents = state.contents.filter(element => element.info.id !== payload);
+            let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
             let activateContent = null;
 
             //check if the closing content is active content
             if (remainingContents.length > 0) {
-                if (payload == state.active_content) {
+                if (payload.space_content_id == state.active_content) {
                     activateContent = remainingContents[remainingContents.length - 1].info.id;
                 } else {
                     activateContent = state.active_content;
                 }
+            }
+
+            for(let key of Object.keys(state.space_option.window_info.contents)){
+                if(state.space_option.window_info.contents[key] === payload.space_content_id)
+                delete state.space_option.window_info.contents[key]
             }
 
             return {
@@ -325,6 +330,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 active_content: payload?.info.id,
+                space_option: {
+                    ...state.space_option,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        target_window: payload.target_window,
+                        active_window: payload.target_window,
+                    },
+                },
             };
         }
 
@@ -874,18 +887,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_REMOVE: {
-            let contents = state.space_option.window_info.contents;
-            let ratio = state.space_option.window_info.ratio;
-            delete contents[payload];
-            delete ratio[payload];
+            let contents = {};
+            let ratio = {};
+
+            for (let key of Object.keys(payload.windows)) {
+                if (payload.windows[key].content_id)
+                    contents = {
+                        ...contents,
+                        [key]: payload.windows[key].content_id,
+                    };
+
+                if (payload.windows[key].ratio)
+                    ratio = {
+                        ...ratio,
+                        [key]: payload.windows[key].ratio,
+                    };
+            }
 
             return {
                 ...state,
                 space_option: {
-                    target_window: payload.remove_window,
-                    active_window: payload.alternate_window,
+                    target_window: payload.target_window,
+                    active_window: payload.active_window,
                     window_info: {
-                        ...state.space_option.window_info,
                         contents: contents,
                         ratio: ratio,
                     },

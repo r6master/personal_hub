@@ -211,7 +211,7 @@ const resizeSpaceWindowInfo = async (space_id, data) => {
     );
 
     let windows = space_option.rows[0]?.data.windows;
-    for (let key of data) {
+    for (let key of Object.keys(data)) {
       windows[key] = {
         ...space_option.rows[0]?.data.windows[0],
         ratio: data[key].ratio,
@@ -247,11 +247,43 @@ const activateSpaceWindowInfo = async (space_id, data) => {
   }
 };
 
-const removeSpaceWindowInfo = async (space_id) => {
+const swapSpaceWindowInfo = async (space_id, data) => {
   try {
-    await query.delete_space_option(space_id, 'window_info');
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
 
-    return true;
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      windows: {
+        ...data.windows
+      },
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const removeSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      target_window: data.target_window,
+      active_window: data.active_window,
+      windows: {
+        ...data.windows,
+      },
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);
     return false;
@@ -267,5 +299,6 @@ module.exports = {
   addSpaceWindowInfo,
   removeSpaceWindowInfo,
   resizeSpaceWindowInfo,
-  activateSpaceWindowInfo
+  activateSpaceWindowInfo,
+  swapSpaceWindowInfo
 };

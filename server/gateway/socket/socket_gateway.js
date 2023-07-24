@@ -294,10 +294,9 @@ io.on('connection', async (socket) => {
       }
 
       if (
-        transaction.event === commonTypes.WINDOW_REMOVE ||
         transaction.event === commonTypes.WINDOW_SWAP
       ) {
-        spaceProcessor.updateSpaceWindowInfo(
+        spaceProcessor.swapSpaceWindowInfo(
           transaction.space_id,
           transaction.data
         );
@@ -305,7 +304,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.WINDOW_REMOVE) {
-        spaceProcessor.removeSpaceWindowInfo(transaction.space_id);
+        spaceProcessor.removeSpaceWindowInfo(transaction.space_id, transaction.data);
         data = transaction.data;
       }
 

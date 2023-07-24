@@ -21,7 +21,9 @@ import {
     setSocketConnectionStatus,
     addWindow,
     resizeWindow,
-    activateWindow
+    activateWindow,
+    swapWindow,
+    removeWindow
 } from '../../actions';
 import * as types from './type';
 
@@ -117,10 +119,13 @@ export const subscribeHubSocket = (
         ) {
             let content = transaction.data;
             dispatch(updateSpaceContent({ ...content }));
+
+            const target_window = store.getState().space.space_option?.window_info?.target_window;
+            notifyActivateContent(target_window ? target_window : 0, content.info.id);
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeSpaceContent(transaction.data.space_content_id));
+            dispatch(removeSpaceContent(transaction.data.target_window, transaction.data.space_content_id));
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
@@ -129,7 +134,12 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            dispatch(setSpaceActivatedContent({...activateContent, target_window: transaction.data.target_window}));
+            dispatch(
+                setSpaceActivatedContent({
+                    ...activateContent,
+                    target_window: transaction.data.target_window,
+                }),
+            );
         }
 
         if (
@@ -224,6 +234,16 @@ export const subscribeHubSocket = (
         if (transaction.event === types.WINDOW_ACTIVATE) {
             const windowInfo = transaction.data;
             dispatch(activateWindow(windowInfo.active_window));
+        }
+
+        if (transaction.event === types.WINDOW_SWAP) {
+            const windowInfo = transaction.data;
+            dispatch(swapWindow(windowInfo.windows));
+        }
+
+        if (transaction.event === types.WINDOW_REMOVE) {
+            const windowInfo = transaction.data;
+            dispatch(removeWindow(windowInfo));
         }
     });
 
@@ -365,8 +385,8 @@ export const notifyWindowResize = windows => {
     socketSender(false, types.WINDOW_RESIZE, { ...windows });
 };
 
-export const notifyWindowRemove = windows => {
-    socketSender(false, types.WINDOW_REMOVE, { ...windows });
+export const notifyWindowRemove = (target_window, active_window, windows) => {
+    socketSender(false, types.WINDOW_REMOVE, { target_window, active_window, windows });
 };
 
 export const notifyWindowActivate = active_window => {
