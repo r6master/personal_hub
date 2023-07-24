@@ -1104,7 +1104,8 @@
 
 @media (max-height: 820px) {
     .ContentsModalFrame {
-        height: 640px !important
+        height: 640px !important;
+        max-height: 90vh;
     }
 
     .ContentsModalContent {

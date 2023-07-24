@@ -1306,6 +1306,10 @@ button.PenSizeFrame:nth-last-child {
 }
 
 @media (max-height: 900px) {
+    .SpaceModalFrame {
+        max-height: 90vh;
+    }
+
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
     }

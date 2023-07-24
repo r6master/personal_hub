@@ -658,6 +658,10 @@
 }
 
 @media(max-height: 900px) {
+    .SpacesModalFrame {
+        max-height: 90vh;
+    }
+
     .SpacesModalFrame .SpacesModalContent {
         max-height: 547px;
     }
