@@ -1,3 +1,8 @@
+div:has(.StartLayout) {
+    height: 100%;
+    margin-top: 0;
+}
+
 .StartLayout {
     display: flex;
     flex-direction: row;
@@ -123,7 +128,8 @@
     left: 50%;
     transform: translate(-50%, 0%);
     display: flex;
-    width: 650px;
+    width: 60vw;
+    max-width: 650px;
     height: 100%;
     background: #FFFFFF;
     box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
@@ -137,6 +143,25 @@
 
 @media only screen and (max-height: 600px){
     .EntryImg{
-        width: 40%;
+        width: 30%;
+    }
+
+    .StartLayout {
+        overflow-y: auto;
+    }
+
+    .StartLayout .MainLayout {
+        .SubLabel {
+            font-size: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .MainLabel {
+            font-size: 2rem;
+        }
+    }
+
+    .StartLayout .MainLayout button {
+        height: 2.5rem;
     }
 }
