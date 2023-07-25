@@ -182,3 +182,26 @@ input#chk_top:checked+label:before {
     display: flex;
     align-items: flex-start;
 }
+
+@media only screen and (max-height: 600px) {
+    .SubContentFrame {
+        top: 25%;
+        padding: 1.5rem;
+
+        .ButtonBox button {
+            height: 2.5rem;
+        }
+
+        .InputBox {
+            margin-top: 0.5rem;
+        }
+
+        .InputBox input {
+            height: 2.3rem;
+        }
+
+        .OptionBox .Body1 {
+            font-size: 0.75rem;
+        }
+    }
+}

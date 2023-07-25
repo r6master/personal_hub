@@ -16,17 +16,13 @@
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    min-width: 600px;
+    min-width: 872px;
     transition: min-width 2s;
 }
 
 .ContentsPageLayout .DetailDrawerClose {
     min-width: 100%;
     transition: min-width .7s;
-}
-
-.ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
-    min-width: 800px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
@@ -48,7 +44,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerClose .TitleBar {
-    min-width: 800px;
+    min-width: 1024px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .TitleBar {
@@ -99,7 +95,6 @@
         padding-bottom: 2rem;
     }
 }
-
 
 @keyframes out-in {
     0% {
@@ -266,7 +261,8 @@
 
 .ContentDetail .ContentDetailList .FileContainer {
     width: 100%;
-    max-height: 527px;
+    height: 100%;
+    /* max-height: 527px; */
 }
 
 .ContentDetail .ContentDetailList .FileDetailTitle {
@@ -352,7 +348,7 @@
 }
 
 .ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
-    min-width: 800px;
+    min-width: 1024px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {
@@ -1104,7 +1100,8 @@
 
 @media (max-height: 820px) {
     .ContentsModalFrame {
-        height: 640px !important
+        height: 640px !important;
+        max-height: 90vh;
     }
 
     .ContentsModalContent {
@@ -1113,6 +1110,34 @@
 
     .SmallFrame {
         height: auto !important
+    }
+}
+
+@media (max-height: 550px) {
+    .ContentsModalFrame {
+
+        .ContentsModalHeader {
+            padding: 24px 45px 16px;
+        }
+
+        .ContentsModalContent {
+
+            .ContentsSearchContainer {
+                max-height: 350px;
+                padding: 0px 45px 16px;
+                gap: 12px;
+                overflow-y: auto;
+            }
+
+            .ContentRowFrame {
+                height: 60px;
+            }
+
+            .ContentBox {
+                width: 88px;
+                height: 88px;
+            }
+        }
     }
 }
 
@@ -1849,4 +1874,42 @@
     border-radius: 8px;
     color: #FFFFFF;
     pointer-events: none;
+}
+
+@media(max-width: 914px) {
+    .ContentsMainLayout {
+        padding-left : 42px;
+        padding-right : 42px;
+    }
+
+    .ContentsPageLayout .DetailDrawerOpen {
+        min-width: 564px;
+    }
+
+    .ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
+        min-width: 800px;
+    }
+    
+    .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
+        min-width: 480px;
+    }
+    .ContentsPageLayout .DetailDrawerClose .TitleBar {
+        min-width: 800px;
+    }
+    
+    .ContentsPageLayout .DetailDrawerOpen .TitleBar {
+        min-width: 480px;
+    }
+
+    .ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
+        min-width: 800px;
+    }
+    
+    .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {
+        min-width: 480px;
+    }
+
+    .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar .SearchBox {
+        max-width: 224px;
+    }
 }

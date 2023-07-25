@@ -19,7 +19,7 @@
   display: flex;
   flex: 1;
   width: 100%;
-  min-width: 914px;
+  min-width: 1098px;
   flex-direction: column;
   height: 100%;
   align-items: center;
@@ -328,3 +328,22 @@
 }
 
 /*End User Management*/
+
+@media(max-width: 914px) {
+    .ProfileContainer {
+        padding-left : 42px;
+        padding-right : 42px;
+
+        .ProfilePageLayout {
+            min-width: 790px;
+
+            .ProfileContent {
+                width: 100%;
+
+                .ProfileInfoItem {
+                    width: 400px;
+                }
+            }
+        }
+    }
+}

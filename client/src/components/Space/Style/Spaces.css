@@ -60,7 +60,7 @@
   justify-content: space-between;
   height: 3rem;
   margin-bottom: 1rem;
-  min-width: 800px;
+  min-width: 1024px;
 }
 
 .SpacesPageLayout .TitleLayout .Title {
@@ -93,7 +93,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
-  min-width: 800px;
+  min-width: 1024px;
 }
 
 .SpacesHeaderBottom .SpaceFilterContainer {
@@ -658,6 +658,10 @@
 }
 
 @media(max-height: 900px) {
+    .SpacesModalFrame {
+        max-height: 90vh;
+    }
+
     .SpacesModalFrame .SpacesModalContent {
         max-height: 547px;
     }
@@ -866,4 +870,25 @@
   .InviteFooter {
     height: 3rem;
   }
+}
+
+@media(max-width: 914px) {
+    .SpacesMainLayout {
+        padding-left : 42px;
+        padding-right : 42px;
+    }
+
+    .SpacesPageLayout{
+        .TitleLayout {
+            min-width: 800px;
+        }
+        
+        .SpacesHeaderBottom {
+            min-width: 800px;
+        }
+
+        .CommonTableLayout {
+            min-width: 800px;
+        }
+    }
 }

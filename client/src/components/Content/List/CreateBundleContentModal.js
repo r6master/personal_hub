@@ -535,7 +535,7 @@ const CreateBundleContentModal = props => {
                 <BaseSelectBox
                     title={'Privacy level'}
                     item={privacyLevelItemList}
-                    value={privacyLevelItemList ? privacyLevelItemList.find(el => el.type == values.privacy_level) : null}
+                    value={values ? values.privacy_level : null}
                     onChange={handleChangePrivacyLevel}
                     isHideAll={true}
                 />
