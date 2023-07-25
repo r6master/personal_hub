@@ -318,3 +318,15 @@
         justify-content: flex-start;
     }
 }
+
+@media (max-width: 914px) {
+    .UsageContainer {
+        padding-left : 42px;
+        padding-right : 42px;
+
+        .Content {
+            width: 100%;
+            min-width: 790px;
+        }
+    }
+}

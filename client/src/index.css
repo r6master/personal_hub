@@ -35,7 +35,7 @@ img, video {
   width: 100%;
   height: 100%;
   background-color: #F4F4F4;
-  min-width: 914px;
+  min-width: 884px;
   /* min-height: 864px; */
 }
 
@@ -51,7 +51,6 @@ img, video {
   display: flex;
   flex: 1;
   background-color: #FFFFFF;
-  height: 100%;
 }
 
 /* For pdf */
@@ -372,4 +371,10 @@ img, video {
     opacity: 1;
     transform: translateY(0)
   }
+}
+
+@media(max-height: 500px) {
+    .ContentLayout {
+        margin-top: 80px;
+    }
 }
