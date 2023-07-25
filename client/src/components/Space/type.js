@@ -211,14 +211,14 @@ export const COLUMNS = [
     {
         id: 'title',
         label: 'Title',
-        minWidth: 350,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },
     {
         id: 'company_name',
         label: 'Company',
-        minWidth: 100,
+        minWidth: 120,
         width: '10%',
         align: 'left',
     },
