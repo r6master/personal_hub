@@ -74,6 +74,7 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceUser(users.user));
         }
 
+        // 다른사람이 접속했을 때: 추가된 유저 정보 가져오기
         if (transaction.event === types.AGORA_JOIN) {
             dispatch(
                 updateSpaceAgoraUser({
@@ -82,6 +83,7 @@ export const subscribeHubSocket = (
             );
         }
 
+        // 내가 접속했을 때: 전체 스페이스의 유저정보 가져오기
         if (transaction.event === types.AGORA_JOINED) {
             for (let key of Object.keys(transaction.data)) {
                 dispatch(
