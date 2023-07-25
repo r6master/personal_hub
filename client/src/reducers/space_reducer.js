@@ -319,26 +319,57 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
-            let contents = state.space_option.window_info?.contents;
-            let isCheckData = false;
-            for (let key of Object.keys(contents)) {
-                if (contents[key] === payload?.info.id) {
-                    isCheckData = true;
-                }
-            }
 
-            return {
-                ...state,
-                active_content: payload?.info.id,
-                space_option: {
-                    ...state.space_option,
-                    window_info: {
-                        ...state.space_option.window_info,
-                        target_window: payload.target_window,
-                        active_window: payload.target_window,
+            let windowContents = state.space_option.window_info?.contents;
+            // let contents = state.space_option.window_info?.contents;
+            // let targetWindow = payload.target_window !== undefined ? payload.target_window : state.space_option.window_info.active_window
+
+            // let isCheckData = false;
+            // for (let key of Object.keys(contents)) {
+            //     if (contents[key] === payload?.info.id) {
+            //         isCheckData = true;
+            //         targetWindow = key
+            //     }
+            // }
+            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.info.id);
+            if(targetWindow === -1) {
+                targetWindow = state.space_option.window_info.active_window
+            }
+             
+                return {
+                    ...state,
+                    active_content: payload?.info.id,
+                    space_option: {
+                        ...state.space_option,
+                        window_info: {
+                            ...state.space_option.window_info,
+                            target_window: targetWindow,
+                            active_window: targetWindow,
+                            // active_window: isNew,
+                            contents: {
+                                ...state.space_option.window_info?.contents,
+                                [targetWindow]: payload?.info.id,
+                            },
+                        },
                     },
-                },
-            };
+                };
+            
+
+
+            // return {
+            //     ...state,
+            //     active_content: payload?.info.id,
+            //     space_option: {
+            //         ...state.space_option,
+            //         window_info: {
+            //             ...state.space_option.window_info,
+            //             target_window: targetWindow,
+            //             active_window: targetWindow,
+            //             // target_window: payload.target_window,
+            //             // active_window: payload.target_window,
+            //         },
+            //     },
+            // };
         }
 
         case RESET_SPACE_ACTIVATED_CONTENT: {

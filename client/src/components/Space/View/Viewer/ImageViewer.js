@@ -37,7 +37,7 @@ import html2canvas from 'html2canvas';
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
-    //getTargetScreenSize,
+    getTargetScreenSize,
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
@@ -62,7 +62,7 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         isSplitMode,
-        getTargetScreenSize,
+        // getTargetScreenSize,
         isContentList,
         isChat,
         targetWindow

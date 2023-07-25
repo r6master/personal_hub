@@ -123,6 +123,7 @@ const RenderingViewer = props => {
                         for (let key of Object.keys(windowInfo?.contents)) {
                             if (windowInfo.contents[key] === content.info.id) {
                                 notifyWindowActivate(key);
+                                dispatch(setSpaceActivatedContent(content));
                                 return;
                             }
                         }
@@ -266,6 +267,9 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
+                                // getTargetScreenSize={() =>
+                                //     getTargetScreenSize(space.contents[i].info.id)
+                                // }
                             />
                         </div>
                     </div>,
@@ -713,9 +717,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
+                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
+                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">
@@ -756,9 +762,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
+                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
+                                    dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">

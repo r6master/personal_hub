@@ -3,7 +3,7 @@ import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyActivateContent } from '../../socket';
+import { notifyActivateContent, notifyOpenContent } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setSpaceActivatedContent } from '../../../../actions';
@@ -12,6 +12,8 @@ const ContentListItem = props => {
     const { content, onClick, isControl } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const [title, setTitle] = React.useState('');
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
@@ -59,8 +61,20 @@ const ContentListItem = props => {
         }
         if (isControl) {
             notifyActivateContent(content.target_window, content.info.id);
+            // notifyOpenContent(windowInfo.target_window, content.info.id);
+            // notifyActivateContent(windowInfo.target_window, content.info.id);
         }
-        dispatch(setSpaceActivatedContent(content));
+        
+
+            dispatch(setSpaceActivatedContent(content));
+    
+        // const target_window = Object.keys(windowInfo.contents).findIndex(windowContent => windowInfo.contents[windowContent]  === content.info.id);
+        // if(target_window !== -1){
+
+        //     dispatch(setSpaceActivatedContent(content, target_window));
+        // } else {
+        //     dispatch(setSpaceActivatedContent(content, windowInfo.target_window));
+        // }
     };
 
     let isIOS =
