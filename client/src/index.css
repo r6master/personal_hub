@@ -15,9 +15,11 @@
 html {
     height: 100%;
     font-size: 100%;/*base size를 25px로 설정*/
+    overscroll-behavior: none;
 }
 body {
     height: 100%;
+    overscroll-behavior: none;
 }
 
 img, video {
