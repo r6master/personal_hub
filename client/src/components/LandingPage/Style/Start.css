@@ -128,7 +128,7 @@ div:has(.StartLayout) {
     left: 50%;
     transform: translate(-50%, 0%);
     display: flex;
-    width: 60vw;
+    width: 650px;
     max-width: 650px;
     height: 100%;
     background: #FFFFFF;
