@@ -189,9 +189,9 @@ const SignIn = props => {
                 <FormHelperText error={true}>{passwordError ? passwordError : null}</FormHelperText>
             </div>
             <div className="OptionBox">
-                <p class="chk_box">
+                <p className="chk_box">
                     <input type="checkbox" id="chk_top" onChange={handleCheckBox} />
-                    <label for="chk_top" className="Body1">
+                    <label htmlFor="chk_top" className="Body1">
                         Remember me
                     </label>
                 </p>

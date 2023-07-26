@@ -1,3 +1,8 @@
+div:has(.SpaceContainer) {
+    height: 100%;
+    margin-top: 0;
+}
+
 /*Space Main Style*/
 .SpaceContainer {
     display: flex;
@@ -5,6 +10,7 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
+    position: relative;
 }
 
 #ContentsButton {
@@ -1305,7 +1311,11 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
-@media (max-height: 900px) {
+@media (max-height: 1000px) {
+    .SpaceModalFrame {
+        max-height: 90vh;
+    }
+
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
     }
@@ -1329,9 +1339,39 @@ button.PenSizeFrame:nth-last-child {
     }
 }
 
-@media (max-height: 750px) {
-    .SpaceModalFrame .SpaceContentsSearchContainer {
-        max-height : 350px;
+@media (max-height: 550px) {
+    .SpaceModalFrame {
+        .SpaceContentsSearchContainer {
+            max-height : 350px;
+        }
+        .SpaceModalHeader {
+            padding: 24px 0;
+        }
+
+        .SpaceContentsSearchContainer {
+            .ContentList {
+                padding-top: 12px;
+            }
+
+            .ContentsSearchOption {
+                padding: 12px 0 0;
+            }
+    
+            .ContentBox {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        .SpaceModalContent {
+            .SearchedUserListBox {
+                max-height: 120px;
+            }
+            .InviteModalFrame .SearchedUserListSpace {
+                height: 120px;
+            }
+        }
+
     }
 }
 
@@ -1390,6 +1430,12 @@ button.PenSizeFrame:nth-last-child {
     pointer-events: none;
 }
 
+@media(max-height: 550px) {
+    .SpaceModalAction .ContentsSearchButton {
+        margin-bottom: 0;
+        height: 60px;
+    }
+}
 /*End Contents Search Style*/
 
 /*Content Search Box Style*/
@@ -3576,6 +3622,16 @@ button.PenSizeFrame:nth-last-child {
     box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
     border-radius: 8px;
     animation: slideDown 300ms ease-in-out forwards;
+    overflow-y : auto;
+    max-height: 240px;
+}
+
+.SearchedUserListBox::-webkit-scrollbar {
+    display: none;
+}
+
+.SearchedUserListSpace {
+    height: 240px;
 }
 
 .SearchedUser {
