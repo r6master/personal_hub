@@ -250,8 +250,8 @@ const spaceContentActivate = async (data) => {
     const result = {
       space_content_id,
     };
-
     await query.update_last_use_content(space_content_id);
+    console.log(result)
 
     return result;
   } catch (e) {

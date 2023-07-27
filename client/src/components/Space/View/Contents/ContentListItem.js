@@ -3,7 +3,7 @@ import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyActivateContent, notifyOpenContent } from '../../socket';
+import { notifyActivateContent, notifyCloseContent, notifyOpenContent, notifyWindowActivate, notifyWindowAdd, notifyWindowRemove } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setSpaceActivatedContent } from '../../../../actions';
@@ -52,40 +52,107 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
+        if(content.info.id  === space.active_content)return
         if (open) return;
+        let newWindow
+        let active_window = windowInfo.active_window
         if (content.info.id === space.active_content) {
             if (isIOS) {
                 handleCloseModalOpen(e);
             }
             setIsActivate(!isActivate);
         }
-        if (isControl) {
-            notifyActivateContent(content.target_window, content.info.id);
-            // notifyOpenContent(windowInfo.target_window, content.info.id);
-            // notifyActivateContent(windowInfo.target_window, content.info.id);
+
+        // create new window object
+        for (let key of Object.keys(windowInfo.ratio)){
+            if(Object.keys(windowInfo.ratio).length === 1) {
+                active_window = 0
+            }
+            if(parseInt(key) === active_window){
+                newWindow = {
+                    ...newWindow,
+                     [key]:{ content_id: content.info.id, ratio: windowInfo.ratio[key]}
+                }
+  
+         } else {
+            newWindow = {
+                ...newWindow,
+                 [key]: {content_id: windowInfo.contents[key], ratio: windowInfo.ratio[key]}
+            }
+       
+         }
         }
+            
         
 
-            dispatch(setSpaceActivatedContent(content));
-    
-        // const target_window = Object.keys(windowInfo.contents).findIndex(windowContent => windowInfo.contents[windowContent]  === content.info.id);
-        // if(target_window !== -1){
+        if (isControl) {
+            const windowContentIndex = getWindowContentIndex(content.info.id)
 
-        //     dispatch(setSpaceActivatedContent(content, target_window));
-        // } else {
-        //     dispatch(setSpaceActivatedContent(content, windowInfo.target_window));
-        // }
+            if(windowContentIndex !== -1){
+                notifyWindowActivate(windowContentIndex)
+            } else{
+                notifyWindowAdd(active_window,active_window, newWindow)
+            }
+            notifyActivateContent(active_window, content.info.id);
+        }
+            dispatch(setSpaceActivatedContent(content));
     };
+
+    
 
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    const getWindowContentIndex = (contentId) => {
+      const isWindowContent = Object.keys(windowInfo.contents).findIndex(contentIndex=>{
+           return windowInfo.contents[contentIndex] === contentId
+        }) 
+        return isWindowContent
+    }
 
     const renderThumbnail = (
         <div className="ContentIconBox">
             <ContentIcon type={content.info.type} size={24} />
         </div>
     );
+
+    const handleContentClose = (content) => {
+        const content_id = content.info.id
+        const windowContentIndex = getWindowContentIndex(content.info.id)
+        let remainingContents = space.contents.filter(element => element.info.id !== content_id);
+        const activateContent = remainingContents[remainingContents.length - 1].info.id;
+        
+        let windows = {
+            [0]: {
+                ratio: 1,
+            },
+        };
+     
+        let space_content_id = null;
+
+        for (let key of Object.keys(windowInfo.contents)) {
+            if (windowInfo.contents[key] !== content_id && Object.keys(windowInfo.contents).length >= 2) {
+                space_content_id = windowInfo.contents[key];
+            } else{
+                space_content_id = activateContent
+            }
+        }
+
+        if(space_content_id){
+            windows[0]['content_id'] = space_content_id;
+        }
+        if(windowContentIndex === -1){
+            notifyCloseContent(0, content_id);
+        } else {
+            notifyCloseContent(0, content_id);
+            notifyWindowRemove(windowContentIndex, 0, windows);
+        }
+
+        // update state and propagate
+        console.log(`split screen closed`);
+    }
+    
 
     return (
         <>
@@ -146,7 +213,8 @@ const ContentListItem = props => {
                                     className="Body1 CloseButton"
                                     onClick={e => {
                                         e.stopPropagation();
-                                        onClick(content.info.id);
+                                        // onClick(content.info.id);
+                                        handleContentClose(content)
                                     }}
                                 >
                                     Close

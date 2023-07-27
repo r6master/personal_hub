@@ -76,6 +76,7 @@ const ImageViewer = props => {
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -90,6 +91,7 @@ const ImageViewer = props => {
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
+    const [isMultiWindow, setIsMultiWindow] = React.useState(false);
     let isDrag = false;
     let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
@@ -112,6 +114,14 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+
+    React.useEffect(() => {
+      if(Object.keys(windowInfo.ratio).length === 1){
+        setIsMultiWindow(false)
+        return
+      } 
+      setIsMultiWindow(true)
+    }, [Object.keys(windowInfo.ratio).length]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -179,14 +189,15 @@ const ImageViewer = props => {
             let screenSize;
 
             //adjust width for split screen
-            if (splitContents) {
+            if (isMultiWindow) {
+                
                 //split window
-                const ratio = splitContents.ratio[content.info.id];
+                const ratio = windowInfo.ratio[getWindowContentIndex(content.info.id)];
                 if (ratio && ratio > 0) {
-                    for (let i = 0; i < splitContents.content.length; i++) {
+                    for (let i = 0; i < windowInfo.contents.length; i++) {
                         if (
-                            splitContents.content[i].space_content_id &&
-                            splitContents.content[i].space_content_id == content.info.id
+                            windowInfo.contents[i] &&
+                            windowInfo.contents[i] == content.info.id
                         ) {
                             targetNode = 'Screen' + (i + 1);
                             break;
@@ -216,7 +227,7 @@ const ImageViewer = props => {
                 );
             }
         }
-    }, [reArrangeStatus]);
+    }, [windowInfo,reArrangeStatus]);
 
     //control 동기화
     React.useEffect(() => {
@@ -1584,6 +1595,13 @@ const ImageViewer = props => {
             console.log(`pan changed : ${JSON.stringify(localPan.current)}`);
         }
     };
+
+    const getWindowContentIndex = (contentId) => {
+        const isWindowContent = Object.keys(windowInfo.contents).findIndex(contentIndex=>{
+             return windowInfo.contents[contentIndex] === contentId
+          }) 
+          return isWindowContent
+      }
 
     return (
         <>

@@ -54,7 +54,8 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        notifyOpenContent(windowInfo.target_window, resource_id);
+        console.log(resource_id)
+        notifyOpenContent(windowInfo.active_window, resource_id);
         onClose();
     };
 

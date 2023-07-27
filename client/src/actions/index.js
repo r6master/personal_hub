@@ -1986,7 +1986,7 @@ export const removeSpaceContent = (target_window, space_content_id) => ({
 
 export const setSpaceActivatedContent = (content, target_window) => ({
     type: types.SET_SPACE_ACTIVATED_CONTENT,
-    payload: content,
+    payload: {...content,target_window},
 });
 
 export const resetSpaceActivatedContent = () => ({

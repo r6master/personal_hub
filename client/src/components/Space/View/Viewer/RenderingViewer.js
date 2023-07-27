@@ -15,6 +15,7 @@ import {
     notifyWindowResize,
     notifyWindowSwap,
     notifyWindowRemove,
+    notifyActivateContent,
 } from '../../socket';
 import { setSpaceActivatedContent, setRearrangeStatus } from '../../../../actions';
 import ImageViewer from './ImageViewer';
@@ -54,6 +55,7 @@ const RenderingViewer = props => {
     const contentsLength = React.useRef();
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
+    const targetTabButton = React.useRef()
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -111,6 +113,7 @@ const RenderingViewer = props => {
     }, [space && space.controller]);
 
     const renderTabTitle = content => {
+       
         if (content) {
             return (
                 <div
@@ -120,8 +123,11 @@ const RenderingViewer = props => {
                             : 'ContentTab TabDisabled'
                     }
                     onClick={() => {
+                      
+                        if(Object.keys(windowInfo?.ratio).length === 1)return
                         for (let key of Object.keys(windowInfo?.contents)) {
                             if (windowInfo.contents[key] === content.info.id) {
+
                                 notifyWindowActivate(key);
                                 dispatch(setSpaceActivatedContent(content));
                                 return;
@@ -133,8 +139,9 @@ const RenderingViewer = props => {
                         <div
                             className={`ContentTabButton`}
                             onMouseDown={e => {
+                              
                                 e.stopPropagation();
-                                localCloseContent.current = content.info.id;
+                                targetTabButton.current = content.info.id;
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >
@@ -149,9 +156,9 @@ const RenderingViewer = props => {
                     ) : (
                         <div style={{ height: '24px' }}></div>
                     )}
-
+{
                     <Popover
-                        open={isContentTabMenuOpen}
+                        open={isContentTabMenuOpen && targetTabButton.current === content.info.id}
                         anchorEl={contentTabMenuAnchor}
                         PaperProps={{
                             sx: contentTapMenuStyle,
@@ -159,7 +166,7 @@ const RenderingViewer = props => {
                         onClose={e => {
                             e.stopPropagation();
 
-                            console.log('====over here1 ====');
+        
                             setContentTabMenuAnchor(null);
                         }}
                         anchorOrigin={{
@@ -175,7 +182,7 @@ const RenderingViewer = props => {
                             <div
                                 className="ContentTabMenuButton"
                                 onClick={() => {
-                                    console.log('====over here3 ====');
+                             
                                     handleSplitScreen(true);
                                     setContentTabMenuAnchor(null);
                                 }}
@@ -200,19 +207,26 @@ const RenderingViewer = props => {
                                     }}
                                 >
                                     <EndSplit />
-                                    <span className="Body1">End Split</span>
+                                    <span className="Body1">End Split {content.info.title}</span>
+                          
                                 </div>
+               
                             </div>
                         )}
-                    </Popover>
+                    </Popover>}
                     <span className="Body2 ContentTabTitle">
                         <ContentIcon type={content?.info.type} size={24} />
-                        <label>{types.CONTENT_TITLE(content)}</label>
+                        {/* <label>{types.CONTENT_TITLE(content)}</label> */}
+                        <label>{content.info.id}</label>
                     </span>
                 </div>
             );
         }
     };
+
+    const isVisibleContent = (c) => {
+        let isVisibleContent =  windowInfo.contents.find
+    }
 
     const handleClickContentFrame = contentIndex => {
         // notifyWindowActivate();
@@ -538,7 +552,9 @@ const RenderingViewer = props => {
 
             //set active window
             applyActiveWindow(isSplit);
-
+            setTimeout(()=>{
+                dispatch(setRearrangeStatus('completed'));
+            },10)
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
 
@@ -575,35 +591,48 @@ const RenderingViewer = props => {
         // splitview의 상태값만 변경
         try {
             if (isSplit) {
-                notifyWindowAdd(1, 1, {
+                const newWindow = {
                     [0]: { content_id: windowInfo.contents[0], ratio: 0.5 },
-                    [1]: { ratio: 0.5 },
-                });
-            } else {
+                    [1]: { content_id:null, ratio: 0.5 },
+                }
 
+                notifyWindowAdd(1, 1, newWindow);
+                // notifyWindowAdd(1, 1, {
+                //     [0]: { content_id: windowInfo.contents[0], ratio: 0.5 },
+                //     [1]: { content_id:null, ratio: 0.5 },
+                // });
+
+                notifyActivateContent(1 , null)
+
+            } else {
+                // End split
+            
                 let windows = {
                     [0]: {
-                        ratio: 0.5,
+                        ratio: 1,
                     },
                 };
-                let space_content_id = null;
-
+                let remaining_content_id = null;
+                let target_window 
                 for (let key of Object.keys(windowInfo.contents)) {
-                    if (windowInfo.contents[0] !== content_id) {
-                        space_content_id = windowInfo.contents[key];
-                    }
+                    if (windowInfo.contents[key] !== content_id) {
+                        remaining_content_id = windowInfo.contents[key];
+                    } else target_window = key
                 }
 
-                if (!space_content_id && space.contents.length > 0) {
-                    space_content_id = space.contents[0].info.id;
+                if (!remaining_content_id && space.contents.length > 0) {
+                    remaining_content_id = space.contents[0].info.id;
                 }
 
-                if(space_content_id){
-                    windows[0]['content_id'] = space_content_id;
+                if(remaining_content_id){
+                    windows[0]['content_id'] = remaining_content_id;
                 }
 
-                notifyWindowRemove(0, 0, windows);
+                const remainingContent = space.contents.find(content => content.info.id === remaining_content_id)
 
+                notifyWindowRemove(target_window, 0, windows);
+                notifyActivateContent(0, remaining_content_id);
+                dispatch(setSpaceActivatedContent(remainingContent))
                 // update state and propagate
                 setContentTabMenuAnchor(null);
                 console.log(`split screen closed`);
@@ -717,11 +746,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
-                                    dispatch(setSpaceActivatedContent(null));
+                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
-                                    dispatch(setSpaceActivatedContent(null));
+                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">
@@ -762,11 +791,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
-                                    dispatch(setSpaceActivatedContent(null));
+                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
-                                    dispatch(setSpaceActivatedContent(null));
+                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">

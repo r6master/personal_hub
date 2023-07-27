@@ -454,35 +454,35 @@ const Space = props => {
 
     const handleContentCloseClick = async space_content_id => {
         // 화면 분할 중인 콘텐츠를 닫을 때 처리
-        if (split_screen) {
-            const deletedSplitContent = split_screen?.content.find(splitContent => {
-                return space_content_id === splitContent.space_content_id;
-            });
+        // if (split_screen) {
+        //     const deletedSplitContent = split_screen?.content.find(splitContent => {
+        //         return space_content_id === splitContent.space_content_id;
+        //     });
 
-            if (deletedSplitContent) {
-                setIsSplitView(false);
-            }
-        }
+        //     if (deletedSplitContent) {
+        //         setIsSplitView(false);
+        //     }
+        // }
 
-        const targetWindow = space.space_option.window_info.target_window;
+        // const targetWindow = space.space_option.window_info.target_window;
 
-        const candidateActiveContents = space.contents.filter(splitContent => {
-            return space_content_id !== splitContent.space_content_id;
-        });
+        // const candidateActiveContents = space.contents.filter(splitContent => {
+        //     return space_content_id !== splitContent.space_content_id;
+        // });
 
-        notifyCloseContent(parseInt(targetWindow), space_content_id);
+        // notifyCloseContent(parseInt(targetWindow), space_content_id);
 
-        if (candidateActiveContents[candidateActiveContents.length - 1]) {
-            notifyActivateContent(
-                targetWindow,
-                candidateActiveContents[candidateActiveContents.length - 1].info.id,
-            );
-            dispatch(
-                setSpaceActivatedContent(
-                    candidateActiveContents[candidateActiveContents.length - 1],
-                ),
-            );
-        }
+        // if (candidateActiveContents[candidateActiveContents.length - 1]) {
+        //     notifyActivateContent(
+        //         targetWindow,
+        //         candidateActiveContents[candidateActiveContents.length - 1].info.id,
+        //     );
+        //     dispatch(
+        //         setSpaceActivatedContent(
+        //             candidateActiveContents[candidateActiveContents.length - 1],
+        //         ),
+        //     );
+        // }
     };
 
     const handleExitSpace = async () => {
@@ -640,7 +640,10 @@ const Space = props => {
 
     const renderFollowButton = () => {
         let result = [];
-        const content = space.contents.find(element => element.info.id === space.active_content);
+        
+        const content = space.contents.find(element => {
+  
+            return element.info.id === space.active_content});
         if (
             content &&
             space.controller !== currentUser.data.id &&
@@ -688,8 +691,10 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
-        const contentType = space.contents.find(element => element.info.id === space.active_content)
-            ?.info.type;
+        const contentType = space.contents.find(element => {
+ 
+            return element?.info?.id === space.active_content})
+            ?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div

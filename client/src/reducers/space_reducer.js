@@ -244,6 +244,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents ? state.contents : [];
             const isNew = contents.findIndex(content => content.info.id === payload?.info?.id);
             if (isNew === -1) {
+                // if(!payload?.info)return state
                 contents.push({ ...payload, is_follow: true });
                 return {
                     ...state,
@@ -256,7 +257,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                             target_window: payload.target_window,
                             contents: {
                                 ...state.space_option.window_info?.contents,
-                                [payload.target_window]: payload.info.id,
+                                [payload.target_window]: payload?.info?.id,
                             },
                         },
                     },
@@ -331,7 +332,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             //         targetWindow = key
             //     }
             // }
-            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.info.id);
+            // if()
+
+            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.info?.id);
             if(targetWindow === -1) {
                 targetWindow = state.space_option.window_info.active_window
             }
@@ -938,9 +941,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 space_option: {
-                    target_window: payload.target_window,
-                    active_window: payload.active_window,
+           
                     window_info: {
+                        target_window: payload.target_window,
+                        active_window: payload.active_window,
                         contents: contents,
                         ratio: ratio,
                     },
