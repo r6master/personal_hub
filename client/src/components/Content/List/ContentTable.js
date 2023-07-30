@@ -20,7 +20,7 @@ import axios from 'axios';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen } =
+    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen, setContentUpdateStatus } =
         props;
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
@@ -30,7 +30,6 @@ const ContentTable = props => {
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-    const [isRenameModalOpen, setIsRenameModalOpen] = React.useState(false);
     const [newTitle, setNewTitle] = React.useState('');
     const [notification, setNotification] = React.useState({
         open: false,
@@ -62,21 +61,6 @@ const ContentTable = props => {
 
     const handleChangePage = value => {
         dispatch(setContentsPage(value));
-    };
-
-    const handleRenameClick = content => {
-        setIsRenameModalOpen(true);
-        setSelectedContent(content);
-        setNewTitle(content.title);
-    };
-
-    const handleRenameClose = () => {
-        setIsRenameModalOpen(false);
-    };
-
-    const handleChangeTitle = e => {
-        let value = e.target.value;
-        setNewTitle(value);
     };
 
     const handleNotificationOpen = value => {
@@ -128,35 +112,7 @@ const ContentTable = props => {
             setNotification({ open: true, success: false, text: 'Name Change Failed!' });
             setNewTitle(selectedContent.title);
         }
-        handleRenameClose();
     };
-
-    const renderRenameContent = (
-        <div className="RenameContent">
-            <span className="Body2">Name</span>
-            <input
-                className="InputText"
-                value={newTitle}
-                onChange={e => handleChangeTitle(e)}
-                autoFocus
-                onFocus={e => {
-                    const lastDot = e.target.value.lastIndexOf('.');
-                    e.target.setSelectionRange(0, lastDot);
-                }}
-            />
-        </div>
-    );
-
-    const renderRenameAction = (
-        <div className="RenameAction">
-            <button className="CancelBtn ButtonText4" onClick={handleRenameClose}>
-                Cancel
-            </button>
-            <button className="SaveBtn ButtonText3" onClick={handleSaveTitle}>
-                Save
-            </button>
-        </div>
-    );
 
     const handleDeleteClick = content => {
         setIsDeleteModalOpen(true);
@@ -205,8 +161,8 @@ const ContentTable = props => {
                 content.creator_id === currentUser.data.id)
         ) {
             result.push({
-                title: <span className="Body1">Rename</span>,
-                onClick: () => handleRenameClick(content),
+                title: <span className="Body1">Update</span>,
+                onClick: () => setContentUpdateStatus({isOpen: true, content : content}),
             })
             result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
@@ -296,20 +252,6 @@ const ContentTable = props => {
                 onCancel={handleDeleteModalClose}
                 onConfirm={() => handleDeleteContent(selectedContent)}
                 confirmButtonText="Delete"
-            />
-            <ModalFrame
-                isOpen={isRenameModalOpen}
-                title="Rename"
-                contents={renderRenameContent}
-                isClose={false}
-                isRightClose={false}
-                onClick={handleRenameClose}
-                onConfirm={null}
-                isHeader={true}
-                action={renderRenameAction}
-                confirmButtonText={''}
-                width={'648px'}
-                isHeightLimit={false}
             />
             <InfoNotification
                 text={notification.text}

@@ -31,8 +31,8 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 const isCustom = true;
 
-const ContentUploadModal = props => {
-    const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
+const ContentBaseModal = props => {
+    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, values } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -89,10 +89,24 @@ const ContentUploadModal = props => {
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
 
     React.useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !values) {
             initModal();
         }
     }, [isOpen]);
+
+    React.useEffect(() => {
+        if (values) {
+            let privacyLevelItem = privacyLevelItemList.find(el => el.name == values.privacy_level.toLowerCase());
+            setContentData({
+                ...contentData,
+                ...values,
+                privacy_level : privacyLevelItem.type,
+                privacy_level_description : privacyLevelItem.description,
+            });
+            setFileName(values.title);
+            setThumbnailSrc(values.thumbnail_url);
+        }
+    }, [values])
 
     React.useEffect(() => {
         const { privacy_level, title, size, type, blob } = contentData;
@@ -102,7 +116,7 @@ const ContentUploadModal = props => {
             setIsUploadDisabled(true);
         }
 
-        if (blob) {
+        if (blob || values) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -110,7 +124,7 @@ const ContentUploadModal = props => {
     }, [contentData]);
 
     React.useEffect(() => {
-        if (contentData.type !== '') {
+        if (contentData.type !== '' && !values) {
             setFileSelectDisabled(false);
             resetFileData();
         }
@@ -133,11 +147,11 @@ const ContentUploadModal = props => {
             updator_id: currentUserID,
             privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
             privacy_level_description: isCustom
-                ? privatePrivacyLevel?.description
-                : companyPrivacyLevel?.description,
+            ? privatePrivacyLevel?.description
+            : companyPrivacyLevel?.description,
             chapters: null,
         });
-
+        
         setIsJsonValid(true);
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
@@ -476,7 +490,7 @@ const ContentUploadModal = props => {
     const uploadImg = async () => {
         await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
-                onUploadContent({ ...contentData, thumbnail_file: data.file });
+                onConfirm({ ...contentData, thumbnail_file: data.file });
             },
         );
     };
@@ -530,7 +544,7 @@ const ContentUploadModal = props => {
             setIsValidConfirmOpen(true);
             return;
         }
-        onUploadContent(contentData);
+        onConfirm(contentData);
     };
 
     const handleClose = () => {
@@ -903,7 +917,7 @@ const ContentUploadModal = props => {
                 value={contentData.description}
                 disabled={inputDisabled}
             />
-            <span className="Caption1 WordCount">{`${contentData.description.length} / 150`}</span>
+            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
         </>
     );
 
@@ -1026,16 +1040,65 @@ const ContentUploadModal = props => {
     const renderActionContent = (
         <ButtonFrame
          onClick={handleUpload}
-         text={'Upload'}
+         text={confirmButtonText}
          disabled={isUploadDisabled}
          // width={'164px'}
          // height={'48px'}
         />
      )
 
+    const renderUpdateFileInfo = (
+        <>
+            <label className="Body2">File</label>
+            {contentData.size == '' ? (
+                <div className="SelectFileBox">
+<div className="FileType">
+                <span className="ButtonText4">{getFileTypeText()}</span>
+            </div>
+                <label htmlFor="contained-button-file">
+                <input
+                    accept={getAcceptedFileTypes()}
+                    style={{ display: 'none' }}
+                    id="contained-button-file"
+                    multiple
+                    type="file"
+                    onChange={handleChangeFile('blob')}
+                    />
+                <Button className="SelectFileButton" variant="outlined" component="span">
+                    <Plus size={16} color={'#3E7BFA'} />
+                    <span className="ButtonText3">Select File</span>
+                </Button>
+            </label>
+                    </div>
+            ) : (
+                <>
+                <div className="FileType">
+                <span className="ButtonText4">{getFileTypeText()}</span>
+            </div>
+                    <div className="FileInfo">
+                        <div className="FileIcon">
+                            <ContentIcon type={contentData.type} size={24} />
+                        </div>
+
+                        <span className="FileName Body1">{fileName}</span>
+                        <span className="Caption1 FileSize">
+                            {formatDiskSize(contentData.size, 2)}
+                        </span>
+                        <div className="RemoveFileButton" onClick={resetFileData}>
+                            <CrossSmall size={24} color={'#B2B2B2'} />
+                        </div>
+                    </div>
+                    {contentData?.type === 'video' ? renderVideoOptions : null}
+                </>
+            )}
+        </>
+    );
+
     const renderModalContent = (
         <div className="UploadContentModal">
-            {fileName ? (
+            {values ? (
+                <div className="InfoBox">{renderUpdateFileInfo}</div>
+            ) : fileName ? (
                 <div className="InfoBox">{renderFileInfo}</div>
             ) : (
                 <div className="InfoBox">
@@ -1047,7 +1110,7 @@ const ContentUploadModal = props => {
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
             <div className="InfoBox">{renderVersionInputBox}</div>
-            {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+            {(contentData.blob && contentData.type && contentData.type !== 'image') || (values && values.type !== 'image') ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}
         </div>
@@ -1056,8 +1119,8 @@ const ContentUploadModal = props => {
     return (
         <>
             <BaseFrameModal
-                title="Upload Content"
-                confirmButtonText={'Upload'}
+                title={title}
+                // confirmButtonText={confirmButtonText}
                 contents={renderModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
@@ -1080,7 +1143,7 @@ const ContentUploadModal = props => {
                 title="Notice"
                 message="This is not a valid information file. This file will be uploaded as a video file without chapters. Is this Okay?"
                 onCancel={() => setIsValidConfirmOpen(false)}
-                onConfirm={() => onUploadContent(contentData)}
+                onConfirm={() => onConfirm(contentData)}
                 confirmButtonText="Upload"
                 isBackDrop={true}
             />
@@ -1088,4 +1151,4 @@ const ContentUploadModal = props => {
     );
 };
 
-export default ContentUploadModal;
+export default ContentBaseModal;

@@ -22,7 +22,7 @@ import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
-import ContentUploadModal from './ContentUploadModal';
+import ContentBaseModal from './ContentBaseModal';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 
@@ -58,6 +58,7 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, content: null});
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
@@ -492,17 +493,31 @@ const Contents = props => {
                     onSearchContents={onSearchContents}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
                     isDetailDrawerOpen={isDetailDrawerOpen}
+                    setContentUpdateStatus={setContentUpdateStatus}
                 />
                 {isContentUploadModal ? (
-                    <ContentUploadModal
+                    <ContentBaseModal
                         isOpen={isContentUploadModal}
                         onClose={() => setIsContentUploadModal(false)}
-                        onUploadContent={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
+                        onConfirm={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
+                        title="Upload Content"
+                        confirmButtonText="Upload"
                     />
                 ) : null}
-               <CreateBundleContentModal
+                {contentUpdateStatus.isOpen ? (
+                    <ContentBaseModal 
+                        isOpen={contentUpdateStatus.isOpen}
+                        onClose={() => setContentUpdateStatus({...contentUpdateStatus, isOpen: false})}
+                        privacyLevelItemList={privacyLevel}
+                        setNotificationStatus={setNotificationStatus}
+                        title="Update Content"
+                        confirmButtonText="Update"
+                        values={contentUpdateStatus.content}
+                    />
+                ) : null}
+                <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                     privacyLevelItemList={privacyLevel.filter((item)=> {
