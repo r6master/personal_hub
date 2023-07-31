@@ -26,9 +26,9 @@ const WebRTC = props => {
         isShareVideoStream,
         isComponentReset,
         isSound,
-        targetWindow
     } = props;
     const space = useSelector(state => state.space);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const storeAgoraUser = useSelector(state => state.space.agora.users);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
@@ -287,7 +287,7 @@ const WebRTC = props => {
                         [uid]: { videoTrack: localTracks.current.videoTrack },
                     });
 
-                    notifyOpenCam(targetWindow, {
+                    notifyOpenCam(windowInfo.active_window, {
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                             .width,
                         height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -310,7 +310,7 @@ const WebRTC = props => {
                         setAgoraUser({
                             [uid]: { videoTrack: localTracks.current.videoTrack },
                         });
-                        notifyOpenScreenShare(targetWindow, {
+                        notifyOpenScreenShare(windowInfo.active_window, {
                             width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                                 .width,
                             height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()

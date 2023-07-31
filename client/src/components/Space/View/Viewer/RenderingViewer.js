@@ -101,7 +101,8 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
-        if (Object.keys(windowInfo).length > 0) applySplitStatusChange();
+        if(!windowInfo?.contents)return
+        if (Object.keys(windowInfo.contents).length > 0) applySplitStatusChange();
     }, [windowInfo && windowInfo.ratio, windowInfo && windowInfo.contents]);
 
     React.useEffect(() => {
@@ -111,6 +112,19 @@ const RenderingViewer = props => {
             setIsControl(false);
         }
     }, [space && space.controller]);
+
+    const handleClickWindow = (content) => { 
+        if(content?.info?.id === space.active_content) return
+        if(Object.keys(windowInfo?.ratio).length === 1)return
+        for (let key of Object.keys(windowInfo?.contents)) {
+            if (windowInfo.contents[key] === content.info.id) {
+
+                notifyWindowActivate(key);
+                dispatch(setSpaceActivatedContent(content));
+                return;
+            }
+        }
+    }
 
     const renderTabTitle = content => {
        
@@ -122,18 +136,7 @@ const RenderingViewer = props => {
                             ? 'ContentTab'
                             : 'ContentTab TabDisabled'
                     }
-                    onClick={() => {
-                      
-                        if(Object.keys(windowInfo?.ratio).length === 1)return
-                        for (let key of Object.keys(windowInfo?.contents)) {
-                            if (windowInfo.contents[key] === content.info.id) {
-
-                                notifyWindowActivate(key);
-                                dispatch(setSpaceActivatedContent(content));
-                                return;
-                            }
-                        }
-                    }}
+                    onClick={()=>{handleClickWindow(content)}}
                 >
                     {space.controller === currentUser.id ? (
                         <div
@@ -224,13 +227,13 @@ const RenderingViewer = props => {
         }
     };
 
-    const isVisibleContent = (c) => {
-        let isVisibleContent =  windowInfo.contents.find
-    }
+    // const isVisibleContent = (c) => {
+    //     let isVisibleContent =  windowInfo.contents.find
+    // }
 
-    const handleClickContentFrame = contentIndex => {
-        // notifyWindowActivate();
-    };
+    // const handleClickContentFrame = contentIndex => {
+    //     notifyWindowActivate(contentIndex);
+    // };
 
     const renderContents = () => {
         if (!space) return;
@@ -259,10 +262,10 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -281,9 +284,6 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
-                                // getTargetScreenSize={() =>
-                                //     getTargetScreenSize(space.contents[i].info.id)
-                                // }
                             />
                         </div>
                     </div>,
@@ -306,10 +306,10 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={e => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -351,10 +351,10 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -394,10 +394,10 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -434,10 +434,10 @@ const RenderingViewer = props => {
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickContentFrame(i);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
                             {renderTabTitle(space.contents[i])}
@@ -531,7 +531,7 @@ const RenderingViewer = props => {
     const applySplitStatusChange = () => {
         try {
             let isSplit = false;
-
+            dispatch(setRearrangeStatus('changing'));
             if (Object.keys(windowInfo.ratio).length > 1) {
                 isSplit = true;
                 for (let i of Object.keys(windowInfo.ratio)) {

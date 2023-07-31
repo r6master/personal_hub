@@ -48,6 +48,7 @@ import {
 } from '../../../../utils/coord_sync';
 
 import { captureUploader } from '../../../../utils/uploader';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const PDFViewer = props => {
     const {
@@ -62,18 +63,17 @@ const PDFViewer = props => {
         splitScreenId,
         isDisabledSplitContent,
         isActivated,
-        getTargetParentScreenSize,
         isContentList,
         isChat,
         targetWindow
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
-    const contents = useSelector(state => state.space.contents);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
-    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -147,14 +147,15 @@ const PDFViewer = props => {
             let screenSize;
 
             //adjust width for split screen
-            if (splitContents) {
+            if (Object.keys(windowInfo.contents).length >= 2) {
                 //split window
-                const ratio = splitContents.ratio[content.info.id];
+                const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
+
                 if (ratio && ratio > 0) {
-                    for (let i = 0; i < splitContents.content.length; i++) {
+                    for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
                         if (
-                            splitContents.content[i].space_content_id &&
-                            splitContents.content[i].space_content_id == content.info.id
+                            windowInfo.contents[i] &&
+                            windowInfo.contents[i] == content.info.id
                         ) {
                             targetNode = 'Screen' + (i + 1);
                             break;
@@ -173,7 +174,7 @@ const PDFViewer = props => {
                         height: pdfViewerRef.current.clientHeight,
                     };
                 } else {
-                    screenSize = getTargetParentScreenSize(content.info.id);
+                    screenSize = getTargetScreenSize(content.info.id);
                 }
 
                 let syncData = calculateAudienceCoordSync(
@@ -224,13 +225,7 @@ const PDFViewer = props => {
 
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
-        }
+
 
         let screenSize;
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
@@ -239,7 +234,7 @@ const PDFViewer = props => {
                 height: pdfViewerRef.current.clientHeight,
             };
         } else {
-            screenSize = getTargetParentScreenSize(content.info.id);
+            screenSize = getTargetScreenSize(content.info.id);
         }
 
         let syncData = calculateAudienceCoordSync(
@@ -252,13 +247,7 @@ const PDFViewer = props => {
 
         //mobile device limit adjust logic
         if (isMobile && syncData.zoom != localZoom.current) {
-            let targetNode = '';
-            if (splitContents) {
-                const idx = splitContents.content.findIndex(
-                    element => element.space_content_id === content.info.id,
-                );
-                if (idx > -1) targetNode = `Screen${idx + 1}`;
-            }
+
 
             let screenSize;
             if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
@@ -267,7 +256,7 @@ const PDFViewer = props => {
                     height: pdfViewerRef.current.clientHeight,
                 };
             } else {
-                screenSize = getTargetParentScreenSize(content.info.id);
+                screenSize = getTargetScreenSize(content.info.id);
             }
 
             const data = calculatePresenterCoordSync(
@@ -520,14 +509,8 @@ const PDFViewer = props => {
                             //store image
                             originImages.current = { ...images };
 
-                            //calcuate zoom ratio
-                            let targetNode = '';
-                            if (splitContents) {
-                                const idx = splitContents.content.findIndex(
-                                    element => element.space_content_id === content.info.id,
-                                );
-                                if (idx > -1) targetNode = `Screen${idx + 1}`;
-                            }
+         
+
 
                             let screenSize;
                             if (
@@ -539,7 +522,7 @@ const PDFViewer = props => {
                                     height: pdfViewerRef.current.clientHeight,
                                 };
                             } else {
-                                screenSize = getTargetParentScreenSize(content.info.id);
+                                screenSize = getTargetScreenSize(content.info.id);
                             }
 
                             //get original content size
@@ -729,13 +712,7 @@ const PDFViewer = props => {
     const initFabric = async (num, object, url, zoomRatio, tool) => {
         try {
             let result = fabricObjects;
-            let targetNode = '';
-            if (splitContents) {
-                const idx = splitContents.content.findIndex(
-                    element => element.space_content_id === content.info.id,
-                );
-                if (idx > -1) targetNode = `Screen${idx + 1}`;
-            }
+
 
             let screenSize;
             if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
@@ -744,7 +721,7 @@ const PDFViewer = props => {
                     height: pdfViewerRef.current.clientHeight,
                 };
             } else {
-                screenSize = getTargetParentScreenSize(content.info.id);
+                screenSize = getTargetScreenSize(content.info.id);
             }
 
             let canvas = new fabric.Canvas(object.id, {
@@ -862,13 +839,6 @@ const PDFViewer = props => {
     };
 
     const updateScrollPanel = (renderingSize, zoom) => {
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
-        }
 
         let screenSize;
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
@@ -877,7 +847,7 @@ const PDFViewer = props => {
                 height: pdfViewerRef.current.clientHeight,
             };
         } else {
-            screenSize = getTargetParentScreenSize(content.info.id);
+            screenSize = getTargetScreenSize(content.info.id);
         }
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
@@ -1082,13 +1052,6 @@ const PDFViewer = props => {
                             //scroll
                             const maxWidth = getMaxWidth(pageInfo.current.totalPage);
                             const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-                            let targetNode = '';
-                            if (splitContents) {
-                                const idx = splitContents.content.findIndex(
-                                    element => element.space_content_id === content.info.id,
-                                );
-                                if (idx > -1) targetNode = `Screen${idx + 1}`;
-                            }
 
                             let screenSize;
                             if (
@@ -1100,7 +1063,7 @@ const PDFViewer = props => {
                                     height: pdfViewerRef.current.clientHeight,
                                 };
                             } else {
-                                screenSize = getTargetParentScreenSize(content.info.id);
+                                screenSize = getTargetScreenSize(content.info.id);
                             }
 
                             if (!content.control.sync_ratio) return;
@@ -1841,13 +1804,6 @@ const PDFViewer = props => {
         const scrollTopRatio = pdfViewerRef.current.scrollTop / totalRenderHeight;
         const scrollLeftRatio = pdfViewerRef.current.scrollLeft / maxRenderWidth;
 
-        let targetNode = '';
-        if (splitContents) {
-            const idx = splitContents.content.findIndex(
-                element => element.space_content_id === content.info.id,
-            );
-            if (idx > -1) targetNode = `Screen${idx + 1}`;
-        }
 
         let screenSize;
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
@@ -1856,7 +1812,7 @@ const PDFViewer = props => {
                 height: pdfViewerRef.current.clientHeight,
             };
         } else {
-            screenSize = getTargetParentScreenSize(content.info.id);
+            screenSize = getTargetScreenSize(content.info.id);
         }
 
         // calculate sync ratio
@@ -2163,7 +2119,7 @@ const PDFViewer = props => {
                 height: pdfViewerRef.current.clientHeight,
             };
         } else {
-            screenSize = getTargetParentScreenSize(content.info.id);
+            screenSize = getTargetScreenSize(content.info.id);
         }
 
         if (isFit) {
@@ -2250,7 +2206,7 @@ const PDFViewer = props => {
                 height: pdfViewerRef.current.clientHeight,
             };
         } else {
-            screenSize = getTargetParentScreenSize(content.info.id);
+            screenSize = getTargetScreenSize(content.info.id);
         }
 
         //DOM object resize

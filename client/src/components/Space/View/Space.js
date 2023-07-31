@@ -60,7 +60,6 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
-    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
 
@@ -239,7 +238,8 @@ const Space = props => {
             if (result.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
-            if (result.contents.length > 0 && !result.space_option?.split_screen) {
+
+            if (result.contents.length > 0 && Object.keys(windows).length < 2) {
                 let content = null;
                 if (result.active_content) {
                     content = result.contents.find(

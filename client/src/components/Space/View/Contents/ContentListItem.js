@@ -7,6 +7,7 @@ import { notifyActivateContent, notifyCloseContent, notifyOpenContent, notifyWin
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setSpaceActivatedContent } from '../../../../actions';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const ContentListItem = props => {
     const { content, onClick, isControl } = props;
@@ -55,7 +56,7 @@ const ContentListItem = props => {
         if(content.info.id  === space.active_content)return
         if (open) return;
         let newWindow
-        let active_window = windowInfo.active_window
+        let active_window = parseInt(windowInfo.active_window,10)
         if (content.info.id === space.active_content) {
             if (isIOS) {
                 handleCloseModalOpen(e);
@@ -65,10 +66,11 @@ const ContentListItem = props => {
 
         // create new window object
         for (let key of Object.keys(windowInfo.ratio)){
+            key = parseInt(key,10)
             if(Object.keys(windowInfo.ratio).length === 1) {
                 active_window = 0
             }
-            if(parseInt(key) === active_window){
+            if(key === active_window){
                 newWindow = {
                     ...newWindow,
                      [key]:{ content_id: content.info.id, ratio: windowInfo.ratio[key]}
@@ -86,7 +88,7 @@ const ContentListItem = props => {
         
 
         if (isControl) {
-            const windowContentIndex = getWindowContentIndex(content.info.id)
+            const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
 
             if(windowContentIndex !== -1){
                 notifyWindowActivate(windowContentIndex)
@@ -104,12 +106,6 @@ const ContentListItem = props => {
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    const getWindowContentIndex = (contentId) => {
-      const isWindowContent = Object.keys(windowInfo.contents).findIndex(contentIndex=>{
-           return windowInfo.contents[contentIndex] === contentId
-        }) 
-        return isWindowContent
-    }
 
     const renderThumbnail = (
         <div className="ContentIconBox">
@@ -119,7 +115,7 @@ const ContentListItem = props => {
 
     const handleContentClose = (content) => {
         const content_id = content.info.id
-        const windowContentIndex = getWindowContentIndex(content.info.id)
+        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
         let remainingContents = space.contents.filter(element => element.info.id !== content_id);
         const activateContent = remainingContents[remainingContents.length - 1].info.id;
         

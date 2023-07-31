@@ -47,6 +47,7 @@ import {
     calculateFitRatio,
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const ImageViewer = props => {
     const {
@@ -56,13 +57,10 @@ const ImageViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
-        splitScreenId,
         setNotificationStatus,
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
-        isSplitMode,
-        // getTargetScreenSize,
         isContentList,
         isChat,
         targetWindow
@@ -71,7 +69,7 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
-    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
@@ -91,7 +89,6 @@ const ImageViewer = props => {
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
-    const [isMultiWindow, setIsMultiWindow] = React.useState(false);
     let isDrag = false;
     let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
@@ -115,13 +112,6 @@ const ImageViewer = props => {
         };
     }, []);
 
-    React.useEffect(() => {
-      if(Object.keys(windowInfo.ratio).length === 1){
-        setIsMultiWindow(false)
-        return
-      } 
-      setIsMultiWindow(true)
-    }, [Object.keys(windowInfo.ratio).length]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -182,19 +172,21 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
-        if (!originImage.current) return;
+
+        if (!originImage.current ) return;
+       
         if (reArrangeStatus == 'completed') {
             //apply zoom pan
             let targetNode;
             let screenSize;
 
             //adjust width for split screen
-            if (isMultiWindow) {
+            if (Object.keys(windowInfo.contents).length >= 2) {
                 
                 //split window
-                const ratio = windowInfo.ratio[getWindowContentIndex(content.info.id)];
+                const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
                 if (ratio && ratio > 0) {
-                    for (let i = 0; i < windowInfo.contents.length; i++) {
+                    for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
                         if (
                             windowInfo.contents[i] &&
                             windowInfo.contents[i] == content.info.id
@@ -209,7 +201,7 @@ const ImageViewer = props => {
             }
             if (!content.control.sync_ratio) return;
             if (targetNode) {
-                screenSize = getTargetScreenSize(targetNode);
+                screenSize = getTargetScreenSize(content.info.id);
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: originImage.current.width, height: originImage.current.height },
@@ -227,7 +219,7 @@ const ImageViewer = props => {
                 );
             }
         }
-    }, [windowInfo,reArrangeStatus]);
+    }, [reArrangeStatus]);
 
     //control 동기화
     React.useEffect(() => {
@@ -503,7 +495,7 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        getTargetScreenSize(),
+                        getTargetScreenSize(content.info.id),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
@@ -1596,17 +1588,11 @@ const ImageViewer = props => {
         }
     };
 
-    const getWindowContentIndex = (contentId) => {
-        const isWindowContent = Object.keys(windowInfo.contents).findIndex(contentIndex=>{
-             return windowInfo.contents[contentIndex] === contentId
-          }) 
-          return isWindowContent
-      }
 
     return (
         <>
             <div
-                className="ImageViewer"
+                className={`ImageViewer ${content.info.id}`}
                 id={`imageViewer_${content.info.id}`}
                 ref={imageRef}
                 onScroll={handleScroll}
