@@ -219,7 +219,7 @@ function UserInviteModal(props) {
                     ) : null}
                 </div>
                 {/* 임시 div */}
-                <div style={{ height: '200px' }}></div>
+                <div className="SearchedUserListSpace"></div>
             </div>
             <div className="InviteModalAction">
                 <button

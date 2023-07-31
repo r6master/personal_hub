@@ -39,7 +39,7 @@ class GuideTable extends Component {
             cellStyle: {
                 ...this.columnStyle,
                 textOverflow: 'ellipsis',
-                minWidth: 400,
+                minWidth: 300,
                 maxWidth: 400,
             },
         },

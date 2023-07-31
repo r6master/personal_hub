@@ -7,6 +7,7 @@ import { notifyActivateContent } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setSpaceActivatedContent } from '../../../../actions';
+import { isMobile } from 'react-device-detect';
 
 const ContentListItem = props => {
     const { content, onClick, isControl } = props;
@@ -52,7 +53,7 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if (open) return;
         if (content.info.id === space.active_content) {
-            if (isIOS) {
+            if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
             }
             setIsActivate(!isActivate);

@@ -10,7 +10,7 @@ export const COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 300,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },
@@ -55,14 +55,14 @@ export const DETAIL_OPEN_COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 200,
+        minWidth: 80,
         width: '25%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
-        minWidth: 80,
+        minWidth: 65,
         width: '10%',
         align: 'left',
     },
@@ -76,14 +76,14 @@ export const DETAIL_OPEN_COLUMN_LIST = [
     {
         id: 'time_created',
         label: 'Uploaded at',
-        minWidth: 90,
+        minWidth: 85,
         width: '10%',
         align: 'left',
     },
     {
         id: 'size',
         label: 'Size',
-        minWidth: 76,
+        minWidth: 50,
         width: '10%',
         align: 'left',
     },

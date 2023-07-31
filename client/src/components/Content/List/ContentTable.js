@@ -180,9 +180,9 @@ const ContentTable = props => {
                         <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={24} />
                         </div>
-                        <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
+                        <p className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
                             {content.title}
-                        </span>
+                        </p>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>
@@ -210,16 +210,16 @@ const ContentTable = props => {
             case 'time_created':
                 return (
                     <div className="CreatedTime isOverFlow">
-                        <span className="TextEllipsis Body1">
+                        <p className="TextEllipsis Body1">
                             {getLocalTime(content.time_created).daysAgo}
-                        </span>
+                        </p>
                     </div>
                 );
             case 'size':
                 let size = formatDiskSize(content['size'], 1);
                 return (
-                    <div className="ContentSize">
-                        <span className="Body1">{content['size'] ? size : '-'}</span>
+                    <div className="ContentSize isOverFlow">
+                        <p className="TextEllipsis Body1">{content['size'] ? size : '-'}</p>
                     </div>
                 );
 
