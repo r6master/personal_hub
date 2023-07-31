@@ -87,6 +87,7 @@ const ContentBaseModal = props => {
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
+    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
 
     React.useEffect(() => {
         if (isOpen && !values) {
@@ -110,10 +111,21 @@ const ContentBaseModal = props => {
 
     React.useEffect(() => {
         const { privacy_level, title, size, type, blob } = contentData;
-        if (privacy_level && title && size && type) {
-            setIsUploadDisabled(false);
+        if (values) {
+            if (privacy_level && title && size && type) {
+                if (isUpdateInitialize) {
+                    setIsUploadDisabled(false);
+                } else {
+                    setIsUploadDisabled(true);
+                    setIsUpdateInitialize(true);
+                }
+            }
         } else {
-            setIsUploadDisabled(true);
+            if (privacy_level && title && size && type) {
+                setIsUploadDisabled(false);
+            } else {
+                setIsUploadDisabled(true);
+            }
         }
 
         if (blob || values) {
@@ -391,7 +403,7 @@ const ContentBaseModal = props => {
     const handleParseJsonFile = async event => {
         setIsUploadDisabled(true);
         try {
-            if (!contentData.blob) {
+            if (!contentData.blob && !values) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -454,10 +466,18 @@ const ContentBaseModal = props => {
 
                     let a = chapters[i].timestamp.split(':');
                     let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
-
-                    await getVideoThumbnail(contentData.blob, seconds).then(data => {
-                        chapters[i].thumbnail_file = data;
-                    });
+                    if (values && !contentData.blob) {
+                        let file = await fetch(values.url);
+                        let blob = await file.blob();
+                        blob.name = values.title;
+                        await getVideoThumbnail(blob, seconds).then(data => {
+                            chapters[i].thumbnail_file = data;
+                        });
+                    } else {
+                        await getVideoThumbnail(contentData.blob, seconds).then(data => {
+                            chapters[i].thumbnail_file = data;
+                        });
+                    }
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
                 setTimeout(() => {
