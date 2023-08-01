@@ -84,6 +84,8 @@ const ContentBaseModal = props => {
         type: '',
         version: 0.1,
         chapters: null,
+        is_edit_thumbnail: false,
+        is_edit_chapters: false,
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
@@ -484,6 +486,7 @@ const ContentBaseModal = props => {
                     setContentData({
                         ...contentData,
                         chapters: chapters,
+                        is_edit_chapters: true,
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                     setIsUploadDisabled(false);
@@ -502,17 +505,21 @@ const ContentBaseModal = props => {
     const handleRemoveInfoFile = () => {
         setInfoFile({ name: '', size: '' });
         setIsJsonValid(true);
-        setContentData({ ...contentData, chapters: null });
+        setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
     };
 
     const uploadImg = async () => {
-        await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-            async data => {
-                onConfirm({ ...contentData, thumbnail_file: data.file });
-            },
-        );
+        if (values && !contentData.blob) {
+            onConfirm(contentData);
+        } else {
+            await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    onConfirm({ ...contentData, thumbnail_file: data.file });
+                },
+            );
+        }
     };
 
     const getPdfHandler = () => {
@@ -681,12 +688,17 @@ const ContentBaseModal = props => {
     const handleChangeThumbnail = async event => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
+                console.log(data);
                 setThumbnailSrc(data.url);
-                setContentData({ ...contentData, thumbnail_file: data.file });
+                setContentData({ ...contentData, thumbnail_file: data.file, is_edit_thumbnail: true });
             },
         );
         event.target.value = '';
     };
+
+    React.useEffect(() => {
+        console.log(contentData.thumbnail_file)
+    }, [contentData.thumbnail_file])
 
     const handleThumbnailDelete = async () => {
         if (defaultThumbnailSrc) {
@@ -696,12 +708,14 @@ const ContentBaseModal = props => {
             setContentData({
                 ...contentData,
                 thumbnail_file: file,
+                is_edit_thumbnail: true,
             });
         } else {
             setThumbnailSrc('');
             setContentData({
                 ...contentData,
                 thumbnail_file: null,
+                is_edit_thumbnail: true,
             });
         }
     };
