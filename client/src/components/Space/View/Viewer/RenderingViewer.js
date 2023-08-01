@@ -587,19 +587,14 @@ const RenderingViewer = props => {
     };
 
     const handleSplitScreen = (isSplit, content_id) => {
-        // splitview의 상태값만 변경
         try {
             if (isSplit) {
                 const newWindow = {
-                    [0]: { content_id: windowInfo.contents[0], ratio: 0.5 },
-                    [1]: { content_id:null, ratio: 0.5 },
+                    [0]: {  ratio: 0.5 },
+                    [1]: { ratio: 0.5 },
                 }
 
                 notifyWindowAdd(1, 1, newWindow);
-                // notifyWindowAdd(1, 1, {
-                //     [0]: { content_id: windowInfo.contents[0], ratio: 0.5 },
-                //     [1]: { content_id:null, ratio: 0.5 },
-                // });
 
                 notifyActivateContent(1 , null)
 

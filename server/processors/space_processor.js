@@ -145,13 +145,34 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
   const space_option = await query.get_space_option(space_id);
+  const window_info = space_option.rows[0]?.data?.windows
 
   for (let data of content.rows) {
-    const split = space_option.rows[0]?.data.find(
-      (element) => element.space_content_id === data.space_content_id
-    );
+    let target_window
+    let windows
+    let split
+
+    Object.keys(window_info).forEach(windowContentIndex => {
+        // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
+        if(window_info[windowContentIndex].content_id === data.space_content_id)split = true
+        else {
+            target_window = windowContentIndex
+            windows = {
+                [0]:{
+                    ratio : 1,
+                    content_id : window_info[windowContentIndex].content_id
+                }
+            }
+        }
+    })
+
     if (split) {
-      await query.delete_space_option(space_id, 'split_screen');
+    const windowData = {
+        active_window:0,
+        target_window,
+        windows
+    }
+      removeSpaceWindowInfo(space_id, windowData)
       break;
     }
   }
@@ -194,15 +215,18 @@ const addSpaceWindowInfo = async (space_id, data) => {
     );
 
     let windows = space_option.rows[0]?.data.windows;
-    for (let key of Object.keys(data)) {
+    for (let key of Object.keys(data.windows)) {
       windows[key] = {
-        ...space_option.rows[0]?.data.windows[key],
-        ratio: data[key].ratio,
+        content_id: space_option.rows[0]?.data.windows[key]?.content_id ? space_option.rows[0]?.data.windows[key].content_id : null,
+        ratio: data.windows[key].ratio,
       };
-    }
 
+    }
+ 
     let windowInfoOption = {
       ...space_option.rows[0]?.data,
+      active_window : data.active_window,
+      target_window : data.target_window,
       windows: windows,
     };
 

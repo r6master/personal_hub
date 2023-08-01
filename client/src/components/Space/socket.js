@@ -120,7 +120,7 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-            console.log(content,'====')
+
             dispatch(updateSpaceContent({ ...content }));
 
             const target_window = store.getState().space.space_option?.window_info?.target_window;
@@ -319,7 +319,7 @@ export const notifySendChat = (message, time) => {
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {
-    console.log(target_window,content_id)
+   
     socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
 };
 

@@ -166,6 +166,7 @@ io.on('connection', async (socket) => {
 
       if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
         const result = await spaceContentProcessor.spaceContentActivate(
+            transaction.space_id,
           transaction.data
         );
 

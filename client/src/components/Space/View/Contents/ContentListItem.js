@@ -3,7 +3,7 @@ import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyActivateContent, notifyCloseContent, notifyOpenContent, notifyWindowActivate, notifyWindowAdd, notifyWindowRemove } from '../../socket';
+import { notifyActivateContent, notifyCloseContent, notifyOpenContent, notifyWindowActivate, notifyWindowRemove } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setSpaceActivatedContent } from '../../../../actions';
@@ -55,7 +55,7 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if(content.info.id  === space.active_content)return
         if (open) return;
-        let newWindow
+
         let active_window = parseInt(windowInfo.active_window,10)
         if (content.info.id === space.active_content) {
             if (isIOS) {
@@ -64,38 +64,16 @@ const ContentListItem = props => {
             setIsActivate(!isActivate);
         }
 
-        // create new window object
-        for (let key of Object.keys(windowInfo.ratio)){
-            key = parseInt(key,10)
-            if(Object.keys(windowInfo.ratio).length === 1) {
-                active_window = 0
-            }
-            if(key === active_window){
-                newWindow = {
-                    ...newWindow,
-                     [key]:{ content_id: content.info.id, ratio: windowInfo.ratio[key]}
-                }
-  
-         } else {
-            newWindow = {
-                ...newWindow,
-                 [key]: {content_id: windowInfo.contents[key], ratio: windowInfo.ratio[key]}
-            }
-       
-         }
-        }
             
-        
-
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
-
+            const targetWindow = active_window 
             if(windowContentIndex !== -1){
-                notifycddvate(windowContentIndex)
+                // active할 content가 window contents에 포함돼 있을 때
+                notifyWindowActivate(windowContentIndex)
             } else{
-                notifyWindowAdd(active_window,active_window, newWindow)
+                notifyActivateContent(targetWindow, content.info.id)
             }
-            notifyActivateContent(active_window, content.info.id);
         }
             dispatch(setSpaceActivatedContent(content));
     };

@@ -240,8 +240,8 @@ const spaceScreenShare = async (space_id, user_id, data) => {
   }
 };
 
-const spaceContentActivate = async (data) => {
-  const { space_content_id } = data;
+const spaceContentActivate = async (space_id,data) => {
+  const { space_content_id,target_window } = data;
   try {
     await query.get_space_content_controls(space_content_id);
     await query.get_space_content_markups(space_content_id);
@@ -264,7 +264,7 @@ const spaceContentActivate = async (data) => {
         ...space_option.rows[0]?.data.windows,
         [target_window]: {
           ...space_option.rows[0]?.data.windows[target_window],
-          content_id: space_content.rows[0].id,
+          content_id: space_content_id,
         },
       },
     };
