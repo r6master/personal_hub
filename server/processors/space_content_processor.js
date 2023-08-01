@@ -251,7 +251,25 @@ const spaceContentActivate = async (data) => {
       space_content_id,
     };
     await query.update_last_use_content(space_content_id);
-    console.log(result)
+    
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      target_window: space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0,
+      active_window: space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0,
+      windows: {
+        ...space_option.rows[0]?.data.windows,
+        [target_window]: {
+          ...space_option.rows[0]?.data.windows[target_window],
+          content_id: space_content.rows[0].id,
+        },
+      },
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
 
     return result;
   } catch (e) {

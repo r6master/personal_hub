@@ -192,9 +192,18 @@ const addSpaceWindowInfo = async (space_id, data) => {
       space_id,
       'window_info'
     );
+
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of Object.keys(data)) {
+      windows[key] = {
+        ...space_option.rows[0]?.data.windows[key],
+        ratio: data[key].ratio,
+      };
+    }
+
     let windowInfoOption = {
       ...space_option.rows[0]?.data,
-      ...data,
+      windows: windows,
     };
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
@@ -213,7 +222,7 @@ const resizeSpaceWindowInfo = async (space_id, data) => {
     let windows = space_option.rows[0]?.data.windows;
     for (let key of Object.keys(data)) {
       windows[key] = {
-        ...space_option.rows[0]?.data.windows[0],
+        ...space_option.rows[0]?.data.windows[key],
         ratio: data[key].ratio,
       };
     }
