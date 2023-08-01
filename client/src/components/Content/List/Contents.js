@@ -352,6 +352,48 @@ const Contents = props => {
         }
     };
 
+    const onUpdateContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'You must select at least one group for this resource',
+                });
+                return;
+            }
+            console.log('update');
+
+            let formData = new FormData();
+            formData.append('thumbnailFile', values.thumbnail_file);
+
+            const request = await axios.put('/api/resource', {
+                title: values.title,
+                description: values.description,
+                time_updated: new Date().toUTCString(),
+                privacy_level: values.privacy_level,
+                id: values.id,
+                type: values.type,
+                chapters: values.chapters,
+                version: values.version,
+                thumbnail: formData,
+                is_edit_thumbnail: values.is_edit_thumbnail, 
+                is_edit_chapters: values.is_edit_chapters,
+            },
+            await checkTokenExpire())
+            console.log(request)
+
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
+
     // redux 의 bundle 컨텐츠에는 sub_resource 들이 없음
     const handleContentItemClick = async data => {
         if (selectedRow === data.id) return;
@@ -510,6 +552,7 @@ const Contents = props => {
                     <ContentBaseModal 
                         isOpen={contentUpdateStatus.isOpen}
                         onClose={() => setContentUpdateStatus({...contentUpdateStatus, isOpen: false})}
+                        onConfirm={(values) => {onUpdateContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
                         title="Update Content"
