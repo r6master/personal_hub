@@ -1021,9 +1021,17 @@ const query = {
     pool.query('DELETE FROM space_contents WHERE resource_id = $1', [id]),
   modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
-      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
+      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id, thumbnail_name',
       [title, description, privacy_level, id]
     ),
+    update_content_thumbnail_name: (id, thumbnail_name) => {
+        return pool.query(
+          `
+          update resource set thumbnail_name = $2 where id=$1
+          `,
+          [id, thumbnail_name]
+        );
+      },
   get_group_list: (company_id) =>
     pool.query(
       `
