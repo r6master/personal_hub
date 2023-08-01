@@ -845,7 +845,7 @@ const VideoViewer = props => {
                 space_content_id: content.info.id,
                 type: types.TIMELINE_TOOL,
                 data: {
-                    state: true,
+                    is_play: isPlay,
                     timeline: element.currentTime,
                 },
             };
