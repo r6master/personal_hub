@@ -752,7 +752,9 @@ const VideoViewer = props => {
                 }
                 
             } else if (element.is_play === false) {
-                videoEl.currentTime = element.timeline;
+                if (Math.abs(element.timeline - videoEl.currentTime) > 0.4) {
+                    videoEl.currentTime = element.timeline;
+                }
                 if (isPlaying) {
                     videoEl.pause();
                     setIsPlay(false);
@@ -848,7 +850,7 @@ const VideoViewer = props => {
                 },
             };
             notifyUpdateNavigation(control_data);
-            applyControl(control_data);
+            applyControl({ is_play: isPlay, timeline: element.currentTime });
         }
     };
 
