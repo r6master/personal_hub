@@ -93,18 +93,24 @@ const UserManagement = () => {
 
     React.useEffect(async () => {
         fetchCompanies();
+        let searchLimit = 9;
+        if (document.body.clientHeight <= 820) {
+            searchLimit = 7;
+        }
+        const pageOption = {...pageParam, limit: searchLimit};
         if (currentUser.is_system_admin) {
-            fetchUsers(searchParam, pageParam);
+            fetchUsers(searchParam, pageOption);
             setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
         } else {
             const searchOption = { ...searchParam, company_id: currentUser.company_id };
-            fetchUsers(searchOption, pageParam);
+            fetchUsers(searchOption, pageOption);
             setSearchParam(searchOption);
             setSearchAssignableParam({
                 ...searchAssignableParam,
                 company_id: currentUser.company_id,
             });
         }
+        setPageParam(pageOption);
 
         return(()=>{
             dispatch(resetCompanies());
