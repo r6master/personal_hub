@@ -135,7 +135,7 @@ io.on('connection', async (socket) => {
           transaction.data.target_window
         );
         data = { target_window: transaction.data.target_window, ...result };
-        console.log(data)
+
       }
 
       if (transaction.event === commonTypes.CAM_OPEN) {

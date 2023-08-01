@@ -91,7 +91,7 @@ const ContentListItem = props => {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
 
             if(windowContentIndex !== -1){
-                notifyWindowActivate(windowContentIndex)
+                notifycddvate(windowContentIndex)
             } else{
                 notifyWindowAdd(active_window,active_window, newWindow)
             }
@@ -127,6 +127,7 @@ const ContentListItem = props => {
      
         let space_content_id = null;
 
+        // 콘텐트 종료후 activate되야 할 space_content_id
         for (let key of Object.keys(windowInfo.contents)) {
             if (windowInfo.contents[key] !== content_id && Object.keys(windowInfo.contents).length >= 2) {
                 space_content_id = windowInfo.contents[key];

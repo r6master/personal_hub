@@ -210,7 +210,7 @@ const RenderingViewer = props => {
                                     }}
                                 >
                                     <EndSplit />
-                                    <span className="Body1">End Split {content.info.title}</span>
+                                    <span className="Body1">End Split</span>
                           
                                 </div>
                
@@ -219,8 +219,7 @@ const RenderingViewer = props => {
                     </Popover>}
                     <span className="Body2 ContentTabTitle">
                         <ContentIcon type={content?.info.type} size={24} />
-                        {/* <label>{types.CONTENT_TITLE(content)}</label> */}
-                        <label>{content.info.id}</label>
+                        <label>{types.CONTENT_TITLE(content)}</label>
                     </span>
                 </div>
             );
