@@ -285,6 +285,8 @@ const ContentBaseModal = props => {
                 return 'Image';
             case 'pdf':
                 return 'PDF';
+            case 'note':
+                return 'Note';
             default:
                 return 'Zip';
         }
@@ -922,7 +924,7 @@ const ContentBaseModal = props => {
     const renderTitleInput = (
         <>
             <label className="Body2" htmlFor="title">
-                Name
+                Title
             </label>
             <input
                 type="text"
@@ -1081,57 +1083,16 @@ const ContentBaseModal = props => {
         />
      )
 
-    const renderUpdateFileInfo = (
-        <>
-            <label className="Body2">File</label>
-            {contentData.size == '' ? (
-                <div className="SelectFileBox">
-<div className="FileType">
-                <span className="ButtonText4">{getFileTypeText()}</span>
-            </div>
-                <label htmlFor="contained-button-file">
-                <input
-                    accept={getAcceptedFileTypes()}
-                    style={{ display: 'none' }}
-                    id="contained-button-file"
-                    multiple
-                    type="file"
-                    onChange={handleChangeFile('blob')}
-                    />
-                <Button className="SelectFileButton" variant="outlined" component="span">
-                    <Plus size={16} color={'#3E7BFA'} />
-                    <span className="ButtonText3">Select File</span>
-                </Button>
-            </label>
-                    </div>
-            ) : (
-                <>
-                <div className="FileType">
-                <span className="ButtonText4">{getFileTypeText()}</span>
-            </div>
-                    <div className="FileInfo">
-                        <div className="FileIcon">
-                            <ContentIcon type={contentData.type} size={24} />
-                        </div>
-
-                        <span className="FileName Body1">{fileName}</span>
-                        <span className="Caption1 FileSize">
-                            {formatDiskSize(contentData.size, 2)}
-                        </span>
-                        <div className="RemoveFileButton" onClick={resetFileData}>
-                            <CrossSmall size={24} color={'#B2B2B2'} />
-                        </div>
-                    </div>
-                    {contentData?.type === 'video' ? renderVideoOptions : null}
-                </>
-            )}
-        </>
-    );
-
     const renderModalContent = (
         <div className="UploadContentModal">
             {values ? (
-                <div className="InfoBox">{renderUpdateFileInfo}</div>
+                <div>
+                    <div>
+                        <span className="Body2">Type : </span>
+                        <span className="ButtonText4">{getFileTypeText()}</span>
+                    </div>
+                    {contentData?.type === 'video' ? renderVideoOptions : null}
+                </div>
             ) : fileName ? (
                 <div className="InfoBox">{renderFileInfo}</div>
             ) : (
@@ -1144,7 +1105,8 @@ const ContentBaseModal = props => {
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
             <div className="InfoBox">{renderVersionInputBox}</div>
-            {(contentData.blob && contentData.type && contentData.type !== 'image') || (values && values.type !== 'image') ? (
+            {(contentData.blob && contentData.type && contentData.type !== 'image') ||
+            (values && values.type !== 'image' && values.type !== 'note') ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}
         </div>
@@ -1166,11 +1128,13 @@ const ContentBaseModal = props => {
                 action={renderActionContent}
                 // isDisabled={ableToUpload}
             />
-            <AutoChapterCapturingModal
-                isOpen={isAutoCut}
-                onClose={() => setIsAutoCut(false)}
-                file={contentData.blob}
-            />
+            {contentData.blob && (
+                <AutoChapterCapturingModal
+                    isOpen={isAutoCut}
+                    onClose={() => setIsAutoCut(false)}
+                    file={contentData.blob}
+                />
+            )}
             <ConfirmMessage
                 isOpen={isValidConfirmOpen}
                 onClose={() => setIsValidConfirmOpen(false)}
