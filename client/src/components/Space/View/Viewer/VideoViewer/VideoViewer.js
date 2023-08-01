@@ -682,7 +682,7 @@ const VideoViewer = props => {
             if (
                 activeContent == content.info.id &&
                 isControl &&
-                (Math.abs(localControl.current - element.currentTime) > 1 ||
+                (Math.abs(localControl.current - element.currentTime) > 0.1 ||
                     timeLine.totalTime === element.currentTime)
             ) {
                 let control_data = {
