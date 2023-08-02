@@ -213,10 +213,10 @@ const Space = props => {
                 let ratio = {};
 
                 for (let key of Object.keys(windows)) {
-                    if (windows[key].content_id)
+                    if (windows[key].space_content_id)
                         contents = {
                             ...contents,
-                            [key]: windows[key].content_id,
+                            [key]: windows[key].space_content_id,
                         };
 
                     if (windows[key].ratio)
