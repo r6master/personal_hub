@@ -70,7 +70,6 @@ const VideoViewer = props => {
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
     const localControl = React.useRef(0);
-    const isForcedControl = React.useRef(false);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -688,7 +687,6 @@ const VideoViewer = props => {
             if (
                 activeContent == content.info.id &&
                 isControl &&
-                !isForcedControl.current &&
                 (Math.abs(localControl.current - element.currentTime) > 1 ||
                     timeLine.totalTime === element.currentTime)
             ) {
@@ -706,7 +704,6 @@ const VideoViewer = props => {
 
                 console.log('time sync sent', element.currentTime);
             }
-            isForcedControl.current = true;
             setTimeLine({
                 ...timeLine,
                 currentTime: element.currentTime,
@@ -782,11 +779,8 @@ const VideoViewer = props => {
             });
 
             element.currentTime = (timeline / 100) * timeLine.totalTime;
-            isForcedControl.current = true;
         }
     };
-
-    const handlePlayChangeCommitted = () => {};
 
     const handlePreviousChapter = e => {
         if (!timeLine.totalTime) return;
@@ -905,7 +899,7 @@ const VideoViewer = props => {
                             crossOrigin="anonymous"
                             ref={ref}
                             onTimeUpdate={addTimeUpdate}
-                            onCanPlay={initVideo}
+                            onLoadedData={initVideo}
                             onEnded={handleEnded}
                             onPause={sendControlDataOnPause}
                             playsInline
@@ -935,7 +929,6 @@ const VideoViewer = props => {
                             isControl={isControl}
                             isThumb={true}
                             onPlayChange={handlePlayChange}
-                            onPlayChangeCommitted={handlePlayChangeCommitted}
                             value={videoSidebarValue()}
                             onClick={e => {
                                 e.stopPropagation();
