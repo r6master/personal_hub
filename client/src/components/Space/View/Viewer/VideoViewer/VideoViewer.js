@@ -70,6 +70,7 @@ const VideoViewer = props => {
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
     const localControl = React.useRef(0);
+    const isForcedControl = React.useRef(false);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -687,9 +688,11 @@ const VideoViewer = props => {
             if (
                 activeContent == content.info.id &&
                 isControl &&
-                (Math.abs(localControl.current - element.currentTime) > 1 ||
+                (isForcedControl.current ||
+                    Math.abs(localControl.current - element.currentTime) > 1 ||
                     timeLine.totalTime === element.currentTime)
             ) {
+                isForcedControl.current = false;
                 let control_data = {
                     space_content_id: content.info.id,
                     type: types.TIMELINE_TOOL,
@@ -780,6 +783,7 @@ const VideoViewer = props => {
             });
 
             element.currentTime = (timeline / 100) * timeLine.totalTime;
+            isForcedControl.current = true;
         }
     };
 
