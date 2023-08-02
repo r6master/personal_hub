@@ -322,25 +322,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_ACTIVATED_CONTENT: {
 
             let windowContents = state.space_option.window_info?.contents;
+            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.space_content_id);
 
-            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.info?.id);
-            if(targetWindow === -1) {
+            if(targetWindow === -1 && !payload.target_window) {
                 targetWindow = state.space_option.window_info.active_window
+            } else if (payload.target_window) {
+                targetWindow = payload?.target_window
             }
              
                 return {
                     ...state,
-                    active_content: payload?.info.id,
+                    active_content: payload?.space_content_id,
                     space_option: {
                         ...state.space_option,
                         window_info: {
                             ...state.space_option.window_info,
                             target_window: targetWindow,
                             active_window: targetWindow,
-                            // active_window: isNew,
                             contents: {
                                 ...state.space_option.window_info?.contents,
-                                [targetWindow]: payload?.info.id,
+                                [targetWindow]: payload?.space_content_id,
                             },
                         },
                     },
@@ -827,10 +828,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let ratio = state.space_option.window_info.ratio;
 
             for (let key of Object.keys(payload.windows)) {
-                if (payload.windows[key].content_id)
+                if (payload.windows[key].space_content_id)
                     contents = {
                         ...contents,
-                        [key]: payload.windows[key].content_id,
+                        [key]: payload.windows[key].space_content_id,
                     };
 
                 if (payload.windows[key].ratio)
@@ -881,7 +882,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             for (let i of Object.keys(payload)) {
                 contents = {
                     ...contents,
-                    [i]: payload[i].content_id,
+                    [i]: payload[i].space_content_id,
                 };
             }
 
@@ -914,10 +915,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let ratio = {};
 
             for (let key of Object.keys(payload.windows)) {
-                if (payload.windows[key].content_id)
+                if (payload.windows[key].space_content_id)
                     contents = {
                         ...contents,
-                        [key]: payload.windows[key].content_id,
+                        [key]: payload.windows[key].space_content_id,
                     };
 
                 if (payload.windows[key].ratio)

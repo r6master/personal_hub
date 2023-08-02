@@ -26,17 +26,17 @@ import VideoViewer from './VideoViewer/VideoViewer';
 
 const RenderingViewer = props => {
     const {
+        isNoteViewOpen,
         isQuickCapture,
-        setIsQuickCapture,
         isNoteCapture,
         isVideoChapterOpen,
+        notificationStatus,
+        isChat,
+        isContentList,
+        setIsQuickCapture,
         setIsVideoChapterOpen,
         handleOpenShareVideoSteam,
-        notificationStatus,
         setNotificationStatus,
-        isNoteViewOpen,
-        isContentList,
-        isChat,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
@@ -120,7 +120,7 @@ const RenderingViewer = props => {
             if (windowInfo.contents[key] === content.info.id) {
 
                 notifyWindowActivate(key);
-                dispatch(setSpaceActivatedContent(content));
+                dispatch(setSpaceActivatedContent(content.info.id));
                 return;
             }
         }
@@ -520,8 +520,8 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = () => {
         const windows = {
-            [0]: { content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null },
-            [1]: { content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null },
+            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null },
+            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null },
         };
         notifyWindowSwap(windows);
         setContentTabMenuAnchor(false);
@@ -595,9 +595,10 @@ const RenderingViewer = props => {
                 }
 
                 notifyWindowAdd(1, 1, newWindow);
-
                 notifyActivateContent(1 , null)
-
+                if(isControl){
+                    dispatch(setSpaceActivatedContent(null, 1))
+                }
             } else {
                 // End split
             
@@ -619,14 +620,14 @@ const RenderingViewer = props => {
                 }
 
                 if(remaining_content_id){
-                    windows[0]['content_id'] = remaining_content_id;
+                    windows[0]['space_content_id'] = remaining_content_id;
                 }
 
                 const remainingContent = space.contents.find(content => content.info.id === remaining_content_id)
 
                 notifyWindowRemove(target_window, 0, windows);
                 notifyActivateContent(0, remaining_content_id);
-                dispatch(setSpaceActivatedContent(remainingContent))
+                dispatch(setSpaceActivatedContent(remainingContent.info.id))
                 // update state and propagate
                 setContentTabMenuAnchor(null);
                 console.log(`split screen closed`);
@@ -740,11 +741,9 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
-                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
-                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">
@@ -785,11 +784,9 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
-                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
-                                    // dispatch(setSpaceActivatedContent(null));
                                 }}
                             >
                                 <span className="Title3">

@@ -62,7 +62,7 @@ const CamViewer = props => {
                             
                             if(candidateActiveContents[candidateActiveContents.length-1]){
                                 notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
-                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
+                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
                             }
                           
                         }

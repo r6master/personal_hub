@@ -124,8 +124,6 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceContent({ ...content }));
 
             const target_window = store.getState().space.space_option?.window_info?.target_window;
-            // dispatch(setSpaceActivatedContent( content.info.id,target_window ? target_window : 0));
-
             notifyActivateContent(target_window ? target_window : 0, content.info.id);
         }
 
@@ -139,9 +137,10 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
+            const space_content_id = activateContent.info.id
             dispatch(
                 setSpaceActivatedContent({
-                    ...activateContent,
+                    space_content_id,
                     target_window: transaction.data.target_window,
                 }),
             );

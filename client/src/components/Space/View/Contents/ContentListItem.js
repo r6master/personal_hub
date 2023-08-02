@@ -10,7 +10,7 @@ import { setSpaceActivatedContent } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const ContentListItem = props => {
-    const { content, onClick, isControl } = props;
+    const { content, isControl } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -32,7 +32,7 @@ const ContentListItem = props => {
 
     React.useEffect(() => {
         if (content.isActivated) {
-            dispatch(setSpaceActivatedContent(content));
+            dispatch(setSpaceActivatedContent(content.info.id));
         }
     }, []);
 
@@ -75,7 +75,7 @@ const ContentListItem = props => {
                 notifyActivateContent(targetWindow, content.info.id)
             }
         }
-            dispatch(setSpaceActivatedContent(content));
+            dispatch(setSpaceActivatedContent(content.info.id));
     };
 
     
@@ -95,7 +95,7 @@ const ContentListItem = props => {
         const content_id = content.info.id
         const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
         let remainingContents = space.contents.filter(element => element.info.id !== content_id);
-        const activateContent = remainingContents[remainingContents.length - 1].info.id;
+        const activateContent = remainingContents[remainingContents.length - 1];
         
         let windows = {
             [0]: {
@@ -110,12 +110,12 @@ const ContentListItem = props => {
             if (windowInfo.contents[key] !== content_id && Object.keys(windowInfo.contents).length >= 2) {
                 space_content_id = windowInfo.contents[key];
             } else{
-                space_content_id = activateContent
+                space_content_id = activateContent?.info.id ? activateContent.info.id : null
             }
         }
 
         if(space_content_id){
-            windows[0]['content_id'] = space_content_id;
+            windows[0]['space_content_id'] = space_content_id;
         }
         if(windowContentIndex === -1){
             notifyCloseContent(0, content_id);

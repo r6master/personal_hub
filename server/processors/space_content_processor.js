@@ -136,7 +136,7 @@ const spaceContentOpen = async (space_id, user_id, data, target_window) => {
         ...space_option.rows[0]?.data.windows,
         [target_window]: {
           ...space_option.rows[0]?.data.windows[target_window],
-          content_id: space_content.rows[0].id,
+          space_content_id: space_content.rows[0].id,
           ratio: space_option.rows[0]?.data.windows[target_window].ratio ? space_option.rows[0]?.data.windows[target_window].ratio : 1
         },
       },
@@ -264,7 +264,7 @@ const spaceContentActivate = async (space_id,data) => {
         ...space_option.rows[0]?.data.windows,
         [target_window]: {
           ...space_option.rows[0]?.data.windows[target_window],
-          content_id: space_content_id,
+          space_content_id: space_content_id,
         },
       },
     };

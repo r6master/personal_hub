@@ -62,6 +62,7 @@ const Space = props => {
     const space = useSelector(state => state.space);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
@@ -107,10 +108,11 @@ const Space = props => {
     }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
-        if (space.space_option?.split_screen) {
+        if(!windowInfo?.contents)return
+        if (Object.keys(windowInfo?.contents).length >= 2) {
             setIsSplitView(true);
         }
-    }, [space.space_option]);
+    }, [windowInfo?.contents?.length]);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -246,7 +248,7 @@ const Space = props => {
                         element => element.info.id === result.active_content,
                     );
                 }
-                dispatch(setSpaceActivatedContent(content));
+                dispatch(setSpaceActivatedContent(content.info.id));
             }
 
             console.log(`---------------socket current user ${currentUser.data.id}`);
@@ -452,39 +454,6 @@ const Space = props => {
         setIsMute(value);
     };
 
-    const handleContentCloseClick = async space_content_id => {
-        // 화면 분할 중인 콘텐츠를 닫을 때 처리
-        // if (split_screen) {
-        //     const deletedSplitContent = split_screen?.content.find(splitContent => {
-        //         return space_content_id === splitContent.space_content_id;
-        //     });
-
-        //     if (deletedSplitContent) {
-        //         setIsSplitView(false);
-        //     }
-        // }
-
-        // const targetWindow = space.space_option.window_info.target_window;
-
-        // const candidateActiveContents = space.contents.filter(splitContent => {
-        //     return space_content_id !== splitContent.space_content_id;
-        // });
-
-        // notifyCloseContent(parseInt(targetWindow), space_content_id);
-
-        // if (candidateActiveContents[candidateActiveContents.length - 1]) {
-        //     notifyActivateContent(
-        //         targetWindow,
-        //         candidateActiveContents[candidateActiveContents.length - 1].info.id,
-        //     );
-        //     dispatch(
-        //         setSpaceActivatedContent(
-        //             candidateActiveContents[candidateActiveContents.length - 1],
-        //         ),
-        //     );
-        // }
-    };
-
     const handleExitSpace = async () => {
         const request = await axios.put(
             `/api/space_exit`,
@@ -625,7 +594,6 @@ const Space = props => {
                                     <ContentListItem
                                         key={element.info.id}
                                         content={element}
-                                        onClick={handleContentCloseClick}
                                         isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
                                     />
@@ -870,11 +838,6 @@ const Space = props => {
         }
     };
 
-    const handleSplitView = () => {
-        if (isNotes) setIsNotes(false);
-        setIsSplitView(!isSplitView);
-    };
-
     return (
         <>
             {space && space !== {} && (
@@ -989,7 +952,6 @@ const Space = props => {
                             isQuickCapture={isQuickCapture}
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
-                            isSplitView={isSplitView}
                             notificationStatus={notificationStatus}
                             isChat={isChat}
                             isContentList={isContentList}
@@ -997,10 +959,8 @@ const Space = props => {
                                 handleChangeQuickcapture(value);
                                 isQuickCapturing.current = false;
                             }}
-                            onSplitView={handleSplitView}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            setIsSplitView={setIsSplitView}
                             setNotificationStatus={setNotificationStatus}
                         />
 

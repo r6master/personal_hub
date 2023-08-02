@@ -154,13 +154,13 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
     Object.keys(window_info).forEach(windowContentIndex => {
         // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
-        if(window_info[windowContentIndex].content_id === data.space_content_id)split = true
+        if(window_info[windowContentIndex].space_content_id === data.space_content_id)split = true
         else {
             target_window = windowContentIndex
             windows = {
                 [0]:{
                     ratio : 1,
-                    content_id : window_info[windowContentIndex].content_id
+                    space_content_id : window_info[windowContentIndex].space_content_id
                 }
             }
         }
@@ -217,7 +217,7 @@ const addSpaceWindowInfo = async (space_id, data) => {
     let windows = space_option.rows[0]?.data.windows;
     for (let key of Object.keys(data.windows)) {
       windows[key] = {
-        content_id: space_option.rows[0]?.data.windows[key]?.content_id ? space_option.rows[0]?.data.windows[key].content_id : null,
+        space_content_id: space_option.rows[0]?.data.windows[key]?.space_content_id ? space_option.rows[0]?.data.windows[key].space_content_id : null,
         ratio: data.windows[key].ratio,
       };
 
