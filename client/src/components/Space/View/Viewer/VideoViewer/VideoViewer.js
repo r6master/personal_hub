@@ -688,11 +688,10 @@ const VideoViewer = props => {
             if (
                 activeContent == content.info.id &&
                 isControl &&
-                (isForcedControl.current ||
-                    Math.abs(localControl.current - element.currentTime) > 1 ||
+                !isForcedControl.current &&
+                (Math.abs(localControl.current - element.currentTime) > 1 ||
                     timeLine.totalTime === element.currentTime)
             ) {
-                isForcedControl.current = false;
                 let control_data = {
                     space_content_id: content.info.id,
                     type: types.TIMELINE_TOOL,
@@ -707,7 +706,7 @@ const VideoViewer = props => {
 
                 console.log('time sync sent', element.currentTime);
             }
-
+            isForcedControl.current = true;
             setTimeLine({
                 ...timeLine,
                 currentTime: element.currentTime,
