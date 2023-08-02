@@ -981,17 +981,17 @@ const Space = props => {
                         )}
                         {renderModal()}
                         {renderRightSideToolList()}
+                        <InfoNotification
+                            isOpen={notificationStatus.open}
+                            progressValue={notificationStatus.progress}
+                            text={notificationStatus.text}
+                            onOpen={handleNotificationStatusClose}
+                            buttonText={'Cancel'}
+                            isSuccess={notificationStatus.success}
+                            successText={notificationStatus.successText}
+                            failText={notificationStatus.failText}
+                        />
                     </div>
-                    <InfoNotification
-                        isOpen={notificationStatus.open}
-                        progressValue={notificationStatus.progress}
-                        text={notificationStatus.text}
-                        onOpen={handleNotificationStatusClose}
-                        buttonText={'Cancel'}
-                        isSuccess={notificationStatus.success}
-                        successText={notificationStatus.successText}
-                        failText={notificationStatus.failText}
-                    />
                 </div>
             )}
             <MessageBox

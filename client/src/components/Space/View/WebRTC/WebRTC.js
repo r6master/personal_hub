@@ -45,11 +45,11 @@ const WebRTC = props => {
 
     const videoTrackConfig =  {
         encoderConfig : {
-            width: 640,
+            width: 1280,
             // Specify a value range and an ideal value
-            height: { ideal: 480, min: 400, max: 500 },
+            height: { ideal: 720, min: 600, max: 750 },
             frameRate: 15,
-            bitrateMin: 600, bitrateMax: 1000
+            bitrateMin: 910, bitrateMax: 1130
         },
         optimizationMode: 'detail'
     }

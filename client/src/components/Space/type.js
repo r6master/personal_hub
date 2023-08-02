@@ -218,7 +218,7 @@ export const COLUMNS = [
     {
         id: 'title',
         label: 'Title',
-        minWidth: 400,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },

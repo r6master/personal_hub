@@ -132,6 +132,7 @@ const TopMenu = props => {
     };
 
     const handleClick = (event, feature_id) => {
+        console.log(event.currentTarget)
         setAnchorEl(event.currentTarget);
         handleTooltipStatus(false, feature_id);
         switch (feature_id) {
@@ -204,6 +205,8 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                         onTouchEnd={e => {
+                            e.stopPropagation();
+                            e.preventDefault();
                             handleClick(e, feature_id);
                         }}
                     >
@@ -277,6 +280,8 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                         onTouchEnd={e => {
+                            e.stopPropagation(); 
+                            e.preventDefault();
                             handleClick(e, feature_id);
                         }}
                     >
@@ -301,7 +306,7 @@ const TopMenu = props => {
                 <Menu
                     anchorOrigin={{
                         vertical: 'bottom',
-                        horizontal: 'right',
+                        horizontal: 'left',
                     }}
                     transformOrigin={{
                         vertical: 'top',
@@ -326,16 +331,16 @@ const TopMenu = props => {
                                 {current_user.email}
                             </div>
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleProfileClick} onTouchEnd={handleProfileClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleProfileClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleProfileClick();}}>
                             Profile
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick} onTouchEnd={handleQRMenuClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleQRMenuClick();}}>
                             QR Code
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleUsageClick} onTouchEnd={handleUsageClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleUsageClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleUsageClick();}}>
                             Usage
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchEnd={handleLogoutClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleLogoutClick();}}>
                             <div style={{ color: '#FF6565' }}>Log Out</div>
                         </div>
                     </div>
@@ -376,6 +381,8 @@ const TopMenu = props => {
                             handleMenuSelect('Setting', feature_id);
                         }}
                         onTouchEnd={e => {
+                            e.stopPropagation();
+                            e.preventDefault();
                             handleClick(e, feature_id);
                             handleMenuSelect('Setting', feature_id);
                         }}

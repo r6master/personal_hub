@@ -19,6 +19,12 @@ export const fetchContents =
     ) =>
     async dispatch => {
         const { headers } = await checkTokenExpire();
+        let searchLimit = limit;
+        if (document.body.clientHeight <= 820) {
+            searchLimit = 7;
+        } else {
+            searchLimit = 9;
+        }
         const request = await axios.get(`/api/contents`, {
             params: {
                 type: type,
@@ -30,7 +36,7 @@ export const fetchContents =
                 sort_key: sort_key,
                 sort_order: sort_order,
                 page: page,
-                limit: limit,
+                limit: searchLimit,
             },
             headers,
         });
