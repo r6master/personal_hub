@@ -4365,6 +4365,7 @@ const query = {
               INNER JOIN content_type AS ct
                       ON r."type" = ct.id
         WHERE  sc.bundle_id = $1 
+        ORDER BY sequence asc
           `,
       [bundle_id]
     ),
