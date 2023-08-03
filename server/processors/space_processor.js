@@ -286,12 +286,17 @@ const swapSpaceWindowInfo = async (space_id, data) => {
       space_id,
       'window_info'
     );
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of Object.keys(data)) {
+        windows[key] = {
+          ...space_option.rows[0]?.data.windows[key],
+          space_content_id: data[key].space_content_id,
+        };
+      }
 
     let windowInfoOption = {
-      ...space_option.rows[0]?.data,
-      windows: {
-        ...data.windows
-      },
+        ...space_option.rows[0]?.data,
+        windows: windows,
     };
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);

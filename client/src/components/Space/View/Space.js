@@ -690,8 +690,7 @@ const Space = props => {
                                 isActive={isNotes}
                                 disabled={
                                     (space.contents?.length === 0 &&
-                                        (!space.notes.data || space.notes.data?.length === 0)) ||
-                                    isSplitView
+                                        (!space.notes.data || space.notes.data?.length === 0)) 
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
@@ -699,8 +698,7 @@ const Space = props => {
                                         opacity={
                                             (space.contents?.length === 0 &&
                                                 (!space.notes.data ||
-                                                    space.notes.data?.length === 0)) ||
-                                            isSplitView
+                                                    space.notes.data?.length === 0)) 
                                                 ? '0.6'
                                                 : null
                                         }
@@ -774,6 +772,7 @@ const Space = props => {
                         setisNoteCapture={setisNoteCapture}
                         isControl={space.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
+                        isSplitView={isSplitView}
                     />
                 )}
             </div>

@@ -30,16 +30,18 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 
 const Notes = props => {
-    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus } = props;
+    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
     const dispatch = useDispatch();
-    const [isAddMode, setIsAddMode] = React.useState(false);
-    const [isEditMode, setIsEditMode] = React.useState(false);
+    const beforeHistoryNote = React.useRef({});
+
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
-    const [isImgError, setIsImgError] = React.useState(false);
     const currentUser = useSelector(state => state.current_user.data);
+
+    const [isAddMode, setIsAddMode] = React.useState(false);
+    const [isEditMode, setIsEditMode] = React.useState(false);
+    const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
-    const beforeHistoryNote = React.useRef({});
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
@@ -77,7 +79,7 @@ const Notes = props => {
         const contentType = contents.find(element => element.info.id === space.active_content)?.info.type;
         const isBundleContent = contentType === 'bundle' ? true : false
 
-        if(isBundleContent || !isControl){
+        if(isBundleContent || !isControl || isSplitView){
             return true
         }
         return false
