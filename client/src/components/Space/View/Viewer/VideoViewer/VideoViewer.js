@@ -72,12 +72,14 @@ const VideoViewer = props => {
     });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
+    const [isZeroChapterDisplay, setIsZeroChapterDisplay] = React.useState(false);
     const localControl = React.useRef(0);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
+
     React.useEffect(() => {
         handleVideoPlay(false);
     }, [isControl]);
@@ -665,9 +667,17 @@ const VideoViewer = props => {
 
     const checkActiveChapter = (currentTime, chapters) => {
         if (!chapters) return;
-        if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
+        let firstCh = chapters[0].timestamp.split(':');
+        const firstSc = +firstCh[0] * 60 * 60 + +firstCh[1] * 60 + +firstCh[2];
+        if (Number(firstCh[2]) !== 0 && Math.floor(currentTime) < firstSc) {
+            setIsZeroChapterDisplay(true);
+            setActiveChapter({title : ''});
+        }
+        else if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
+            setIsZeroChapterDisplay(false);
             setActiveChapter(chapters[chapters.length - 1]);
         } else {
+            setIsZeroChapterDisplay(false);
             const chapter = chapters?.find((chapter, index) => {
                 let prevTime = chapters[index]?.timestamp.split(':');
                 let nextTime = chapters[index + 1]?.timestamp.split(':');
@@ -788,8 +798,8 @@ const VideoViewer = props => {
     const handlePreviousChapter = e => {
         if (!timeLine.totalTime) return;
         let chapters = content.sub_contents;
-        let idx = chapters.findIndex(el => el.id === activeChapter.id);
-        if (idx === 0) return;
+        let idx = chapters.findIndex(el => el.id === activeChapter?.id);
+        if (idx === 0 || idx === -1) return;
         let time = chapters[idx - 1].timestamp.split(':');
         let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
         handleChangeTime(seconds);
@@ -800,7 +810,7 @@ const VideoViewer = props => {
     const handleNextChapter = e => {
         if (!timeLine.totalTime) return;
         let chapters = content.sub_contents;
-        let idx = chapters.findIndex(el => el.id === activeChapter.id);
+        let idx = chapters.findIndex(el => el.id === activeChapter?.id);
         if (idx === chapters.length - 1) return;
         let time = chapters[idx + 1].timestamp.split(':');
         let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
@@ -950,8 +960,8 @@ const VideoViewer = props => {
                                         e.stopPropagation();
                                     }}
                                     disabled={
-                                        activeChapter &&
-                                        activeChapter.id === content.sub_contents[0]?.id
+                                        (activeChapter &&
+                                        activeChapter.id === content.sub_contents[0]?.id) || isZeroChapterDisplay
                                     }
                                 >
                                     <PreviousIcon size={32} color="#FFFFFF" />
