@@ -114,11 +114,11 @@ const RenderingViewer = props => {
     }, [space && space.controller]);
 
     const handleClickWindow = (content) => { 
+        if(space.controller !== currentUser.id)return
         if(content?.info?.id === space.active_content) return
         if(Object.keys(windowInfo?.ratio).length === 1)return
         for (let key of Object.keys(windowInfo?.contents)) {
             if (windowInfo.contents[key] === content.info.id) {
-
                 notifyWindowActivate(key);
                 dispatch(setSpaceActivatedContent(content.info.id));
                 return;

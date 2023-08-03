@@ -138,11 +138,13 @@ export const subscribeHubSocket = (
                     element => element.info.id === transaction.data.space_content_id,
                 );
             const space_content_id = activateContent.info.id
+            const target_window = transaction.data?.target_window
+
             dispatch(
-                setSpaceActivatedContent({
+                setSpaceActivatedContent(
                     space_content_id,
-                    target_window: transaction.data.target_window,
-                }),
+                    target_window,
+                ),
             );
         }
 

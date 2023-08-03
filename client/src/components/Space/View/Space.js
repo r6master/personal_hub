@@ -108,11 +108,11 @@ const Space = props => {
     }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
-        if(!windowInfo?.contents)return
-        if (Object.keys(windowInfo?.contents).length >= 2) {
+        if(!windowInfo?.ratio)return
+        if (Object.keys(windowInfo?.ratio).length >= 2 ) {
             setIsSplitView(true);
-        }
-    }, [windowInfo?.contents?.length]);
+        } else setIsSplitView(false)
+    }, [windowInfo?.ratio]);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -721,6 +721,7 @@ const Space = props => {
                             <SideToolButton
                                 key={`qc_icon`}
                                 onClick={() => {
+                          
                                     if (!isQuickCapturing.current) {
                                         handleChangeQuickcapture(true);
                                         isQuickCapturing.current = true;
