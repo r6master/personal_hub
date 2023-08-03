@@ -13,7 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 
 let initParam = {
     searchParam: {
@@ -206,7 +206,8 @@ const Spaces = props => {
         setSelectedRow('');
     };
 
-    const handleOpenCreateSpaceClick = () => {
+    const handleOpenCreateSpaceClick = async () => {
+        await dispatch(await fetchCurrentUserData());
         setIsCreateSpace(true);
     };
 
