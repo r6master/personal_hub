@@ -669,7 +669,7 @@ const VideoViewer = props => {
         if (!chapters) return;
         let firstCh = chapters[0].timestamp.split(':');
         const firstSc = +firstCh[0] * 60 * 60 + +firstCh[1] * 60 + +firstCh[2];
-        if (firstCh[2] !== '00' && Math.floor(currentTime) < firstSc) {
+        if (Number(firstCh[2]) !== 0 && Math.floor(currentTime) < firstSc) {
             setIsZeroChapterDisplay(true);
             setActiveChapter({title : ''});
         }
