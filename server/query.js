@@ -1011,6 +1011,7 @@ const query = {
         INNER JOIN content_type AS ct ON r. "type" = ct.id
       WHERE
         sc.bundle_id = $1
+      ORDER BY sequence asc
       `,
       [id]
     ),
@@ -4364,6 +4365,7 @@ const query = {
               INNER JOIN content_type AS ct
                       ON r."type" = ct.id
         WHERE  sc.bundle_id = $1 
+        ORDER BY sequence asc
           `,
       [bundle_id]
     ),
@@ -4501,15 +4503,16 @@ const query = {
     );
   },
 
-  insert_sub_content: (bundle_id, resource_id, description) => {
+  insert_sub_content: (bundle_id, resource_id, description, sequence) => {
     return pool.query(
       `
-      INSERT INTO sub_content (bundle_id, resource_id, description)
+      INSERT INTO sub_content (bundle_id, resource_id, description, sequence)
        SELECT $1 as bundle_id,
               $2 as resource_id,
-              $3 as description
+              $3 as description,
+              $4 as sequence
       `,
-      [bundle_id, resource_id, description]
+      [bundle_id, resource_id, description, sequence]
     );
   },
 
