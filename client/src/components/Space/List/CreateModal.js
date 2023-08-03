@@ -93,7 +93,7 @@ const CreateModal = props => {
             setGroupsTreeData(result);
         }
     }, [isOpen]);
-
+    
     const getGroupData = async id => {
         const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
         const { is_success, groups } = request.data;
@@ -130,6 +130,8 @@ const CreateModal = props => {
                 children: createTreeNodes(data, element.id),
             });
         }
+
+        console.log(`NODE: ${JSON.stringify(result)}`)
         return result;
     };
 
@@ -251,9 +253,6 @@ const CreateModal = props => {
                 {comboValue && comboValue.name && comboValue.name.toUpperCase() === 'GROUP' && (
                     <>
                         <label className="Body_16pt Title">Access Setting</label>
-                        <label className="Stylized_Caption1 Description">
-                            Only the One machine per customer.
-                        </label>
                         <div className="TreeConatiner">
                             <TreeCheckBox
                                 data={groupsTreeData}

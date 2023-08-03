@@ -1857,26 +1857,29 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `SELECT GP.*
-        FROM user_group AS UG
-        JOIN (
-            WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
-                        SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
-                        FROM groups AS GR
-                        WHERE GR.parent_id IS NULL
-                    
-                        UNION ALL
-                        
-                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || ' | ' || GR.name::TEXT) 
-                        FROM nodes_cte AS ND, groups AS GR
-                        WHERE GR.parent_id = ND.id
-            )
-            SELECT * FROM nodes_cte AS PT
-        ) AS GP
-            ON GP.id = UG.group_id
-        WHERE user_id = $1
-        ORDER BY GP.path;        
-        `,
+      `WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+      as (
+        --START_QUERY
+        select id, name, parent_id, 1
+        from groups
+        where 1=1
+        and id IN (
+          SELECT group_id 
+          FROM user_group
+          WHERE user_id = $1
+          )
+        
+        union
+        
+        --REPEAT_QUERY
+        select d.id, d.name, d.parent_id, fd.DEPTH+1
+        from find_group fd
+        INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
+      )
+      --VIEW_QUERY
+      select *
+      from find_group
+    `,
       [user_id]
     );
   },
