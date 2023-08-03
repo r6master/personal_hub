@@ -40,18 +40,20 @@ module.exports = (app) => {
 
   //Remove user from company
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
-    if (!req.body.id) {
-      return res
-        .status(200)
-        .send({ is_success: false, message: 'Please provide user id' });
-    }
-
     try {
-      await query.remove_user_from_company(req.body.id);
-      logger.info(`User removed: ${req.body.id}`);
+        const { user_id } = req.body;
+        if (!user_id) {
+        return res
+            .status(200)
+            .send({ is_success: false, message: 'Please provide user id' });
+        }
+
+      await query.delete_user_account(user_id);
+      
+      logger.info(`User deleted: ${user_id}`);
       return res.status(200).send({
         is_success: true,
-        message: 'User has been removed form the company',
+        message: 'User account deleted',
       });
     } catch (err) {
       logger.error(`Error while removing user: ${err}`);
