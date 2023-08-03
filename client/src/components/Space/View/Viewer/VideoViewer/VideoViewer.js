@@ -157,6 +157,8 @@ const VideoViewer = props => {
     // initialize
     React.useEffect(() => {
         handleSourceManagement();
+
+        if (activeContent !== content.info.id) onClickChapterButton();
         if(!isControl) return;
         if (activeContent !== content.info.id) {
             setIsControlIcon(false);
@@ -689,8 +691,7 @@ const VideoViewer = props => {
             if (
                 activeContent == content.info.id &&
                 isControl &&
-                (Math.abs(localControl.current - element.currentTime) > 1 ||
-                    timeLine.totalTime === element.currentTime)
+                Math.abs(localControl.current - element.currentTime) > 1
             ) {
                 let control_data = {
                     space_content_id: content.info.id,
@@ -851,7 +852,7 @@ const VideoViewer = props => {
             onMouseEnter={() => setIsTimeDisplay(true)}
             onMouseLeave={() => setIsTimeDisplay(false)}
         >
-            {ref && ref.current && isChapterOpen && (
+            {ref && ref.current && isChapterOpen && content && content.sub_contents && activeContent == content.info.id && (
                 <ChapterViewer
                     chapterInfo={content?.sub_contents}
                     isControl={isControl}
