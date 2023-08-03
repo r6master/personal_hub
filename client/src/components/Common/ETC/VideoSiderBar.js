@@ -95,16 +95,12 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)(() => ({
 }));
 
 const VideoSiderBar = props => {
-    const { value, onPlayChange, onPlayChangeCommitted, isThumb, isControl } = props;
+    const { value, onPlayChange, isThumb, isControl } = props;
 
     const [isVideoHover, setIsVideoHover] = React.useState(false);
 
     const handleChange = e => {
         onPlayChange(e.target.value);
-    };
-
-    const handleChangeCommitted = () => {
-        onPlayChangeCommitted();
     };
 
     const handleHover = (value) => {
@@ -119,7 +115,6 @@ const VideoSiderBar = props => {
                     aria-label="pretto slider"
                     value={value}
                     onChange={handleChange}
-                    onChangeCommitted={handleChangeCommitted}
                     props={{ isVideoHover }}
                     onMouseEnter={() => handleHover(true)}
                     onMouseLeave={() => handleHover(false)}
@@ -130,7 +125,6 @@ const VideoSiderBar = props => {
                     aria-label="pretto slider"
                     value={value}
                     onChange={handleChange}
-                    onChangeCommitted={handleChangeCommitted}
                 />
             )}
         </>

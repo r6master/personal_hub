@@ -79,8 +79,7 @@ const VideoViewer = props => {
             setActiveChapter(content.sub_contents[0]);
     }, [content.sub_contents]);
     React.useEffect(() => {
-
-       handleVideoPlay(false)
+        handleVideoPlay(false);
     }, [isControl]);
 
     const handleTimeToIsoString = value => {
@@ -106,9 +105,9 @@ const VideoViewer = props => {
         const element = document.getElementById('VideoViewer_' + content.info.id);
         if (!element || element.firstChild) return;
 
-        var source = document.createElement("source");
+        var source = document.createElement('source');
         source.src = content.info.url;
-        source.type = "video/mp4";
+        source.type = 'video/mp4';
         element.appendChild(source);
         element.load();
 
@@ -123,7 +122,7 @@ const VideoViewer = props => {
         let videoSrc = element.firstChild;
         element.removeChild(videoSrc);
         element.load();
-    }
+    };
 
     const handleSourceManagement = () => {
         const element = document.getElementById('VideoViewer_' + content.info.id);
@@ -137,15 +136,15 @@ const VideoViewer = props => {
                 // Split Content X
                 if (windowContentIndex == -1) {
                     handleRemoveSource();
-                // Split Content O
+                    // Split Content O
                 } else {
                     handleAddSource();
                 }
-            // Split Mode X
+                // Split Mode X
             } else {
                 handleRemoveSource();
             }
-        // Activate O
+            // Activate O
         } else {
             handleAddSource();
         }
@@ -166,8 +165,11 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.info.id).remove();
             }
             const element = document.getElementById('VideoViewer_' + content.info.id);
-            let isPlaying = element.currentTime > 0 && !element.paused 
-            && !element.ended && element.readyState > element.HAVE_CURRENT_DATA;
+            let isPlaying =
+                element.currentTime > 0 &&
+                !element.paused &&
+                !element.ended &&
+                element.readyState > element.HAVE_CURRENT_DATA;
 
             if (isPlaying) {
                 element.pause();
@@ -247,15 +249,18 @@ const VideoViewer = props => {
                     privacyLevel: space.privacy_level,
                     userId: currentUserID,
                     originalTitle: content.info.title,
-                    spaceGroup: space.space_group
-                }
+                    spaceGroup: space.space_group,
+                };
                 const file = {
                     size: blob.size,
-                    type: isQuickCapture ? 'quick_capture': 'note',
+                    type: isQuickCapture ? 'quick_capture' : 'note',
                     blob,
-                }
-                
-                const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+                };
+
+                const result = await captureUploader(info, file, {
+                    data: notificationStatus,
+                    set: setNotificationStatus,
+                });
 
                 if (result.success) {
                     if (isQuickCapture) {
@@ -701,7 +706,6 @@ const VideoViewer = props => {
 
                 console.log('time sync sent', element.currentTime);
             }
-
             setTimeLine({
                 ...timeLine,
                 currentTime: element.currentTime,
@@ -735,14 +739,19 @@ const VideoViewer = props => {
             type: types.TIMELINE_TOOL,
             data: { is_play: isPlay, timeline: timeLine.currentTime },
         };
-        if(isPlay)notifyUpdateNavigation(control_data);
+        notifyUpdateNavigation(control_data);
+
         applyControl({ is_play: isPlay, timeline: timeLine.currentTime });
     };
 
     const applyControl = element => {
         try {
             const videoEl = document.getElementById('VideoViewer_' + content.info.id);
-            let isPlaying = videoEl.currentTime > 0 && !videoEl.paused && !videoEl.ended && videoEl.readyState > videoEl.HAVE_CURRENT_DATA;
+            let isPlaying =
+                videoEl.currentTime > 0 &&
+                !videoEl.paused &&
+                !videoEl.ended &&
+                videoEl.readyState > videoEl.HAVE_CURRENT_DATA;
 
             if (element.is_play === true) {
                 if (Math.abs(element.timeline - videoEl.currentTime) > 0.4) {
@@ -752,7 +761,6 @@ const VideoViewer = props => {
                     videoEl.play();
                     setIsPlay(true);
                 }
-                
             } else if (element.is_play === false) {
                 videoEl.currentTime = element.timeline;
                 if (isPlaying) {
@@ -773,23 +781,6 @@ const VideoViewer = props => {
             });
 
             element.currentTime = (timeline / 100) * timeLine.totalTime;
-        }
-    };
-
-    const handlePlayChangeCommitted = () => {
-        if (!isControl || !timeLine.totalTime) return;
-        const element = document.getElementById('VideoViewer_' + content.info.id);
-        if (element) {
-            let control_data = {
-                space_content_id: content.info.id,
-                type: types.TIMELINE_TOOL,
-                data: {
-                    is_play: isPlay,
-                    timeline: timeLine.currentTime,
-                },
-            };
-
-            notifyUpdateNavigation(control_data);
         }
     };
 
@@ -819,8 +810,11 @@ const VideoViewer = props => {
 
     const handleEnded = () => {
         const element = document.getElementById('VideoViewer_' + content.info.id);
-        let isPlaying = element.currentTime > 0 && !element.paused 
-        && !element.ended && element.readyState > element.HAVE_CURRENT_DATA;
+        let isPlaying =
+            element.currentTime > 0 &&
+            !element.paused &&
+            !element.ended &&
+            element.readyState > element.HAVE_CURRENT_DATA;
         if (isPlaying) {
             element.pause();
             setIsPlay(false);
@@ -839,33 +833,12 @@ const VideoViewer = props => {
         if (seconds > timeLine.totalTime)
             setActiveChapter(content.sub_contents[content.sub_contents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
-        const element = document.getElementById('VideoViewer_' + content.info.id);
-        if (isControl && element) {
-            let control_data = {
-                space_content_id: content.info.id,
-                type: types.TIMELINE_TOOL,
-                data: {
-                    state: true,
-                    timeline: element.currentTime,
-                },
-            };
-            notifyUpdateNavigation(control_data);
-            applyControl(control_data);
-        }
     };
 
     const sendControlDataOnPause = () => {
         if (!isControl) return;
-
-        let control_data = {
-            space_content_id: content.info.id,
-            type: types.TIMELINE_TOOL,
-            data: { is_play: false, timeline: timeLine.currentTime },
-        };
-        notifyUpdateNavigation(control_data);
         setIsPlay(false);
-        // applyControl({ is_play: value, timeline: timeLine.currentTime });
-    }
+    };
 
     const videoSidebarValue = () => {
         if (!timeLine.currentTime || !timeLine.totalTime) return 0;
@@ -928,7 +901,7 @@ const VideoViewer = props => {
                             crossOrigin="anonymous"
                             ref={ref}
                             onTimeUpdate={addTimeUpdate}
-                            onCanPlay={initVideo}
+                            onLoadedData={initVideo}
                             onEnded={handleEnded}
                             onPause={sendControlDataOnPause}
                             playsInline
@@ -958,7 +931,6 @@ const VideoViewer = props => {
                             isControl={isControl}
                             isThumb={true}
                             onPlayChange={handlePlayChange}
-                            onPlayChangeCommitted={handlePlayChangeCommitted}
                             value={videoSidebarValue()}
                             onClick={e => {
                                 e.stopPropagation();
