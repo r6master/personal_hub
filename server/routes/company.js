@@ -257,7 +257,8 @@ module.exports = app => {
                 name,
                 plan_id,
                 time_from,
-                time_to
+                time_to,
+                is_allow_onprem_function
             } = req.body;
 
             // create new file if company logo is updated
@@ -300,8 +301,10 @@ module.exports = app => {
                 new_logo_url,
                 plan_id,
                 time_from,
-                time_to
+                time_to,
+                is_allow_onprem_function ? true : false
             );
+
             logger.info(`Company modified: ${company_id}`);
             return res.status(200).send({
                 is_success: true,

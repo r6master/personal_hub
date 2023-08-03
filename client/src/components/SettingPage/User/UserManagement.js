@@ -270,17 +270,35 @@ const UserManagement = () => {
     };
 
     const renderMoreOption = user => {
-        const handleRemoveUserModal = () => {
+        const handleRemoveCompanyModal = () => {
             setModelMessage({
                 isOpen: true,
-                title: 'Remove User',
+                title: 'Remove from company',
                 message: (
                     <>
                         <WarningAmberIcon fontSize="small" color="warning" />
-                        <label>Do you really want to remove?</label>
+                        <label>Do you really want to remove from company?</label>
                     </>
                 ),
-                onClick: () => handleRemoveUser(user),
+                onClick: () => handleRemoveUserCompany(user),
+                targetObject: `User: ${user.email}`,
+                okButtonColor: '#FF3B3B',
+                okButtonName: 'Remove',
+                okIcon: <DeleteIcon />,
+            });
+        };
+
+        const handleDeleteUserModal = () => {
+            setModelMessage({
+                isOpen: true,
+                title: 'Delete Account',
+                message: (
+                    <>
+                        <WarningAmberIcon fontSize="small" color="warning" />
+                        <label>Do you really want to delete account?</label>
+                    </>
+                ),
+                onClick: () => handleDeleteUser(user),
                 targetObject: `User: ${user.email}`,
                 okButtonColor: '#FF3B3B',
                 okButtonName: 'Remove',
@@ -333,9 +351,10 @@ const UserManagement = () => {
                 anchorEl={anchorEl}
                 childNodes={renderOption(
                     user,
-                    handleSuspendedUserModal,
-                    handleRemoveUserModal,
                     handleUserRoleModal,
+                    handleSuspendedUserModal,
+                    handleRemoveCompanyModal,
+                    handleDeleteUserModal,
                 )}
                 width="139px"
                 margin="8px 0px 0px 0px"
@@ -346,11 +365,20 @@ const UserManagement = () => {
 
     const renderOption = (
         user,
-        handleSuspendedUserModal,
-        handleRemoveUserModal,
         handleUserRoleModal,
+        handleSuspendedUserModal,
+        handleRemoveCompanyModal,
+        handleDeleteUserModal
     ) => {
         let result = [];
+        result.push({
+            title: (
+                <div key="UserRole" id="UserRole">
+                    User Role
+                </div>
+            ),
+            onClick: () => handleUserRoleModal(),
+        });
         result.push({
             title: (
                 <div key="IsBan" data-value="IsBan" id="IsBan">
@@ -361,27 +389,48 @@ const UserManagement = () => {
         });
         result.push({
             title: (
-                <div key="UserRemove" data-value="UserRemove" id="UserRemove">
-                    Remove User
+                <div key="UserRemoveCompany" data-value="UserRemoveCompany" id="UserRemoveCompany">
+                    Unassign Company
                 </div>
             ),
-            onClick: () => handleRemoveUserModal(),
+            onClick: () => handleRemoveCompanyModal(),
         });
-        result.push({
-            title: (
-                <div key="UserRole" id="UserRole">
-                    User Role
-                </div>
-            ),
-            onClick: () => handleUserRoleModal(),
-        });
+        //현재 사용자가 관리자이고 대상 유저의 회사가 on_prem function을 혀용한 경우 삭제 가능
+        if(currentUser.is_company_admin && user.is_onprem) {
+            result.push({
+                title: (
+                    <div className="DeleteBtn" key="UserDelete" data-value="UserDelete" id="UserDelete">
+                        Delete User
+                    </div>
+                ),
+                onClick: () => handleDeleteUserModal(),
+            });
+        }
+      
         return result;
     };
 
-    const handleRemoveUser = async user => {
+    const handleRemoveUserCompany = async user => {
         const request = await axios.delete('/api/company_user', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
             data: { company_id: user.company_id, user_id: user.id },
+        });
+
+        const { is_success, message } = request.data;
+        if (is_success) {
+            handleCloseMessageModal();
+            setIsMoreOption(false);
+            await fetchUsers(searchParam, pageParam);
+            handleNotificationOpen('User has been removed form the company', 'success');
+        } else {
+            handleNotificationOpen(message, 'error');
+        }
+    };
+
+    const handleDeleteUser = async user => {
+        const request = await axios.delete('/api/user', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { user_id: user.id },
         });
 
         const { is_success, message } = request.data;
