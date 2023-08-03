@@ -33,6 +33,7 @@ import {
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { captureUploader } from '../../../../../utils/uploader';
+import { findWindowContentIndex } from '../../../../../utils/getWindowInfo';
 
 const VideoViewer = props => {
     const {
@@ -46,6 +47,7 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
+        targetWindow
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -55,6 +57,7 @@ const VideoViewer = props => {
     const space = useSelector(state => state.space.info);
     const activeContent = useSelector(state => state.space.active_content);
     const splitContents = useSelector(state => state.space?.space_option?.split_screen);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
         totalTime: 0,
@@ -121,18 +124,17 @@ const VideoViewer = props => {
         element.load();
     };
 
-    const handleManagementtSource = () => {
+    const handleSourceManagement = () => {
         const element = document.getElementById('VideoViewer_' + content.info.id);
         if (!element) return;
         // Activate X
         if (activeContent !== content.info.id) {
             // Split Mode O
-            if (splitContents && splitContents.content) {
-                let splitIdx = splitContents.content.findIndex(
-                    el => el.space_content_id == content.info.id,
-                );
+            if (Object.keys(windowInfo.contents).length >= 2) {
+                // let splitIdx = splitContents.content.findIndex(el => el.space_content_id == content.info.id);
+                const windowContentIndex = findWindowContentIndex(windowInfo.contents, content.info.id)
                 // Split Content X
-                if (splitIdx == -1) {
+                if (windowContentIndex == -1) {
                     handleRemoveSource();
                     // Split Content O
                 } else {
@@ -149,12 +151,13 @@ const VideoViewer = props => {
     };
 
     React.useEffect(() => {
-        handleManagementtSource();
-    }, [splitContents]);
+        handleSourceManagement();
+    }, [windowInfo.contents]);
 
     // initialize
     React.useEffect(() => {
-        handleManagementtSource();
+        handleSourceManagement();
+
         if (activeContent !== content.info.id) onClickChapterButton();
         if(!isControl) return;
         if (activeContent !== content.info.id) {
@@ -263,7 +266,7 @@ const VideoViewer = props => {
 
                 if (result.success) {
                     if (isQuickCapture) {
-                        notifyOpenContent(result.contentId);
+                        notifyOpenContent(windowInfo.active_window, result.contentId);
                         setIsQuickCapture(false);
                     }
 

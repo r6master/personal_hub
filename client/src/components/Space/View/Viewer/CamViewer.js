@@ -19,6 +19,7 @@ const CamViewer = props => {
         setNotificationStatus,
         setIsQuickCapture,
         currentUserID,
+        targetWindow
     } = props;
     const dispatch = useDispatch();
     const storeAgoraUser = useSelector(state => state.space.agora.users);
@@ -57,11 +58,11 @@ const CamViewer = props => {
                             });
                     
 
-                            notifyCloseContent(content.info.id);
+                            notifyCloseContent(targetWindow, content.info.id);
                             
                             if(candidateActiveContents[candidateActiveContents.length-1]){
-                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].space_content_id);
-                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
+                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
+                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
                             }
                           
                         }
@@ -142,7 +143,7 @@ const CamViewer = props => {
 
                             if (result.success) {
                                 if (isQuickCapture) {
-                                    notifyOpenContent(result.contentId);
+                                    notifyOpenContent(targetWindow, result.contentId);
                                     setIsQuickCapture(false);
                                 }
 

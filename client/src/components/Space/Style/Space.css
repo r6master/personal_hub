@@ -178,6 +178,8 @@ div:has(.SpaceContainer) {
     justify-content: center;
     padding-top: 4px;
     cursor: pointer;
+    width: min-content;
+    align-self: center;
 }
 
 .RenderingViewer .ContentTab .ContentTabButton .MeatBall {

@@ -4845,6 +4845,13 @@ const query = {
     );
   },
 
+  get_space_option_by_type: (space_id, type) => {
+    return pool.query(
+      `select space_id, type, data from space_option where space_id=$1 and type=$2`,
+      [space_id, type]
+    );
+  },
+
   upsert_space_option: (space_id, type, data) => {
     return pool.query(
       `INSERT INTO space_option
