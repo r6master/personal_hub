@@ -988,7 +988,7 @@ const VideoViewer = props => {
                                         isZeroChapterDisplay
                                     }
                                 >
-                                    <PreviousIcon size={32} color="primary" />
+                                    <PreviousIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Previous</label>
                                 </button>
                             )}
