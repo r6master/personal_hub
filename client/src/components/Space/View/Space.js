@@ -241,7 +241,7 @@ const Space = props => {
                 dispatch(resetSpaceActivatedContent());
             }
 
-            if (result.contents.length > 0 && Object.keys(windows).length < 2) {
+            if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
                 let content = null;
                 if (result.active_content) {
                     content = result.contents.find(
