@@ -145,34 +145,38 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
   const space_option = await query.get_space_option(space_id);
-  const window_info = space_option.rows[0]?.data?.windows
+  const window_info = space_option.rows[0]?.data?.windows;
 
   for (let data of content.rows) {
-    let target_window
-    let windows
-    let split
+    let target_window;
+    let windows;
+    let split;
 
-    Object.keys(window_info).forEach(windowContentIndex => {
-        // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
-        if(window_info[windowContentIndex].space_content_id === data.space_content_id)split = true
-        else {
-            target_window = windowContentIndex
-            windows = {
-                [0]:{
-                    ratio : 1,
-                    space_content_id : window_info[windowContentIndex].space_content_id
-                }
-            }
-        }
-    })
+    Object.keys(window_info).forEach((windowContentIndex) => {
+      // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
+      if (
+        window_info[windowContentIndex].space_content_id ===
+        data.space_content_id
+      )
+        split = true;
+      else {
+        target_window = windowContentIndex;
+        windows = {
+          [0]: {
+            ratio: 1,
+            space_content_id: window_info[windowContentIndex].space_content_id,
+          },
+        };
+      }
+    });
 
     if (split) {
-    const windowData = {
-        active_window:0,
+      const windowData = {
+        active_window: 0,
         target_window,
-        windows
-    }
-      removeSpaceWindowInfo(space_id, windowData)
+        windows,
+      };
+      removeSpaceWindowInfo(space_id, windowData);
       break;
     }
   }
@@ -217,16 +221,18 @@ const addSpaceWindowInfo = async (space_id, data) => {
     let windows = space_option.rows[0]?.data.windows;
     for (let key of Object.keys(data.windows)) {
       windows[key] = {
-        space_content_id: space_option.rows[0]?.data.windows[key]?.space_content_id ? space_option.rows[0]?.data.windows[key].space_content_id : null,
+        space_content_id: space_option.rows[0]?.data.windows[key]
+          ?.space_content_id
+          ? space_option.rows[0]?.data.windows[key].space_content_id
+          : null,
         ratio: data.windows[key].ratio,
       };
-
     }
- 
+
     let windowInfoOption = {
       ...space_option.rows[0]?.data,
-      active_window : data.active_window,
-      target_window : data.target_window,
+      active_window: data.active_window,
+      target_window: data.target_window,
       windows: windows,
     };
 
@@ -288,15 +294,17 @@ const swapSpaceWindowInfo = async (space_id, data) => {
     );
     let windows = space_option.rows[0]?.data.windows;
     for (let key of Object.keys(data)) {
-        windows[key] = {
-          ...space_option.rows[0]?.data.windows[key],
-          space_content_id: data[key].space_content_id,
-        };
-      }
+      windows[key] = {
+        ...space_option.rows[0]?.data.windows[key],
+        space_content_id: data[key].space_content_id,
+        ratio: data[key].ratio,
+      };
+    }
 
     let windowInfoOption = {
-        ...space_option.rows[0]?.data,
-        windows: windows,
+      ...space_option.rows[0]?.data,
+      active_window: data.active_window,
+      windows: windows,
     };
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
@@ -338,5 +346,5 @@ module.exports = {
   removeSpaceWindowInfo,
   resizeSpaceWindowInfo,
   activateSpaceWindowInfo,
-  swapSpaceWindowInfo
+  swapSpaceWindowInfo,
 };
