@@ -108,10 +108,10 @@ const Space = props => {
     }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
-        if(!windowInfo?.ratio)return
-        if (Object.keys(windowInfo?.ratio).length >= 2 ) {
+        if (!windowInfo?.ratio) return;
+        if (Object.keys(windowInfo?.ratio).length >= 2) {
             setIsSplitView(true);
-        } else setIsSplitView(false)
+        } else setIsSplitView(false);
     }, [windowInfo?.ratio]);
 
     const soundButtonStyle = value => ({
@@ -505,48 +505,54 @@ const Space = props => {
 
     const renderContentContainer = () => {
         const contentOpenButton = (
-            <button
-                className={
-                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
-                }
-                onClick={() => {
-                    handleContentOpen();
-                    dispatch(resetSpaceSelectedNote());
-                }}
-            >
-                <CloudIcon size={24} color={'#000000'} />
-                {isContentList || isVideoChapterOpen ? (
-                    <label className="Caption1">Open Content</label>
-                ) : null}
-            </button>
+            <StyledToolTip title={'Open Content'} arrow>
+                <button
+                    className={
+                        'OptionButton ' +
+                        (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                    }
+                    onClick={() => {
+                        handleContentOpen();
+                        dispatch(resetSpaceSelectedNote());
+                    }}
+                >
+                    <CloudIcon size={24} color={'#000000'} />
+                    {isContentList || isVideoChapterOpen ? (
+                        <label className="Caption1">Open Content</label>
+                    ) : null}
+                </button>
+            </StyledToolTip>
         );
         const camOpenButton = (
-            <button
-                className={
-                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
-                }
-                onClick={() => {
-                    requestPermissionSafari();
-                    handleOpenShareVideoSteam(true);
-                    dispatch(resetSpaceSelectedNote());
-                }}
-            >
-                {isMobile ? (
-                    <>
-                        <Cam size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Camera</label>
-                        ) : null}
-                    </>
-                ) : (
-                    <>
-                        <ScreenShare size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Screen Share</label>
-                        ) : null}
-                    </>
-                )}
-            </button>
+            <StyledToolTip title={'Screen Share'} arrow>
+                <button
+                    className={
+                        'OptionButton ' +
+                        (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                    }
+                    onClick={() => {
+                        requestPermissionSafari();
+                        handleOpenShareVideoSteam(true);
+                        dispatch(resetSpaceSelectedNote());
+                    }}
+                >
+                    {isMobile ? (
+                        <>
+                            <Cam size={24} color={'#000000'} />
+                            {isContentList || isVideoChapterOpen ? (
+                                <label className="Caption1">Camera</label>
+                            ) : null}
+                        </>
+                    ) : (
+                        <>
+                            <ScreenShare size={24} color={'#000000'} />
+                            {isContentList || isVideoChapterOpen ? (
+                                <label className="Caption1">Screen Share</label>
+                            ) : null}
+                        </>
+                    )}
+                </button>
+            </StyledToolTip>
         );
         let result = [];
         result.push(
@@ -608,10 +614,10 @@ const Space = props => {
 
     const renderFollowButton = () => {
         let result = [];
-        
+
         const content = space.contents.find(element => {
-  
-            return element.info.id === space.active_content});
+            return element.info.id === space.active_content;
+        });
         if (
             content &&
             space.controller !== currentUser.data.id &&
@@ -660,9 +666,8 @@ const Space = props => {
 
     const renderRightSideToolList = () => {
         const contentType = space.contents.find(element => {
- 
-            return element?.info?.id === space.active_content})
-            ?.info?.type;
+            return element?.info?.id === space.active_content;
+        })?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div
@@ -682,9 +687,11 @@ const Space = props => {
                             activeColor={'#2D3E60'}
                             icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                             isNotification={spaceChat.isNew}
+                            title={'Chat'}
                         />
                         {
                             <SideToolButton
+                                title={'Note'}
                                 key={`note_icon`}
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
@@ -719,9 +726,9 @@ const Space = props => {
                         }
                         {
                             <SideToolButton
+                                title="Qiuck Capture"
                                 key={`qc_icon`}
                                 onClick={() => {
-                          
                                     if (!isQuickCapturing.current) {
                                         handleChangeQuickcapture(true);
                                         isQuickCapturing.current = true;
@@ -845,83 +852,101 @@ const Space = props => {
                 <div className="SpaceContainer">
                     <div className="TopBarContainer">
                         <div className="LeftContainer">
-                            <button
-                                className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
-                                onClick={handleContentListOpen}
-                                disabled={isSplitView && space.controller !== currentUser.data.id}
-                            >
-                                {isContentList ? (
-                                    <SidebarLeftIcon size={32} color={'#2D3E60'} />
-                                ) : (
-                                    <SidebarRightIcon size={32} color={'#2D3E60'} />
-                                )}
-                            </button>
+                            <StyledToolTip title="Content List" arrow>
+                                <button
+                                    className={
+                                        'SideButton ' + (isContentList ? 'SideButtonOn' : '')
+                                    }
+                                    onClick={handleContentListOpen}
+                                    disabled={
+                                        isSplitView && space.controller !== currentUser.data.id
+                                    }
+                                >
+                                    {isContentList ? (
+                                        <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                                    ) : (
+                                        <SidebarRightIcon size={32} color={'#2D3E60'} />
+                                    )}
+                                </button>
+                            </StyledToolTip>
+
                             <div className="SpaceInfoBox">
                                 <StyledTooltipItem
                                     value={space.info.title}
                                     className="ButtonText1 SpaceTitle "
                                 />
-                                <button
-                                    className="Body2 AttendeesButton"
-                                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                                >
-                                    {space.attendees &&
-                                        (Object.keys(space.attendees).length === 1
-                                            ? '1 Participant'
-                                            : `${
-                                                  Object.keys(space.attendees).length
-                                              } Participants`)}
-                                    <ChevronRightIcon size={16} color="#4C4C4C" />
-                                </button>
+                                <StyledToolTip title={'Participants'} arrow>
+                                    <button
+                                        className="Body2 AttendeesButton"
+                                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                                    >
+                                        {space.attendees &&
+                                            (Object.keys(space.attendees).length === 1
+                                                ? '1 Participant'
+                                                : `${
+                                                      Object.keys(space.attendees).length
+                                                  } Participants`)}
+                                        <ChevronRightIcon size={16} color="#4C4C4C" />
+                                    </button>
+                                </StyledToolTip>
                             </div>
                         </div>
                         <div className="RightContainer">
-                            <button
-                                className="SpaceControlButton"
-                                onClick={handleTakeControlClick}
-                                disabled={space.controller === currentUser.data.id}
-                            >
-                                <span className="ButtonText2">Control</span>
-                            </button>
+                            <StyledToolTip title="Control" arrow>
+                                <button
+                                    className="SpaceControlButton"
+                                    onClick={handleTakeControlClick}
+                                    disabled={space.controller === currentUser.data.id}
+                                >
+                                    <span className="ButtonText2">Control</span>
+                                </button>
+                            </StyledToolTip>
+
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
-                                <button
-                                    style={soundButtonStyle(isSound)}
-                                    onClick={() => {
-                                        dispatch(updateSpaceLocalDevice(!isSound));
-                                        setIsSound(!isSound);
-                                    }}
-                                >
-                                    <span className="SoundIcon">
-                                        {isSound ? (
-                                            <Speaker color="#49D63D" size={24} />
-                                        ) : (
-                                            <SpeakerDisabled color="#FF0000" size={24} />
-                                        )}
-                                    </span>
-                                </button>
-                                <button
-                                    style={soundButtonStyle(!isMute)}
-                                    onClick={() => handleMicClick(!isMute)}
-                                >
-                                    <span className="SoundIcon">
-                                        {!isMute ? (
-                                            <Microphone color="#49D63D" size={24} />
-                                        ) : (
-                                            <MicrophoneDisabled color="#FF0000" size={24} />
-                                        )}
-                                    </span>
-                                </button>
+                                <StyledToolTip title="Speaker" arrow>
+                                    <button
+                                        style={soundButtonStyle(isSound)}
+                                        onClick={() => {
+                                            dispatch(updateSpaceLocalDevice(!isSound));
+                                            setIsSound(!isSound);
+                                        }}
+                                    >
+                                        <span className="SoundIcon">
+                                            {isSound ? (
+                                                <Speaker color="#49D63D" size={24} />
+                                            ) : (
+                                                <SpeakerDisabled color="#FF0000" size={24} />
+                                            )}
+                                        </span>
+                                    </button>
+                                </StyledToolTip>
+                                <StyledToolTip title="Mic" arrow>
+                                    <button
+                                        style={soundButtonStyle(!isMute)}
+                                        onClick={() => handleMicClick(!isMute)}
+                                    >
+                                        <span className="SoundIcon">
+                                            {!isMute ? (
+                                                <Microphone color="#49D63D" size={24} />
+                                            ) : (
+                                                <MicrophoneDisabled color="#FF0000" size={24} />
+                                            )}
+                                        </span>
+                                    </button>
+                                </StyledToolTip>
                             </div>
-                            <div className="ExitContainer">
-                                <Leave
-                                    onClick={toggleExitModal}
-                                    BGColor={'#F2F2F2'}
-                                    iconColor={'#4C4C4C'}
-                                    hoverIconColor={'#FFFFFF'}
-                                    hoverBGColor={'#E12046'}
-                                />
-                            </div>
+                            <StyledToolTip title={'Exit'} arrow>
+                                <div className="ExitContainer">
+                                    <Leave
+                                        onClick={toggleExitModal}
+                                        BGColor={'#F2F2F2'}
+                                        iconColor={'#4C4C4C'}
+                                        hoverIconColor={'#FFFFFF'}
+                                        hoverBGColor={'#E12046'}
+                                    />
+                                </div>
+                            </StyledToolTip>
                         </div>
                     </div>
 
