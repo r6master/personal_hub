@@ -755,7 +755,7 @@
 /* End Rename Modal */
 
 /*Upload Content Modal*/
-.UploadContentModal {
+.ContentCUModal {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -849,6 +849,16 @@
     display: flex;
     margin-left: auto;
     cursor: pointer;
+}
+
+.ChapterFileBox {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    gap: .5rem;
 }
 
 .InfoBox {
@@ -1008,11 +1018,10 @@
 
 .AddInformationFileLayout {
     box-sizing: border-box;
-    width: 216px;
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 11px 16px;
+    padding: 8px 16px;
     background: #FFFFFF;
 }
 
@@ -1021,11 +1030,15 @@
     flex-direction: row;
     gap: 16px;
     align-items: center;
-    width: 216px;
 
     color: #000000;
     white-space: nowrap;
     cursor: pointer;
+}
+
+.AddInformationFileLayout .InfoButtonDisabled {
+    color: #B8BEC5;
+    cursor: default;
 }
 
 

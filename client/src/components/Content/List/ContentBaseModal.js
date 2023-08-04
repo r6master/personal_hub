@@ -64,6 +64,7 @@ const ContentBaseModal = props => {
         name: '',
         size: '',
     });
+    const [isChapterDisabled, setIsChapterDisabled] = React.useState(false);
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
@@ -115,7 +116,7 @@ const ContentBaseModal = props => {
         const { privacy_level, title, size, type, blob } = contentData;
         if (updateValues) {
             if (privacy_level && title && size && type) {
-                if (isUpdateInitialize) {
+                if (isUpdateInitialize && !isChapterDisabled) {
                     setIsUploadDisabled(false);
                 } else {
                     setIsUploadDisabled(true);
@@ -405,7 +406,6 @@ const ContentBaseModal = props => {
     };
 
     const handleParseJsonFile = async event => {
-        setIsUploadDisabled(true);
         try {
             if (!contentData.blob && !updateValues) {
                 setNotificationStatus({
@@ -492,11 +492,15 @@ const ContentBaseModal = props => {
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                     setIsUploadDisabled(false);
+                    setIsChapterDisabled(false);
+                    event.target.value = '';
                 }, 300);
             } else {
                 setIsJsonValid(false);
                 setNotificationStatus({ open: true, success: false, text: 'Error!' });
                 setIsUploadDisabled(false);
+                setIsChapterDisabled(false);
+                event.target.value = '';
             }
         } catch (e) {
             setNotificationStatus({ open: true, success: false, text: 'Failed' });
@@ -853,29 +857,43 @@ const ContentBaseModal = props => {
                         </>
                     )}
                 </div>
-            ) : (
-                <div className="AddInformationFileLayout BoxStyle">
-                    <label className="ButtonText4 AddInformationButton" htmlFor="input-file">
-                        <UploadFileIcon color={'#000000'} size="24" />
-                        Add information file
-                    </label>
-                    <input
-                        type="file"
-                        id="input-file"
-                        style={{ display: 'none' }}
-                        accept={'.txt, .json'}
-                        onChange={handleParseJsonFile}
-                    />
-                </div>
-            )}
+            ) : null}
+        </div>
+    );
+
+    const renderChapterButton = (
+        <div className="AddInformationFileLayout BoxStyle">
+            <label className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')} htmlFor={isChapterDisabled ? "" : "input-file"}>
+                <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
+                {infoFile.name && infoFile.size ? 'Replace Chapter Information' : 'Add Chapter Information'}
+            </label>
+            <input
+                type="file"
+                id="input-file"
+                style={{ display: 'none' }}
+                accept={'.txt, .json'}
+                onChange={(e) => {
+                    setIsUploadDisabled(true);
+                    setIsChapterDisabled(true);
+                    if (infoFile.name || infoFile.size) {
+                        setInfoFile({ name: '', size: '' });
+                        setInfoFileProgress(0);
+                        setContentData({...contentData, chapters: null})
+                    }
+                    handleParseJsonFile(e);
+                }}
+            />
         </div>
     );
 
     const renderFileInfo = (
         <>
             <label className="Body2">File</label>
-            <div className="FileType">
-                <span className="ButtonText4">{getFileTypeText()}</span>
+            <div className="ChapterFileBox">
+                <div className="FileType">
+                    <span className="ButtonText4">{getFileTypeText()}</span>
+                </div>
+                {contentData?.type === 'video' ? renderChapterButton : null}
             </div>
             <div className="FileInfo">
                 <div className="FileIcon">
@@ -1075,38 +1093,51 @@ const ContentBaseModal = props => {
 
     const renderActionContent = (
         <ButtonFrame
-         onClick={handleUpload}
-         text={confirmButtonText}
-         disabled={isUploadDisabled}
+            onClick={handleUpload}
+            text={confirmButtonText}
+            disabled={isUploadDisabled}
          // width={'164px'}
          // height={'48px'}
         />
-     )
+    )
+    
+    const renderUploadModalContent = (
+        <div className="ContentCUModal">
+        {fileName ? (
+            <div className="InfoBox">{renderFileInfo}</div>
+        ) : (
+            <div className="InfoBox">
+                <label className="Body2">File</label>
+                <div className="SelectFileBox"> {renderFileSelectBox}</div>
+            </div>
+        )}
+        <div className="InfoBox">{renderTitleInput}</div>
+        <div className="InfoBox">{renderDescriptionInput}</div>
+        <div className="InfoBox">{renderPrivacyLevel}</div>
+        <div className="InfoBox">{renderVersionInputBox}</div>
+        {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+            <div className="InfoBox"> {renderThumbnailBox()}</div>
+        ) : null}
+    </div>
+    )
 
-    const renderModalContent = (
-        <div className="UploadContentModal">
-            {updateValues ? (
-                <div>
+    const renderUpdateModalContent = (
+        <div className="ContentCUModal">
+            <div>
+                <div className="ChapterFileBox">
                     <div>
                         <span className="Body2">Type : </span>
                         <span className="ButtonText4">{getFileTypeText()}</span>
                     </div>
-                    {contentData?.type === 'video' ? renderVideoOptions : null}
+                    {contentData?.type === 'video' ? renderChapterButton : null}
                 </div>
-            ) : fileName ? (
-                <div className="InfoBox">{renderFileInfo}</div>
-            ) : (
-                <div className="InfoBox">
-                    <label className="Body2">File</label>
-                    <div className="SelectFileBox"> {renderFileSelectBox}</div>
-                </div>
-            )}
+                {contentData?.type === 'video' ? renderVideoOptions : null}
+            </div>
             <div className="InfoBox">{renderTitleInput}</div>
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
             <div className="InfoBox">{renderVersionInputBox}</div>
-            {(contentData.blob && contentData.type && contentData.type !== 'image') ||
-            (updateValues && updateValues.type !== 'image' && updateValues.type !== 'note') ? (
+            {updateValues && updateValues.type !== 'image' && updateValues.type !== 'note' ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}
         </div>
@@ -1117,7 +1148,7 @@ const ContentBaseModal = props => {
             <BaseFrameModal
                 title={title}
                 // confirmButtonText={confirmButtonText}
-                contents={renderModalContent}
+                contents={updateValues ? renderUpdateModalContent : renderUploadModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
                 // isDisabled={isUploadDisabled}
