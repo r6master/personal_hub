@@ -5,8 +5,6 @@ import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-import * as ColorTypes from '../../Common/Style/ColorType';
-import BaseFrameButton from '../../Common/Button/BaseFrame';
 import Leave from '../../Common/Button/Leave';
 import Microphone from '../../Common/Icon/Microphone';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
@@ -22,9 +20,6 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-    notifyUpdateSplitContent,
-    notifyRemoveSplitContent,
-    socketDisconnect,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -40,7 +35,6 @@ import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
@@ -59,20 +53,17 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    removeSpaceSplitScreen,
-    setSocketConnectionStatus,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
-    let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
-
     const space = useSelector(state => state.space);
-    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
@@ -102,24 +93,26 @@ const Space = props => {
         text: '',
         progress: 0,
     });
-    const contentListRef = React.useRef(null);
-    const isQuickCapturing = React.useRef(null);
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
 
+    const contentListRef = React.useRef(null);
+    const isQuickCapturing = React.useRef(null);
+
     React.useEffect(() => {
-        fetchList(props.space_id);
+        if (!space.info.id) fetchList(props.space_id);
         return () => {
             dispatch(resetSpace());
         };
-    }, []);
+    }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
-        if (space.space_option?.split_screen) {
+        if(!windowInfo?.ratio)return
+        if (Object.keys(windowInfo?.ratio).length >= 2 ) {
             setIsSplitView(true);
-        }
-    }, [space.space_option]);
+        } else setIsSplitView(false)
+    }, [windowInfo?.ratio]);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -152,8 +145,6 @@ const Space = props => {
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
-        restAPIPingResult = [];
-
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
@@ -202,24 +193,42 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            if (result.space_option.split_screen) {
-                const splitScreen = result.space_option.split_screen;
-                let ratio = {};
-                let content = [];
-                for (let item of result.space_option.split_screen) {
-                    content.push({
-                        space_content_id: item.space_content_id,
-                        isActivated: item.isActivated,
-                    });
-                    ratio[item.space_content_id] = item.screen_ratio;
-                }
-                result.space_option = {
-                    ...result.space_option,
-                    split_screen: {
-                        ratio: ratio,
-                        content: content,
-                    },
+            const windows = result.space_option.window_info?.windows;
+            if (!windows || windows.length === 0) {
+                const target_window = 0;
+                const active_window = 0;
+                const ratio = {
+                    [0]: { ratio: 1 },
                 };
+
+                if (result.controller === currentUser.data.id) {
+                    result.space_option.window_info = {
+                        target_window,
+                        active_window,
+                        ratio,
+                    };
+                }
+            } else {
+                let contents = {};
+                let ratio = {};
+
+                for (let key of Object.keys(windows)) {
+                    if (windows[key].space_content_id)
+                        contents = {
+                            ...contents,
+                            [key]: windows[key].space_content_id,
+                        };
+
+                    if (windows[key].ratio)
+                        ratio = {
+                            ...ratio,
+                            [key]: windows[key].ratio,
+                        };
+                }
+
+                delete result.space_option.window_info.windows;
+                result.space_option.window_info.contents = contents;
+                result.space_option.window_info.ratio = ratio;
             }
 
             result.notes = {
@@ -231,15 +240,17 @@ const Space = props => {
             if (result.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
-            if (result.contents.length > 0 && !result.space_option?.split_screen) {
+
+            if (result.contents.length > 0 && Object.keys(windows).length < 2) {
                 let content = null;
                 if (result.active_content) {
                     content = result.contents.find(
                         element => element.info.id === result.active_content,
                     );
                 }
-                dispatch(setSpaceActivatedContent(content));
+                dispatch(setSpaceActivatedContent(content.info.id));
             }
+
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
@@ -305,7 +316,7 @@ const Space = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent(content.info.id);
+            notifyActivateContent(content.target_window, content.info.id);
         }
     };
 
@@ -441,38 +452,6 @@ const Space = props => {
         };
         dispatch(updateSpaceUser(user));
         setIsMute(value);
-    };
-
-    const handleContentCloseClick = async space_content_id => {
-        // 화면 분할 중인 콘텐츠를 닫을 때 처리
-        if (split_screen) {
-            const deletedSplitContent = split_screen?.content.find(splitContent => {
-                return space_content_id === splitContent.space_content_id;
-            });
-
-            if (deletedSplitContent) {
-                setIsSplitView(false);
-                dispatch(removeSpaceSplitScreen());
-                notifyRemoveSplitContent();
-            }
-        }
-
-        const candidateActiveContents = space.contents.filter(splitContent => {
-            return space_content_id !== splitContent.space_content_id;
-        });
-
-        notifyCloseContent(space_content_id);
-
-        if (candidateActiveContents[candidateActiveContents.length - 1]) {
-            notifyActivateContent(
-                candidateActiveContents[candidateActiveContents.length - 1].info.id,
-            );
-            dispatch(
-                setSpaceActivatedContent(
-                    candidateActiveContents[candidateActiveContents.length - 1],
-                ),
-            );
-        }
     };
 
     const handleExitSpace = async () => {
@@ -615,7 +594,6 @@ const Space = props => {
                                     <ContentListItem
                                         key={element.info.id}
                                         content={element}
-                                        onClick={handleContentCloseClick}
                                         isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
                                     />
@@ -630,7 +608,10 @@ const Space = props => {
 
     const renderFollowButton = () => {
         let result = [];
-        const content = space.contents.find(element => element.info.id === space.active_content);
+        
+        const content = space.contents.find(element => {
+  
+            return element.info.id === space.active_content});
         if (
             content &&
             space.controller !== currentUser.data.id &&
@@ -678,8 +659,10 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
-        const contentType = space.contents.find(element => element.info.id === space.active_content)
-            ?.info.type;
+        const contentType = space.contents.find(element => {
+ 
+            return element?.info?.id === space.active_content})
+            ?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div
@@ -738,6 +721,7 @@ const Space = props => {
                             <SideToolButton
                                 key={`qc_icon`}
                                 onClick={() => {
+                          
                                     if (!isQuickCapturing.current) {
                                         handleChangeQuickcapture(true);
                                         isQuickCapturing.current = true;
@@ -855,11 +839,6 @@ const Space = props => {
         }
     };
 
-    const handleSplitView = () => {
-        if (isNotes) setIsNotes(false);
-        setIsSplitView(!isSplitView);
-    };
-
     return (
         <>
             {space && space !== {} && (
@@ -974,7 +953,6 @@ const Space = props => {
                             isQuickCapture={isQuickCapture}
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
-                            isSplitView={isSplitView}
                             notificationStatus={notificationStatus}
                             isChat={isChat}
                             isContentList={isContentList}
@@ -982,10 +960,8 @@ const Space = props => {
                                 handleChangeQuickcapture(value);
                                 isQuickCapturing.current = false;
                             }}
-                            onSplitView={handleSplitView}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            setIsSplitView={setIsSplitView}
                             setNotificationStatus={setNotificationStatus}
                         />
 
@@ -999,7 +975,6 @@ const Space = props => {
                                 isComponentReset={isComponentReset}
                                 isQuickCapture={isQuickCapture}
                                 isNoteCapture={isNoteCapture}
-                                // setIsQuickCapture={handleChangeQuickcapture}
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}
@@ -1067,5 +1042,4 @@ const Space = props => {
         </>
     );
 };
-
 export default Space;

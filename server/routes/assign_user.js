@@ -135,7 +135,7 @@ module.exports = (app) => {
     let { company_id, user_id } = req.body;
 
     try {
-      const result = await query.delete_company_user(company_id, user_id);
+      const result = await query.delete_user_from_company(company_id, user_id);
       await query.delete_user_role_by_value(user_id);
       await query.remove_user_from_user_group_by_user_id(user_id);
 

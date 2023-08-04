@@ -43,6 +43,7 @@ const CompanyInformation = props => {
         time_from: null,
         time_to: null,
         is_logo_changed: false,
+        is_allow_onprem_function: null
     });
 
     React.useEffect(() => {
@@ -60,6 +61,7 @@ const CompanyInformation = props => {
             plan_id: company.plan_id,
             time_from: Date.parse(company.time_from),
             time_to: Date.parse(company.time_to),
+            is_allow_onprem_function: company.is_onprem
         });
     }, [company]);
 
@@ -107,6 +109,15 @@ const CompanyInformation = props => {
         });
         setIsSave(true);
     };
+
+    const handleOnPremFunction = event => {
+        setIsSave(true);
+        setValues({
+            ...values,
+            is_allow_onprem_function: event.target.checked,
+        });
+    };
+    
 
     const handleCancel = () => {
         onFetchCompany(company.id);
@@ -273,7 +284,7 @@ const CompanyInformation = props => {
                                                 handleDelete(manager.id);
                                             }}
                                         >
-                                            Delete User
+                                            Unassign Manager
                                         </a>
                                     </div>
                                 </div>
@@ -350,6 +361,14 @@ const CompanyInformation = props => {
                                     return setValues({ ...values, time_to: date }), setIsSave(true);
                                 }}
                             />
+                        </div>
+                        <div className='OnPrem'>
+                            <label >* Allow On-Premise Functions : </label>
+                            <input className="SingleCheck" 
+                                disabled={!isEdit || !isSystemAdmin} 
+                                type="checkbox" 
+                                checked={values.is_allow_onprem_function}
+                                onClick={handleOnPremFunction}/>
                         </div>
                     </div>
                 </div>

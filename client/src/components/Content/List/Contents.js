@@ -438,10 +438,10 @@ const Contents = props => {
         );
     };
 
-    const handleContentUploadClick = e => {
-        setIsUploadOption(!isUploadOption);
+    const handleContentUploadClick = async (e) => {
         setAnchorEl(e.currentTarget);
-        dispatch(fetchCurrentUserData());
+        await dispatch(await fetchCurrentUserData());
+        setIsUploadOption(!isUploadOption);
     };
 
     const handleContentUploadClose = () => {

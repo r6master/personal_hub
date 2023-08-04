@@ -178,6 +178,8 @@ div:has(.SpaceContainer) {
     justify-content: center;
     padding-top: 4px;
     cursor: pointer;
+    width: min-content;
+    align-self: center;
 }
 
 .RenderingViewer .ContentTab .ContentTabButton .MeatBall {
@@ -594,6 +596,14 @@ div:has(.SpaceContainer) {
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.ContentsContainer .ContainerOff .OnList {
+    animation: slideUp 300ms ease-in-out forwards;
+}
+
+.ContentsContainer .ContainerOff .OffList {
+    animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
 .ContentsContainer .ContentLeftOptionContainer .OffList {
@@ -2160,6 +2170,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .VideoViewerContainer .ChaptersLayout {
+    position: absolute;
     display: flex;
     width: 320px;
     height: 100%;

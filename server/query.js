@@ -31,8 +31,6 @@ const query = {
         }) RETURNING *`,
       [email, password, first_name, last_name]
     )},
-  delete_user_account: (id) =>
-    pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (
     id,
     first_name,
@@ -47,7 +45,7 @@ const query = {
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
-  remove_user_from_company: (id) =>
+  delete_user_account: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
   create_user_group: (user_id, group_id) =>
     pool.query(
@@ -92,7 +90,8 @@ const query = {
             u.manager_count,
             COALESCE(u.user_count, 0) as user_count,
             c.time_from,
-            c.time_to
+            c.time_to,
+            c.is_onprem
       FROM   company AS c
             LEFT OUTER JOIN PLAN AS p
                     ON c.plan_id = p.id
@@ -143,8 +142,9 @@ const query = {
                     c.time_from,
                     c.time_to,
                     COALESCE(u.user_count, 0) as user_count,
-                    c.logo_url
-                FROM   company AS c
+                    c.logo_url,
+                    c.is_onprem
+                FROM company AS c
                     LEFT OUTER JOIN PLAN AS p
                             ON c.plan_id = p.id
                     LEFT OUTER JOIN (SELECT company_id,
@@ -1011,6 +1011,7 @@ const query = {
         INNER JOIN content_type AS ct ON r. "type" = ct.id
       WHERE
         sc.bundle_id = $1
+      ORDER BY sequence asc
       `,
       [id]
     ),
@@ -1235,14 +1236,15 @@ const query = {
     logo_url,
     plan_id,
     time_from,
-    time_to
+    time_to,
+    is_allow_onprem_function
   ) =>
     pool.query(
       `UPDATE company as c
-       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7
+       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7, is_onprem=$8
        WHERE c.id = $1
        returning *`,
-      [company_id, name, description, logo_url, plan_id, time_from, time_to]
+      [company_id, name, description, logo_url, plan_id, time_from, time_to, is_allow_onprem_function]
     ),
   create_guide: ({
     type,
@@ -1865,26 +1867,29 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `SELECT GP.*
-        FROM user_group AS UG
-        JOIN (
-            WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
-                        SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
-                        FROM groups AS GR
-                        WHERE GR.parent_id IS NULL
-                    
-                        UNION ALL
-                        
-                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || ' | ' || GR.name::TEXT) 
-                        FROM nodes_cte AS ND, groups AS GR
-                        WHERE GR.parent_id = ND.id
-            )
-            SELECT * FROM nodes_cte AS PT
-        ) AS GP
-            ON GP.id = UG.group_id
-        WHERE user_id = $1
-        ORDER BY GP.path;        
-        `,
+      `WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+      as (
+        --START_QUERY
+        select id, name, parent_id, 1
+        from groups
+        where 1=1
+        and id IN (
+          SELECT group_id 
+          FROM user_group
+          WHERE user_id = $1
+          )
+        
+        union
+        
+        --REPEAT_QUERY
+        select d.id, d.name, d.parent_id, fd.DEPTH+1
+        from find_group fd
+        INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
+      )
+      --VIEW_QUERY
+      select *
+      from find_group
+    `,
       [user_id]
     );
   },
@@ -3353,7 +3358,7 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name, is_onprem
         FROM
         (
           SELECT 
@@ -3364,7 +3369,8 @@ const query = {
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
             C.name AS company_name,
-            R.name AS role_name
+            R.name AS role_name,
+            C.is_onprem
           FROM users AS US
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
@@ -3416,7 +3422,7 @@ const query = {
         `,
       [company_id, user_id]
     ),
-  delete_company_user: (company_id, user_id) =>
+  delete_user_from_company: (company_id, user_id) =>
     pool.query(
       `
         UPDATE users
@@ -4369,6 +4375,7 @@ const query = {
               INNER JOIN content_type AS ct
                       ON r."type" = ct.id
         WHERE  sc.bundle_id = $1 
+        ORDER BY sequence asc
           `,
       [bundle_id]
     ),
@@ -4506,15 +4513,16 @@ const query = {
     );
   },
 
-  insert_sub_content: (bundle_id, resource_id, description) => {
+  insert_sub_content: (bundle_id, resource_id, description, sequence) => {
     return pool.query(
       `
-      INSERT INTO sub_content (bundle_id, resource_id, description)
+      INSERT INTO sub_content (bundle_id, resource_id, description, sequence)
        SELECT $1 as bundle_id,
               $2 as resource_id,
-              $3 as description
+              $3 as description,
+              $4 as sequence
       `,
-      [bundle_id, resource_id, description]
+      [bundle_id, resource_id, description, sequence]
     );
   },
 
@@ -4847,6 +4855,13 @@ const query = {
     return pool.query(
       `select space_id, type, data from space_option where space_id=$1`,
       [space_id]
+    );
+  },
+
+  get_space_option_by_type: (space_id, type) => {
+    return pool.query(
+      `select space_id, type, data from space_option where space_id=$1 and type=$2`,
+      [space_id, type]
     );
   },
 
