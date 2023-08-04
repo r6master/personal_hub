@@ -32,7 +32,7 @@ const THUMBNAIL_HEIGHT = 360;
 const isCustom = true;
 
 const ContentBaseModal = props => {
-    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, values } = props;
+    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateValues } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -92,28 +92,28 @@ const ContentBaseModal = props => {
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
 
     React.useEffect(() => {
-        if (isOpen && !values) {
+        if (isOpen && !updateValues) {
             initModal();
         }
     }, [isOpen]);
 
     React.useEffect(() => {
-        if (values) {
-            let privacyLevelItem = privacyLevelItemList.find(el => el.name == values.privacy_level.toLowerCase());
+        if (updateValues) {
+            let privacyLevelItem = privacyLevelItemList.find(el => el.name == updateValues.privacy_level.toLowerCase());
             setContentData({
                 ...contentData,
-                ...values,
+                ...updateValues,
                 privacy_level : privacyLevelItem.type,
                 privacy_level_description : privacyLevelItem.description,
             });
-            setFileName(values.title);
-            setThumbnailSrc(values.thumbnail_url);
+            setFileName(updateValues.title);
+            setThumbnailSrc(updateValues.thumbnail_url);
         }
-    }, [values])
+    }, [updateValues])
 
     React.useEffect(() => {
         const { privacy_level, title, size, type, blob } = contentData;
-        if (values) {
+        if (updateValues) {
             if (privacy_level && title && size && type) {
                 if (isUpdateInitialize) {
                     setIsUploadDisabled(false);
@@ -130,7 +130,7 @@ const ContentBaseModal = props => {
             }
         }
 
-        if (blob || values) {
+        if (blob || updateValues) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -138,7 +138,7 @@ const ContentBaseModal = props => {
     }, [contentData]);
 
     React.useEffect(() => {
-        if (contentData.type !== '' && !values) {
+        if (contentData.type !== '' && !updateValues) {
             setFileSelectDisabled(false);
             resetFileData();
         }
@@ -407,7 +407,7 @@ const ContentBaseModal = props => {
     const handleParseJsonFile = async event => {
         setIsUploadDisabled(true);
         try {
-            if (!contentData.blob && !values) {
+            if (!contentData.blob && !updateValues) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -470,10 +470,10 @@ const ContentBaseModal = props => {
 
                     let a = chapters[i].timestamp.split(':');
                     let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
-                    if (values && !contentData.blob) {
-                        let file = await fetch(values.url);
+                    if (updateValues && !contentData.blob) {
+                        let file = await fetch(updateValues.url);
                         let blob = await file.blob();
-                        blob.name = values.title;
+                        blob.name = updateValues.title;
                         await getVideoThumbnail(blob, seconds).then(data => {
                             chapters[i].thumbnail_file = data;
                         });
@@ -513,7 +513,7 @@ const ContentBaseModal = props => {
     };
 
     const uploadImg = async () => {
-        if (values && !contentData.blob) {
+        if (updateValues && !contentData.blob) {
             onConfirm(contentData);
         } else {
             await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
@@ -1085,7 +1085,7 @@ const ContentBaseModal = props => {
 
     const renderModalContent = (
         <div className="UploadContentModal">
-            {values ? (
+            {updateValues ? (
                 <div>
                     <div>
                         <span className="Body2">Type : </span>
@@ -1106,7 +1106,7 @@ const ContentBaseModal = props => {
             <div className="InfoBox">{renderPrivacyLevel}</div>
             <div className="InfoBox">{renderVersionInputBox}</div>
             {(contentData.blob && contentData.type && contentData.type !== 'image') ||
-            (values && values.type !== 'image' && values.type !== 'note') ? (
+            (updateValues && updateValues.type !== 'image' && updateValues.type !== 'note') ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}
         </div>

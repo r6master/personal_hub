@@ -162,7 +162,7 @@ const ContentTable = props => {
         ) {
             result.push({
                 title: <span className="Body1">Update</span>,
-                onClick: () => setContentUpdateStatus({isOpen: true, content : content}),
+                onClick: () => setContentUpdateStatus({isOpen: true, contentID : content.id}),
             })
             result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
