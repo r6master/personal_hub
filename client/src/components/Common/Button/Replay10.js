@@ -12,14 +12,19 @@ const Replay10 = props => {
 
     return (
         <IconButton
-        className={props.ButtonStyle}
-            style={
-                BGIconImageButtonStyle(props.BGColor, props.iconColor)
-            }
+        sx={{
+            width: '50px',
+            height: '50px',
+            color: '#FFFFFF'
+        }}
             onClick={handleClick}
             component="span"
         >
-            <Replay10Icon />
+            <Replay10Icon sx={{
+                width: '50px',
+                height: '50px',
+                color: '#FFFFFF'
+            }}/>
         </IconButton>
     );
 };

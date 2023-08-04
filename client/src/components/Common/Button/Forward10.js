@@ -1,8 +1,6 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
-import {
-    BGIconImageButtonStyle
-} from '../Style/CommonComponentStyle';
+import { BGIconImageButtonStyle } from '../Style/CommonComponentStyle';
 import Forward10Icon from '@mui/icons-material/Forward10';
 
 const Forward10 = props => {
@@ -12,14 +10,19 @@ const Forward10 = props => {
 
     return (
         <IconButton
-        className={props.ButtonStyle}
-            style={
-                BGIconImageButtonStyle(props.BGColor, props.iconColor)
-            }
+            sx={{
+                width: '50px',
+                height: '50px',
+                color: '#FFFFFF'
+            }}
             onClick={handleClick}
             component="span"
         >
-            <Forward10Icon />
+            <Forward10Icon sx={{
+                width: '50px',
+                height: '50px',
+                color: '#FFFFFF'
+            }}/>
         </IconButton>
     );
 };
