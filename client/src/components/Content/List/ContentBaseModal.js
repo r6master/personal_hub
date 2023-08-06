@@ -403,6 +403,7 @@ const ContentBaseModal = props => {
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
+        setIsChapterDisabled(false);
     };
 
     const handleParseJsonFile = async event => {
