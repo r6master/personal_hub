@@ -878,12 +878,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case WINDOW_SWAP: {
             let contents = state.space_option.window_info.contents;
-
-            for (let i of Object.keys(payload)) {
+            let ratio
+            for (let i of Object.keys(payload.windows)) {
                 contents = {
                     ...contents,
-                    [i]: payload[i].space_content_id,
+                    [i]: payload.windows[i].space_content_id,
                 };
+
+                ratio = {
+                    [i] : payload.windows[i].ratio
+                }
             }
 
             return {
@@ -891,8 +895,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
+                        active_window: payload.active_window,
                         contents: contents,
                     },
+                    ratio 
+                    
                 },
             };
         }

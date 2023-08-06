@@ -293,11 +293,11 @@ const swapSpaceWindowInfo = async (space_id, data) => {
       'window_info'
     );
     let windows = space_option.rows[0]?.data.windows;
-    for (let key of Object.keys(data)) {
+    for (let key of Object.keys(data.windows)) {
       windows[key] = {
         ...space_option.rows[0]?.data.windows[key],
-        space_content_id: data[key].space_content_id,
-        ratio: data[key].ratio,
+        space_content_id: data.windows[key].space_content_id,
+        ratio: data.windows[key].ratio,
       };
     }
 

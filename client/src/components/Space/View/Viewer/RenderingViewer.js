@@ -23,6 +23,7 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const RenderingViewer = props => {
     const {
@@ -519,11 +520,17 @@ const RenderingViewer = props => {
     };
 
     const handleScreenSwitch = () => {
+        const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
+        let activeWindow = currentActiveWindow === 1 ? 0 : 1
         const windows = {
-            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null },
-            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null },
+            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
+                   ratio: windowInfo.ratio[1] 
+                },
+            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null,
+                   ratio: windowInfo.ratio[0] 
+                },
         };
-        notifyWindowSwap(windows);
+        notifyWindowSwap(activeWindow, windows);
         setContentTabMenuAnchor(false);
     };
 
