@@ -96,6 +96,7 @@ const Space = props => {
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
+    const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
 
     const contentListRef = React.useRef(null);
     const isQuickCapturing = React.useRef(null);
@@ -1032,13 +1033,22 @@ const Space = props => {
                     buttonText2="Leave"
                     isOpen={isExit}
                     buttonCount={3}
-                    onClick1={handleEndSpace}
+                    onClick1={() => setIsEndConfirmOpen(true)}
                     onClick2={() => {
                         handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />
             )}
+            <MessageBox
+                isOpen={isEndConfirmOpen}
+                title="Notice"
+                description="This will end the space for everyone. Are you sure?"
+                buttonCount={2}
+                onCancel={() => setIsEndConfirmOpen(false)}
+                onClick={handleEndSpace}
+                buttonText1="OK"
+            />
         </>
     );
 };
