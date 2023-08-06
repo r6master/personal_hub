@@ -9,6 +9,7 @@ import { contentTapMenuStyle } from '../../Style/SpaceStyle';
 import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
+import { StyledToolTip } from '../../../Common/Style/CommonComponentStyle';
 import {
     notifyWindowActivate,
     notifyWindowAdd,
@@ -56,7 +57,7 @@ const RenderingViewer = props => {
     const contentsLength = React.useRef();
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
-    const targetTabButton = React.useRef()
+    const targetTabButton = React.useRef();
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -102,7 +103,7 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
-        if(!windowInfo?.contents)return
+        if (!windowInfo?.contents) return;
         if (Object.keys(windowInfo.contents).length > 0) applySplitStatusChange();
     }, [windowInfo && windowInfo.ratio, windowInfo && windowInfo.contents]);
 
@@ -114,10 +115,10 @@ const RenderingViewer = props => {
         }
     }, [space && space.controller]);
 
-    const handleClickWindow = (content) => { 
-        if(space.controller !== currentUser.id)return
-        if(content?.info?.id === space.active_content) return
-        if(Object.keys(windowInfo?.ratio).length === 1)return
+    const handleClickWindow = content => {
+        if (space.controller !== currentUser.id) return;
+        if (content?.info?.id === space.active_content) return;
+        if (Object.keys(windowInfo?.ratio).length === 1) return;
         for (let key of Object.keys(windowInfo?.contents)) {
             if (windowInfo.contents[key] === content.info.id) {
                 notifyWindowActivate(key);
@@ -125,10 +126,9 @@ const RenderingViewer = props => {
                 return;
             }
         }
-    }
+    };
 
     const renderTabTitle = content => {
-       
         if (content) {
             return (
                 <div
@@ -137,87 +137,91 @@ const RenderingViewer = props => {
                             ? 'ContentTab'
                             : 'ContentTab TabDisabled'
                     }
-                    onClick={()=>{handleClickWindow(content)}}
+                    onClick={() => {
+                        handleClickWindow(content);
+                    }}
                 >
                     {space.controller === currentUser.id ? (
-                        <div
-                            className={`ContentTabButton`}
-                            onMouseDown={e => {
-                              
-                                e.stopPropagation();
-                                targetTabButton.current = content.info.id;
-                                setContentTabMenuAnchor(e.currentTarget);
-                            }}
-                        >
-                            <button
-                                className={
-                                    isContentTabMenuOpen ? 'MeatBall MeatBallActivate' : 'MeatBall'
-                                }
+                        <StyledToolTip title={'Split Option'} arrow>
+                            <div
+                                className={`ContentTabButton`}
+                                onMouseDown={e => {
+                                    e.stopPropagation();
+                                    targetTabButton.current = content.info.id;
+                                    setContentTabMenuAnchor(e.currentTarget);
+                                }}
                             >
-                                <MeatBallsMenu color={'#E6E6E6'} />
-                            </button>
-                        </div>
+                                <button
+                                    className={
+                                        isContentTabMenuOpen
+                                            ? 'MeatBall MeatBallActivate'
+                                            : 'MeatBall'
+                                    }
+                                >
+                                    <MeatBallsMenu color={'#E6E6E6'} />
+                                </button>
+                            </div>
+                        </StyledToolTip>
                     ) : (
                         <div style={{ height: '24px' }}></div>
                     )}
-{
-                    <Popover
-                        open={isContentTabMenuOpen && targetTabButton.current === content.info.id}
-                        anchorEl={contentTabMenuAnchor}
-                        PaperProps={{
-                            sx: contentTapMenuStyle,
-                        }}
-                        onClose={e => {
-                            e.stopPropagation();
+                    {
+                        <Popover
+                            open={
+                                isContentTabMenuOpen && targetTabButton.current === content.info.id
+                            }
+                            anchorEl={contentTabMenuAnchor}
+                            PaperProps={{
+                                sx: contentTapMenuStyle,
+                            }}
+                            onClose={e => {
+                                e.stopPropagation();
 
-        
-                            setContentTabMenuAnchor(null);
-                        }}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'center',
-                        }}
-                        transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'center',
-                        }}
-                    >
-                        {!isSplitModeLocal ? (
-                            <div
-                                className="ContentTabMenuButton"
-                                onClick={() => {
-                             
-                                    handleSplitScreen(true);
-                                    setContentTabMenuAnchor(null);
-                                }}
-                            >
-                                <SplitViewIcon />
-                                <span className="Body1">Split view</span>
-                            </div>
-                        ) : (
-                            <div className="ContentTabMenu">
-                                <div
-                                    className={`ContentTabMenuButton`}
-                                    onClick={handleScreenSwitch}
-                                >
-                                    <Switch />
-                                    <span className="Body1">Switch</span>
-                                </div>
+                                setContentTabMenuAnchor(null);
+                            }}
+                            anchorOrigin={{
+                                vertical: 'bottom',
+                                horizontal: 'center',
+                            }}
+                            transformOrigin={{
+                                vertical: 'top',
+                                horizontal: 'center',
+                            }}
+                        >
+                            {!isSplitModeLocal ? (
                                 <div
                                     className="ContentTabMenuButton"
-                                    onClick={e => {
-                                        if (e) e.stopPropagation();
-                                        handleSplitScreen(false, content.info.id);
+                                    onClick={() => {
+                                        handleSplitScreen(true);
+                                        setContentTabMenuAnchor(null);
                                     }}
                                 >
-                                    <EndSplit />
-                                    <span className="Body1">End Split</span>
-                          
+                                    <SplitViewIcon />
+                                    <span className="Body1">Split view</span>
                                 </div>
-               
-                            </div>
-                        )}
-                    </Popover>}
+                            ) : (
+                                <div className="ContentTabMenu">
+                                    <div
+                                        className={`ContentTabMenuButton`}
+                                        onClick={handleScreenSwitch}
+                                    >
+                                        <Switch />
+                                        <span className="Body1">Switch</span>
+                                    </div>
+                                    <div
+                                        className="ContentTabMenuButton"
+                                        onClick={e => {
+                                            if (e) e.stopPropagation();
+                                            handleSplitScreen(false, content.info.id);
+                                        }}
+                                    >
+                                        <EndSplit />
+                                        <span className="Body1">End Split</span>
+                                    </div>
+                                </div>
+                            )}
+                        </Popover>
+                    }
                     <span className="Body2 ContentTabTitle">
                         <ContentIcon type={content?.info.type} size={24} />
                         <label>{types.CONTENT_TITLE(content)}</label>
@@ -558,9 +562,9 @@ const RenderingViewer = props => {
 
             //set active window
             applyActiveWindow(isSplit);
-            setTimeout(()=>{
+            setTimeout(() => {
                 dispatch(setRearrangeStatus('completed'));
-            },10)
+            }, 10);
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
 
@@ -597,44 +601,46 @@ const RenderingViewer = props => {
         try {
             if (isSplit) {
                 const newWindow = {
-                    [0]: {  ratio: 0.5 },
+                    [0]: { ratio: 0.5 },
                     [1]: { ratio: 0.5 },
-                }
+                };
 
                 notifyWindowAdd(1, 1, newWindow);
-                notifyActivateContent(1 , null)
-                if(isControl){
-                    dispatch(setSpaceActivatedContent(null, 1))
+                notifyActivateContent(1, null);
+                if (isControl) {
+                    dispatch(setSpaceActivatedContent(null, 1));
                 }
             } else {
                 // End split
-            
+
                 let windows = {
                     [0]: {
                         ratio: 1,
                     },
                 };
                 let remaining_content_id = null;
-                let target_window 
+                let target_window;
                 for (let key of Object.keys(windowInfo.contents)) {
                     if (windowInfo.contents[key] !== content_id) {
                         remaining_content_id = windowInfo.contents[key];
-                    } else target_window = key
+                    } else target_window = key;
                 }
 
                 if (!remaining_content_id && space.contents.length > 0) {
                     remaining_content_id = space.contents[0].info.id;
                 }
 
-                if(remaining_content_id){
+                if (remaining_content_id) {
                     windows[0]['space_content_id'] = remaining_content_id;
                 }
 
-                const remainingContent = space.contents.find(content => content.info.id === remaining_content_id)
+                const remainingContent = space.contents.find(
+                    content => content.info.id === remaining_content_id,
+                );
 
                 notifyWindowRemove(target_window, 0, windows);
                 notifyActivateContent(0, remaining_content_id);
-                dispatch(setSpaceActivatedContent(remainingContent.info.id))
+                dispatch(setSpaceActivatedContent(remainingContent.info.id));
                 // update state and propagate
                 setContentTabMenuAnchor(null);
                 console.log(`split screen closed`);

@@ -820,6 +820,7 @@ const ImageViewer = props => {
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
+            lockRotation: true
         });
 
         object.controls.br = new fabric.Control({
@@ -1073,6 +1074,7 @@ const ImageViewer = props => {
             lockScalingFlip: true,
             temporary: true,
             erasable: false,
+            lockRotation: true
         });
 
         renderObjectConrol(target);
@@ -1142,6 +1144,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
+                        lockRotation: true
                     },
                 );
                 object.animate('opacity', '0', {
@@ -1170,6 +1173,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
+                        lockRotation: true
                     },
                 );
             }
@@ -1191,6 +1195,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
+                        lockRotation: true
                     },
                 );
             }
@@ -1209,6 +1214,7 @@ const ImageViewer = props => {
                     fontFamily: 'Noto Sans',
                     temporary: true,
                     erasable: false,
+                    lockRotation: true
                 });
                 renderObjectConrol(object);
             }

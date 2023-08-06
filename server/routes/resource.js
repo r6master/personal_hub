@@ -324,15 +324,14 @@ module.exports = (app) => {
         thumbnail_path
       );
 
-      await Promise.all(
-        sub_resource.map(async (element) => {
-          await query.insert_sub_content(
-            bundle_content.rows[0].id,
-            element.id,
-            element.description
-          );
-        })
-      );
+      for(let key of Object.keys(sub_resource)){
+        await query.insert_sub_content(
+          bundle_content.rows[0].id,
+          sub_resource[key].id,
+          sub_resource[key].description,
+          key
+        );
+      }
 
       logger.info(`Bundle Content created: ${bundle_content.rows[0].id}`);
       return res.status(201).send({

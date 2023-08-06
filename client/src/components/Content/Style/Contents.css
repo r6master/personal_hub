@@ -827,7 +827,7 @@
     color: #000000;
 }
 
-.FileName .FileError {
+.FileError {
     color: #ff6565;
     white-space: nowrap;
 }

@@ -31,8 +31,6 @@ const query = {
         }) RETURNING *`,
       [email, password, first_name, last_name]
     )},
-  delete_user_account: (id) =>
-    pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (
     id,
     first_name,
@@ -47,7 +45,7 @@ const query = {
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
-  remove_user_from_company: (id) =>
+  delete_user_account: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
   create_user_group: (user_id, group_id) =>
     pool.query(
@@ -92,7 +90,8 @@ const query = {
             u.manager_count,
             COALESCE(u.user_count, 0) as user_count,
             c.time_from,
-            c.time_to
+            c.time_to,
+            c.is_onprem
       FROM   company AS c
             LEFT OUTER JOIN PLAN AS p
                     ON c.plan_id = p.id
@@ -143,8 +142,9 @@ const query = {
                     c.time_from,
                     c.time_to,
                     COALESCE(u.user_count, 0) as user_count,
-                    c.logo_url
-                FROM   company AS c
+                    c.logo_url,
+                    c.is_onprem
+                FROM company AS c
                     LEFT OUTER JOIN PLAN AS p
                             ON c.plan_id = p.id
                     LEFT OUTER JOIN (SELECT company_id,
@@ -1011,6 +1011,7 @@ const query = {
         INNER JOIN content_type AS ct ON r. "type" = ct.id
       WHERE
         sc.bundle_id = $1
+      ORDER BY sequence asc
       `,
       [id]
     ),
@@ -1227,14 +1228,15 @@ const query = {
     logo_url,
     plan_id,
     time_from,
-    time_to
+    time_to,
+    is_allow_onprem_function
   ) =>
     pool.query(
       `UPDATE company as c
-       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7
+       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7, is_onprem=$8
        WHERE c.id = $1
        returning *`,
-      [company_id, name, description, logo_url, plan_id, time_from, time_to]
+      [company_id, name, description, logo_url, plan_id, time_from, time_to, is_allow_onprem_function]
     ),
   create_guide: ({
     type,
@@ -3348,7 +3350,7 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name, is_onprem
         FROM
         (
           SELECT 
@@ -3359,7 +3361,8 @@ const query = {
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
             C.name AS company_name,
-            R.name AS role_name
+            R.name AS role_name,
+            C.is_onprem
           FROM users AS US
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
@@ -3411,7 +3414,7 @@ const query = {
         `,
       [company_id, user_id]
     ),
-  delete_company_user: (company_id, user_id) =>
+  delete_user_from_company: (company_id, user_id) =>
     pool.query(
       `
         UPDATE users
@@ -4364,6 +4367,7 @@ const query = {
               INNER JOIN content_type AS ct
                       ON r."type" = ct.id
         WHERE  sc.bundle_id = $1 
+        ORDER BY sequence asc
           `,
       [bundle_id]
     ),
@@ -4501,15 +4505,16 @@ const query = {
     );
   },
 
-  insert_sub_content: (bundle_id, resource_id, description) => {
+  insert_sub_content: (bundle_id, resource_id, description, sequence) => {
     return pool.query(
       `
-      INSERT INTO sub_content (bundle_id, resource_id, description)
+      INSERT INTO sub_content (bundle_id, resource_id, description, sequence)
        SELECT $1 as bundle_id,
               $2 as resource_id,
-              $3 as description
+              $3 as description,
+              $4 as sequence
       `,
-      [bundle_id, resource_id, description]
+      [bundle_id, resource_id, description, sequence]
     );
   },
 

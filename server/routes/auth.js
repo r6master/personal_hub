@@ -88,6 +88,7 @@ module.exports = (app) => {
                             new_user.rows[0].id,
                             default_role.id
                         );
+                        await query.verify_user_email(email);
                     }
 
                     logger.info(`New account created: ${email}`);
