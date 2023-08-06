@@ -32,6 +32,8 @@ import {
     setSpaceContentControlTimeline,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
+import Replay10Button from '../../../../Common/Button/Replay10';
+import Forward10Button from '../../../../Common/Button/Forward10';
 import { captureUploader } from '../../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../../utils/getWindowInfo';
 
@@ -47,7 +49,6 @@ const VideoViewer = props => {
         isNoteCapture,
         notificationStatus,
         setNotificationStatus,
-        targetWindow
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -56,7 +57,6 @@ const VideoViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const space = useSelector(state => state.space.info);
     const activeContent = useSelector(state => state.space.active_content);
-    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
@@ -134,7 +134,10 @@ const VideoViewer = props => {
             // Split Mode O
             if (Object.keys(windowInfo.contents).length >= 2) {
                 // let splitIdx = splitContents.content.findIndex(el => el.space_content_id == content.info.id);
-                const windowContentIndex = findWindowContentIndex(windowInfo.contents, content.info.id)
+                const windowContentIndex = findWindowContentIndex(
+                    windowInfo.contents,
+                    content.info.id,
+                );
                 // Split Content X
                 if (windowContentIndex == -1) {
                     handleRemoveSource();
@@ -161,7 +164,7 @@ const VideoViewer = props => {
         handleSourceManagement();
 
         if (activeContent !== content.info.id) onClickChapterButton();
-        if(!isControl) return;
+        if (!isControl) return;
         if (activeContent !== content.info.id) {
             setIsControlIcon(false);
             if (document.getElementById('video-' + content.info.id)) {
@@ -671,9 +674,8 @@ const VideoViewer = props => {
         const firstSc = +firstCh[0] * 60 * 60 + +firstCh[1] * 60 + +firstCh[2];
         if (Number(firstCh[2]) !== 0 && Math.floor(currentTime) < firstSc) {
             setIsZeroChapterDisplay(true);
-            setActiveChapter({title : ''});
-        }
-        else if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
+            setActiveChapter({ title: '' });
+        } else if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setIsZeroChapterDisplay(false);
             setActiveChapter(chapters[chapters.length - 1]);
         } else {
@@ -856,26 +858,49 @@ const VideoViewer = props => {
         return (timeLine.currentTime / timeLine.totalTime) * 100;
     };
 
+    const handleFastForward = e => {
+        const observedVideoElement = ref && ref.current;
+        let changeTime = timeLine.currentTime + 10;
+        if (timeLine.currentTime + 10 >= timeLine.totalTime) {
+            changeTime = timeLine.totalTime;
+        }
+        observedVideoElement.currentTime = changeTime;
+    };
+
+    const handleFastBackward = e => {
+        const observedVideoElement = ref && ref.current;
+        let changeTime = timeLine.currentTime - 10;
+        if (timeLine.currentTime - 10 <= 0) {
+            changeTime = 0;
+        }
+        observedVideoElement.currentTime = changeTime;
+    };
+
     return (
         <div
             className="VideoViewerContainer"
             onMouseEnter={() => setIsTimeDisplay(true)}
             onMouseLeave={() => setIsTimeDisplay(false)}
         >
-            {ref && ref.current && isChapterOpen && content && content.sub_contents && activeContent == content.info.id && (
-                <ChapterViewer
-                    chapterInfo={content?.sub_contents}
-                    isControl={isControl}
-                    onChangeTime={handleChangeTime}
-                    onClose={onClickChapterButton}
-                    time={ref.current.currentTime.toFixed(5)}
-                    total={timeLine.totalTime}
-                    handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
-                    isChapterOpen={isChapterOpen}
-                    setActiveChapter={setActiveChapter}
-                    activeChapter={activeChapter}
-                />
-            )}
+            {ref &&
+                ref.current &&
+                isChapterOpen &&
+                content &&
+                content.sub_contents &&
+                activeContent == content.info.id && (
+                    <ChapterViewer
+                        chapterInfo={content?.sub_contents}
+                        isControl={isControl}
+                        onChangeTime={handleChangeTime}
+                        onClose={onClickChapterButton}
+                        time={ref.current.currentTime.toFixed(5)}
+                        total={timeLine.totalTime}
+                        handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
+                        isChapterOpen={isChapterOpen}
+                        setActiveChapter={setActiveChapter}
+                        activeChapter={activeChapter}
+                    />
+                )}
             <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
                 <div className="VideoViewer">
                     <div
@@ -916,9 +941,7 @@ const VideoViewer = props => {
                             onEnded={handleEnded}
                             onPause={sendControlDataOnPause}
                             playsInline
-                        >
-                            {/* <source src={content.info.url} type="video/mp4" /> */}
-                        </video>
+                        ></video>
                     </div>
                     {isTimeDisplay === true || !isPlay ? (
                         <div className="ButtonText3 TimeLine">
@@ -950,7 +973,7 @@ const VideoViewer = props => {
                     ) : null}
                 </div>
                 <div className="BottomFrame">
-                    {content.sub_contents && content.sub_contents.length > 0 ? (
+                    {content.sub_contents && content.sub_contents.length > 0 && (
                         <>
                             {isControl === true && (
                                 <button
@@ -961,18 +984,39 @@ const VideoViewer = props => {
                                     }}
                                     disabled={
                                         (activeChapter &&
-                                        activeChapter.id === content.sub_contents[0]?.id) || isZeroChapterDisplay
+                                            activeChapter.id === content.sub_contents[0]?.id) ||
+                                        isZeroChapterDisplay
                                     }
                                 >
                                     <PreviousIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Previous</label>
                                 </button>
                             )}
-
-                            <label className="Body1 ChapterTitle">
-                                {activeChapter && activeChapter.title}
-                            </label>
-
+                        </>
+                    )}
+                    <Replay10Button
+                        size={32}
+                        iconColor="#FFFFFF"
+                        onClick={e => {
+                            handleFastBackward();
+                            e.stopPropagation();
+                        }}
+                    />
+                    {content.sub_contents && content.sub_contents.length > 0 && (
+                        <label className="Body1 ChapterTitle">
+                            {activeChapter && activeChapter.title}
+                        </label>
+                    )}
+                    <Forward10Button
+                        size={32}
+                        iconColor="#FFFFFF"
+                        onClick={e => {
+                            handleFastForward();
+                            e.stopPropagation();
+                        }}
+                    />
+                    {content.sub_contents && content.sub_contents.length > 0 && (
+                        <>
                             {isControl === true && (
                                 <button
                                     className="Button"
@@ -992,7 +1036,7 @@ const VideoViewer = props => {
                                 </button>
                             )}
                         </>
-                    ) : null}
+                    )}
                 </div>
             </div>
             {isLoading && <PageLoading />}
