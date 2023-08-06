@@ -190,6 +190,11 @@ const SignUp = props => {
 
             setIsNextDisabled(true);
 
+            if (company_id) {
+                onChangePage(types.PAGE_TYPE.landingPage);
+                return
+            }
+
             if (!checkIfDomainExist()) {
                 setIsOpenWarning(true);
                 return;

@@ -84,6 +84,8 @@ export const whiteContainButtonStyle = {
 
 export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
+        width: '50px',
+        height: '50px',
         background: BGColor,
         color: iconColor,
         padding: '4px',

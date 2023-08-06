@@ -1484,6 +1484,7 @@ const PDFViewer = props => {
             fontFamily: 'Noto Sans',
             temporary: true,
             erasable: false,
+            lockRotation: true
         });
 
         renderObjectConrol(target);
@@ -1559,6 +1560,7 @@ const PDFViewer = props => {
                             fill: null,
                             selectable: false,
                             temporary: true,
+                            lockRotation: true
                         },
                     );
                     object.animate('opacity', '0', {
@@ -1587,6 +1589,7 @@ const PDFViewer = props => {
                             fill: null,
                             selectable: false,
                             temporary: true,
+                            lockRotation: true
                         },
                     );
                 }
@@ -1608,6 +1611,7 @@ const PDFViewer = props => {
                             fill: null,
                             selectable: false,
                             temporary: true,
+                            lockRotation: true
                         },
                     );
                 }
@@ -1626,6 +1630,7 @@ const PDFViewer = props => {
                         fontFamily: 'Noto Sans',
                         temporary: true,
                         erasable: false,
+                        lockRotation: true
                     });
                     renderObjectConrol(object);
                     canvas.discardActiveObject();
@@ -2019,6 +2024,7 @@ const PDFViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         temporary: true,
+                        lockRotation: true
                     },
                 );
 
