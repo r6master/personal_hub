@@ -524,8 +524,8 @@ const RenderingViewer = props => {
     };
 
     const handleScreenSwitch = () => {
-        const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
-        let activeWindow = currentActiveWindow === 1 ? 0 : 1
+        // const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
+        let activeWindow = windowInfo.active_window === 1 ? 0 : 1
         const windows = {
             [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
                    ratio: windowInfo.ratio[1] 

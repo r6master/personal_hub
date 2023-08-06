@@ -886,6 +886,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 };
 
                 ratio = {
+                    ...ratio,
                     [i] : payload.windows[i].ratio
                 }
             }
@@ -897,8 +898,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option.window_info,
                         active_window: payload.active_window,
                         contents: contents,
+                        ratio 
                     },
-                    ratio 
                     
                 },
             };
