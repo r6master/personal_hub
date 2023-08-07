@@ -975,6 +975,9 @@
 .ThumbnailBox .ThumbnailNone {
     width: 200px;
     height: 112.5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .ThumbnailBox .ThumbnailImg .DeleteThumbnailButton {

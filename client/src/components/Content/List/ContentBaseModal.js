@@ -1035,10 +1035,9 @@ const ContentBaseModal = props => {
             );
         } else {
             result.push(
-                <div
-                    key={`${contentData.updator_id}_thumbnailnone`}
-                    className="ThumbnailNone"
-                ></div>,
+                <div key={`${contentData.updator_id}_thumbnailnone`} className="ThumbnailNone">
+                    <ContentIcon type={contentData.type} size={40} />
+                </div>,
             );
         }
         return (
@@ -1049,9 +1048,11 @@ const ContentBaseModal = props => {
                 <div className="ThumbnailBox">
                     <div className="ThumbnailImg">
                         {result}
-                        <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
-                            <FilledCrossCircle size={16} />
-                        </div>
+                        {thumbnail && (
+                            <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
+                                <FilledCrossCircle size={16} />
+                            </div>
+                        )}
                     </div>
                     <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
                         <input
