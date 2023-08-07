@@ -244,7 +244,7 @@ export const subscribeHubSocket = (
 
         if (transaction.event === types.WINDOW_SWAP) {
             const windowInfo = transaction.data;
-            dispatch(swapWindow(windowInfo.windows));
+            dispatch(swapWindow(windowInfo));
         }
 
         if (transaction.event === types.WINDOW_REMOVE) {
@@ -393,15 +393,18 @@ export const notifyWindowResize = windows => {
 };
 
 export const notifyWindowRemove = (target_window, active_window, windows) => {
+    target_window = parseInt(target_window,10);
+    active_window = parseInt(active_window,10);
     socketSender(false, types.WINDOW_REMOVE, { target_window, active_window, windows });
 };
 
 export const notifyWindowActivate = active_window => {
+     active_window = parseInt(active_window,10)
     socketSender(false, types.WINDOW_ACTIVATE, { active_window });
 };
 
-export const notifyWindowSwap = windows => {
-    socketSender(false, types.WINDOW_SWAP, { windows });
+export const notifyWindowSwap = (active_window,windows) => {
+    socketSender(false, types.WINDOW_SWAP, {active_window, windows });
 };
 
 export const unsubscribeHubSocket = () => {

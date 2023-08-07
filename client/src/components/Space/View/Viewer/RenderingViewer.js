@@ -24,6 +24,7 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const RenderingViewer = props => {
     const {
@@ -94,10 +95,13 @@ const RenderingViewer = props => {
             const leftRatio = leftWindow / renderingViewer;
             const rightRatio = rightWindow / renderingViewer;
 
-            notifyWindowResize({
-                [0]: { ratio: leftRatio },
-                [1]: { ratio: rightRatio },
-            });
+            const windows = { windows:  {
+                    [0]: { ratio: leftRatio },
+                    [1]: { ratio: rightRatio }
+                }}
+            
+
+            notifyWindowResize(windows);
         }
     }
 
@@ -115,13 +119,17 @@ const RenderingViewer = props => {
     }, [space && space.controller]);
 
     const handleClickWindow = content => {
+        const contentId = content?.info?.id ? content.info.id : null
         if (space.controller !== currentUser.id) return;
-        if (content?.info?.id === space.active_content) return;
+        if (contentId === space.active_content) return;
         if (Object.keys(windowInfo?.ratio).length === 1) return;
         for (let key of Object.keys(windowInfo?.contents)) {
-            if (windowInfo.contents[key] === content.info.id) {
+            if (windowInfo.contents[key] === contentId) {
+                // if(windowInfo.contents[key] === null) notifyActivateContent(key, null);
+                notifyActivateContent(key, contentId);
                 notifyWindowActivate(key);
-                dispatch(setSpaceActivatedContent(content.info.id));
+                dispatch(setSpaceActivatedContent(contentId));
+                
                 return;
             }
         }
@@ -523,11 +531,17 @@ const RenderingViewer = props => {
     };
 
     const handleScreenSwitch = () => {
+        // const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
+        let activeWindow = windowInfo.active_window === 1 ? 0 : 1
         const windows = {
-            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null },
-            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null },
+            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
+                   ratio: windowInfo.ratio[1] 
+                },
+            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null,
+                   ratio: windowInfo.ratio[0] 
+                },
         };
-        notifyWindowSwap(windows);
+        notifyWindowSwap(activeWindow, windows);
         setContentTabMenuAnchor(false);
     };
 
@@ -747,9 +761,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
+                                    handleClickWindow(windowInfo.contents[0])
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
+                                    handleClickWindow(windowInfo.contents[0])
                                 }}
                             >
                                 <span className="Title3">
@@ -790,9 +806,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
+                                    handleClickWindow(windowInfo.contents[1])
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
+                                    handleClickWindow(windowInfo.contents[1])
                                 }}
                             >
                                 <span className="Title3">

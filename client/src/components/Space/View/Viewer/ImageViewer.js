@@ -117,7 +117,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
             // resizePosition();
-            updateContentSize();
+            // updateContentSize();
         });
 
         if (imageRef.current) {
@@ -174,8 +174,9 @@ const ImageViewer = props => {
         // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
 
         if (!originImage.current ) return;
-       
-        if (reArrangeStatus == 'completed') {
+
+        // if (reArrangeStatus == 'completed') {
+        if (windowInfo.ratio) {
             //apply zoom pan
             let targetNode;
             let screenSize;
@@ -199,9 +200,29 @@ const ImageViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-            if (!content.control.sync_ratio) return;
+
+            if (!content.control.sync_ratio ) return;
+
             if (targetNode) {
                 screenSize = getTargetScreenSize(content.info.id);
+
+                // if(content.control.sync_ratio === null) {
+                //     // initSyncRatio = {
+                //     //     left : 0,
+                //     //     top : 0,
+                //     //     width : screenSize.width / originImage.current.width,
+                //     //     height : screenSize.height / originImage.current.height
+                //     // }
+
+                //     // const controlData = {
+                //     //     space_content_id: content.info.id,
+                //     //     type: types.PAN_TOOL,
+                //     //     data: {sync_ratio:initSyncRatio},
+                //     // };
+
+                //     // notifyUpdateNavigation(controlData);
+                // }
+
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: originImage.current.width, height: originImage.current.height },
@@ -219,7 +240,8 @@ const ImageViewer = props => {
                 );
             }
         }
-    }, [reArrangeStatus]);
+    }, [windowInfo.ratio]);
+    // }, [reArrangeStatus]);
 
     //control 동기화
     React.useEffect(() => {
@@ -267,6 +289,7 @@ const ImageViewer = props => {
         if (!fabricObject.current || !originImage.current || !toolbar.type) return;
 
         if (isActivated) {
+
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -502,6 +525,7 @@ const ImageViewer = props => {
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
                 } else {
+                    sendPan()
                     applyZoom(localZoom.current);
                 }
 
