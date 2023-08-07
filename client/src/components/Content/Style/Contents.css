@@ -677,7 +677,7 @@
     height: auto;
     justify-content: flex-end;
     align-items: center;
-    padding: 0 32px 32px 32px;
+    padding: 0 45px 32px;
 }
 
 .ContentsModalTitle label {
@@ -764,6 +764,18 @@
     gap: 2rem;
 }
 
+.ContentCUActionContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    .ContentCUError {
+        color: #ff6565;
+        white-space: nowrap;
+    }
+}
 
 .SelectFileBox {
     display: flex;

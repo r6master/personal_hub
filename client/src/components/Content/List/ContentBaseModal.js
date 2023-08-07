@@ -91,6 +91,7 @@ const ContentBaseModal = props => {
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState('');
 
     React.useEffect(() => {
         if (isOpen && !updateValues) {
@@ -409,11 +410,7 @@ const ContentBaseModal = props => {
     const handleParseJsonFile = async event => {
         try {
             if (!contentData.blob && !updateValues) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'There is no video file.',
-                });
+                setErrorMessage('There is no video file.')
                 event.target.value = '';
                 InfoFileUploadFail();
                 return;
@@ -423,7 +420,7 @@ const ContentBaseModal = props => {
                 !event.target.files[0].type.includes('json') &&
                 !event.target.files[0].type.includes('text/plain')
             ) {
-                setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                setErrorMessage("The file is in the wrong format.")
                 event.target.value = '';
                 InfoFileUploadFail();
                 return;
@@ -435,16 +432,13 @@ const ContentBaseModal = props => {
             setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
             if (chapters) {
                 setIsJsonValid(true);
+                setErrorMessage('');
                 for (let i = 0; i < chapters.length; i++) {
                     if (
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        setNotificationStatus({
-                            open: true,
-                            success: false,
-                            text: 'There is no timestamp value',
-                        });
+                        setErrorMessage('There is no timestamp value')
                         event.target.value = '';
                         InfoFileUploadFail();
                         return;
@@ -457,11 +451,7 @@ const ContentBaseModal = props => {
                     ) {
                         for (let item of chapters[i].info.keywords) {
                             if (typeof item !== 'string') {
-                                setNotificationStatus({
-                                    open: true,
-                                    success: false,
-                                    text: 'Keyword is not a string',
-                                });
+                                setErrorMessage('Keyword is not a string')
                                 event.target.value = '';
                                 InfoFileUploadFail();
                                 return;
@@ -494,17 +484,19 @@ const ContentBaseModal = props => {
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                     setIsUploadDisabled(false);
                     setIsChapterDisabled(false);
+                    setErrorMessage('');
                     event.target.value = '';
                 }, 300);
             } else {
                 setIsJsonValid(false);
-                setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                setErrorMessage("This is not chapter file.")
+                // setNotificationStatus({ open: true, success: false, text: 'Error!' });
                 setIsUploadDisabled(false);
                 setIsChapterDisabled(false);
                 event.target.value = '';
             }
         } catch (e) {
-            setNotificationStatus({ open: true, success: false, text: 'Failed' });
+            setErrorMessage('Upload is Failed.')
             InfoFileUploadFail();
         }
     };
@@ -515,6 +507,7 @@ const ContentBaseModal = props => {
         setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
+        setErrorMessage('');
     };
 
     const uploadImg = async () => {
@@ -1093,14 +1086,17 @@ const ContentBaseModal = props => {
     );
 
     const renderActionContent = (
-        <ButtonFrame
-            onClick={handleUpload}
-            text={confirmButtonText}
-            disabled={isUploadDisabled}
-         // width={'164px'}
-         // height={'48px'}
-        />
-    )
+        <div className="ContentCUActionContainer">
+            <div className="ContentCUError">{errorMessage}</div>
+            <ButtonFrame
+                onClick={handleUpload}
+                text={confirmButtonText}
+                disabled={isUploadDisabled}
+                // width={'164px'}
+                // height={'48px'}
+            />
+        </div>
+    );
     
     const renderUploadModalContent = (
         <div className="ContentCUModal">
