@@ -688,17 +688,12 @@ const ContentBaseModal = props => {
     const handleChangeThumbnail = async event => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
-                console.log(data);
                 setThumbnailSrc(data.url);
                 setContentData({ ...contentData, thumbnail_file: data.file, is_edit_thumbnail: true });
             },
         );
         event.target.value = '';
     };
-
-    React.useEffect(() => {
-        console.log(contentData.thumbnail_file)
-    }, [contentData.thumbnail_file])
 
     const handleThumbnailDelete = async () => {
         if (defaultThumbnailSrc) {
