@@ -354,7 +354,6 @@ const Contents = props => {
 
     const onUpdateContent = async values => {
         try {
-            let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
                 setNotificationStatus({
                     open: true,
@@ -363,12 +362,11 @@ const Contents = props => {
                 });
                 return;
             }
-            console.log('update');
 
             let formData = new FormData();
             formData.append('thumbnailFile', values.thumbnail_file);
 
-            const request = await axios.put('/api/resource', {
+            const data = {
                 title: values.title,
                 description: values.description,
                 time_updated: new Date().toUTCString(),
@@ -377,12 +375,45 @@ const Contents = props => {
                 type: values.type,
                 chapters: values.chapters,
                 version: values.version,
-                thumbnail: formData,
                 is_edit_thumbnail: values.is_edit_thumbnail, 
                 is_edit_chapters: values.is_edit_chapters,
-            },
-            await checkTokenExpire())
-            console.log(request)
+            }
+
+            formData.append('data', JSON.stringify(data));
+            formData.append('id', values.id);
+            formData.append('type', values.type);
+
+            const request = await axios.put('/api/resource', formData,
+            await checkTokenExpire());
+
+            const { is_success, result, message } = request.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Resource could not be updated',
+                    success: false,
+                });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Updated!',
+                    success: true,
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isOpen: false});
+            setIsDetailDrawerOpen(false);
 
         } catch (e) {
             setNotificationStatus({

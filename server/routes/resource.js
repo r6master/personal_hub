@@ -220,76 +220,73 @@ module.exports = (app) => {
   });
 
   app.put('/api/resource', AUTHENTICATE, async (req, res) => {
-    try {
-      const { title, description, time_updated, privacy_level, id, type, chapters, thumbnail, is_edit_thumbnail, is_edit_chapters  } =
-        req.body;
-
-      // 2. update data
-      const data = {
-        title,
-        description,
-        time_updated,
-        privacy_level,
-        id,
-      };
-
-      const resource = await query.modify_resource(data);
-
-      if (is_edit_thumbnail) {
-        let name = resource.rows[0].thumbnail_name;
-        if (name) {
-          let thumbnail_url = await storage.convertResourceAddress(
-            `${type}/${id}/${name}`
-          );
-          if (thumbnail_url) await storage.deleteFile(thumbnail_url);
-        }
-        let fileName = null;
-        if (thumbnail) {
-          const form = formidable({
-            multiples: true,
-            maxFileSize: 1024 * 1024 * 1024 * 1024,
-          });
-          form.parse(thumbnail, async (err, fields, files) => {
-            try {
-                if (err) console.log(err)
-                console.log(files)
-                const extractedThumbnailFile = storage.extractPathData(
-              "image",
-              files.thumbnailFile,
-              id,
-              null,
-              true,
-              false
-              );
-              await storage.uploadFile(extractedThumbnailFile);
-              fileName = extractedThumbnailFile.fileName;
-            } catch (e) {
-                return res.status(200).send({
-                    is_success: false,
-                    message: e.message,
+    const form = formidable({
+      multiples: true,
+      maxFileSize: 1024 * 1024 * 1024 * 1024,
+    });
+    form.parse(req, async (err, fields, files) => {
+      try {
+        if (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err,
             });
-            }
-          });
         }
-        await query.update_content_thumbnail_name(
-          resource.rows[0].id,
-          fileName
-        );
-      }
+        const { title, description, time_updated, privacy_level, id, type, chapters, is_edit_thumbnail, is_edit_chapters } = 
+            JSON.parse(fields.data);
 
-      logger.info(`Resource modified: ${req.body.id}`);
-      return res.status(201).send({
-        is_success: true,
-        result: resource.rows[0].id,
-        message: 'Content has been modified',
-      });
-    } catch (err) {
-      logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
-      return res.status(200).send({
-        is_success: false,
-        message: err.message,
-      });
-    }
+        // 2. update data
+        const data = {
+            title,
+            description,
+            time_updated,
+            privacy_level,
+            id,
+        };
+
+        const resource = await query.modify_resource(data);
+
+        if (is_edit_thumbnail) {
+            let name = resource.rows[0].thumbnail_name;
+            if (name) {
+                let thumbnail_url = await storage.convertResourceAddress(
+                    `${type}/${id}/${name}`
+                );
+            if (thumbnail_url) await storage.deleteFile(thumbnail_url);
+            }
+            let thumbnail_name = null;
+            if (files.thumbnailFile) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    fields.type,
+                    files.thumbnailFile,
+                    fields.id,
+                    null,
+                    true,
+                    true
+                );
+            await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_name = extractedThumbnailFile.fileName;
+            }
+            await query.update_content_thumbnail_name(
+                resource.rows[0].id,
+                thumbnail_name
+            );
+        }
+
+        logger.info(`Resource modified: ${req.body.id}`);
+        return res.status(201).send({
+          is_success: true,
+          result: resource.rows[0].id,
+          message: "Content has been modified",
+        });
+      } catch (err) {
+        logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
+        return res.status(200).send({
+          is_success: false,
+          message: err.message,
+        });
+      }
+    });
   });
 
   app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
