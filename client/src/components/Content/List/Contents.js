@@ -58,7 +58,7 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
-    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, contentID: null});
+    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, isBundleOpen : false, contentID: null});
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
