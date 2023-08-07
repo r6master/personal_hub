@@ -4534,7 +4534,14 @@ const query = {
       [bundle_id]
     );
   },
-
+  delete_video_chapter: (resource_id) => {
+    return pool.query(
+      `
+      delete from chapter where resource_id = $1
+      `,
+      [resource_id]
+    );
+  },
   insert_video_chapter: (
     resource_id,
     time,
