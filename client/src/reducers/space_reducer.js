@@ -858,10 +858,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case WINDOW_RESIZE: {
             let ratio = state.space_option.window_info.ratio;
 
-            for (let i of Object.keys(payload)) {
+            for (let i of Object.keys(payload.windows)) {
                 ratio = {
                     ...ratio,
-                    [i]: payload[i].ratio,
+                    [i]: payload.windows[i].ratio,
                 };
             }
 

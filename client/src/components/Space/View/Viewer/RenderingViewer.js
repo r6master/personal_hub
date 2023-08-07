@@ -95,10 +95,13 @@ const RenderingViewer = props => {
             const leftRatio = leftWindow / renderingViewer;
             const rightRatio = rightWindow / renderingViewer;
 
-            notifyWindowResize({
-                [0]: { ratio: leftRatio },
-                [1]: { ratio: rightRatio },
-            });
+            const windows = { windows:  {
+                    [0]: { ratio: leftRatio },
+                    [1]: { ratio: rightRatio }
+                }}
+            
+
+            notifyWindowResize(windows);
         }
     }
 
@@ -116,13 +119,17 @@ const RenderingViewer = props => {
     }, [space && space.controller]);
 
     const handleClickWindow = content => {
+        const contentId = content?.info?.id ? content.info.id : null
         if (space.controller !== currentUser.id) return;
-        if (content?.info?.id === space.active_content) return;
+        if (contentId === space.active_content) return;
         if (Object.keys(windowInfo?.ratio).length === 1) return;
         for (let key of Object.keys(windowInfo?.contents)) {
-            if (windowInfo.contents[key] === content.info.id) {
+            if (windowInfo.contents[key] === contentId) {
+                // if(windowInfo.contents[key] === null) notifyActivateContent(key, null);
+                notifyActivateContent(key, contentId);
                 notifyWindowActivate(key);
-                dispatch(setSpaceActivatedContent(content.info.id));
+                dispatch(setSpaceActivatedContent(contentId));
+                
                 return;
             }
         }
@@ -754,9 +761,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
+                                    handleClickWindow(windowInfo.contents[0])
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(0);
+                                    handleClickWindow(windowInfo.contents[0])
                                 }}
                             >
                                 <span className="Title3">
@@ -797,9 +806,11 @@ const RenderingViewer = props => {
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(1);
+                                    handleClickWindow(windowInfo.contents[1])
                                 }}
                                 onTouchStart={() => {
                                     notifyWindowActivate(1);
+                                    handleClickWindow(windowInfo.contents[1])
                                 }}
                             >
                                 <span className="Title3">

@@ -214,16 +214,17 @@ const Space = props => {
                 let ratio = {};
 
                 for (let key of Object.keys(windows)) {
-                    if (windows[key].space_content_id)
-                        contents = {
-                            ...contents,
-                            [key]: windows[key].space_content_id,
-                        };
 
                     if (windows[key].ratio)
                         ratio = {
                             ...ratio,
                             [key]: windows[key].ratio,
+                        };
+
+                        if (windows[key].space_content_id || windows[key].space_content_id === null)
+                        contents = {
+                            ...contents,
+                            [key]: windows[key].space_content_id,
                         };
                 }
 
@@ -242,7 +243,7 @@ const Space = props => {
                 dispatch(resetSpaceActivatedContent());
             }
 
-            if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
+            // if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
                 let content = null;
                 if (result.active_content) {
                     content = result.contents.find(
@@ -250,7 +251,7 @@ const Space = props => {
                     );
                 }
                 dispatch(setSpaceActivatedContent(content.info.id));
-            }
+            // }
 
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);

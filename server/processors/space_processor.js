@@ -250,10 +250,10 @@ const resizeSpaceWindowInfo = async (space_id, data) => {
     );
 
     let windows = space_option.rows[0]?.data.windows;
-    for (let key of Object.keys(data)) {
+    for (let key of Object.keys(data.windows)) {
       windows[key] = {
         ...space_option.rows[0]?.data.windows[key],
-        ratio: data[key].ratio,
+        ratio: data.windows[key].ratio,
       };
     }
 
