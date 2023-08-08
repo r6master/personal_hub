@@ -25,7 +25,13 @@ spaces = {
             control: {},
             markups:[{ }]
         ],
-        notes: [{id, ...}]
+        notes: [{id, ...}],
+        windows: {
+            INDEX: {
+                space_content_id: uuid,
+                ratio: float
+            }
+        }
     }
 }
 */
@@ -122,6 +128,30 @@ exports.setContentState = (operation, spaceID, value) => {
             case OPERATION.REMOVE:
                 const index = spaces[spaceID].contents.findIndex(data=> data.id == value);
                 spaces[spaceID].contents.splice(index, 1);
+                break;
+        }
+    } catch (error){
+        logger.error(error.message);
+    }
+}
+
+
+exports.setWindowState = (operation, spaceID, value) => {
+    try {
+        switch (operation) {
+            case OPERATION.ADD:
+                const primitiveWindow = {
+                    space_content_id: null,
+                    ratio: 0.5
+                }
+                spaces[spaceID].windows.push(primitiveWindow);
+                break;
+            case OPERATION.UPDATE:
+                let currentWindow = spaces[spaceID].windows;
+                    
+                    break;
+            case OPERATION.REMOVE:
+                delete spaces[spaceID].windows[value];
                 break;
         }
     } catch (error){
