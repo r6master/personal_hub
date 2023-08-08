@@ -243,15 +243,15 @@ const Space = props => {
                 dispatch(resetSpaceActivatedContent());
             }
 
-            // if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
-                let content = null;
-                if (result.active_content) {
-                    content = result.contents.find(
-                        element => element.info.id === result.active_content,
-                    );
-                }
+            let content = null;
+            if (result.active_content) {
+                content = result.contents.find(
+                    element => element.info.id === result.active_content,
+                );
+            }
+            if (content) {
                 dispatch(setSpaceActivatedContent(content.info.id));
-            // }
+            }
 
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
