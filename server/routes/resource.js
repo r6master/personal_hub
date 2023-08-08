@@ -273,6 +273,68 @@ module.exports = (app) => {
             );
         }
 
+        if (type == 'video' && is_edit_chapters) {
+            await query.delete_video_chapter(resource.rows[0].id);
+            if (chapters) {
+                await Promise.all(
+                    chapters.map(async (element) => {
+                        if (!element.timestamp ||
+                            !moment(element.timestamp, 'HH:mm:ss', true).isValid()) {
+                                return res.status(200).send({
+                                    is_success: false,
+                                    message: 'There is no timestamp value',
+                                });
+                            }
+                        const chapter = await query.insert_video_chapter(
+                            resource.rows[0].id,
+                            element.timestamp,
+                            element.title,
+                            element.description,
+                            null
+                        );
+
+                        // 2. upload thumbnail
+                        let thumbnail_url = null;
+                        if (element.thumbnail_file) {
+                          const extractedThumbnailFile = storage.extractPathData(
+                            type,
+                            element.thumbnail_file,
+                            resource.rows[0].id,
+                            null,
+                            true
+                          );
+          
+                          await storage.uploadFile({
+                            data: extractedThumbnailFile.data,
+                            fileName: chapter.rows[0].id + '.png',
+                            folder: extractedThumbnailFile.folder,
+                            uuid: resource.rows[0].id,
+                          });
+                          thumbnail_url = `${extractedThumbnailFile.folder}/${
+                            extractedThumbnailFile.uuid
+                          }/${chapter.rows[0].id + '.png'}`;
+          
+                          await query.update_video_chapter_thumbnail(
+                            thumbnail_url,
+                            chapter.rows[0].id
+                          );
+                        }
+                        if (element.info.keywords) {
+                          await Promise.all(
+                            element.info.keywords.map(async (element) => {
+                              await query.insert_content_keyword(
+                                null,
+                                chapter.rows[0].id,
+                                element
+                              );
+                            })
+                          );
+                        }
+                    })
+                )
+            }
+        }
+
         logger.info(`Resource modified: ${req.body.id}`);
         return res.status(201).send({
           is_success: true,
