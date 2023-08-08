@@ -195,7 +195,11 @@ const WebRTC = props => {
                     }
                     console.log('user left agora space!!');
                     await agoraEngine.current.leave();
-                    agoraEngine.stopProxyServer();
+
+                    if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
+                        agoraEngine.current.stopProxyServer();
+                    }
+                    
                     notifyAgoraLeft();
                 }
             });
