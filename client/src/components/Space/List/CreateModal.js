@@ -95,25 +95,26 @@ const CreateModal = props => {
     }, [isOpen]);
     
     const getGroupData = async id => {
-        const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
-        const { is_success, groups } = request.data;
-        if (is_success) {
-            let result = [];
-            for (let element of currentUser.assigned_groups) {
-                result = [...result, ...groups.filter(item => item.id === element.id)];
-                let parent = groups.find(item => item.id === element.parent_id);
-                if (!parent) continue;
-                for (let i = parent.level; i >= 1; i--) {
-                    let findData = result.find(item => item.id === parent.id);
-                    if (!findData) {
-                        result = [...result, parent];
-                    }
-                    parent = groups.find(item => item.id === parent.parent_id);
-                }
-            }
+        return createTreeNodes(currentUser.assigned_groups, null);
+        // const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
+        // const { is_success, groups } = request.data;
+        // if (is_success) {
+        //     let result = [];
+        //     for (let element of currentUser.assigned_groups) {
+        //         result = [...result, ...groups.filter(item => item.id === element.id)];
+        //         let parent = groups.find(item => item.id === element.parent_id);
+        //         if (!parent) continue;
+        //         for (let i = parent.level; i >= 1; i--) {
+        //             let findData = result.find(item => item.id === parent.id);
+        //             if (!findData) {
+        //                 result = [...result, parent];
+        //             }
+        //             parent = groups.find(item => item.id === parent.parent_id);
+        //         }
+        //     }
 
-            return createTreeNodes(result, null);
-        }
+        //     return createTreeNodes(result, null);
+        // }
     };
 
     const createTreeNodes = (data, parent_id) => {
@@ -130,8 +131,6 @@ const CreateModal = props => {
                 children: createTreeNodes(data, element.id),
             });
         }
-
-        console.log(`NODE: ${JSON.stringify(result)}`)
         return result;
     };
 

@@ -1868,28 +1868,67 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-      as (
-        --START_QUERY
-        select id, name, parent_id, 1
-        from groups
-        where 1=1
-        and id IN (
-          SELECT group_id 
-          FROM user_group
-          WHERE user_id = $1
-          )
-        
-        union
-        
-        --REPEAT_QUERY
-        select d.id, d.name, d.parent_id, fd.DEPTH+1
-        from find_group fd
-        INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
-      )
-      --VIEW_QUERY
-      select *
-      from find_group
+      `SELECT
+            id, name, parent_id, max(level)
+        FROM (
+            SELECT 
+                id, name, parent_id, max(depth) AS level
+            FROM (
+                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+                    as (
+                    --START_QUERY
+                    select id, name, parent_id, 1
+                    from groups
+                    where id IN (
+                        SELECT group_id 
+                        FROM user_group
+                        WHERE user_id = $1
+                        )
+                    
+                    union
+                    
+                    --REPEAT_QUERY
+                    select d.id, d.name, d.parent_id, fd.DEPTH+1
+                    from find_group fd
+                    INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
+                    )
+                    --VIEW_QUERY
+                    select *
+                    from find_group
+            ) AS INNER_TABLE
+            GROUP BY id, name, parent_id
+            
+            UNION
+            
+            SELECT 
+                id, name, parent_id, min(depth) AS level
+            FROM (
+                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+                    as (
+                    --START_QUERY
+                    select id, name, parent_id, 1
+                    from groups
+                    where id IN (
+                        SELECT group_id 
+                        FROM user_group
+                        WHERE user_id = $1
+                        )
+                    
+                    union
+                    
+                    --REPEAT_QUERY
+                    select d.id, d.name, d.parent_id, fd.DEPTH+1
+                    from find_group fd
+                    INNER JOIN groups d on fd.parent_id = d.id --case2. 조직도 모든 상위 부서 찾기 
+                    )
+                    --VIEW_QUERY
+                    select *
+                    from find_group
+            ) AS INNER_TABLE
+            GROUP BY id, name, parent_id
+        ) AS OUTER_TABLE
+        GROUP BY id, name, parent_id
+        ORDER BY name
     `,
       [user_id]
     );
