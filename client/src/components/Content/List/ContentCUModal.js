@@ -431,6 +431,12 @@ const ContentBaseModal = props => {
             if (chapters) {
                 setIsJsonValid(true);
                 setErrorMessage('');
+                let updateBlob;
+                if (updateValues && !contentData.blob) {
+                    let file = await fetch(updateValues.url);
+                    updateBlob = await file.blob();
+                    updateBlob.name = updateValues.title;
+                }
                 for (let i = 0; i < chapters.length; i++) {
                     if (
                         !chapters[i].timestamp ||
@@ -460,10 +466,7 @@ const ContentBaseModal = props => {
                     let a = chapters[i].timestamp.split(':');
                     let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
                     if (updateValues && !contentData.blob) {
-                        let file = await fetch(updateValues.url);
-                        let blob = await file.blob();
-                        blob.name = updateValues.title;
-                        await getVideoThumbnail(blob, seconds).then(data => {
+                        await getVideoThumbnail(updateBlob, seconds).then(data => {
                             chapters[i].thumbnail_file = data;
                         });
                     } else {
@@ -797,7 +800,7 @@ const ContentBaseModal = props => {
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
                     {isJsonValid === true ? (
-                        !contentData.chapters ? (
+                        contentData.chapters?.length == 0 ? (
                             <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
                         ) : (
                             <>
