@@ -90,7 +90,6 @@
     background: transparent;
     padding: 8px 16px 9px;
     gap: 8px;
-    white-space: nowrap;
 }
 
 .TopMenu .LeftContent .Menu:hover {
@@ -319,14 +318,3 @@
 }
 
 /* End QR Code */
-
-@media(max-height: 500px) {
-    .TopMenu {
-        position: fixed;
-    }
-
-    .QRContainer canvas {
-        width: 128px !important; 
-        height: 128px !important;
-    }
-}

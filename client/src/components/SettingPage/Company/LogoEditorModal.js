@@ -43,9 +43,8 @@ const LogoEditorModal = props => {
     const renderContents = (
         <div className="EditorContainer">
             <div className="leftSide" style={{ width: '55%' }}>
-                <label className="Body_16pt">Origin Image</label>
                 <Cropper
-                    style={{ height: 400, width: '100%', border: '1px solid darkgrey' }}
+                    style={{ height: 400, width: '100%' }}
                     preview=".imgPreview"
                     src={logo}
                     viewMode={1}
@@ -65,8 +64,9 @@ const LogoEditorModal = props => {
                 />
             </div>
             <div className="rightSide" style={{ width: '45%' }}>
-                <label className="Body_16pt">Preview</label>
-                <div className="imgPreview" />
+                <div className="previewContainer">
+                    <div className="imgPreview" />
+                </div>
             </div>
         </div>
     );

@@ -212,10 +212,6 @@
     margin: 8px 0;
     border: 1px solid #ccc;
 }
-
-.CompanyContainer .PlanContainer .SingleCheck{
-    width: 1rem;
-}
 /*End Company Base css*/
 
 /*Add Company Modal*/
@@ -290,7 +286,7 @@
     display: flex;
     width: 100%;
     gap: 1rem;
-    padding: 48px;
+    padding: 0.5rem 1rem;
 }
 
 .previewContainer{
@@ -329,4 +325,5 @@
     font-size: 0.8rem;
 
 }
+
 /* End Company Logo Editor */

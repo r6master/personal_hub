@@ -57,9 +57,8 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
         //calculate zoom allowance for each axis
-     
-        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
 
+        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
         // const FitRatio = calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
         // zoomRatio = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
 
@@ -157,12 +156,6 @@ export const getTargetScreenSize = dom => {
         }
 
         size = {};
-
-        if(width === 0 || height ===0){
-            width = document.body.clientWidth;
-            height = document.body.clientHeight;
-        }
-        
         size.width = width;
         size.height = height;
     } catch (error) {

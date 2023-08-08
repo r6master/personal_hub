@@ -11,7 +11,6 @@ import axios from 'axios';
 import MaterialTable, { MTableBodyRow } from 'material-table';
 import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import styles from '../../Style/Organization.module.css';
-import '../../Style/Organization.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Plus from '../../../Common/Button/Plus';
@@ -272,7 +271,7 @@ const GroupManagementTable = props => {
 
     return (
         <div>
-            <Form.Item label={'User'} className="AddUserBtnContainer">
+            <Form.Item label={'User'}>
                 <span className={styles.AddUserBtn}>
                     <Plus onClick={handleModalOpen} />
                 </span>

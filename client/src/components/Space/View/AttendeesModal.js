@@ -13,7 +13,7 @@ import UserInviteModal from './UserInviteModal';
 // import Cross from '../../Common/Button/Cross';
 
 const AttendeesModal = props => {
-    const { isOpen, space, onClose, sampleData, setNotificationStatus } = props;
+    const { isOpen, space, onClose, sampleData } = props;
     const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
@@ -81,7 +81,7 @@ const AttendeesModal = props => {
         const userName = `${first_name} ${last_name}`;
         if ((keyword === '' || keyword === null) || userName.toLowerCase().includes(keyword)) {
             result.push(
-                <div className="UserList ModalRow" key={currentUserID}>
+                <div className="UserList ModalRow">
                     <UserAvatar
                         size={50}
                         user={{
@@ -197,7 +197,7 @@ const AttendeesModal = props => {
     const renderInviteModal = () => {
         if (!isInviteModalOpen) return;
 
-        return <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} setNotificationStatus={setNotificationStatus} />;
+        return <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} />;
     };
 
     return (

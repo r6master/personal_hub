@@ -8,11 +8,6 @@
     border-radius: 0.5em;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
     overflow-y: auto;
-    position: relative;
-}
-
-.DisplayNone {
-    display: none;
 }
 
 .UserContainer .UserLabel {
@@ -34,7 +29,6 @@
     justify-content: flex-end;
     align-items: center;
     flex: 1;
-    gap: 8px;
 }
 
 .Input {
@@ -220,128 +214,3 @@
 }
 
 /*End User Management*/
-
-/*User Invitation*/
-.UserInviteation{
-    width: 100%;
-    display: flex;
-    padding: 0px 40px 48px 40px;
-    gap: 8px;
-    justify-content: flex-start;
-    align-items: flex-start;
-    flex-direction: column;
-    max-height: 556px;
-    min-height: 200px;
-}
-
-.UserInviteation .EmailTitle{
-    color: #4C4C4C;
-}
-
-.InviteModalContent{
-    width: 100%;
-}
-
-.UserSearchInputBox {
-    display: flex;
-    position: relative;
-    align-items: center;
-    border: 1.2px solid #E6E6E6;
-    width: 100%;
-    max-height: 200px;
-    border-radius: 8px;
-    padding: 8px;
-    gap: 8px;
-    flex-wrap: wrap;
-    overflow-y: auto;
-}
-
-.UserSearchInput {
-    display: inline;
-    flex: auto;
-    width: fit-content;
-    height: 100%;
-    border: none;
-    appearance: none;
-}
-
-.ActiveUserSearch {
-    border: 1px solid #3E7BFA;
-}
-
-.UserSearchInput:focus {
-    outline: none;
-    appearance: none;
-}
-
-.SearchedUserListBox {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    background: white;
-    top: 112%;
-    left: 0;
-    width: 100%;
-    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
-    border-radius: 8px;
-    animation: slideDown 300ms ease-in-out forwards;
-}
-
-.SearchedUser {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 4px 16px;
-    cursor: pointer;
-}
-
-.SearchedUser:hover {
-    background: #F2F2F2;
-}
-
-.SearchedUserDescription {
-    display: flex;
-    flex-direction: column;
-}
-
-.InviteListBox {
-    display: contents;
-}
-
-.InvitingUser {
-    gap: 4px;
-    align-items: center;
-    justify-content: space-between;
-    border: 1px solid #E6E6E6;
-    border-radius: 4px;
-    padding: 4px 8px;
-    /*min-width: 90px;*/
-    display: flex;
-    justify-content: space-between;
-}
-
-.InviteModalAction {
-    display: flex;
-    justify-content: flex-end;
-}
-
-.InviteModeButton{
-    cursor: pointer;
-    background: none;
-    border: none;
-    color: #3E7BFA;
-}
-
-.UserInviteation .Footer{
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.UserInviteation .ErrorBox{
-    height: 100px;
-    overflow-y: auto;
-    color: rgb(211, 47, 47);
-}
-/*End User Invitation*/

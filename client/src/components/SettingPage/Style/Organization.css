@@ -7,7 +7,3 @@
     height: 100%;
 }
 /* End ProductManagement */
-
-.AddUserBtnContainer .ant-form-item-children {
-    position: unset;
-}

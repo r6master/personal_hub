@@ -1,95 +1,60 @@
 const query = require("../query");
-const {
-    checkModuleAccessibility,
-    getAccessibleFeature,
-    getAccessiblePrivacyLevel,
-} = require("../services/authorization");
-const {
-    hashPassword,
-    decodeToken,
-    createRefreshToken,
-    createTokenSet,
-    AUTHENTICATE,
-    AUTHENTICATE_LOCAL,
-    AUTHENTICATE_QR,
-} = require("../services/authentication");
+const { checkModuleAccessibility, getAccessibleFeature, getAccessiblePrivacyLevel } = require('../services/authorization');
+const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
 const { encodeAES } = require("../utils/cipher");
 const keys = require("../../config/keys");
 
-module.exports = (app) => {
+module.exports = app => {
     app.post("/api/signup", async (req, res, next) => {
         let { email, password, first_name, last_name } = req.body;
-        let { company_id } = req.query;
 
-        if (!email) {
+        if(!email){
             return res.status(200).send({
                 is_success: false,
                 message: "email is required",
             });
         }
 
-        if (!password) {
+        if(!password){
             return res.status(200).send({
                 is_success: false,
                 message: "password is required",
             });
         }
 
-        if (!first_name) {
+        if(!first_name){
             return res.status(200).send({
                 is_success: false,
                 message: "first name is required",
             });
         }
 
-        if (!last_name) {
+        if(!last_name){
             return res.status(200).send({
                 is_success: false,
                 message: "last name is required",
             });
         }
-
+    
         first_name = apiFilter.validateFilter(first_name);
         last_name = apiFilter.validateFilter(last_name);
-        company_id = apiFilter.validateFilter(company_id);
-
+    
         try {
             // Check if email is already in use
             const user = await query.get_user_by_value("email", email);
-
+    
             // Create user with encrypted password if email is not in use
             if (user.rowCount === 0) {
-                hashPassword(password, async (hash) => {
+                hashPassword(password, async (hash)=> {
                     new_user = await query.create_user(
                         email,
                         hash,
                         first_name,
-                        last_name,
-                        company_id
+                        last_name
                     );
-
-                    if (company_id) {
-                        await query.assign_company_user(
-                            company_id,
-                            new_user.rows[0].id
-                        );
-                        const company_roles =
-                            await query.get_company_roles_by_company_id(
-                                company_id
-                            );
-
-                        const default_role = company_roles.rows.find(
-                            (element) => element.is_default === true
-                        );
-                        await query.create_user_role(
-                            new_user.rows[0].id,
-                            default_role.id
-                        );
-                        await query.verify_user_email(email);
-                    }
 
                     logger.info(`New account created: ${email}`);
                     return res.status(201).send({
@@ -97,7 +62,7 @@ module.exports = (app) => {
                         user_id: new_user.rows[0].id,
                         message: "New account has been created successfully",
                     });
-                });
+                })
             } else {
                 // Send error if email is already in use
                 logger.info(`Email is already in use: ${email}`);
@@ -110,17 +75,27 @@ module.exports = (app) => {
             return next(err);
         }
     });
-
+    
     // 로그인
     app.put("/api/login_v2", AUTHENTICATE_LOCAL, async (req, res) => {
-        const { id, email, company_id, is_system_admin, is_company_admin } =
-            req.user;
-        let { module_name, ip_address, mac_address, device_token } = req.body;
+        const {
+            id,
+            email,
+            company_id,
+            is_system_admin,
+            is_company_admin
+        } = req.user;
+        let {
+            module_name,
+            ip_address,
+            mac_address,
+            device_token
+        } = req.body;
 
         try {
             //filter
             device_token = apiFilter.validateFilter(device_token);
-            if (!module_name) {
+            if(!module_name){
                 return res.status(200).send({
                     is_success: false,
                     message: "module_name is required",
@@ -133,19 +108,14 @@ module.exports = (app) => {
 
             //2. retrieve features
             const featureList = await getAccessibleFeature(moduleID, id);
-            const isAdmin = is_company_admin || is_system_admin ? true : false;
-            const {
-                assigned_groups,
-                space_privacy_levels,
-                content_privacy_levels,
-            } = await getAccessiblePrivacyLevel(company_id, id, isAdmin);
+            const isAdmin = is_company_admin || is_system_admin ? true : false
+            const {assigned_groups, space_privacy_levels, content_privacy_levels} = await getAccessiblePrivacyLevel(company_id, id, isAdmin);
 
             //TOKEN ISSUING STAGE
-            const { token, refreshToken } = await createTokenSet(
-                id,
-                email,
-                moduleID
-            );
+            const {
+                token,
+                refreshToken
+            } = await createTokenSet(id, email, moduleID);
 
             // LOGGING STAGE
             //0. register refresh token
@@ -164,13 +134,13 @@ module.exports = (app) => {
                 }
             }
 
-            //2. Save log info to db
-            await query.create_user_log({
-                user_id: id,
-                feature_id: moduleID,
-                ip_address,
-                mac_address,
-            });
+                //2. Save log info to db
+                await query.create_user_log({
+                    user_id: id,
+                    feature_id: moduleID,
+                    ip_address,
+                    mac_address,
+                });
 
             logger.info(`${req.user.email} logged in`);
 
@@ -198,37 +168,44 @@ module.exports = (app) => {
 
     app.get("/api/qr", AUTHENTICATE, async (req, res) => {
         try {
-            const qr = await query.get_qr_data(req.user.id);
-            const encrypted = encodeAES({
-                ...qr.rows[0],
-            });
-
-            logger.debug(
-                `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
-                    encrypted
-                )}`
-            );
-            res.status(200).send({
-                is_success: true,
-                result: `${
-                    keys.server_address
-                }/api/login_qr?qr=${encodeURIComponent(encrypted)}`,
-                message: "You have successfully QR data",
-            });
+          const qr = await query.get_qr_data(req.user.id);
+          const encrypted = encodeAES({
+            ...qr.rows[0],
+          });
+    
+          logger.debug(
+            `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
+              encrypted
+            )}`
+          );
+          res.status(200).send({
+            is_success: true,
+            result: `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
+              encrypted
+            )}`,
+            message: "You have successfully QR data",
+          });
         } catch (e) {
-            res.status(200).send({
-                is_success: false,
-                message: e.message,
-            });
+          res.status(200).send({
+            is_success: false,
+            message: e.message,
+          });
         }
-    });
+      });
 
-    app.get("/api/login_qr", AUTHENTICATE_QR, async (req, res) => {
+    app.get('/api/login_qr', AUTHENTICATE_QR, async (req, res) => {
         try {
-            const { id, email } = req.user;
+            const {
+                id,
+                email
+            } = req.user;
 
-            let { module_name, ip_address, mac_address, device_token } =
-                req.query;
+            let {
+                module_name,
+                ip_address,
+                mac_address,
+                device_token
+            } = req.query;
 
             device_token = apiFilter.validateFilter(device_token);
 
@@ -240,11 +217,10 @@ module.exports = (app) => {
             const featureList = await getAccessibleFeature(moduleID, id);
 
             //TOKEN ISSUING STAGE
-            const { token, refreshToken } = await createTokenSet(
-                id,
-                email,
-                moduleID
-            );
+            const {
+                token,
+                refreshToken
+            } = await createTokenSet(id, email, moduleID);
 
             // LOGGING STAGE
             //0. register refresh token
@@ -305,13 +281,24 @@ module.exports = (app) => {
         }
     });
 
-    app.get("/api/logout", async (req, res) => {
+    app.get('/api/logout', async (req, res) => {
         try {
+            const authHeader = req.headers.authorization;
+            
+            if (authHeader.startsWith("Bearer ")){
+                const payload = decodeToken(authHeader.slice(7));
+
+                // remove refresh token
+                await query.set_refresh_token(payload.email, null);
+
+                logger.info(`refresh token removed : ${payload.email}`);
+            }
+
             logger.info(`User logout`);
             req.logout();
             res.status(200).send({
                 is_success: true,
-                message: "You have successfully logged out",
+                message: 'You have successfully logged out',
             });
         } catch (error) {
             res.status(200).send({
@@ -321,56 +308,30 @@ module.exports = (app) => {
         }
     });
 
-
-    app.put("/api/logout", async (req, res) => {
-        try {
-            const { email } = req.body;
-
-            // remove refresh token
-            await query.set_refresh_token(email, null);
-            logger.info(`refresh token removed : ${email}`);
-            req.logout();
-
-            logger.info(`${email} logout`);
-
-            res.status(200).send({
-                is_success: true,
-                message: "You have successfully logged out",
-            });
-        } catch (error) {
-            res.status(200).send({
-                is_success: false,
-                message: error.message,
-            });
+    app.get(
+        '/api/current_user', AUTHENTICATE, (req, res, next)=> {
+            try {
+                return res.status(200).send({
+                    is_success: true,
+                    user: req.user
+                })
+            } catch (error) {
+                logger.error(error.message);
+    
+                res.status(200).send({
+                    is_success: false,
+                    message: error.message,
+                });
+            }
         }
-    });
+    );
 
-    app.get("/api/current_user", AUTHENTICATE, (req, res, next) => {
-        try {
-            return res.status(200).send({
-                is_success: true,
-                user: req.user,
-            });
-        } catch (error) {
-            logger.error(error.message);
-
-            res.status(200).send({
-                is_success: false,
-                message: error.message,
-            });
-        }
-    });
-
-    app.put("/api/refresh_token", AUTHENTICATE, async (req, res) => {
+    app.put('/api/refresh_token', AUTHENTICATE, async (req, res) => {
         try {
             const email = req.user.email;
             const module_id = req.user.module_id;
             const refreshToken = req.body.refreshToken;
-            const token = await createRefreshToken(
-                email,
-                module_id,
-                refreshToken
-            );
+            const token = await createRefreshToken(email, module_id, refreshToken);
 
             logger.info(`${email} issued refresh token`);
 

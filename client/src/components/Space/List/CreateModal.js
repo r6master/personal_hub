@@ -89,11 +89,33 @@ const CreateModal = props => {
         }
 
         if (currentUser && currentUser.assigned_groups.length > 0) {
-            let result = createTreeNodes(currentUser.assigned_groups, null);
+            let result = await getGroupData(currentUser.company_id);
             setGroupsTreeData(result);
         }
     }, [isOpen]);
-    
+
+    const getGroupData = async id => {
+        const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
+        const { is_success, groups } = request.data;
+        if (is_success) {
+            let result = [];
+            for (let element of currentUser.assigned_groups) {
+                result = [...result, ...groups.filter(item => item.id === element.id)];
+                let parent = groups.find(item => item.id === element.parent_id);
+                if (!parent) continue;
+                for (let i = parent.level; i >= 1; i--) {
+                    let findData = result.find(item => item.id === parent.id);
+                    if (!findData) {
+                        result = [...result, parent];
+                    }
+                    parent = groups.find(item => item.id === parent.parent_id);
+                }
+            }
+
+            return createTreeNodes(result, null);
+        }
+    };
+
     const createTreeNodes = (data, parent_id) => {
         if (data == null) {
             return;
@@ -219,8 +241,7 @@ const CreateModal = props => {
                         title="Privacy level"
                         item={privacyLevelCombo}
                         onChange={handleChangePrivacyOption}
-                        value={comboValue}
-                        isHideAll={true}
+                        value={comboValue ? comboValue.type : undefined}
                     />
                 </div>
                 <label className="Stylized_Caption1 Description">
@@ -229,6 +250,9 @@ const CreateModal = props => {
                 {comboValue && comboValue.name && comboValue.name.toUpperCase() === 'GROUP' && (
                     <>
                         <label className="Body_16pt Title">Access Setting</label>
+                        <label className="Stylized_Caption1 Description">
+                            Only the One machine per customer.
+                        </label>
                         <div className="TreeConatiner">
                             <TreeCheckBox
                                 data={groupsTreeData}

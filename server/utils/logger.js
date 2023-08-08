@@ -1,10 +1,10 @@
 // WINSTON LOGGER 설정
+
 const { addColors, createLogger, format, transports } = require('winston');
-const winston = require('winston/lib/winston/config');
 const { colorize, combine, timestamp, label, printf } = format;
 
-const customLevels = { error: 0, debug: 1, info: 2, http: 3 };
-const customColors = { error: 'red', debug: 'green', info: 'yellow', http: 'blue' };
+const customLevels = { error: 0, debug: 1, info: 2 };
+const customColors = { error: 'red', debug: 'yellow', info: 'blue' };
 const customFormat = printf(
   ({ level, message, label, timestamp }) =>
     `${timestamp} ${level} ${label ? `[${label}]: ` : ''}${message}`

@@ -14,8 +14,6 @@ import {
     deleteCompanyRole,
     fetchCompanyRoles,
     resetCompanyRoles,
-    setCompanies,
-    resetCompanies
 } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Company.module.css';
@@ -61,21 +59,11 @@ class CompanyRole extends Component {
         const { company_id } = this.props.current_user.data;
         this.props.fetchCompanyRoles(company_id);
         this.setState({ selectedCompanyId: company_id });
-        this.fetchCompanies();
     }
 
     componentWillUnmount() {
         this.props.resetCompanyRoles();
-        this.props.resetCompanies();
     }
-
-    fetchCompanies = async () => {
-        const request = await axios.get(`/api/companies`, await checkTokenExpire());
-        const { is_success, result } = request.data;
-        if (is_success) {
-            this.props.setCompanies(result.companies)
-        }
-    };
 
     handleCompanySelect(company) {
         this.props.fetchCompanyRoles(company.id);
@@ -354,6 +342,7 @@ class CompanyRole extends Component {
                     <div className={styles.ComapnyRoleDropdown}>
                         <CompanyFilterDropdown
                             onChange={this.handleCompanySelect}
+                            isExcludeAll={true}
                         />
                     </div>
                     <MaterialTable
@@ -510,7 +499,5 @@ export default compose(
         deleteCompanyRole,
         fetchCompanyRoles,
         resetCompanyRoles,
-        setCompanies,
-        resetCompanies
     }),
 )(CompanyRole);

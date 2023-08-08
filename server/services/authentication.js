@@ -120,11 +120,6 @@ const getUserInformation = async (email, moduleID) => {
   try {
     // Find user by email from db and get user's company & role
     const user = await query.get_user_by_value('email', email);
-
-    if (user.rowCount == 0) {
-        throw new Error('user is not registered')
-    }
-
     const isAdmin = user.rows[0].is_system_admin || user.rows[0].is_company_admin ? true : false
 
     const { assigned_groups, space_privacy_levels, content_privacy_levels } =

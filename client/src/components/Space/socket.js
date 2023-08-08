@@ -1,6 +1,9 @@
 import { io } from 'socket.io-client';
 import { store } from '../../index';
+import { v4 as uuid_v4 } from 'uuid';
 import {
+    updateSpaceSplitScreenRatio,
+    updateSpaceSplitScreenContent,
     updateSpaceUser,
     setSpaceController,
     removeSpaceUser,
@@ -15,15 +18,11 @@ import {
     setSpaceContentMarkupLaser,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
-    addWindow,
-    resizeWindow,
-    activateWindow,
-    swapWindow,
-    removeWindow
 } from '../../actions';
 import * as types from './type';
 
@@ -58,7 +57,6 @@ export const subscribeHubSocket = (
         }
         notifyJoinSpace(space_id);
         dispatch(setSocketConnectionStatus(true));
-
         if (!sender_id) {
             console.log(`sender_id not exist : sender_id ${sender_id}`);
         }
@@ -76,7 +74,6 @@ export const subscribeHubSocket = (
             dispatch(updateSpaceUser(users.user));
         }
 
-        // 다른사람이 접속했을 때: 추가된 유저 정보 가져오기
         if (transaction.event === types.AGORA_JOIN) {
             dispatch(
                 updateSpaceAgoraUser({
@@ -85,7 +82,6 @@ export const subscribeHubSocket = (
             );
         }
 
-        // 내가 접속했을 때: 전체 스페이스의 유저정보 가져오기
         if (transaction.event === types.AGORA_JOINED) {
             for (let key of Object.keys(transaction.data)) {
                 dispatch(
@@ -120,15 +116,23 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-
             dispatch(updateSpaceContent({ ...content }));
-
-            const target_window = store.getState().space.space_option?.window_info?.target_window;
-            notifyActivateContent(target_window ? target_window : 0, content.info.id);
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeSpaceContent(transaction.data.target_window, transaction.data.space_content_id));
+            const splitContents = store
+                .getState()
+                .space?.space_option?.split_screen?.content.find(
+                    element => element.space_content_id === transaction.data.space_content_id,
+                );
+            if (
+                splitContents &&
+                splitContents.space_content_id === transaction.data.space_content_id
+            ) {
+                dispatch(removeSpaceSplitScreen());
+            }
+
+            dispatch(removeSpaceContent(transaction.data.space_content_id));
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
@@ -137,15 +141,7 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            const space_content_id = activateContent.info.id
-            const target_window = transaction.data?.target_window
-
-            dispatch(
-                setSpaceActivatedContent(
-                    space_content_id,
-                    target_window,
-                ),
-            );
+            dispatch(setSpaceActivatedContent(activateContent));
         }
 
         if (
@@ -225,31 +221,36 @@ export const subscribeHubSocket = (
             );
         }
 
-        if (transaction.event === types.WINDOW_ADD) {
-            const windowInfo = transaction.data;
-            dispatch(
-                addWindow(windowInfo.target_window, windowInfo.active_window, windowInfo.windows),
-            );
+        if (transaction.event === types.SPLIT_SCREEN_UPDATE) {
+            const splitScreen = transaction.data.split_screen;
+            let ratio = {};
+            let content = [];
+
+            for (let item of splitScreen) {
+                content.push({
+                    space_content_id: item.space_content_id,
+                    isActivated: item.isActivated,
+                });
+                ratio[item.space_content_id] = item.screen_ratio;
+            }
+
+            let sourceRatio = store.getState().space.space_option?.split_screen?.ratio;
+            if (
+                !sourceRatio ||
+                (sourceRatio &&
+                    (sourceRatio[content[0].space_content_id] !==
+                        ratio[content[0].space_content_id] ||
+                        sourceRatio[content[1].space_content_id] !==
+                            ratio[content[1].space_content_id]))
+            ) {
+                dispatch(updateSpaceSplitScreenRatio(ratio));
+            }
+
+            dispatch(updateSpaceSplitScreenContent(content));
         }
 
-        if (transaction.event === types.WINDOW_RESIZE) {
-            const windowInfo = transaction.data;
-            dispatch(resizeWindow(windowInfo));
-        }
-
-        if (transaction.event === types.WINDOW_ACTIVATE) {
-            const windowInfo = transaction.data;
-            dispatch(activateWindow(windowInfo.active_window));
-        }
-
-        if (transaction.event === types.WINDOW_SWAP) {
-            const windowInfo = transaction.data;
-            dispatch(swapWindow(windowInfo));
-        }
-
-        if (transaction.event === types.WINDOW_REMOVE) {
-            const windowInfo = transaction.data;
-            dispatch(removeWindow(windowInfo));
+        if (transaction.event === types.SPLIT_SCREEN_REMOVE) {
+            dispatch(removeSpaceSplitScreen(transaction.data));
         }
     });
 
@@ -291,16 +292,6 @@ const notifyJoinSpace = () => {
     socketSender(true, types.SPACE_JOIN);
 };
 
-export const loggingServer = message => {
-    if (!socket) return;
-
-    socket.emit('zinno_client_log', {
-        sender_id: sender_id,
-        space_id: space_id,
-        message,
-    });
-};
-
 export const nofityExitSpace = () => {
     socketSender(false, types.SPACE_EXIT);
     if (socket) socket.disconnect();
@@ -319,29 +310,28 @@ export const notifySendChat = (message, time) => {
     socketSender(true, types.CHAT, { message, time });
 };
 
-export const notifyOpenContent = (target_window, content_id, option) => {
-   
-    socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
+export const notifyOpenContent = (content_id, option) => {
+    socketSender(false, types.CONTENT_OPEN, { content_id, option });
 };
 
-export const notifyOpenScreenShare = (target_window, option) => {
-    socketSender(false, types.SCREEN_SHARE, { target_window, option });
+export const notifyOpenScreenShare = option => {
+    socketSender(false, types.SCREEN_SHARE, { option });
 };
 
-export const notifyOpenCam = (target_window, option) => {
-    socketSender(false, types.CAM_OPEN, { target_window, option });
+export const notifyOpenCam = option => {
+    socketSender(false, types.CAM_OPEN, { option });
 };
 
-export const notifyCloseContent = (target_window, space_content_id) => {
-    socketSender(false, types.CONTENT_CLOSE, { target_window, space_content_id });
+export const notifyCloseContent = space_content_id => {
+    socketSender(false, types.CONTENT_CLOSE, { space_content_id });
 };
 
-export const notifyActivateContent = (target_window, space_content_id) => {
-    socketSender(true, types.CONTENT_ACTIVATE, { target_window, space_content_id });
+export const notifyActivateContent = space_content_id => {
+    socketSender(true, types.CONTENT_ACTIVATE, { space_content_id });
 };
 
-export const notifyOpenRequestContent = (target_window, content_id, target_id) => {
-    socketSender(null, types.CONTENT_REQUEST, { target_window, content_id }, target_id);
+export const notifyOpenRequestContent = (content_id, target_id) => {
+    socketSender(null, types.CONTENT_REQUEST, { content_id }, target_id);
 };
 
 export const notifyAddMarkup = data => {
@@ -364,6 +354,12 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
+export const notifyUpdateSplitContent = data => {
+    socketSender(true, types.SPLIT_SCREEN_UPDATE, { split_screen: data });
+};
+export const notifyRemoveSplitContent = () => {
+    socketSender(false, types.SPLIT_SCREEN_REMOVE, { space_id });
+};
 export const notifyEditNote = data => {
     socketSender(false, types.NOTE_EDIT, { ...data });
 };
@@ -379,34 +375,6 @@ export const notifyAddNoteThread = data => {
 export const notifyAgoraJoin = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });
 };
-
-export const notifyAgoraLeft = data => {
-    socketSender(true, types.AGORA_LEFT);
-};
-
-export const notifyWindowAdd = (target_window, active_window, windows) => {
-    socketSender(false, types.WINDOW_ADD, { target_window, active_window, windows });
-};
-
-export const notifyWindowResize = windows => {
-    socketSender(false, types.WINDOW_RESIZE, { ...windows });
-};
-
-export const notifyWindowRemove = (target_window, active_window, windows) => {
-    target_window = parseInt(target_window,10);
-    active_window = parseInt(active_window,10);
-    socketSender(false, types.WINDOW_REMOVE, { target_window, active_window, windows });
-};
-
-export const notifyWindowActivate = active_window => {
-     active_window = parseInt(active_window,10)
-    socketSender(false, types.WINDOW_ACTIVATE, { active_window });
-};
-
-export const notifyWindowSwap = (active_window,windows) => {
-    socketSender(false, types.WINDOW_SWAP, {active_window, windows });
-};
-
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();

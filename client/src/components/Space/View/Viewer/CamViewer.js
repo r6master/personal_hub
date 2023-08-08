@@ -19,10 +19,9 @@ const CamViewer = props => {
         setNotificationStatus,
         setIsQuickCapture,
         currentUserID,
-        targetWindow
     } = props;
     const dispatch = useDispatch();
-    const storeAgoraUser = useSelector(state => state.space.agora.users);
+    const agoraUser = useSelector(state => state.space.agora.users);
     const attendees = useSelector(state => state.space.attendees);
     const space = useSelector(state => state.space);
     const history = createBrowserHistory();
@@ -30,7 +29,7 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         return(()=>{
-            const agora = storeAgoraUser[content.open_by.id];
+            const agora = agoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
                 onOpenShareVideoSteam(false);
                 agora.videoTrack.stop();
@@ -41,15 +40,15 @@ const CamViewer = props => {
 
     React.useEffect(async () => {
         try {
-            const remoteTrack = storeAgoraUser[content.open_by.id];
-            if (remoteTrack && remoteTrack.videoTrack) {
+            const agora = agoraUser[content.open_by.id];
+            if (agora && agora.videoTrack) {
                 document.getElementById(`${content.info.type}_${content.open_by.id}`).replaceChildren()
-                remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                agora.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: false,
                 });
                 if (content.open_by.id === currentUserID) {
-                    remoteTrack.videoTrack.on('track-ended', () => {
+                    agora.videoTrack.on('track-ended', () => {
                         onOpenShareVideoSteam(false);
                         
                         if (!isMobile) {
@@ -58,11 +57,11 @@ const CamViewer = props => {
                             });
                     
 
-                            notifyCloseContent(targetWindow, content.info.id);
+                            notifyCloseContent(content.info.id);
                             
                             if(candidateActiveContents[candidateActiveContents.length-1]){
-                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
-                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
+                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].space_content_id);
+                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1]));
                             }
                           
                         }
@@ -72,13 +71,13 @@ const CamViewer = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [storeAgoraUser]);
+    }, [agoraUser]);
 
     React.useEffect(async () => {
         try {
             return history.listen(async location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
-                    const agora = storeAgoraUser[content.open_by.id];
+                    const agora = agoraUser[content.open_by.id];
                     if (agora && agora.videoTrack) {
                         agora.videoTrack.close();
                         agora.videoTrack.stop();
@@ -93,7 +92,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
-                const agora = storeAgoraUser[content.open_by.id];
+                const agora = agoraUser[content.open_by.id];
                 if (
                     content &&
                     content.info.id === space.active_content &&
@@ -143,7 +142,7 @@ const CamViewer = props => {
 
                             if (result.success) {
                                 if (isQuickCapture) {
-                                    notifyOpenContent(targetWindow, result.contentId);
+                                    notifyOpenContent(result.contentId);
                                     setIsQuickCapture(false);
                                 }
 
