@@ -854,7 +854,7 @@ const ContentBaseModal = props => {
         <div className="AddInformationFileLayout BoxStyle">
             <label className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')} htmlFor={isChapterDisabled ? "" : "input-file"}>
                 <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
-                {infoFile.name && infoFile.size ? 'Replace Chapter Information' : 'Add Chapter Information'}
+                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && updateValues.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
             </label>
             <input
                 type="file"
