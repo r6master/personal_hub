@@ -12,9 +12,9 @@ const Notification = props => {
             open={visible}
             autoHideDuration={6000}
             onClose={handleNotificationClose}
-            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
-            <Alert onClose={handleNotificationClose} severity={type} sx={{ width: '100%', marginTop: '84px' }}>
+            <Alert onClose={handleNotificationClose} severity={type} sx={{ width: '100%' }}>
                 {message}
             </Alert>
         </Snackbar>

@@ -19,18 +19,13 @@ const query = {
       'SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1',
       [domain]
     ),
-  create_user: (email, password, first_name, last_name, company_id) => {
-    return pool.query(
-      `INSERT INTO users (email, password, first_name, last_name
-        
-        ${company_id ? ',company_id' : ''}
-        
-        ) VALUES ($1, $2, $3, $4 ${
-          company_id ? `,'` + company_id + `'` : ''
-        }) RETURNING *`,
-      [email, password, first_name, last_name]
-    );
-  },
+  create_user: (email, password, first_name, last_name, company_id) =>
+    pool.query(
+      'INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [email, password, first_name, last_name, company_id]
+    ),
+  delete_user_account: (id) =>
+    pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (
     id,
     first_name,
@@ -45,7 +40,7 @@ const query = {
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
-  delete_user_account: (id) =>
+  remove_user_from_company: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
   create_user_group: (user_id, group_id) =>
     pool.query(
@@ -54,10 +49,6 @@ const query = {
     ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
-
-  remove_user_from_user_group_by_user_id: (user_id) =>
-    pool.query('DELETE FROM user_group WHERE user_id = $1', [user_id]),
-
   set_refresh_token: (email, token) =>
     pool.query(
       `
@@ -90,8 +81,7 @@ const query = {
             u.manager_count,
             COALESCE(u.user_count, 0) as user_count,
             c.time_from,
-            c.time_to,
-            c.is_onprem
+            c.time_to
       FROM   company AS c
             LEFT OUTER JOIN PLAN AS p
                     ON c.plan_id = p.id
@@ -142,9 +132,8 @@ const query = {
                     c.time_from,
                     c.time_to,
                     COALESCE(u.user_count, 0) as user_count,
-                    c.logo_url,
-                    c.is_onprem
-                FROM company AS c
+                    c.logo_url
+                FROM   company AS c
                     LEFT OUTER JOIN PLAN AS p
                             ON c.plan_id = p.id
                     LEFT OUTER JOIN (SELECT company_id,
@@ -557,7 +546,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote,
+    isExceptNote
   }) => {
     return pool.query(
       `
@@ -663,7 +652,7 @@ const query = {
     search_first_name,
     search_last_name,
     search_company,
-    isExceptNote,
+    isExceptNote
   }) => {
     return pool.query(
       `
@@ -748,14 +737,14 @@ const query = {
     );
   },
 
-  get_space_assigned_groups: (space_id) =>
-    pool.query(
-      `SELECT group_id
+  get_space_assigned_groups:(space_id) =>
+  pool.query(
+    `SELECT group_id
     FROM space_group
     WHERE space_id = $1
     ORDER BY group_id;`,
-      [space_id]
-    ),
+    [space_id]
+  ),
 
   get_guide_list: ({
     user_id,
@@ -1011,15 +1000,11 @@ const query = {
         INNER JOIN content_type AS ct ON r. "type" = ct.id
       WHERE
         sc.bundle_id = $1
-      ORDER BY sequence asc
       `,
       [id]
     ),
   delete_resource: (id) =>
     pool.query('DELETE FROM resource WHERE id = $1', [id]),
-
-  delete_space_content: (id) =>
-    pool.query('DELETE FROM space_contents WHERE resource_id = $1', [id]),
   modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
       'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
@@ -1138,7 +1123,7 @@ const query = {
       `SELECT id, name, description, is_default 
       FROM feature 
       WHERE type = 'MODULE'
-      ORDER BY LOWER(name) ASC;`
+      ORDER BY LOWER(name) ASC`
     ),
   get_company_module: (company_id) =>
     pool.query(
@@ -1228,24 +1213,14 @@ const query = {
     logo_url,
     plan_id,
     time_from,
-    time_to,
-    is_allow_onprem_function
+    time_to
   ) =>
     pool.query(
       `UPDATE company as c
-       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7, is_onprem=$8
+       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7
        WHERE c.id = $1
        returning *`,
-      [
-        company_id,
-        name,
-        description,
-        logo_url,
-        plan_id,
-        time_from,
-        time_to,
-        is_allow_onprem_function,
-      ]
+      [company_id, name, description, logo_url, plan_id, time_from, time_to]
     ),
   create_guide: ({
     type,
@@ -1868,68 +1843,26 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `SELECT
-            id, name, parent_id, max(level)
-        FROM (
-            SELECT 
-                id, name, parent_id, max(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
+      `SELECT GP.*
+        FROM user_group AS UG
+        JOIN (
+            WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                        FROM groups AS GR
+                        WHERE GR.parent_id IS NULL
                     
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
-            
-            UNION
-            
-            SELECT 
-                id, name, parent_id, min(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                    
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on fd.parent_id = d.id --case2. 조직도 모든 상위 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
-        ) AS OUTER_TABLE
-        GROUP BY id, name, parent_id
-        ORDER BY name
-    `,
+                        UNION ALL
+                        
+                        SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || ' | ' || GR.name::TEXT) 
+                        FROM nodes_cte AS ND, groups AS GR
+                        WHERE GR.parent_id = ND.id
+            )
+            SELECT * FROM nodes_cte AS PT
+        ) AS GP
+            ON GP.id = UG.group_id
+        WHERE user_id = $1
+        ORDER BY GP.path;        
+        `,
       [user_id]
     );
   },
@@ -2049,7 +1982,7 @@ const query = {
     ON PM.role_id = RL.id
     LEFT OUTER JOIN company_feature AS CF
     ON PM.company_feature_id = CF.id
-    LEFT OUTER JOIN feature AS FT
+    JOIN feature AS FT
         ON FT.id = CF.feature_id
     WHERE RL.company_id = $1
     ORDER BY LOWER(RL.name) ASC
@@ -2063,18 +1996,10 @@ const query = {
     ),
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
-  delete_permission_by_company_id: (company_id) =>
-    pool.query('DELETE FROM company_feature WHERE company_id = $1', [
-      company_id,
-    ]),
+  delete_role_permission_by_company_id: (company_id) =>
+    pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
-    pool.query('SELECT is_email_auth FROM users WHERE email = $1 limit 1', [
-      email,
-    ]),
-  check_if_existed_user: (email) =>
-    pool.query('SELECT id, company_id FROM users WHERE email = $1 limit 1', [
-      email,
-    ]),
+    pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email) =>
     pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
       email,
@@ -2362,7 +2287,7 @@ const query = {
   `,
       [id]
     ),
-  user_assign_company: (company_id, email) =>
+  accept_company_invitation: (company_id, email) =>
     pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [
       company_id,
       email,
@@ -2697,23 +2622,19 @@ const query = {
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
-    SELECT coalesce(sum(time_stay)/60, 0) AS current,
+      SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
         (
-            SELECT distinct PL.max_streaming 
-            FROM plan_company AS PC
-            JOIN plan AS PL
-            ON PC.plan_id = PL.id
-            WHERE PC.company_id = $1
+        SELECT distinct PL.max_streaming 
+        FROM plan_company AS PC
+        JOIN plan AS PL
+          ON PC.plan_id = PL.id
+        WHERE PC.company_id = $1
         ) AS max
-    FROM (
-        SELECT SP.id AS space_id,
-            CASE WHEN SU.time_exit IS NULL THEN EXTRACT(EPOCH FROM($3 - SU.time_entry)) ELSE EXTRACT(EPOCH FROM(SU.time_exit - SU.time_entry)) END AS time_stay
-        FROM space_users AS SU
-        JOIN space AS SP
-            ON SP.id = SU.space_id
-        WHERE SP.company_id = $1
-            AND SU.time_entry >= $2 AND (SU.time_exit <= $3 OR (SU.time_exit IS NULL AND SU.time_entry <= $3))
-    ) AS INNER_TABLE
+      FROM space_stream AS SS
+      JOIN space AS SP
+        ON SS.space_id = SP.id
+      WHERE SP.company_id = $1
+        AND SS.time_start >= $2 AND SS.time_finish <= $3
       `,
       [company_id, start, end]
     ),
@@ -2979,13 +2900,6 @@ const query = {
     ),
   get_user_role_by_value: (key, value) =>
     pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
-
-  delete_user_role_by_value: (value) =>
-    pool.query(`delete from user_role where user_id=$1`, [value]),
-
-  get_user_role_by_value: (key, value) =>
-    pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
-
   get_company_default_role: (company_id) =>
     pool.query(
       'SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE',
@@ -3400,19 +3314,17 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, company_id, status, is_banned, role_name, is_onprem
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
         FROM
         (
           SELECT 
             distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
             UL.time_access, FT.name AS module_name,
-            US.company_id,
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
             C.name AS company_name,
-            R.name AS role_name,
-            C.is_onprem
+            R.name AS role_name
           FROM users AS US
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
@@ -3464,7 +3376,7 @@ const query = {
         `,
       [company_id, user_id]
     ),
-  delete_user_from_company: (company_id, user_id) =>
+  delete_company_user: (company_id, user_id) =>
     pool.query(
       `
         UPDATE users
@@ -3483,7 +3395,7 @@ const query = {
         `,
       [user_id, is_company_admin]
     ),
-  get_invite_user_list_by_company: (company_id, email, space_id) => {
+  get_invite_user_list_by_company: (company_id, email) => {
     let strEmail = '';
     if (email !== 'null') {
       strEmail =
@@ -3504,30 +3416,20 @@ const query = {
         FROM users AS US
         WHERE US.company_id = $1` +
         strEmail +
-        `${
-          space_id
-            ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)`
-            : ''
-        }` +
         `ORDER BY LOWER(US.first_name) ASC`,
-      [company_id, space_id]
+      [company_id]
     );
   },
-  get_invite_user_list_by_email: (email, space_id) =>
+  get_invite_user_list_by_email: (email) =>
     pool.query(
       `
       SELECT
       US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
       FROM users AS US
       WHERE US.email = $1
-      ${
-        space_id
-          ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)`
-          : ''
-      }
       ORDER BY LOWER(US.first_name) ASC
     `,
-      [email, space_id]
+      [email]
     ),
   update_resource_thumbnail_name: (resource_id, folder, thumbnail_name) =>
     pool.query(
@@ -3758,7 +3660,7 @@ const query = {
             ct.name as type,
             sc.time_last_use,
             m."name" as module_name
-    FROM space_contents AS sc
+    FROM   space_contents AS sc
             LEFT OUTER JOIN get_resource_list()
                     AS rl
                     ON sc.resource_id = rl.id
@@ -3774,7 +3676,7 @@ const query = {
             ON su.module_id = m.id
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL
-    ORDER BY sc.time_opened, sc.id asc`,
+    ORDER BY sc.time_last_use asc`,
       [space_id]
     );
   },
@@ -4424,7 +4326,6 @@ const query = {
               INNER JOIN content_type AS ct
                       ON r."type" = ct.id
         WHERE  sc.bundle_id = $1 
-        ORDER BY sequence asc
           `,
       [bundle_id]
     ),
@@ -4444,8 +4345,8 @@ const query = {
     pool.query(
       `
         SELECT keyword
-        FROM   chapter_keyword AS ck
-        WHERE  ck.chapter_id = $1 
+        FROM   content_keyword AS ck
+        WHERE  ck.sub_id = $1 
         ORDER BY keyword asc
       `,
       [chapter_id]
@@ -4562,16 +4463,15 @@ const query = {
     );
   },
 
-  insert_sub_content: (bundle_id, resource_id, description, sequence) => {
+  insert_sub_content: (bundle_id, resource_id, description) => {
     return pool.query(
       `
-      INSERT INTO sub_content (bundle_id, resource_id, description, sequence)
+      INSERT INTO sub_content (bundle_id, resource_id, description)
        SELECT $1 as bundle_id,
               $2 as resource_id,
-              $3 as description,
-              $4 as sequence
+              $3 as description
       `,
-      [bundle_id, resource_id, description, sequence]
+      [bundle_id, resource_id, description]
     );
   },
 
@@ -4610,13 +4510,13 @@ const query = {
     );
   },
 
-  insert_chapter_keyword: (chapter_id, keyword) => {
+  insert_content_keyword: (content_id, sub_id, keyword) => {
     return pool.query(
       `
-      INSERT INTO chapter_keyword ( chapter_id, keyword)
-      VALUES($1, $2)
+      INSERT INTO content_keyword (content_id, sub_id, keyword)
+      VALUES($1, $2, $3)
     `,
-      [chapter_id, keyword]
+      [content_id, sub_id, keyword]
     );
   },
 
@@ -4904,13 +4804,6 @@ const query = {
     return pool.query(
       `select space_id, type, data from space_option where space_id=$1`,
       [space_id]
-    );
-  },
-
-  get_space_option_by_type: (space_id, type) => {
-    return pool.query(
-      `select space_id, type, data from space_option where space_id=$1 and type=$2`,
-      [space_id, type]
     );
   },
 

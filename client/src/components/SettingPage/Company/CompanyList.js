@@ -29,7 +29,6 @@ import MessageModal from '../../Common/Modal/Message';
 import DeleteIcon from '@mui/icons-material/Delete';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import * as types from './types';
-import OptionDropDown from '../../Common/ETC/OptionDropDown';
 
 const CompanyList = props => {
     const dispatch = useDispatch();
@@ -38,7 +37,7 @@ const CompanyList = props => {
     const [keyword, setKeyword] = React.useState('');
     const [isAddCompany, setIsAddCompany] = React.useState(false);
     const [company, setCompany] = React.useState(null);
-    const [anchorEl, setAnchorEl] = React.useState(null);
+
     const [searchParam, setSearchParam] = React.useState({
         keyword: null,
         sort_key: 'name',
@@ -178,11 +177,11 @@ const CompanyList = props => {
         const handleRemoveCompanyModal = () => {
             setModelMessage({
                 isOpen: true,
-                title: 'Delete Company',
+                title: 'Remove Company',
                 message: (
                     <>
                         <WarningAmberIcon fontSize="small" color="warning" />
-                        <label>Do you really want to delete?</label>
+                        <label>Do you really want to remove?</label>
                     </>
                 ),
                 onClick: () => handleRemoveCompany(company),
@@ -194,41 +193,25 @@ const CompanyList = props => {
         };
 
         return (
-            <OptionDropDown
-                isMoreOptions={isMoreOption}
-                closeMoreOptions={handleFilterOpenClick}
-                anchorEl={anchorEl}
-                childNodes={renderOption(company, onOpenInformation, handleRemoveCompanyModal)}
-                width="139px"
-                margin="8px 0px 0px 0px"
-                horizontalBoxPosition="left"
-            />
-        );
-    };
-
-    const renderOption = (company, onOpenInformation, handleRemoveCompanyModal) => {
-        let result = [];
-        result.push({
-            title: (
-                <div
+            <>
+                <a
                     key="CompanyInformation"
                     data-value="CompanyInformation"
                     id="CompanyInformation"
+                    onClick={() => onOpenInformation(company.id)}
                 >
                     Information
-                </div>
-            ),
-            onClick: () => onOpenInformation(company.id),
-        });
-        result.push({
-            title: (
-                <div key="DeleteCompany" data-value="DeleteCompany" id="DeleteCompany">
+                </a>
+                <a
+                    key="DeleteCompany"
+                    data-value="DeleteCompany"
+                    id="DeleteCompany"
+                    onClick={() => handleRemoveCompanyModal(company)}
+                >
                     Delete
-                </div>
-            ),
-            onClick: () => handleRemoveCompanyModal(company),
-        });
-        return result;
+                </a>
+            </>
+        );
     };
 
     const handleAddCompany = async values => {
@@ -463,10 +446,9 @@ const CompanyList = props => {
                                             <TableCell align="left">
                                                 <div className="MoreOption">
                                                     <MoreOption
-                                                        onClick={(e) => {
+                                                        onClick={() => {
                                                             setCompany(row);
                                                             handleFilterOpenClick();
-                                                            setAnchorEl(e.currentTarget);
                                                         }}
                                                     />
                                                     {company &&

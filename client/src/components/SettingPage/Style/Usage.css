@@ -5,7 +5,8 @@
     align-items: center;
     width: 100%;
     height: 100%;
-    padding-top: 64px;
+    padding-top: 69px;
+    overflow: auto;
 }
 
 .UsageContainer .Content {
@@ -15,7 +16,6 @@
     align-items: flex-start;
     width: 1098px;
     height: auto;
-    padding-bottom: 64px;
 }
 
 
@@ -58,18 +58,18 @@
     color: #8F90A6;
 }
 
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(2),
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(2)~div {
+.UsageContainer .Content div:nth-child(1):nth-last-child(2),
+.UsageContainer .Content div:nth-child(1):nth-last-child(2)~div {
     width: 50%;
 }
 
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(3),
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(3)~div {
+.UsageContainer .Content div:nth-child(1):nth-last-child(3),
+.UsageContainer .Content div:nth-child(1):nth-last-child(3)~div {
     width: 33.333%;
 }
 
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(4),
-.UsageContainer .ContentList div:nth-child(1):nth-last-child(4)~div {
+.UsageContainer .Content div:nth-child(1):nth-last-child(4),
+.UsageContainer .Content div:nth-child(1):nth-last-child(4)~div {
     width: 25%;
 }
 
@@ -92,194 +92,6 @@
     width: 100%;
     margin-top: 34px;
 }
-
-.UsageContainer .Content .HeaderContainer {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-/* START Custom Date Picker */
-
-.UsageContainer .Content .MonthlyUsage .CustomUsageWrapper {
-    height: 0;
-}
-
-.UsageContainer .Content .MonthlyUsage .CustomUsageCalendarPopper {
-    padding-top: 8px;
-}
-
-.UsageContainer .Content .MonthlyUsage .CustomUsageCalendarPopper[data-placement^=top] {
-    padding-bottom: 0px;
-    margin-bottom: 46px;
-}
-
-.UsageContainer .Content .MonthlyUsage .CustomUsageCalendar {
-    width: 334px;
-    height: 334px;
-    border: none;
-    border-radius: 8px;
-    background: #FFFFFF;
-
-    box-shadow: 0px 16px 24px 0px rgba(96, 97, 112, 0.16), 0px 2px 8px 0px rgba(40, 41, 61, 0.04);
-
-    .react-datepicker__month-container {
-        display: inline-flex;
-        padding: 24px;
-        flex-direction: column;
-        align-items: center;
-        gap: 24px;
-    }
-
-    .react-datepicker__header {
-        background-color: #ffffff;
-        border-bottom: none;
-        padding: 0;
-
-        .CustomHeaderBox {
-            display: flex;
-            width: 286px;
-            align-items: center;
-            gap: 95px;
-        }
-    
-        .CustomHeaderBox label {
-            color: #28293D;
-        }
-    
-        .CustomHeaderBox button {
-            height: 24px;
-            padding: 0;
-            background-color: #ffffff;
-            border: none;
-            outline: none;
-            cursor: pointer;
-            border-radius: 8px;
-        }
-
-        .CustomHeaderBox button:disabled {
-            cursor: default;
-        }
-    
-        .CustomHeadrSeparator {
-            display: flex;
-            width: 282px;
-            height: 1px;
-            padding: 0px 0px 1px 0px;
-            justify-content: center;
-            align-items: center;
-            background-color: #E4E4EB;
-            margin-top: 24px;
-        }
-    }
-
-    .react-datepicker__month {
-        display: flex;
-        width: 100%;
-        align-content: center;
-        justify-content: center;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin: 0;
-
-        .react-datepicker__month-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .react-datepicker__month-text {
-            display: flex;
-            width: 88px;
-            height: 40px;
-            padding: 12px 20px;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-            color: #28293D;
-            background-color: #ffffff;
-            border-radius: 8px;
-            border: 1px solid #E4E4EB;
-            margin: 0;
-        }
-
-        .react-datepicker__month-text:hover {
-            background-color: #F2F2F5;
-        }
-
-        .react-datepicker__month-text--today {
-            font-weight: 500; 
-        }
-    
-        .react-datepicker__month--selected {
-            background-color: #3E7BFA;
-            color: #ffffff;
-        }
-
-        .react-datepicker__month--selected:hover {
-            background-color: #3E7BFA;
-        }
-
-        .react-datepicker__month--disabled {
-            color: #C7C9D9;
-        }
-    }
-
-
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer {
-    height: 40px;
-    box-sizing: border-box;
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .CalendarBox {
-    display: flex;
-    min-width: 138px;
-    padding: 8px;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
-    border-radius: 8px;
-    border: 1px solid #3E7BFA;
-    background: #ffffff;
-    cursor: pointer;
-    color: #28293D;
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .On {
-    border: 1px solid #E4E4EB;
-    background: #F2F2F5;
-    cursor: pointer;
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DateValue {
-    text-transform: capitalize;
-    white-space: nowrap;
-    margin : 0 6px 0 4px;
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOn {
-    display: flex;
-    transition: all ease 0.5s;
-    -webkit-transition: all ease 0.5s;
-    -moz-transition: all ease 0.5s;
-    -o-transition: all ease 0.5s;
-    transform: rotate(-180deg);
-}
-
-.UsageContainer .Content .MonthlyUsage .DatePickerInputContainer .DropDownOff {
-    display: flex;
-    transition: all ease 0.5s;
-    -webkit-transition: all ease 0.5s;
-    -moz-transition: all ease 0.5s;
-    -o-transition: all ease 0.5s;
-}
-
-/* END Custom Date Picker */
 
 .UsageContainer .Content .MonthlyUsage .SummaryContainer {
     width: 100%;
@@ -316,17 +128,5 @@
 @media (max-width: 1098px) {
     .UsageContainer {
         justify-content: flex-start;
-    }
-}
-
-@media (max-width: 914px) {
-    .UsageContainer {
-        padding-left : 42px;
-        padding-right : 42px;
-
-        .Content {
-            width: 100%;
-            min-width: 790px;
-        }
     }
 }

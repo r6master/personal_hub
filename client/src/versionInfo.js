@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.94';
+const version = '0.9.91';
 const note = `
-As of 08082023
+As of 05302023
 
 Enhancements / Features
--계층적 그룹에서 상하위 그룹 모두 할당시 버그 픽스
+-TTA cert log added
 `
 export const getVersion = () => {
     return version;

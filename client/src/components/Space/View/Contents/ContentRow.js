@@ -3,7 +3,7 @@ import '../../Style/Space.css';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import { Tooltip } from '@mui/material';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { formatDiskSize } from '../../../../utils/numberFormatter';
+import numberFormatter from '../../../../utils/numberFormatter';
 
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 
@@ -39,7 +39,7 @@ const ContentRow = props => {
                             <StyledTooltipItem value={content.title} className="Body1 Title" />
                             {content.size && (
                                 <label className="Caption1 isOverFlow TextEllipsis" style={{ color: isSelected ? '#ffffff' : '#7f7f7f' }}>
-                                    {content.size && formatDiskSize(content.size, 1)}
+                                    {content.size && numberFormatter(content.size, 1)}
                                 </label>
                             )}
                         </div>

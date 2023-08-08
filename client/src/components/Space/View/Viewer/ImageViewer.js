@@ -37,7 +37,7 @@ import html2canvas from 'html2canvas';
 import {
     calculatePresenterCoordSync,
     calculateAudienceCoordSync,
-    getTargetScreenSize,
+    //getTargetScreenSize,
     updateCanvasTranslate,
     updateFabricSize,
     calculateScrollArea,
@@ -47,7 +47,6 @@ import {
     calculateFitRatio,
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
-import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const ImageViewer = props => {
     const {
@@ -57,24 +56,25 @@ const ImageViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
+        splitScreenId,
         setNotificationStatus,
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
+        isSplitMode,
+        getTargetScreenSize,
         isContentList,
         isChat,
-        targetWindow
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
-    const activeContentId = useSelector(state=> state.space.active_content)
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
-    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -112,12 +112,11 @@ const ImageViewer = props => {
         };
     }, []);
 
-
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
         const observer = new ResizeObserver(() => {
             // resizePosition();
-            // updateContentSize();
+            updateContentSize();
         });
 
         if (imageRef.current) {
@@ -172,25 +171,21 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
-
-        if (!originImage.current ) return;
-
-        // if (reArrangeStatus == 'completed') {
-        if (windowInfo.ratio) {
+        if (!originImage.current) return;
+        if (reArrangeStatus == 'completed') {
             //apply zoom pan
             let targetNode;
             let screenSize;
 
             //adjust width for split screen
-            if (Object.keys(windowInfo.contents).length >= 2) {
-                
+            if (splitContents) {
                 //split window
-                const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
+                const ratio = splitContents.ratio[content.info.id];
                 if (ratio && ratio > 0) {
-                    for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
+                    for (let i = 0; i < splitContents.content.length; i++) {
                         if (
-                            windowInfo.contents[i] &&
-                            windowInfo.contents[i] == content.info.id
+                            splitContents.content[i].space_content_id &&
+                            splitContents.content[i].space_content_id == content.info.id
                         ) {
                             targetNode = 'Screen' + (i + 1);
                             break;
@@ -200,29 +195,9 @@ const ImageViewer = props => {
             } else {
                 targetNode = 'SingleScreen';
             }
-
-            if (!content.control.sync_ratio ) return;
-
+            if (!content.control.sync_ratio) return;
             if (targetNode) {
-                screenSize = getTargetScreenSize(content.info.id);
-
-                // if(content.control.sync_ratio === null) {
-                //     // initSyncRatio = {
-                //     //     left : 0,
-                //     //     top : 0,
-                //     //     width : screenSize.width / originImage.current.width,
-                //     //     height : screenSize.height / originImage.current.height
-                //     // }
-
-                //     // const controlData = {
-                //     //     space_content_id: content.info.id,
-                //     //     type: types.PAN_TOOL,
-                //     //     data: {sync_ratio:initSyncRatio},
-                //     // };
-
-                //     // notifyUpdateNavigation(controlData);
-                // }
-
+                screenSize = getTargetScreenSize(targetNode);
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: originImage.current.width, height: originImage.current.height },
@@ -240,8 +215,7 @@ const ImageViewer = props => {
                 );
             }
         }
-    }, [windowInfo.ratio]);
-    // }, [reArrangeStatus]);
+    }, [reArrangeStatus]);
 
     //control 동기화
     React.useEffect(() => {
@@ -289,7 +263,6 @@ const ImageViewer = props => {
         if (!fabricObject.current || !originImage.current || !toolbar.type) return;
 
         if (isActivated) {
-
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -401,7 +374,7 @@ const ImageViewer = props => {
 
                     if (result.success) {
                         if (isQuickCapture) {
-                            notifyOpenContent(targetWindow, result.contentId);
+                            notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
                         }
 
@@ -518,14 +491,13 @@ const ImageViewer = props => {
 
                 if (content.control.sync_ratio) {
                     const syncData = calculateAudienceCoordSync(
-                        getTargetScreenSize(content.info.id),
+                        getTargetScreenSize(),
                         { width: image.width, height: image.height },
                         content.control.sync_ratio,
                     );
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
                 } else {
-                    sendPan()
                     applyZoom(localZoom.current);
                 }
 
@@ -820,7 +792,6 @@ const ImageViewer = props => {
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
-            lockRotation: true
         });
 
         object.controls.br = new fabric.Control({
@@ -1074,7 +1045,6 @@ const ImageViewer = props => {
             lockScalingFlip: true,
             temporary: true,
             erasable: false,
-            lockRotation: true
         });
 
         renderObjectConrol(target);
@@ -1144,7 +1114,6 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
                     },
                 );
                 object.animate('opacity', '0', {
@@ -1173,7 +1142,6 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
                     },
                 );
             }
@@ -1195,7 +1163,6 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
                     },
                 );
             }
@@ -1214,7 +1181,6 @@ const ImageViewer = props => {
                     fontFamily: 'Noto Sans',
                     temporary: true,
                     erasable: false,
-                    lockRotation: true
                 });
                 renderObjectConrol(object);
             }
@@ -1618,11 +1584,10 @@ const ImageViewer = props => {
         }
     };
 
-
     return (
         <>
             <div
-                className={`ImageViewer ${content.info.id}`}
+                className="ImageViewer"
                 id={`imageViewer_${content.info.id}`}
                 ref={imageRef}
                 onScroll={handleScroll}

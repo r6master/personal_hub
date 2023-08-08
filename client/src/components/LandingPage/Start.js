@@ -25,7 +25,6 @@ const Start = props => {
     };
 
     const handleChangePage = prop => event => {
-        console.log('clicked:', event);
         switch (prop) {
             case 'Sign Up':
                 history.push(`/signup`);

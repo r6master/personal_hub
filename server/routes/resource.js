@@ -269,7 +269,6 @@ module.exports = (app) => {
 
       // 3. delete fro db
       await query.delete_resource(id);
-      await query.delete_space_content(id);
 
       return res.status(200).send({
         is_success: true,
@@ -324,14 +323,15 @@ module.exports = (app) => {
         thumbnail_path
       );
 
-      for(let key of Object.keys(sub_resource)){
-        await query.insert_sub_content(
-          bundle_content.rows[0].id,
-          sub_resource[key].id,
-          sub_resource[key].description,
-          key
-        );
-      }
+      await Promise.all(
+        sub_resource.map(async (element) => {
+          await query.insert_sub_content(
+            bundle_content.rows[0].id,
+            element.id,
+            element.description
+          );
+        })
+      );
 
       logger.info(`Bundle Content created: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
@@ -426,7 +426,6 @@ module.exports = (app) => {
 
       // 3. delete fro db
       await query.delete_sub_content(id);
-      await query.delete_space_content(id);
 
       return res.status(200).send({
         is_success: true,
@@ -688,7 +687,7 @@ module.exports = (app) => {
               if (element.info.keywords)
                 await Promise.all(
                   element.info.keywords.map(async (element) => {
-                    await query.insert_chapter_keyword(
+                    await query.insert_content_keyword(
                       null,
                       chapter.rows[0].id,
                       element

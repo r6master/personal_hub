@@ -58,7 +58,7 @@ class EmailVerificationModal extends Component {
                 okText="Resend"
                 onCancel={this.props.onCancel}
                 onOk={this.handleClick}
-                title="Verification email has been sent"
+                title="Email Not Verified"
                 visible={this.props.isVisible}
             >
                 <Text strong>Please verify your email to complete the signup process </Text>{' '}

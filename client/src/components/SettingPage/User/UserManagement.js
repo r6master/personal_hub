@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { setUsers, resetUsers, updateUser, setCompanies, resetCompanies } from '../../../actions';
+import { setUsers, resetUsers, updateUser } from '../../../actions';
 import {
     TableContainer,
     Table,
@@ -34,9 +34,6 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import InviteUserModal from './InviteUserModal';
-import InfoNotification from '../../Common/ETC/InfoNotification';
-import OptionDropDown from '../../Common/ETC/OptionDropDown';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
@@ -45,7 +42,6 @@ const UserManagement = () => {
     const dispatch = useDispatch();
     const [keyword, setKeyword] = React.useState('');
     const [company, setCompany] = React.useState(null);
-    const [anchorEl, setAnchorEl] = React.useState(null);
     const [modalMessage, setModelMessage] = React.useState({
         isOpen: false,
         title: '',
@@ -54,18 +50,9 @@ const UserManagement = () => {
     });
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [isRoleModalOpen, setIsRoleModalOpen] = React.useState(false);
-    const [isInvitationModalOpen, setIsInvitationModalOpen] = React.useState(false);
     const [isAccessLogOpen, setIsAccessLogOpen] = React.useState(false);
     const [isAddAssignUser, setIsAddAssignUser] = React.useState(false);
     const [user, setUser] = React.useState(null);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -92,48 +79,26 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
-        fetchCompanies();
-        let searchLimit = 9;
-        if (document.body.clientHeight <= 820) {
-            searchLimit = 7;
-        }
-        const pageOption = {...pageParam, limit: searchLimit};
         if (currentUser.is_system_admin) {
-            fetchUsers(searchParam, pageOption);
+            if (companies.length === 0) return;
+            fetchUsers(searchParam, pageParam);
             setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
         } else {
             const searchOption = { ...searchParam, company_id: currentUser.company_id };
-            fetchUsers(searchOption, pageOption);
+            fetchUsers(searchOption, pageParam);
             setSearchParam(searchOption);
             setSearchAssignableParam({
                 ...searchAssignableParam,
                 company_id: currentUser.company_id,
             });
         }
-        setPageParam(pageOption);
-
-        return(()=>{
-            dispatch(resetCompanies());
-        })
     }, []);
 
     React.useEffect(async () => {
         if (companies.length === 0) return;
-        const company = companies.find(element => element.id === currentUser.company_id);
-        setCompany(company);
-        const searchOption = { ...searchParam, company_id: currentUser.company_id };
-        fetchUsers(searchOption, pageParam);
-        setSearchParam(searchOption);
+        fetchUsers(searchParam, pageParam);
         setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
-
-    const fetchCompanies = async () => {
-        const request = await axios.get(`/api/companies`, await checkTokenExpire());
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
-        }
-    };
 
     const initParam = () => {
         const searchOption = {
@@ -174,17 +139,6 @@ const UserManagement = () => {
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
-    };
-
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
     };
 
     const handleSelectStatus = (prop, element) => {
@@ -270,45 +224,27 @@ const UserManagement = () => {
     };
 
     const renderMoreOption = user => {
-        const handleRemoveCompanyModal = () => {
+        const handleRemoveUserModal = () => {
             setModelMessage({
                 isOpen: true,
-                title: 'Remove from company',
+                title: 'Remove User',
                 message: (
                     <>
                         <WarningAmberIcon fontSize="small" color="warning" />
-                        <label>Do you really want to remove from company?</label>
+                        <label>Do you really want to remove?</label>
                     </>
                 ),
-                onClick: () => handleRemoveUserCompany(user),
+                onClick: () => handleRemoveUser(user),
                 targetObject: `User: ${user.email}`,
                 okButtonColor: '#FF3B3B',
-                okButtonName: 'Remove',
-                okIcon: <DeleteIcon />,
-            });
-        };
-
-        const handleDeleteUserModal = () => {
-            setModelMessage({
-                isOpen: true,
-                title: 'Delete Account',
-                message: (
-                    <>
-                        <WarningAmberIcon fontSize="small" color="warning" />
-                        <label>Do you really want to delete account?</label>
-                    </>
-                ),
-                onClick: () => handleDeleteUser(user),
-                targetObject: `User: ${user.email}`,
-                okButtonColor: '#FF3B3B',
-                okButtonName: 'Remove',
+                okButtonName: 'Delete',
                 okIcon: <DeleteIcon />,
             });
         };
 
         const handleUserRoleModal = () => {
             setIsRoleModalOpen(true);
-        };
+        }
 
         const handleSuspendedUserModal = () => {
             if (user.is_banned) {
@@ -345,92 +281,29 @@ const UserManagement = () => {
         };
 
         return (
-            <OptionDropDown
-                isMoreOptions={isMoreOption}
-                closeMoreOptions={handleFilterOpenClick}
-                anchorEl={anchorEl}
-                childNodes={renderOption(
-                    user,
-                    handleUserRoleModal,
-                    handleSuspendedUserModal,
-                    handleRemoveCompanyModal,
-                    handleDeleteUserModal,
-                )}
-                width="139px"
-                margin="8px 0px 0px 0px"
-                horizontalBoxPosition="left"
-            />
+            <>
+                <a key="IsBan" data-value="IsBan" id="IsBan" onClick={handleSuspendedUserModal}>
+                    {user.is_banned ? 'Un-suspend User' : 'Suspend User'}
+                </a>
+                <a
+                    key="UserRemove"
+                    data-value="UserRemove"
+                    id="UserRemove"
+                    onClick={handleRemoveUserModal}
+                >
+                    Delete User
+                </a>
+                <a key="UserRole" id="UserRole" onClick={handleUserRoleModal}>
+                    User Role
+                </a>
+            </>
         );
     };
 
-    const renderOption = (
-        user,
-        handleUserRoleModal,
-        handleSuspendedUserModal,
-        handleRemoveCompanyModal,
-        handleDeleteUserModal
-    ) => {
-        let result = [];
-        result.push({
-            title: (
-                <div key="UserRole" id="UserRole">
-                    User Role
-                </div>
-            ),
-            onClick: () => handleUserRoleModal(),
-        });
-        result.push({
-            title: (
-                <div key="IsBan" data-value="IsBan" id="IsBan">
-                    {user.is_banned ? 'Un-suspend User' : 'Suspend User'}
-                </div>
-            ),
-            onClick: () => handleSuspendedUserModal(),
-        });
-        result.push({
-            title: (
-                <div key="UserRemoveCompany" data-value="UserRemoveCompany" id="UserRemoveCompany">
-                    Unassign Company
-                </div>
-            ),
-            onClick: () => handleRemoveCompanyModal(),
-        });
-        //현재 사용자가 관리자이고 대상 유저의 회사가 on_prem function을 혀용한 경우 삭제 가능
-        if(currentUser.is_company_admin && user.is_onprem) {
-            result.push({
-                title: (
-                    <div className="DeleteBtn" key="UserDelete" data-value="UserDelete" id="UserDelete">
-                        Delete User
-                    </div>
-                ),
-                onClick: () => handleDeleteUserModal(),
-            });
-        }
-      
-        return result;
-    };
-
-    const handleRemoveUserCompany = async user => {
+    const handleRemoveUser = async user => {
         const request = await axios.delete('/api/company_user', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { company_id: user.company_id, user_id: user.id },
-        });
-
-        const { is_success, message } = request.data;
-        if (is_success) {
-            handleCloseMessageModal();
-            setIsMoreOption(false);
-            await fetchUsers(searchParam, pageParam);
-            handleNotificationOpen('User has been removed form the company', 'success');
-        } else {
-            handleNotificationOpen(message, 'error');
-        }
-    };
-
-    const handleDeleteUser = async user => {
-        const request = await axios.delete('/api/user', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { user_id: user.id },
+            data: { company_id: searchParam.company_id, user_id: user.id },
         });
 
         const { is_success, message } = request.data;
@@ -473,7 +346,7 @@ const UserManagement = () => {
 
     const handleCloseRoleModal = () => {
         setIsRoleModalOpen(false);
-    };
+    }
 
     const handleMoreOptionOpenClick = value => {
         setIsMoreOption(value);
@@ -500,7 +373,7 @@ const UserManagement = () => {
 
     const handleAddAssignUser = async user_id => {
         if (user_id === undefined || user_id === null) {
-            handleNotificationOpen('Please enter valid user id.', 'error');
+            handleNotificationOpen('Please enter user id.', 'error');
         } else {
             const request = await axios.put(
                 '/api/company_user',
@@ -578,12 +451,12 @@ const UserManagement = () => {
     return (
         <>
             <div className="UserContainer">
-                <div className={currentUser.is_system_admin ? '' : 'DisplayNone'}>
+                {currentUser.is_system_admin && (
                     <CompanyFilterDropdown
                         onChange={handleCompanySelect}
                         defaultValue={searchParam.company_id}
                     />
-                </div>
+                )}
                 <div className="SmallTitle UserLabel">
                     <label>
                         User : {pageParam.totalCount}{' '}
@@ -628,18 +501,6 @@ const UserManagement = () => {
                             isOutlined={true}
                             isLoading={false}
                             onClick={handleAddAssignUserOpenClick}
-                            baseColor="#3E7BFA"
-                            width="1rem"
-                            height="30px"
-                            fontSize="0.8rem"
-                        />
-                        <ButtonBaseFrame
-                            title="Invite"
-                            isOutlined={true}
-                            isLoading={false}
-                            onClick={() => {
-                                setIsInvitationModalOpen(true);
-                            }}
                             baseColor="#3E7BFA"
                             width="1rem"
                             height="30px"
@@ -693,14 +554,13 @@ const UserManagement = () => {
                                         </TableCell>
                                         <TableCell align="left">{row.company_name}</TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
-                                        <TableCell align="left">{row.role_name}</TableCell>
+                                        <TableCell align='left'>{row.role_name}</TableCell>
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
-                                                    onClick={e => {
+                                                    onClick={() => {
                                                         setUser(row);
                                                         handleFilterOpenClick();
-                                                        setAnchorEl(e.currentTarget);
                                                     }}
                                                 />
                                                 {user && user.id === row.id && isMoreOption && (
@@ -750,7 +610,7 @@ const UserManagement = () => {
                         onClose={handleCloseRoleModal}
                         onConfirm={handleNotificationOpen}
                         user={user}
-                        companyId={user.company_id}
+                        companyId={searchParam.company_id}
                     />
                 )}
                 <Notification
@@ -772,25 +632,6 @@ const UserManagement = () => {
                     onClose={handleAddAssignUserOpenClick}
                     onFetchList={fetchAssignableList}
                     searchParam={searchAssignableParam}
-                />
-                {company && (
-                    <InviteUserModal
-                        isOpen={isInvitationModalOpen}
-                        onClose={() => setIsInvitationModalOpen(false)}
-                        companyId={company.id}
-                        companyName={company.name}
-                        setNotificationStatus={setNotificationStatus}
-                    />
-                )}
-                <InfoNotification
-                    isOpen={notificationStatus.open}
-                    progressValue={notificationStatus.progress}
-                    text={notificationStatus.text}
-                    onOpen={handleNotificationStatusClose}
-                    buttonText={'Cancel'}
-                    isSuccess={notificationStatus.success}
-                    successText={notificationStatus.successText}
-                    failText={notificationStatus.failText}
                 />
             </div>
         </>

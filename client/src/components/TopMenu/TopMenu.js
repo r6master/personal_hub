@@ -132,7 +132,6 @@ const TopMenu = props => {
     };
 
     const handleClick = (event, feature_id) => {
-        console.log(event.currentTarget)
         setAnchorEl(event.currentTarget);
         handleTooltipStatus(false, feature_id);
         switch (feature_id) {
@@ -204,11 +203,6 @@ const TopMenu = props => {
                         onClick={e => {
                             handleClick(e, feature_id);
                         }}
-                        onTouchEnd={e => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            handleClick(e, feature_id);
-                        }}
                     >
                         <NotificationIcon isRemain={isRemain} />
                     </div>
@@ -254,13 +248,14 @@ const TopMenu = props => {
     };
 
     const handleLogoutClick = async () => {
+        await axios.get('/api/logout');
         setToken('');
         setRefreshToken('');
-        window.location.href = '/';
-        await axios.put('/api/logout', {email: current_user.email});
 
         //set null time status
         await firebase.setLoginStatus(current_user.email);
+
+        window.location.href = '/';
     };
 
     const renderMyMenu = feature_id => {
@@ -277,11 +272,6 @@ const TopMenu = props => {
                     <div
                         className="ProfileIcon ButtonText3"
                         onClick={e => {
-                            handleClick(e, feature_id);
-                        }}
-                        onTouchEnd={e => {
-                            e.stopPropagation(); 
-                            e.preventDefault();
                             handleClick(e, feature_id);
                         }}
                     >
@@ -306,7 +296,7 @@ const TopMenu = props => {
                 <Menu
                     anchorOrigin={{
                         vertical: 'bottom',
-                        horizontal: 'left',
+                        horizontal: 'right',
                     }}
                     transformOrigin={{
                         vertical: 'top',
@@ -331,16 +321,16 @@ const TopMenu = props => {
                                 {current_user.email}
                             </div>
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleProfileClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleProfileClick();}}>
+                        <div className="MyMenuListItem Body1" onClick={handleProfileClick}>
                             Profile
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleQRMenuClick();}}>
+                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick}>
                             QR Code
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleUsageClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleUsageClick();}}>
+                        <div className="MyMenuListItem Body1" onClick={handleUsageClick}>
                             Usage
                         </div>
-                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchEnd={(e) => {e.stopPropagation(); e.preventDefault(); handleLogoutClick();}}>
+                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick} onTouchStart={handleLogoutClick}>
                             <div style={{ color: '#FF6565' }}>Log Out</div>
                         </div>
                     </div>
@@ -377,12 +367,6 @@ const TopMenu = props => {
                     <div
                         className="MenuIcon"
                         onClick={e => {
-                            handleClick(e, feature_id);
-                            handleMenuSelect('Setting', feature_id);
-                        }}
-                        onTouchEnd={e => {
-                            e.stopPropagation();
-                            e.preventDefault();
                             handleClick(e, feature_id);
                             handleMenuSelect('Setting', feature_id);
                         }}
@@ -433,22 +417,12 @@ const TopMenu = props => {
         </Modal>
     );
 
-    const handleLogoClick = () => {
-        const isMainMenu = mainMenus.find(menu => {
-           return menu.url === location.pathname
-        })
-
-        if(isMainMenu) return setIsRefresh(!isRefresh);
-      
-        history.push(mainMenus[0].url)
-    }
-
     return (
         <>
             {!location.pathname.includes('/space/view') && (
                 <div className="TopMenu">
                     <div className="LeftContent">
-                        <button className="Logo" onClick={handleLogoClick}>
+                        <button className="Logo" onClick={() => setIsRefresh(!isRefresh)}>
                             {isLoadLogo === true ? (
                                 renderLogo()
                             ) : (

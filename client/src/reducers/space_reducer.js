@@ -23,6 +23,9 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    UPDATE_SPACE_SPLIT_SCREEN_RATIO,
+    UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
+    REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     SET_SPACE_NOTES,
     UPDATE_SPACE_NOTE,
@@ -38,11 +41,6 @@ import {
     REMOVE_SPACE_AGORA_USER,
     SET_SOCKET_CONNECTION_STATUS,
     SET_AGORA_CONNECTION_STATUS,
-    WINDOW_ADD,
-    WINDOW_RESIZE,
-    WINDOW_SWAP,
-    WINDOW_ACTIVATE,
-    WINDOW_REMOVE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -134,15 +132,7 @@ const INITIAL_STATE = {
         selected_note: {},
         data: [],
     },
-    space_option: {
-        window_info: {
-            // target_window: int,
-            // active_window: int,
-            // windows:{
-            //     [WINDOW_INDEX]:{ratio:float}
-            // }
-        },
-    },
+    space_option: {},
     agora: {
         // agora_channel_name: text,
         // agora_appid: text,
@@ -242,25 +232,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_CONTENT: {
             let contents = state.contents ? state.contents : [];
-            const isNew = contents.findIndex(content => content.info.id === payload?.info?.id);
+            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
             if (isNew === -1) {
-                // if(!payload?.info)return state
                 contents.push({ ...payload, is_follow: true });
                 return {
                     ...state,
                     contents: contents,
-                    active_content: payload?.info?.id,
-                    space_option: {
-                        ...state.space_option,
-                        window_info: {
-                            ...state.space_option.window_info,
-                            target_window: payload.target_window,
-                            contents: {
-                                ...state.space_option.window_info?.contents,
-                                [payload.target_window]: payload?.info?.id,
-                            },
-                        },
-                    },
+                    active_content: payload.info.id,
                 };
             } else {
                 contents[isNew] = {
@@ -271,98 +249,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state,
                     contents: contents,
                     active_content: contents[isNew].info.id,
-                    space_option: {
-                        ...state.space_option,
-                        window_info: {
-                            ...state.space_option.window_info,
-                            target_window: payload.target_window,
-                            contents: {
-                                ...state.space_option.window_info?.contents,
-                                [payload.target_window]: payload.info.id,
-                            },
-                        },
-                    },
                 };
             }
         }
 
         case REMOVE_SPACE_CONTENT: {
             //remove content
-            let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
+            let remainingContents = state.contents.filter(element => element.info.id !== payload);
             let activateContent = null;
 
             //check if the closing content is active content
             if (remainingContents.length > 0) {
-                if (payload.space_content_id == state.active_content) {
+                if (payload == state.active_content) {
                     activateContent = remainingContents[remainingContents.length - 1].info.id;
                 } else {
                     activateContent = state.active_content;
                 }
             }
 
-            for(let key of Object.keys(state.space_option.window_info.contents)){
-                if(state.space_option.window_info.contents[key] === payload.space_content_id)
-                delete state.space_option.window_info.contents[key]
-            }
-
             return {
                 ...state,
                 contents: remainingContents,
                 active_content: activateContent,
-                space_option: {
-                    ...state.space_option,
-                    window_info: {
-                        ...state.space_option.window_info,
-                        target_window: payload.target_window,
-                    },
-                },
             };
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
-
-            let windowContents = state.space_option.window_info?.contents;
-            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.space_content_id);
-
-            if(targetWindow === -1 && !payload.target_window) {
-                targetWindow = state.space_option.window_info.active_window
-            } else if (payload.target_window) {
-                targetWindow = payload?.target_window
-            }
-             
-                return {
-                    ...state,
-                    active_content: payload?.space_content_id,
-                    space_option: {
-                        ...state.space_option,
-                        window_info: {
-                            ...state.space_option.window_info,
-                            target_window: targetWindow,
-                            active_window: targetWindow,
-                            contents: {
-                                ...state.space_option.window_info?.contents,
-                                [targetWindow]: payload?.space_content_id,
-                            },
-                        },
-                    },
-                };
-            
-
-
-            // return {
-            //     ...state,
-            //     active_content: payload?.info.id,
-            //     space_option: {
-            //         ...state.space_option,
-            //         window_info: {
-            //             ...state.space_option.window_info,
-            //             target_window: targetWindow,
-            //             active_window: targetWindow,
-            //             // target_window: payload.target_window,
-            //             // active_window: payload.target_window,
-            //         },
-            //     },
-            // };
+            return {
+                ...state,
+                active_content: payload?.info.id,
+            };
         }
 
         case RESET_SPACE_ACTIVATED_CONTENT: {
@@ -823,130 +739,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case WINDOW_ADD: {
-            let contents = state.space_option.window_info.contents;
-            let ratio = state.space_option.window_info.ratio;
-
-            for (let key of Object.keys(payload.windows)) {
-                if (payload.windows[key].space_content_id)
-                    contents = {
-                        ...contents,
-                        [key]: payload.windows[key].space_content_id,
-                    };
-
-                if (payload.windows[key].ratio)
-                    ratio = {
-                        ...ratio,
-                        [key]: payload.windows[key].ratio,
-                    };
-            }
-
+        case UPDATE_SPACE_SPLIT_SCREEN_RATIO: {
             return {
                 ...state,
                 space_option: {
-                    window_info: {
-                        ...state.space_option.window_info,
-                        target_window: payload.target_window,
-                        active_window: payload.active_window,
-                        contents: contents,
-                        ratio: ratio,
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        ratio: payload,
                     },
                 },
             };
         }
 
-        case WINDOW_RESIZE: {
-            let ratio = state.space_option.window_info.ratio;
-
-            for (let i of Object.keys(payload.windows)) {
-                ratio = {
-                    ...ratio,
-                    [i]: payload.windows[i].ratio,
-                };
-            }
-
+        case UPDATE_SPACE_SPLIT_SCREEN_CONTENT: {
             return {
                 ...state,
                 space_option: {
-                    window_info: {
-                        ...state.space_option.window_info,
-                        ratio: ratio,
+                    split_screen: {
+                        ...state.space_option.split_screen,
+                        content: payload,
                     },
                 },
             };
         }
 
-        case WINDOW_SWAP: {
-            let contents = state.space_option.window_info.contents;
-            let ratio
-            for (let i of Object.keys(payload.windows)) {
-                contents = {
-                    ...contents,
-                    [i]: payload.windows[i].space_content_id,
-                };
-
-                ratio = {
-                    ...ratio,
-                    [i] : payload.windows[i].ratio
-                }
-            }
-
+        case REMOVE_SPACE_SPLIT_SCREEN: {
+            let split_option = state.space_option;
+            delete split_option['split_screen'];
             return {
                 ...state,
-                space_option: {
-                    window_info: {
-                        ...state.space_option.window_info,
-                        active_window: payload.active_window,
-                        contents: contents,
-                        ratio 
-                    },
-                    
-                },
-            };
-        }
-
-        case WINDOW_ACTIVATE: {
-            return {
-                ...state,
-                space_option: {
-                    window_info: {
-                        ...state.space_option.window_info,
-                        target_window: payload.index,
-                        active_window: payload.index,
-                    },
-                },
-            };
-        }
-
-        case WINDOW_REMOVE: {
-            let contents = {};
-            let ratio = {};
-
-            for (let key of Object.keys(payload.windows)) {
-                if (payload.windows[key].space_content_id)
-                    contents = {
-                        ...contents,
-                        [key]: payload.windows[key].space_content_id,
-                    };
-
-                if (payload.windows[key].ratio)
-                    ratio = {
-                        ...ratio,
-                        [key]: payload.windows[key].ratio,
-                    };
-            }
-
-            return {
-                ...state,
-                space_option: {
-           
-                    window_info: {
-                        target_window: payload.target_window,
-                        active_window: payload.active_window,
-                        contents: contents,
-                        ratio: ratio,
-                    },
-                },
+                space_option: split_option,
             };
         }
 

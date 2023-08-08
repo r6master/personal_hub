@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import { formatDiskSize } from '../../../../utils/numberFormatter';
+import numberFormatter from '../../../../utils/numberFormatter';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentBox = props => {
@@ -56,7 +56,7 @@ const ContentBox = props => {
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
                     <div className="Info Caption2">
-                        {content.size && formatDiskSize(content.size, 1)}
+                        {content.size && numberFormatter(content.size, 1)}
                     </div>
                 </div>
             )}

@@ -5,7 +5,7 @@ import { TextareaAutosize } from '@mui/material';
 import { setContentData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
-import { formatDiskSize } from '../../../utils/numberFormatter';
+import numberFormatter from '../../../utils/numberFormatter';
 
 import Cross from '../../Common/Button/Cross';
 import CrossBold from '../../Common/Button/CrossBold';
@@ -380,7 +380,7 @@ function ContentDetailDrawer(props) {
                                     <BaseSelectBox
                                         title={'Privacy level'}
                                         item={privacyLevelItem}
-                                        value={privacyLevelItem ? privacyLevelItem.find(el => el.type == privacyLevel.id) : null}
+                                        value={privacyLevel.id ? privacyLevel.id : null}
                                         onChange={handleChangePrivacyLevel}
                                     />
                                     {privacyLevel.description ? (
@@ -609,7 +609,7 @@ function ContentDetailDrawer(props) {
                                         <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
-                                                : formatDiskSize(content.size, 1)}
+                                                : numberFormatter(content.size, 1)}
                                         </span>
                                         <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}

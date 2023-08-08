@@ -5,7 +5,6 @@
     width: 100%;
     height: 100%;
     justify-content: space-between;
-    position: relative;
 }
 
 .ContentsMainLayout {
@@ -24,6 +23,10 @@
 .ContentsPageLayout .DetailDrawerClose {
     min-width: 100%;
     transition: min-width .7s;
+}
+
+.ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
+    min-width: 1024px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
@@ -77,11 +80,6 @@
     gap: 8px;
 }
 
-.ContentsMainLayout .TitleBar .ContentUploadBtn:disabled {
-    background: #B2B2B2;
-    cursor: default;
-}
-
 .ContentsMainLayout .TitleBar .ContentUploadBtn .UploadPlusBtn {
     float: right;
     display: flex;
@@ -96,6 +94,7 @@
         padding-bottom: 2rem;
     }
 }
+
 
 @keyframes out-in {
     0% {
@@ -262,8 +261,7 @@
 
 .ContentDetail .ContentDetailList .FileContainer {
     width: 100%;
-    height: 100%;
-    /* max-height: 527px; */
+    max-height: 527px;
 }
 
 .ContentDetail .ContentDetailList .FileDetailTitle {
@@ -677,7 +675,6 @@
     height: auto;
     justify-content: flex-end;
     align-items: center;
-    padding: 0 32px 32px 32px;
 }
 
 .ContentsModalTitle label {
@@ -827,7 +824,7 @@
     color: #000000;
 }
 
-.FileError {
+.FileName .FileError {
     color: #ff6565;
     white-space: nowrap;
 }
@@ -1101,8 +1098,7 @@
 
 @media (max-height: 820px) {
     .ContentsModalFrame {
-        height: 640px !important;
-        max-height: 90vh;
+        height: 640px !important
     }
 
     .ContentsModalContent {
@@ -1111,34 +1107,6 @@
 
     .SmallFrame {
         height: auto !important
-    }
-}
-
-@media (max-height: 550px) {
-    .ContentsModalFrame {
-
-        .ContentsModalHeader {
-            padding: 24px 45px 16px;
-        }
-
-        .ContentsModalContent {
-
-            .ContentsSearchContainer {
-                max-height: 350px;
-                padding: 0px 45px 16px;
-                gap: 12px;
-                overflow-y: auto;
-            }
-
-            .ContentRowFrame {
-                height: 60px;
-            }
-
-            .ContentBox {
-                width: 88px;
-                height: 88px;
-            }
-        }
     }
 }
 
@@ -1650,7 +1618,7 @@
     justify-content: flex-end;
     align-items: center;
     gap: 16px;
-
+    padding: 0rem 45px;
 }
 
 .ContentsSearchButton .OpenRequestButton {
@@ -1795,60 +1763,64 @@
 
 /*End Auto Chapter Capturing Modal Style*/
 
-.baseButton{
+
+.ConfirmMessageBack {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    width: 100%;
+    height: 100%;
+    background-color: inherit;
+}
+
+.ConfirmMessage {
+    position: absolute;
+    top: 36.58%;
+    left: 41.25%;
+    z-index: 35000;
+    width: 270px;
+    background: #FFFFFF;
+    box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+    border-radius: 14px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.ConfirmMessage .MessageContent {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    color: #000000;
+    padding: 20px 16px;
+    border-bottom: 0.5px solid #E6E6E6;
+    gap: 2px;
+}
+
+.ConfirmMessage .MessageButton {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+    align-items: center;
+    padding: 0px;
+}
+
+.ConfirmMessage .MessageButton div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50%;
+    height: 100%;
+    color: #007AFF;
     cursor: pointer;
-    /* width: 166px;
-    height: 43px; */
-    border: none;
-    background: #3E7BFA;
-    border-radius: 8px;
-    color: #FFFFFF;
-    pointer-events: auto;
-    border: unset;
 }
 
-
-.baseButton:disabled  {
-    background: #B8BEC5;
-    border-radius: 8px;
-    color: #FFFFFF;
-    pointer-events: none;
-}
-
-@media(max-width: 914px) {
-    .ContentsMainLayout {
-        padding-left : 42px;
-        padding-right : 42px;
-    }
-
-    .ContentsPageLayout .DetailDrawerOpen {
-        min-width: 564px;
-    }
-
-    .ContentsPageLayout .DetailDrawerClose .CommonTableLayout {
-        min-width: 800px;
-    }
-    
-    .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
-        min-width: 480px;
-    }
-    .ContentsPageLayout .DetailDrawerClose .TitleBar {
-        min-width: 800px;
-    }
-    
-    .ContentsPageLayout .DetailDrawerOpen .TitleBar {
-        min-width: 480px;
-    }
-
-    .ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
-        min-width: 800px;
-    }
-    
-    .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {
-        min-width: 480px;
-    }
-
-    .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar .SearchBox {
-        max-width: 224px;
-    }
+.ConfirmMessage .MessageButton div:first-child {
+    border-right: 0.5px solid #E6E6E6;
 }

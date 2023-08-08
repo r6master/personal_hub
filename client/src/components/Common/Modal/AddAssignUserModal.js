@@ -24,7 +24,6 @@ const AddAssignUserModal = props => {
     };
 
     const handleOnPressAddAssignUser = () => {
-        if(!addUser)return
         setKeyword(addUser.email);
         setSearchList([]);
     };

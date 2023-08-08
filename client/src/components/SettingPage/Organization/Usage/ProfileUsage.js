@@ -4,9 +4,10 @@ import '../../Style/Usage.css';
 import { BorderLinearRedProgress, BorderLinearBlueProgress } from '../../Style/UsageStyle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
-import { formatDiskSize } from '../../../../utils/numberFormatter';
+import numberFormatter from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import CustomDatePicker from './CustomDatePicker';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 const ProfileUsage = () => {
     const dispatch = useDispatch();
@@ -25,7 +26,7 @@ const ProfileUsage = () => {
         const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
 
         fetchPersonalUsageData(currentUser.id, startDate.toUTCString(), lastDate.toUTCString());
-    }, [currentUser]);
+    }, []);
 
     const fetchPersonalUsageData = async (user_id, startDate, lastDate) => {
         const request = await axios.get(
@@ -87,10 +88,10 @@ const ProfileUsage = () => {
                     (personalData.storage.current / personalData.storage.max) * 100,
                 )}%`,
                 value: (personalData.storage.current / personalData.storage.max) * 100,
-                description: `${formatDiskSize(
+                description: `${numberFormatter(
                     personalData.storage.current,
                     1,
-                )} of ${formatDiskSize(personalData.storage.max, 1)} used`,
+                )} of ${numberFormatter(personalData.storage.max, 1)} used`,
             });
         } else {
             data.push({
@@ -145,7 +146,7 @@ const ProfileUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<div key={`${currentUser.id} ${item.title}`}>{renderItemBox(item)}</div>);
+            result.push(<>{renderItemBox(item)}</>);
         }
         return result;
     };
@@ -202,7 +203,7 @@ const ProfileUsage = () => {
             items.push(<>{renderItemBox(item)}</>);
         }
         result.push(
-            <div className="BoxContainer" key={`${currentUser.id}-boxContainer`}>
+            <div className="BoxContainer">
                 {items[0]}
                 {items[1]}
                 {items[2]}
@@ -290,22 +291,25 @@ const ProfileUsage = () => {
                 <label className="Headings_H2 MainTitle">Usage</label>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
-                    <div className="Content ContentList">{renderCurrentUsage()}</div>
+                    <div className="Content">{renderCurrentUsage()}</div>
                 </div>
                 <div className="MonthlyUsage">
-                    <div className="HeaderContainer">
-                        <label className="Headings_H5 MainTitle">Monthly Usage</label>
-                        <div>
-                            <CustomDatePicker onChange={handleDateChange} value={targetDate} />
-                        </div>
+                    <label className="Headings_H5 MainTitle">Monthly Usage</label>
+                    <div>
+                        <DatePicker
+                            selected={targetDate}
+                            onChange={date => handleDateChange(date)}
+                            dateFormat="MM/yyyy"
+                            showMonthYearPicker
+                        />
                     </div>
                     <div className="SummaryContainer">
                         <label className="Headings_H6 SubTitle">Summary</label>
-                        <div className="Content ContentList">{renderMonthlyUsage()}</div>
+                        <div className="Content">{renderMonthlyUsage()}</div>
                     </div>
                     <div className="SpaceUsageGraph">
                         <label className="Headings_H6 SubTitle">Space Usage Graph</label>
-                        <div className="Content ContentList" ref={ref}></div>
+                        <div className="Content" ref={ref}></div>
                     </div>
                 </div>
             </div>

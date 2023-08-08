@@ -9,7 +9,7 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { formatDiskSize } from '../../../utils/numberFormatter';
+import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
@@ -95,7 +95,7 @@ const ContentTable = props => {
                 sub_resource,
                 title: newTitle,
                 description,
-                privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
+                privacy_level,
                 version,
                 thumbnail: thumbnailBlob,
                 is_edit_thumbnail: false,
@@ -224,9 +224,9 @@ const ContentTable = props => {
                         <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={24} />
                         </div>
-                        <p className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
+                        <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
                             {content.title}
-                        </p>
+                        </span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>
@@ -254,16 +254,16 @@ const ContentTable = props => {
             case 'time_created':
                 return (
                     <div className="CreatedTime isOverFlow">
-                        <p className="TextEllipsis Body1">
+                        <span className="TextEllipsis Body1">
                             {getLocalTime(content.time_created).daysAgo}
-                        </p>
+                        </span>
                     </div>
                 );
             case 'size':
-                let size = formatDiskSize(content['size'], 1);
+                let size = numberFormatter(content['size'], 1);
                 return (
-                    <div className="ContentSize isOverFlow">
-                        <p className="TextEllipsis Body1">{content['size'] ? size : '-'}</p>
+                    <div className="ContentSize">
+                        <span className="Body1">{size != '0 B' ? size : '-'}</span>
                     </div>
                 );
 

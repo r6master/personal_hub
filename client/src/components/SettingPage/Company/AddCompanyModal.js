@@ -140,6 +140,7 @@ const AddCompanyModal = props => {
                 isLoading={false}
                 onClick={() => {
                     onAddCompany(values);
+                    initValues();
                 }}
                 baseColor="#3E7BFA"
                 width="1rem"
