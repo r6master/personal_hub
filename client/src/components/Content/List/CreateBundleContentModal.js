@@ -22,6 +22,8 @@ import { TreeView } from '@mui/lab';
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ButtonFrame from './ButtonFrame';
+import { checkTokenExpire } from '../../../utils/auth';
+import axios from 'axios';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -30,7 +32,7 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const CreateBundleContentModal = props => {
-    const { isOpen, onClose, privacyLevelItemList, onUploadBundle } = props;
+    const { isOpen, onClose, privacyLevelItemList, onUploadBundle, updateID } = props;
     const groupsTreeData = useSelector(state => state.groups.tree_data);
     const [isUploadBundleDisabled, setIsUploadBundleDisabled] = React.useState(true);
     const [values, setValues] = React.useState({
@@ -54,6 +56,29 @@ const CreateBundleContentModal = props => {
     const [editContent, setEditContent] = React.useState({});
     const [isEditSave, setIsEditSave] = React.useState(false);
 
+    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState('');
+    const [updateValues, setUpdateValues] = React.useState(null);
+
+    React.useEffect(async () => {
+        if (updateID) {
+            const { headers } = await checkTokenExpire();
+            const request = await axios.get('/api/bundle_resource', { params: { id: updateID }, headers });
+            let { is_success, result } = request.data;
+            if (is_success) {
+                let privacyLevelItem = privacyLevelItemList.find(el => el.type == result.privacy_level);
+                setValues({
+                    ...values,
+                    ...result,
+                    sub_contents: result.sub_resource,
+                    privacy_level : privacyLevelItem,
+                });
+                setThumbnailSrc(result.thumbnail_url);
+                setUpdateValues(result);
+            }
+        }
+    }, [updateID])
+
     const initModal = () => {
         let list = privacyLevelItemList.find(level => level.name === 'company');
         setValues({
@@ -68,7 +93,9 @@ const CreateBundleContentModal = props => {
     };
 
     React.useEffect(() => {
-        initModal();
+        if (isOpen && !updateID) {
+            initModal();
+        }
     }, [isOpen]);
 
     const handleBundleClose = () => {
@@ -82,10 +109,21 @@ const CreateBundleContentModal = props => {
 
     React.useEffect(() => {
         const { title, privacy_level, sub_contents } = values;
-        if (title && privacy_level && sub_contents && Object.keys(sub_contents).length > 0) {
-            setIsUploadBundleDisabled(false);
+        if (updateID) {
+            if (privacy_level && title && sub_contents && Object.keys(sub_contents).length > 0) {
+                if (isUpdateInitialize) {
+                    setIsUploadBundleDisabled(false);
+                } else {
+                    setIsUploadBundleDisabled(true);
+                    setIsUpdateInitialize(true);
+                }
+            }
         } else {
-            setIsUploadBundleDisabled(true);
+            if (title && privacy_level && sub_contents && Object.keys(sub_contents).length > 0) {
+                setIsUploadBundleDisabled(false);
+            } else {
+                setIsUploadBundleDisabled(true);
+            }
         }
     }, [values]);
 
@@ -377,7 +415,7 @@ const CreateBundleContentModal = props => {
 
         for (let key of Object.keys(values.sub_contents)) {
             result.push(
-                <div>
+                <div key={values.sub_contents[key].id}>
                     <div
                         className="SelectContentListItem"
                         onClick={() => {

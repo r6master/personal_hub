@@ -609,6 +609,17 @@ const Contents = props => {
                     })}
                     onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
+                {contentUpdateStatus.isBundleOpen ? (
+                        <CreateBundleContentModal
+                            isOpen={contentUpdateStatus.isBundleOpen}
+                            onClose={() => setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false})}
+                            privacyLevelItemList={privacyLevel.filter((item)=> {
+                                return item.name !== "group"
+                            })}
+                            // onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
+                            updateID={contentUpdateStatus.contentID}
+                    />
+                ) : null}
             </div>
             {contents.content && isDetailDrawerOpen !== null ? (
                 <div
