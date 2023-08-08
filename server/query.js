@@ -19,9 +19,8 @@ const query = {
       'SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1',
       [domain]
     ),
-  create_user: (email, password, first_name, last_name, company_id) =>
-    {
-      return pool.query(
+  create_user: (email, password, first_name, last_name, company_id) => {
+    return pool.query(
       `INSERT INTO users (email, password, first_name, last_name
         
         ${company_id ? ',company_id' : ''}
@@ -30,7 +29,8 @@ const query = {
           company_id ? `,'` + company_id + `'` : ''
         }) RETURNING *`,
       [email, password, first_name, last_name]
-    )},
+    );
+  },
   update_user_info: (
     id,
     first_name,
@@ -1236,7 +1236,16 @@ const query = {
        SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7, is_onprem=$8
        WHERE c.id = $1
        returning *`,
-      [company_id, name, description, logo_url, plan_id, time_from, time_to, is_allow_onprem_function]
+      [
+        company_id,
+        name,
+        description,
+        logo_url,
+        plan_id,
+        time_from,
+        time_to,
+        is_allow_onprem_function,
+      ]
     ),
   create_guide: ({
     type,
@@ -2016,7 +2025,9 @@ const query = {
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   delete_permission_by_company_id: (company_id) =>
-    pool.query('DELETE FROM company_feature WHERE company_id = $1', [company_id]),
+    pool.query('DELETE FROM company_feature WHERE company_id = $1', [
+      company_id,
+    ]),
   check_if_verified_email: (email) =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1 limit 1', [
       email,
@@ -3453,9 +3464,12 @@ const query = {
         US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
         FROM users AS US
         WHERE US.company_id = $1` +
-        strEmail 
-        + `${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)` : ''}` 
-        +
+        strEmail +
+        `${
+          space_id
+            ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)`
+            : ''
+        }` +
         `ORDER BY LOWER(US.first_name) ASC`,
       [company_id, space_id]
     );
@@ -3467,7 +3481,11 @@ const query = {
       US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
       FROM users AS US
       WHERE US.email = $1
-      ${space_id ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)` : ''}
+      ${
+        space_id
+          ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)`
+          : ''
+      }
       ORDER BY LOWER(US.first_name) ASC
     `,
       [email, space_id]
@@ -4387,7 +4405,7 @@ const query = {
     pool.query(
       `
         SELECT keyword
-        FROM   content_keyword AS ck
+        FROM   chapter_keyword AS ck
         WHERE  ck.sub_id = $1 
         ORDER BY keyword asc
       `,
@@ -4553,13 +4571,13 @@ const query = {
     );
   },
 
-  insert_content_keyword: (content_id, sub_id, keyword) => {
+  insert_chapter_keyword: (chapter_id, keyword) => {
     return pool.query(
       `
-      INSERT INTO content_keyword (content_id, sub_id, keyword)
-      VALUES($1, $2, $3)
+      INSERT INTO chapter_keyword ( chapter_id, keyword)
+      VALUES($1, $2)
     `,
-      [content_id, sub_id, keyword]
+      [chapter_id, keyword]
     );
   },
 
