@@ -322,7 +322,7 @@ module.exports = (app) => {
                         if (element.info.keywords) {
                           await Promise.all(
                             element.info.keywords.map(async (element) => {
-                              await query.insert_content_keyword(
+                              await query.insert_chapter_keyword(
                                 null,
                                 chapter.rows[0].id,
                                 element
