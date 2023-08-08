@@ -10,6 +10,7 @@ import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
 import * as types from '../type';
 import { useSelector } from 'react-redux';
+import ButtonFrame from './ButtonFrame';
 
 function ContentsSearch(props) {
     const { isAddContentMode, onDoubleClick, privacyLevelItemList } = props;
@@ -33,7 +34,7 @@ function ContentsSearch(props) {
     });
 
     useEffect(() => {
-        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
+        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle' && element.type !== 'note'));
     }, []);
 
     useEffect(() => {
@@ -75,7 +76,7 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const contentList = result.contents.filter(element => element.type !== 'bundle');
+        const contentList = result.contents.filter(element => element.type !== 'bundle' && element.type !== 'note');
         if (is_success) {
             setContents(prev => {
                 let li = contentList.filter(content => !prev.some(el => el.id === content.id));
@@ -96,7 +97,6 @@ function ContentsSearch(props) {
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
         if (e.key === 'Enter') {
             setContents([]);
             setQuery({
@@ -220,17 +220,22 @@ function ContentsSearch(props) {
                 <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
                     <>
                         {renderCardList()}
-                        <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
+                        <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
                     </>
                 </div>
                 <div className="ActionFrame">
-                    <button
+                    <ButtonFrame
+                        text={'Add Content'}
+                        disabled={content !== null ? false : true}
+                        onClick={() => onDoubleClick(content)}
+                    />
+                    {/* <button
                         disabled={content !== null ? false : true}
                         className="AddContentButton"
                         onClick={() => onDoubleClick(content)}
                     >
                         <span className="ButtonText3">Add Content</span>
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </>

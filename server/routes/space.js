@@ -388,6 +388,7 @@ module.exports = (app) => {
               element.title && element.title.split('.').length > 0
                 ? element.title.split('.').pop()
                 : null,
+            time_last_use: element.time_last_use,
           },
           open_by: {
             id: element.user_id,
@@ -418,26 +419,32 @@ module.exports = (app) => {
 
         if (element.type === 'bundle') {
           const bundle = await query.get_bundle_content(element.resource_id);
-          let resources = [];
-          const resource_list = await query.get_sub_resource_list(
-            element.resource_id
-          );
-
-          for (let data of resource_list.rows) {
-            resources.push({
-              id: data.id,
-              name: data.name,
-              type: data.type,
-              description: data.description,
-              info: {
-                size: data.size,
-              },
-            });
+          if(bundle.rowCount > 0) {
+            let resources = [];
+            const resource_list = await query.get_sub_resource_list(
+              element.resource_id
+            );
+  
+            for (let data of resource_list.rows) {
+              resources.push({
+                id: data.id,
+                name: data.name,
+                type: data.type,
+                description: data.description,
+                info: {
+                  size: data.size,
+                },
+              });
+            }
+  
+            content.info.title = bundle.rows[0].title;
+            content.info.description = bundle.rows[0].description;
+            content.sub_contents = resources;
+          } else {
+            //failed to find original bundle content
+            content = null;
           }
 
-          content.info.title = bundle.rows[0].title;
-          content.info.description = bundle.rows[0].description;
-          content.sub_contents = resources;
         } else if (element.type === 'video') {
           let chapters = [];
           const chapter = await query.get_video_chapter_list(
@@ -466,11 +473,19 @@ module.exports = (app) => {
             content.sub_contents = chapters;
           }
         }
-        contentsResult.push(content);
+        if(content) {
+            contentsResult.push(content);
+        }
       }
       if (contentsResult.length > 0) {
-        result.active_content =
-          contentsResult[contentsResult.length - 1].info.id;
+        let lastestContent = contentsResult?.reduce((prev, curr) => {
+            // 이전것과 비교해 더 큰 것을 리턴
+            return new Date(prev.info.time_last_use).getTime() <=
+              new Date(curr.info.time_last_use).getTime()
+              ? curr
+              : prev;
+          });
+        result.active_content = lastestContent.info.id;
       }
       result.contents = contentsResult;
 

@@ -13,7 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 
 let initParam = {
     searchParam: {
@@ -66,15 +66,6 @@ const Spaces = props => {
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
 
     useEffect(() => {
-        if (document.body.clientHeight <= 820) {
-            initParam = {
-                ...initParam,
-                pageParam: {
-                    ...initParam.pageParam,
-                    limit: 7,
-                },
-            };
-        }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         dispatch(fetchPrivacyLevelData());
         return () => {
@@ -114,7 +105,14 @@ const Spaces = props => {
     };
 
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
-        let spacesData = await fetchList(paramSearch, paramPage);
+        let pageOption = paramPage;
+        if (document.body.clientHeight <= 820) {
+            pageOption = {
+                ...paramPage,
+                limit: 7,
+            }
+        }
+        let spacesData = await fetchList(paramSearch, pageOption);
         const { is_success, result, message } = spacesData;
         if (is_success) {
             const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
@@ -208,7 +206,8 @@ const Spaces = props => {
         setSelectedRow('');
     };
 
-    const handleOpenCreateSpaceClick = () => {
+    const handleOpenCreateSpaceClick = async () => {
+        await dispatch(await fetchCurrentUserData());
         setIsCreateSpace(true);
     };
 

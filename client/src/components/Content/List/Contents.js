@@ -15,6 +15,7 @@ import {
     setContentsPage,
     setUsers,
     fetchGroupData,
+    fetchCurrentUserData,
 } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
@@ -59,6 +60,7 @@ const Contents = props => {
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
+    const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
     const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -223,6 +225,7 @@ const Contents = props => {
         } else {
             setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
+        setIsUploadDisabled(false);
     };
 
     const onUploadContent = async values => {
@@ -236,7 +239,6 @@ const Contents = props => {
                 });
                 return;
             }
-
             const DBrequest = await axios.post(
                 '/api/resource',
                 {
@@ -260,6 +262,7 @@ const Contents = props => {
                     text: 'Resource could not be added',
                     success: false,
                 });
+                setIsUploadDisabled(false);
                 return;
             }
             setIsContentUploadModal(!isContentUploadModal);
@@ -334,6 +337,7 @@ const Contents = props => {
                 );
             }
             dispatch(resetContent());
+            setIsUploadDisabled(false);
 
             // handleResourceItemClick(null, { id: result });
             setSelectedRow('');
@@ -391,9 +395,10 @@ const Contents = props => {
         );
     };
 
-    const handleContentUploadClick = e => {
-        setIsUploadOption(!isUploadOption);
+    const handleContentUploadClick = async (e) => {
         setAnchorEl(e.currentTarget);
+        await dispatch(await fetchCurrentUserData());
+        setIsUploadOption(!isUploadOption);
     };
 
     const handleContentUploadClose = () => {
@@ -435,6 +440,7 @@ const Contents = props => {
                         variant="contained"
                         className="ContentUploadBtn"
                         onClick={e => handleContentUploadClick(e)}
+                        disabled={isUploadDisabled}
                     >
                         <div className="UploadPlusBtn">
                             <ThickPlus color="#fff" size="16" />
@@ -491,7 +497,7 @@ const Contents = props => {
                     <ContentUploadModal
                         isOpen={isContentUploadModal}
                         onClose={() => setIsContentUploadModal(false)}
-                        onUploadContent={onUploadContent}
+                        onUploadContent={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
                     />
@@ -502,7 +508,7 @@ const Contents = props => {
                     privacyLevelItemList={privacyLevel.filter((item)=> {
                         return item.name !== "group"
                     })}
-                    onUploadBundle={onUploadBundle}
+                    onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
             </div>
             {contents.content && isDetailDrawerOpen !== null ? (

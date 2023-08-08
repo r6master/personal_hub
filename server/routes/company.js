@@ -257,7 +257,8 @@ module.exports = app => {
                 name,
                 plan_id,
                 time_from,
-                time_to
+                time_to,
+                is_allow_onprem_function
             } = req.body;
 
             // create new file if company logo is updated
@@ -300,8 +301,10 @@ module.exports = app => {
                 new_logo_url,
                 plan_id,
                 time_from,
-                time_to
+                time_to,
+                is_allow_onprem_function ? true : false
             );
+
             logger.info(`Company modified: ${company_id}`);
             return res.status(200).send({
                 is_success: true,
@@ -330,7 +333,7 @@ module.exports = app => {
 
             await query.delete_company(id);
             await query.delete_company_role_by_company_id(id);
-            await query.delete_role_permission_by_company_id(id);
+            await query.delete_permission_by_company_id(id);
             logger.info(`Company deleted: ${id}`);
             return res
                 .status(201)
@@ -340,7 +343,7 @@ module.exports = app => {
                     message: `Company ID: ${id} has been deleted`
                 });
         } catch (err) {
-            logger.error(`Error while deleting company ${id}: ${err}`);
+            logger.error(`Error while deleting company. ${err.message}`);
             return res.status(200).send({
                 is_success: false,
                 message: err.message

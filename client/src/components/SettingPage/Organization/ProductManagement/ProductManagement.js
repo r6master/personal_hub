@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '../../Style/Organization.module.css';
 import '../../Style/Organization.css';
@@ -25,11 +27,12 @@ import {
     resetProductID,
     setProductSelectKey,
     resetProductSelectKey,
+    setCompanies,
+    resetCompanies,
+
 } from '../../../../actions';
 import CustomTree from '../../../Util/CustomTree';
 import AddProductModal from '../../../Modals/AddProductModal';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
 import ProductManagementDetailCard from './ProductManagementDetailCard';
 import ProductManagementTable from './ProductManagementTable';
 
@@ -75,6 +78,7 @@ const ProductManagement = () => {
     };
 
     useEffect(() => {
+        fetchCompanies()
         // returned function will be called on component unmount
         return () => {
             handleTableData(null);
@@ -82,6 +86,7 @@ const ProductManagement = () => {
             dispatch(resetProductCompanyItem());
             dispatch(resetProductExpandedKey());
             dispatch(resetProductSelectKey());
+            dispatch(resetCompanies());
         };
     }, [dispatch]);
 
@@ -89,12 +94,20 @@ const ProductManagement = () => {
         selectDefaultCompany();
     }, [companies]);
 
+    const fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setCompanies(result.companies));
+        }
+    };
+
     const fetchProduct = useCallback(
         async company_id => {
             const Data = await dispatch(fetchProductData(company_id));
             const data = Data.payload;
 
-            if (data[0].children.length === 0) {
+            if (data[0]?.children.length === 0) {
                 handleTableData(null);
             } else {
                 handleTableData(data[0].children[0].key);
@@ -190,7 +203,6 @@ const ProductManagement = () => {
                 <div className={styles.ProductManagementDropdown}>
                     <CompanyFilterDropdown
                         onChange={element => handleSelect(element.id)}
-                        // isExcludeAll={true}
                     />
                 </div>
                 <div>

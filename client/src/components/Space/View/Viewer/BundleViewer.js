@@ -4,15 +4,17 @@ import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { notifyOpenContent } from '../../socket';
+import { useDispatch } from 'react-redux';
 
 const BundleViewer = props => {
-    const { content, spaceID, isControl } = props;
+    const dispatch = useDispatch();
+    const { content, spaceID, isControl, targetWindow } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 
     const handleOpenContent = contents => {
         contents.map(async element => {
-            notifyOpenContent(element);
+            notifyOpenContent(targetWindow, element);
         });
     };
 
@@ -70,7 +72,7 @@ const BundleViewer = props => {
                                                     <div
                                                         className="InfoBox"
                                                         onDoubleClick={() => {
-                                                            notifyOpenContent(element.id);
+                                                            notifyOpenContent(targetWindow, element.id);
                                                         }}
                                                     >
                                                         <label className="Body1 Name">

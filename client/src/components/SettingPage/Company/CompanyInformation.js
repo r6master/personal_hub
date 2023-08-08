@@ -43,6 +43,7 @@ const CompanyInformation = props => {
         time_from: null,
         time_to: null,
         is_logo_changed: false,
+        is_allow_onprem_function: null
     });
 
     React.useEffect(() => {
@@ -60,6 +61,7 @@ const CompanyInformation = props => {
             plan_id: company.plan_id,
             time_from: Date.parse(company.time_from),
             time_to: Date.parse(company.time_to),
+            is_allow_onprem_function: company.is_onprem
         });
     }, [company]);
 
@@ -94,17 +96,6 @@ const CompanyInformation = props => {
         });
     };
 
-    // const handleChangeThumbnail = async event => {
-    //     setIsSave(true);
-    //     setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
-    //     setValues({
-    //         ...values,
-    //         is_logo_changed: true,
-    //         blob: await getBase64Async(event.target.files[0]),
-    //     });
-
-    // };
-
     const handleLogoEditorOpen = () => {
         setIsEditLogo(!isEditLogo);
     };
@@ -118,6 +109,15 @@ const CompanyInformation = props => {
         });
         setIsSave(true);
     };
+
+    const handleOnPremFunction = event => {
+        setIsSave(true);
+        setValues({
+            ...values,
+            is_allow_onprem_function: event.target.checked,
+        });
+    };
+    
 
     const handleCancel = () => {
         onFetchCompany(company.id);
@@ -284,7 +284,7 @@ const CompanyInformation = props => {
                                                 handleDelete(manager.id);
                                             }}
                                         >
-                                            Delete User
+                                            Unassign Manager
                                         </a>
                                     </div>
                                 </div>
@@ -334,7 +334,7 @@ const CompanyInformation = props => {
                         <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 planID={values.plan_id}
                                 onClick={(prop, value) => {
                                     handleInputChange(prop)({ target: { value: value } });
@@ -343,7 +343,7 @@ const CompanyInformation = props => {
                         </div>
                         <div className="DatePicker">
                             <DatePicker
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="From"
                                 selected={values.time_from}
                                 onChange={date => {
@@ -354,13 +354,21 @@ const CompanyInformation = props => {
                             />
                             <label className="SmallTitle"> ~ </label>
                             <DatePicker
-                                disabled={!isEdit}
+                                disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="To"
                                 selected={values.time_to}
                                 onChange={date => {
                                     return setValues({ ...values, time_to: date }), setIsSave(true);
                                 }}
                             />
+                        </div>
+                        <div className='OnPrem'>
+                            <label >* Allow On-Premise Functions : </label>
+                            <input className="SingleCheck" 
+                                disabled={!isEdit || !isSystemAdmin} 
+                                type="checkbox" 
+                                checked={values.is_allow_onprem_function}
+                                onClick={handleOnPremFunction}/>
                         </div>
                     </div>
                 </div>

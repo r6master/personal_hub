@@ -5,14 +5,16 @@ import OptionDropDown from '../ETC/OptionDropDown';
 import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, isRefresh } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isExceptAllType, setIsExceptAllType] = React.useState(false);
 
     React.useEffect(() => {
+        if (isHideAll) setIsExceptAllType(true);
         return () => {
             setSelectionItem({});
         };
@@ -23,7 +25,7 @@ const BaseFrame = props => {
     }, [isRefresh]);
 
     React.useEffect(() => {
-        if (value) setSelectionItem(item.find(element => element.type === value));
+        if (value) setSelectionItem(value);
     }, [item, value]);
 
     const handleChangeSelect = value => {
@@ -52,16 +54,19 @@ const BaseFrame = props => {
 
     const renderOptions = () => {
         if (!item) return;
+        let result = [];
 
-        let result = [
-            {
-                title: <label className="Label_L3 FilterDefaultValue">All {title}</label>,
-                onClick: () => {
-                    setSelectionItem({});
-                    if (onChange) onChange({});
+        if (!isExceptAllType) {
+            result.push(
+                {
+                    title: <label className="Label_L3 FilterDefaultValue">All {title}</label>,
+                    onClick: () => {
+                        setSelectionItem({});
+                        if (onChange) onChange({});
+                    },
                 },
-            },
-        ];
+            );
+        }
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (

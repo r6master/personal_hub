@@ -145,15 +145,41 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
   const space_option = await query.get_space_option(space_id);
+  const window_info = space_option.rows[0]?.data?.windows;
 
-  for(let data of content.rows){
-    const split = space_option.rows[0]?.data.find(element=>element.space_content_id === data.space_content_id)
-    if(split){
-      await query.delete_space_option(space_id, 'split_screen');
+  for (let data of content.rows) {
+    let target_window;
+    let windows;
+    let split;
+
+    Object.keys(window_info).forEach((windowContentIndex) => {
+      // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
+      if (
+        window_info[windowContentIndex].space_content_id ===
+        data.space_content_id
+      )
+        split = true;
+      else {
+        target_window = windowContentIndex;
+        windows = {
+          [0]: {
+            ratio: 1,
+            space_content_id: window_info[windowContentIndex].space_content_id,
+          },
+        };
+      }
+    });
+
+    if (split) {
+      const windowData = {
+        active_window: 0,
+        target_window,
+        windows,
+      };
+      removeSpaceWindowInfo(space_id, windowData);
       break;
     }
   }
-  
 
   const result = {
     contents: content.rows,
@@ -185,27 +211,125 @@ const spaceChat = async (user_id) => {
   }
 };
 
-const updateSpaceSplitScreen = async (space_id, data) => {
+const addSpaceWindowInfo = async (space_id, data) => {
   try {
-    const option = await query.upsert_space_option(
+    const space_option = await query.get_space_option_by_type(
       space_id,
-      'split_screen',
-      data
+      'window_info'
     );
-    
-    const result = { split_screen: [...option.rows[0].data] };
 
-    return result;
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of Object.keys(data.windows)) {
+      windows[key] = {
+        space_content_id: space_option.rows[0]?.data.windows[key]
+          ?.space_content_id
+          ? space_option.rows[0]?.data.windows[key].space_content_id
+          : null,
+        ratio: data.windows[key].ratio,
+      };
+    }
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      active_window: data.active_window,
+      target_window: data.target_window,
+      windows: windows,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);
   }
 };
 
-const removeSpaceSplitScreen = async (space_id) => {
+const resizeSpaceWindowInfo = async (space_id, data) => {
   try {
-    await query.delete_space_option(space_id, 'split_screen');
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
 
-    return true;
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of Object.keys(data.windows)) {
+      windows[key] = {
+        ...space_option.rows[0]?.data.windows[key],
+        ratio: data.windows[key].ratio,
+      };
+    }
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      windows: windows,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const activateSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      active_window: data.active_window,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const swapSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+    let windows = space_option.rows[0]?.data.windows;
+    for (let key of Object.keys(data.windows)) {
+      windows[key] = {
+        ...space_option.rows[0]?.data.windows[key],
+        space_content_id: data.windows[key].space_content_id,
+        ratio: data.windows[key].ratio,
+      };
+    }
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      active_window: data.active_window,
+      windows: windows,
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const removeSpaceWindowInfo = async (space_id, data) => {
+  try {
+    const space_option = await query.get_space_option_by_type(
+      space_id,
+      'window_info'
+    );
+
+    let windowInfoOption = {
+      ...space_option.rows[0]?.data,
+      target_window: data.target_window,
+      active_window: data.active_window,
+      windows: {
+        ...data.windows,
+      },
+    };
+
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);
     return false;
@@ -218,6 +342,9 @@ module.exports = {
   spaceClose,
   spaceConnectionDisconnect,
   spaceChat,
-  updateSpaceSplitScreen,
-  removeSpaceSplitScreen,
+  addSpaceWindowInfo,
+  removeSpaceWindowInfo,
+  resizeSpaceWindowInfo,
+  activateSpaceWindowInfo,
+  swapSpaceWindowInfo,
 };

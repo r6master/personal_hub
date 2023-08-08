@@ -30,16 +30,18 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 
 const Notes = props => {
-    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus } = props;
+    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
     const dispatch = useDispatch();
-    const [isAddMode, setIsAddMode] = React.useState(false);
-    const [isEditMode, setIsEditMode] = React.useState(false);
+    const beforeHistoryNote = React.useRef({});
+
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
-    const [isImgError, setIsImgError] = React.useState(false);
     const currentUser = useSelector(state => state.current_user.data);
+
+    const [isAddMode, setIsAddMode] = React.useState(false);
+    const [isEditMode, setIsEditMode] = React.useState(false);
+    const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
-    const beforeHistoryNote = React.useRef({});
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
@@ -72,6 +74,16 @@ const Notes = props => {
             }
         }
     }, [notes?.data]);
+
+    const isDisabled = () => {
+        const contentType = contents.find(element => element.info.id === space.active_content)?.info.type;
+        const isBundleContent = contentType === 'bundle' ? true : false
+
+        if(isBundleContent || !isControl || isSplitView){
+            return true
+        }
+        return false
+    }
 
     const handleNoteDeleteClick = note => {
         setNoteOptionStatus({ deleteModalOpen: true, note: note });
@@ -512,17 +524,17 @@ const Notes = props => {
                                 ) : (
                                     <>
                                         <div className="Header">
-                                            {isControl ? (
+                                            {
                                                 <button
                                                     className="AddButton ButtonText3"
                                                     onClick={handleAddNote}
+                                                    // disabled={true}
+                                                    style={isDisabled() ? { pointerEvents:  'none' } : null}
                                                 >
-                                                    <PlusIcon size={24} color="#3E7BFA" />
-                                                    <label>Add note</label>
+                                                    <PlusIcon size={24}  color={isDisabled() ? "#B4B4B4" : "#3E7BFA"} />
+                                                    <label  style={{color: isDisabled() ? "#B4B4B4" : "#3E7BFA"}}>Add note</label>
                                                 </button>
-                                            ) : (
-                                                <div></div>
-                                            )}
+                                             }
                                             <CrossButton
                                                 onClick={handleCloseNotes}
                                                 size={24}

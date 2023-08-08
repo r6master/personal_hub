@@ -14,7 +14,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 import * as logger from '../../../utils/logger';
 
 let initParam = {
@@ -226,6 +226,7 @@ const Spaces = props => {
 
     const handleOpenCreateSpaceClick = () => {
         setIsCreateSpace(true);
+        dispatch(fetchCurrentUserData());
     };
 
     const handleCreateSpaceClick = () => {

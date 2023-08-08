@@ -19,6 +19,12 @@ export const fetchContents =
     ) =>
     async dispatch => {
         const { headers } = await checkTokenExpire();
+        let searchLimit = limit;
+        if (document.body.clientHeight <= 820) {
+            searchLimit = 7;
+        } else {
+            searchLimit = 9;
+        }
         const request = await axios.get(`/api/contents`, {
             params: {
                 type: type,
@@ -30,7 +36,7 @@ export const fetchContents =
                 sort_key: sort_key,
                 sort_order: sort_order,
                 page: page,
-                limit: limit,
+                limit: searchLimit,
             },
             headers,
         });
@@ -1979,14 +1985,14 @@ export const updateSpaceContent = content => ({
     payload: content,
 });
 
-export const removeSpaceContent = space_content_id => ({
+export const removeSpaceContent = (target_window, space_content_id) => ({
     type: types.REMOVE_SPACE_CONTENT,
-    payload: space_content_id,
+    payload: { target_window, space_content_id },
 });
 
-export const setSpaceActivatedContent = content => ({
+export const setSpaceActivatedContent = (space_content_id, target_window) => ({
     type: types.SET_SPACE_ACTIVATED_CONTENT,
-    payload: content,
+    payload: {space_content_id,target_window},
 });
 
 export const resetSpaceActivatedContent = () => ({
@@ -2127,20 +2133,6 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceSplitScreenRatio = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_RATIO,
-    payload: content,
-});
-
-export const updateSpaceSplitScreenContent = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
-    payload: content,
-});
-
-export const removeSpaceSplitScreen = () => ({
-    type: types.REMOVE_SPACE_SPLIT_SCREEN,
-});
-
 export const updateSpaceAgoraUser = agoraUser => ({
     type: types.UPDATE_SPACE_AGORA_USER,
     payload: agoraUser,
@@ -2167,4 +2159,41 @@ export const setSocketConnectionStatus = isSocektConnection => ({
 export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
     type: types.SET_AGORA_CONNECTION_STATUS,
     payload: isAgoraConnectionStatus,
+});
+
+export const addWindow = (target_window, active_window, windows) => ({
+    type: types.WINDOW_ADD,
+    payload: {
+        target_window,
+        active_window,
+        windows,
+    },
+});
+
+export const resizeWindow = windows => ({
+    type: types.WINDOW_RESIZE,
+    payload: {
+        ...windows,
+    },
+});
+
+export const swapWindow = (windows) => ({
+    type: types.WINDOW_SWAP,
+    payload: {
+        ...windows
+    },
+});
+
+export const activateWindow = index => ({
+    type: types.WINDOW_ACTIVATE,
+    payload: {
+        index,
+    },
+});
+
+export const removeWindow = (windowInfo) => ({
+    type: types.WINDOW_REMOVE,
+    payload: {
+        ...windowInfo
+    },
 });

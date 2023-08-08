@@ -35,6 +35,16 @@ const SignIn = props => {
         };
     }, []);
 
+    const handleCheckEmail = value => {
+        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        if (value && !regex.test(value)) {
+            setEmailError('Please enter valid email address.');
+        }
+        if (regex.test(value)) {
+            setEmailError('');
+        }
+    }
+
     const handleModalOpen = () => {
         setIsTermsModalVisible(true);
     };
@@ -84,6 +94,7 @@ const SignIn = props => {
         try {
             // const ipAddress = await Axios.get('https://api.ipify.org');
             if (email && password) {
+                handleCheckEmail(email);
                 const formData = {
                     email: email.toLowerCase().trim(),
                     password: password.trim(),
@@ -113,10 +124,10 @@ const SignIn = props => {
                     }
                     window.location.href = '/';
                 } else {
-                    if (message === 'Email is not verified') {
+                    if (message.toLowerCase().includes('email')) {
                         setIsVerificationModalVisible(true);
                         setUnVerifiedEmail(email);
-                    } else if (message === 'Your account has been suspended') {
+                    } else if (message.toLowerCase().includes('suspend')) {
                         setIsSuspendedModalVisible(true);
                     } else if (message === 'Accessible module and connected module does not match') {
                         this.setState({
@@ -178,9 +189,9 @@ const SignIn = props => {
                 <FormHelperText error={true}>{passwordError ? passwordError : null}</FormHelperText>
             </div>
             <div className="OptionBox">
-                <p class="chk_box">
+                <p className="chk_box">
                     <input type="checkbox" id="chk_top" onChange={handleCheckBox} />
-                    <label for="chk_top" className="Body1">
+                    <label htmlFor="chk_top" className="Body1">
                         Remember me
                     </label>
                 </p>

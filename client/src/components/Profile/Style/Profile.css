@@ -328,3 +328,22 @@
 }
 
 /*End User Management*/
+
+@media(max-width: 914px) {
+    .ProfileContainer {
+        padding-left : 42px;
+        padding-right : 42px;
+
+        .ProfilePageLayout {
+            min-width: 790px;
+
+            .ProfileContent {
+                width: 100%;
+
+                .ProfileInfoItem {
+                    width: 400px;
+                }
+            }
+        }
+    }
+}

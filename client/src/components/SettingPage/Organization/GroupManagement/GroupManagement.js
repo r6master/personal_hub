@@ -22,6 +22,8 @@ import {
     resetGroupExpandedKey,
     setGroupSelectKey,
     resetGroupSelectKey,
+    setCompanies,
+    resetCompanies,
 } from '../../../../actions';
 import { checkTokenExpire } from '../../../../utils/auth';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
@@ -55,18 +57,26 @@ class GroupManagement extends Component {
         if (this.props.groups.selected_group_company_item !== null) {
             this.pageMoveSelect(this.props.groups.selected_group_company_item);
         }
+        this.fetchCompanies();
     }
 
     componentDidUpdate(prevProps) {
         if (prevProps.companies.companies.length !== this.props.companies.companies.length) {
-            if(this.props.current_user.data.is_system_admin){
-                this.handleSelect({ id: this.props.companies.companies[0].id });
-            }
-            else{
+            if (this.props.current_user.data.is_system_admin) {
+                this.handleSelect({ id: this.props.companies.companies[0]?.id });
+            } else {
                 this.handleSelect({ id: this.props.current_user.data.company_id });
             }
         }
     }
+
+    fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            this.props.setCompanies(result.companies);
+        }
+    };
 
     componentWillUnmount() {
         this.props.resetGroupCompanyItem();
@@ -78,6 +88,7 @@ class GroupManagement extends Component {
         this.props.resetGroupHierarchyData();
         this.props.resetUserGroup();
         this.props.resetGroupSelectKey();
+        this.props.resetCompanies();
     }
 
     handleAddModalOpen() {
@@ -121,7 +132,7 @@ class GroupManagement extends Component {
     async fetchGroupData(company_id) {
         const Data = await this.props.fetchGroupData(company_id);
         const data = Data.payload;
-        if (data[0].children.length === 0) {
+        if (data[0]?.children?.length === 0) {
             this.handleTableData(null);
         } else {
             if (this.props.groups.selected_group_item !== '') {
@@ -129,7 +140,7 @@ class GroupManagement extends Component {
                 this.props.resetSelectedGroupItem();
                 this.handleTableData(group_id);
             } else {
-                this.handleTableData(data[0].children[0].key);
+                if (Array.isArray(data)) this.handleTableData(data[0].children[0].key);
                 this.props.setGroupExpandedKey(['NULL']);
             }
         }
@@ -280,7 +291,6 @@ class GroupManagement extends Component {
 
 function mapStateToProps({ companies, current_user, company_group, company_roles, groups }) {
     return {
-
         companies,
         current_user,
         company_group,
@@ -310,4 +320,6 @@ export default connect(mapStateToProps, {
     resetGroupExpandedKey,
     setGroupSelectKey,
     resetGroupSelectKey,
+    setCompanies,
+    resetCompanies,
 })(Form.create({ name: 'company-group' })(GroupManagement));

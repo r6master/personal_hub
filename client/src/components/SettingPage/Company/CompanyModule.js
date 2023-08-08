@@ -8,6 +8,8 @@ import {
     fetchCompanyModules,
     fetchModules,
     resetCompanyModules,
+    setCompanies,
+    resetCompanies
 } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import withAuth from '../../../hocs/withAuth';
@@ -37,6 +39,7 @@ class CompanyModule extends Component {
         if (is_system_admin) {
             this.props.fetchCompanyModules(company_id);
             this.setState({ selectedCompanyId: company_id });
+            this.fetchCompanies()
         }
         this.props.fetchModules();
         this.setState({ isMounted: true });
@@ -44,7 +47,16 @@ class CompanyModule extends Component {
 
     componentWillUnmount() {
         this.props.resetCompanyModules();
+        this.props.resetCompanies()
     }
+
+    fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            this.props.setCompanies(result.companies)
+        }
+    };
 
     handleSelect(value) {
         this.setState({ isChanged: false, selectedCompanyId: value.id });
@@ -102,7 +114,7 @@ class CompanyModule extends Component {
     renderContent() {
         return (
             <React.Fragment>
-                <CompanyFilterDropdown onChange={this.handleSelect} isExcludeAll={true} />
+                <CompanyFilterDropdown onChange={this.handleSelect} />
                 {this.renderModulesTable()}
                 <Button
                     disabled={!this.state['isChanged' || 'loading']}
@@ -147,5 +159,7 @@ export default withAuth(
         fetchCompanyModules,
         fetchModules,
         resetCompanyModules,
+        setCompanies,
+        resetCompanies
     })(CompanyModule),
 );

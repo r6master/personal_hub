@@ -131,6 +131,7 @@ export const USER_SPACE_JOIN = 'user_space_join';
 export const AGORA_UID = 'agora_uid';
 export const AGORA_JOIN = 'agora_join';
 export const AGORA_JOINED = 'agora_joined';
+export const AGORA_LEFT = 'agora_left';
 
 export const CONTENT_OPEN = 'content_open';
 export const CONTENT_OPENED = 'content_opened';
@@ -188,6 +189,12 @@ export const FIT_SIZE = 'fit_size';
 export const FIT_WIDTH = 'fit_width';
 export const FIT_HEIGHT = 'fit_height';
 
+export const WINDOW_ADD = 'window_add';
+export const WINDOW_RESIZE = 'window_resize';
+export const WINDOW_REMOVE = 'window_remove';
+export const WINDOW_ACTIVATE = 'window_activate';
+export const WINDOW_SWAP = 'window_swap';
+
 // SplitViewer
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
@@ -211,7 +218,7 @@ export const COLUMNS = [
     {
         id: 'title',
         label: 'Title',
-        minWidth: 400,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },

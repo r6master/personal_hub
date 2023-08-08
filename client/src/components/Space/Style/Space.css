@@ -1,3 +1,8 @@
+div:has(.SpaceContainer) {
+    height: 100%;
+    margin-top: 0;
+}
+
 /*Space Main Style*/
 .SpaceContainer {
     display: flex;
@@ -5,6 +10,7 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
+    position: relative;
 }
 
 #ContentsButton {
@@ -172,6 +178,8 @@
     justify-content: center;
     padding-top: 4px;
     cursor: pointer;
+    width: min-content;
+    align-self: center;
 }
 
 .RenderingViewer .ContentTab .ContentTabButton .MeatBall {
@@ -588,6 +596,14 @@
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.ContentsContainer .ContainerOff .OnList {
+    animation: slideUp 300ms ease-in-out forwards;
+}
+
+.ContentsContainer .ContainerOff .OffList {
+    animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
 .ContentsContainer .ContentLeftOptionContainer .OffList {
@@ -1305,7 +1321,11 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
-@media (max-height: 900px) {
+@media (max-height: 1000px) {
+    .SpaceModalFrame {
+        max-height: 90vh;
+    }
+
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
     }
@@ -1327,7 +1347,42 @@ button.PenSizeFrame:nth-last-child {
     .SpaceModalFrame .SpaceModalContent {
         max-height: 547px;
     }
+}
 
+@media (max-height: 550px) {
+    .SpaceModalFrame {
+        .SpaceContentsSearchContainer {
+            max-height : 350px;
+        }
+        .SpaceModalHeader {
+            padding: 24px 0;
+        }
+
+        .SpaceContentsSearchContainer {
+            .ContentList {
+                padding-top: 12px;
+            }
+
+            .ContentsSearchOption {
+                padding: 12px 0 0;
+            }
+    
+            .ContentBox {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        .SpaceModalContent {
+            .SearchedUserListBox {
+                max-height: 120px;
+            }
+            .InviteModalFrame .SearchedUserListSpace {
+                height: 120px;
+            }
+        }
+
+    }
 }
 
 /* invisible scrollbar */
@@ -1385,6 +1440,12 @@ button.PenSizeFrame:nth-last-child {
     pointer-events: none;
 }
 
+@media(max-height: 550px) {
+    .SpaceModalAction .ContentsSearchButton {
+        margin-bottom: 0;
+        height: 60px;
+    }
+}
 /*End Contents Search Style*/
 
 /*Content Search Box Style*/
@@ -1941,7 +2002,6 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 64px;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
     padding: 16px 24px;
     background-color: #000000;
@@ -2109,6 +2169,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .VideoViewerContainer .ChaptersLayout {
+    position: absolute;
     display: flex;
     width: 320px;
     height: 100%;
@@ -3571,6 +3632,16 @@ button.PenSizeFrame:nth-last-child {
     box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
     border-radius: 8px;
     animation: slideDown 300ms ease-in-out forwards;
+    overflow-y : auto;
+    max-height: 240px;
+}
+
+.SearchedUserListBox::-webkit-scrollbar {
+    display: none;
+}
+
+.SearchedUserListSpace {
+    height: 240px;
 }
 
 .SearchedUser {
@@ -3598,13 +3669,15 @@ button.PenSizeFrame:nth-last-child {
 
 .InvitingUser {
     align-items: center;
-    justify-content: space-between;
-    border: 1px solid #E6E6E6;
+    border: 1px solid #E4E4EB;
     border-radius: 4px;
     padding: 4px 8px;
     min-width: 90px;
     display: flex;
+    gap: 4px;
+    white-space: nowrap;
     justify-content: space-between;
+    color: #28293D;
 }
 
 .InviteModalAction {

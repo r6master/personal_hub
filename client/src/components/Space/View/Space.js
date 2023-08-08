@@ -5,8 +5,6 @@ import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-import * as ColorTypes from '../../Common/Style/ColorType';
-import BaseFrameButton from '../../Common/Button/BaseFrame';
 import Leave from '../../Common/Button/Leave';
 import Microphone from '../../Common/Icon/Microphone';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
@@ -22,9 +20,6 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-    notifyUpdateSplitContent,
-    notifyRemoveSplitContent,
-    socketDisconnect,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -40,7 +35,6 @@ import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
@@ -59,20 +53,17 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    removeSpaceSplitScreen,
-    setSocketConnectionStatus,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
 
 const Space = props => {
-    let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
-
     const space = useSelector(state => state.space);
-    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
@@ -102,24 +93,27 @@ const Space = props => {
         text: '',
         progress: 0,
     });
-    const contentListRef = React.useRef(null);
-    const isQuickCapturing = React.useRef(null);
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
+    const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
+
+    const contentListRef = React.useRef(null);
+    const isQuickCapturing = React.useRef(null);
 
     React.useEffect(() => {
-        fetchList(props.space_id);
+        if (!space.info.id) fetchList(props.space_id);
         return () => {
             dispatch(resetSpace());
         };
-    }, []);
+    }, [currentUser && currentUser.data]);
 
     React.useEffect(() => {
-        if (space.space_option?.split_screen) {
+        if (!windowInfo?.ratio) return;
+        if (Object.keys(windowInfo?.ratio).length >= 2) {
             setIsSplitView(true);
-        }
-    }, [space.space_option]);
+        } else setIsSplitView(false);
+    }, [windowInfo?.ratio]);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -152,8 +146,6 @@ const Space = props => {
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
-        restAPIPingResult = [];
-
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
@@ -202,24 +194,43 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            if (result.space_option.split_screen) {
-                const splitScreen = result.space_option.split_screen;
-                let ratio = {};
-                let content = [];
-                for (let item of result.space_option.split_screen) {
-                    content.push({
-                        space_content_id: item.space_content_id,
-                        isActivated: item.isActivated,
-                    });
-                    ratio[item.space_content_id] = item.screen_ratio;
-                }
-                result.space_option = {
-                    ...result.space_option,
-                    split_screen: {
-                        ratio: ratio,
-                        content: content,
-                    },
+            const windows = result.space_option.window_info?.windows;
+            if (!windows || windows.length === 0) {
+                const target_window = 0;
+                const active_window = 0;
+                const ratio = {
+                    [0]: { ratio: 1 },
                 };
+
+                if (result.controller === currentUser.data.id) {
+                    result.space_option.window_info = {
+                        target_window,
+                        active_window,
+                        ratio,
+                    };
+                }
+            } else {
+                let contents = {};
+                let ratio = {};
+
+                for (let key of Object.keys(windows)) {
+
+                    if (windows[key].ratio)
+                        ratio = {
+                            ...ratio,
+                            [key]: windows[key].ratio,
+                        };
+
+                        if (windows[key].space_content_id || windows[key].space_content_id === null)
+                        contents = {
+                            ...contents,
+                            [key]: windows[key].space_content_id,
+                        };
+                }
+
+                delete result.space_option.window_info.windows;
+                result.space_option.window_info.contents = contents;
+                result.space_option.window_info.ratio = ratio;
             }
 
             result.notes = {
@@ -231,15 +242,17 @@ const Space = props => {
             if (result.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
-            if (result.contents.length > 0 && !result.space_option?.split_screen) {
+
+            // if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
                 let content = null;
                 if (result.active_content) {
                     content = result.contents.find(
                         element => element.info.id === result.active_content,
                     );
                 }
-                dispatch(setSpaceActivatedContent(content));
-            }
+                dispatch(setSpaceActivatedContent(content.info.id));
+            // }
+
             console.log(`---------------socket current user ${currentUser.data.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
@@ -305,7 +318,7 @@ const Space = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent(content.info.id);
+            notifyActivateContent(content.target_window, content.info.id);
         }
     };
 
@@ -443,38 +456,6 @@ const Space = props => {
         setIsMute(value);
     };
 
-    const handleContentCloseClick = async space_content_id => {
-        // 화면 분할 중인 콘텐츠를 닫을 때 처리
-        if (split_screen) {
-            const deletedSplitContent = split_screen?.content.find(splitContent => {
-                return space_content_id === splitContent.space_content_id;
-            });
-
-            if (deletedSplitContent) {
-                setIsSplitView(false);
-                dispatch(removeSpaceSplitScreen());
-                notifyRemoveSplitContent();
-            }
-        }
-
-        const candidateActiveContents = space.contents.filter(splitContent => {
-            return space_content_id !== splitContent.space_content_id;
-        });
-
-        notifyCloseContent(space_content_id);
-
-        if (candidateActiveContents[candidateActiveContents.length - 1]) {
-            notifyActivateContent(
-                candidateActiveContents[candidateActiveContents.length - 1].info.id,
-            );
-            dispatch(
-                setSpaceActivatedContent(
-                    candidateActiveContents[candidateActiveContents.length - 1],
-                ),
-            );
-        }
-    };
-
     const handleExitSpace = async () => {
         const request = await axios.put(
             `/api/space_exit`,
@@ -526,48 +507,54 @@ const Space = props => {
 
     const renderContentContainer = () => {
         const contentOpenButton = (
-            <button
-                className={
-                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
-                }
-                onClick={() => {
-                    handleContentOpen();
-                    dispatch(resetSpaceSelectedNote());
-                }}
-            >
-                <CloudIcon size={24} color={'#000000'} />
-                {isContentList || isVideoChapterOpen ? (
-                    <label className="Caption1">Open Content</label>
-                ) : null}
-            </button>
+            <StyledToolTip title={'Open Content'} arrow>
+                <button
+                    className={
+                        'OptionButton ' +
+                        (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                    }
+                    onClick={() => {
+                        handleContentOpen();
+                        dispatch(resetSpaceSelectedNote());
+                    }}
+                >
+                    <CloudIcon size={24} color={'#000000'} />
+                    {isContentList || isVideoChapterOpen ? (
+                        <label className="Caption1">Open Content</label>
+                    ) : null}
+                </button>
+            </StyledToolTip>
         );
         const camOpenButton = (
-            <button
-                className={
-                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
-                }
-                onClick={() => {
-                    requestPermissionSafari();
-                    handleOpenShareVideoSteam(true);
-                    dispatch(resetSpaceSelectedNote());
-                }}
-            >
-                {isMobile ? (
-                    <>
-                        <Cam size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Camera</label>
-                        ) : null}
-                    </>
-                ) : (
-                    <>
-                        <ScreenShare size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Screen Share</label>
-                        ) : null}
-                    </>
-                )}
-            </button>
+            <StyledToolTip title={'Screen Share'} arrow>
+                <button
+                    className={
+                        'OptionButton ' +
+                        (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                    }
+                    onClick={() => {
+                        requestPermissionSafari();
+                        handleOpenShareVideoSteam(true);
+                        dispatch(resetSpaceSelectedNote());
+                    }}
+                >
+                    {isMobile ? (
+                        <>
+                            <Cam size={24} color={'#000000'} />
+                            {isContentList || isVideoChapterOpen ? (
+                                <label className="Caption1">Camera</label>
+                            ) : null}
+                        </>
+                    ) : (
+                        <>
+                            <ScreenShare size={24} color={'#000000'} />
+                            {isContentList || isVideoChapterOpen ? (
+                                <label className="Caption1">Screen Share</label>
+                            ) : null}
+                        </>
+                    )}
+                </button>
+            </StyledToolTip>
         );
         let result = [];
         result.push(
@@ -615,7 +602,6 @@ const Space = props => {
                                     <ContentListItem
                                         key={element.info.id}
                                         content={element}
-                                        onClick={handleContentCloseClick}
                                         isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
                                     />
@@ -630,7 +616,10 @@ const Space = props => {
 
     const renderFollowButton = () => {
         let result = [];
-        const content = space.contents.find(element => element.info.id === space.active_content);
+
+        const content = space.contents.find(element => {
+            return element.info.id === space.active_content;
+        });
         if (
             content &&
             space.controller !== currentUser.data.id &&
@@ -678,6 +667,10 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
+        const contentType = space.contents.find(element => {
+            return element?.info?.id === space.active_content;
+        })?.info?.type;
+        const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div
                 className={
@@ -696,16 +689,17 @@ const Space = props => {
                             activeColor={'#2D3E60'}
                             icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                             isNotification={spaceChat.isNew}
+                            title={'Chat'}
                         />
                         {
                             <SideToolButton
+                                title={'Note'}
                                 key={`note_icon`}
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
                                     (space.contents?.length === 0 &&
-                                        (!space.notes.data || space.notes.data?.length === 0)) ||
-                                    isSplitView
+                                        (!space.notes.data || space.notes.data?.length === 0)) 
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
@@ -713,8 +707,7 @@ const Space = props => {
                                         opacity={
                                             (space.contents?.length === 0 &&
                                                 (!space.notes.data ||
-                                                    space.notes.data?.length === 0)) ||
-                                            isSplitView
+                                                    space.notes.data?.length === 0)) 
                                                 ? '0.6'
                                                 : null
                                         }
@@ -733,6 +726,7 @@ const Space = props => {
                         }
                         {
                             <SideToolButton
+                                title="Qiuck Capture"
                                 key={`qc_icon`}
                                 onClick={() => {
                                     if (!isQuickCapturing.current) {
@@ -748,14 +742,16 @@ const Space = props => {
                                     space.controller !== currentUser.data.id ||
                                     space.contents?.length === 0 ||
                                     isSplitView ||
-                                    isQuickCapturing.current === true
+                                    isQuickCapturing.current === true ||
+                                    isBundleContent
                                 }
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
                                             space.controller !== currentUser.data.id ||
                                             space.contents?.length === 0 ||
-                                            isSplitView
+                                            isSplitView ||
+                                            isBundleContent
                                                 ? '0.6'
                                                 : null
                                         }
@@ -785,6 +781,7 @@ const Space = props => {
                         setisNoteCapture={setisNoteCapture}
                         isControl={space.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
+                        isSplitView={isSplitView}
                     />
                 )}
             </div>
@@ -807,6 +804,7 @@ const Space = props => {
                         isOpen={isAttendeesModal}
                         space={space}
                         onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
             </>
@@ -849,94 +847,107 @@ const Space = props => {
         }
     };
 
-    const handleSplitView = () => {
-        if (isNotes) setIsNotes(false);
-        setIsSplitView(!isSplitView);
-    };
-
     return (
         <>
             {space && space !== {} && (
                 <div className="SpaceContainer">
                     <div className="TopBarContainer">
                         <div className="LeftContainer">
-                            <button
-                                className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
-                                onClick={handleContentListOpen}
-                                disabled={isSplitView && space.controller !== currentUser.data.id}
-                            >
-                                {isContentList ? (
-                                    <SidebarLeftIcon size={32} color={'#2D3E60'} />
-                                ) : (
-                                    <SidebarRightIcon size={32} color={'#2D3E60'} />
-                                )}
-                            </button>
+                            <StyledToolTip title="Content List" arrow>
+                                <button
+                                    className={
+                                        'SideButton ' + (isContentList ? 'SideButtonOn' : '')
+                                    }
+                                    onClick={handleContentListOpen}
+                                    disabled={
+                                        isSplitView && space.controller !== currentUser.data.id
+                                    }
+                                >
+                                    {isContentList ? (
+                                        <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                                    ) : (
+                                        <SidebarRightIcon size={32} color={'#2D3E60'} />
+                                    )}
+                                </button>
+                            </StyledToolTip>
+
                             <div className="SpaceInfoBox">
                                 <StyledTooltipItem
                                     value={space.info.title}
                                     className="ButtonText1 SpaceTitle "
                                 />
-                                <button
-                                    className="Body2 AttendeesButton"
-                                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                                >
-                                    {space.attendees &&
-                                        (Object.keys(space.attendees).length === 1
-                                            ? '1 Participant'
-                                            : `${
-                                                  Object.keys(space.attendees).length
-                                              } Participants`)}
-                                    <ChevronRightIcon size={16} color="#4C4C4C" />
-                                </button>
+                                <StyledToolTip title={'Participants'} arrow>
+                                    <button
+                                        className="Body2 AttendeesButton"
+                                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                                    >
+                                        {space.attendees &&
+                                            (Object.keys(space.attendees).length === 1
+                                                ? '1 Participant'
+                                                : `${
+                                                      Object.keys(space.attendees).length
+                                                  } Participants`)}
+                                        <ChevronRightIcon size={16} color="#4C4C4C" />
+                                    </button>
+                                </StyledToolTip>
                             </div>
                         </div>
                         <div className="RightContainer">
-                            <button
-                                className="SpaceControlButton"
-                                onClick={handleTakeControlClick}
-                                disabled={space.controller === currentUser.data.id}
-                            >
-                                <span className="ButtonText2">Control</span>
-                            </button>
+                            <StyledToolTip title="Control" arrow>
+                                <button
+                                    className="SpaceControlButton"
+                                    onClick={handleTakeControlClick}
+                                    disabled={space.controller === currentUser.data.id}
+                                >
+                                    <span className="ButtonText2">Control</span>
+                                </button>
+                            </StyledToolTip>
+
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
-                                <button
-                                    style={soundButtonStyle(isSound)}
-                                    onClick={() => {
-                                        dispatch(updateSpaceLocalDevice(!isSound));
-                                        setIsSound(!isSound);
-                                    }}
-                                >
-                                    <span className="SoundIcon">
-                                        {isSound ? (
-                                            <Speaker color="#49D63D" size={24} />
-                                        ) : (
-                                            <SpeakerDisabled color="#FF0000" size={24} />
-                                        )}
-                                    </span>
-                                </button>
-                                <button
-                                    style={soundButtonStyle(!isMute)}
-                                    onClick={() => handleMicClick(!isMute)}
-                                >
-                                    <span className="SoundIcon">
-                                        {!isMute ? (
-                                            <Microphone color="#49D63D" size={24} />
-                                        ) : (
-                                            <MicrophoneDisabled color="#FF0000" size={24} />
-                                        )}
-                                    </span>
-                                </button>
+                                <StyledToolTip title="Speaker" arrow>
+                                    <button
+                                        style={soundButtonStyle(isSound)}
+                                        onClick={() => {
+                                            dispatch(updateSpaceLocalDevice(!isSound));
+                                            setIsSound(!isSound);
+                                        }}
+                                    >
+                                        <span className="SoundIcon">
+                                            {isSound ? (
+                                                <Speaker color="#49D63D" size={24} />
+                                            ) : (
+                                                <SpeakerDisabled color="#FF0000" size={24} />
+                                            )}
+                                        </span>
+                                    </button>
+                                </StyledToolTip>
+                                <StyledToolTip title="Mic" arrow>
+                                    <button
+                                        style={soundButtonStyle(!isMute)}
+                                        onClick={() => handleMicClick(!isMute)}
+                                    >
+                                        <span className="SoundIcon">
+                                            {!isMute ? (
+                                                <Microphone color="#49D63D" size={24} />
+                                            ) : (
+                                                <MicrophoneDisabled color="#FF0000" size={24} />
+                                            )}
+                                        </span>
+                                    </button>
+                                </StyledToolTip>
                             </div>
-                            <div className="ExitContainer">
-                                <Leave
-                                    onClick={toggleExitModal}
-                                    BGColor={'#F2F2F2'}
-                                    iconColor={'#4C4C4C'}
-                                    hoverIconColor={'#FFFFFF'}
-                                    hoverBGColor={'#E12046'}
-                                />
-                            </div>
+                            <StyledToolTip title={'Exit'} arrow>
+                                <div className="ExitContainer">
+                                    <Leave
+                                        onClick={toggleExitModal}
+                                        BGColor={'#F2F2F2'}
+                                        iconColor={'#4C4C4C'}
+                                        hoverIconColor={'#FFFFFF'}
+                                        hoverBGColor={'#E12046'}
+                                    />
+                                </div>
+                            </StyledToolTip>
                         </div>
                     </div>
 
@@ -968,7 +979,6 @@ const Space = props => {
                             isQuickCapture={isQuickCapture}
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
-                            isSplitView={isSplitView}
                             notificationStatus={notificationStatus}
                             isChat={isChat}
                             isContentList={isContentList}
@@ -976,10 +986,8 @@ const Space = props => {
                                 handleChangeQuickcapture(value);
                                 isQuickCapturing.current = false;
                             }}
-                            onSplitView={handleSplitView}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
-                            setIsSplitView={setIsSplitView}
                             setNotificationStatus={setNotificationStatus}
                         />
 
@@ -993,7 +1001,6 @@ const Space = props => {
                                 isComponentReset={isComponentReset}
                                 isQuickCapture={isQuickCapture}
                                 isNoteCapture={isNoteCapture}
-                                // setIsQuickCapture={handleChangeQuickcapture}
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}
@@ -1001,17 +1008,17 @@ const Space = props => {
                         )}
                         {renderModal()}
                         {renderRightSideToolList()}
+                        <InfoNotification
+                            isOpen={notificationStatus.open}
+                            progressValue={notificationStatus.progress}
+                            text={notificationStatus.text}
+                            onOpen={handleNotificationStatusClose}
+                            buttonText={'Cancel'}
+                            isSuccess={notificationStatus.success}
+                            successText={notificationStatus.successText}
+                            failText={notificationStatus.failText}
+                        />
                     </div>
-                    <InfoNotification
-                        isOpen={notificationStatus.open}
-                        progressValue={notificationStatus.progress}
-                        text={notificationStatus.text}
-                        onOpen={handleNotificationStatusClose}
-                        buttonText={'Cancel'}
-                        isSuccess={notificationStatus.success}
-                        successText={notificationStatus.successText}
-                        failText={notificationStatus.failText}
-                    />
                 </div>
             )}
             <MessageBox
@@ -1051,15 +1058,23 @@ const Space = props => {
                     buttonText2="Leave"
                     isOpen={isExit}
                     buttonCount={3}
-                    onClick1={handleEndSpace}
+                    onClick1={() => setIsEndConfirmOpen(true)}
                     onClick2={() => {
                         handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />
             )}
+            <MessageBox
+                isOpen={isEndConfirmOpen}
+                title="Notice"
+                description="This will end the space for everyone. Are you sure?"
+                buttonCount={2}
+                onCancel={() => setIsEndConfirmOpen(false)}
+                onClick={handleEndSpace}
+                buttonText1="OK"
+            />
         </>
     );
 };
-
 export default Space;
