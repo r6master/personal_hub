@@ -4414,7 +4414,7 @@ const query = {
       `
         SELECT keyword
         FROM   chapter_keyword AS ck
-        WHERE  ck.sub_id = $1 
+        WHERE  ck.chapter_id = $1 
         ORDER BY keyword asc
       `,
       [chapter_id]
