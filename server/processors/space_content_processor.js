@@ -258,8 +258,7 @@ const spaceContentActivate = async (space_id,data) => {
     );
 
     let windowInfoOption = {
-      target_window: space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0,
-      active_window: space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0,
+      active_window: target_window ? target_window : 0,
       windows: {
         ...space_option.rows[0]?.data.windows,
         [target_window]: {

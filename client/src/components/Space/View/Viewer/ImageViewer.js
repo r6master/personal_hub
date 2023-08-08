@@ -206,23 +206,6 @@ const ImageViewer = props => {
             if (targetNode) {
                 screenSize = getTargetScreenSize(content.info.id);
 
-                // if(content.control.sync_ratio === null) {
-                //     // initSyncRatio = {
-                //     //     left : 0,
-                //     //     top : 0,
-                //     //     width : screenSize.width / originImage.current.width,
-                //     //     height : screenSize.height / originImage.current.height
-                //     // }
-
-                //     // const controlData = {
-                //     //     space_content_id: content.info.id,
-                //     //     type: types.PAN_TOOL,
-                //     //     data: {sync_ratio:initSyncRatio},
-                //     // };
-
-                //     // notifyUpdateNavigation(controlData);
-                // }
-
                 let syncData = calculateAudienceCoordSync(
                     screenSize,
                     { width: originImage.current.width, height: originImage.current.height },
