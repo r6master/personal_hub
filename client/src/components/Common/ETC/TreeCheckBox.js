@@ -99,8 +99,44 @@ StyledTreeItem.propTypes = {
 };
 
 export default function GmailTreeView(props) {
-    const { data, isCheckSiblingMode, onChange } = props;
+    const { data, isCheckSiblingMode, onChange, checkedGroup } = props;
     const [values, setChecked] = React.useState({});
+
+    React.useEffect(() => {
+        let result = {};
+        let searchList = getTreeList(data, 0);
+        for (let id of checkedGroup) {
+            result = {
+                ...result,
+                [id] : { isCheck: true }
+            }
+            const parentList = getParentList(searchList, id);
+            if (parentList) {
+                for (let i of parentList) {
+                    let checkCount = (result[i.key] && result[i.key].checkCount) ? result[i.key].checkCount + 1 : 1;
+                    checkCount = checkCount > i.children.length ? i.children.length : checkCount;
+                    let isIndeterminate = false;
+                    let isParentCheck = false;
+                    if (checkCount !== 0 && checkCount !== i.children.length) {
+                        isIndeterminate = true;
+                    }
+                    if (checkCount !== 0 && checkCount == i.children.length) {
+                        isParentCheck = true;
+                    }
+                    result = {
+                        ...result,
+                        [i.key] : {
+                            ...i,
+                            checkCount : checkCount,
+                            isIndeterminate : isIndeterminate,
+                            isCheck: isParentCheck
+                        }
+                    }
+                }
+            }
+        }
+        setChecked({...values, ...result})
+    }, [data, checkedGroup])
 
     const handleClickCheckBox = (e, id) => {
         if (e) e.stopPropagation();
@@ -222,12 +258,13 @@ export default function GmailTreeView(props) {
     const getChildList = (list, findId) => {
         let result = [];
         let childItem = list.find(element => element.key === findId);
-
-        for (let item of childItem.children) {
-            result.push(item);
-            if (childItem.children && childItem.children.length > 0) {
-                let data = getChildList(list, item.key);
-                if (data) result = [...result, ...data];
+        if (childItem) {
+            for (let item of childItem.children) {
+                result.push(item);
+                if (childItem.children && childItem.children.length > 0) {
+                    let data = getChildList(list, item.key);
+                    if (data) result = [...result, ...data];
+                }
             }
         }
         return result;

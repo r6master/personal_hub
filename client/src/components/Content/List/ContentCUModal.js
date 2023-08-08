@@ -32,7 +32,7 @@ const THUMBNAIL_HEIGHT = 360;
 const isCustom = true;
 
 const ContentBaseModal = props => {
-    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateValues } = props;
+    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateID } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -91,30 +91,55 @@ const ContentBaseModal = props => {
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
+    const [updateValues, setUpdateValues] = React.useState(null);
+    const [checkedGroupID, setCheckedGroupID] = React.useState([]);
 
     React.useEffect(() => {
-        if (isOpen && !updateValues) {
+        if (isOpen && !updateID) {
             initModal();
         }
     }, [isOpen]);
 
-    React.useEffect(() => {
-        if (updateValues) {
-            let privacyLevelItem = privacyLevelItemList.find(el => el.name == updateValues.privacy_level.toLowerCase());
+    React.useEffect(async () => {
+        if (updateID) {
+            const request = await axios.get(`/api/resource?id=${updateID}`, await checkTokenExpire());
+            let { is_success, result } = request.data;
+            if (is_success) {
+            let privacyLevelItem = privacyLevelItemList.find(el => el.name == result.privacy_level.toLowerCase());
             setContentData({
                 ...contentData,
-                ...updateValues,
+                ...result,
                 privacy_level : privacyLevelItem.type,
                 privacy_level_description : privacyLevelItem.description,
             });
-            setFileName(updateValues.title);
-            setThumbnailSrc(updateValues.thumbnail_url);
+            setFileName(result.title);
+            setThumbnailSrc(result.thumbnail_url);
+            setUpdateValues(result);
+            if (currentUser && currentUser.assigned_groups.length > 0) {
+                let group = await getGroupData(currentUser.company_id);
+                setGroupsTreeData(group);
+                if (result.attributes) {
+                    let checkedList = new Set();
+                    for (let i = 0; i < result.attributes.length; i++) {
+                        let element = result.attributes[i].split('|');
+                        let target = group;
+                        for (let el of element) {
+                            let idx = target.findIndex(g => g.title == el);
+                            checkedList.add(target[idx].key);
+                            target = target[idx].children;
+                        }
+                    }
+                    setCheckedGroupID([...checkedList]);
+                }
+                
+            }
         }
-    }, [updateValues])
+        }
+    }, [updateID])
 
     React.useEffect(() => {
         const { privacy_level, title, size, type, blob } = contentData;
-        if (updateValues) {
+        if (updateID) {
             if (privacy_level && title && size && type) {
                 if (isUpdateInitialize && !isChapterDisabled) {
                     setIsUploadDisabled(false);
@@ -131,7 +156,7 @@ const ContentBaseModal = props => {
             }
         }
 
-        if (blob || updateValues) {
+        if (blob || updateID) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -139,7 +164,7 @@ const ContentBaseModal = props => {
     }, [contentData]);
 
     React.useEffect(() => {
-        if (contentData.type !== '' && !updateValues) {
+        if (contentData.type !== '' && !updateID) {
             setFileSelectDisabled(false);
             resetFileData();
         }
@@ -943,7 +968,7 @@ const ContentBaseModal = props => {
     const renderGroupTree = (
         <>
             <div className="GroupTreeBox BoxStyle">
-                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} />
+                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} checkedGroup={checkedGroupID} />
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view

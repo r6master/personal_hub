@@ -232,7 +232,7 @@ const Contents = props => {
     const onUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel.id && values.groups.length === 0) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -354,7 +354,7 @@ const Contents = props => {
 
     const onUpdateContent = async values => {
         try {
-            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel.id && values.groups.length === 0) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -406,6 +406,17 @@ const Contents = props => {
                 });
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
+
+                if (values.privacy_level === groupPrivacyLevel.id) {
+                    await axios.post(
+                        '/api/resource_group_info',
+                        {
+                            resource_id: result,
+                            groups: values.groups,
+                        },
+                        await checkTokenExpire(),
+                    );
+                }
 
                 dispatch(resetContent());
                 setSelectedRow('');
@@ -587,7 +598,7 @@ const Contents = props => {
                         setNotificationStatus={setNotificationStatus}
                         title="Update Content"
                         confirmButtonText="Update"
-                        updateValues={contents.contents.find(el => el.id == contentUpdateStatus.contentID)}
+                        updateID={contentUpdateStatus.contentID}
                     />
                 ) : null}
                 <CreateBundleContentModal
