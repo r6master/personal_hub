@@ -4477,11 +4477,10 @@ const query = {
     creator_id,
     company_id,
     privacy_level,
-    version
   ) => {
     return pool.query(
       `
-      INSERT INTO bundle_content (type, title, description, creator_id, time_created, company_id, privacy_level, version)
+      INSERT INTO bundle_content (type, title, description, creator_id, time_created, company_id, privacy_level)
        SELECT CT.id as type,
               $1 as title,
               $2 as description,
@@ -4489,12 +4488,11 @@ const query = {
               now() as time_created,
               $4 as company_id,
               $5 as privacy_level,
-              $6 as version
         FROM   content_type AS CT 
         WHERE CT.name = 'bundle'
       RETURNING id
       `,
-      [title, description, creator_id, company_id, privacy_level, version]
+      [title, description, creator_id, company_id, privacy_level]
     );
   },
 
@@ -4507,18 +4505,17 @@ const query = {
     );
   },
 
-  update_bundle_content: (id, title, description, privacy_level, version) => {
+  update_bundle_content: (id, title, description, privacy_level) => {
     return pool.query(
       `
       update bundle_content as bc
       set title = $2,
       description = $3,
       privacy_level = $4,
-      version = $5
       where id = $1
       returning id, thumbnail_url
       `,
-      [id, title, description, privacy_level, version]
+      [id, title, description, privacy_level]
     );
   },
 

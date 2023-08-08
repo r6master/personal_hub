@@ -38,7 +38,6 @@ const CreateBundleContentModal = props => {
         title: '',
         description: '',
         privacy_level: null,
-        version: 0.1,
         thumbnail: null,
         is_edit_thumbnail: false,
     });
@@ -61,7 +60,6 @@ const CreateBundleContentModal = props => {
             sub_contents: {},
             title: '',
             description: '',
-            version: 0.1,
             thumbnail: null,
             privacy_level: list,
         });
@@ -121,30 +119,6 @@ const CreateBundleContentModal = props => {
             ...values,
             privacy_level: prop,
         });
-    };
-
-    const handleChangeVersion = prop => {
-        switch (prop) {
-            case 'decrease':
-                setValues(prev => {
-                    if (parseFloat(prev.version) - 0.1 === 0) return prev;
-                    return {
-                        ...values,
-                        version: (parseFloat(prev.version) - 0.1).toFixed(1),
-                    };
-                });
-                break;
-            case 'increase':
-                setValues(prev => {
-                    return {
-                        ...values,
-                        version: (parseFloat(prev.version) + 0.1).toFixed(1),
-                    };
-                });
-                break;
-            default:
-                return null;
-        }
     };
 
     const handleThumbnailUploadClick = () => {
@@ -554,18 +528,6 @@ const CreateBundleContentModal = props => {
                     </div>
                 ) : null}
                 {isRenderGroupTree ? renderGroupTree : null}
-            </div>
-            <div className="BoxFrame">
-                <label className="Body2">Version</label>
-                <div className="VersionBox BoxStyle">
-                    <div className="VersionChevron" onClick={() => handleChangeVersion('decrease')}>
-                        <ChevronLeftSmall size={16} />
-                    </div>
-                    <div className="InputText VersionText">{values.version}</div>
-                    <div className="VersionChevron" onClick={() => handleChangeVersion('increase')}>
-                        <ChevronRightSmall size={16} />
-                    </div>
-                </div>
             </div>
             <div className="BoxFrame">{renderThumbnailBox}</div>
         </div>

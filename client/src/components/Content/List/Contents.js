@@ -374,7 +374,6 @@ const Contents = props => {
                 id: values.id,
                 type: values.type,
                 chapters: values.chapters,
-                version: values.version,
                 is_edit_thumbnail: values.is_edit_thumbnail, 
                 is_edit_chapters: values.is_edit_chapters,
             }

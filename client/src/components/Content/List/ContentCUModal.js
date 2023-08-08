@@ -83,7 +83,6 @@ const ContentBaseModal = props => {
         title: '',
         blob: '',
         type: '',
-        version: 0.1,
         chapters: null,
         is_edit_thumbnail: false,
         is_edit_chapters: false,
@@ -240,7 +239,6 @@ const ContentBaseModal = props => {
             title: '',
             blob: '',
             updator_id: '',
-            version: 0.1,
             chapters: null,
         });
 
@@ -659,32 +657,6 @@ const ContentBaseModal = props => {
         });
     };
 
-    const handleChangeVersion = prop => e => {
-        switch (prop) {
-            case 'decrease':
-                {
-                    setContentData(prev => {
-                        if (parseFloat(prev.version) - 0.1 === 0) return prev;
-                        return {
-                            ...contentData,
-                            version: (parseFloat(prev.version) - 0.1).toFixed(1),
-                        };
-                    });
-                }
-                break;
-            case 'increase':
-                setContentData(prev => {
-                    return {
-                        ...contentData,
-                        version: (parseFloat(prev.version) + 0.1).toFixed(1),
-                    };
-                });
-                break;
-            default:
-                return null;
-        }
-    };
-
     const handleChangeThumbnail = async event => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
@@ -854,7 +826,7 @@ const ContentBaseModal = props => {
         <div className="AddInformationFileLayout BoxStyle">
             <label className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')} htmlFor={isChapterDisabled ? "" : "input-file"}>
                 <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
-                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && updateValues.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
+                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && updateValues?.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
             </label>
             <input
                 type="file"
@@ -1064,23 +1036,6 @@ const ContentBaseModal = props => {
         );
     };
 
-    const renderVersionInputBox = (
-        <>
-            <label className="Body2" htmlFor="privacy_level">
-                Version
-            </label>
-            <div className="VersionBox BoxStyle">
-                <div className="VersionChevron" onClick={handleChangeVersion('decrease')}>
-                    <ChevronLeftSmall size={16} />
-                </div>
-                <div className="InputText VersionText">{contentData.version}</div>
-                <div className="VersionChevron" onClick={handleChangeVersion('increase')}>
-                    <ChevronRightSmall size={16} />
-                </div>
-            </div>
-        </>
-    );
-
     const renderActionContent = (
         <div className="ContentCUActionContainer">
             <div className="ContentCUError">{errorMessage}</div>
@@ -1107,7 +1062,6 @@ const ContentBaseModal = props => {
         <div className="InfoBox">{renderTitleInput}</div>
         <div className="InfoBox">{renderDescriptionInput}</div>
         <div className="InfoBox">{renderPrivacyLevel}</div>
-        <div className="InfoBox">{renderVersionInputBox}</div>
         {contentData.blob && contentData.type && contentData.type !== 'image' ? (
             <div className="InfoBox"> {renderThumbnailBox()}</div>
         ) : null}
@@ -1129,7 +1083,6 @@ const ContentBaseModal = props => {
             <div className="InfoBox">{renderTitleInput}</div>
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
-            <div className="InfoBox">{renderVersionInputBox}</div>
             {updateValues && updateValues.type !== 'image' && updateValues.type !== 'note' ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}

@@ -393,7 +393,6 @@ module.exports = (app) => {
       title,
       description,
       privacy_level,
-      version,
       thumbnail,
     } = req.body;
     try {
@@ -403,7 +402,6 @@ module.exports = (app) => {
         id,
         company_id,
         privacy_level,
-        version
       );
 
       // 1. upload thumbnail
@@ -456,7 +454,6 @@ module.exports = (app) => {
       title,
       description,
       privacy_level,
-      version,
       thumbnail,
       is_edit_thumbnail,
       is_edit_sub_content,
@@ -467,7 +464,6 @@ module.exports = (app) => {
         title,
         description,
         privacy_level,
-        version
       );
 
       if (is_edit_thumbnail) {
