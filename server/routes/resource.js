@@ -294,6 +294,7 @@ module.exports = (app) => {
       privacy_level,
       version,
       thumbnail,
+      groups
     } = req.body;
     try {
       const bundle_content = await query.insert_bundle_content(
@@ -333,6 +334,12 @@ module.exports = (app) => {
         );
       }
 
+      if (groups) {
+        for (const gr_id of groups) {
+          await query.create_resource_group(bundle_content.rows[0].id, gr_id);
+        }
+      }
+
       logger.info(`Bundle Content created: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
@@ -359,6 +366,7 @@ module.exports = (app) => {
       thumbnail,
       is_edit_thumbnail,
       is_edit_sub_content,
+      groups
     } = req.body;
     try {
       const bundle_content = await query.update_bundle_content(
@@ -399,6 +407,13 @@ module.exports = (app) => {
         );
       }
 
+      if (groups) {
+        await query.delete_resource_group(bundle_content.rows[0].id);
+        for (const gr_id of groups) {
+          await query.create_resource_group(bundle_content.rows[0].id, gr_id);
+        }
+      }
+
       logger.info(`Bundle Content updated: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
@@ -427,6 +442,7 @@ module.exports = (app) => {
       // 3. delete fro db
       await query.delete_sub_content(id);
       await query.delete_space_content(id);
+      await query.delete_resource_group(id);
 
       return res.status(200).send({
         is_success: true,
