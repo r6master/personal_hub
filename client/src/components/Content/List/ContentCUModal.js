@@ -118,6 +118,7 @@ const ContentBaseModal = props => {
             if (currentUser && currentUser.assigned_groups.length > 0) {
                 let group = createTreeNodes(currentUser.assigned_groups, null);
                 setGroupsTreeData(group);
+                // tree에 체크하기 위해, 현재 content 의 그룹들의 key 값을 중복 없이 checkedList 에 모두 추가
                 if (result.attributes) {
                     let checkedList = new Set();
                     for (let i = 0; i < result.attributes.length; i++) {
@@ -144,6 +145,7 @@ const ContentBaseModal = props => {
                 if (isUpdateInitialize && !isChapterDisabled) {
                     setIsUploadDisabled(false);
                 } else {
+                    // 최초로 팝업창이 로드되었을 때는 변경사항이 없으므로 update 버튼 disabled 
                     setIsUploadDisabled(true);
                     setIsUpdateInitialize(true);
                 }

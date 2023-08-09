@@ -102,6 +102,7 @@ export default function GmailTreeView(props) {
     const { data, isCheckSiblingMode, onChange, checkedGroup } = props;
     const [values, setChecked] = React.useState({});
 
+    // 기존에 체크해야하는 항목이 있다면 
     React.useEffect(() => {
         let result = {};
         let searchList = getTreeList(data, 0);
@@ -111,6 +112,7 @@ export default function GmailTreeView(props) {
                 [id] : { isCheck: true }
             }
             const parentList = getParentList(searchList, id);
+            // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
             if (parentList) {
                 for (let i of parentList) {
                     let checkCount = (result[i.key] && result[i.key].checkCount) ? result[i.key].checkCount + 1 : 1;
