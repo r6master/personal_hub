@@ -116,7 +116,7 @@ const ContentBaseModal = props => {
             setThumbnailSrc(result.thumbnail_url);
             setUpdateValues(result);
             if (currentUser && currentUser.assigned_groups.length > 0) {
-                let group = await getGroupData(currentUser.company_id);
+                let group = createTreeNodes(currentUser.assigned_groups, null);
                 setGroupsTreeData(group);
                 if (result.attributes) {
                     let checkedList = new Set();
