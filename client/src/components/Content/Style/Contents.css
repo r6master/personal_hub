@@ -1184,12 +1184,6 @@
     height: 100%;
     padding: 0px 45px 32px;
     gap: 32px;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-}
-
-.CreateBundleFrame::-webkit-scrollbar {
-    display: none;
 }
 
 /* @media (max-height: 900px) {
@@ -1225,6 +1219,15 @@
     align-items: flex-start;
     padding: 0px;
     gap: 8px;
+
+    .DraggingItem {
+        background: rgb(235,235,235);
+        cursor: move;
+    }
+
+    .DefaultItem {
+        background: #FFFFFF;
+    }
 }
 
 .CreateBundleFrame .AddContentBox .SelectContentListItem {
@@ -1235,12 +1238,20 @@
     align-items: center;
     padding: 12px 16px 12px 8px;
     gap: 16px;
-    background: #FFFFFF;
 
     border: 1px solid #E6E6E6;
     border-radius: 4px 4px 0px 0px;
 
     cursor: pointer;
+
+    .IconContainer {
+        display: flex;
+        flex-direction: row;
+
+        .DragIcon {
+            cursor: move;
+        }
+    }
 }
 
 .CreateBundleFrame .AddContentBox .SelectContentListItem .ContentOn {
@@ -1281,7 +1292,7 @@
 }
 
 .SelectContentListItem .SelectContentInfo .SelectContentTitleBox .SelectContentTitle {
-    width: 458px;
+    width: 434px;
 }
 
 .CreateBundleFrame .AddContentBox .Extension {

@@ -1,6 +1,8 @@
 import * as React from 'react';
+import { DragDropContext, Draggable, Droppable } from "react-beautiful-dnd";
 import BaseFrameModal from './ModalFrame';
 import { TextareaAutosize, Checkbox, FormControlLabel } from '@mui/material';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import Plus from '../../Common/Icon/Plus';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
 import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
@@ -59,6 +61,7 @@ const CreateBundleContentModal = props => {
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
     const [updateValues, setUpdateValues] = React.useState(null);
+    const viewportNode = document.getElementsByClassName('ContentsModalFrame')[0]; // drag and drop parent container 에서 transform 사용하는 곳
 
     React.useEffect(async () => {
         if (updateID) {
@@ -70,7 +73,7 @@ const CreateBundleContentModal = props => {
                 setValues({
                     ...values,
                     ...result,
-                    sub_contents: result.sub_resource,
+                    sub_contents: {...result.sub_resource},
                     privacy_level : privacyLevelItem,
                 });
                 setThumbnailSrc(result.thumbnail_url);
@@ -406,101 +409,157 @@ const CreateBundleContentModal = props => {
             ...values,
             sub_contents: contents,
         });
-        setEditContent(null);
+        setEditContent({});
         setIsEditSave(false);
+    };
+
+    const handleDragEnd = ({ source, destination }) => {
+        if (!destination) return;
+        const result = Object.values(values.sub_contents);
+
+        const [targetItem] = result.splice(source.index, 1);
+        result.splice(destination.index, 0, targetItem);
+
+        setValues({...values, sub_contents: {...result}});
     };
 
     const renderSubContents = () => {
         let result = [];
 
-        for (let key of Object.keys(values.sub_contents)) {
+        // 삭제하여 0, 2, 3 ... 처럼 되었을 때 dnd 순서꼬임 방지
+        Object.keys(values.sub_contents).map((key, idx) => {
             result.push(
-                <div key={values.sub_contents[key].id}>
-                    <div
-                        className="SelectContentListItem"
-                        onClick={() => {
-                            if (editContent && editContent.id === values.sub_contents[key].id)
-                                setEditContent(null);
-                            else
-                                setEditContent({
-                                    id: values.sub_contents[key].id,
-                                    description: values.sub_contents[key].description,
-                                });
-                        }}
-                    >
+                <Draggable
+                    key={values.sub_contents[key].id}
+                    draggableId={values.sub_contents[key].id}
+                    index={idx}
+                >
+                    {(provided, snapshot)=> {
+                        if (snapshot.isDragging) {
+                            // ContentsModalFrame 모달창이 중앙에 위치하기 위해 transform: translate(-50%, -50%); 속성을 가지고 있어 position: fixed 에 의한 위치 오차 조정
+                            provided.draggableProps.style.left = provided.draggableProps.style.left - (viewportNode.offsetLeft - (viewportNode.offsetWidth/2));
+                            provided.draggableProps.style.top = provided.draggableProps.style.top - (viewportNode.offsetTop - (viewportNode.offsetHeight/2));
+                        }
+                        // drag 영역으로 지정하고 싶은 구역에 {...provided.dragHandleProps} 추가
+                        return (
                         <div
-                            className={
-                                editContent && editContent.id === values.sub_contents[key].id
-                                    ? 'ContentOn'
-                                    : 'ContentOff'
-                            }
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            
+                            className="DragItemBox"
                         >
-                            <ChevronRight size={24} />
-                        </div>
-                        <div className="SelectContentInfo">
-                            <div className="ContentIconBox">
-                                <ContentIcon type={values.sub_contents[key].type} size={32} />
-                            </div>
-                            <div className="SelectContentTitleBox">
-                                <StyledTooltipItem
-                                    value={values.sub_contents[key].title}
-                                    className="Body1 SelectContentTitle"
-                                />
-                                {values.sub_contents[key].size && (
-                                    <label
-                                        className="Caption1 isOverFlow TextEllipsis"
-                                        style={{ color: '#7f7f7f' }}
-                                    >
-                                        {values.sub_contents[key].size &&
-                                            formatDiskSize(values.sub_contents[key].size, 1)}
-                                    </label>
+                            <div key={values.sub_contents[key].id}>
+                                <div
+                                    className={"SelectContentListItem " + (snapshot.isDragging ? 'DraggingItem ' : 'DefaultItem')}
+                                    onClick={() => {
+                                        if (!values.sub_contents[key]) return;
+                                        if (
+                                            Object.keys(editContent).length > 0 &&
+                                            editContent.id === values.sub_contents[key].id
+                                        )
+                                            setEditContent({});
+                                        else
+                                            setEditContent({
+                                                id: values.sub_contents[key].id,
+                                                description: values.sub_contents[key].description,
+                                            });
+                                    }}
+                                >
+                                    <div className="IconContainer">
+                                        <div {...provided.dragHandleProps} className="DragIcon">
+                                            <DragIndicatorIcon />
+                                        </div>
+                                        <div
+                                            className={
+                                                Object.keys(editContent).length > 0 &&
+                                                editContent.id === values.sub_contents[key]?.id
+                                                ? 'ContentOn'
+                                                    : 'ContentOff'
+                                            }
+                                        >
+                                            <ChevronRight size={24} />
+                                        </div>
+                                    </div>
+
+                                    <div className="SelectContentInfo">
+                                        <div className="ContentIconBox">
+                                            <ContentIcon
+                                                type={values.sub_contents[key].type}
+                                                size={32}
+                                            />
+                                        </div>
+                                        <div className="SelectContentTitleBox">
+                                            <StyledTooltipItem
+                                                value={values.sub_contents[key].title}
+                                                className="Body1 SelectContentTitle"
+                                            />
+                                            {values.sub_contents[key].size && (
+                                                <label
+                                                    className="Caption1 isOverFlow TextEllipsis"
+                                                    style={{ color: '#7f7f7f' }}
+                                                >
+                                                    {values.sub_contents[key].size &&
+                                                        formatDiskSize(
+                                                            values.sub_contents[key].size,
+                                                            1,
+                                                        )}
+                                                </label>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div onClick={() => handleRemoveSelectContent(key)}>
+                                        <CrossSmall size={24} width={1.2} color={'#B2B2B2'} />
+                                    </div>
+                                </div>
+                                {editContent && editContent.id === values.sub_contents[key].id && (
+                                    <div className="Extension">
+                                        <label className="Body2 Title" htmlFor="description">
+                                            Description(Optional)
+                                        </label>
+                                        <TextareaAutosize
+                                            className="InputText TextInput"
+                                            style={{ resize: 'none' }}
+                                            maxLength={150}
+                                            id="description"
+                                            name="description"
+                                            minRows={1}
+                                            onChange={e =>
+                                                handleChangeSelectContent(
+                                                    e,
+                                                    values.sub_contents[key],
+                                                )
+                                            }
+                                            value={editContent.description}
+                                        />
+                                        <span className="Caption1 WordCount">{`${
+                                            editContent.description
+                                                ? editContent.description.length
+                                                : 0
+                                        } / 150`}</span>
+                                        <div className="ExtensionButtonContainer">
+                                            <button
+                                                className="ExtensionCancelBtn"
+                                                onClick={() => setEditContent({})}
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                className="ExtensionSaveBtn"
+                                                disabled={!isEditSave}
+                                                onClick={() => handleSaveSelectContent(key)}
+                                            >
+                                                Save
+                                            </button>
+                                        </div>
+                                    </div>
                                 )}
                             </div>
                         </div>
-                        <div onClick={() => handleRemoveSelectContent(key)}>
-                            <CrossSmall size={24} width={1.2} color={'#B2B2B2'} />
-                        </div>
-                    </div>
-                    {editContent && editContent.id === values.sub_contents[key].id && (
-                        <div className="Extension">
-                            <label className="Body2 Title" htmlFor="description">
-                                Description(Optional)
-                            </label>
-                            <TextareaAutosize
-                                className="InputText TextInput"
-                                style={{ resize: 'none' }}
-                                maxLength={150}
-                                id="description"
-                                name="description"
-                                minRows={1}
-                                onChange={e =>
-                                    handleChangeSelectContent(e, values.sub_contents[key])
-                                }
-                                value={editContent.description}
-                            />
-                            <span className="Caption1 WordCount">{`${
-                                editContent.description ? editContent.description.length : 0
-                            } / 150`}</span>
-                            <div className="ExtensionButtonContainer">
-                                <button
-                                    className="ExtensionCancelBtn"
-                                    onClick={() => setEditContent(null)}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    className="ExtensionSaveBtn"
-                                    disabled={!isEditSave}
-                                    onClick={() => handleSaveSelectContent(key)}
-                                >
-                                    Save
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </div>,
+                        )
+                    }}
+                </Draggable>,
             );
-        }
+    })
 
         return result;
     };
@@ -510,9 +569,20 @@ const CreateBundleContentModal = props => {
             <div className="AddContentBox BoxFrame">
                 <span className="Body2 Title">Content</span>
                 {values.sub_contents && Object.keys(values.sub_contents).length > 0 && (
-                    <div className="BoxFrame">
-                        {renderSubContents()}
-                    </div>
+                    <DragDropContext onDragEnd={handleDragEnd}>
+                        <Droppable droppableId="droppable-list">
+                            {provided => (
+                                <div
+                                    className="BoxFrame"
+                                    ref={provided.innerRef}
+                                    {...provided.droppableProps}
+                                >
+                                    {renderSubContents()}
+                                    {provided.placeholder}
+                                </div>
+                            )}
+                        </Droppable>
+                    </DragDropContext>
                 )}
                 <button
                     className="AddContentBtn ButtonText3"
