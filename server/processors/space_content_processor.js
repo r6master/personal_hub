@@ -305,8 +305,9 @@ const spaceContentAddControl = async (data) => {
   );
 };
 
-const spaceContentClose = async (user_id, data) => {
+const spaceContentClose = async (space_id, user_id, data) => {
   try {
+ 
     const content = await query.upsert_content_history(
       data.space_content_id,
       null,
@@ -314,6 +315,30 @@ const spaceContentClose = async (user_id, data) => {
     );
 
     await query.update_last_use_content(content.rows[0].id);
+
+    // const remainingWindowIndex = data.target_window === 1 ? 0 : 1
+
+    if(data.target_window){
+        const space_option = await query.get_space_option_by_type(
+            space_id,
+            'window_info'
+          );
+            const targetWindow = data.target_window
+       let  windowInfoOption = {
+            ...space_option.rows[0].data,
+            active_window: targetWindow,
+            windows: {
+              ...space_option.rows[0]?.data.windows,
+              [targetWindow]: {
+                ...space_option.rows[0]?.data.windows[targetWindow],
+                space_content_id: null,
+              },
+            },
+          };
+    
+    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+}
+
 
     const result = { space_content_id: content.rows[0].id };
     return result;

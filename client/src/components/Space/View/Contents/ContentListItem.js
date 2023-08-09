@@ -69,12 +69,13 @@ const ContentListItem = props => {
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
             const targetWindow = active_window 
-            if(windowContentIndex !== -1){
-                // active할 content가 window contents에 포함돼 있을 때
-                notifyWindowActivate(windowContentIndex)
-            } else{
-                notifyActivateContent(targetWindow, content.info.id)
-            }
+            // if(windowContentIndex !== -1){
+            //     // active할 content가 window contents에 포함돼 있을 때
+            //     notifyWindowActivate(windowContentIndex)
+            // } else{
+            //     notifyActivateContent(targetWindow, content.info.id)
+            // }
+            notifyActivateContent(targetWindow, content.info.id)
         }
             dispatch(setSpaceActivatedContent(content.info.id));
     };
@@ -119,12 +120,12 @@ const ContentListItem = props => {
             windows[0]['space_content_id'] = space_content_id;
         }
         if(windowContentIndex === -1){
-            notifyCloseContent(0, content_id);
+            notifyCloseContent(null, content_id);
         } else {
-            notifyCloseContent(0, content_id);
-            notifyWindowRemove(windowContentIndex, 0, windows);
+            notifyCloseContent(windowContentIndex, content_id);
+            // notifyWindowRemove(windowContentIndex, 0, windows);
         }
-
+        // notifyCloseContent(0, content_id);
         // update state and propagate
         console.log(`split screen closed`);
     }

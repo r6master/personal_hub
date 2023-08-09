@@ -320,15 +320,32 @@ const removeSpaceWindowInfo = async (space_id, data) => {
       'window_info'
     );
 
+
+    const windows = space_option.rows[0]?.data.windows
+    let spaceContentId
+
+    const remainingWindowIndex = data.target_window === 1 ? 0 : 1
+    // 남겨진 space_content_id 찾기
+        if(windows[remainingWindowIndex].space_content_id === null && windows[data.target_window].space_content_id === null){
+            spaceContentId = null
+        } else if(windows[remainingWindowIndex].space_content_id === null && windows[data.target_window].space_content_id !== null){
+            spaceContentId = windows[data.target_window].space_content_id
+        } else {
+           spaceContentId = windows[remainingWindowIndex].space_content_id
+        }
+
     let windowInfoOption = {
       ...space_option.rows[0]?.data,
       target_window: data.target_window,
       active_window: data.active_window,
       windows: {
-        ...data.windows,
+        [0]: {
+            // ...space_option.rows[0]?.data.windows[remainingWindowIndex],
+            space_content_id : spaceContentId,
+            ratio: data.windows[0].ratio,
+        }
       },
     };
-
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);

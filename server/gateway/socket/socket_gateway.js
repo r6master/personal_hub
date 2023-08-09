@@ -158,6 +158,7 @@ io.on('connection', async (socket) => {
 
       if (transaction.event === commonTypes.CONTENT_CLOSE) {
         const result = await spaceContentProcessor.spaceContentClose(
+          transaction.space_id,
           transaction.sender_id,
           transaction.data
         );
