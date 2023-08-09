@@ -986,11 +986,38 @@ const query = {
         bc.company_id,
         bc.privacy_level,
         bc.version,
-        bc.thumbnail_url
+        bc.thumbnail_url,
+        RG.attributes
       FROM
         bundle_content AS bc
       INNER JOIN content_type ct
       ON bc.type = ct.id
+      LEFT OUTER JOIN (SELECT RG.resource_id,RG.attributes::text[]
+        from (SELECT resource_id, array_agg(path ORDER BY path) AS attributes
+              FROM
+              (
+                  SELECT RG.resource_id, PT.id AS group_id, PT.path AS path
+                  FROM resource_group AS RG
+                  JOIN (
+                      WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                          FROM groups AS GR
+                          WHERE GR.parent_id IS NULL
+                      
+                          UNION ALL
+                          
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                          FROM nodes_cte AS ND, groups AS GR
+                          WHERE GR.parent_id = ND.id
+                      )
+                      SELECT * FROM nodes_cte AS PT
+                  ) AS PT
+                      ON PT.id = RG.group_id
+              ) AS INNER_TABLE
+              GROUP BY resource_id )AS RG
+              WHERE RG.resource_id = $1
+              ) AS RG
+              ON RG.resource_id = bc.id
       where bc.id = $1
             `,
       [id]
