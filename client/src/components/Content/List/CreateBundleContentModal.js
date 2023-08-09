@@ -394,7 +394,7 @@ const CreateBundleContentModal = props => {
             ...values,
             sub_contents: contents,
         });
-        setEditContent(null);
+        setEditContent({});
         setIsEditSave(false);
     };
 
@@ -407,8 +407,12 @@ const CreateBundleContentModal = props => {
                     <div
                         className="SelectContentListItem"
                         onClick={() => {
-                            if (editContent && editContent.id === values.sub_contents[key].id)
-                                setEditContent(null);
+                            if (!values.sub_contents[key]) return;
+                            if (
+                                Object.keys(editContent).length > 0 &&
+                                editContent.id === values.sub_contents[key].id
+                            )
+                                setEditContent({});
                             else
                                 setEditContent({
                                     id: values.sub_contents[key].id,
@@ -472,7 +476,7 @@ const CreateBundleContentModal = props => {
                             <div className="ExtensionButtonContainer">
                                 <button
                                     className="ExtensionCancelBtn"
-                                    onClick={() => setEditContent(null)}
+                                    onClick={() => setEditContent({})}
                                 >
                                     Cancel
                                 </button>
