@@ -137,7 +137,7 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            const space_content_id = activateContent.info.id
+            const space_content_id = activateContent?.info.id
             const target_window = transaction.data?.target_window
 
             dispatch(
