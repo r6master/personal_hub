@@ -33,7 +33,7 @@ module.exports = (app) => {
           page,
           limit,
           is_except_note,
-          is_except_bundle
+          is_bundle_recipe
         } = req.query;
     
         try {
@@ -54,7 +54,7 @@ module.exports = (app) => {
           sort_key = apiFilter.validateSortKey('content', sort_key);
     
           //get guide list
-          if (is_except_bundle) {
+          if (is_bundle_recipe) {
             total_count = await query.get_bundle_recipe_content_count({
                 user_id: id,
                 type,
