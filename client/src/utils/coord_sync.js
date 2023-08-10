@@ -58,7 +58,10 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
 
         //calculate zoom allowance for each axis
      
-        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
+        allowanceHorizontal = screenSize.width / contentSize.width / syncRatio.width;
+        allowanceVertical = screenSize.height / contentSize.height / syncRatio.height;
+
+        zoomRatio = Math.min(allowanceHorizontal, allowanceVertical);
 
         // const FitRatio = calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
         // zoomRatio = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
