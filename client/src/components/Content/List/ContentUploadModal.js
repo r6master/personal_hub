@@ -126,7 +126,7 @@ const ContentUploadModal = props => {
                 element => element.type !== 'bundle' && element.type !== 'quick_capture' && element.type !== 'note',
             ),
         );
-
+        
         setContentData({
             ...contentData,
             company_id: currentUserCompanyID,
@@ -508,6 +508,7 @@ const ContentUploadModal = props => {
             setIsValidConfirmOpen(true);
             return;
         }
+        setIsUploadDisabled(true);
         onUploadContent(contentData);
     };
 
