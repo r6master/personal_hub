@@ -76,10 +76,10 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const contentList = result.contents.filter(element => element.type !== 'bundle' && element.type !== 'note');
+        
         if (is_success) {
             setContents(prev => {
-                let li = contentList.filter(content => !prev.some(el => el.id === content.id));
+                let li = result.contents.filter(content => !prev.some(el => el.id === content.id));
                 return [...prev, ...li];
             });
         }
