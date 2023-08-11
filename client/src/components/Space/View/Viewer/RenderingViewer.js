@@ -482,10 +482,12 @@ const RenderingViewer = props => {
 
         try {
             //find matched child DOM
+            if (dom) {
             for (const child of dom.children) {
                 if (child[key] == value) {
                     childDOM = child;
                 }
+            }
             }
         } catch (error) {
             console.log(error.message);
