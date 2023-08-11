@@ -56,6 +56,7 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
+        if (open) return;
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
@@ -64,7 +65,6 @@ const ContentListItem = props => {
         }
 
         if(content.info.id  === space.active_content)return
-        if (open) return;
         let targetWindow  
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
