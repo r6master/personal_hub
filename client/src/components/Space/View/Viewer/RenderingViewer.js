@@ -54,7 +54,7 @@ const RenderingViewer = props => {
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
     const singleRef = React.useRef();
-    const contentsLength = React.useRef();
+    // const contentsLength = React.useRef(0);
     const localActiveContent = React.useRef();
     const localCloseContent = React.useRef();
     const targetTabButton = React.useRef();
@@ -127,7 +127,7 @@ const RenderingViewer = props => {
             if (windowInfo.contents[key] === contentId) {
                 // if(windowInfo.contents[key] === null) notifyActivateContent(key, null);
                 notifyActivateContent(key, contentId);
-                notifyWindowActivate(key);
+                // notifyWindowActivate(key);
                 dispatch(setSpaceActivatedContent(contentId));
                 
                 return;
@@ -249,7 +249,8 @@ const RenderingViewer = props => {
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
-        contentsLength.current = 0;
+        // contentsLength.current = 0;
+        // if(contentsLength === space.contents.length)return
         const result = [];
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
@@ -472,7 +473,7 @@ const RenderingViewer = props => {
                 );
             }
         }
-        contentsLength.current = result.length;
+        // contentsLength.current = result.length;
         return result;
     };
 
@@ -481,10 +482,12 @@ const RenderingViewer = props => {
 
         try {
             //find matched child DOM
+            if (dom) {
             for (const child of dom.children) {
                 if (child[key] == value) {
                     childDOM = child;
                 }
+            }
             }
         } catch (error) {
             console.log(error.message);
@@ -547,6 +550,7 @@ const RenderingViewer = props => {
 
     const applySplitStatusChange = () => {
         try {
+            // let isSplit = true;
             let isSplit = false;
             dispatch(setRearrangeStatus('changing'));
             if (Object.keys(windowInfo.ratio).length > 1) {
@@ -554,6 +558,7 @@ const RenderingViewer = props => {
                 for (let i of Object.keys(windowInfo.ratio)) {
                     //swap content to target window
                     if (windowInfo.contents && windowInfo.contents[i]) {
+                        if(windowInfo.contents[i] === null) applyBlankScreen();
                         sendTargetContentToWindow(
                             windowInfo.contents[i],
                             `Screen${parseInt(i) + 1}`,
@@ -637,9 +642,9 @@ const RenderingViewer = props => {
                     remaining_content_id = space.contents[0].info.id;
                 }
 
-                if (remaining_content_id) {
-                    windows[0]['space_content_id'] = remaining_content_id;
-                }
+                // if (remaining_content_id) {
+                //     windows[0]['space_content_id'] = remaining_content_id;
+                // }
 
                 const remainingContent = space.contents.find(
                     content => content.info.id === remaining_content_id,
@@ -706,6 +711,7 @@ const RenderingViewer = props => {
                                     singleDOM.appendChild(dom);
                             }
                         targetDOM.appendChild(contentDOM);
+                        console.log(singleDOM)
                     }
                 }
             }
@@ -764,7 +770,7 @@ const RenderingViewer = props => {
                                     handleClickWindow(windowInfo.contents[0])
                                 }}
                                 onTouchStart={() => {
-                                    notifyWindowActivate(0);
+                                    // notifyWindowActivate(0);
                                     handleClickWindow(windowInfo.contents[0])
                                 }}
                             >
@@ -809,7 +815,7 @@ const RenderingViewer = props => {
                                     handleClickWindow(windowInfo.contents[1])
                                 }}
                                 onTouchStart={() => {
-                                    notifyWindowActivate(1);
+                                    // notifyWindowActivate(1);
                                     handleClickWindow(windowInfo.contents[1])
                                 }}
                             >

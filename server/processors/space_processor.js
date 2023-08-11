@@ -333,7 +333,6 @@ const removeSpaceWindowInfo = async (space_id, data) => {
            spaceContentId = windows[remainingWindowIndex].space_content_id
         }
 
-
     let windowInfoOption = {
       ...space_option.rows[0]?.data,
       target_window: data.target_window,
@@ -345,7 +344,6 @@ const removeSpaceWindowInfo = async (space_id, data) => {
         }
       },
     };
-
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
     console.log(e.message);

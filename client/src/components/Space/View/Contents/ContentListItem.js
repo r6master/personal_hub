@@ -11,7 +11,7 @@ import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { isMobile } from 'react-device-detect';
 
 const ContentListItem = props => {
-    const { content, isControl } = props;
+    const { content, isControl, setIsContentClosing } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -22,6 +22,8 @@ const ContentListItem = props => {
     const currentUserID = useSelector(state => state.current_user.data.id);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const open = Boolean(anchorEl);
+    const closingRef = React.useRef(false);
+    const timerRef = React.useRef(null);
 
     const handleCloseModalOpen = event => {
         event.preventDefault();
@@ -56,8 +58,8 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if(content.info.id  === space.active_content)return
         if (open) return;
+        let targetWindow  
 
-        let active_window = parseInt(windowInfo.active_window,10)
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
@@ -68,15 +70,19 @@ const ContentListItem = props => {
             
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
-            const targetWindow = active_window 
+            
             if(windowContentIndex !== -1){
-                // active할 content가 window contents에 포함돼 있을 때
-                notifyWindowActivate(windowContentIndex)
+                // active할 content가 window contents에 포함되어 있을 때
+                targetWindow = parseInt(windowContentIndex,10)
+                notifyActivateContent(windowContentIndex, content.info.id)
             } else{
+                // 
+                targetWindow = parseInt(windowInfo.active_window,10)
                 notifyActivateContent(targetWindow, content.info.id)
             }
+          
         }
-            dispatch(setSpaceActivatedContent(content.info.id));
+            dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
     };
 
     
@@ -103,7 +109,7 @@ const ContentListItem = props => {
                 ratio: 1,
             },
         };
-     
+    
         let space_content_id = null;
 
         // 콘텐트 종료후 activate되야 할 space_content_id
@@ -119,15 +125,30 @@ const ContentListItem = props => {
             windows[0]['space_content_id'] = space_content_id;
         }
         if(windowContentIndex === -1){
-            notifyCloseContent(0, content_id);
-        } else {
-            notifyCloseContent(0, content_id);
-            notifyWindowRemove(windowContentIndex, 0, windows);
-        }
+            notifyCloseContent(null, content_id);
 
-        // update state and propagate
-        console.log(`split screen closed`);
+        } else {
+            notifyCloseContent(windowContentIndex, content_id);
+            notifyActivateContent(windowContentIndex, content.info.id)
+        }
+   
+        timerRef.current = setInterval(checkContent, 100, content_id);
     }
+
+    function checkContent(content_id) {
+        if (space?.contents?.find(el => el.info.id == content_id)){
+            closingRef.current = true;
+        } else {
+            closingRef.current = false;
+        }
+    }
+
+    React.useEffect(() => {
+        if (closingRef.current == false) {
+            setIsContentClosing(false);
+            clearInterval(timerRef.current);
+        }
+    }, [space.contents])
     
 
     return (
@@ -190,6 +211,10 @@ const ContentListItem = props => {
                                     onClick={e => {
                                         e.stopPropagation();
                                         // onClick(content.info.id);
+                                        if (Object.keys(windowInfo.ratio).length > 1 && Object.values(windowInfo.contents).indexOf(content.info.id) !== -1) {
+                                            setIsContentClosing(true);
+                                            closingRef.current = true;
+                                        }
                                         handleContentClose(content)
                                     }}
                                 >

@@ -306,6 +306,7 @@ const spaceContentAddControl = async (data) => {
 
 const spaceContentClose = async (space_id, user_id, data) => {
   try {
+ 
     const content = await query.upsert_content_history(
       data.space_content_id,
       null,
@@ -313,6 +314,8 @@ const spaceContentClose = async (space_id, user_id, data) => {
     );
 
     await query.update_last_use_content(content.rows[0].id);
+
+    // const remainingWindowIndex = data.target_window === 1 ? 0 : 1
 
     if(data.target_window){
         const space_option = await query.get_space_option_by_type(
@@ -331,9 +334,11 @@ const spaceContentClose = async (space_id, user_id, data) => {
               },
             },
           };
-
+    
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
-        }
+}
+
+
     const result = { space_content_id: content.rows[0].id };
     return result;
   } catch (e) {

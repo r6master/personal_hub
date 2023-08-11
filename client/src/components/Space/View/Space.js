@@ -100,6 +100,7 @@ const Space = props => {
 
     const contentListRef = React.useRef(null);
     const isQuickCapturing = React.useRef(null);
+    const [isContentClosing, setIsContentClosing] = React.useState(false);
 
     React.useEffect(() => {
         if (!space.info.id) fetchList(props.space_id);
@@ -604,6 +605,7 @@ const Space = props => {
                                         content={element}
                                         isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
+                                        setIsContentClosing={setIsContentClosing}
                                     />
                                 );
                             })}
@@ -969,6 +971,7 @@ const Space = props => {
                                 space.notes.selected_note.url
                             }
                         />
+                        {!isContentClosing && (
                         <RenderingViewer
                             isNoteViewOpen={
                                 space &&
@@ -989,8 +992,9 @@ const Space = props => {
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
                             setNotificationStatus={setNotificationStatus}
+                            isContentClosing={isContentClosing}
                         />
-
+                        )}
                         {space && space.info.id && (
                             <WebRTC
                                 isMute={isMute}
