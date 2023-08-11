@@ -37,6 +37,12 @@ const ContentListItem = props => {
         if (content.isActivated) {
             dispatch(setSpaceActivatedContent(content.info.id));
         }
+
+        return () => {
+            setIsContentClosing(false);
+            clearInterval(timerRef.current);
+            closingRef.current = false;
+        }
     }, []);
 
     React.useEffect(() => {
@@ -56,27 +62,25 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
-     
-        if (open) return;
         let targetWindow  
-
+        if (open) return;
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
             }
             setIsActivate(!isActivate);
         }
-
+   
                if(content.info.id  === space.active_content)return
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
             
             if(windowContentIndex !== -1){
-                // active할 content가 window contents에 포함되어 있을 때
+                // active할 콘텐츠가 윈도우상에 열려있는 경우
                 targetWindow = parseInt(windowContentIndex,10)
                 notifyActivateContent(windowContentIndex, content.info.id)
             } else{
-                // 
+                
                 targetWindow = parseInt(windowInfo.active_window,10)
                 notifyActivateContent(targetWindow, content.info.id)
             }
@@ -128,23 +132,20 @@ const ContentListItem = props => {
             notifyCloseContent(null, content_id);
 
         } else {
-            // 
+            // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
             notifyCloseContent(windowContentIndex, content_id);
             notifyActivateContent(windowContentIndex, null)
             dispatch(setSpaceActivatedContent(null, windowContentIndex));
         }
    
-        timerRef.current = setInterval(checkContent, 100, content_id);
-        console.log(timerRef.current)
+     timerRef.current = setInterval(checkContent, 200);
+        
     }
 
-    function checkContent(content_id) {
-        if (space?.contents?.find(el =>{
-                console.log(el.info.id);
-            return el.info.id == content_id})){
-        console.log(timerRef.current)
+
+        function checkContent() {
+            if (space?.contents?.filter(el => el.info.id === content.info.id)) {
             closingRef.current = true;
-      
         } else {
             closingRef.current = false;
         }
@@ -152,7 +153,7 @@ const ContentListItem = props => {
 
     React.useEffect(() => {
         if (closingRef.current == false) {
-            console.log(timerRef.current)
+            
             setIsContentClosing(false);
             clearInterval(timerRef.current);
         }
