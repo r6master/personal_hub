@@ -56,8 +56,8 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if(content.info.id  === space.active_content)return
         if (open) return;
+        let targetWindow  
 
-        let active_window = parseInt(windowInfo.active_window,10)
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
@@ -68,16 +68,19 @@ const ContentListItem = props => {
             
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
-            const targetWindow = active_window 
-            // if(windowContentIndex !== -1){
-            //     // active할 content가 window contents에 포함돼 있을 때
-            //     notifyWindowActivate(windowContentIndex)
-            // } else{
-            //     notifyActivateContent(targetWindow, content.info.id)
-            // }
-            notifyActivateContent(targetWindow, content.info.id)
+            
+            if(windowContentIndex !== -1){
+                // active할 content가 window contents에 포함되어 있을 때
+                targetWindow = parseInt(windowContentIndex,10)
+                notifyActivateContent(windowContentIndex, content.info.id)
+            } else{
+                // 
+                targetWindow = parseInt(windowInfo.active_window,10)
+                notifyActivateContent(targetWindow, content.info.id)
+            }
+          
         }
-            dispatch(setSpaceActivatedContent(content.info.id));
+            dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
     };
 
     
@@ -104,7 +107,7 @@ const ContentListItem = props => {
                 ratio: 1,
             },
         };
-     
+    
         let space_content_id = null;
 
         // 콘텐트 종료후 activate되야 할 space_content_id
@@ -121,8 +124,10 @@ const ContentListItem = props => {
         }
         if(windowContentIndex === -1){
             notifyCloseContent(null, content_id);
+
         } else {
             notifyCloseContent(windowContentIndex, content_id);
+            notifyActivateContent(windowContentIndex, content.info.id)
             // notifyWindowRemove(windowContentIndex, 0, windows);
         }
         // notifyCloseContent(0, content_id);

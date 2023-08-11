@@ -241,10 +241,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT: {
+            const targetWindow = payload.target_window
             let contents = state.contents ? state.contents : [];
             const isNew = contents.findIndex(content => content.info.id === payload?.info?.id);
             if (isNew === -1) {
-                // if(!payload?.info)return state
+                if(payload.target_window === 0 || payload.target_window === 1){
+                    delete payload['target_window']
+                }
+                
                 contents.push({ ...payload, is_follow: true });
                 return {
                     ...state,
@@ -254,10 +258,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option,
                         window_info: {
                             ...state.space_option.window_info,
-                            target_window: payload.target_window,
+                            target_window: targetWindow,
                             contents: {
                                 ...state.space_option.window_info?.contents,
-                                [payload.target_window]: payload?.info?.id,
+                                [targetWindow]: payload?.info?.id,
                             },
                         },
                     },
@@ -275,10 +279,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option,
                         window_info: {
                             ...state.space_option.window_info,
-                            target_window: payload.target_window,
+                            target_window: targetWindow,
                             contents: {
                                 ...state.space_option.window_info?.contents,
-                                [payload.target_window]: payload.info.id,
+                                [targetWindow]: payload.info.id,
                             },
                         },
                     },
@@ -290,13 +294,27 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             //remove content
             let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
             let activateContent = null;
-
+            let windowInfo 
             //check if the closing content is active content
             if (remainingContents.length > 0) {
                 if (payload.space_content_id == state.active_content) {
                     activateContent = remainingContents[remainingContents.length - 1].info.id;
                 } else {
                     activateContent = state.active_content;
+                }
+            }
+
+            if(payload.target_window !== null){
+                windowInfo = {
+                    ...state.space_option.window_info,
+                    contents : {...state.space_option.window_info.contents,
+                    [payload.target_window] : null
+                },
+                    target_window: payload.target_window,
+                }
+            } else {
+                windowInfo = {
+                    ...state.space_option.window_info,   
                 }
             }
 
@@ -307,13 +325,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 // active_content: null,
                 space_option: {
                     ...state.space_option,
-                    window_info: {
-                        ...state.space_option.window_info,
-                        contents : {...state.space_option.window_info.contents,
-                        [payload.target_window] : null
-                    },
-                        target_window: payload.target_window,
-                    },
+                    window_info: windowInfo,
                 },
             };
         }
