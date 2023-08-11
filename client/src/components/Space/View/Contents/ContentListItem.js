@@ -24,7 +24,7 @@ const ContentListItem = props => {
     const open = Boolean(anchorEl);
     const closingRef = React.useRef(false);
     const timerRef = React.useRef(null);
-
+    
     const handleCloseModalOpen = event => {
         event.preventDefault();
         setAnchorEl(event.currentTarget);
@@ -56,7 +56,7 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
-        if(content.info.id  === space.active_content)return
+     
         if (open) return;
         let targetWindow  
 
@@ -67,7 +67,7 @@ const ContentListItem = props => {
             setIsActivate(!isActivate);
         }
 
-            
+               if(content.info.id  === space.active_content)return
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
             
@@ -128,16 +128,23 @@ const ContentListItem = props => {
             notifyCloseContent(null, content_id);
 
         } else {
+            // 
             notifyCloseContent(windowContentIndex, content_id);
-            notifyActivateContent(windowContentIndex, content.info.id)
+            notifyActivateContent(windowContentIndex, null)
+            dispatch(setSpaceActivatedContent(null, windowContentIndex));
         }
    
         timerRef.current = setInterval(checkContent, 100, content_id);
+        console.log(timerRef.current)
     }
 
     function checkContent(content_id) {
-        if (space?.contents?.find(el => el.info.id == content_id)){
+        if (space?.contents?.find(el =>{
+                console.log(el.info.id);
+            return el.info.id == content_id})){
+        console.log(timerRef.current)
             closingRef.current = true;
+      
         } else {
             closingRef.current = false;
         }
@@ -145,10 +152,11 @@ const ContentListItem = props => {
 
     React.useEffect(() => {
         if (closingRef.current == false) {
+            console.log(timerRef.current)
             setIsContentClosing(false);
             clearInterval(timerRef.current);
         }
-    }, [space.contents])
+    }, [JSON.stringify(space.contents)])
     
 
     return (

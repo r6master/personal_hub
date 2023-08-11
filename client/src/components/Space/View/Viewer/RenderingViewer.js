@@ -154,6 +154,7 @@ const RenderingViewer = props => {
                                 className={`ContentTabButton`}
                                 onMouseDown={e => {
                                     e.stopPropagation();
+                                    handleClickWindow(content);
                                     targetTabButton.current = content.info.id;
                                     setContentTabMenuAnchor(e.currentTarget);
                                 }}
@@ -746,94 +747,100 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-            {space.contents && space.contents.length && windowInfo ? (
+        
+            {/* {(space.contents.length === 0 || ? ( */}
+            {(space.contents && windowInfo) ? (
                 <>
-                    <div
-                        id="SingleScreen"
-                        className={isSplitModeLocal ? 'SingleScreen DisplayNone' : 'SingleScreen'}
-                        ref={singleRef}
-                    >
-                        {renderContents()}
-                    </div>
+                <div
+                    id="SingleScreen"
+                    className={isSplitModeLocal ? 'SingleScreen DisplayNone' : 'SingleScreen'}
+                    ref={singleRef}
+                >
+                     <img alt="temp-screen" className={space.active_content === null ? "EmptyScreen ContentOn" : "EmptyScreen ContentOff"} src="/icon/EmptySpace.png" />
+                    {renderContents()}
+                </div>
 
-                    <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
+                <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
+                    <div
+                        id="Screen1"
+                        className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
+                        ref={screen1Ref}
+                    >
                         <div
-                            id="Screen1"
-                            className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
-                            ref={screen1Ref}
+                            id="SelectionScreen1"
+                            className="SelectionScreen"
+                            onClick={() => {
+                                notifyWindowActivate(0);
+                                handleClickWindow(windowInfo.contents[0])
+                            }}
+                            onTouchStart={() => {
+                                // notifyWindowActivate(0);
+                                handleClickWindow(windowInfo.contents[0])
+                            }}
                         >
-                            <div
-                                id="SelectionScreen1"
-                                className="SelectionScreen"
-                                onClick={() => {
-                                    notifyWindowActivate(0);
-                                    handleClickWindow(windowInfo.contents[0])
-                                }}
-                                onTouchStart={() => {
-                                    // notifyWindowActivate(0);
-                                    handleClickWindow(windowInfo.contents[0])
-                                }}
-                            >
-                                <span className="Title3">
-                                    Click this screen, choose the content from contents list or open
-                                    a new contents.
-                                </span>
-                                <img
-                                    alt="temp-screen"
-                                    className="SelectionScreenBackground"
-                                    src="/icon/SelectionBackground.png"
-                                />
-                            </div>
-                        </div>
-                        <div
-                            id="Screen2"
-                            className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
-                            ref={screen2Ref}
-                        >
-                            <div
-                                id={'ResizePanel'}
-                                className={
-                                    isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
-                                }
-                                onClick={e => {
-                                    e.stopPropagation();
-                                }}
-                                onMouseDown={
-                                    space.controller === currentUser.id ? resizer : undefined
-                                }
-                                onTouchStart={
-                                    space.controller === currentUser.id ? resizer : undefined
-                                }
-                            >
-                                {isControl && <div className="sash"></div>}
-                            </div>
-                            <div
-                                id="SelectionScreen2"
-                                className="SelectionScreen"
-                                onClick={() => {
-                                    notifyWindowActivate(1);
-                                    handleClickWindow(windowInfo.contents[1])
-                                }}
-                                onTouchStart={() => {
-                                    // notifyWindowActivate(1);
-                                    handleClickWindow(windowInfo.contents[1])
-                                }}
-                            >
-                                <span className="Title3">
-                                    Click this screen, choose the content from contents list or open
-                                    a new contents.
-                                </span>
-                                <img
-                                    alt="temp-screen"
-                                    className="SelectionScreenBackground"
-                                    src="/icon/SelectionBackground.png"
-                                />
-                            </div>
+                            <span className="Title3">
+                                Click this screen, choose the content from contents list or open
+                                a new contents.
+                            </span>
+                            <img
+                                alt="temp-screen"
+                                className="SelectionScreenBackground"
+                                src="/icon/SelectionBackground.png"
+                            />
                         </div>
                     </div>
-                </>
+                    <div
+                        id="Screen2"
+                        className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
+                        ref={screen2Ref}
+                    >
+                        <div
+                            id={'ResizePanel'}
+                            className={
+                                isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
+                            }
+                            onClick={e => {
+                                e.stopPropagation();
+                            }}
+                            onMouseDown={
+                                space.controller === currentUser.id ? resizer : undefined
+                            }
+                            onTouchStart={
+                                space.controller === currentUser.id ? resizer : undefined
+                            }
+                        >
+                            {isControl && <div className="sash"></div>}
+                        </div>
+                        <div
+                            id="SelectionScreen2"
+                            className="SelectionScreen"
+                            onClick={() => {
+                                notifyWindowActivate(1);
+                                handleClickWindow(windowInfo.contents[1])
+                            }}
+                            onTouchStart={() => {
+                                // notifyWindowActivate(1);
+                                handleClickWindow(windowInfo.contents[1])
+                            }}
+                        >
+                            <span className="Title3">
+                                Click this screen, choose the content from contents list or open
+                                a new contents.
+                            </span>
+                            <img
+                                alt="temp-screen"
+                                className="SelectionScreenBackground"
+                                src="/icon/SelectionBackground.png"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </>
             ) : (
-                <img alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
+                <img  alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
+
+
+               
             )}
         </div>
     );

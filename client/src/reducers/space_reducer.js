@@ -890,7 +890,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_SWAP: {
-            let contents = state.space_option.window_info.contents;
+            // let contents = state.space_option.window_info.contents;
+            let contents = {}
             let ratio
             for (let i of Object.keys(payload.windows)) {
                 contents = {
