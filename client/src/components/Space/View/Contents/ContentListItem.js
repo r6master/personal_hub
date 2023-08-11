@@ -130,11 +130,8 @@ const ContentListItem = props => {
         } else {
             notifyCloseContent(windowContentIndex, content_id);
             notifyActivateContent(windowContentIndex, content.info.id)
-            // notifyWindowRemove(windowContentIndex, 0, windows);
         }
-        // notifyCloseContent(0, content_id);
-        // update state and propagate
-        // console.log(`split screen closed`);
+   
         timerRef.current = setInterval(checkContent, 100, content_id);
     }
 
