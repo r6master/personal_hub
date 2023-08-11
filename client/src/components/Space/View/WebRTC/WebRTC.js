@@ -51,6 +51,7 @@ const WebRTC = props => {
             frameRate: 15,
             bitrateMin: 910, bitrateMax: 1130
         },
+        facingMode: 'environment',
         optimizationMode: 'detail'
     }
 
