@@ -323,11 +323,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: remainingContents,
                 active_content: activateContent,
-                // active_content: null,
-                // space_option: {
-                //     ...state.space_option,
-                //     window_info: windowInfo,
-                // },
+                space_option: {
+                    ...state.space_option,
+                    window_info: windowInfo,
+                },
             };
         }
 
@@ -902,7 +901,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        active_window: payload.active_window,
+                        active_window: payload,
                         contents: contents,
                     },
                     

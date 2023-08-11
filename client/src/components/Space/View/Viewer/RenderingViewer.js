@@ -763,7 +763,7 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-            {space.contents && space.contents.length && windowInfo ? (
+            {space.contents && space.contents.length && windowInfo || (space.contents && space.contents.length == 0 && isSplitModeLocal) ? (
                 <>
                     <div
                         id="SingleScreen"

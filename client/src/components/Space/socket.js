@@ -129,7 +129,7 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeWindowContent(transaction.data.target_window === 0 ? 1 : 0));
+            dispatch(removeWindowContent(transaction.data.target_window ? transaction.data.target_window : 0));
             dispatch(
                 removeSpaceContent(
                     transaction.data.target_window,
