@@ -43,6 +43,7 @@ import {
     WINDOW_SWAP,
     WINDOW_ACTIVATE,
     WINDOW_REMOVE,
+    WINDOW_CONTENT_REMOVE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -323,10 +324,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 contents: remainingContents,
                 active_content: activateContent,
                 // active_content: null,
-                space_option: {
-                    ...state.space_option,
-                    window_info: windowInfo,
-                },
+                // space_option: {
+                //     ...state.space_option,
+                //     window_info: windowInfo,
+                // },
             };
         }
 
@@ -885,6 +886,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         ...state.space_option.window_info,
                         ratio: ratio,
                     },
+                },
+            };
+        }
+
+        case WINDOW_CONTENT_REMOVE: {
+            let contents = state.space_option.window_info.contents;
+            contents = {
+                ...contents,
+                [payload]: null,
+            };
+
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        active_window: payload.active_window,
+                        contents: contents,
+                    },
+                    
                 },
             };
         }

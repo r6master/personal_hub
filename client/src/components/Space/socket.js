@@ -23,7 +23,8 @@ import {
     resizeWindow,
     activateWindow,
     swapWindow,
-    removeWindow
+    removeWindow,
+    removeWindowContent,
 } from '../../actions';
 import * as types from './type';
 
@@ -128,7 +129,13 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeSpaceContent(transaction.data.target_window, transaction.data.space_content_id));
+            dispatch(removeWindowContent(transaction.data.target_window === 0 ? 1 : 0));
+            dispatch(
+                removeSpaceContent(
+                    transaction.data.target_window,
+                    transaction.data.space_content_id,
+                ),
+            );
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
@@ -137,15 +144,10 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            const space_content_id = activateContent?.info.id
-            const target_window = transaction.data?.target_window
+            const space_content_id = activateContent?.info.id;
+            const target_window = transaction.data?.target_window;
 
-            dispatch(
-                setSpaceActivatedContent(
-                    space_content_id,
-                    target_window,
-                ),
-            );
+            dispatch(setSpaceActivatedContent(space_content_id, target_window));
         }
 
         if (
@@ -320,7 +322,6 @@ export const notifySendChat = (message, time) => {
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {
-   
     socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
 };
 
@@ -337,7 +338,7 @@ export const notifyCloseContent = (target_window, space_content_id) => {
 };
 
 export const notifyActivateContent = (target_window, space_content_id) => {
-    target_window = parseInt(target_window,10);
+    target_window = parseInt(target_window, 10);
     socketSender(true, types.CONTENT_ACTIVATE, { target_window, space_content_id });
 };
 
@@ -394,18 +395,18 @@ export const notifyWindowResize = windows => {
 };
 
 export const notifyWindowRemove = (target_window, active_window, windows) => {
-    target_window = parseInt(target_window,10);
-    active_window = parseInt(active_window,10);
+    target_window = parseInt(target_window, 10);
+    active_window = parseInt(active_window, 10);
     socketSender(false, types.WINDOW_REMOVE, { target_window, active_window, windows });
 };
 
 export const notifyWindowActivate = active_window => {
-     active_window = parseInt(active_window,10)
+    active_window = parseInt(active_window, 10);
     socketSender(false, types.WINDOW_ACTIVATE, { active_window });
 };
 
-export const notifyWindowSwap = (active_window,windows) => {
-    socketSender(false, types.WINDOW_SWAP, {active_window, windows });
+export const notifyWindowSwap = (active_window, windows) => {
+    socketSender(false, types.WINDOW_SWAP, { active_window, windows });
 };
 
 export const unsubscribeHubSocket = () => {

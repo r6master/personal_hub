@@ -215,14 +215,13 @@ const Space = props => {
                 let ratio = {};
 
                 for (let key of Object.keys(windows)) {
-
                     if (windows[key].ratio)
                         ratio = {
                             ...ratio,
                             [key]: windows[key].ratio,
                         };
 
-                        if (windows[key].space_content_id || windows[key].space_content_id === null)
+                    if (windows[key].space_content_id || windows[key].space_content_id === null)
                         contents = {
                             ...contents,
                             [key]: windows[key].space_content_id,
@@ -700,16 +699,15 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
-                                    (space.contents?.length === 0 &&
-                                        (!space.notes.data || space.notes.data?.length === 0)) 
+                                    space.contents?.length === 0 &&
+                                    (!space.notes.data || space.notes.data?.length === 0)
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            (space.contents?.length === 0 &&
-                                                (!space.notes.data ||
-                                                    space.notes.data?.length === 0)) 
+                                            space.contents?.length === 0 &&
+                                            (!space.notes.data || space.notes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
                                         }
@@ -971,7 +969,7 @@ const Space = props => {
                                 space.notes.selected_note.url
                             }
                         />
-                        {!isContentClosing && (
+                        {/* {!isContentClosing && ( */}
                         <RenderingViewer
                             isNoteViewOpen={
                                 space &&
@@ -994,7 +992,7 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                             isContentClosing={isContentClosing}
                         />
-                        )}
+                        {/* )} */}
                         {space && space.info.id && (
                             <WebRTC
                                 isMute={isMute}
