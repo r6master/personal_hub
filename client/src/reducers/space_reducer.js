@@ -959,7 +959,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         target_window: payload.target_window,
                         active_window: payload.active_window,
                         contents: contents,
-                        ratio: payload.windows[0].ratio,
+                        ratio:{[0]: payload.windows[0].ratio},
                     },
                 },
             };
