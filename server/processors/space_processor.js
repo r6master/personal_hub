@@ -320,7 +320,6 @@ const removeSpaceWindowInfo = async (space_id, data) => {
       'window_info'
     );
 
-
     const windows = space_option.rows[0]?.data.windows
     let spaceContentId
 
@@ -340,7 +339,6 @@ const removeSpaceWindowInfo = async (space_id, data) => {
       active_window: data.active_window,
       windows: {
         [0]: {
-            // ...space_option.rows[0]?.data.windows[remainingWindowIndex],
             space_content_id : spaceContentId,
             ratio: data.windows[0].ratio,
         }

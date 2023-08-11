@@ -331,13 +331,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
-
+            let targetWindow 
             let windowContents = state.space_option.window_info?.contents;
-            let targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.space_content_id);
+         if(windowContents){
+             targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.space_content_id);
+         }
 
-            if(targetWindow === -1 && !payload.target_window) {
+            if(targetWindow === -1 && payload.target_window === undefined) {
                 targetWindow = state.space_option.window_info.active_window
-            } else if (payload.target_window) {
+            } else if (payload.target_window || payload.target_window === 0) {
                 targetWindow = payload?.target_window
             }
              

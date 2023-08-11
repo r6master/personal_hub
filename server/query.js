@@ -540,136 +540,32 @@ const query = {
       [user_id]
     ),
 
-  get_content_list: ({
-    user_id,
-    type,
-    keyword,
-    privacy_level,
-    duration,
-    company_name,
-    creator_name,
-    sort_key,
-    sort_order,
-    page,
-    limit,
-    is_system_admin,
-    is_company_admin,
-    search_first_name,
-    search_last_name,
-    search_company,
-    isExceptNote,
-  }) => {
-    return pool.query(
-      `
-      SELECT *
-      FROM(
-        SELECT * 
-        FROM get_accessible_content_list($1)
-        UNION
-        SELECT     bc.id,
-                  ct.NAME AS type,
-                  bc.title,
-                  bc.description,
-                  bc.thumbnail_url,
-                  bc.creator_id,
-                  u.first_name,
-                  u.last_name,
-                  u.profile_url,
-                  bc.time_created,
-                  bc.time_updated,
-                  pl."level"     AS privacy_level,
-                  NULL           AS size,
-                  NULL           AS url,
-                  c."name"       AS company_name,
-                  0              AS like_count,
-                  0              AS download_count,
-                  0              AS comment_count
-        FROM       bundle_content AS bc
-        INNER JOIN users          AS u
-        ON         bc.creator_id = u.id
-        INNER JOIN content_type AS ct
-        ON         bc."type" = ct.id
-        INNER JOIN privacy_level AS pl
-        ON         bc.privacy_level = pl.id
-        INNER JOIN company AS c
-        ON         bc.company_id = c.id
-        where 1=1
-        ${!is_system_admin ? "AND pl.level = 'PUBLIC'" : ''}
-        ${
-          !is_company_admin && !is_system_admin
-            ? `OR (pl.level = 'PRIVATE' AND
-        (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
-        LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
-        ))`
-            : ''
-        }
-        ${
-          !is_system_admin
-            ? `OR (pl.level = 'COMPANY' AND
-        LOWER(c.name) LIKE LOWER('%${search_company}%'))`
-            : ''
-        }
-        ) AS c
-        WHERE 1=1
-        ${
-          creator_name
-            ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
-            : ''
-        }
-        ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
-        ${isExceptNote ? `AND LOWER(type) NOT LIKE LOWER('note')` : ''}
-        ${
-          keyword
-            ? `AND
-            (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')OR
-            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
-            : ''
-        }
-        ${
-          privacy_level
-            ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
-            : ''
-        }
-        ${
-          duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
-            : ''
-        }
-        ${
-          company_name
-            ? `AND
-            LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ''
-        }
-        ${sort_key ? `ORDER BY ${sort_key}` : ''}
-        ${sort_key && sort_order ? sort_order : ''}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-    `,
-      [user_id]
-    );
-  },
 
-  get_content_count: ({
-    user_id,
-    type,
-    keyword,
-    privacy_level,
-    duration,
-    company_name,
-    creator_name,
-    is_system_admin,
-    is_company_admin,
-    search_first_name,
-    search_last_name,
-    search_company,
-    isExceptNote,
-  }) => {
-    return pool.query(
-      `
-        SELECT count(id) AS total_count 
-        FROM (
-            SELECT * FROM get_accessible_content_list($1)
+    get_content_list: ({
+        user_id,
+        type,
+        keyword,
+        privacy_level,
+        duration,
+        company_name,
+        creator_name,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+        is_system_admin,
+        is_company_admin,
+        search_first_name,
+        search_last_name,
+        search_company,
+        isExceptNote,
+      }) => {
+        return pool.query(
+          `
+          SELECT *
+          FROM(
+            SELECT * 
+            FROM get_accessible_content_list($1)
             UNION
             SELECT     bc.id,
                       ct.NAME AS type,
@@ -699,54 +595,262 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
-            ${
-              creator_name
-                ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
-                : ''
-            }
             ${!is_system_admin ? "AND pl.level = 'PUBLIC'" : ''}
             ${
               !is_company_admin && !is_system_admin
                 ? `OR (pl.level = 'PRIVATE' AND
             (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
-            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))`
+            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
+            ))`
                 : ''
             }
             ${
-              !is_system_admin && search_company
+              !is_system_admin
                 ? `OR (pl.level = 'COMPANY' AND
             LOWER(c.name) LIKE LOWER('%${search_company}%'))`
                 : ''
             }
-        ) AS INNER_TABLE
-        WHERE 1=1
-        ${type ? `AND type = '${type}'` : ''}
-        ${isExceptNote ? `AND LOWER(type) NOT LIKE LOWER('note')` : ''}
-        ${
-          keyword
-            ? `AND
-            (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')OR
-            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
-            )`
-            : ''
-        }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
-        ${
-          duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
-            : ''
-        }
-        ${
-          company_name
-            ? `AND
-            LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ''
-        }
-    `,
-      [user_id]
-    );
-  },
+            ) AS c
+            WHERE 1=1
+            ${
+              creator_name
+                ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
+                : ''
+            }
+            ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
+            ${isExceptNote ? `AND LOWER(type) != LOWER('note')` : ''}
+            ${
+              keyword
+                ? `AND
+                (LOWER(title) LIKE LOWER('%${keyword}%') OR
+                LOWER(description) LIKE LOWER('%${keyword}%')OR
+                LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                : ''
+            }
+            ${
+              privacy_level
+                ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
+                : ''
+            }
+            ${
+              duration != null
+                ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+                : ''
+            }
+            ${
+              company_name
+                ? `AND
+                LOWER(company_name) LIKE LOWER('%${company_name}%')`
+                : ''
+            }
+            ${sort_key ? `ORDER BY ${sort_key}` : ''}
+            ${sort_key && sort_order ? sort_order : ''}
+            ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+        `,
+          [user_id]
+        );
+      },
+    
+      get_content_count: ({
+        user_id,
+        type,
+        keyword,
+        privacy_level,
+        duration,
+        company_name,
+        creator_name,
+        is_system_admin,
+        is_company_admin,
+        search_first_name,
+        search_last_name,
+        search_company,
+        isExceptNote,
+      }) => {
+        return pool.query(
+          `
+            SELECT count(id) AS total_count 
+            FROM (
+                SELECT * FROM get_accessible_content_list($1)
+                UNION
+                SELECT     bc.id,
+                          ct.NAME AS type,
+                          bc.title,
+                          bc.description,
+                          bc.thumbnail_url,
+                          bc.creator_id,
+                          u.first_name,
+                          u.last_name,
+                          u.profile_url,
+                          bc.time_created,
+                          bc.time_updated,
+                          pl."level"     AS privacy_level,
+                          NULL           AS size,
+                          NULL           AS url,
+                          c."name"       AS company_name,
+                          0              AS like_count,
+                          0              AS download_count,
+                          0              AS comment_count
+                FROM       bundle_content AS bc
+                INNER JOIN users          AS u
+                ON         bc.creator_id = u.id
+                INNER JOIN content_type AS ct
+                ON         bc."type" = ct.id
+                INNER JOIN privacy_level AS pl
+                ON         bc.privacy_level = pl.id
+                INNER JOIN company AS c
+                ON         bc.company_id = c.id
+                where 1=1
+                ${
+                  creator_name
+                    ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
+                    : ''
+                }
+                ${!is_system_admin ? "AND pl.level = 'PUBLIC'" : ''}
+                ${
+                  !is_company_admin && !is_system_admin
+                    ? `OR (pl.level = 'PRIVATE' AND
+                (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
+                LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))`
+                    : ''
+                }
+                ${
+                  !is_system_admin && search_company
+                    ? `OR (pl.level = 'COMPANY' AND
+                LOWER(c.name) LIKE LOWER('%${search_company}%'))`
+                    : ''
+                }
+            ) AS INNER_TABLE
+            WHERE 1=1
+            ${type ? `AND type = '${type}'` : ''}
+            ${isExceptNote ? `AND LOWER(type) != LOWER('note')` : ''}
+            ${
+              keyword
+                ? `AND
+                (LOWER(title) LIKE LOWER('%${keyword}%') OR
+                LOWER(description) LIKE LOWER('%${keyword}%')OR
+                LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
+                )`
+                : ''
+            }
+            ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+            ${
+              duration != null
+                ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+                : ''
+            }
+            ${
+              company_name
+                ? `AND
+                LOWER(company_name) LIKE LOWER('%${company_name}%')`
+                : ''
+            }
+        `,
+          [user_id]
+        );
+      },
+    
+      get_bundle_recipe_content_list: ({
+        user_id,
+        type,
+        keyword,
+        privacy_level,
+        duration,
+        company_name,
+        creator_name,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+      }) => {
+        return pool.query(
+          `
+          SELECT * 
+          FROM get_accessible_content_list($1)
+          where type != LOWER('note')
+            ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
+            ${
+                keyword
+                ? `AND
+                (LOWER(title) LIKE LOWER('%${keyword}%') OR
+                LOWER(description) LIKE LOWER('%${keyword}%')OR
+                LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                : ''
+            }
+            ${
+                privacy_level
+                ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
+                : ''
+            }
+            ${
+                duration != null
+                ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+                : ''
+            }
+            ${
+                company_name
+                ? `AND
+                LOWER(company_name) LIKE LOWER('%${company_name}%')`
+                : ''
+            }
+            ${sort_key ? `ORDER BY ${sort_key}` : ''}
+            ${sort_key && sort_order ? sort_order : ''}
+            ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+        `,
+          [user_id]
+        );
+      },
+    
+      get_bundle_recipe_content_count: ({
+        user_id,
+        type,
+        keyword,
+        privacy_level,
+        duration,
+        company_name,
+        creator_name,
+      }) => {
+        return pool.query(
+          `
+            SELECT count(id) AS total_count 
+            FROM (
+                SELECT id 
+                FROM get_accessible_content_list($1)
+                where type != LOWER('note')
+                ${
+                    creator_name
+                    ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
+                    : ''
+                }
+                ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
+                ${
+                    keyword
+                    ? `AND
+                    (LOWER(title) LIKE LOWER('%${keyword}%') OR
+                    LOWER(description) LIKE LOWER('%${keyword}%')OR
+                    LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                    : ''
+                }
+                ${
+                    privacy_level
+                    ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
+                    : ''
+                }
+                ${
+                    duration != null
+                    ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
+                    : ''
+                }
+                ${
+                    company_name
+                    ? `AND
+                    LOWER(company_name) LIKE LOWER('%${company_name}%')`
+                    : ''
+                }
+            ) AS INNER_TABLE
+        `,
+          [user_id]
+        );
+      },
 
   get_space_assigned_groups: (space_id) =>
     pool.query(
@@ -986,11 +1090,38 @@ const query = {
         bc.company_id,
         bc.privacy_level,
         bc.version,
-        bc.thumbnail_url
+        bc.thumbnail_url,
+        RG.attributes
       FROM
         bundle_content AS bc
       INNER JOIN content_type ct
       ON bc.type = ct.id
+      LEFT OUTER JOIN (SELECT RG.resource_id,RG.attributes::text[]
+        from (SELECT resource_id, array_agg(path ORDER BY path) AS attributes
+              FROM
+              (
+                  SELECT RG.resource_id, PT.id AS group_id, PT.path AS path
+                  FROM resource_group AS RG
+                  JOIN (
+                      WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+                          FROM groups AS GR
+                          WHERE GR.parent_id IS NULL
+                      
+                          UNION ALL
+                          
+                          SELECT GR.id, GR.name, GR.parent_id, GR.level, (ND.path || '|' || GR.name::TEXT) 
+                          FROM nodes_cte AS ND, groups AS GR
+                          WHERE GR.parent_id = ND.id
+                      )
+                      SELECT * FROM nodes_cte AS PT
+                  ) AS PT
+                      ON PT.id = RG.group_id
+              ) AS INNER_TABLE
+              GROUP BY resource_id )AS RG
+              WHERE RG.resource_id = $1
+              ) AS RG
+              ON RG.resource_id = bc.id
       where bc.id = $1
             `,
       [id]
@@ -1868,28 +1999,67 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-      as (
-        --START_QUERY
-        select id, name, parent_id, 1
-        from groups
-        where 1=1
-        and id IN (
-          SELECT group_id 
-          FROM user_group
-          WHERE user_id = $1
-          )
-        
-        union
-        
-        --REPEAT_QUERY
-        select d.id, d.name, d.parent_id, fd.DEPTH+1
-        from find_group fd
-        INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
-      )
-      --VIEW_QUERY
-      select *
-      from find_group
+      `SELECT
+            id, name, parent_id, max(level)
+        FROM (
+            SELECT 
+                id, name, parent_id, max(depth) AS level
+            FROM (
+                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+                    as (
+                    --START_QUERY
+                    select id, name, parent_id, 1
+                    from groups
+                    where id IN (
+                        SELECT group_id 
+                        FROM user_group
+                        WHERE user_id = $1
+                        )
+                    
+                    union
+                    
+                    --REPEAT_QUERY
+                    select d.id, d.name, d.parent_id, fd.DEPTH+1
+                    from find_group fd
+                    INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
+                    )
+                    --VIEW_QUERY
+                    select *
+                    from find_group
+            ) AS INNER_TABLE
+            GROUP BY id, name, parent_id
+            
+            UNION
+            
+            SELECT 
+                id, name, parent_id, min(depth) AS level
+            FROM (
+                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
+                    as (
+                    --START_QUERY
+                    select id, name, parent_id, 1
+                    from groups
+                    where id IN (
+                        SELECT group_id 
+                        FROM user_group
+                        WHERE user_id = $1
+                        )
+                    
+                    union
+                    
+                    --REPEAT_QUERY
+                    select d.id, d.name, d.parent_id, fd.DEPTH+1
+                    from find_group fd
+                    INNER JOIN groups d on fd.parent_id = d.id --case2. 조직도 모든 상위 부서 찾기 
+                    )
+                    --VIEW_QUERY
+                    select *
+                    from find_group
+            ) AS INNER_TABLE
+            GROUP BY id, name, parent_id
+        ) AS OUTER_TABLE
+        GROUP BY id, name, parent_id
+        ORDER BY name
     `,
       [user_id]
     );

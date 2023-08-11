@@ -293,9 +293,11 @@ const CreateBundleContentModal = props => {
     };
 
     const handleTreeChange = (node, parentId) => e => {
+        let groups = checked;
         setChecked(prev => {
             return { ...prev, [node.key]: e.target.checked };
         });
+        console.log(groups);
         childToParentCheckBoxLogic(parentId);
         parentToChildWLogic(e, node, e.target.id);
         checkIndeterminateCheckBox(parentId);
@@ -394,7 +396,7 @@ const CreateBundleContentModal = props => {
             ...values,
             sub_contents: contents,
         });
-        setEditContent(null);
+        setEditContent({});
         setIsEditSave(false);
     };
 
@@ -407,8 +409,12 @@ const CreateBundleContentModal = props => {
                     <div
                         className="SelectContentListItem"
                         onClick={() => {
-                            if (editContent && editContent.id === values.sub_contents[key].id)
-                                setEditContent(null);
+                            if (!values.sub_contents[key]) return;
+                            if (
+                                Object.keys(editContent).length > 0 &&
+                                editContent.id === values.sub_contents[key].id
+                            )
+                                setEditContent({});
                             else
                                 setEditContent({
                                     id: values.sub_contents[key].id,
@@ -472,7 +478,7 @@ const CreateBundleContentModal = props => {
                             <div className="ExtensionButtonContainer">
                                 <button
                                     className="ExtensionCancelBtn"
-                                    onClick={() => setEditContent(null)}
+                                    onClick={() => setEditContent({})}
                                 >
                                     Cancel
                                 </button>
@@ -498,9 +504,7 @@ const CreateBundleContentModal = props => {
             <div className="AddContentBox BoxFrame">
                 <span className="Body2 Title">Content</span>
                 {values.sub_contents && Object.keys(values.sub_contents).length > 0 && (
-                    <div className="BoxFrame">
-                        {renderSubContents()}
-                    </div>
+                    <div className="BoxFrame">{renderSubContents()}</div>
                 )}
                 <button
                     className="AddContentBtn ButtonText3"
@@ -572,7 +576,12 @@ const CreateBundleContentModal = props => {
     );
 
     const handleCreateBundleContent = () => {
-        onUploadBundle(values);
+        let groups = [];
+        for (let key of Object.keys(checked)) {
+            if (key !== null && checked[key]) groups.push(key);
+        }
+
+        onUploadBundle({ ...values, groups });
     };
 
     const handleAddContent = value => {

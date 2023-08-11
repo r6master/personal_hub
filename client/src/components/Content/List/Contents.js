@@ -505,9 +505,7 @@ const Contents = props => {
                <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    privacyLevelItemList={privacyLevel.filter((item)=> {
-                        return item.name !== "group"
-                    })}
+                    privacyLevelItemList={privacyLevel}
                     onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
             </div>
