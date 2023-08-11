@@ -2008,11 +2008,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .VideoViewerContainer .BottomFrame .ChapterTitle {
-    position: absolute;
     color: #FFFFFF;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
 }
 
 .VideoViewerContainer .BottomFrame .Button {
