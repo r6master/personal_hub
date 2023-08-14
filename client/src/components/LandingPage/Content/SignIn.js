@@ -96,7 +96,7 @@ const SignIn = props => {
             if (email && password) {
                 handleCheckEmail(email);
                 const formData = {
-                    email: email.toLowerCase().trim(),
+                    email: email.trim(),
                     password: password.trim(),
                     module_name: 'web',
                     // ip_address: ipAddress.data,
