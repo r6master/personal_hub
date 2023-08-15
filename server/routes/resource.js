@@ -16,7 +16,7 @@ const formidable = require('formidable');
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('resource.js');
 
-const MAX_FILE_SIZE = 1024 * 1024 * 1024 * 1024; //1G
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
 
 module.exports = (app) => {
   app.get('/api/resource_accessiblity', AUTHENTICATE, async (req, res) => {
