@@ -203,13 +203,13 @@ const Space = props => {
                     [0]: { ratio: 1 },
                 };
 
-                if (result.controller === currentUser.data.id) {
+                // if (result.controller === currentUser.data.id) {
                     result.space_option.window_info = {
                         target_window,
                         active_window,
                         ratio,
                     };
-                }
+                // }
             } else {
                 let contents = {};
                 let ratio = {};
