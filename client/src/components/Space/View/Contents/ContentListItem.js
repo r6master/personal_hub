@@ -11,7 +11,7 @@ import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { isMobile } from 'react-device-detect';
 
 const ContentListItem = props => {
-    const { content, isControl, setIsContentClosing } = props;
+    const { content, isControl } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -22,9 +22,8 @@ const ContentListItem = props => {
     const currentUserID = useSelector(state => state.current_user.data.id);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const open = Boolean(anchorEl);
-    const closingRef = React.useRef(false);
-    const timerRef = React.useRef(null);
 
+    
     const handleCloseModalOpen = event => {
         event.preventDefault();
         setAnchorEl(event.currentTarget);
@@ -37,6 +36,8 @@ const ContentListItem = props => {
         if (content.isActivated) {
             dispatch(setSpaceActivatedContent(content.info.id));
         }
+
+   
     }, []);
 
     React.useEffect(() => {
@@ -66,15 +67,16 @@ const ContentListItem = props => {
 
         if(content.info.id  === space.active_content)return
         let targetWindow  
+
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
             
             if(windowContentIndex !== -1){
-                // active할 content가 window contents에 포함되어 있을 때
+                // active할 콘텐츠가 윈도우상에 열려있는 경우
                 targetWindow = parseInt(windowContentIndex,10)
                 notifyActivateContent(windowContentIndex, content.info.id)
             } else{
-                // 
+                
                 targetWindow = parseInt(windowInfo.active_window,10)
                 notifyActivateContent(targetWindow, content.info.id)
             }
@@ -126,27 +128,15 @@ const ContentListItem = props => {
             notifyCloseContent(null, content_id);
 
         } else {
+            // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
             notifyCloseContent(windowContentIndex, content_id);
-            notifyActivateContent(windowContentIndex, content.info.id)
+            notifyActivateContent(windowContentIndex, null)
+            dispatch(setSpaceActivatedContent(null, windowContentIndex));
         }
-   
-        timerRef.current = setInterval(checkContent, 100, content_id);
+
+        
     }
 
-    function checkContent(content_id) {
-        if (space?.contents?.find(el => el.info.id == content_id)){
-            closingRef.current = true;
-        } else {
-            closingRef.current = false;
-        }
-    }
-
-    React.useEffect(() => {
-        if (closingRef.current == false) {
-            setIsContentClosing(false);
-            clearInterval(timerRef.current);
-        }
-    }, [space.contents])
     
 
     return (
@@ -209,10 +199,7 @@ const ContentListItem = props => {
                                     onClick={e => {
                                         e.stopPropagation();
                                         // onClick(content.info.id);
-                                        if (Object.keys(windowInfo.ratio).length > 1 && Object.values(windowInfo.contents).indexOf(content.info.id) !== -1) {
-                                            setIsContentClosing(true);
-                                            closingRef.current = true;
-                                        }
+                                 
                                         handleContentClose(content)
                                     }}
                                 >

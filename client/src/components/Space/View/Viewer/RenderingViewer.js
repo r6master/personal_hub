@@ -95,11 +95,12 @@ const RenderingViewer = props => {
             const leftRatio = leftWindow / renderingViewer;
             const rightRatio = rightWindow / renderingViewer;
 
-            const windows = { windows:  {
+            const windows = {
+                windows: {
                     [0]: { ratio: leftRatio },
-                    [1]: { ratio: rightRatio }
-                }}
-            
+                    [1]: { ratio: rightRatio },
+                },
+            };
 
             notifyWindowResize(windows);
         }
@@ -119,7 +120,7 @@ const RenderingViewer = props => {
     }, [space && space.controller]);
 
     const handleClickWindow = content => {
-        const contentId = content?.info?.id ? content.info.id : null
+        const contentId = content?.info?.id ? content.info.id : null;
         if (space.controller !== currentUser.id) return;
         if (contentId === space.active_content) return;
         if (Object.keys(windowInfo?.ratio).length === 1) return;
@@ -129,7 +130,7 @@ const RenderingViewer = props => {
                 notifyActivateContent(key, contentId);
                 // notifyWindowActivate(key);
                 dispatch(setSpaceActivatedContent(contentId));
-                
+
                 return;
             }
         }
@@ -154,6 +155,7 @@ const RenderingViewer = props => {
                                 className={`ContentTabButton`}
                                 onMouseDown={e => {
                                     e.stopPropagation();
+                                    handleClickWindow(content);
                                     targetTabButton.current = content.info.id;
                                     setContentTabMenuAnchor(e.currentTarget);
                                 }}
@@ -247,7 +249,7 @@ const RenderingViewer = props => {
     // };
 
     const renderContents = () => {
-        if (!space) return;
+        if (!windowInfo.contents) return;
         if (!space.contents) return;
         // contentsLength.current = 0;
         // if(contentsLength === space.contents.length)return
@@ -483,11 +485,11 @@ const RenderingViewer = props => {
         try {
             //find matched child DOM
             if (dom) {
-            for (const child of dom.children) {
-                if (child[key] == value) {
-                    childDOM = child;
+                for (const child of dom.children) {
+                    if (child[key] == value) {
+                        childDOM = child;
+                    }
                 }
-            }
             }
         } catch (error) {
             console.log(error.message);
@@ -535,14 +537,16 @@ const RenderingViewer = props => {
 
     const handleScreenSwitch = () => {
         // const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
-        let activeWindow = windowInfo.active_window === 1 ? 0 : 1
+        let activeWindow = windowInfo.active_window === 1 ? 0 : 1;
         const windows = {
-            [0]: { space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
-                   ratio: windowInfo.ratio[1] 
-                },
-            [1]: { space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null,
-                   ratio: windowInfo.ratio[0] 
-                },
+            [0]: {
+                space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
+                ratio: windowInfo.ratio[1],
+            },
+            [1]: {
+                space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null,
+                ratio: windowInfo.ratio[0],
+            },
         };
         notifyWindowSwap(activeWindow, windows);
         setContentTabMenuAnchor(false);
@@ -557,8 +561,7 @@ const RenderingViewer = props => {
                 isSplit = true;
                 for (let i of Object.keys(windowInfo.ratio)) {
                     //swap content to target window
-                    if (windowInfo.contents && windowInfo.contents[i]) {
-                        if(windowInfo.contents[i] === null) applyBlankScreen();
+                    if (windowInfo.contents) {
                         sendTargetContentToWindow(
                             windowInfo.contents[i],
                             `Screen${parseInt(i) + 1}`,
@@ -683,36 +686,51 @@ const RenderingViewer = props => {
 
     const sendTargetContentToWindow = (contentID, destination) => {
         try {
-            //find source dom
-            const from = whereIsContent(contentID);
+            if (contentID) {
+                //find source dom
+                const from = whereIsContent(contentID);
 
-            if (from != destination) {
                 if (from != destination) {
-                    //prepare target content info
-                    const content = space.contents.find(element => element.info.id === contentID);
-                    let contentDOM = null;
-                    const targetID = `${content.info.type}_${content.info.id}`;
-                    let singleDOM = singleRef.current;
-                    let sourceDOM = document.getElementById(from);
-                    let targetDOM = document.getElementById(destination);
+                    if (from != destination) {
+                        //prepare target content info
+                        const content = space.contents.find(
+                            element => element.info.id === contentID,
+                        );
+                        let contentDOM = null;
+                        const targetID = `${content.info.type}_${content.info.id}`;
+                        let singleDOM = singleRef.current;
+                        let sourceDOM = document.getElementById(from);
+                        let targetDOM = document.getElementById(destination);
 
-                    //find proper content DOM
-                    contentDOM = checkDomHasChild(sourceDOM, 'id', targetID);
+                        //find proper content DOM
+                        contentDOM = checkDomHasChild(sourceDOM, 'id', targetID);
 
-                    //swap
-                    if (contentDOM) {
-                        if (targetDOM.id !== singleDOM.id)
-                            for (let dom of targetDOM.children) {
-                                if (
-                                    dom.id !== 'ResizePanel' &&
-                                    dom.id !== 'SelectionScreen1' &&
-                                    dom.id !== 'SelectionScreen2'
-                                )
-                                    singleDOM.appendChild(dom);
-                            }
-                        targetDOM.appendChild(contentDOM);
-                        console.log(singleDOM)
+                        //swap
+                        if (contentDOM) {
+                            if (targetDOM.id !== singleDOM.id)
+                                for (let dom of targetDOM.children) {
+                                    if (
+                                        dom.id !== 'ResizePanel' &&
+                                        dom.id !== 'SelectionScreen1' &&
+                                        dom.id !== 'SelectionScreen2'
+                                    )
+                                        singleDOM.appendChild(dom);
+                                }
+                            targetDOM.appendChild(contentDOM);
+                            console.log(singleDOM);
+                        }
                     }
+                }
+            } else {
+                let singleDOM = singleRef.current;
+                let targetDOM = document.getElementById(destination);
+                for (let dom of targetDOM.children) {
+                    if (
+                        dom.id !== 'ResizePanel' &&
+                        dom.id !== 'SelectionScreen1' &&
+                        dom.id !== 'SelectionScreen2'
+                    )
+                        singleDOM.appendChild(dom);
                 }
             }
         } catch (error) {
@@ -746,32 +764,35 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-            {space.contents && space.contents.length && windowInfo ? (
+        
+            {/* {(space.contents.length === 0 || ? ( */}
+            {(space.contents && windowInfo) ? (
                 <>
-                    <div
-                        id="SingleScreen"
-                        className={isSplitModeLocal ? 'SingleScreen DisplayNone' : 'SingleScreen'}
-                        ref={singleRef}
-                    >
-                        {renderContents()}
-                    </div>
+                <div
+                    id="SingleScreen"
+                    className={isSplitModeLocal ? 'SingleScreen DisplayNone' : 'SingleScreen'}
+                    ref={singleRef}
+                >
+                     <img alt="temp-screen" className={space.active_content === null ? "EmptyScreen ContentOn" : "EmptyScreen ContentOff"} src="/icon/EmptySpace.png" />
+                    {renderContents()}
+                </div>
 
-                    <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
-                        <div
-                            id="Screen1"
-                            className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
-                            ref={screen1Ref}
-                        >
+                <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
+                    <div
+                        id="Screen1"
+                        className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
+                        ref={screen1Ref}
+                    >
                             <div
                                 id="SelectionScreen1"
                                 className="SelectionScreen"
                                 onClick={() => {
                                     notifyWindowActivate(0);
-                                    handleClickWindow(windowInfo.contents[0])
+                                    handleClickWindow(windowInfo.contents[0]);
                                 }}
                                 onTouchStart={() => {
                                     // notifyWindowActivate(0);
-                                    handleClickWindow(windowInfo.contents[0])
+                                    handleClickWindow(windowInfo.contents[0]);
                                 }}
                             >
                                 <span className="Title3">
@@ -784,56 +805,62 @@ const RenderingViewer = props => {
                                     src="/icon/SelectionBackground.png"
                                 />
                             </div>
+                        </div>
+    
+               
+                    <div
+                        id="Screen2"
+                        className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
+                        ref={screen2Ref}
+                    >
+                        <div
+                            id={'ResizePanel'}
+                            className={
+                                isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
+                            }
+                            onClick={e => {
+                                e.stopPropagation();
+                            }}
+                            onMouseDown={
+                                space.controller === currentUser.id ? resizer : undefined
+                            }
+                            onTouchStart={
+                                space.controller === currentUser.id ? resizer : undefined
+                            }
+                        >
+                            {isControl && <div className="sash"></div>}
                         </div>
                         <div
-                            id="Screen2"
-                            className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
-                            ref={screen2Ref}
+                            id="SelectionScreen2"
+                            className="SelectionScreen"
+                            onClick={() => {
+                                notifyWindowActivate(1);
+                                handleClickWindow(windowInfo.contents[1])
+                            }}
+                            onTouchStart={() => {
+                                // notifyWindowActivate(1);
+                                handleClickWindow(windowInfo.contents[1])
+                            }}
                         >
-                            <div
-                                id={'ResizePanel'}
-                                className={
-                                    isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
-                                }
-                                onClick={e => {
-                                    e.stopPropagation();
-                                }}
-                                onMouseDown={
-                                    space.controller === currentUser.id ? resizer : undefined
-                                }
-                                onTouchStart={
-                                    space.controller === currentUser.id ? resizer : undefined
-                                }
-                            >
-                                {isControl && <div className="sash"></div>}
-                            </div>
-                            <div
-                                id="SelectionScreen2"
-                                className="SelectionScreen"
-                                onClick={() => {
-                                    notifyWindowActivate(1);
-                                    handleClickWindow(windowInfo.contents[1])
-                                }}
-                                onTouchStart={() => {
-                                    // notifyWindowActivate(1);
-                                    handleClickWindow(windowInfo.contents[1])
-                                }}
-                            >
-                                <span className="Title3">
-                                    Click this screen, choose the content from contents list or open
-                                    a new contents.
-                                </span>
-                                <img
-                                    alt="temp-screen"
-                                    className="SelectionScreenBackground"
-                                    src="/icon/SelectionBackground.png"
-                                />
-                            </div>
+                            <span className="Title3">
+                                Click this screen, choose the content from contents list or open
+                                a new contents.
+                            </span>
+                            <img
+                                alt="temp-screen"
+                                className="SelectionScreenBackground"
+                                src="/icon/SelectionBackground.png"
+                            />
                         </div>
                     </div>
-                </>
+                </div>
+            
+            </>
             ) : (
-                <img alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
+                <img  alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
+
+
+               
             )}
         </div>
     );

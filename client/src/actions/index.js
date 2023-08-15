@@ -2197,3 +2197,8 @@ export const removeWindow = (windowInfo) => ({
         ...windowInfo
     },
 });
+
+export const removeWindowContent = (targetWindow) => ({
+    type: types.WINDOW_CONTENT_REMOVE,
+    payload: targetWindow,
+});

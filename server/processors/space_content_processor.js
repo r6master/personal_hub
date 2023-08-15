@@ -317,7 +317,7 @@ const spaceContentClose = async (space_id, user_id, data) => {
 
     // const remainingWindowIndex = data.target_window === 1 ? 0 : 1
 
-    if(data.target_window){
+    if(data.target_window === 0 || data.target_window === 1){
         const space_option = await query.get_space_option_by_type(
             space_id,
             'window_info'

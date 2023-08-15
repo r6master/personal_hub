@@ -43,6 +43,7 @@ import {
     WINDOW_SWAP,
     WINDOW_ACTIVATE,
     WINDOW_REMOVE,
+    WINDOW_CONTENT_REMOVE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -322,7 +323,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: remainingContents,
                 active_content: activateContent,
-                // active_content: null,
                 space_option: {
                     ...state.space_option,
                     window_info: windowInfo,
@@ -889,8 +889,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case WINDOW_SWAP: {
+        case WINDOW_CONTENT_REMOVE: {
             let contents = state.space_option.window_info.contents;
+            contents = {
+                ...contents,
+                [payload]: null,
+            };
+
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        active_window: payload,
+                        contents: contents,
+                    },
+                    
+                },
+            };
+        }
+
+        case WINDOW_SWAP: {
+            // let contents = state.space_option.window_info.contents;
+            let contents = {}
             let ratio
             for (let i of Object.keys(payload.windows)) {
                 contents = {

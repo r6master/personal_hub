@@ -7,6 +7,7 @@ import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import { updateSpaceTempNote, setSpaceActivatedContent } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const CamViewer = props => {
     const {
@@ -25,6 +26,8 @@ const CamViewer = props => {
     const storeAgoraUser = useSelector(state => state.space.agora.users);
     const attendees = useSelector(state => state.space.attendees);
     const space = useSelector(state => state.space);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const history = createBrowserHistory();
     const ref = React.useRef();
 
@@ -50,20 +53,29 @@ const CamViewer = props => {
                 });
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
+                        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
+
                         onOpenShareVideoSteam(false);
                         
                         if (!isMobile) {
-                            const candidateActiveContents = space.contents.filter(content => {
-                                return content.info.type !== 'screen_share';
-                            });
+                            // const candidateActiveContents = space.contents.filter(content => {
+                            //     return content.info.type !== 'screen_share';
+                            // });
                     
+                            if(windowContentIndex === -1){
+                                notifyCloseContent(null, content.info.id);
+                            } else {
 
-                            notifyCloseContent(targetWindow, content.info.id);
-                            
-                            if(candidateActiveContents[candidateActiveContents.length-1]){
-                                notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
-                                dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
+                                notifyCloseContent(windowContentIndex, content.info.id);
+                                notifyActivateContent(windowContentIndex, null)
+                                dispatch(setSpaceActivatedContent(null, windowContentIndex));
                             }
+
+                            
+                            // if(candidateActiveContents[candidateActiveContents.length-1]){
+                            //     notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
+                            //     dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
+                            // }
                           
                         }
                     });
