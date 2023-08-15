@@ -16,6 +16,8 @@ const formidable = require('formidable');
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('resource.js');
 
+const MAX_FILE_SIZE = 1024 * 1024 * 1024 * 1024; //1G
+
 module.exports = (app) => {
   app.get('/api/resource_accessiblity', AUTHENTICATE, async (req, res) => {
     const user_id = req.user.id;
@@ -461,16 +463,14 @@ module.exports = (app) => {
   app.post('/api/uploadfile', AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
-      maxFileSize: 1024 * 1024 * 1024 * 1024,
+      maxFileSize: MAX_FILE_SIZE
     });
     form.parse(req, async (err, fields, files) => {
       try {
         if (err) {
-          await query.delete_resource(fields.id);
-
           return res.status(200).send({
             is_success: false,
-            message: err,
+            message: err.message,
           });
         }
 
