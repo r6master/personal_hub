@@ -11,6 +11,8 @@ const fs = require('fs');
 const formidable = require('formidable');
 const { getChapter } = require('../utils/create_chapter_method');
 
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
+
 module.exports = (app) => {
     app.get('/api/contents', AUTHENTICATE, async (req, res) => {
         const {
@@ -317,7 +319,7 @@ module.exports = (app) => {
   app.post('/api/chapter_auto_capturing', AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
-      maxFileSize: 1024 * 1024 * 1024 * 1024,
+      maxFileSize: MAX_FILE_SIZE
     });
     form.parse(req, async (err, fields, files) => {
       let extractedFile = null;
