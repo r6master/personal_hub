@@ -57,7 +57,6 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
-        let targetWindow  
         if (open) return;
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
@@ -65,8 +64,10 @@ const ContentListItem = props => {
             }
             setIsActivate(!isActivate);
         }
-   
-               if(content.info.id  === space.active_content)return
+
+        if(content.info.id  === space.active_content)return
+        let targetWindow  
+
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
             
