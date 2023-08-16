@@ -20,63 +20,69 @@ const CamViewer = props => {
         setNotificationStatus,
         setIsQuickCapture,
         currentUserID,
-        targetWindow
+        targetWindow,
     } = props;
     const dispatch = useDispatch();
     const storeAgoraUser = useSelector(state => state.space.agora.users);
-    const attendees = useSelector(state => state.space.attendees);
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const history = createBrowserHistory();
     const ref = React.useRef();
+    const localWindoInfo = React.useRef();
 
     React.useEffect(async () => {
-        return(()=>{
+        return () => {
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
                 onOpenShareVideoSteam(false);
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
-        })
+        };
     }, []);
+
+    React.useEffect(() => {
+        localWindoInfo.current = windowInfo;
+    }, [windowInfo]);
 
     React.useEffect(async () => {
         try {
             const remoteTrack = storeAgoraUser[content.open_by.id];
             if (remoteTrack && remoteTrack.videoTrack) {
-                document.getElementById(`${content.info.type}_${content.open_by.id}`).replaceChildren()
+                document
+                    .getElementById(`${content.info.type}_${content.open_by.id}`)
+                    .replaceChildren();
                 remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: false,
                 });
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
-                        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
+                        const windowContentIndex = findWindowContentIndex(
+                            localWindoInfo.current.contents,
+                            content.info.id,
+                        );
 
                         onOpenShareVideoSteam(false);
-                        
+
                         if (!isMobile) {
                             // const candidateActiveContents = space.contents.filter(content => {
                             //     return content.info.type !== 'screen_share';
                             // });
-                    
-                            if(windowContentIndex === -1){
+
+                            if (windowContentIndex === -1) {
                                 notifyCloseContent(null, content.info.id);
                             } else {
-
                                 notifyCloseContent(windowContentIndex, content.info.id);
-                                notifyActivateContent(windowContentIndex, null)
+                                notifyActivateContent(windowContentIndex, null);
                                 dispatch(setSpaceActivatedContent(null, windowContentIndex));
                             }
 
-                            
                             // if(candidateActiveContents[candidateActiveContents.length-1]){
                             //     notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
                             //     dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
                             // }
-                          
                         }
                     });
                 }
@@ -143,15 +149,18 @@ const CamViewer = props => {
                                 privacyLevel: space.info.privacy_level,
                                 userId: currentUserID,
                                 originalTitle,
-                                spaceGroup: space.space_group
-                            }
+                                spaceGroup: space.space_group,
+                            };
                             const file = {
                                 size: blob.size,
-                                type: isQuickCapture ? 'quick_capture': 'note',
+                                type: isQuickCapture ? 'quick_capture' : 'note',
                                 blob,
-                            }
-                            
-                            const result = await captureUploader(info, file, {data: notificationStatus, set: setNotificationStatus});
+                            };
+
+                            const result = await captureUploader(info, file, {
+                                data: notificationStatus,
+                                set: setNotificationStatus,
+                            });
 
                             if (result.success) {
                                 if (isQuickCapture) {
