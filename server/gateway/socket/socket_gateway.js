@@ -10,6 +10,7 @@ const commonTypes = require('../../common_types');
 const state = require('./space_state');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
+const apiFilter = require('../../utils/api_filter');
 
 /* export include requester */
 exports.exportBroadcastIncludeRequester = (
@@ -134,7 +135,8 @@ io.on('connection', async (socket) => {
           transaction.data,
           transaction.data.target_window
         );
-        data = { target_window: transaction.data.target_window, ...result };
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
 
       }
 
@@ -144,7 +146,8 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = { target_window: transaction.data.target_window, ...result };
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.SCREEN_SHARE) {
@@ -153,7 +156,8 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = { target_window: transaction.data.target_window, ...result };
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_CLOSE) {
@@ -162,7 +166,8 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = { target_window: transaction.data.target_window, ...result };
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
@@ -171,7 +176,8 @@ io.on('connection', async (socket) => {
           transaction.data
         );
 
-        data = { target_window: transaction.data.target_window, ...result };
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_REQUEST) {
