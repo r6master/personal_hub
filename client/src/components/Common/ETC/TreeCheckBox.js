@@ -103,6 +103,7 @@ export default function GmailTreeView(props) {
 
     // 기존에 체크해야하는 항목이 있다면 
     React.useEffect(() => {
+        if (checkedGroup?.length == 0) return;
         let result = {};
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
@@ -137,7 +138,7 @@ export default function GmailTreeView(props) {
             }
         }
         setChecked({...values, ...result})
-    }, [data, checkedGroup])
+    }, [data, checkedGroup]);
 
     const handleClickCheckBox = (e, id) => {
         if (e) e.stopPropagation();
@@ -217,6 +218,7 @@ export default function GmailTreeView(props) {
 
         let item = [];
         for (let key of Object.keys(result)) {
+            if (result[key].isCheck == false) continue;
             item.push(key);
         }
         onChange(item);
