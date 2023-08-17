@@ -50,14 +50,15 @@ function StyledTreeItem(props) {
 
     let result = [];
     if (isCheck) {
-        result.push(<CheckBoxIcon size={20} />);
+        result.push(<CheckBoxIcon size={20}  key={id} />);
     } else if (isIndeterminate) {
-        result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
+        result.push(<IndeterminateStatesCheckBoxIcon size={18}  key={id} />);
     } else {
         result.push(
             <EmptyCheckBoxIcon
                 size={16}
                 color={isCheckSiblingMode && isDisabled ? '#B2B2B2' : '#3E7BFA'}
+                key={id}
             />,
         );
     }
@@ -76,13 +77,13 @@ function StyledTreeItem(props) {
                     >
                         {result}
                     </button>
-                    <lable
+                    <label
                         className={
                             isCheckSiblingMode && isDisabled ? 'InputText Disabled' : 'InputText'
                         }
                     >
                         {title}
-                    </lable>
+                    </label>
                 </div>
             }
             {...other}
@@ -93,9 +94,7 @@ function StyledTreeItem(props) {
 StyledTreeItem.propTypes = {
     bgColor: PropTypes.string,
     color: PropTypes.string,
-    labelIcon: PropTypes.elementType.isRequired,
     labelInfo: PropTypes.string,
-    labelText: PropTypes.string.isRequired,
 };
 
 export default function GmailTreeView(props) {

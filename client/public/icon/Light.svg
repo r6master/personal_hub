@@ -8,7 +8,7 @@
 <path d="M14.1611 19.3487C14.1611 16.8932 16.726 15.2805 18.939 16.3446L29.0258 21.1948C32.4896 22.8604 34.6923 26.3637 34.6923 30.2071V45.1004C34.6923 45.1004 34.71 46.6619 35.0737 47.1875C35.3854 47.6379 35.8866 47.9493 36.3399 48.0466C36.9946 48.187 37.6668 47.972 37.6668 47.972C35.8277 49.0444 33.5547 49.048 31.7123 47.9813L19.1508 40.7088C16.0626 38.9209 14.1611 35.6229 14.1611 32.0545V19.3487Z" fill="#EBEBF0"/>
 <defs>
 <filter id="filter0_d_318_6831" x="0.924805" y="22.5039" width="67.4766" height="52.2451" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feFlood floodOpacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset/>
 <feGaussianBlur stdDeviation="8"/>
