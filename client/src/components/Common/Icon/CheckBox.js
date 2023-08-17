@@ -40,7 +40,7 @@ function EmptyCheckBox(props) {
                     width="18.4548"
                     height="16.1191"
                     filterUnits="userSpaceOnUse"
-                    color-interpolation-filters="sRGB"
+                    colorInterpolationFilters="sRGB"
                 >
                     <feFlood flood-opacity="0" result="BackgroundImageFix" />
                     <feColorMatrix
