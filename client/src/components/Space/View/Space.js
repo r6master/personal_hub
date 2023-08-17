@@ -101,6 +101,7 @@ const Space = props => {
     const contentListRef = React.useRef(null);
     const isQuickCapturing = React.useRef(null);
 
+
     React.useEffect(() => {
         if (!space.info.id) fetchList(props.space_id);
         return () => {
@@ -202,26 +203,23 @@ const Space = props => {
                     [0]: { ratio: 1 },
                 };
 
-                if (result.controller === currentUser.data.id) {
-                    result.space_option.window_info = {
-                        target_window,
-                        active_window,
-                        ratio,
-                    };
-                }
+                result.space_option.window_info = {
+                    target_window,
+                    active_window,
+                    ratio,
+                };
             } else {
                 let contents = {};
                 let ratio = {};
 
                 for (let key of Object.keys(windows)) {
-
                     if (windows[key].ratio)
                         ratio = {
                             ...ratio,
                             [key]: windows[key].ratio,
                         };
 
-                        if (windows[key].space_content_id || windows[key].space_content_id === null)
+                    if (windows[key].space_content_id || windows[key].space_content_id === null)
                         contents = {
                             ...contents,
                             [key]: windows[key].space_content_id,
@@ -604,6 +602,7 @@ const Space = props => {
                                         content={element}
                                         isControl={space.controller === currentUser.data.id}
                                         isSplitView={isSplitView}
+                                     
                                     />
                                 );
                             })}
@@ -698,16 +697,15 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
-                                    (space.contents?.length === 0 &&
-                                        (!space.notes.data || space.notes.data?.length === 0)) 
+                                    space.contents?.length === 0 &&
+                                    (!space.notes.data || space.notes.data?.length === 0)
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            (space.contents?.length === 0 &&
-                                                (!space.notes.data ||
-                                                    space.notes.data?.length === 0)) 
+                                            space.contents?.length === 0 &&
+                                            (!space.notes.data || space.notes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
                                         }
@@ -969,6 +967,7 @@ const Space = props => {
                                 space.notes.selected_note.url
                             }
                         />
+                
                         <RenderingViewer
                             isNoteViewOpen={
                                 space &&
@@ -989,8 +988,9 @@ const Space = props => {
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
                             handleOpenShareVideoSteam={handleOpenShareVideoSteam}
                             setNotificationStatus={setNotificationStatus}
+                            
                         />
-
+          
                         {space && space.info.id && (
                             <WebRTC
                                 isMute={isMute}

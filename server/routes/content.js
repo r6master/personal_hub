@@ -11,178 +11,205 @@ const fs = require('fs');
 const formidable = require('formidable');
 const { getChapter } = require('../utils/create_chapter_method');
 
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
+
 module.exports = (app) => {
-  app.get('/api/contents', AUTHENTICATE, async (req, res) => {
-    const {
-      id,
-      is_company_admin,
-      is_system_admin,
-      first_name,
-      last_name,
-      company_id,
-    } = req.user;
-    let {
-      type,
-      keyword,
-      creator_name,
-      company_name,
-      privacy_level,
-      duration,
-      sort_key,
-      sort_order,
-      page,
-      limit,
-      isExceptNote,
-    } = req.query;
-
-    try {
-      let total_count;
-      let content_list;
-      let company_data = await query.get_company_info(company_id);
-
-      // validate filters
-      type = apiFilter.validateTypeFilter(type);
-      privacy_level = apiFilter.validateFilter(privacy_level, true);
-      creator_name = apiFilter.validateFilter(creator_name, false);
-      type = apiFilter.validateFilter(type, false);
-      keyword = apiFilter.validateFilter(keyword, false);
-      // DURATION AS MINUTE : 60 == 1HR
-      duration = apiFilter.validateFilter(duration);
-      company_name = apiFilter.validateFilter(company_name, false);
-      isExceptNote = apiFilter.validateBoolFilter(isExceptNote, false);
-      sort_key = apiFilter.validateSortKey('content', sort_key);
-
-      //get guide list
-      total_count = await query.get_content_count({
-        user_id: id,
-        type,
-        keyword,
-        privacy_level,
-        duration,
-        company_name,
-        creator_name,
-        is_company_admin,
-        is_system_admin,
-        search_first_name: first_name,
-        search_last_name: last_name,
-        search_company:
-          company_data.rows.length > 0 ? company_data.rows[0].name : null,
-        isExceptNote,
-      });
-      content_list = await query.get_content_list({
-        user_id: id,
-        type,
-        keyword,
-        privacy_level,
-        duration,
-        company_name,
-        creator_name,
-        sort_key,
-        sort_order,
-        page,
-        limit,
-        is_company_admin,
-        is_system_admin,
-        search_first_name: first_name,
-        search_last_name: last_name,
-        search_company:
-          company_data.rows.length > 0 ? company_data.rows[0].name : null,
-        isExceptNote,
-      });
-
-      await Promise.all(
-        content_list.rows.map(async (element) => {
-          element.title = Buffer.from(element.title, 'utf-8').toString();
-
-          element.thumbnail_url = await storage.convertResourceAddress(
-            element.thumbnail_url
-          );
-
-          if (element.url) {
-            element.extension = getExtension(element.url);
-          }
-
-          element.url = await storage.convertResourceAddress(element.url);
-
-          if (element.profile_url !== null) {
-            element.profile_url = await storage.convertResourceAddress(
-              element.profile_url
-            );
-          }
-
-          if (element.type === 'video') {
-            let chapters = [];
-            const chapter = await query.get_video_chapter_list(
-              element.id
-            );
-            for (let i = 0; i < chapter.rows.length; i++) {
-              const keywords = await query.get_video_chapter_keywords(
-                chapter.rows[i].id
-              );
-              if (chapter.rows[i].thumbnail_url !== null) {
-                chapter.rows[i].thumbnail_url =
-                  await storage.convertResourceAddress(
-                    chapter.rows[i].thumbnail_url
-                  );
-              }
-              chapters.push({
-                id: chapter.rows[i].id,
-                timestamp: chapter.rows[i].time,
-                title: chapter.rows[i].title,
-                description: chapter.rows[i].description,
-                info: {
-                  keywords: keywords.rows.map((row) => row.keyword),
-                  thumbnail_url: chapter.rows[i].thumbnail_url,
-                },
+    app.get('/api/contents', AUTHENTICATE, async (req, res) => {
+        const {
+          id,
+          is_company_admin,
+          is_system_admin,
+          first_name,
+          last_name,
+          company_id,
+        } = req.user;
+        let {
+          type,
+          keyword,
+          creator_name,
+          company_name,
+          privacy_level,
+          duration,
+          sort_key,
+          sort_order,
+          page,
+          limit,
+          is_except_note,
+          is_bundle_recipe
+        } = req.query;
+    
+        try {
+          let total_count;
+          let content_list;
+          let company_data = await query.get_company_info(company_id);
+    
+          // validate filters
+          type = apiFilter.validateTypeFilter(type);
+          privacy_level = apiFilter.validateFilter(privacy_level, true);
+          creator_name = apiFilter.validateFilter(creator_name, false);
+          type = apiFilter.validateFilter(type, false);
+          keyword = apiFilter.validateFilter(keyword, false);
+          // DURATION AS MINUTE : 60 == 1HR
+          duration = apiFilter.validateFilter(duration);
+          company_name = apiFilter.validateFilter(company_name, false);
+          is_except_note = apiFilter.validateBoolFilter(is_except_note, false);
+          sort_key = apiFilter.validateSortKey('content', sort_key);
+    
+          //get guide list
+          if (is_bundle_recipe) {
+            total_count = await query.get_bundle_recipe_content_count({
+                user_id: id,
+                type,
+                keyword,
+                privacy_level,
+                duration,
+                company_name,
+                creator_name
               });
-            }
-            element.chapters = chapters;
+              content_list = await query.get_bundle_recipe_content_list({
+                user_id: id,
+                type,
+                keyword,
+                privacy_level,
+                duration,
+                company_name,
+                creator_name,
+                sort_key,
+                sort_order,
+                page,
+                limit,
+              });
+          } else {
+            total_count = await query.get_content_count({
+                user_id: id,
+                type,
+                keyword,
+                privacy_level,
+                duration,
+                company_name,
+                creator_name,
+                is_company_admin,
+                is_system_admin,
+                search_first_name: first_name,
+                search_last_name: last_name,
+                search_company:
+                  company_data.rows.length > 0 ? company_data.rows[0].name : null,
+                isExceptNote: is_except_note,
+              });
+              content_list = await query.get_content_list({
+                user_id: id,
+                type,
+                keyword,
+                privacy_level,
+                duration,
+                company_name,
+                creator_name,
+                sort_key,
+                sort_order,
+                page,
+                limit,
+                is_company_admin,
+                is_system_admin,
+                search_first_name: first_name,
+                search_last_name: last_name,
+                search_company:
+                  company_data.rows.length > 0 ? company_data.rows[0].name : null,
+                isExceptNote: is_except_note,
+              });
           }
+          
     
-    
-        })
-      );
+        await Promise.all(
+            content_list.rows.map(async (element) => {
+                element.title = Buffer.from(element.title, 'utf-8').toString();
+        
+                element.thumbnail_url = await storage.convertResourceAddress(
+                    element.thumbnail_url
+                );
+        
+                if (element.url) {
+                    element.extension = getExtension(element.url);
+                }
+        
+                element.url = await storage.convertResourceAddress(element.url);
+        
+                if (element.profile_url !== null) {
+                    element.profile_url = await storage.convertResourceAddress(
+                        element.profile_url
+                    );
+                }
+        
+                if (first_name + last_name === 'appstore') {
+                    content_list.rows = content_list.rows.filter(
+                        (element) => element.privacy_level === 'COMPANY'
+                    );
+                }
 
-      if (first_name + last_name === 'appstore') {
-        content_list.rows = content_list.rows.filter(
-          (element) => element.privacy_level === 'COMPANY'
-        );
-      }
-
-      logger.info('Content list requested');
-      return res.status(200).send({
-        is_success: true,
-        result: {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          contents: await Promise.all(
-            content_list.rows.map(async (content) => {
-              const liked_content = await query.check_liked_content(
-                content.id,
-                req.user.id
-              );
-              const is_liked = liked_content.rowCount === 0 ? false : true;
-              return {
-                ...content,
-                is_liked,
-                download_count: parseInt(content.download_count),
-                like_count: parseInt(content.like_count),
-                comment_count: parseInt(content.comment_count),
-              };
+                if (element.type === 'video') {
+                    let chapters = [];
+                    const chapter = await query.get_video_chapter_list(
+                        element.id
+                    );
+                    for (let i = 0; i < chapter.rows.length; i++) {
+                        const keywords = await query.get_video_chapter_keywords(
+                            chapter.rows[i].id
+                        );
+                        if (chapter.rows[i].thumbnail_url !== null) {
+                            chapter.rows[i].thumbnail_url =
+                            await storage.convertResourceAddress(
+                                chapter.rows[i].thumbnail_url
+                            );
+                        }
+                        chapters.push({
+                            id: chapter.rows[i].id,
+                            timestamp: chapter.rows[i].time,
+                            title: chapter.rows[i].title,
+                            description: chapter.rows[i].description,
+                            info: {
+                                keywords: keywords.rows.map((row) => row.keyword),
+                                thumbnail_url: chapter.rows[i].thumbnail_url,
+                            },
+                        });
+                    }
+                    element.chapters = chapters;
+                }
             })
-          ),
-          total_count: parseInt(total_count.rows[0].total_count),
-        },
-        message: '',
+        );
+    
+        logger.info('Content list requested');
+        return res.status(200).send({
+            is_success: true,
+            result: {
+              page: parseInt(page),
+              limit: parseInt(limit),
+              contents: await Promise.all(
+                content_list.rows.map(async (content) => {
+                  const liked_content = await query.check_liked_content(
+                    content.id,
+                    req.user.id
+                  );
+                  const is_liked = liked_content.rowCount === 0 ? false : true;
+                  return {
+                    ...content,
+                    is_liked,
+                    download_count: parseInt(content.download_count),
+                    like_count: parseInt(content.like_count),
+                    comment_count: parseInt(content.comment_count),
+                  };
+                })
+              ),
+              total_count: parseInt(total_count.rows[0].total_count),
+            },
+            message: '',
+          });
+        } catch (err) {
+          logger.error(`Error while fetching contents list: ${err}`);
+          return res.status(200).send({
+            is_success: false,
+            message: err.message,
+          });
+        }
       });
-    } catch (err) {
-      logger.error(`Error while fetching contents list: ${err}`);
-      return res.status(200).send({
-        is_success: false,
-        message: err.message,
-      });
-    }
-  });
 
   app.get('/api/content_assginable_users', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
@@ -321,7 +348,7 @@ module.exports = (app) => {
   app.post('/api/chapter_auto_capturing', AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
-      maxFileSize: 1024 * 1024 * 1024 * 1024,
+      maxFileSize: MAX_FILE_SIZE
     });
     form.parse(req, async (err, fields, files) => {
       let extractedFile = null;

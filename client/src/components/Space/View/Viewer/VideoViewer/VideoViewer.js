@@ -994,27 +994,31 @@ const VideoViewer = props => {
                             )}
                         </>
                     )}
-                    <Replay10Button
-                        size={32}
-                        iconColor="#FFFFFF"
-                        onClick={e => {
-                            handleFastBackward();
-                            e.stopPropagation();
-                        }}
-                    />
+                    {isControl === true && (
+                        <Replay10Button
+                            size={32}
+                            iconColor="#FFFFFF"
+                            onClick={e => {
+                                handleFastBackward();
+                                e.stopPropagation();
+                            }}
+                        />
+                    )}
                     {content.sub_contents && content.sub_contents.length > 0 && (
                         <label className="Body1 ChapterTitle">
                             {activeChapter && activeChapter.title}
                         </label>
                     )}
-                    <Forward10Button
-                        size={32}
-                        iconColor="#FFFFFF"
-                        onClick={e => {
-                            handleFastForward();
-                            e.stopPropagation();
-                        }}
-                    />
+                    {isControl === true && (
+                        <Forward10Button
+                            size={32}
+                            iconColor="#FFFFFF"
+                            onClick={e => {
+                                handleFastForward();
+                                e.stopPropagation();
+                            }}
+                        />
+                    )}
                     {content.sub_contents && content.sub_contents.length > 0 && (
                         <>
                             {isControl === true && (

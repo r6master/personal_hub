@@ -174,7 +174,7 @@ const SignUp = props => {
         let company_id = params.get('company_id');
 
         const formData = {
-            email: inputValues[EMAIL].toLowerCase().trim(),
+            email: inputValues[EMAIL].trim(),
             password: inputValues[PASSWORD].trim(),
             first_name: inputValues[FIRST_NAME].trim(),
             last_name: inputValues[LAST_NAME].trim(),

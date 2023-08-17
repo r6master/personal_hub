@@ -4,6 +4,7 @@ export const CONTENT_TYPE = [
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
     { type: 'bundle', name: 'Bundle' },
+    { type: 'note', name: 'Note' },
 ];
 
 export const COLUMN_LIST = [

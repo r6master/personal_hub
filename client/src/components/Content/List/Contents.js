@@ -23,7 +23,7 @@ import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
 import ContentCUModal from './ContentCUModal';
-import { checkTokenExpire } from '../../../utils/auth';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import axios from 'axios';
 
 const initParam = {
@@ -230,6 +230,7 @@ const Contents = props => {
     };
 
     const onUploadContent = async values => {
+        let contentID;
         try {
             let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel.id && values.groups.length === 0) {
@@ -275,10 +276,11 @@ const Contents = props => {
                 success: null,
             });
 
+            contentID = result;
             let formData = new FormData();
             formData.append('file', values.blob);
             formData.append('thumbnailFile', values.thumbnail_file);
-            formData.append('id', result);
+            formData.append('id', contentID);
             formData.append('type', values.type);
 
             if (axiosConfig) {
@@ -309,13 +311,18 @@ const Contents = props => {
             const upload_is_success = FileRequest.data.is_success;
 
             if (!upload_is_success) {
+                //delete uploaded content meta
+                await axios.delete('/api/resource',
+                    {headers: { Authorization: `Bearer ${fetchToken()}` },
+                        data: { id: contentID },
+                    });
+
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Resource could not be added',
-                    success: false,
+                    success: true,
+                    text: FileRequest.data.message,
                 });
-                return;
             } else {
                 setNotificationStatus({
                     ...notificationStatus,
@@ -326,23 +333,32 @@ const Contents = props => {
                 });
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
-            }
-            if (values.privacy_level === groupPrivacyLevel.id) {
-                await axios.post(
-                    '/api/resource_group_info',
-                    {
-                        resource_id: result,
-                        groups: values.groups,
-                    },
-                    await checkTokenExpire(),
-                );
+
+                if (values.privacy_level === groupPrivacyLevel.id) {
+                    await axios.post(
+                        '/api/resource_group_info',
+                        {
+                            resource_id: result,
+                            groups: values.groups,
+                        },
+                        await checkTokenExpire(),
+                    );
+                }
+                
             }
             dispatch(resetContent());
             setIsUploadDisabled(false);
-
-            // handleResourceItemClick(null, { id: result });
             setSelectedRow('');
         } catch (e) {
+            //delete uploaded content meta
+            if(contentID) {
+                await axios.delete('/api/resource',
+                {headers: { Authorization: `Bearer ${fetchToken()}` },
+                    data: { id: contentID },
+                });
+            }
+            
+
             setNotificationStatus({
                 ...notificationStatus,
                 open: true,
@@ -604,9 +620,7 @@ const Contents = props => {
                 <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    privacyLevelItemList={privacyLevel.filter((item)=> {
-                        return item.name !== "group"
-                    })}
+                    privacyLevelItemList={privacyLevel}
                     onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
                 {contentUpdateStatus.isBundleOpen ? (

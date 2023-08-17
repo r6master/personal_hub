@@ -16,6 +16,8 @@ const formidable = require('formidable');
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('resource.js');
 
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
+
 module.exports = (app) => {
   app.get('/api/resource_accessiblity', AUTHENTICATE, async (req, res) => {
     const user_id = req.user.id;
@@ -394,6 +396,7 @@ module.exports = (app) => {
       description,
       privacy_level,
       thumbnail,
+      groups
     } = req.body;
     try {
       const bundle_content = await query.insert_bundle_content(
@@ -432,6 +435,12 @@ module.exports = (app) => {
         );
       }
 
+      if (groups) {
+        for (const gr_id of groups) {
+          await query.create_resource_group(bundle_content.rows[0].id, gr_id);
+        }
+      }
+
       logger.info(`Bundle Content created: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
@@ -457,6 +466,7 @@ module.exports = (app) => {
       thumbnail,
       is_edit_thumbnail,
       is_edit_sub_content,
+      groups
     } = req.body;
     try {
       const bundle_content = await query.update_bundle_content(
@@ -496,6 +506,13 @@ module.exports = (app) => {
         );
       }
 
+      if (groups) {
+        await query.delete_resource_group(bundle_content.rows[0].id);
+        for (const gr_id of groups) {
+          await query.create_resource_group(bundle_content.rows[0].id, gr_id);
+        }
+      }
+
       logger.info(`Bundle Content updated: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
@@ -524,6 +541,7 @@ module.exports = (app) => {
       // 3. delete fro db
       await query.delete_sub_content(id);
       await query.delete_space_content(id);
+      await query.delete_resource_group(id);
 
       return res.status(200).send({
         is_success: true,
@@ -542,16 +560,14 @@ module.exports = (app) => {
   app.post('/api/uploadfile', AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
-      maxFileSize: 1024 * 1024 * 1024 * 1024,
+      maxFileSize: MAX_FILE_SIZE
     });
     form.parse(req, async (err, fields, files) => {
       try {
         if (err) {
-          await query.delete_resource(fields.id);
-
           return res.status(200).send({
             is_success: false,
-            message: err,
+            message: err.message,
           });
         }
 

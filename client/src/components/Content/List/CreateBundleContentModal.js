@@ -308,9 +308,11 @@ const CreateBundleContentModal = props => {
     };
 
     const handleTreeChange = (node, parentId) => e => {
+        let groups = checked;
         setChecked(prev => {
             return { ...prev, [node.key]: e.target.checked };
         });
+        console.log(groups);
         childToParentCheckBoxLogic(parentId);
         parentToChildWLogic(e, node, e.target.id);
         checkIndeterminateCheckBox(parentId);
@@ -642,7 +644,12 @@ const CreateBundleContentModal = props => {
     );
 
     const handleCreateBundleContent = () => {
-        onUploadBundle(values);
+        let groups = [];
+        for (let key of Object.keys(checked)) {
+            if (key !== null && checked[key]) groups.push(key);
+        }
+
+        onUploadBundle({ ...values, groups });
     };
 
     const handleAddContent = value => {

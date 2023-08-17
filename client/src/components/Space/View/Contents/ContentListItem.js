@@ -23,6 +23,7 @@ const ContentListItem = props => {
     const [anchorEl, setAnchorEl] = React.useState(null);
     const open = Boolean(anchorEl);
 
+    
     const handleCloseModalOpen = event => {
         event.preventDefault();
         setAnchorEl(event.currentTarget);
@@ -35,6 +36,8 @@ const ContentListItem = props => {
         if (content.isActivated) {
             dispatch(setSpaceActivatedContent(content.info.id));
         }
+
+   
     }, []);
 
     React.useEffect(() => {
@@ -54,10 +57,7 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async e => {
-        if(content.info.id  === space.active_content)return
         if (open) return;
-
-        let active_window = parseInt(windowInfo.active_window,10)
         if (content.info.id === space.active_content) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
@@ -65,18 +65,24 @@ const ContentListItem = props => {
             setIsActivate(!isActivate);
         }
 
-            
+        if(content.info.id  === space.active_content)return
+        let targetWindow  
+
         if (isControl) {
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
-            const targetWindow = active_window 
+            
             if(windowContentIndex !== -1){
-                // active할 content가 window contents에 포함돼 있을 때
-                notifyWindowActivate(windowContentIndex)
+                // active할 콘텐츠가 윈도우상에 열려있는 경우
+                targetWindow = parseInt(windowContentIndex,10)
+                notifyActivateContent(windowContentIndex, content.info.id)
             } else{
+                
+                targetWindow = parseInt(windowInfo.active_window,10)
                 notifyActivateContent(targetWindow, content.info.id)
             }
+          
         }
-            dispatch(setSpaceActivatedContent(content.info.id));
+            dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
     };
 
     
@@ -103,7 +109,7 @@ const ContentListItem = props => {
                 ratio: 1,
             },
         };
-     
+    
         let space_content_id = null;
 
         // 콘텐트 종료후 activate되야 할 space_content_id
@@ -119,15 +125,18 @@ const ContentListItem = props => {
             windows[0]['space_content_id'] = space_content_id;
         }
         if(windowContentIndex === -1){
-            notifyCloseContent(0, content_id);
+            notifyCloseContent(null, content_id);
+
         } else {
-            notifyCloseContent(0, content_id);
-            notifyWindowRemove(windowContentIndex, 0, windows);
+            // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
+            notifyCloseContent(windowContentIndex, content_id);
+            notifyActivateContent(windowContentIndex, null)
+            dispatch(setSpaceActivatedContent(null, windowContentIndex));
         }
 
-        // update state and propagate
-        console.log(`split screen closed`);
+        
     }
+
     
 
     return (
@@ -190,6 +199,7 @@ const ContentListItem = props => {
                                     onClick={e => {
                                         e.stopPropagation();
                                         // onClick(content.info.id);
+                                 
                                         handleContentClose(content)
                                     }}
                                 >

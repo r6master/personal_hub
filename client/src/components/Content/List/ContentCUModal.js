@@ -182,7 +182,7 @@ const ContentBaseModal = props => {
                 element => element.type !== 'bundle' && element.type !== 'quick_capture' && element.type !== 'note',
             ),
         );
-
+        
         setContentData({
             ...contentData,
             company_id: currentUserCompanyID,
@@ -578,6 +578,7 @@ const ContentBaseModal = props => {
             return;
         }
         onConfirm(contentData);
+        setIsUploadDisabled(true);
     };
 
     const handleClose = () => {
