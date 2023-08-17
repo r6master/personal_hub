@@ -34,7 +34,7 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const CreateBundleContentModal = props => {
-    const { isOpen, onClose, privacyLevelItemList, onUploadBundle, updateID } = props;
+    const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
     const groupsTreeData = useSelector(state => state.groups.tree_data);
     const [isUploadBundleDisabled, setIsUploadBundleDisabled] = React.useState(true);
     const [values, setValues] = React.useState({
@@ -44,6 +44,7 @@ const CreateBundleContentModal = props => {
         privacy_level: null,
         thumbnail: null,
         is_edit_thumbnail: false,
+        is_edit_sub_content: false,
     });
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
     const thumbnailRef = React.useRef(null);
@@ -120,6 +121,9 @@ const CreateBundleContentModal = props => {
                     setIsUploadBundleDisabled(true);
                     setIsUpdateInitialize(true);
                 }
+            }
+            if (values && (values.is_edit_sub_content == true || values.is_edit_thumbnail == true)) {
+                setIsUploadBundleDisabled(false);
             }
         } else {
             if (title && privacy_level && sub_contents && Object.keys(sub_contents).length > 0) {
@@ -385,6 +389,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_contents: subContents,
+            is_edit_sub_content: true,
         });
     };
 
@@ -410,6 +415,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_contents: contents,
+            is_edit_sub_content : true,
         });
         setEditContent({});
         setIsEditSave(false);
@@ -422,7 +428,7 @@ const CreateBundleContentModal = props => {
         const [targetItem] = result.splice(source.index, 1);
         result.splice(destination.index, 0, targetItem);
 
-        setValues({...values, sub_contents: {...result}});
+        setValues({...values, sub_contents: {...result}, is_edit_sub_content : true});
     };
 
     const renderSubContents = () => {
@@ -649,7 +655,7 @@ const CreateBundleContentModal = props => {
             if (key !== null && checked[key]) groups.push(key);
         }
 
-        onUploadBundle({ ...values, groups });
+        onConfirm({ ...values, groups });
     };
 
     const handleAddContent = value => {
@@ -667,6 +673,7 @@ const CreateBundleContentModal = props => {
                 ...values.sub_contents,
                 [idx === -1 ? Object.keys(values.sub_contents).length : idx]: value,
             },
+            is_edit_sub_content: true,
         });
         setIsAddContentMode(false);
     };

@@ -530,8 +530,13 @@ module.exports = (app) => {
       if (is_edit_sub_content) {
         await query.delete_sub_content(id);
         await Promise.all(
-          sub_resource.map(async (element) => {
-            await query.insert_sub_content(id, element.id, element.description);
+          Object.keys(sub_resource).map(async (key) => {
+            await query.insert_sub_content(
+                bundle_content.rows[0].id,
+                sub_resource[key].id,
+                sub_resource[key].description,
+                key
+              );
           })
         );
       }

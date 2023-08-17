@@ -204,36 +204,104 @@ const Contents = props => {
     };
 
     const onUploadBundle = async values => {
-        const request = await axios.post(
-            '/api/bundle_resource',
-            {
-                ...values,
-                sub_resource: values.sub_contents,
-                privacy_level: values.privacy_level.type,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        setIsCreateBundleModal(!isCreateBundleModal);
-        if (is_success) {
+        try {
+            if (values.privacy_level.type === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'You must select at least one group for this resource',
+                });
+                return;
+            }
+            const request = await axios.post(
+                '/api/bundle_resource',
+                {
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success } = request.data;
+            setIsCreateBundleModal(!isCreateBundleModal);
+            if (is_success) {
+                setNotificationStatus({
+                    success: true,
+                    open: true,
+                    text: 'Uploaded!',
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
+            }
+            setIsUploadDisabled(false);
+        } catch (e) {
             setNotificationStatus({
-                success: true,
+                ...notificationStatus,
                 open: true,
-                text: 'Uploaded!',
+                success: false,
+                failText: `${e.message}`,
             });
-            if (contents.page.currentPage === 0) onSearchContents();
-            else dispatch(setContentsPage(0));
-        } else {
-            setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
-        setIsUploadDisabled(false);
     };
+
+    const onUpdateBundle = async values => {
+        try {
+            if (values.privacy_level.type === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'You must select at least one group for this resource',
+                });
+                return;
+            }
+
+            const request = await axios.put(
+                '/api/bundle_resource',
+                {
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, message } = request.data;
+            if (is_success) {
+                setNotificationStatus({
+                    success: true,
+                    open: true,
+                    text: 'Updated!',
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Update failed' });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false});
+            setIsDetailDrawerOpen(false);
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
 
     const onUploadContent = async values => {
         let contentID;
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel.id && values.groups.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -370,7 +438,7 @@ const Contents = props => {
 
     const onUpdateContent = async values => {
         try {
-            if (values.privacy_level === groupPrivacyLevel.id && values.groups.length === 0) {
+            if (values.privacy_level === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -597,7 +665,7 @@ const Contents = props => {
                 {isContentUploadModal ? (
                     <ContentUpdateModal
                         isOpen={isContentUploadModal}
-                        onClose={() => setIsContentUploadModal(false)}
+                        onClose={() => {setIsContentUploadModal(false); setIsUploadDisabled(false);}}
                         onConfirm={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
@@ -608,7 +676,7 @@ const Contents = props => {
                 {contentUpdateStatus.isOpen ? (
                     <ContentUpdateModal 
                         isOpen={contentUpdateStatus.isOpen}
-                        onClose={() => setContentUpdateStatus({...contentUpdateStatus, isOpen: false})}
+                        onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isOpen: false}); setIsUploadDisabled(false);}}
                         onConfirm={(values) => {onUpdateContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
@@ -619,18 +687,18 @@ const Contents = props => {
                 ) : null}
                 <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
-                    onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
+                    onClose={() => {setIsCreateBundleModal(!isCreateBundleModal); setIsUploadDisabled(false);}}
                     privacyLevelItemList={privacyLevel}
-                    onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
+                    onConfirm={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
                 {contentUpdateStatus.isBundleOpen ? (
                         <CreateBundleContentModal
                             isOpen={contentUpdateStatus.isBundleOpen}
-                            onClose={() => setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false})}
+                            onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
                             privacyLevelItemList={privacyLevel.filter((item)=> {
                                 return item.name !== "group"
                             })}
-                            // onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
+                            onConfirm={(values) => {onUpdateBundle(values); setIsUploadDisabled(true)}}
                             updateID={contentUpdateStatus.contentID}
                     />
                 ) : null}
