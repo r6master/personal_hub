@@ -806,7 +806,7 @@ const ContentUpdateModal = props => {
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
                     {isJsonValid === true ? (
-                        contentData.chapters?.length == 0 ? (
+                        (!contentData.chapters || contentData.chapters?.length == 0) ? (
                             <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
                         ) : (
                             <>
@@ -835,7 +835,7 @@ const ContentUpdateModal = props => {
         <div className="AddInformationFileLayout BoxStyle">
             <label className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')} htmlFor={isChapterDisabled ? "" : "input-file"}>
                 <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
-                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && updateValues?.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
+                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && contentData?.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
             </label>
             <input
                 type="file"
@@ -845,7 +845,7 @@ const ContentUpdateModal = props => {
                 onChange={(e) => {
                     setIsUploadDisabled(true);
                     setIsChapterDisabled(true);
-                    if (infoFile.name || infoFile.size) {
+                    if (infoFile.name || infoFile.size || contentData.chapters?.length > 0) {
                         setInfoFile({ name: '', size: '' });
                         setInfoFileProgress(0);
                         setContentData({...contentData, chapters: null})
