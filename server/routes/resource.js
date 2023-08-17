@@ -164,6 +164,36 @@ module.exports = (app) => {
         data.thumbnail_url
       );
 
+      //video chapter
+      if (data.type === 'video') {
+        let chapters = [];
+        const chapter = await query.get_video_chapter_list(
+            data.id
+        );
+        for (let i = 0; i < chapter.rows.length; i++) {
+            const keywords = await query.get_video_chapter_keywords(
+                chapter.rows[i].id
+            );
+            if (chapter.rows[i].thumbnail_url !== null) {
+                chapter.rows[i].thumbnail_url =
+                await storage.convertResourceAddress(
+                    chapter.rows[i].thumbnail_url
+                );
+            }
+            chapters.push({
+                id: chapter.rows[i].id,
+                timestamp: chapter.rows[i].time,
+                title: chapter.rows[i].title,
+                description: chapter.rows[i].description,
+                info: {
+                    keywords: keywords.rows.map((row) => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url,
+                },
+            });
+        }
+        data.chapters = chapters;
+      }
+
       logger.info(`Resource detail requested: ${req.query.id}`);
       return res.status(200).send({
         is_success: true,

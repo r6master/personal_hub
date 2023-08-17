@@ -119,65 +119,36 @@ module.exports = (app) => {
           }
           
     
-        await Promise.all(
+          await Promise.all(
             content_list.rows.map(async (element) => {
-                element.title = Buffer.from(element.title, 'utf-8').toString();
-        
-                element.thumbnail_url = await storage.convertResourceAddress(
-                    element.thumbnail_url
-                );
-        
-                if (element.url) {
-                    element.extension = getExtension(element.url);
-                }
-        
-                element.url = await storage.convertResourceAddress(element.url);
-        
-                if (element.profile_url !== null) {
-                    element.profile_url = await storage.convertResourceAddress(
-                        element.profile_url
-                    );
-                }
-        
-                if (first_name + last_name === 'appstore') {
-                    content_list.rows = content_list.rows.filter(
-                        (element) => element.privacy_level === 'COMPANY'
-                    );
-                }
-
-                if (element.type === 'video') {
-                    let chapters = [];
-                    const chapter = await query.get_video_chapter_list(
-                        element.id
-                    );
-                    for (let i = 0; i < chapter.rows.length; i++) {
-                        const keywords = await query.get_video_chapter_keywords(
-                            chapter.rows[i].id
-                        );
-                        if (chapter.rows[i].thumbnail_url !== null) {
-                            chapter.rows[i].thumbnail_url =
-                            await storage.convertResourceAddress(
-                                chapter.rows[i].thumbnail_url
-                            );
-                        }
-                        chapters.push({
-                            id: chapter.rows[i].id,
-                            timestamp: chapter.rows[i].time,
-                            title: chapter.rows[i].title,
-                            description: chapter.rows[i].description,
-                            info: {
-                                keywords: keywords.rows.map((row) => row.keyword),
-                                thumbnail_url: chapter.rows[i].thumbnail_url,
-                            },
-                        });
-                    }
-                    element.chapters = chapters;
-                }
-            })
-        );
+              element.title = Buffer.from(element.title, 'utf-8').toString();
     
-        logger.info('Content list requested');
-        return res.status(200).send({
+              element.thumbnail_url = await storage.convertResourceAddress(
+                element.thumbnail_url
+              );
+    
+              if (element.url) {
+                element.extension = getExtension(element.url);
+              }
+    
+              element.url = await storage.convertResourceAddress(element.url);
+    
+              if (element.profile_url !== null) {
+                element.profile_url = await storage.convertResourceAddress(
+                  element.profile_url
+                );
+              }
+            })
+          );
+    
+          if (first_name + last_name === 'appstore') {
+            content_list.rows = content_list.rows.filter(
+              (element) => element.privacy_level === 'COMPANY'
+            );
+          }
+    
+          logger.info('Content list requested');
+          return res.status(200).send({
             is_success: true,
             result: {
               page: parseInt(page),
