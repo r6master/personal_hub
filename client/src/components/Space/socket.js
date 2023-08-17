@@ -25,6 +25,7 @@ import {
     swapWindow,
     removeWindow,
     removeWindowContent,
+    setScreenLoadingStatus
 } from '../../actions';
 import * as types from './type';
 
@@ -121,7 +122,7 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-
+            dispatch(setScreenLoadingStatus(true));
             dispatch(updateSpaceContent({ ...content }));
 
             const target_window = store.getState().space.space_option?.window_info?.target_window;

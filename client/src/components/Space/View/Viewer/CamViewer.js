@@ -5,9 +5,14 @@ import { isMobile } from 'react-device-detect';
 import { notifyActivateContent, notifyCloseContent, notifyOpenContent } from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
-import { updateSpaceTempNote, setSpaceActivatedContent } from '../../../../actions';
+import {
+    updateSpaceTempNote,
+    setSpaceActivatedContent,
+    setScreenLoadingStatus,
+} from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import ScreenLoader from '../../../Common/ETC/ScreenLoader';
 
 const CamViewer = props => {
     const {
@@ -57,6 +62,7 @@ const CamViewer = props => {
                     fit: 'revert',
                     mirror: false,
                 });
+                dispatch(setScreenLoadingStatus(false));
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
                         const windowContentIndex = findWindowContentIndex(
@@ -210,11 +216,14 @@ const CamViewer = props => {
     };
 
     return (
-        <div
-            className="CamViewer"
-            id={`${content.info.type}_${content.open_by.id}`}
-            ref={ref}
-        ></div>
+        <>
+            {space.status.is_screen_loading && <ScreenLoader />}
+            <div
+                className="CamViewer"
+                id={`${content.info.type}_${content.open_by.id}`}
+                ref={ref}
+            ></div>
+        </>
     );
 };
 

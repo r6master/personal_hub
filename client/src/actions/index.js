@@ -2151,6 +2151,11 @@ export const setSpaceContentIsFollow = (id, is_follow) => ({
     },
 });
 
+export const setScreenLoadingStatus = isScreenLoading => ({
+    type: types.SET_SCREEN_LOADING_STATUS,
+    payload: isScreenLoading,
+});
+
 export const setSocketConnectionStatus = isSocektConnection => ({
     type: types.SET_SOCKET_CONNECTION_STATUS,
     payload: isSocektConnection,
