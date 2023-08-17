@@ -129,9 +129,12 @@ const spaceContentOpen = async (space_id, user_id, data, target_window) => {
       'window_info'
     );
 
+    let target_window = space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0;
+    let active_window = space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0;
+
     let windowInfoOption = {
-      target_window: space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0,
-      active_window: space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0,
+      target_window: target_window,
+      active_window: active_window,
       windows: {
         ...space_option.rows[0]?.data.windows,
         [target_window]: {
