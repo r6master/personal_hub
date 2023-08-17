@@ -22,7 +22,7 @@ import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
-import ContentCUModal from './ContentCUModal';
+import ContentUpdateModal from './ContentUpdateModal';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import axios from 'axios';
 
@@ -595,7 +595,7 @@ const Contents = props => {
                     setContentUpdateStatus={setContentUpdateStatus}
                 />
                 {isContentUploadModal ? (
-                    <ContentCUModal
+                    <ContentUpdateModal
                         isOpen={isContentUploadModal}
                         onClose={() => setIsContentUploadModal(false)}
                         onConfirm={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
@@ -606,7 +606,7 @@ const Contents = props => {
                     />
                 ) : null}
                 {contentUpdateStatus.isOpen ? (
-                    <ContentCUModal 
+                    <ContentUpdateModal 
                         isOpen={contentUpdateStatus.isOpen}
                         onClose={() => setContentUpdateStatus({...contentUpdateStatus, isOpen: false})}
                         onConfirm={(values) => {onUpdateContent(values); setIsUploadDisabled(true)}}

@@ -31,7 +31,7 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 const isCustom = true;
 
-const ContentBaseModal = props => {
+const ContentUpdateModal = props => {
     const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateID } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
@@ -1135,4 +1135,4 @@ const ContentBaseModal = props => {
     );
 };
 
-export default ContentBaseModal;
+export default ContentUpdateModal;
