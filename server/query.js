@@ -4564,7 +4564,7 @@ const query = {
               $3 as creator_id,
               now() as time_created,
               $4 as company_id,
-              $5 as privacy_level,
+              $5 as privacy_level
         FROM   content_type AS CT 
         WHERE CT.name = 'bundle'
       RETURNING id
@@ -4588,7 +4588,7 @@ const query = {
       update bundle_content as bc
       set title = $2,
       description = $3,
-      privacy_level = $4,
+      privacy_level = $4
       where id = $1
       returning id, thumbnail_url
       `,
