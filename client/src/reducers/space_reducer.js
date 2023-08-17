@@ -43,11 +43,13 @@ import {
     WINDOW_SWAP,
     WINDOW_ACTIVATE,
     WINDOW_REMOVE,
-    WINDOW_CONTENT_REMOVE
+    WINDOW_CONTENT_REMOVE,
+    SET_SCREEN_LOADING_STATUS
 } from '../actions/types';
 
 const INITIAL_STATE = {
     status: {
+        is_screen_loading: false,
         is_socket_connection: false,
         is_agora_connection: false,
     },
@@ -164,6 +166,16 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
+        case SET_SCREEN_LOADING_STATUS: {
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_screen_loading: payload,
+                },
+            };
+        }
+
         case SET_SOCKET_CONNECTION_STATUS: {
             return {
                 ...state,

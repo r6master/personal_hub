@@ -351,6 +351,7 @@ export const SET_SPACE_CONTENT_IS_FOLLOW = 'SET_SPACE_CONTENT_IS_FOLLOW';
 export const RESET_SPACE_SELECTED_NOTE = 'RESET_SPACE_SELECTED_NOTE';
 export const SET_SOCKET_CONNECTION_STATUS = 'set_socket_connection_status';
 export const SET_AGORA_CONNECTION_STATUS = 'set_agora_connection_status';
+export const SET_SCREEN_LOADING_STATUS = 'SET_SCREEN_LOADING_STATUS';
 
 //window info
 export const WINDOW_ADD = 'WINDOW_ADD';
