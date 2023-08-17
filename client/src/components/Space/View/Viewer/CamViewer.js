@@ -12,7 +12,7 @@ import {
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
-import ScreenLoader from '../../../Common/ETC/ScreenLoader';
+import PageLoading from '../../../Common/ETC/PageLoading';
 
 const CamViewer = props => {
     const {
@@ -217,7 +217,7 @@ const CamViewer = props => {
 
     return (
         <>
-            {space.status.is_screen_loading && <ScreenLoader />}
+            {space.status.is_screen_loading && <PageLoading />}
             <div
                 className="CamViewer"
                 id={`${content.info.type}_${content.open_by.id}`}
