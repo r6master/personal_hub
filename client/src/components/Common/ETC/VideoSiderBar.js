@@ -7,14 +7,15 @@ const VideoSiderBarStyle = styled(Slider)(({ props }) => ({
     color: '#FFFFFF',
     width: '100%',
     height: 4,
-    zIndex: '0',
+    zIndex: 2,
     '& .MuiSlider-track': {
         border: 'none',
+        backgroundColor: '#ff2d55',
     },
     '& .MuiSlider-thumb': {
         height: 12,
         width: 12,
-        backgroundColor: '#fff',
+        backgroundColor: '#ff2d55',
         boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.25)',
         visibility: props.isVideoHover === true ? 'visible' : 'hidden',
         '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
