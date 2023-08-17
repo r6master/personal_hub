@@ -26,9 +26,9 @@ function ChevronDownSmall(props) {
             <path
                 d="M5.16675 6.66699L8.50008 10.0003L11.8334 6.66699"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
