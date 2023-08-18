@@ -411,6 +411,7 @@ const ContentUpdateModal = props => {
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
         setIsChapterDisabled(false);
+        setInputDisabled(false);
     };
 
     const handleParseJsonFile = async event => {
@@ -493,6 +494,7 @@ const ContentUpdateModal = props => {
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                     setIsUploadDisabled(false);
                     setIsChapterDisabled(false);
+                    setInputDisabled(false);
                     setErrorMessage('');
                     event.target.value = '';
                 }, 300);
@@ -502,6 +504,7 @@ const ContentUpdateModal = props => {
                 // setNotificationStatus({ open: true, success: false, text: 'Error!' });
                 setIsUploadDisabled(false);
                 setIsChapterDisabled(false);
+                setInputDisabled(false);
                 event.target.value = '';
             }
         } catch (e) {
@@ -517,6 +520,7 @@ const ContentUpdateModal = props => {
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
         setIsChapterDisabled(false);
+        setInputDisabled(false);
         setErrorMessage('');
     };
 
@@ -575,7 +579,24 @@ const ContentUpdateModal = props => {
         });
     };
 
+    const checkValid = () => {
+        let required = ['title', 'privacy_level'];
+        for (let el of required) {
+            if (!contentData[el]) {
+                setErrorMessage(`${el} is required.`);
+                return false;
+            }
+        }
+        if (contentData.privacy_level === groupPrivacyLevel.id && ((!contentData.groups || contentData.groups?.length === 0) && contentData.is_empty_group == true)) {
+            setErrorMessage('You must select at least one group for this resource');
+            return false;
+        }
+        return true;
+    }
+
     const handleUpload = () => {
+        let isValid = checkValid();
+        if (!isValid) return;
         if (contentData.type === 'image') return uploadImg();
         if (isJsonValid === false) {
             setIsValidConfirmOpen(true);
@@ -862,6 +883,7 @@ const ContentUpdateModal = props => {
                     onChange={(e) => {
                         setIsUploadDisabled(true);
                         setIsChapterDisabled(true);
+                        setInputDisabled(true);
                         handleParseJsonFile(e);
                     }}
                 />
@@ -1058,8 +1080,8 @@ const ContentUpdateModal = props => {
     };
 
     const renderActionContent = (
-        <div className="ContentCUActionContainer">
-            <div className="ContentCUError">{errorMessage}</div>
+        <div className="ContentUpdateActionContainer">
+            <div className="ContentUpdateError">{errorMessage}</div>
             <ButtonFrame
                 onClick={handleUpload}
                 text={confirmButtonText}
@@ -1071,7 +1093,7 @@ const ContentUpdateModal = props => {
     );
     
     const renderUploadModalContent = (
-        <div className="ContentCUModal">
+        <div className="ContentUpdateModal">
         {fileName ? (
             <div className="InfoBox">{renderFileInfo}</div>
         ) : (
@@ -1090,7 +1112,7 @@ const ContentUpdateModal = props => {
     )
 
     const renderUpdateModalContent = (
-        <div className="ContentCUModal">
+        <div className="ContentUpdateModal">
             <div>
                 <div className="ChapterFileBox">
                     <div>
@@ -1139,7 +1161,7 @@ const ContentUpdateModal = props => {
                 title="Notice"
                 message="This is not a valid information file. This file will be uploaded as a video file without chapters. Is this Okay?"
                 onCancel={() => setIsValidConfirmOpen(false)}
-                onConfirm={() => onConfirm(contentData)}
+                onConfirm={handleUpload}
                 confirmButtonText="Upload"
                 isBackDrop={true}
             />

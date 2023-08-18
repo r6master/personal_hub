@@ -755,7 +755,7 @@
 /* End Rename Modal */
 
 /*Upload Content Modal*/
-.ContentCUModal {
+.ContentUpdateModal {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -764,14 +764,14 @@
     gap: 2rem;
 }
 
-.ContentCUActionContainer {
+.ContentUpdateActionContainer {
     width: 100%;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
 
-    .ContentCUError {
+    .ContentUpdateError {
         color: #ff6565;
         white-space: nowrap;
     }

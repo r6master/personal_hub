@@ -51,7 +51,6 @@ const CreateBundleContentModal = props => {
 
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
-    const [updateValues, setUpdateValues] = React.useState(null);
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const viewportNode = document.getElementsByClassName('ContentsModalFrame')[0]; // drag and drop parent container 에서 transform 사용하는 곳
 
@@ -70,7 +69,6 @@ const CreateBundleContentModal = props => {
                     is_empty_group : result.attributes ? false : true,
                 });
                 setThumbnailSrc(result.thumbnail_url);
-                setUpdateValues(result);
                 if (currentUser && currentUser.assigned_groups.length > 0) {
                     let group = createTreeNodes(currentUser.assigned_groups, null);
                     setGroupsTreeData(group);
@@ -486,7 +484,7 @@ const CreateBundleContentModal = props => {
             </div>
             <div className="BoxFrame">
                 <label className="Body2 Title" htmlFor="title">
-                    Name
+                    Title
                 </label>
                 <input
                     type="text"
@@ -533,7 +531,28 @@ const CreateBundleContentModal = props => {
         </div>
     );
 
+    const checkValid = () => {
+        let required = ['title', 'privacy_level', 'sub_contents'];
+        for (let el of required) {
+            if (!values[el]) {
+                setErrorMessage(`${el} is required.`);
+                return false;
+            }
+        }
+        if (!Object.keys(values.sub_contents).length) {
+            setErrorMessage('You must select at least one content for this bundle');
+            return false;
+        }
+        if (values.privacy_level.type === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
+            setErrorMessage('You must select at least one group for this bundle');
+            return false;
+        }
+        return true;
+    }
+
     const handleCreateBundleContent = () => {
+        let isValid = checkValid();
+        if (!isValid) return;
         onConfirm(values);
     };
 
@@ -565,17 +584,20 @@ const CreateBundleContentModal = props => {
     );
 
     const renderActionContent = (
-        <ButtonFrame
-            onClick={handleCreateBundleContent}
-            text={'Upload'}
-            disabled={isUploadBundleDisabled}
-        />
+        <div className="ContentUpdateActionContainer">
+            <div className="ContentUpdateError">{errorMessage}</div>
+            <ButtonFrame
+                onClick={handleCreateBundleContent}
+                text={updateID ? 'Update' : 'Upload'}
+                disabled={isUploadBundleDisabled}
+            />
+        </div>
     );
 
     return (
         <>
             <BaseFrameModal
-                title={'Create Bundle'}
+                title={updateID ? 'Update Bundle' : 'Create Bundle'}
                 contents={renderContents}
                 isOpen={isOpen}
                 isRightClose={true}

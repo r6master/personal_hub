@@ -205,14 +205,6 @@ const Contents = props => {
 
     const onUploadBundle = async values => {
         try {
-            if (values.privacy_level.type === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
             const request = await axios.post(
                 '/api/bundle_resource',
                 {
@@ -248,15 +240,6 @@ const Contents = props => {
 
     const onUpdateBundle = async values => {
         try {
-            if (values.privacy_level.type === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
-
             const request = await axios.put(
                 '/api/bundle_resource',
                 {
@@ -301,14 +284,6 @@ const Contents = props => {
         let contentID;
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
             const DBrequest = await axios.post(
                 '/api/resource',
                 {
@@ -438,15 +413,6 @@ const Contents = props => {
 
     const onUpdateContent = async values => {
         try {
-            if (values.privacy_level === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
-
             let formData = new FormData();
             formData.append('thumbnailFile', values.thumbnail_file);
 
