@@ -677,7 +677,7 @@
     height: auto;
     justify-content: flex-end;
     align-items: center;
-    padding: 0 32px 32px 32px;
+    padding: 0 45px 32px;
 }
 
 .ContentsModalTitle label {
@@ -755,7 +755,7 @@
 /* End Rename Modal */
 
 /*Upload Content Modal*/
-.UploadContentModal {
+.ContentUpdateModal {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -764,6 +764,18 @@
     gap: 2rem;
 }
 
+.ContentUpdateActionContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    .ContentUpdateError {
+        color: #ff6565;
+        white-space: nowrap;
+    }
+}
 
 .SelectFileBox {
     display: flex;
@@ -849,6 +861,16 @@
     display: flex;
     margin-left: auto;
     cursor: pointer;
+}
+
+.ChapterFileBox {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    gap: .5rem;
 }
 
 .InfoBox {
@@ -953,6 +975,9 @@
 .ThumbnailBox .ThumbnailNone {
     width: 200px;
     height: 112.5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .ThumbnailBox .ThumbnailImg .DeleteThumbnailButton {
@@ -1008,11 +1033,10 @@
 
 .AddInformationFileLayout {
     box-sizing: border-box;
-    width: 216px;
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 11px 16px;
+    padding: 8px 16px;
     background: #FFFFFF;
 }
 
@@ -1021,11 +1045,15 @@
     flex-direction: row;
     gap: 16px;
     align-items: center;
-    width: 216px;
 
     color: #000000;
     white-space: nowrap;
     cursor: pointer;
+}
+
+.AddInformationFileLayout .InfoButtonDisabled {
+    color: #B8BEC5;
+    cursor: default;
 }
 
 
@@ -1156,12 +1184,6 @@
     height: 100%;
     padding: 0px 45px 32px;
     gap: 32px;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-}
-
-.CreateBundleFrame::-webkit-scrollbar {
-    display: none;
 }
 
 /* @media (max-height: 900px) {
@@ -1197,6 +1219,15 @@
     align-items: flex-start;
     padding: 0px;
     gap: 8px;
+
+    .DraggingItem {
+        background: rgb(235,235,235);
+        cursor: move;
+    }
+
+    .DefaultItem {
+        background: #FFFFFF;
+    }
 }
 
 .CreateBundleFrame .AddContentBox .SelectContentListItem {
@@ -1207,12 +1238,20 @@
     align-items: center;
     padding: 12px 16px 12px 8px;
     gap: 16px;
-    background: #FFFFFF;
 
     border: 1px solid #E6E6E6;
     border-radius: 4px 4px 0px 0px;
 
     cursor: pointer;
+
+    .IconContainer {
+        display: flex;
+        flex-direction: row;
+
+        .DragIcon {
+            cursor: move;
+        }
+    }
 }
 
 .CreateBundleFrame .AddContentBox .SelectContentListItem .ContentOn {
@@ -1253,7 +1292,7 @@
 }
 
 .SelectContentListItem .SelectContentInfo .SelectContentTitleBox .SelectContentTitle {
-    width: 458px;
+    width: 434px;
 }
 
 .CreateBundleFrame .AddContentBox .Extension {

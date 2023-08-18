@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../Style/Contents.css';
 // import Refresh from '../../Common/Icon/Refresh';
-import CreateBundleContentModal from './CreateBundleContentModal';
+import BundleContentUpdateModal from './BundleContentUpdateModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
@@ -22,7 +22,7 @@ import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
-import ContentUploadModal from './ContentUploadModal';
+import ContentUpdateModal from './ContentUpdateModal';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import axios from 'axios';
 
@@ -58,6 +58,7 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, isBundleOpen : false, contentID: null});
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
@@ -203,43 +204,86 @@ const Contents = props => {
     };
 
     const onUploadBundle = async values => {
-        const request = await axios.post(
-            '/api/bundle_resource',
-            {
-                ...values,
-                sub_resource: values.sub_contents,
-                privacy_level: values.privacy_level.type,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        setIsCreateBundleModal(!isCreateBundleModal);
-        if (is_success) {
+        try {
+            const request = await axios.post(
+                '/api/bundle_resource',
+                {
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success } = request.data;
+            setIsCreateBundleModal(!isCreateBundleModal);
+            if (is_success) {
+                setNotificationStatus({
+                    success: true,
+                    open: true,
+                    text: 'Uploaded!',
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
+            }
+            setIsUploadDisabled(false);
+        } catch (e) {
             setNotificationStatus({
-                success: true,
+                ...notificationStatus,
                 open: true,
-                text: 'Uploaded!',
+                success: false,
+                failText: `${e.message}`,
             });
-            if (contents.page.currentPage === 0) onSearchContents();
-            else dispatch(setContentsPage(0));
-        } else {
-            setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
-        setIsUploadDisabled(false);
     };
+
+    const onUpdateBundle = async values => {
+        try {
+            const request = await axios.put(
+                '/api/bundle_resource',
+                {
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, message } = request.data;
+            if (is_success) {
+                setNotificationStatus({
+                    success: true,
+                    open: true,
+                    text: 'Updated!',
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Update failed' });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false});
+            setIsDetailDrawerOpen(false);
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
 
     const onUploadContent = async values => {
         let contentID;
         try {
             let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
             const DBrequest = await axios.post(
                 '/api/resource',
                 {
@@ -367,6 +411,70 @@ const Contents = props => {
         }
     };
 
+    const onUpdateContent = async values => {
+        try {
+            let formData = new FormData();
+            formData.append('thumbnailFile', values.thumbnail_file);
+
+            const data = {
+                title: values.title,
+                description: values.description,
+                time_updated: new Date().toUTCString(),
+                privacy_level: values.privacy_level,
+                id: values.id,
+                type: values.type,
+                chapters: values.chapters,
+                is_edit_thumbnail: values.is_edit_thumbnail, 
+                is_edit_chapters: values.is_edit_chapters,
+                groups : values.groups,
+            }
+
+            formData.append('data', JSON.stringify(data));
+            formData.append('id', values.id);
+            formData.append('type', values.type);
+
+            const request = await axios.put('/api/resource', formData,
+            await checkTokenExpire());
+
+            const { is_success, result, message } = request.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Resource could not be updated',
+                    success: false,
+                });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Updated!',
+                    success: true,
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isOpen: false});
+            setIsDetailDrawerOpen(false);
+
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
+
     // redux 의 bundle 컨텐츠에는 sub_resource 들이 없음
     const handleContentItemClick = async data => {
         if (selectedRow === data.id) return;
@@ -378,6 +486,7 @@ const Contents = props => {
             let { is_success, result } = request.data;
             if (is_success) {
                 item = result;
+                attributes = result.attributes;
             }
         } else {
             const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
@@ -508,22 +617,46 @@ const Contents = props => {
                     onSearchContents={onSearchContents}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
                     isDetailDrawerOpen={isDetailDrawerOpen}
+                    setContentUpdateStatus={setContentUpdateStatus}
                 />
                 {isContentUploadModal ? (
-                    <ContentUploadModal
+                    <ContentUpdateModal
                         isOpen={isContentUploadModal}
-                        onClose={() => setIsContentUploadModal(false)}
-                        onUploadContent={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
+                        onClose={() => {setIsContentUploadModal(false); setIsUploadDisabled(false);}}
+                        onConfirm={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
+                        title="Upload Content"
+                        confirmButtonText="Upload"
                     />
                 ) : null}
-               <CreateBundleContentModal
+                {contentUpdateStatus.isOpen ? (
+                    <ContentUpdateModal 
+                        isOpen={contentUpdateStatus.isOpen}
+                        onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isOpen: false}); setIsUploadDisabled(false);}}
+                        onConfirm={(values) => {onUpdateContent(values); setIsUploadDisabled(true)}}
+                        privacyLevelItemList={privacyLevel}
+                        setNotificationStatus={setNotificationStatus}
+                        title="Update Content"
+                        confirmButtonText="Update"
+                        updateID={contentUpdateStatus.contentID}
+                    />
+                ) : null}
+                <BundleContentUpdateModal
                     isOpen={isCreateBundleModal}
-                    onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
+                    onClose={() => {setIsCreateBundleModal(!isCreateBundleModal); setIsUploadDisabled(false);}}
                     privacyLevelItemList={privacyLevel}
-                    onUploadBundle={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
+                    onConfirm={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
+                {contentUpdateStatus.isBundleOpen ? (
+                        <BundleContentUpdateModal
+                            isOpen={contentUpdateStatus.isBundleOpen}
+                            onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
+                            privacyLevelItemList={privacyLevel}
+                            onConfirm={(values) => {onUpdateBundle(values); setIsUploadDisabled(true)}}
+                            updateID={contentUpdateStatus.contentID}
+                    />
+                ) : null}
             </div>
             {contents.content && isDetailDrawerOpen !== null ? (
                 <div

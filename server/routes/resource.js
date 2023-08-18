@@ -164,6 +164,36 @@ module.exports = (app) => {
         data.thumbnail_url
       );
 
+      //video chapter
+      if (data.type === 'video') {
+        let chapters = [];
+        const chapter = await query.get_video_chapter_list(
+            data.id
+        );
+        for (let i = 0; i < chapter.rows.length; i++) {
+            const keywords = await query.get_video_chapter_keywords(
+                chapter.rows[i].id
+            );
+            if (chapter.rows[i].thumbnail_url !== null) {
+                chapter.rows[i].thumbnail_url =
+                await storage.convertResourceAddress(
+                    chapter.rows[i].thumbnail_url
+                );
+            }
+            chapters.push({
+                id: chapter.rows[i].id,
+                timestamp: chapter.rows[i].time,
+                title: chapter.rows[i].title,
+                description: chapter.rows[i].description,
+                info: {
+                    keywords: keywords.rows.map((row) => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url,
+                },
+            });
+        }
+        data.chapters = chapters;
+      }
+
       logger.info(`Resource detail requested: ${req.query.id}`);
       return res.status(200).send({
         is_success: true,
@@ -222,34 +252,142 @@ module.exports = (app) => {
   });
 
   app.put('/api/resource', AUTHENTICATE, async (req, res) => {
-    try {
-      const { title, description, time_updated, privacy_level, id, type } =
-        req.body;
+    const form = formidable({
+      multiples: true,
+      maxFileSize: 1024 * 1024 * 1024 * 1024,
+    });
+    form.parse(req, async (err, fields, files) => {
+      try {
+        if (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err,
+            });
+        }
+        const { title, description, time_updated, privacy_level, id, type, chapters, is_edit_thumbnail, is_edit_chapters, groups } = 
+            JSON.parse(fields.data);
 
-      // 2. update data
-      const data = {
-        title,
-        description,
-        time_updated,
-        privacy_level,
-        id,
-      };
+        // 2. update data
+        const data = {
+            title,
+            description,
+            time_updated,
+            privacy_level,
+            id,
+        };
 
-      const resource = await query.modify_resource(data);
+        const resource = await query.modify_resource(data);
 
-      logger.info(`Resource modified: ${req.body.id}`);
-      return res.status(201).send({
-        is_success: true,
-        result: resource.rows[0].id,
-        message: 'Content has been modified',
-      });
-    } catch (err) {
-      logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
-      return res.status(200).send({
-        is_success: false,
-        message: err.message,
-      });
-    }
+        if (is_edit_thumbnail) {
+            let name = resource.rows[0].thumbnail_name;
+            if (name) {
+                let thumbnail_url = await storage.convertResourceAddress(
+                    `${type}/${id}/${name}`
+                );
+            if (thumbnail_url) await storage.deleteFile(thumbnail_url);
+            }
+            let thumbnail_name = null;
+            if (files.thumbnailFile) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    fields.type,
+                    files.thumbnailFile,
+                    fields.id,
+                    null,
+                    true,
+                    true
+                );
+            await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_name = extractedThumbnailFile.fileName;
+            }
+            await query.update_content_thumbnail_name(
+                resource.rows[0].id,
+                thumbnail_name
+            );
+        }
+
+        if (type == 'video' && is_edit_chapters) {
+            await query.delete_video_chapter(resource.rows[0].id);
+            if (chapters) {
+                await Promise.all(
+                    chapters.map(async (element) => {
+                        if (!element.timestamp ||
+                            !moment(element.timestamp, 'HH:mm:ss', true).isValid()) {
+                                return res.status(200).send({
+                                    is_success: false,
+                                    message: 'There is no timestamp value',
+                                });
+                            }
+                        const chapter = await query.insert_video_chapter(
+                            resource.rows[0].id,
+                            element.timestamp,
+                            element.title,
+                            element.description,
+                            null
+                        );
+
+                        // 2. upload thumbnail
+                        let thumbnail_url = null;
+                        if (element.thumbnail_file) {
+                          const extractedThumbnailFile = storage.extractPathData(
+                            type,
+                            element.thumbnail_file,
+                            resource.rows[0].id,
+                            null,
+                            true
+                          );
+          
+                          await storage.uploadFile({
+                            data: extractedThumbnailFile.data,
+                            fileName: chapter.rows[0].id + '.png',
+                            folder: extractedThumbnailFile.folder,
+                            uuid: resource.rows[0].id,
+                          });
+                          thumbnail_url = `${extractedThumbnailFile.folder}/${
+                            extractedThumbnailFile.uuid
+                          }/${chapter.rows[0].id + '.png'}`;
+          
+                          await query.update_video_chapter_thumbnail(
+                            thumbnail_url,
+                            chapter.rows[0].id
+                          );
+                        }
+                        if (element.info.keywords) {
+                          await Promise.all(
+                            element.info.keywords.map(async (element) => {
+                              await query.insert_chapter_keyword(
+                                null,
+                                chapter.rows[0].id,
+                                element
+                              );
+                            })
+                          );
+                        }
+                    })
+                )
+            }
+        }
+
+        if (groups) {
+            await query.delete_resource_group(resource.rows[0].id);
+            for (const gr_id of groups) {
+              await query.create_resource_group(resource.rows[0].id, gr_id);
+            }
+          }
+
+        logger.info(`Resource modified: ${resource.rows[0].id}`);
+        return res.status(201).send({
+          is_success: true,
+          result: resource.rows[0].id,
+          message: "Content has been modified",
+        });
+      } catch (err) {
+        logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
+        return res.status(200).send({
+          is_success: false,
+          message: err.message,
+        });
+      }
+    });
   });
 
   app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
@@ -294,7 +432,6 @@ module.exports = (app) => {
       title,
       description,
       privacy_level,
-      version,
       thumbnail,
       groups
     } = req.body;
@@ -305,7 +442,6 @@ module.exports = (app) => {
         id,
         company_id,
         privacy_level,
-        version
       );
 
       // 1. upload thumbnail
@@ -364,7 +500,6 @@ module.exports = (app) => {
       title,
       description,
       privacy_level,
-      version,
       thumbnail,
       is_edit_thumbnail,
       is_edit_sub_content,
@@ -376,7 +511,6 @@ module.exports = (app) => {
         title,
         description,
         privacy_level,
-        version
       );
 
       if (is_edit_thumbnail) {
@@ -403,8 +537,13 @@ module.exports = (app) => {
       if (is_edit_sub_content) {
         await query.delete_sub_content(id);
         await Promise.all(
-          sub_resource.map(async (element) => {
-            await query.insert_sub_content(id, element.id, element.description);
+          Object.keys(sub_resource).map(async (key) => {
+            await query.insert_sub_content(
+                bundle_content.rows[0].id,
+                sub_resource[key].id,
+                sub_resource[key].description,
+                key
+              );
           })
         );
       }

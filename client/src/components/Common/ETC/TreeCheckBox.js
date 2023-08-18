@@ -50,14 +50,15 @@ function StyledTreeItem(props) {
 
     let result = [];
     if (isCheck) {
-        result.push(<CheckBoxIcon size={20} />);
+        result.push(<CheckBoxIcon size={20}  key={id} />);
     } else if (isIndeterminate) {
-        result.push(<IndeterminateStatesCheckBoxIcon size={18} />);
+        result.push(<IndeterminateStatesCheckBoxIcon size={18}  key={id} />);
     } else {
         result.push(
             <EmptyCheckBoxIcon
                 size={16}
                 color={isCheckSiblingMode && isDisabled ? '#B2B2B2' : '#3E7BFA'}
+                key={id}
             />,
         );
     }
@@ -76,13 +77,13 @@ function StyledTreeItem(props) {
                     >
                         {result}
                     </button>
-                    <lable
+                    <label
                         className={
                             isCheckSiblingMode && isDisabled ? 'InputText Disabled' : 'InputText'
                         }
                     >
                         {title}
-                    </lable>
+                    </label>
                 </div>
             }
             {...other}
@@ -93,14 +94,51 @@ function StyledTreeItem(props) {
 StyledTreeItem.propTypes = {
     bgColor: PropTypes.string,
     color: PropTypes.string,
-    labelIcon: PropTypes.elementType.isRequired,
     labelInfo: PropTypes.string,
-    labelText: PropTypes.string.isRequired,
 };
 
 export default function GmailTreeView(props) {
-    const { data, isCheckSiblingMode, onChange } = props;
+    const { data, isCheckSiblingMode, onChange, checkedGroup } = props;
     const [values, setChecked] = React.useState({});
+
+    // 기존에 체크해야하는 항목이 있다면 
+    React.useEffect(() => {
+        if (checkedGroup?.length == 0) return;
+        let result = {};
+        let searchList = getTreeList(data, 0);
+        for (let id of checkedGroup) {
+            result = {
+                ...result,
+                [id] : { isCheck: true }
+            }
+            const parentList = getParentList(searchList, id);
+            // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
+            if (parentList) {
+                for (let i of parentList) {
+                    let checkCount = (result[i.key] && result[i.key].checkCount) ? result[i.key].checkCount + 1 : 1;
+                    checkCount = checkCount > i.children.length ? i.children.length : checkCount;
+                    let isIndeterminate = false;
+                    let isParentCheck = false;
+                    if (checkCount !== 0 && checkCount !== i.children.length) {
+                        isIndeterminate = true;
+                    }
+                    if (checkCount !== 0 && checkCount == i.children.length) {
+                        isParentCheck = true;
+                    }
+                    result = {
+                        ...result,
+                        [i.key] : {
+                            ...i,
+                            checkCount : checkCount,
+                            isIndeterminate : isIndeterminate,
+                            isCheck: isParentCheck
+                        }
+                    }
+                }
+            }
+        }
+        setChecked({...values, ...result})
+    }, [data, checkedGroup]);
 
     const handleClickCheckBox = (e, id) => {
         if (e) e.stopPropagation();
@@ -180,6 +218,7 @@ export default function GmailTreeView(props) {
 
         let item = [];
         for (let key of Object.keys(result)) {
+            if (result[key].isCheck == false) continue;
             item.push(key);
         }
         onChange(item);
@@ -222,12 +261,13 @@ export default function GmailTreeView(props) {
     const getChildList = (list, findId) => {
         let result = [];
         let childItem = list.find(element => element.key === findId);
-
-        for (let item of childItem.children) {
-            result.push(item);
-            if (childItem.children && childItem.children.length > 0) {
-                let data = getChildList(list, item.key);
-                if (data) result = [...result, ...data];
+        if (childItem) {
+            for (let item of childItem.children) {
+                result.push(item);
+                if (childItem.children && childItem.children.length > 0) {
+                    let data = getChildList(list, item.key);
+                    if (data) result = [...result, ...data];
+                }
             }
         }
         return result;

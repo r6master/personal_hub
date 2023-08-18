@@ -1060,9 +1060,17 @@ const query = {
     pool.query('DELETE FROM space_contents WHERE resource_id = $1', [id]),
   modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
-      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
+      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id, thumbnail_name',
       [title, description, privacy_level, id]
     ),
+    update_content_thumbnail_name: (id, thumbnail_name) => {
+        return pool.query(
+          `
+          update resource set thumbnail_name = $2 where id=$1
+          `,
+          [id, thumbnail_name]
+        );
+      },
   get_group_list: (company_id) =>
     pool.query(
       `
@@ -4546,24 +4554,22 @@ const query = {
     creator_id,
     company_id,
     privacy_level,
-    version
   ) => {
     return pool.query(
       `
-      INSERT INTO bundle_content (type, title, description, creator_id, time_created, company_id, privacy_level, version)
+      INSERT INTO bundle_content (type, title, description, creator_id, time_created, company_id, privacy_level)
        SELECT CT.id as type,
               $1 as title,
               $2 as description,
               $3 as creator_id,
               now() as time_created,
               $4 as company_id,
-              $5 as privacy_level,
-              $6 as version
+              $5 as privacy_level
         FROM   content_type AS CT 
         WHERE CT.name = 'bundle'
       RETURNING id
       `,
-      [title, description, creator_id, company_id, privacy_level, version]
+      [title, description, creator_id, company_id, privacy_level]
     );
   },
 
@@ -4576,18 +4582,17 @@ const query = {
     );
   },
 
-  update_bundle_content: (id, title, description, privacy_level, version) => {
+  update_bundle_content: (id, title, description, privacy_level) => {
     return pool.query(
       `
       update bundle_content as bc
       set title = $2,
       description = $3,
-      privacy_level = $4,
-      version = $5
+      privacy_level = $4
       where id = $1
       returning id, thumbnail_url
       `,
-      [id, title, description, privacy_level, version]
+      [id, title, description, privacy_level]
     );
   },
 
@@ -4621,7 +4626,14 @@ const query = {
       [bundle_id]
     );
   },
-
+  delete_video_chapter: (resource_id) => {
+    return pool.query(
+      `
+      delete from chapter where resource_id = $1
+      `,
+      [resource_id]
+    );
+  },
   insert_video_chapter: (
     resource_id,
     time,

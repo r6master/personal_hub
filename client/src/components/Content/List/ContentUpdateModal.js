@@ -31,8 +31,8 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 const isCustom = true;
 
-const ContentUploadModal = props => {
-    const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
+const ContentUpdateModal = props => {
+    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateID } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -64,6 +64,7 @@ const ContentUploadModal = props => {
         name: '',
         size: '',
     });
+    const [isChapterDisabled, setIsChapterDisabled] = React.useState(false);
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
@@ -82,27 +83,84 @@ const ContentUploadModal = props => {
         title: '',
         blob: '',
         type: '',
-        version: 0.1,
         chapters: null,
+        is_edit_thumbnail: false,
+        is_edit_chapters: false,
+        is_empty_group: true,
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
+    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState('');
+    const [updateValues, setUpdateValues] = React.useState(null);
+    const [checkedGroupID, setCheckedGroupID] = React.useState([]);
 
     React.useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !updateID) {
             initModal();
         }
     }, [isOpen]);
 
+    React.useEffect(async () => {
+        if (updateID) {
+            const request = await axios.get(`/api/resource?id=${updateID}`, await checkTokenExpire());
+            let { is_success, result } = request.data;
+            if (is_success) {
+            let privacyLevelItem = privacyLevelItemList.find(el => el.name == result.privacy_level.toLowerCase());
+            setContentData({
+                ...contentData,
+                ...result,
+                privacy_level : privacyLevelItem.type,
+                privacy_level_description : privacyLevelItem.description,
+                is_empty_group: result.attributes ? false : true,
+            });
+            setFileName(result.title);
+            setThumbnailSrc(result.thumbnail_url);
+            setUpdateValues(result);
+            if (currentUser && currentUser.assigned_groups.length > 0) {
+                let group = createTreeNodes(currentUser.assigned_groups, null);
+                setGroupsTreeData(group);
+                // tree에 체크하기 위해, 현재 content 의 그룹들의 key 값을 중복 없이 checkedList 에 모두 추가
+                if (result.attributes) {
+                    let checkedList = new Set();
+                    for (let i = 0; i < result.attributes.length; i++) {
+                        let element = result.attributes[i].split('|');
+                        let target = group;
+                        for (let el of element) {
+                            let idx = target.findIndex(g => g.title == el);
+                            checkedList.add(target[idx].key);
+                            target = target[idx].children;
+                        }
+                    }
+                    setCheckedGroupID([...checkedList]);
+                }
+                
+            }
+        }
+        }
+    }, [updateID])
+
     React.useEffect(() => {
         const { privacy_level, title, size, type, blob } = contentData;
-        if (privacy_level && title && size && type) {
-            setIsUploadDisabled(false);
+        if (updateID) {
+            if (privacy_level && title && size && type) {
+                if (isUpdateInitialize && !isChapterDisabled) {
+                    setIsUploadDisabled(false);
+                } else {
+                    // 최초로 팝업창이 로드되었을 때는 변경사항이 없으므로 update 버튼 disabled 
+                    setIsUploadDisabled(true);
+                    setIsUpdateInitialize(true);
+                }
+            }
         } else {
-            setIsUploadDisabled(true);
+            if (privacy_level && title && size && type) {
+                setIsUploadDisabled(false);
+            } else {
+                setIsUploadDisabled(true);
+            }
         }
 
-        if (blob) {
+        if (blob || updateID) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -110,7 +168,7 @@ const ContentUploadModal = props => {
     }, [contentData]);
 
     React.useEffect(() => {
-        if (contentData.type !== '') {
+        if (contentData.type !== '' && !updateID) {
             setFileSelectDisabled(false);
             resetFileData();
         }
@@ -133,11 +191,11 @@ const ContentUploadModal = props => {
             updator_id: currentUserID,
             privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
             privacy_level_description: isCustom
-                ? privatePrivacyLevel?.description
-                : companyPrivacyLevel?.description,
+            ? privatePrivacyLevel?.description
+            : companyPrivacyLevel?.description,
             chapters: null,
         });
-
+        
         setIsJsonValid(true);
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
@@ -188,7 +246,6 @@ const ContentUploadModal = props => {
             title: '',
             blob: '',
             updator_id: '',
-            version: 0.1,
             chapters: null,
         });
 
@@ -235,6 +292,8 @@ const ContentUploadModal = props => {
                 return 'Image';
             case 'pdf':
                 return 'PDF';
+            case 'note':
+                return 'Note';
             default:
                 return 'Zip';
         }
@@ -244,11 +303,12 @@ const ContentUploadModal = props => {
         let result = [];
         for(let value of groupIds){
             let data = currentUser.assigned_groups.find(element=>element.id === value);
-            if(data) result.push(value);
+            if (data) result.push(value);
         }
         setContentData({
             ...contentData,
-            groups: result
+            groups: result,
+            is_empty_group : result.length === 0 ? true : false,
         })
     }
 
@@ -350,17 +410,14 @@ const ContentUploadModal = props => {
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
+        setIsChapterDisabled(false);
+        setInputDisabled(false);
     };
 
     const handleParseJsonFile = async event => {
-        setIsUploadDisabled(true);
         try {
-            if (!contentData.blob) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'There is no video file.',
-                });
+            if (!contentData.blob && !updateValues) {
+                setErrorMessage('There is no video file.')
                 event.target.value = '';
                 InfoFileUploadFail();
                 return;
@@ -370,7 +427,7 @@ const ContentUploadModal = props => {
                 !event.target.files[0].type.includes('json') &&
                 !event.target.files[0].type.includes('text/plain')
             ) {
-                setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                setErrorMessage("The file is in the wrong format.")
                 event.target.value = '';
                 InfoFileUploadFail();
                 return;
@@ -382,16 +439,19 @@ const ContentUploadModal = props => {
             setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
             if (chapters) {
                 setIsJsonValid(true);
+                setErrorMessage('');
+                let updateBlob;
+                if (updateValues && !contentData.blob) {
+                    let file = await fetch(updateValues.url);
+                    updateBlob = await file.blob();
+                    updateBlob.name = updateValues.title;
+                }
                 for (let i = 0; i < chapters.length; i++) {
                     if (
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        setNotificationStatus({
-                            open: true,
-                            success: false,
-                            text: 'There is no timestamp value',
-                        });
+                        setErrorMessage('There is no timestamp value')
                         event.target.value = '';
                         InfoFileUploadFail();
                         return;
@@ -404,11 +464,7 @@ const ContentUploadModal = props => {
                     ) {
                         for (let item of chapters[i].info.keywords) {
                             if (typeof item !== 'string') {
-                                setNotificationStatus({
-                                    open: true,
-                                    success: false,
-                                    text: 'Keyword is not a string',
-                                });
+                                setErrorMessage('Keyword is not a string')
                                 event.target.value = '';
                                 InfoFileUploadFail();
                                 return;
@@ -418,27 +474,41 @@ const ContentUploadModal = props => {
 
                     let a = chapters[i].timestamp.split(':');
                     let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
-
-                    await getVideoThumbnail(contentData.blob, seconds).then(data => {
-                        chapters[i].thumbnail_file = data;
-                    });
+                    if (updateValues && !contentData.blob) {
+                        await getVideoThumbnail(updateBlob, seconds).then(data => {
+                            chapters[i].thumbnail_file = data;
+                        });
+                    } else {
+                        await getVideoThumbnail(contentData.blob, seconds).then(data => {
+                            chapters[i].thumbnail_file = data;
+                        });
+                    }
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
                 setTimeout(() => {
                     setContentData({
                         ...contentData,
                         chapters: chapters,
+                        is_edit_chapters: true,
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                     setIsUploadDisabled(false);
+                    setIsChapterDisabled(false);
+                    setInputDisabled(false);
+                    setErrorMessage('');
+                    event.target.value = '';
                 }, 300);
             } else {
                 setIsJsonValid(false);
-                setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                setErrorMessage("This is not chapter file.")
+                // setNotificationStatus({ open: true, success: false, text: 'Error!' });
                 setIsUploadDisabled(false);
+                setIsChapterDisabled(false);
+                setInputDisabled(false);
+                event.target.value = '';
             }
         } catch (e) {
-            setNotificationStatus({ open: true, success: false, text: 'Failed' });
+            setErrorMessage('Upload is Failed.')
             InfoFileUploadFail();
         }
     };
@@ -446,17 +516,24 @@ const ContentUploadModal = props => {
     const handleRemoveInfoFile = () => {
         setInfoFile({ name: '', size: '' });
         setIsJsonValid(true);
-        setContentData({ ...contentData, chapters: null });
+        setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
+        setIsChapterDisabled(false);
+        setInputDisabled(false);
+        setErrorMessage('');
     };
 
     const uploadImg = async () => {
-        await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
-            async data => {
-                onUploadContent({ ...contentData, thumbnail_file: data.file });
-            },
-        );
+        if (updateValues && !contentData.blob) {
+            onConfirm(contentData);
+        } else {
+            await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    onConfirm({ ...contentData, thumbnail_file: data.file });
+                },
+            );
+        }
     };
 
     const getPdfHandler = () => {
@@ -502,14 +579,31 @@ const ContentUploadModal = props => {
         });
     };
 
+    const checkValid = () => {
+        let required = ['title', 'privacy_level'];
+        for (let el of required) {
+            if (!contentData[el]) {
+                setErrorMessage(`${el} is required.`);
+                return false;
+            }
+        }
+        if (contentData.privacy_level === groupPrivacyLevel.id && ((!contentData.groups || contentData.groups?.length === 0) && contentData.is_empty_group == true)) {
+            setErrorMessage('You must select at least one group for this resource');
+            return false;
+        }
+        return true;
+    }
+
     const handleUpload = () => {
+        let isValid = checkValid();
+        if (!isValid) return;
         if (contentData.type === 'image') return uploadImg();
         if (isJsonValid === false) {
             setIsValidConfirmOpen(true);
             return;
         }
         setIsUploadDisabled(true);
-        onUploadContent(contentData);
+        onConfirm(contentData);
     };
 
     const handleClose = () => {
@@ -597,37 +691,11 @@ const ContentUploadModal = props => {
         });
     };
 
-    const handleChangeVersion = prop => e => {
-        switch (prop) {
-            case 'decrease':
-                {
-                    setContentData(prev => {
-                        if (parseFloat(prev.version) - 0.1 === 0) return prev;
-                        return {
-                            ...contentData,
-                            version: (parseFloat(prev.version) - 0.1).toFixed(1),
-                        };
-                    });
-                }
-                break;
-            case 'increase':
-                setContentData(prev => {
-                    return {
-                        ...contentData,
-                        version: (parseFloat(prev.version) + 0.1).toFixed(1),
-                    };
-                });
-                break;
-            default:
-                return null;
-        }
-    };
-
     const handleChangeThumbnail = async event => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
                 setThumbnailSrc(data.url);
-                setContentData({ ...contentData, thumbnail_file: data.file });
+                setContentData({ ...contentData, thumbnail_file: data.file, is_edit_thumbnail: true });
             },
         );
         event.target.value = '';
@@ -641,12 +709,14 @@ const ContentUploadModal = props => {
             setContentData({
                 ...contentData,
                 thumbnail_file: file,
+                is_edit_thumbnail: true,
             });
         } else {
             setThumbnailSrc('');
             setContentData({
                 ...contentData,
                 thumbnail_file: null,
+                is_edit_thumbnail: true,
             });
         }
     };
@@ -761,7 +831,7 @@ const ContentUploadModal = props => {
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
                     {isJsonValid === true ? (
-                        !contentData.chapters ? (
+                        (!contentData.chapters || contentData.chapters?.length == 0) ? (
                             <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
                         ) : (
                             <>
@@ -782,29 +852,52 @@ const ContentUploadModal = props => {
                         </>
                     )}
                 </div>
-            ) : (
-                <div className="AddInformationFileLayout BoxStyle">
-                    <label className="ButtonText4 AddInformationButton" htmlFor="input-file">
-                        <UploadFileIcon color={'#000000'} size="24" />
-                        Add information file
-                    </label>
-                    <input
-                        type="file"
-                        id="input-file"
-                        style={{ display: 'none' }}
-                        accept={'.txt, .json'}
-                        onChange={handleParseJsonFile}
-                    />
-                </div>
-            )}
+            ) : null}
         </div>
     );
+
+    const renderChapterButton = () => {
+        let isChapterExist = (infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && contentData?.chapters?.length > 0);
+
+        return (
+            <div className="AddInformationFileLayout BoxStyle">
+                <label 
+                    className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')}
+                    htmlFor="input-file"
+                    onClick={(e) => {
+                        // input 태그 클릭 막기 & remove 로직 수행
+                        if (isChapterExist || isChapterDisabled) {
+                            e.preventDefault();
+                            handleRemoveInfoFile();
+                        }
+                    }}
+                >
+                    <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
+                    {isChapterExist ? 'Remove Chapter Information' : 'Add Chapter Information'}
+                </label>
+                <input
+                    type="file"
+                    id="input-file"
+                    style={{ display: 'none' }}
+                    accept={'.txt, .json'}
+                    onChange={(e) => {
+                        setIsUploadDisabled(true);
+                        setIsChapterDisabled(true);
+                        setInputDisabled(true);
+                        handleParseJsonFile(e);
+                    }}
+                />
+            </div>
+        )};
 
     const renderFileInfo = (
         <>
             <label className="Body2">File</label>
-            <div className="FileType">
-                <span className="ButtonText4">{getFileTypeText()}</span>
+            <div className="ChapterFileBox">
+                <div className="FileType">
+                    <span className="ButtonText4">{getFileTypeText()}</span>
+                </div>
+                {contentData?.type === 'video' ? renderChapterButton() : null}
             </div>
             <div className="FileInfo">
                 <div className="FileIcon">
@@ -853,7 +946,7 @@ const ContentUploadModal = props => {
     const renderTitleInput = (
         <>
             <label className="Body2" htmlFor="title">
-                Name
+                Title
             </label>
             <input
                 type="text"
@@ -882,7 +975,7 @@ const ContentUploadModal = props => {
                 value={contentData.description}
                 disabled={inputDisabled}
             />
-            <span className="Caption1 WordCount">{`${contentData.description.length} / 150`}</span>
+            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
         </>
     );
 
@@ -890,7 +983,7 @@ const ContentUploadModal = props => {
     const renderGroupTree = (
         <>
             <div className="GroupTreeBox BoxStyle">
-                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} />
+                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} checkedGroup={checkedGroupID} />
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view
@@ -952,10 +1045,9 @@ const ContentUploadModal = props => {
             );
         } else {
             result.push(
-                <div
-                    key={`${contentData.updator_id}_thumbnailnone`}
-                    className="ThumbnailNone"
-                ></div>,
+                <div key={`${contentData.updator_id}_thumbnailnone`} className="ThumbnailNone">
+                    <ContentIcon type={contentData.type} size={40} />
+                </div>,
             );
         }
         return (
@@ -966,9 +1058,11 @@ const ContentUploadModal = props => {
                 <div className="ThumbnailBox">
                     <div className="ThumbnailImg">
                         {result}
-                        <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
-                            <FilledCrossCircle size={16} />
-                        </div>
+                        {thumbnail && (
+                            <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
+                                <FilledCrossCircle size={16} />
+                            </div>
+                        )}
                     </div>
                     <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
                         <input
@@ -985,48 +1079,54 @@ const ContentUploadModal = props => {
         );
     };
 
-    const renderVersionInputBox = (
-        <>
-            <label className="Body2" htmlFor="privacy_level">
-                Version
-            </label>
-            <div className="VersionBox BoxStyle">
-                <div className="VersionChevron" onClick={handleChangeVersion('decrease')}>
-                    <ChevronLeftSmall size={16} />
-                </div>
-                <div className="InputText VersionText">{contentData.version}</div>
-                <div className="VersionChevron" onClick={handleChangeVersion('increase')}>
-                    <ChevronRightSmall size={16} />
-                </div>
-            </div>
-        </>
-    );
-
     const renderActionContent = (
-        <ButtonFrame
-         onClick={handleUpload}
-         text={'Upload'}
-         disabled={isUploadDisabled}
-         // width={'164px'}
-         // height={'48px'}
-        />
-     )
+        <div className="ContentUpdateActionContainer">
+            <div className="ContentUpdateError">{errorMessage}</div>
+            <ButtonFrame
+                onClick={handleUpload}
+                text={confirmButtonText}
+                disabled={isUploadDisabled}
+                // width={'164px'}
+                // height={'48px'}
+            />
+        </div>
+    );
+    
+    const renderUploadModalContent = (
+        <div className="ContentUpdateModal">
+        {fileName ? (
+            <div className="InfoBox">{renderFileInfo}</div>
+        ) : (
+            <div className="InfoBox">
+                <label className="Body2">File</label>
+                <div className="SelectFileBox"> {renderFileSelectBox}</div>
+            </div>
+        )}
+        <div className="InfoBox">{renderTitleInput}</div>
+        <div className="InfoBox">{renderDescriptionInput}</div>
+        <div className="InfoBox">{renderPrivacyLevel}</div>
+        {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+            <div className="InfoBox"> {renderThumbnailBox()}</div>
+        ) : null}
+    </div>
+    )
 
-    const renderModalContent = (
-        <div className="UploadContentModal">
-            {fileName ? (
-                <div className="InfoBox">{renderFileInfo}</div>
-            ) : (
-                <div className="InfoBox">
-                    <label className="Body2">File</label>
-                    <div className="SelectFileBox"> {renderFileSelectBox}</div>
+    const renderUpdateModalContent = (
+        <div className="ContentUpdateModal">
+            <div>
+                <div className="ChapterFileBox">
+                    <div>
+                        <span className="Body2">Type : </span>
+                        <span className="ButtonText4">{getFileTypeText()}</span>
+                    </div>
+                    {contentData?.type === 'video' ? renderChapterButton() : null}
                 </div>
-            )}
+                {contentData?.type === 'video' ? renderVideoOptions : null}
+            </div>
             <div className="InfoBox">{renderTitleInput}</div>
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
-            <div className="InfoBox">{renderVersionInputBox}</div>
-            {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+            {updateValues && updateValues.type !== 'image' && updateValues.type !== 'note' ? (
                 <div className="InfoBox"> {renderThumbnailBox()}</div>
             ) : null}
         </div>
@@ -1035,9 +1135,9 @@ const ContentUploadModal = props => {
     return (
         <>
             <BaseFrameModal
-                title="Upload Content"
-                confirmButtonText={'Upload'}
-                contents={renderModalContent}
+                title={title}
+                // confirmButtonText={confirmButtonText}
+                contents={updateValues ? renderUpdateModalContent : renderUploadModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
                 // isDisabled={isUploadDisabled}
@@ -1048,18 +1148,20 @@ const ContentUploadModal = props => {
                 action={renderActionContent}
                 // isDisabled={ableToUpload}
             />
-            <AutoChapterCapturingModal
-                isOpen={isAutoCut}
-                onClose={() => setIsAutoCut(false)}
-                file={contentData.blob}
-            />
+            {contentData.blob && (
+                <AutoChapterCapturingModal
+                    isOpen={isAutoCut}
+                    onClose={() => setIsAutoCut(false)}
+                    file={contentData.blob}
+                />
+            )}
             <ConfirmMessage
                 isOpen={isValidConfirmOpen}
                 onClose={() => setIsValidConfirmOpen(false)}
                 title="Notice"
                 message="This is not a valid information file. This file will be uploaded as a video file without chapters. Is this Okay?"
                 onCancel={() => setIsValidConfirmOpen(false)}
-                onConfirm={() => onUploadContent(contentData)}
+                onConfirm={handleUpload}
                 confirmButtonText="Upload"
                 isBackDrop={true}
             />
@@ -1067,4 +1169,4 @@ const ContentUploadModal = props => {
     );
 };
 
-export default ContentUploadModal;
+export default ContentUpdateModal;
