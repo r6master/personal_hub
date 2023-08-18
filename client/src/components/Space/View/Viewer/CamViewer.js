@@ -34,7 +34,7 @@ const CamViewer = props => {
 
     const history = createBrowserHistory();
     const ref = React.useRef();
-    const localWindoInfo = React.useRef();
+    const localWindowInfo = React.useRef();
 
     React.useEffect(async () => {
         return () => {
@@ -48,7 +48,7 @@ const CamViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        localWindoInfo.current = windowInfo;
+        localWindowInfo.current = windowInfo;
     }, [windowInfo]);
 
     React.useEffect(async () => {
@@ -66,29 +66,24 @@ const CamViewer = props => {
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
                         const windowContentIndex = findWindowContentIndex(
-                            localWindoInfo.current.contents,
+                            localWindowInfo.current.contents,
                             content.info.id,
                         );
 
                         onOpenShareVideoSteam(false);
 
                         if (!isMobile) {
-                            // const candidateActiveContents = space.contents.filter(content => {
-                            //     return content.info.type !== 'screen_share';
-                            // });
 
                             if (windowContentIndex === -1) {
                                 notifyCloseContent(null, content.info.id);
                             } else {
                                 notifyCloseContent(windowContentIndex, content.info.id);
-                                notifyActivateContent(windowContentIndex, null);
-                                dispatch(setSpaceActivatedContent(null, windowContentIndex));
-                            }
 
-                            // if(candidateActiveContents[candidateActiveContents.length-1]){
-                            //     notifyActivateContent(candidateActiveContents[candidateActiveContents.length-1].target_window, candidateActiveContents[candidateActiveContents.length-1].space_content_id);
-                            //     dispatch(setSpaceActivatedContent(candidateActiveContents[candidateActiveContents.length-1].info.id));
-                            // }
+                                if(windowInfo.active_window !== windowContentIndex){
+                                    notifyActivateContent(windowContentIndex, null)
+                                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                                }
+                            }
                         }
                     });
                 }

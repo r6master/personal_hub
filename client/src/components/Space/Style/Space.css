@@ -164,6 +164,7 @@ div:has(.SpaceContainer) {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    z-index: 1;
     width: 100%;
     min-height: 44px;
     background: #2D3E60;
@@ -224,12 +225,14 @@ div:has(.SpaceContainer) {
 
 .RenderingViewer .SelectionScreen {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
     height: 100%;
     position: relative;
     background-color: black;
+
 }
 
 .RenderingViewer .SelectionScreen span {
@@ -245,6 +248,12 @@ div:has(.SpaceContainer) {
     position: absolute;
     z-index: 0;
 
+}
+
+.EmptyText {
+    display: flex;
+    align-items: center;
+    height: 100%;
 }
 
 /* End RenderingViewer */

@@ -311,7 +311,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             //check if the closing content is active content
             if (remainingContents.length > 0) {
                 if (payload.space_content_id == state.active_content) {
-                    activateContent = remainingContents[remainingContents.length - 1].info.id;
+                    // activateContent = remainingContents[remainingContents.length - 1].info.id;
+                    activateContent = null;
                 } else {
                     activateContent = state.active_content;
                 }
@@ -913,7 +914,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        active_window: payload,
+                        // active_window: payload,
                         contents: contents,
                     },
                     

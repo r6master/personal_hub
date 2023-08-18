@@ -122,7 +122,10 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-            dispatch(setScreenLoadingStatus(true));
+            
+            if(transaction.event === types.CAM_OPEN){
+                dispatch(setScreenLoadingStatus(true));
+            }
             dispatch(updateSpaceContent({ ...content }));
 
             const target_window = store.getState().space.space_option?.window_info?.target_window;
@@ -130,7 +133,9 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
-            dispatch(removeWindowContent(transaction.data.target_window ? transaction.data.target_window : 0));
+            if(transaction.data.target_window !== null){
+                dispatch(removeWindowContent(transaction.data.target_window));
+            }
             dispatch(
                 removeSpaceContent(
                     transaction.data.target_window,
@@ -145,7 +150,7 @@ export const subscribeHubSocket = (
                 .space.contents.find(
                     element => element.info.id === transaction.data.space_content_id,
                 );
-            const space_content_id = activateContent?.info.id;
+            const space_content_id = activateContent ? activateContent?.info.id : null;
             const target_window = transaction.data?.target_window;
 
             dispatch(setSpaceActivatedContent(space_content_id, target_window));

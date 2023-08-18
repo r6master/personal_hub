@@ -4,7 +4,7 @@ import '../../Style/Space.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import * as types from '../../type';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
-import { Menu, MenuItem, Popover } from '@mui/material';
+import {  Popover } from '@mui/material';
 import { contentTapMenuStyle } from '../../Style/SpaceStyle';
 import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
 import Switch from '../../../Common/Icon/Switch';
@@ -24,7 +24,7 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
-import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+// import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const RenderingViewer = props => {
     const {
@@ -55,8 +55,8 @@ const RenderingViewer = props => {
     const screen2Ref = React.useRef();
     const singleRef = React.useRef();
     // const contentsLength = React.useRef(0);
-    const localActiveContent = React.useRef();
-    const localCloseContent = React.useRef();
+    // const localActiveContent = React.useRef();
+    // const localCloseContent = React.useRef();
     const targetTabButton = React.useRef();
 
     function resizer(e) {
@@ -126,9 +126,7 @@ const RenderingViewer = props => {
         if (Object.keys(windowInfo?.ratio).length === 1) return;
         for (let key of Object.keys(windowInfo?.contents)) {
             if (windowInfo.contents[key] === contentId) {
-                // if(windowInfo.contents[key] === null) notifyActivateContent(key, null);
                 notifyActivateContent(key, contentId);
-                // notifyWindowActivate(key);
                 dispatch(setSpaceActivatedContent(contentId));
 
                 return;
@@ -240,13 +238,93 @@ const RenderingViewer = props => {
         }
     };
 
-    // const isVisibleContent = (c) => {
-    //     let isVisibleContent =  windowInfo.contents.find
-    // }
+    const emptyTab = (windowIndex) => {
+        return (
+            <div
+                className={
+                    windowIndex === windowInfo?.active_window
+                        ? 'ContentTab'
+                        : 'ContentTab TabDisabled'
+                }
+                onClick={() => {
+                    handleClickWindow(null);
+                }}
+            >
+                {space.controller === currentUser.id ? (
+                    <StyledToolTip title={'Split Option'} arrow>
+                        <div
+                            className={`ContentTabButton`}
+                            onMouseDown={e => {
+                                e.stopPropagation();
+                                notifyWindowActivate(windowIndex)
+                                setContentTabMenuAnchor(e.currentTarget);
+                            }}
+                        >
+                            <button
+                                className={
+                                    isContentTabMenuOpen
+                                        ? 'MeatBall MeatBallActivate'
+                                        : 'MeatBall'
+                                }
+                            >
+                                <MeatBallsMenu color={'#E6E6E6'} />
+                            </button>
+                        </div>
+                    </StyledToolTip>
+                ) : (
+                    <div style={{ height: '24px' }}></div>
+                )}
+                {
+                    <Popover
+                        open={
+                            isContentTabMenuOpen && windowIndex === windowInfo?.active_window && space.active_content === null
+                        }
+                        anchorEl={contentTabMenuAnchor}
+                        PaperProps={{
+                            sx: contentTapMenuStyle,
+                        }}
+                        onClose={e => {
+                            e.stopPropagation();
 
-    // const handleClickContentFrame = contentIndex => {
-    //     notifyWindowActivate(contentIndex);
-    // };
+                            setContentTabMenuAnchor(null);
+                        }}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'center',
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'center',
+                        }}
+                    >
+                        {(
+                            <div className="ContentTabMenu">
+                                <div
+                                    className={`ContentTabMenuButton`}
+                                    onClick={e=>handleScreenSwitch(e)}
+                                >
+                                    <Switch />
+                                    <span className="Body1">Switch</span>
+                                </div>
+                                <div
+                                    className="ContentTabMenuButton"
+                                    onClick={e => {
+                                        if (e) e.stopPropagation();
+                                        setSplitModeLocal(false)
+                                        handleSplitScreen(false, null);
+                                    }}
+                                >
+                                    <EndSplit />
+                                    <span className="Body1">End Split</span>
+                                </div>
+                            </div>
+                        )}
+                    </Popover>
+                }
+            </div>
+        );
+    }
+
 
     const renderContents = () => {
         if (!windowInfo.contents) return;
@@ -535,7 +613,8 @@ const RenderingViewer = props => {
         }
     };
 
-    const handleScreenSwitch = () => {
+    const handleScreenSwitch = (e) => {
+        e.stopPropagation()
         // const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
         let activeWindow = windowInfo.active_window === 1 ? 0 : 1;
         const windows = {
@@ -633,29 +712,21 @@ const RenderingViewer = props => {
                         ratio: 1,
                     },
                 };
-                let remaining_content_id = null;
+                let remainingWindowContentId = null;
                 let target_window;
                 for (let key of Object.keys(windowInfo.contents)) {
                     if (windowInfo.contents[key] !== content_id) {
-                        remaining_content_id = windowInfo.contents[key];
+                        remainingWindowContentId = windowInfo.contents[key];
                     } else target_window = key;
                 }
 
-                if (!remaining_content_id && space.contents.length > 0) {
-                    remaining_content_id = space.contents[0].info.id;
-                }
-
-                // if (remaining_content_id) {
-                //     windows[0]['space_content_id'] = remaining_content_id;
-                // }
-
                 const remainingContent = space.contents.find(
-                    content => content.info.id === remaining_content_id,
+                    content => content.info.id === remainingWindowContentId,
                 );
 
                 notifyWindowRemove(target_window, 0, windows);
-                notifyActivateContent(0, remaining_content_id);
-                dispatch(setSpaceActivatedContent(remainingContent.info.id));
+                notifyActivateContent(0, remainingWindowContentId);
+                dispatch(setSpaceActivatedContent(remainingContent ? remainingContent.info.id : null));
                 // update state and propagate
                 setContentTabMenuAnchor(null);
                 console.log(`split screen closed`);
@@ -795,7 +866,8 @@ const RenderingViewer = props => {
                                     handleClickWindow(windowInfo.contents[0]);
                                 }}
                             >
-                                <span className="Title3">
+                                    {emptyTab(0)}
+                                <span className="Title3 EmptyText">
                                     Click this screen, choose the content from contents list or open
                                     a new contents.
                                 </span>
@@ -842,7 +914,8 @@ const RenderingViewer = props => {
                                 handleClickWindow(windowInfo.contents[1])
                             }}
                         >
-                            <span className="Title3">
+                            {emptyTab(1)}
+                            <span className="Title3 EmptyText">
                                 Click this screen, choose the content from contents list or open
                                 a new contents.
                             </span>

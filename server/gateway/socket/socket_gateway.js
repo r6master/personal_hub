@@ -361,14 +361,14 @@ io.on('connection', async (socket) => {
       socket.user_id
     );
 
-    if (results.contents.length > 0) {
+    if (results.contents.length > 0 && results.isCam) {
       await Promise.all(
         results.contents.map((element) => {
           broadcastIncludeRequester(
             socket.space_id,
             socket.user_id,
             commonTypes.CONTENT_CLOSE,
-            { space_content_id: element.space_content_id }
+            { space_content_id: element.space_content_id, target_window : results.target_window }
           );
         })
       );
