@@ -84,11 +84,11 @@ function validateDefaultValueFilter(input, defaultValue) {
 
   try {
     if (
-      input == undefined ||
-      input == "null" ||
-      input == "NULL" ||
-      input == null ||
-      input == ""
+      input === undefined ||
+      input === "null" ||
+      input === "NULL" ||
+      input === null ||
+      input === ""
     ) {
       result = defaultValue;
     } else {

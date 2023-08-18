@@ -16,7 +16,6 @@ import {
     subscribeHubSocket,
     unsubscribeHubSocket,
     nofityTakeControl,
-    notifyCloseContent,
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
@@ -241,14 +240,10 @@ const Space = props => {
                 dispatch(resetSpaceActivatedContent());
             }
 
-            if (windows && result.contents.length > 0 && Object.keys(windows).length < 2) {
-                let content = null;
-                if (result.active_content) {
-                    content = result.contents.find(
-                        element => element.info.id === result.active_content,
-                    );
-                }
-                dispatch(setSpaceActivatedContent(content.info.id));
+            if (windows && result.contents.length > 0 && Object.keys(windows).length >= 1) {
+                const spaceWindow = result.space_option.window_info
+                    dispatch(setSpaceActivatedContent(spaceWindow.contents[spaceWindow.active_window],spaceWindow.active_window));
+                
             }
 
             console.log(`---------------socket current user ${currentUser.data.id}`);
@@ -316,7 +311,7 @@ const Space = props => {
         const content = space.contents.find(element => element.info.id === space.active_content);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent(content.target_window, content.info.id);
+            notifyActivateContent(windowInfo.active_window, content.info.id);
         }
     };
 

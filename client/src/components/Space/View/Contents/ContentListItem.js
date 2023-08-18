@@ -130,8 +130,10 @@ const ContentListItem = props => {
         } else {
             // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
             notifyCloseContent(windowContentIndex, content_id);
-            notifyActivateContent(windowContentIndex, null)
-            dispatch(setSpaceActivatedContent(null, windowContentIndex));
+            // if(windowInfo.active_window !== windowContentIndex){
+            //     notifyActivateContent(windowContentIndex, null)
+            //     dispatch(setSpaceActivatedContent(null, windowContentIndex));
+            // }
         }
 
         

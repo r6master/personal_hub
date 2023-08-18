@@ -141,6 +141,9 @@ const spaceClose = async (space_id, user_id, isAccess) => {
 };
 
 const spaceConnectionDisconnect = async (space_id, user_id) => {
+    let camWindow;
+    let isCam = false;
+
   await query.update_space_user_time_disconnect(space_id, user_id);
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
@@ -148,41 +151,60 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   const window_info = space_option.rows[0]?.data?.windows;
 
   for (let data of content.rows) {
-    let target_window;
+    if(!window_info)break
+   
     let windows;
-    let split;
 
+
+//window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
     Object.keys(window_info).forEach((windowContentIndex) => {
-      // split 상태일때 window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
       if (
         window_info[windowContentIndex].space_content_id ===
         data.space_content_id
-      )
-        split = true;
-      else {
-        target_window = windowContentIndex;
-        windows = {
-          [0]: {
-            ratio: 1,
-            space_content_id: window_info[windowContentIndex].space_content_id,
-          },
-        };
+      ){
+          isCam = true;
+          camWindow = parseInt(windowContentIndex,10);
       }
     });
 
-    if (split) {
-      const windowData = {
-        active_window: 0,
-        target_window,
+    if(isCam ){  
+        console.log(window_info)
+        if(Object.keys(window_info).length >=2){
+            const nonCamWindow =  camWindow === 0 ? 1 : 0;
+            windows = {
+              [nonCamWindow]: {
+                ratio: window_info[nonCamWindow].ratio,
+                space_content_id: window_info[nonCamWindow].space_content_id,
+              },
+              [camWindow] : {
+                ratio: window_info[camWindow].ratio,
+                space_content_id: null,
+              }
+            };
+        } else {
+            windows = {
+                [camWindow] : {
+                    ratio: window_info[camWindow].ratio,
+                    space_content_id: null,
+                  }
+            }
+        }
+  
+
+       const windowData = {
+        active_window: space_option.rows[0]?.data?.active_window,
         windows,
       };
-      removeSpaceWindowInfo(space_id, windowData);
+      await query.upsert_space_option(space_id, 'window_info', windowData);
       break;
-    }
+      }
   }
 
   const result = {
+    active_window: space_option.rows[0]?.data?.active_window, 
+    target_window: camWindow !== undefined ? camWindow : space_option.rows[0]?.data?.active_window,
     contents: content.rows,
+    isCam
   };
   return result;
 };
