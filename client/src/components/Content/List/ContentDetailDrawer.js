@@ -397,15 +397,6 @@ function ContentDetailDrawer(props) {
         </div>
     );
 
-    const handleChangeInput = e => {
-        setIsEditing(true);
-        let val = e.target.value;
-        if (val.length > 150) {
-            val = val.slice(0, 150);
-        }
-        setDescriptionData(val);
-    };
-
     const handleSave = async ({ changeType, successText, failText }) => {
         if (content.type === 'bundle') {
             const { id, sub_resource, title, privacy_level, version, thumbnail_url } = content;
@@ -474,17 +465,6 @@ function ContentDetailDrawer(props) {
         }
     };
 
-    const handleFocusEvent = e => {
-        let desc = e.target.value;
-        if (isEditing === true && desc !== content.description) {
-            handleSave({
-                changeType: 'description',
-                successText: 'Description updated!',
-                failText: 'Description update Failed!',
-            });
-        }
-    };
-
     const renderBundleList = content => (
         <div className="BundleFileListItem">
             <ContentIcon type={content.type} size={24} />
@@ -495,10 +475,10 @@ function ContentDetailDrawer(props) {
     const renderAttributes = () => {
         let parent = [];
         let child = [];
-        let result = []
+        let result = [];
         for (let attribute of content.attributes) {
             if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
-                result.push(<div>{parent[0]} | {child.join(',')}</div>);
+                result.push(<div key={attribute}>{parent[0]} | {child.join(',')}</div>);
                 parent = [];
                 child = [];
             }
@@ -506,7 +486,7 @@ function ContentDetailDrawer(props) {
             if(attribute.split('|')[1])
             child.push(attribute.split('|')[1]);
         }
-        result.push(<div>{parent[0]} | {child.join(',')}</div>);
+        result.push(<div key={content.id}>{parent[0]} | {child.join(',')}</div>);
 
         return (
             <div>
@@ -639,18 +619,8 @@ function ContentDetailDrawer(props) {
                                     maxLength={150}
                                     minRows={1}
                                     value={descriptionData ? descriptionData : ''}
-                                    onChange={handleChangeInput}
-                                    placeholder={isEditPossible ? 'Add description...' : ''}
-                                    onBlur={handleFocusEvent}
-                                    disabled={isEditPossible ? false : true}
+                                    disabled={true}
                                 />
-                                {isEditPossible ? (
-                                    <span className="Caption1 WordCount">{`${
-                                        descriptionData ? descriptionData.length : 0
-                                    } / 150`}</span>
-                                ) : (
-                                    ''
-                                )}
                             </div>
                         </div>
                     </div>
