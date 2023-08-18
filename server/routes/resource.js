@@ -264,7 +264,7 @@ module.exports = (app) => {
                 message: err,
             });
         }
-        const { title, description, time_updated, privacy_level, id, type, chapters, is_edit_thumbnail, is_edit_chapters } = 
+        const { title, description, time_updated, privacy_level, id, type, chapters, is_edit_thumbnail, is_edit_chapters, groups } = 
             JSON.parse(fields.data);
 
         // 2. update data
@@ -367,7 +367,14 @@ module.exports = (app) => {
             }
         }
 
-        logger.info(`Resource modified: ${req.body.id}`);
+        if (groups) {
+            await query.delete_resource_group(resource.rows[0].id);
+            for (const gr_id of groups) {
+              await query.create_resource_group(resource.rows[0].id, gr_id);
+            }
+          }
+
+        logger.info(`Resource modified: ${resource.rows[0].id}`);
         return res.status(201).send({
           is_success: true,
           result: resource.rows[0].id,

@@ -86,6 +86,7 @@ const ContentUpdateModal = props => {
         chapters: null,
         is_edit_thumbnail: false,
         is_edit_chapters: false,
+        is_empty_group: true,
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
@@ -111,6 +112,7 @@ const ContentUpdateModal = props => {
                 ...result,
                 privacy_level : privacyLevelItem.type,
                 privacy_level_description : privacyLevelItem.description,
+                is_empty_group: result.attributes ? false : true,
             });
             setFileName(result.title);
             setThumbnailSrc(result.thumbnail_url);
@@ -301,11 +303,12 @@ const ContentUpdateModal = props => {
         let result = [];
         for(let value of groupIds){
             let data = currentUser.assigned_groups.find(element=>element.id === value);
-            if(data) result.push(value);
+            if (data) result.push(value);
         }
         setContentData({
             ...contentData,
-            groups: result
+            groups: result,
+            is_empty_group : result.length === 0 ? true : false,
         })
     }
 

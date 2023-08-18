@@ -1,15 +1,9 @@
 import * as React from 'react';
 import { DragDropContext, Draggable, Droppable } from "react-beautiful-dnd";
 import BaseFrameModal from './ModalFrame';
-import { TextareaAutosize, Checkbox, FormControlLabel } from '@mui/material';
+import { TextareaAutosize } from '@mui/material';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import Plus from '../../Common/Icon/Plus';
-import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
-import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
-import ChevronDownSmall from '../../Common/Icon/ChevronDownSmall';
-import TreeCheck from '../../Common/Icon/TreeCheck';
-import TreeHalfCheck from '../../Common/Icon/TreeHalfCheck';
-import TreeUnCheck from '../../Common/Icon/TreeUncheck';
 import Camera from '../../Common/Icon/Camera';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import CrossSmall from '../../Common/Icon/CrossSmall';
@@ -20,22 +14,19 @@ import { useSelector } from 'react-redux';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
-import { TreeView } from '@mui/lab';
-import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
+import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ButtonFrame from './ButtonFrame';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
-
-const CHILD_NODE_IS_INDETERMINATE = true;
-const CHILD_OF_TARGET_NODE = true;
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
-    const groupsTreeData = useSelector(state => state.groups.tree_data);
+    const [groupsTreeData, setGroupsTreeData] = React.useState([]);
+    const currentUser = useSelector(state => state.current_user.data);
     const [isUploadBundleDisabled, setIsUploadBundleDisabled] = React.useState(true);
     const [values, setValues] = React.useState({
         sub_contents: {},
@@ -45,14 +36,13 @@ const CreateBundleContentModal = props => {
         thumbnail: null,
         is_edit_thumbnail: false,
         is_edit_sub_content: false,
+        is_empty_group: true,
     });
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
     const thumbnailRef = React.useRef(null);
-
-    const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(false);
-    const [checked, setChecked] = React.useState([]);
-    const [indeterminateCheckBox, setIndeterminateCheckBox] = React.useState({});
-    const [expanded, setExpanded] = React.useState([]);
+    const groupPrivacyLevel = useSelector(state =>
+        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    );
 
     const [isAddContentMode, setIsAddContentMode] = React.useState(false);
 
@@ -62,6 +52,7 @@ const CreateBundleContentModal = props => {
     const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
     const [updateValues, setUpdateValues] = React.useState(null);
+    const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const viewportNode = document.getElementsByClassName('ContentsModalFrame')[0]; // drag and drop parent container 에서 transform 사용하는 곳
 
     React.useEffect(async () => {
@@ -76,9 +67,29 @@ const CreateBundleContentModal = props => {
                     ...result,
                     sub_contents: {...result.sub_resource},
                     privacy_level : privacyLevelItem,
+                    is_empty_group : result.attributes ? false : true,
                 });
                 setThumbnailSrc(result.thumbnail_url);
                 setUpdateValues(result);
+                if (currentUser && currentUser.assigned_groups.length > 0) {
+                    let group = createTreeNodes(currentUser.assigned_groups, null);
+                    setGroupsTreeData(group);
+                    // tree에 체크하기 위해, 현재 content 의 그룹들의 key 값을 중복 없이 checkedList 에 모두 추가
+                    if (result.attributes) {
+                        let checkedList = new Set();
+                        for (let i = 0; i < result.attributes.length; i++) {
+                            let element = result.attributes[i].split('|');
+                            let target = group;
+                            for (let el of element) {
+                                let idx = target.findIndex(g => g.title == el);
+                                checkedList.add(target[idx].key);
+                                target = target[idx].children;
+                            }
+                        }
+                        setCheckedGroupID([...checkedList]);
+                    }
+                    
+                }
             }
         }
     }, [updateID])
@@ -94,7 +105,43 @@ const CreateBundleContentModal = props => {
         });
         setThumbnailSrc('');
         setIsAddContentMode(false);
+        if (currentUser && currentUser.assigned_groups.length > 0) {
+            let result = createTreeNodes(currentUser.assigned_groups, null);
+            setGroupsTreeData(result);
+        }
     };
+
+    const handleChangeSelectTreeItem = (groupIds) =>{
+        let result = [];
+        for(let value of groupIds){
+            let data = currentUser.assigned_groups.find(element=>element.id === value);
+            if(data) result.push(value);
+        }
+        setValues({
+            ...values,
+            groups: result,
+            is_empty_group : result.length === 0 ? true : false,
+        })
+    }
+
+    const createTreeNodes = (data, parent_id) => {
+        if (data == null) {
+            return;
+        }
+
+        let parentGroup = data.filter(element => element.parent_id === parent_id);
+        let result = [];
+        for (let element of parentGroup) {
+            result.push({
+                title: element.name,
+                key: element.id,
+                children: createTreeNodes(data, element.id),
+            });
+        }
+        return result;
+    };
+
+    
 
     React.useEffect(() => {
         if (isOpen && !updateID) {
@@ -133,18 +180,6 @@ const CreateBundleContentModal = props => {
             }
         }
     }, [values]);
-
-    React.useEffect(() => {
-        if (values.privacy_level && values.privacy_level.name === 'group') {
-            if (groupsTreeData[0]) {
-                handleCheckboxState(groupsTreeData[0]);
-            }
-            return setIsRenderGroupTree(true);
-        }
-        setChecked({});
-        setIndeterminateCheckBox({});
-        setIsRenderGroupTree(false);
-    }, [values.privacy_level]);
 
     const handleChangeInput = prop => async event => {
         let val = event.target.value;
@@ -219,163 +254,12 @@ const CreateBundleContentModal = props => {
         </>
     );
 
-    /// Tree menu related functions ///
-    const handleCheckboxState = node => {
-        setExpanded(prevExpanded => [...prevExpanded, node.key]);
-        setChecked(prevChecked => {
-            return { ...prevChecked, [node.key]: false };
-        });
-        if (node.children.length !== 0) {
-            node.children.forEach(childNode => {
-                handleCheckboxState(childNode);
-            });
-        }
-    };
 
-    const handleTreeItemToggle = nodeIds => {
-        setExpanded(nodeIds);
-    };
-
-    const parentToChildWLogic = (event, nodeData, targetNodeId, isChildOfTarget) => {
-        if (nodeData.key === targetNodeId || isChildOfTarget) {
-            setChecked(prevChecked => {
-                return { ...prevChecked, [nodeData.key]: event.target.checked };
-            });
-
-            setIndeterminateCheckBox(prev => {
-                return { ...prev, [nodeData.key]: false };
-            });
-
-            // to check all the children
-            nodeData.children.forEach(childNode => {
-                parentToChildWLogic(event, childNode, null, CHILD_OF_TARGET_NODE);
-            });
-        }
-
-        if (nodeData.key !== targetNodeId) {
-            nodeData.children.forEach(childNode => {
-                parentToChildWLogic(event, childNode, targetNodeId);
-            });
-        }
-    };
-
-    const childToParentCheckBoxLogic = parentId => {
-        if (!parentId) return;
-        // 모든 children checkbox에 따른 parent checkbox의 변화
-        const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
-        const childrenNodesArray = [...childrenNodes];
-        const parentNode = document.querySelector(`[data-nodeid=${parentId}]`);
-
-        if (childrenNodesArray.every(node => node.checked === true)) {
-            setChecked(prev => {
-                return { ...prev, [parentId]: true };
-            });
-            parentNode.childNodes[0].checked = true;
-
-            childToParentCheckBoxLogic(parentNode.dataset.parent);
-        }
-        if (childrenNodesArray.every(node => node.checked === false)) {
-            setChecked(prev => {
-                return { ...prev, [parentId]: false };
-            });
-            parentNode.childNodes[0].checked = false;
-            childToParentCheckBoxLogic(parentNode.dataset.parent);
-        }
-    };
-
-    const checkIndeterminateCheckBox = (parentId, isChildIndeterminate) => {
-        if (!parentId) return;
-
-        const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
-        const parentNode = document.querySelector(`[data-nodeid=${parentId}]`);
-        const childrenNodesArray = [...childrenNodes];
-        const childrenNodesCheckStatus = childrenNodesArray.map(childNode => {
-            return childNode.checked;
-        });
-
-        if (new Set(childrenNodesCheckStatus).size == 2) {
-            setIndeterminateCheckBox(prev => {
-                return { ...prev, [parentId]: true };
-            });
-            checkIndeterminateCheckBox(parentNode.dataset.parent, CHILD_NODE_IS_INDETERMINATE);
-        } else if (isChildIndeterminate) {
-            setIndeterminateCheckBox(prev => {
-                return { ...prev, [parentId]: true };
-            });
-            checkIndeterminateCheckBox(parentNode.dataset.parent, true);
-        } else {
-            setIndeterminateCheckBox(prev => {
-                return { ...prev, [parentId]: false };
-            });
-            checkIndeterminateCheckBox(parentNode.dataset.parent);
-        }
-    };
-
-    const handleTreeChange = (node, parentId) => e => {
-        let groups = checked;
-        setChecked(prev => {
-            return { ...prev, [node.key]: e.target.checked };
-        });
-        console.log(groups);
-        childToParentCheckBoxLogic(parentId);
-        parentToChildWLogic(e, node, e.target.id);
-        checkIndeterminateCheckBox(parentId);
-    };
-    /// End Tree menu related functions ///
-
-    const treeClasses = {
-        root: 'GroupTreeViewRoot',
-        iconContainer: 'GroupTreeViewIcon',
-        label: 'GroupTreeViewLabel',
-    };
-
-    const renderTree = (nodes, parentId) => {
-        return (
-            <CustomTreeItem
-                key={nodes.key}
-                nodeId={nodes.key}
-                classes={treeClasses}
-                label={
-                    <FormControlLabel
-                        label={<span className="InputText NodeTitle">{nodes.title}</span>}
-                        className="GroupTreeFormLabel"
-                        control={
-                            <Checkbox
-                                size="small"
-                                id={`${nodes.key}`}
-                                checked={checked[nodes.key]}
-                                data-parent={parentId}
-                                data-nodeid={nodes.key}
-                                indeterminate={indeterminateCheckBox[nodes.key]}
-                                className={parentId ? `parent-id-${parentId}` : null}
-                                onChange={handleTreeChange(nodes, parentId)}
-                                checkedIcon={<TreeCheck size={16} />}
-                                icon={<TreeUnCheck size={16} />}
-                                indeterminateIcon={<TreeHalfCheck size={16} />}
-                            />
-                        }
-                    />
-                }
-            >
-                {nodes.children.length !== 0
-                    ? nodes.children.map(child => renderTree(child, nodes.key))
-                    : null}
-            </CustomTreeItem>
-        );
-    };
 
     const renderGroupTree = (
         <>
             <div className="GroupTreeBox BoxStyle">
-                <TreeView
-                    expanded={expanded}
-                    defaultCollapseIcon={<ChevronDownSmall size={16} />}
-                    defaultExpandIcon={<ChevronRightSmall size={16} />}
-                    onNodeToggle={handleTreeItemToggle}
-                    className="GroupTreeView"
-                >
-                    {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
-                </TreeView>
+                <TreeCheckBox data={groupsTreeData} onChange={handleChangeSelectTreeItem} checkedGroup={checkedGroupID} />
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view
@@ -643,19 +527,14 @@ const CreateBundleContentModal = props => {
                         {values.privacy_level.description}
                     </div>
                 ) : null}
-                {isRenderGroupTree ? renderGroupTree : null}
+                {values.privacy_level?.type === groupPrivacyLevel?.id ? renderGroupTree : null}
             </div>
             <div className="BoxFrame">{renderThumbnailBox}</div>
         </div>
     );
 
     const handleCreateBundleContent = () => {
-        let groups = [];
-        for (let key of Object.keys(checked)) {
-            if (key !== null && checked[key]) groups.push(key);
-        }
-
-        onConfirm({ ...values, groups });
+        onConfirm(values);
     };
 
     const handleAddContent = value => {

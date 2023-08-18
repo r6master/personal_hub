@@ -248,7 +248,7 @@ const Contents = props => {
 
     const onUpdateBundle = async values => {
         try {
-            if (values.privacy_level.type === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
+            if (values.privacy_level.type === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -438,7 +438,7 @@ const Contents = props => {
 
     const onUpdateContent = async values => {
         try {
-            if (values.privacy_level === groupPrivacyLevel.id && (!values.groups || values.groups?.length === 0)) {
+            if (values.privacy_level === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
                 setNotificationStatus({
                     open: true,
                     success: false,
@@ -460,6 +460,7 @@ const Contents = props => {
                 chapters: values.chapters,
                 is_edit_thumbnail: values.is_edit_thumbnail, 
                 is_edit_chapters: values.is_edit_chapters,
+                groups : values.groups,
             }
 
             formData.append('data', JSON.stringify(data));
@@ -491,17 +492,6 @@ const Contents = props => {
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
 
-                if (values.privacy_level === groupPrivacyLevel.id) {
-                    await axios.post(
-                        '/api/resource_group_info',
-                        {
-                            resource_id: result,
-                            groups: values.groups,
-                        },
-                        await checkTokenExpire(),
-                    );
-                }
-
                 dispatch(resetContent());
                 setSelectedRow('');
             }
@@ -530,6 +520,7 @@ const Contents = props => {
             let { is_success, result } = request.data;
             if (is_success) {
                 item = result;
+                attributes = result.attributes;
             }
         } else {
             const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
@@ -695,9 +686,7 @@ const Contents = props => {
                         <CreateBundleContentModal
                             isOpen={contentUpdateStatus.isBundleOpen}
                             onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
-                            privacyLevelItemList={privacyLevel.filter((item)=> {
-                                return item.name !== "group"
-                            })}
+                            privacyLevelItemList={privacyLevel}
                             onConfirm={(values) => {onUpdateBundle(values); setIsUploadDisabled(true)}}
                             updateID={contentUpdateStatus.contentID}
                     />
