@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../Style/Contents.css';
 // import Refresh from '../../Common/Icon/Refresh';
-import CreateBundleContentModal from './CreateBundleContentModal';
+import BundleContentUpdateModal from './BundleContentUpdateModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
@@ -642,14 +642,14 @@ const Contents = props => {
                         updateID={contentUpdateStatus.contentID}
                     />
                 ) : null}
-                <CreateBundleContentModal
+                <BundleContentUpdateModal
                     isOpen={isCreateBundleModal}
                     onClose={() => {setIsCreateBundleModal(!isCreateBundleModal); setIsUploadDisabled(false);}}
                     privacyLevelItemList={privacyLevel}
                     onConfirm={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
                 {contentUpdateStatus.isBundleOpen ? (
-                        <CreateBundleContentModal
+                        <BundleContentUpdateModal
                             isOpen={contentUpdateStatus.isBundleOpen}
                             onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
                             privacyLevelItemList={privacyLevel}

@@ -23,7 +23,7 @@ import axios from 'axios';
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
-const CreateBundleContentModal = props => {
+const BundleContentUpdateModal = props => {
     const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUser = useSelector(state => state.current_user.data);
@@ -588,7 +588,7 @@ const CreateBundleContentModal = props => {
             <div className="ContentUpdateError">{errorMessage}</div>
             <ButtonFrame
                 onClick={handleCreateBundleContent}
-                text={updateID ? 'Update' : 'Upload'}
+                text={updateID ? 'Update' : 'Create'}
                 disabled={isUploadBundleDisabled}
             />
         </div>
@@ -624,4 +624,4 @@ const CreateBundleContentModal = props => {
     );
 };
 
-export default CreateBundleContentModal;
+export default BundleContentUpdateModal;
