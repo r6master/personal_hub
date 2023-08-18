@@ -122,7 +122,10 @@ export const subscribeHubSocket = (
             transaction.event === types.SCREEN_SHARE
         ) {
             let content = transaction.data;
-            dispatch(setScreenLoadingStatus(true));
+            
+            if(transaction.event === types.CAM_OPEN){
+                dispatch(setScreenLoadingStatus(true));
+            }
             dispatch(updateSpaceContent({ ...content }));
 
             const target_window = store.getState().space.space_option?.window_info?.target_window;
