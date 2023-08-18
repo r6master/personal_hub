@@ -602,8 +602,8 @@ const ContentUpdateModal = props => {
             setIsValidConfirmOpen(true);
             return;
         }
-        onConfirm(contentData);
         setIsUploadDisabled(true);
+        onConfirm(contentData);
     };
 
     const handleClose = () => {
