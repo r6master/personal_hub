@@ -516,6 +516,7 @@ const ContentUpdateModal = props => {
         setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
+        setIsChapterDisabled(false);
         setErrorMessage('');
     };
 
@@ -834,30 +835,38 @@ const ContentUpdateModal = props => {
         </div>
     );
 
-    const renderChapterButton = (
-        <div className="AddInformationFileLayout BoxStyle">
-            <label className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')} htmlFor={isChapterDisabled ? "" : "input-file"}>
-                <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
-                {(infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && contentData?.chapters?.length > 0) ? 'Replace Chapter Information' : 'Add Chapter Information'}
-            </label>
-            <input
-                type="file"
-                id="input-file"
-                style={{ display: 'none' }}
-                accept={'.txt, .json'}
-                onChange={(e) => {
-                    setIsUploadDisabled(true);
-                    setIsChapterDisabled(true);
-                    if (infoFile.name || infoFile.size || contentData.chapters?.length > 0) {
-                        setInfoFile({ name: '', size: '' });
-                        setInfoFileProgress(0);
-                        setContentData({...contentData, chapters: null})
-                    }
-                    handleParseJsonFile(e);
-                }}
-            />
-        </div>
-    );
+    const renderChapterButton = () => {
+        let isChapterExist = (infoFile.name && infoFile.size) || (!infoFile.name && !infoFile.size && contentData?.chapters?.length > 0);
+
+        return (
+            <div className="AddInformationFileLayout BoxStyle">
+                <label 
+                    className={"ButtonText4 AddInformationButton " + (isChapterDisabled ? 'InfoButtonDisabled' : '')}
+                    htmlFor="input-file"
+                    onClick={(e) => {
+                        // input 태그 클릭 막기 & remove 로직 수행
+                        if (isChapterExist || isChapterDisabled) {
+                            e.preventDefault();
+                            handleRemoveInfoFile();
+                        }
+                    }}
+                >
+                    <UploadFileIcon color={isChapterDisabled ? '#B8BEC5' : '#000000'} size="24" />
+                    {isChapterExist ? 'Remove Chapter Information' : 'Add Chapter Information'}
+                </label>
+                <input
+                    type="file"
+                    id="input-file"
+                    style={{ display: 'none' }}
+                    accept={'.txt, .json'}
+                    onChange={(e) => {
+                        setIsUploadDisabled(true);
+                        setIsChapterDisabled(true);
+                        handleParseJsonFile(e);
+                    }}
+                />
+            </div>
+        )};
 
     const renderFileInfo = (
         <>
@@ -866,7 +875,7 @@ const ContentUpdateModal = props => {
                 <div className="FileType">
                     <span className="ButtonText4">{getFileTypeText()}</span>
                 </div>
-                {contentData?.type === 'video' ? renderChapterButton : null}
+                {contentData?.type === 'video' ? renderChapterButton() : null}
             </div>
             <div className="FileInfo">
                 <div className="FileIcon">
@@ -1088,7 +1097,7 @@ const ContentUpdateModal = props => {
                         <span className="Body2">Type : </span>
                         <span className="ButtonText4">{getFileTypeText()}</span>
                     </div>
-                    {contentData?.type === 'video' ? renderChapterButton : null}
+                    {contentData?.type === 'video' ? renderChapterButton() : null}
                 </div>
                 {contentData?.type === 'video' ? renderVideoOptions : null}
             </div>
