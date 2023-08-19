@@ -173,7 +173,7 @@ const PDFViewer = props => {
          setTimeout(() => {
             setScrollPosition(pdfViewerRef.current, syncData);
         }, 10);
-    }, [windowInfo.width]);
+    }, [reArrangeStatus]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;

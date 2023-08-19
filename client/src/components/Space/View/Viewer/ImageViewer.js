@@ -172,6 +172,7 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (!originImage.current || reArrangeStatus !== 'completed') return;
+        if(!windowInfo?.width) return
         console.log(`applying window resize for content: ${content.info.title}`);
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
@@ -182,12 +183,9 @@ const ImageViewer = props => {
          const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
          if (windowIndex < 0) return;
 
-         const targetWindow = document.getElementById('Screen'+parseInt(windowIndex+1));
-         if (!targetWindow || !targetWindow.clientWidth || !targetWindow.clientHeight) return;
-
          const screenSize = {
-            width: targetWindow.clientWidth,
-            height: targetWindow.clientHeight
+            width: windowInfo.width[windowIndex],
+            height: windowInfo.height[windowIndex]
          }
 
          //새로운 줌배율 계산
