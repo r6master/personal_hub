@@ -96,12 +96,12 @@ const RenderingViewer = props => {
             const leftRatio = leftWindowWidth / renderingViewer;
             const rightRatio = rightWindowWidth / renderingViewer;
 
-            const propgationData = {
-                windows: {
-                    [0]: { ratio: leftRatio},
-                    [1]: { ratio: rightRatio},
-                },
-            };
+            // const propgationData = {
+            //     windows: {
+            //         [0]: { ratio: leftRatio},
+            //         [1]: { ratio: rightRatio},
+            //     },
+            // };
 
             const localSyncData = {
                 windows: {
@@ -115,7 +115,7 @@ const RenderingViewer = props => {
             }
 
             //propagate resize
-            notifyWindowResize(propgationData);
+            notifyWindowResize(localSyncData);
 
             //update state
             dispatch(resizeWindow(localSyncData));
