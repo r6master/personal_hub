@@ -138,6 +138,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         if (!pageInfo.current || reArrangeStatus !== 'completed') return;
+        if(!windowInfo?.width) return
         console.log(`applying window resize for content: ${content.info.title}`);
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
