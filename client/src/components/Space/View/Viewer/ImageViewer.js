@@ -171,59 +171,90 @@ const ImageViewer = props => {
     }, [toolbar.option]);
 
     React.useEffect(() => {
-        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
+        if (!originImage.current || reArrangeStatus !== 'completed') return;
+        console.log(`applying window resize for content: ${content.info.title}`);
+        /*윈도우의 비율이 변경됨
+         -줌을 다시 맞춰야함
+         -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
+        */
 
-        if (!originImage.current ) return;
+         //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
+         const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+         if (windowIndex < 0) return;
 
-        // if (reArrangeStatus == 'completed') {
-        if (windowInfo.ratio) {
-            //apply zoom pan
-            let targetNode;
-            let screenSize;
+         const targetWindow = document.getElementById('Screen'+parseInt(windowIndex+1));
+         if (!targetWindow || !targetWindow.clientWidth || !targetWindow.clientHeight) return;
 
-            //adjust width for split screen
-            if (Object.keys(windowInfo.contents).length >= 2) {
+         const screenSize = {
+            width: targetWindow.clientWidth,
+            height: targetWindow.clientHeight
+         }
+
+         //새로운 줌배율 계산
+         let syncData = calculateAudienceCoordSync(
+            screenSize,
+            { width: originImage.current.width, height: originImage.current.height },
+            content.control.sync_ratio,
+        );
+
+        //줌배율 반영
+        applyZoom(syncData.zoom);
+    }, [windowInfo.width]);
+
+    // React.useEffect(() => {
+    //     console.log(`applying window resize for content: ${content.info.title}`)
+
+    //     if (!originImage.current ) return;
+
+    //     // if (reArrangeStatus == 'completed') {
+    //     if (windowInfo.ratio) {
+    //         //apply zoom pan
+    //         let targetNode;
+    //         let screenSize;
+
+    //         //adjust width for split screen
+    //         if (Object.keys(windowInfo.contents).length >= 2) {
                 
-                //split window
-                const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
-                if (ratio && ratio > 0) {
-                    for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
-                        if (
-                            windowInfo.contents[i] &&
-                            windowInfo.contents[i] == content.info.id
-                        ) {
-                            targetNode = 'Screen' + (i + 1);
-                            break;
-                        }
-                    }
-                }
-            } else {
-                targetNode = 'SingleScreen';
-            }
+    //             //split window
+    //             const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
+    //             if (ratio && ratio > 0) {
+    //                 for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
+    //                     if (
+    //                         windowInfo.contents[i] &&
+    //                         windowInfo.contents[i] == content.info.id
+    //                     ) {
+    //                         targetNode = 'Screen' + (i + 1);
+    //                         break;
+    //                     }
+    //                 }
+    //             }
+    //         } else {
+    //             targetNode = 'SingleScreen';
+    //         }
 
-            if (!content.control.sync_ratio ) return;
+    //         if (!content.control.sync_ratio ) return;
 
-            if (targetNode) {
-                screenSize = getTargetScreenSize(content.info.id);
+    //         if (targetNode) {
+    //             screenSize = getTargetScreenSize(content.info.id);
 
-                let syncData = calculateAudienceCoordSync(
-                    screenSize,
-                    { width: originImage.current.width, height: originImage.current.height },
-                    content.control.sync_ratio,
-                );
-                applyZoom(syncData.zoom);
-                localPan.current = { ...localPan.current, top: 0 };
-                applyScroll(syncData);
-                setScrollPosition(imageRef.current, syncData);
+    //             let syncData = calculateAudienceCoordSync(
+    //                 screenSize,
+    //                 { width: originImage.current.width, height: originImage.current.height },
+    //                 content.control.sync_ratio,
+    //             );
+    //             applyZoom(syncData.zoom);
+    //             localPan.current = { ...localPan.current, top: 0 };
+    //             applyScroll(syncData);
+    //             setScrollPosition(imageRef.current, syncData);
 
-                console.log(
-                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
-                        content.control.sync_ratio,
-                    )}->${JSON.stringify(syncData)}`,
-                );
-            }
-        }
-    }, [windowInfo.ratio]);
+    //             console.log(
+    //                 `REARRANGE: ${content.info.title}: ${JSON.stringify(
+    //                     content.control.sync_ratio,
+    //                 )}->${JSON.stringify(syncData)}`,
+    //             );
+    //         }
+    //     }
+    // }, [windowInfo.ratio]);
     // }, [reArrangeStatus]);
 
     //control 동기화
@@ -1417,7 +1448,7 @@ const ImageViewer = props => {
             // scroll area adjust
             updateContentSize();
 
-            console.log(`zoom changed : ${localZoom.current}`);
+            console.log(`zoom changed : ${content.info.title} ${localZoom.current}`);
         } catch (error) {
             console.log(error);
         }

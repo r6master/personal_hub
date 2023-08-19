@@ -397,13 +397,13 @@ export const notifyWindowAdd = (target_window, active_window, windows) => {
 };
 
 export const notifyWindowResize = windows => {
-    socketSender(false, types.WINDOW_RESIZE, { ...windows });
+    socketSender(true, types.WINDOW_RESIZE, { ...windows });
 };
 
 export const notifyWindowRemove = (target_window, active_window, windows) => {
     target_window = parseInt(target_window, 10);
     active_window = parseInt(active_window, 10);
-    socketSender(false, types.WINDOW_REMOVE, { target_window, active_window, windows });
+    socketSender(true, types.WINDOW_REMOVE, { target_window, active_window, windows });
 };
 
 export const notifyWindowActivate = active_window => {

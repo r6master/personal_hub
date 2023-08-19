@@ -137,64 +137,42 @@ const PDFViewer = props => {
     }, [isChat, isContentList]);
 
     React.useEffect(() => {
-        // console.log(`SPLIT STATUS: ${reArrangeStatus}, ${JSON.stringify(content.control.sync_ratio)}, ${JSON.stringify(splitContents)}, ${JSON.stringify(content)}`)
+        if (!pageInfo.current || reArrangeStatus !== 'completed') return;
+        console.log(`applying window resize for content: ${content.info.title}`);
+        /*윈도우의 비율이 변경됨
+         -줌을 다시 맞춰야함
+         -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
+        */
 
-        if (reArrangeStatus == 'completed') {
-            //apply zoom pan
-            const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
-            const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-            let targetNode;
-            let screenSize;
+         //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
+         const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
 
-            //adjust width for split screen
-            if (Object.keys(windowInfo.contents).length >= 2) {
-                //split window
-                const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
+         if (windowIndex < 0) return;
+         
+         const screenSize = {
+            width: windowInfo.width[windowIndex],
+            height: windowInfo.height[windowIndex]
+         }
 
-                if (ratio && ratio > 0) {
-                    for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
-                        if (
-                            windowInfo.contents[i] &&
-                            windowInfo.contents[i] == content.info.id
-                        ) {
-                            targetNode = 'Screen' + (i + 1);
-                            break;
-                        }
-                    }
-                }
-            } else {
-                targetNode = 'SingleScreen';
-            }
-            if (!content.control.sync_ratio) return;
-            if (targetNode) {
-                let screenSize;
-                if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
-                    screenSize = {
-                        width: pdfViewerRef.current.clientWidth,
-                        height: pdfViewerRef.current.clientHeight,
-                    };
-                } else {
-                    screenSize = getTargetScreenSize(content.info.id);
-                }
+         //원본 컨텐트 사이즈 계산
+        const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
+        const maxWidth = getMaxWidth(pageInfo.current.totalPage);
 
-                let syncData = calculateAudienceCoordSync(
-                    screenSize,
-                    { width: maxWidth, height: totalHeight },
-                    content.control.sync_ratio,
-                );
-                applyZoom(syncData.zoom);
-                localPan.current = { ...localPan.current, top: 0 };
-                applyScroll(syncData);
-                setScrollPosition(pdfViewerRef.current, syncData);
+         //새로운 줌배율 계산
+         let syncData = calculateAudienceCoordSync(
+            screenSize,
+            { width: maxWidth, height: totalHeight },
+            content.control.sync_ratio,
+        );
 
-                console.log(
-                    `REARRANGE: ${content.info.title}: ${JSON.stringify(
-                        content.control.sync_ratio,
-                    )}->${JSON.stringify(syncData)}`,
-                );
-            }
-        }
-    }, [reArrangeStatus]);
+        //줌배율 반영
+        applyZoom(syncData.zoom);
+
+        //FIXME 순차적으로 윈도우 생성 사이즈 변경이 안되서 임의로 넣은 스크롤 반영
+         setTimeout(() => {
+            setScrollPosition(pdfViewerRef.current, syncData);
+        }, 10);
+    }, [windowInfo.width]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -222,6 +200,8 @@ const PDFViewer = props => {
             !pageInfo.current.totalPage
         )
             return;
+
+        console.log(`content sync ratio updated: ${content.info.title}`);
 
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
@@ -278,9 +258,10 @@ const PDFViewer = props => {
 
     //pdf가 activate 되었을때
     React.useEffect(() => {
-        if (Object.keys(originImages.current).length == 0) return;
+        if (Object.keys(originImages.current).length == 0 || !pdfViewerRef.current.clientWidth) return;
 
         if (isActivated) {
+            console.log(`content activated changed: ${content.info.title}`);
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -832,13 +813,14 @@ const PDFViewer = props => {
             updateContentSize();
 
             updateScrollPanel(renderingPageSize, localZoom.current);
-            console.log(`zoom changed : ${localZoom.current}`);
+            console.log(`zoom changed : ${content.info.title} ${localZoom.current}`);
         } catch (error) {
             console.log(error);
         }
     };
 
     const updateScrollPanel = (renderingSize, zoom) => {
+        if(isNaN(renderingSize.width) || isNaN(zoom)) return;
 
         let screenSize;
         if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {

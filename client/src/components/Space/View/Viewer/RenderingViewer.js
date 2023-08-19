@@ -18,12 +18,13 @@ import {
     notifyWindowRemove,
     notifyActivateContent,
 } from '../../socket';
-import { setSpaceActivatedContent, setRearrangeStatus } from '../../../../actions';
+import { setSpaceActivatedContent, setRearrangeStatus, resizeWindow, addWindow, removeWindow } from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
+import { json } from 'body-parser';
 // import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const RenderingViewer = props => {
@@ -54,10 +55,8 @@ const RenderingViewer = props => {
     const screen1Ref = React.useRef();
     const screen2Ref = React.useRef();
     const singleRef = React.useRef();
-    // const contentsLength = React.useRef(0);
-    // const localActiveContent = React.useRef();
-    // const localCloseContent = React.useRef();
     const targetTabButton = React.useRef();
+    const countWindow = React.useRef(0);
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -90,26 +89,64 @@ const RenderingViewer = props => {
             window.removeEventListener('touchend', mouseup);
 
             const renderingViewer = renderingViewerRef.current?.clientWidth;
-            const leftWindow = screen1Ref.current?.clientWidth;
-            const rightWindow = screen2Ref.current?.clientWidth;
-            const leftRatio = leftWindow / renderingViewer;
-            const rightRatio = rightWindow / renderingViewer;
+            const leftWindowWidth = screen1Ref.current?.clientWidth;
+            const leftWindowHeight = screen1Ref.current?.clientHeight;
+            const rightWindowWidth = screen2Ref.current?.clientWidth;
+            const rightWindowHeight = screen2Ref.current?.clientHeight;
+            const leftRatio = leftWindowWidth / renderingViewer;
+            const rightRatio = rightWindowWidth / renderingViewer;
 
-            const windows = {
+            const propgationData = {
                 windows: {
-                    [0]: { ratio: leftRatio },
-                    [1]: { ratio: rightRatio },
+                    [0]: { ratio: leftRatio},
+                    [1]: { ratio: rightRatio},
                 },
             };
 
-            notifyWindowResize(windows);
+            const localSyncData = {
+                windows: {
+                    [0]: { ratio: leftRatio,
+                        width: leftWindowWidth,
+                        height: leftWindowHeight},
+                    [1]: { ratio: rightRatio,
+                        width: rightWindowWidth,
+                        height: rightWindowHeight},
+                },
+            }
+
+            //propagate resize
+            notifyWindowResize(propgationData);
+
+            //update state
+            dispatch(resizeWindow(localSyncData));
         }
     }
 
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
-        if (Object.keys(windowInfo.contents).length > 0) applySplitStatusChange();
-    }, [windowInfo && windowInfo.ratio, windowInfo && windowInfo.contents]);
+        //컨텐트 변동 발생
+        console.log('content udpated')
+        applySplitStatusChange();
+    }, [windowInfo.contents]);
+
+    React.useEffect(() => {
+        if (!windowInfo?.contents) return;
+        const updatedWindowCount = Object.keys(windowInfo.ratio).length;
+        
+        if (countWindow.current !== updatedWindowCount) {
+            // 윈도우 갯수 변동시
+            applySplitStatusChange();
+
+            countWindow.current = updatedWindowCount;
+        } else {
+            //사이즈만 변동
+            applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
+        }
+        
+        //shuffle windows
+        // applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
+    }, [windowInfo.ratio]);
+
 
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
@@ -693,17 +730,36 @@ const RenderingViewer = props => {
 
     const handleSplitScreen = (isSplit, content_id) => {
         try {
+            const clientWidth = renderingViewerRef.current?.clientWidth;
+            const clientHeight = renderingViewerRef.current?.clientHeight;
+
             if (isSplit) {
                 const newWindow = {
                     [0]: { ratio: 0.5 },
                     [1]: { ratio: 0.5 },
                 };
 
+                const localSyncData = {
+                    windows: {
+                        [0]: { ratio: 0.5,
+                            width: clientWidth*0.5,
+                            height: clientHeight},
+                        [1]: { ratio: 0.5,
+                            width: clientWidth*0.5,
+                            height: clientHeight},
+                    },
+                }
+
                 notifyWindowAdd(1, 1, newWindow);
+                dispatch(addWindow(1, 1, newWindow));
+                
                 notifyActivateContent(1, null);
                 if (isControl) {
                     dispatch(setSpaceActivatedContent(null, 1));
                 }
+
+                //update state
+                dispatch(resizeWindow(localSyncData));
             } else {
                 // End split
 
@@ -720,13 +776,31 @@ const RenderingViewer = props => {
                     } else target_window = key;
                 }
 
+                //FIXME 현재 탭바의 close window에 blank인경우에도 null로 들어감을 대처하는 로직
+                if (!remainingWindowContentId) {
+                    remainingWindowContentId = content_id;
+                    target_window = 1;
+                }
+
                 const remainingContent = space.contents.find(
                     content => content.info.id === remainingWindowContentId,
                 );
 
                 notifyWindowRemove(target_window, 0, windows);
+                dispatch(removeWindow({target_window: parseInt(target_window), active_window:0, windows}));
+
                 notifyActivateContent(0, remainingWindowContentId);
                 dispatch(setSpaceActivatedContent(remainingContent ? remainingContent.info.id : null));
+
+                //update state
+                const localSyncData = {
+                    windows: {
+                        [0]: { ratio: 1,
+                            width: clientWidth,
+                            height: clientHeight}
+                    },
+                }
+                dispatch(resizeWindow(localSyncData));
                 // update state and propagate
                 setContentTabMenuAnchor(null);
                 console.log(`split screen closed`);

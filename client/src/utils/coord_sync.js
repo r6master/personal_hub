@@ -56,28 +56,8 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         let areaOfInterestTop, areaOfInterestLeft;
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
-        //calculate zoom allowance for each axis
-     
-        allowanceHorizontal = screenSize.width / contentSize.width / syncRatio.width;
-        allowanceVertical = screenSize.height / contentSize.height / syncRatio.height;
-
-        zoomRatio = Math.min(allowanceHorizontal, allowanceVertical);
-
-        // const FitRatio = calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
-        // zoomRatio = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
-
-        // const contentRect = {width: contentSize.width * FitRatio, height: contentSize.height * FitRatio}
-        // const syncRect = {width: contentRect.width * syncRatio.width, height: contentRect.height * syncRatio.height}
-        // const clientRatio = screenSize.height / screenSize.width;
-        // const syncRectRatio = syncRect.height / syncRect.width;
-
-        // const widthZoom = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
-        // const heightZoom = screenSize.height / contentSize.height * FitRatio / syncRatio.height;
-
-        // if(clientRatio >= syncRectRatio) zoomRatio = widthZoom;
-        // if(clientRatio < syncRectRatio) zoomRatio = heightZoom;
-
-
+        //가로핏, 세로핏에 따른 줌배율 계산
+        zoomRatio =  calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
         
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 

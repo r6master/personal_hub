@@ -883,11 +883,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case WINDOW_RESIZE: {
             let ratio = state.space_option.window_info.ratio;
+            let width = state.space_option.window_info.width;
+            let height = state.space_option.window_info.height;
 
             for (let i of Object.keys(payload.windows)) {
                 ratio = {
                     ...ratio,
                     [i]: payload.windows[i].ratio,
+                };
+                width = {
+                    ...width,
+                    [i]: payload.windows[i].width,
+                };
+                height = {
+                    ...height,
+                    [i]: payload.windows[i].height,
                 };
             }
 
@@ -896,7 +906,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,
-                        ratio: ratio,
+                        ratio,
+                        width,
+                        height
                     },
                 },
             };
@@ -966,23 +978,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_REMOVE: {
-            // let contents = {};
-            // let ratio = {};
             let contents = state.space_option.window_info.contents
             const remainingWindowIndex = payload.target_window === 1 ? 0 : 1
-            // for (let key of Object.keys(payload.windows)) {
-            //     if (payload.windows[key].space_content_id)
-            //         contents = {
-            //             ...contents,
-            //             [key]: payload.windows[key].space_content_id,
-            //         };
-
-            //     if (payload.windows[key].ratio)
-            //         ratio = {
-            //             ...ratio,
-            //             [key]: payload.windows[key].ratio,
-            //         };
-            // }
 
             let spaceContentId 
 
@@ -996,13 +993,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             contents = {
                 [0]:  spaceContentId
-                // [0]:  state.space_option.window_info.contents[remainingWindowIndex]
             }
 
             return {
                 ...state,
                 space_option: {
-           
                     window_info: {
                         target_window: payload.target_window,
                         active_window: payload.active_window,
