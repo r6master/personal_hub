@@ -883,22 +883,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case WINDOW_RESIZE: {
             let ratio = state.space_option.window_info.ratio;
-            let width = state.space_option.window_info.width;
-            let height = state.space_option.window_info.height;
+            // let width = state.space_option.window_info.width;
+            // let height = state.space_option.window_info.height;
 
             for (let i of Object.keys(payload.windows)) {
                 ratio = {
                     ...ratio,
                     [i]: payload.windows[i].ratio,
                 };
-                width = {
-                    ...width,
-                    [i]: payload.windows[i].width,
-                };
-                height = {
-                    ...height,
-                    [i]: payload.windows[i].height,
-                };
+                // width = {
+                //     ...width,
+                //     [i]: payload.windows[i].width,
+                // };
+                // height = {
+                //     ...height,
+                //     [i]: payload.windows[i].height,
+                // };
             }
 
             return {
@@ -907,8 +907,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     window_info: {
                         ...state.space_option.window_info,
                         ratio,
-                        width,
-                        height
+                        // width,
+                        // height
                     },
                 },
             };

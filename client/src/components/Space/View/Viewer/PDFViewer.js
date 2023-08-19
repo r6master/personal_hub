@@ -138,6 +138,8 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         if (!pageInfo.current || reArrangeStatus !== 'completed') return;
+        if(!windowInfo?.ratio) return
+    
         console.log(`applying window resize for content: ${content.info.title}`);
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
@@ -146,18 +148,22 @@ const PDFViewer = props => {
 
          //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
          const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
-
          if (windowIndex < 0) return;
+         const screenNumber = windowIndex === 0 ? 1 : 2;
          
+         const renderingViewer = document.querySelector(`.RenderingViewer`)
+         const screen = document.querySelector(`#pdfViewer_${content.info.id}`)
+        //  const screen = document.querySelector(`.Screen${screenNumber}`)
+        const widthAdjustment = windowIndex === 0 ? 0 : 30
          const screenSize = {
-            width: windowInfo.width[windowIndex],
-            height: windowInfo.height[windowIndex]
+            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+            height: renderingViewer.clientHeight - 44
          }
 
          //원본 컨텐트 사이즈 계산
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
         const maxWidth = getMaxWidth(pageInfo.current.totalPage);
-
+         if(!totalHeight || !maxWidth) return
          //새로운 줌배율 계산
          let syncData = calculateAudienceCoordSync(
             screenSize,
@@ -166,13 +172,16 @@ const PDFViewer = props => {
         );
 
         //줌배율 반영
-        applyZoom(syncData.zoom);
+        // if(isControl){
+            
+            applyZoom(syncData.zoom);
+        // }
 
         //FIXME 순차적으로 윈도우 생성 사이즈 변경이 안되서 임의로 넣은 스크롤 반영
          setTimeout(() => {
             setScrollPosition(pdfViewerRef.current, syncData);
         }, 10);
-    }, [windowInfo.width]);
+    }, [reArrangeStatus,windowInfo.ratio]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -183,7 +192,7 @@ const PDFViewer = props => {
         });
         for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].discardActiveObject();
-        }
+        } 
         dispatch(resetContentMarkUps());
         for (let markup of content.markups) {
             dispatch(updateContentMarkUps(markup));
@@ -490,8 +499,6 @@ const PDFViewer = props => {
                             //store image
                             originImages.current = { ...images };
 
-         
-
 
                             let screenSize;
                             if (
@@ -554,6 +561,7 @@ const PDFViewer = props => {
                             );
 
                             setIsLoading(false);
+                            sendPan()
                         }
                     } catch (error) {
                         if (process.env.REACT_APP_START_TYPE === 'development') {
