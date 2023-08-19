@@ -77,9 +77,12 @@ const RenderingViewer = props => {
             }
 
             const renderingViewer = renderingViewerRef.current?.clientWidth;
-            if ((leftPanel.width - newX) / renderingViewer <= 0.8)
+            if ((leftPanel.width - newX) / renderingViewer <= 0.8){
                 screen1Ref.current.style.width =
-                    ((leftPanel.width - newX) / renderingViewer) * 100 + '%';
+                ((leftPanel.width - newX) / renderingViewer) * 100 + '%';
+
+            }
+              
         }
 
         function mouseup() {
@@ -96,12 +99,12 @@ const RenderingViewer = props => {
             const leftRatio = leftWindowWidth / renderingViewer;
             const rightRatio = rightWindowWidth / renderingViewer;
 
-            // const propgationData = {
-            //     windows: {
-            //         [0]: { ratio: leftRatio},
-            //         [1]: { ratio: rightRatio},
-            //     },
-            // };
+            const propgationData = {
+                windows: {
+                    [0]: { ratio: leftRatio},
+                    [1]: { ratio: rightRatio},
+                },
+            };
 
             const localSyncData = {
                 windows: {
@@ -115,7 +118,7 @@ const RenderingViewer = props => {
             }
 
             //propagate resize
-            notifyWindowResize(localSyncData);
+            notifyWindowResize(propgationData);
 
             //update state
             dispatch(resizeWindow(localSyncData));
@@ -129,12 +132,17 @@ const RenderingViewer = props => {
         applySplitStatusChange();
     }, [windowInfo.contents]);
 
+
+
+
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
         const updatedWindowCount = Object.keys(windowInfo.ratio).length;
-        
+              
+
         if (countWindow.current !== updatedWindowCount) {
             // 윈도우 갯수 변동시
+   
             applySplitStatusChange();
 
             countWindow.current = updatedWindowCount;
@@ -695,6 +703,23 @@ const RenderingViewer = props => {
             applyActiveWindow(isSplit);
             setTimeout(() => {
                 dispatch(setRearrangeStatus('completed'));
+
+                const leftWindowWidth = screen1Ref.current?.clientWidth;
+                const leftWindowHeight = screen1Ref.current?.clientHeight;
+                const rightWindowWidth = screen2Ref.current?.clientWidth;
+                const rightWindowHeight = screen2Ref.current?.clientHeight;
+            
+                            const localSyncData = {
+                    windows: {
+                        [0]: { 
+                            width: leftWindowWidth,
+                            height: leftWindowHeight},
+                        [1]: { 
+                            width: rightWindowWidth,
+                            height: rightWindowHeight},
+                    },
+                }
+                // dispatch(getWindowScreenSize(localSyncData));
             }, 10);
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);

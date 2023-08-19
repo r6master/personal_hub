@@ -172,7 +172,8 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (!originImage.current || reArrangeStatus !== 'completed') return;
-        if(!windowInfo?.width) return
+        if(!windowInfo?.ratio) return
+        
         console.log(`applying window resize for content: ${content.info.title}`);
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
@@ -183,21 +184,30 @@ const ImageViewer = props => {
          const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
          if (windowIndex < 0) return;
 
+         const renderingViewer = document.querySelector(`.RenderingViewer`)
+         const screen = document.querySelector(`#imageViewer_${content.info.id}`)
+
          const screenSize = {
-            width: windowInfo.width[windowIndex],
-            height: windowInfo.height[windowIndex]
+            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex]-30,
+            height: renderingViewer.clientHeight - 44
          }
+
+        //  const screenSize = {
+        //     width: windowInfo.width[windowIndex],
+        //     height: windowInfo.height[windowIndex]
+        //  }
 
          //새로운 줌배율 계산
          let syncData = calculateAudienceCoordSync(
             screenSize,
+            // screenSize,
             { width: originImage.current.width, height: originImage.current.height },
             content.control.sync_ratio,
         );
 
         //줌배율 반영
         applyZoom(syncData.zoom);
-    }, [windowInfo.width]);
+    }, [reArrangeStatus, windowInfo.ratio]);
 
     // React.useEffect(() => {
     //     console.log(`applying window resize for content: ${content.info.title}`)
@@ -267,6 +277,8 @@ const ImageViewer = props => {
 
         const width = originImage.current.width;
         const height = originImage.current.height;
+
+        const tscreen = getTargetScreenSize(content.info.id)
 
         let syncData = calculateAudienceCoordSync(
             getTargetScreenSize(content.info.id),
@@ -1457,14 +1469,27 @@ const ImageViewer = props => {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             let screenSize;
-            if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
-                screenSize = {
-                    width: imageRef.current.clientWidth,
-                    height: imageRef.current.clientHeight
-                };
-            } else {
-                screenSize = getTargetScreenSize(content.info.id);
+            // if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+            //     const a = getTargetScreenSize(content.info.id);
+            //     screenSize = {
+            //         width: imageRef.current.clientWidth,
+            //         height: imageRef.current.clientHeight
+            //     };
+            // } else {
+            //     screenSize = getTargetScreenSize(content.info.id);
+            // }
+
+            const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+            if (windowIndex < 0) return;
+  
+            const renderingViewer = document.querySelector(`.RenderingViewer`)
+           const widthAdjustment = windowIndex === 0 ? 0 : 30
+             screenSize = {
+               width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+               height: renderingViewer.clientHeight - 44
             }
+
+
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
