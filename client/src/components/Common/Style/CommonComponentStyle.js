@@ -1,5 +1,5 @@
 import * as ColorTypes from './ColorType';
-import { createTheme, experimental_sx as sx, styled } from '@mui/material/styles';
+import { createTheme, styled } from '@mui/material/styles';
 import React from 'react';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
@@ -148,10 +148,10 @@ export const baseButtonTheme = createTheme({
     components: {
         MuiButton: {
             styleOverrides: {
-                startIcon: sx({
+                startIcon: (({theme})=> theme.unstable_sx({
                     mr: 0.5,
                     ml: '-2px',
-                }),
+                })),
             },
         },
     },
