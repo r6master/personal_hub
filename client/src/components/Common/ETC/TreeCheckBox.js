@@ -103,7 +103,7 @@ export default function GmailTreeView(props) {
 
     // 기존에 체크해야하는 항목이 있다면 
     React.useEffect(() => {
-        if (checkedGroup?.length == 0) return;
+        if (checkedGroup === undefined || checkedGroup?.length == 0) return;
         let result = {};
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
