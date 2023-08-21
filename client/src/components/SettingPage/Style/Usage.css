@@ -182,52 +182,51 @@
         gap: 16px;
         flex-wrap: wrap;
         margin: 0;
-
-        .react-datepicker__month-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .react-datepicker__month-text {
-            display: flex;
-            width: 88px;
-            height: 40px;
-            padding: 12px 20px;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-            color: #28293D;
-            background-color: #ffffff;
-            border-radius: 8px;
-            border: 1px solid #E4E4EB;
-            margin: 0;
-        }
-
-        .react-datepicker__month-text:hover {
-            background-color: #F2F2F5;
-        }
-
-        .react-datepicker__month-text--today {
-            font-weight: 500; 
-        }
-    
-        .react-datepicker__month--selected {
-            background-color: #3E7BFA;
-            color: #ffffff;
-        }
-
-        .react-datepicker__month--selected:hover {
-            background-color: #3E7BFA;
-        }
-
-        .react-datepicker__month--disabled {
-            color: #C7C9D9;
-        }
     }
 
+    .react-datepicker__month-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .react-datepicker__month-text {
+        display: flex;
+        width: 88px;
+        height: 40px;
+        padding: 12px 20px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+        color: #28293D;
+        background-color: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #E4E4EB;
+        margin: 0;
+    }
+
+    .react-datepicker__month-text:hover {
+        background-color: #F2F2F5;
+    }
+
+    .react-datepicker__month-text--today {
+        font-weight: 500; 
+    }
+
+    .react-datepicker__month--selected {
+        background-color: #3E7BFA;
+        color: #ffffff;
+    }
+
+    .react-datepicker__month--selected:hover {
+        background-color: #3E7BFA;
+    }
+
+    .react-datepicker__month--disabled {
+        color: #C7C9D9;
+    }
 
 }
 
