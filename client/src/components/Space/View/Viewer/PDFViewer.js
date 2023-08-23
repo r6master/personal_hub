@@ -129,7 +129,7 @@ const PDFViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, []);
+    }, [content?.info.id]);
 
     React.useEffect(() => {
         // side menu가 열릴때 isSendPan = false 방지

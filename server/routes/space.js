@@ -485,7 +485,12 @@ module.exports = (app) => {
               ? curr
               : prev;
           });
-        result.active_content = lastestContent.info.id;
+          if(space_option.rows[0].data.windows){
+            const activeWindow = space_option.rows[0].data.active_window 
+            result.active_content = space_option.rows[0].data.windows[activeWindow].space_content_id;
+          } else{
+              result.active_content = lastestContent.info.id;
+          }
       }
       result.contents = contentsResult;
 

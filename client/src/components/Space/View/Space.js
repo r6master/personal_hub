@@ -199,7 +199,7 @@ const Space = props => {
                 const target_window = 0;
                 const active_window = 0;
                 const ratio = {
-                    [0]: { ratio: 1 },
+                    [0]: 1,
                 };
 
                 result.space_option.window_info = {

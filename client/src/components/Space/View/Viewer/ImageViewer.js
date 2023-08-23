@@ -110,7 +110,7 @@ const ImageViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, []);
+    }, [content?.info.id]);
 
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
