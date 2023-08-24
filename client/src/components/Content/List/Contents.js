@@ -281,58 +281,15 @@ const Contents = props => {
     }
 
     const onUploadContent = async values => {
-        let contentID;
         try {
-            let axiosConfig = await checkTokenExpire();
-            const DBrequest = await axios.post(
-                '/api/resource',
-                {
-                    company_id: values.company_id,
-                    description: values.description,
-                    privacy_level: values.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: values.type,
-                    updator_id: values.updator_id,
-                    chapters: values.chapters,
-                },
-                await checkTokenExpire(),
-            );
+            //토큰 만료 검사 및 request 헤더 구성
+            let requestHeader = await checkTokenExpire();
 
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Resource could not be added',
-                    success: false,
-                });
-                setIsUploadDisabled(false);
-                return;
-            }
-            setIsContentUploadModal(!isContentUploadModal);
-            setIsDetailDrawerOpen(false);
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                text: 'Uploading',
-                success: null,
-            });
-
-            contentID = result;
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            formData.append('thumbnailFile', values.thumbnail_file);
-            formData.append('id', contentID);
-            formData.append('type', values.type);
-
-            if (axiosConfig) {
+            // 업로드 프로그래스 구성
+            if(requestHeader) {
                 let timestamp = null;
-                // abortControllerRef.current = axios.CancelToken.source();
 
-                // axiosConfig.cancelToken = abortControllerRef.current.token;
-                // axiosConfig.signal = controller.signal;
-                axiosConfig.onUploadProgress = progressEvent => {
+                requestHeader.onUploadProgress = progressEvent => {
                     timestamp = !timestamp ? Date.now() : timestamp;
                     const timeElapsed = Date.now() - timestamp;
                     const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
@@ -349,24 +306,27 @@ const Contents = props => {
                 };
             }
 
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+            // 폼데이터 구성
+            let formData = new FormData();
 
-            const upload_is_success = FileRequest.data.is_success;
+            //파일 파트
+            formData.append('file', values.blob);
+            formData.append('thumbnail_file', values.thumbnail_file);
 
-            if (!upload_is_success) {
-                //delete uploaded content meta
-                await axios.delete('/api/resource',
-                    {headers: { Authorization: `Bearer ${fetchToken()}` },
-                        data: { id: contentID },
-                    });
+            //필드 파트
+            formData.append('company_id', values.company_id);
+            formData.append('description', values.description);
+            formData.append('privacy_level', values.privacy_level);
+            formData.append('size', values.size);
+            formData.append('title', values.title);
+            formData.append('type', values.type);
+            formData.append('updator_id', values.updator_id);
+            formData.append('chapters', values.chapters);
+            
+            //업로드 요청
+            const {is_success, message} = await axios.post('/api/resource', formData, requestHeader);
 
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    text: FileRequest.data.message,
-                });
-            } else {
+            if(is_success) {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
@@ -374,39 +334,29 @@ const Contents = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    text: message,
+                });
+
+                //페이지 리로드
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
-
-                if (values.privacy_level === groupPrivacyLevel.id) {
-                    await axios.post(
-                        '/api/resource_group_info',
-                        {
-                            resource_id: result,
-                            groups: values.groups,
-                        },
-                        await checkTokenExpire(),
-                    );
-                }
-                
             }
+
+            //기타 처리
             dispatch(resetContent());
             setIsUploadDisabled(false);
             setSelectedRow('');
-        } catch (e) {
-            //delete uploaded content meta
-            if(contentID) {
-                await axios.delete('/api/resource',
-                {headers: { Authorization: `Bearer ${fetchToken()}` },
-                    data: { id: contentID },
-                });
-            }
-            
-
+        } catch (error) {
             setNotificationStatus({
                 ...notificationStatus,
                 open: true,
                 success: false,
-                failText: `${e.message}`,
+                failText: `${error.message}`,
             });
         }
     };
