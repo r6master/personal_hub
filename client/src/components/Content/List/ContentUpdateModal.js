@@ -29,6 +29,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
+const MAX_FILE_SIZE = 1024*1024*1024;   //1G
 const isCustom = true;
 
 const ContentUpdateModal = props => {
@@ -635,6 +636,8 @@ const ContentUpdateModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
+        //FIXME file size 체크부터 작성 바랍니다.
+        
         const sourceFile = event.target.files[0];
         const title = sourceFile.name.normalize('NFC');
 

@@ -324,7 +324,8 @@ const Contents = props => {
             formData.append('chapters', values.chapters);
             
             //업로드 요청
-            const {is_success, message} = await axios.post('/api/resource', formData, requestHeader);
+            const result = await axios.post('/api/resource', formData, requestHeader);
+            const {is_success, message} = result.data;
 
             if(is_success) {
                 setNotificationStatus({
@@ -334,6 +335,10 @@ const Contents = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
+
+                //페이지 리로드
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
             } else {
                 setNotificationStatus({
                     ...notificationStatus,
@@ -341,13 +346,12 @@ const Contents = props => {
                     success: true,
                     text: message,
                 });
-
-                //페이지 리로드
-                if (contents.page.currentPage === 0) onSearchContents();
-                else dispatch(setContentsPage(0));
             }
-
+            
             //기타 처리
+            setIsContentUploadModal(!isContentUploadModal);
+            setIsDetailDrawerOpen(false);
+
             dispatch(resetContent());
             setIsUploadDisabled(false);
             setSelectedRow('');

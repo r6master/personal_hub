@@ -818,35 +818,6 @@ module.exports = (app) => {
                     isFail = true;
                 }
 
-                //스토리지 파일 저장
-                const extractedFile = storage.extractPathData(
-                    fields.type,
-                    files.file,
-                    fields.id,
-                    null,
-                    false,
-                    true
-                );
-                await storage.uploadFile(extractedFile);
-
-                url = await storage.convertResourceAddress(
-                    `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
-                );
-
-                let thumbnailName = null;
-                if (files.thumbnailFile) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        fields.type,
-                        files.thumbnailFile,
-                        fields.id,
-                        null,
-                        true,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnailName = extractedThumbnailFile.fileName;
-                }
-
                 // DB 저장
                 const data = {
                     updator_id: req.user.id,
@@ -855,10 +826,10 @@ module.exports = (app) => {
                     description: fields.description,
                     company_id: fields.company_id,
                     privacy_level: fields.privacy_level,
-                    file_name: extractedFile.fileName,
+                    file_name: null,
                     size: fields.size,
                     folder: fields.type,
-                    thumbnail_name: thumbnailName,
+                    thumbnail_name: null,
                 };
 
                 // 리소스 메타 데이터 저장
@@ -943,11 +914,53 @@ module.exports = (app) => {
                     );
                 }
 
+                //스토리지 파일 저장
+                let fileName, thumbnailName;
+
+                const extractedFile = storage.extractPathData(
+                    fields.type,
+                    files.file,
+                    contentID,
+                    null,
+                    false,
+                    true
+                );
+                fileName = extractedFile.fileName; 
+                await storage.uploadFile(extractedFile);
+
+                url = await storage.convertResourceAddress(
+                    `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+                );
+
+                //스토리지 썸네일 파일 저장
+                if (files.thumbnail_file) {
+                    const extractedThumbnailFile = storage.extractPathData(
+                        fields.type,
+                        files.thumbnail_file,
+                        contentID,
+                        null,
+                        true,
+                        true
+                    );
+                    await storage.uploadFile(extractedThumbnailFile);
+                    thumbnailName = extractedThumbnailFile.fileName;
+                }
+
+                //DB 파일명 정보 업데이트
+                await query.update_resource_fileupload(contentID, fileName, thumbnailName);
+
+                //임시파일 제거
+                fs.unlinkSync(files.file.filepath);
+
                 if (isFail) {
                     throw new Error(message);
                 }
                 return res.status(200).send({
                     is_success: true,
+                    result: {
+                        id: contentID,
+                        url,
+                    },
                     message: "Content upload success",
                 });
             } catch (error) {
@@ -974,140 +987,6 @@ module.exports = (app) => {
                 });
             }
         });
-        /*
-    const {
-      company_id,
-      description,
-      privacy_level,
-      size,
-      title,
-      type,
-      updator_id,
-      chapters,
-    } = req.body;
-    try {
-      if (!title) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'title is required',
-        });
-      }
-
-      if (!type) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'type is required',
-        });
-      }
-
-      if (!updator_id) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'updator_id is required',
-        });
-      }
-
-      if (!privacy_level) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'privacy_level is required',
-        });
-      }
-
-      // 1. save meta data
-      //create data
-      const data = {
-        updator_id,
-        type,
-        title,
-        description,
-        company_id,
-        privacy_level,
-        file_name: null,
-        size,
-        folder: type,
-        thumbnail_name: null,
-      };
-
-      const resource = await query.create_resource(data);
-
-      if (type === 'video') {
-        if (chapters)
-          await Promise.all(
-            chapters.map(async (element) => {
-              if (
-                !element.timestamp ||
-                !moment(element.timestamp, 'HH:mm:ss', true).isValid()
-              ) {
-                return res.status(200).send({
-                  is_success: false,
-                  message: 'There is no timestamp value',
-                });
-              }
-
-              const chapter = await query.insert_video_chapter(
-                resource.rows[0].id,
-                element.timestamp,
-                element.title,
-                element.description,
-                null
-              );
-
-              // 2. upload thumbnail
-              let thumbnail_url = null;
-              if (element.thumbnail_file) {
-                const extractedThumbnailFile = storage.extractPathData(
-                  type,
-                  element.thumbnail_file,
-                  resource.rows[0].id,
-                  null,
-                  true
-                );
-
-                await storage.uploadFile({
-                  data: extractedThumbnailFile.data,
-                  fileName: chapter.rows[0].id + '.png',
-                  folder: extractedThumbnailFile.folder,
-                  uuid: resource.rows[0].id,
-                });
-                thumbnail_url = `${extractedThumbnailFile.folder}/${
-                  extractedThumbnailFile.uuid
-                }/${chapter.rows[0].id + '.png'}`;
-
-                await query.update_video_chapter_thumbnail(
-                  thumbnail_url,
-                  chapter.rows[0].id
-                );
-              }
-
-              if (element.info.keywords)
-                await Promise.all(
-                  element.info.keywords.map(async (element) => {
-                    await query.insert_chapter_keyword(
-                      null,
-                      chapter.rows[0].id,
-                      element
-                    );
-                  })
-                );
-            })
-          );
-      }
-
-      logger.info(`Resource created: ${resource.rows[0].id}`);
-      return res.status(201).send({
-        is_success: true,
-        result: resource.rows[0].id,
-        message: 'Resource has been added successfully',
-      });
-    } catch (err) {
-      logger.error(`Error while creating resource: ${err}`);
-      return res.status(200).send({
-        is_success: false,
-        message: err.message,
-      });
-    }
-    */
     });
 
     app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
