@@ -124,29 +124,6 @@ const spaceContentOpen = async (space_id, user_id, data, target_window) => {
       null
     );
 
-    const space_option = await query.get_space_option_by_type(
-      space_id,
-      'window_info'
-    );
-
-    let target_window = space_option.rows[0]?.data.target_window ? space_option.rows[0]?.data.target_window : 0;
-    let active_window = space_option.rows[0]?.data.active_window ? space_option.rows[0]?.data.active_window : 0;
-
-    let windowInfoOption = {
-      target_window: target_window,
-      active_window: active_window,
-      windows: {
-        ...space_option.rows[0]?.data.windows,
-        [target_window]: {
-          ...space_option.rows[0]?.data.windows[target_window],
-          space_content_id: space_content.rows[0].id,
-          ratio: space_option.rows[0]?.data.windows[target_window].ratio ? space_option.rows[0]?.data.windows[target_window].ratio : 1
-        },
-      },
-    };
-
-    await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
-
     return result;
   } catch (e) {
     console.log(e.message);
@@ -260,15 +237,15 @@ const spaceContentActivate = async (space_id,data) => {
       'window_info'
     );
 
+    let windows = space_option.rows.length > 0 ? space_option.rows[0]?.data.windows : {};
+    windows[target_window] = {
+      space_content_id: space_content_id,
+      ratio: windows[target_window] ? windows[target_window].ratio : 1,
+    };
+
     let windowInfoOption = {
       active_window: target_window ? target_window : 0,
-      windows: {
-        ...space_option.rows[0]?.data.windows,
-        [target_window]: {
-          ...space_option.rows[0]?.data.windows[target_window],
-          space_content_id: space_content_id,
-        },
-      },
+      windows: windows,
     };
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
