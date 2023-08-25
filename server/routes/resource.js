@@ -786,6 +786,8 @@ module.exports = (app) => {
     });
 
     app.post("/api/resource", AUTHENTICATE, async (req, res) => {
+        const { id, company_id } = req.user;
+
         const form = formidable({
             multiples: true,
             maxFileSize: 1024 * 1024 * 1024 * 1024,
@@ -820,11 +822,11 @@ module.exports = (app) => {
 
                 // DB 저장
                 const data = {
-                    updator_id: req.user.id,
+                    updator_id: id,
                     type: fields.type,
                     title: fields.title,
                     description: fields.description,
-                    company_id: fields.company_id,
+                    company_id,
                     privacy_level: fields.privacy_level,
                     file_name: null,
                     size: fields.size,

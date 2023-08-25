@@ -314,13 +314,11 @@ const Contents = props => {
             formData.append('thumbnail_file', values.thumbnail_file);
 
             //필드 파트
-            formData.append('company_id', values.company_id);
             formData.append('description', values.description);
             formData.append('privacy_level', values.privacy_level);
             formData.append('size', values.size);
             formData.append('title', values.title);
             formData.append('type', values.type);
-            formData.append('updator_id', values.updator_id);
             formData.append('chapters', values.chapters);
             
             //업로드 요청
