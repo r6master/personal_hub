@@ -279,23 +279,21 @@ module.exports = (app) => {
                     });
                 }
                 const {
-                    title,
-                    description,
-                    time_updated,
-                    privacy_level,
                     id,
                     type,
+                    title,
+                    description,
+                    privacy_level,
                     chapters,
                     is_edit_thumbnail,
                     is_edit_chapters,
                     groups,
-                } = JSON.parse(fields.data);
+                } = fields;
 
                 // 2. update data
                 const data = {
                     title,
                     description,
-                    time_updated,
                     privacy_level,
                     id,
                 };
@@ -405,25 +403,20 @@ module.exports = (app) => {
                     }
                 }
 
+                await query.delete_resource_group(id);
                 if (groups) {
-                    await query.delete_resource_group(resource.rows[0].id);
-                    for (const gr_id of groups) {
-                        await query.create_resource_group(
-                            resource.rows[0].id,
-                            gr_id
-                        );
-                    }
-                }
+                    await query.create_resource_groups(id, groups);
+                } 
 
-                logger.info(`Resource modified: ${resource.rows[0].id}`);
+                logger.info(`Resource modified: ${id}`);
                 return res.status(201).send({
                     is_success: true,
-                    result: resource.rows[0].id,
+                    result: id,
                     message: "Content has been modified",
                 });
             } catch (err) {
                 logger.error(
-                    `Error while modifying resource ${req.query.id}: ${err}`
+                    `Error while modifying resource ${id}: ${err}`
                 );
                 return res.status(200).send({
                     is_success: false,
@@ -475,7 +468,7 @@ module.exports = (app) => {
             title,
             description,
             privacy_level,
-            thumbnail,
+            thumbnail_file,
             groups,
         } = req.body;
         try {
@@ -489,10 +482,10 @@ module.exports = (app) => {
 
             // 1. upload thumbnail
             let thumbnail_path = null;
-            if (thumbnail) {
+            if (thumbnail_file) {
                 const extractedThumbnailFile = storage.extractPathData(
                     "image",
-                    thumbnail,
+                    thumbnail_file,
                     bundle_content.rows[0].id,
                     null,
                     true
@@ -546,7 +539,7 @@ module.exports = (app) => {
             title,
             description,
             privacy_level,
-            thumbnail,
+            thumbnail_file,
             is_edit_thumbnail,
             is_edit_sub_content,
             groups,
@@ -566,10 +559,10 @@ module.exports = (app) => {
                     );
 
                 let thumbnail_path = null;
-                if (thumbnail) {
+                if (thumbnail_file) {
                     const extractedThumbnailFile = storage.extractPathData(
                         "image",
-                        thumbnail,
+                        thumbnail_file,
                         id,
                         null,
                         true,
@@ -840,7 +833,6 @@ module.exports = (app) => {
 
                 // 그룹정보 저장
                 if(fields.groups) {
-                    console.log(fields.groups);
                     await query.create_resource_groups(contentID, fields.groups);
                 }
 

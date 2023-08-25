@@ -2330,8 +2330,9 @@ const query = {
       'INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)',
       [resource_id, group_id]
     ),
-    create_resource_groups: (resource_id, group_ids) => {
+    create_resource_groups: (resource_id, group_ids_string) => {
         let body = ''
+        const group_ids = group_ids_string.split(',');
 
         for (let i=0; i<group_ids.length; i++) {
             const group_id = group_ids[i];
@@ -2342,14 +2343,31 @@ const query = {
         }
         
         return pool.query(
-        `INSERT INTO resource_group (resource_id, group_id) VALUES ${body};`,
-        [resource_id, group_id]
+        `INSERT INTO resource_group (resource_id, group_id) VALUES ${body};`
         )
     },
   delete_resource_group: (resource_id) =>
     pool.query('DELETE FROM resource_group WHERE resource_id = $1', [
       resource_id,
     ]),
+
+  delete_resource_groups: (resource_id, group_ids_string) => {
+    let body = ''
+    const group_ids = group_ids_string.split(',');
+
+    for (let i=0; i<group_ids.length; i++) {
+        const group_id = group_ids[i];
+        if(i > 0) {
+            body += ',';
+        }
+        body += `('${resource_id}', '${group_id}')`;
+    }
+    
+    return pool.query(
+    `DELETE FROM resource_group
+    WHERE re (resource_id, group_id) VALUES ${body};`
+    )
+    },
     
   get_users_count_by_company_id: (company_id) =>
     pool.query(

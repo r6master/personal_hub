@@ -33,7 +33,7 @@ const BundleContentUpdateModal = props => {
         title: '',
         description: '',
         privacy_level: null,
-        thumbnail: null,
+        thumbnail_file: null,
         is_edit_thumbnail: false,
         is_edit_sub_content: false,
         is_empty_group: true,
@@ -98,7 +98,7 @@ const BundleContentUpdateModal = props => {
             sub_contents: {},
             title: '',
             description: '',
-            thumbnail: null,
+            thumbnail_file: null,
             privacy_level: list,
         });
         setThumbnailSrc('');
@@ -208,7 +208,7 @@ const BundleContentUpdateModal = props => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
                 setThumbnailSrc(data.url);
-                setValues({ ...values, thumbnail: data.url, is_edit_thumbnail: true });
+                setValues({ ...values, thumbnail_file: data.url, is_edit_thumbnail: true });
             },
         );
         event.target.value = '';
@@ -218,7 +218,7 @@ const BundleContentUpdateModal = props => {
         setThumbnailSrc('');
         setValues({
             ...values,
-            thumbnail: null,
+            thumbnail_file: null,
             is_edit_thumbnail: true,
         });
     };

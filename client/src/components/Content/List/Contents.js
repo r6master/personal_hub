@@ -314,12 +314,13 @@ const Contents = props => {
             formData.append('thumbnail_file', values.thumbnail_file);
 
             //필드 파트
-            formData.append('description', values.description);
-            formData.append('privacy_level', values.privacy_level);
-            formData.append('size', values.size);
             formData.append('title', values.title);
+            formData.append('description', values.description);
+            formData.append('size', values.size);
             formData.append('type', values.type);
             formData.append('chapters', values.chapters);
+            formData.append('privacy_level', values.privacy_level);
+            formData.append('groups', values.groups);
             
             //업로드 요청
             const result = await axios.post('/api/resource', formData, requestHeader);
@@ -366,24 +367,20 @@ const Contents = props => {
     const onUpdateContent = async values => {
         try {
             let formData = new FormData();
-            formData.append('thumbnailFile', values.thumbnail_file);
 
-            const data = {
-                title: values.title,
-                description: values.description,
-                time_updated: new Date().toUTCString(),
-                privacy_level: values.privacy_level,
-                id: values.id,
-                type: values.type,
-                chapters: values.chapters,
-                is_edit_thumbnail: values.is_edit_thumbnail, 
-                is_edit_chapters: values.is_edit_chapters,
-                groups : values.groups,
-            }
+            //파일 파트
+            formData.append('thumbnail_file', values.thumbnail_file);
 
-            formData.append('data', JSON.stringify(data));
+            //필드 파트
             formData.append('id', values.id);
             formData.append('type', values.type);
+            formData.append('title', values.title);
+            formData.append('description', values.description);
+            formData.append('chapters', values.chapters);
+            formData.append('privacy_level', values.privacy_level);
+            formData.append('is_edit_thumbnail', values.is_edit_thumbnail);
+            formData.append('is_edit_chapters', values.is_edit_chapters);
+            formData.append('groups', values.groups);
 
             const request = await axios.put('/api/resource', formData,
             await checkTokenExpire());
