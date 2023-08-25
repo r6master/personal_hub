@@ -110,26 +110,26 @@ const ImageViewer = props => {
         return () => {
             clearIntervals();
         };
-    }, []);
+    }, [content?.info.id]);
 
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
-    React.useEffect(() => {
-        const observer = new ResizeObserver(() => {
-            // resizePosition();
-            // updateContentSize();
-        });
+    // React.useEffect(() => {
+    //     const observer = new ResizeObserver(() => {
+    //         // resizePosition();
+    //         // updateContentSize();
+    //     });
 
-        if (imageRef.current) {
-            observer.observe(imageRef.current);
-        }
+    //     if (imageRef.current) {
+    //         observer.observe(imageRef.current);
+    //     }
 
-        return () => {
-            if (imageRef.current) {
-                observer.unobserve(imageRef.current);
-            }
-        };
-    }, []);
+    //     return () => {
+    //         if (imageRef.current) {
+    //             observer.unobserve(imageRef.current);
+    //         }
+    //     };
+    // }, []);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -187,6 +187,8 @@ const ImageViewer = props => {
          const renderingViewer = document.querySelector(`.RenderingViewer`)
          const screen = document.querySelector(`#imageViewer_${content.info.id}`)
 
+        //  width는 screen2 일때 resize bar 너비 만큼 조절
+        // height top tab 높이 만큼 조절
          const screenSize = {
             width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex]-30,
             height: renderingViewer.clientHeight - 44
@@ -207,7 +209,9 @@ const ImageViewer = props => {
 
         //줌배율 반영
         applyZoom(syncData.zoom);
-    }, [reArrangeStatus, windowInfo.ratio]);
+        setScrollPosition(imageRef.current, syncData);
+    }, [ windowInfo.ratio]);
+    // }, [reArrangeStatus, windowInfo.ratio]);
 
     // React.useEffect(() => {
     //     console.log(`applying window resize for content: ${content.info.title}`)
@@ -341,7 +345,7 @@ const ImageViewer = props => {
         } else {
             clearIntervals();
         }
-    }, [isActivated]);
+    }, [reArrangeStatus,isActivated]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
