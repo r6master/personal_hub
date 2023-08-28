@@ -636,10 +636,14 @@ const ContentUpdateModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
-        //FIXME file size 체크부터 작성 바랍니다.
-        
         const sourceFile = event.target.files[0];
         const title = sourceFile.name.normalize('NFC');
+
+        if (sourceFile.size > MAX_FILE_SIZE) {
+            setErrorMessage(`File upload limit exceeded. You can upload up to ${formatDiskSize(MAX_FILE_SIZE, 1)}.`);
+            event.target.value = ''
+            return;
+        }
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
