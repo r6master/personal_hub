@@ -1128,6 +1128,16 @@
   color: #28293D;
 }
 
+.SelectBoxBaseFrame .SelectBox:disabled {
+    color : #B8BEC5;
+    background-color: #FFFFFF;
+    cursor: default;
+}
+
+.SelectBoxBaseFrame .SelectBox:disabled label {
+    cursor: default;
+}
+
 .SelectBoxBaseFrame label {
   text-transform: capitalize;
 }
