@@ -67,7 +67,7 @@ const ContentUpdateModal = props => {
     });
     const [isChapterDisabled, setIsChapterDisabled] = React.useState(false);
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
-    const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
+    const [isUpdateDisabled, setIsUpdateDisabled] = React.useState(false);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
     const [isJsonValid, setIsJsonValid] = React.useState(true);
     const [isValidConfirmOpen, setIsValidConfirmOpen] = React.useState(false);
@@ -146,18 +146,12 @@ const ContentUpdateModal = props => {
         if (updateID) {
             if (privacy_level && title && size && type) {
                 if (isUpdateInitialize && !isChapterDisabled) {
-                    setIsUploadDisabled(false);
+                    setIsUpdateDisabled(false);
                 } else {
                     // 최초로 팝업창이 로드되었을 때는 변경사항이 없으므로 update 버튼 disabled 
-                    setIsUploadDisabled(true);
+                    setIsUpdateDisabled(true);
                     setIsUpdateInitialize(true);
                 }
-            }
-        } else {
-            if (privacy_level && title && size && type) {
-                setIsUploadDisabled(false);
-            } else {
-                setIsUploadDisabled(true);
             }
         }
 
@@ -410,7 +404,6 @@ const ContentUpdateModal = props => {
     const InfoFileUploadFail = () => {
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
-        setIsUploadDisabled(false);
         setIsChapterDisabled(false);
         setInputDisabled(false);
     };
@@ -493,7 +486,6 @@ const ContentUpdateModal = props => {
                         is_edit_chapters: true,
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
-                    setIsUploadDisabled(false);
                     setIsChapterDisabled(false);
                     setInputDisabled(false);
                     setErrorMessage('');
@@ -503,7 +495,6 @@ const ContentUpdateModal = props => {
                 setIsJsonValid(false);
                 setErrorMessage("This is not chapter file.")
                 // setNotificationStatus({ open: true, success: false, text: 'Error!' });
-                setIsUploadDisabled(false);
                 setIsChapterDisabled(false);
                 setInputDisabled(false);
                 event.target.value = '';
@@ -519,7 +510,6 @@ const ContentUpdateModal = props => {
         setIsJsonValid(true);
         setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
-        setIsUploadDisabled(false);
         setIsChapterDisabled(false);
         setInputDisabled(false);
         setErrorMessage('');
@@ -581,6 +571,10 @@ const ContentUpdateModal = props => {
     };
 
     const checkValid = () => {
+        if (!updateID && !contentData?.blob) {
+            setErrorMessage("No file selected.");
+            return false;
+        }
         let required = ['title', 'privacy_level'];
         for (let el of required) {
             if (!contentData[el]) {
@@ -603,7 +597,6 @@ const ContentUpdateModal = props => {
             setIsValidConfirmOpen(true);
             return;
         }
-        setIsUploadDisabled(true);
         onConfirm(contentData);
     };
 
@@ -885,7 +878,6 @@ const ContentUpdateModal = props => {
                     style={{ display: 'none' }}
                     accept={'.txt, .json'}
                     onChange={(e) => {
-                        setIsUploadDisabled(true);
                         setIsChapterDisabled(true);
                         setInputDisabled(true);
                         handleParseJsonFile(e);
@@ -962,6 +954,7 @@ const ContentUpdateModal = props => {
                 value={contentData.title}
                 onChange={handleChangeInput('title')}
                 disabled={inputDisabled}
+                placeholder={!inputDisabled ? 'Please enter title' : ''}
             />
         </>
     );
@@ -983,6 +976,7 @@ const ContentUpdateModal = props => {
                 onChange={handleChangeInput('description')}
                 value={contentData.description}
                 disabled={inputDisabled}
+                placeholder={!inputDisabled ? 'Please enter description' : ''}
             />
         </>
     );
@@ -1093,7 +1087,7 @@ const ContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleUpload}
                 text={confirmButtonText}
-                disabled={isUploadDisabled}
+                disabled={isUpdateDisabled}
                 // width={'164px'}
                 // height={'48px'}
             />
@@ -1141,7 +1135,6 @@ const ContentUpdateModal = props => {
                 contents={updateValues ? renderUpdateModalContent : renderUploadModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
-                // isDisabled={isUploadDisabled}
                 onClick={handleClose}
                 // onConfirm={handleUpload}
                 width={'43.25rem'}

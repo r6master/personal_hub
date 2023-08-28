@@ -905,6 +905,15 @@
     outline: 1.5px solid #3E7BFA;
 }
 
+.TextInput::placeholder {
+    font-size: 15px;
+    font-family: Inter;
+    line-height: 24px;
+    display: flex;
+    align-items: center;
+    color: #8F90A6;
+}
+
 .WordCount {
     display: flex;
     justify-content: flex-end;
@@ -1201,6 +1210,7 @@
 
 .CreateBundleFrame .Title {
     color: #4c4c4c;
+    width: 100%;
 }
 
 .CreateBundleFrame .AddContentBox .AddContentBtn {
