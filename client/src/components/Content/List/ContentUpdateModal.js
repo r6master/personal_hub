@@ -968,9 +968,12 @@ const ContentUpdateModal = props => {
 
     const renderDescriptionInput = (
         <>
+        <div className="DescriptionTitle">
             <label className="Body2" htmlFor="description">
-                Description(Optional)
+                Description
             </label>
+            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
+        </div>
             <TextareaAutosize
                 className="TextInput InputText FileDescription"
                 maxLength={150}
@@ -981,7 +984,6 @@ const ContentUpdateModal = props => {
                 value={contentData.description}
                 disabled={inputDisabled}
             />
-            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
         </>
     );
 

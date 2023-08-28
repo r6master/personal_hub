@@ -403,9 +403,16 @@ const BundleContentUpdateModal = props => {
                                 </div>
                                 {editContent && editContent.id === values.sub_contents[key].id && (
                                     <div className="Extension">
-                                        <label className="Body2 Title" htmlFor="description">
-                                            Description(Optional)
-                                        </label>
+                                        <div className="DescriptionTitle">
+                                            <label className="Body2 Title" htmlFor="description">
+                                                Description(Optional)
+                                            </label>
+                                            <span className="Caption1 WordCount">{`${
+                                                editContent.description
+                                                    ? editContent.description.length
+                                                    : 0
+                                            } / 150`}</span>
+                                        </div>
                                         <TextareaAutosize
                                             className="InputText TextInput"
                                             style={{ resize: 'none' }}
@@ -421,11 +428,7 @@ const BundleContentUpdateModal = props => {
                                             }
                                             value={editContent.description}
                                         />
-                                        <span className="Caption1 WordCount">{`${
-                                            editContent.description
-                                                ? editContent.description.length
-                                                : 0
-                                        } / 150`}</span>
+                                        
                                         <div className="ExtensionButtonContainer">
                                             <button
                                                 className="ExtensionCancelBtn"
@@ -496,9 +499,12 @@ const BundleContentUpdateModal = props => {
                 />
             </div>
             <div className="BoxFrame">
-                <label className="Body2 Title" htmlFor="description">
-                    Description(Optional)
-                </label>
+                <div className="DescriptionTitle">
+                    <label className="Body2 Title" htmlFor="description">
+                        Description(Optional)
+                    </label>
+                    <span className="Caption1 WordCount">{`${values.description.length} / 150`}</span>
+                </div>
                 <TextareaAutosize
                     className="InputText TextInput"
                     style={{ resize: 'none' }}
@@ -509,7 +515,6 @@ const BundleContentUpdateModal = props => {
                     onChange={handleChangeInput('description')}
                     value={values.description}
                 />
-                <span className="Caption1 WordCount">{`${values.description.length} / 150`}</span>
             </div>
             <div className="BoxFrame">
                 <label className="Body2 Title">Privacy Level</label>
