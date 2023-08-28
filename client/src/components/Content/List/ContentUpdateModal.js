@@ -669,11 +669,7 @@ const ContentUpdateModal = props => {
                     });
                 })
                 .catch(e => {
-                    setNotificationStatus({
-                        open: true,
-                        success: false,
-                        text: 'This file is not vaild',
-                    });
+                    setErrorMessage(`${e.message || 'This file is not vaild'}`)
                     event.target.value = '';
                     resetFileData();
                     return;
@@ -687,6 +683,7 @@ const ContentUpdateModal = props => {
                 blob: sourceFile,
             });
         }
+        setErrorMessage('');
         setFileName(title);
     };
 
