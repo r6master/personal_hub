@@ -57,6 +57,7 @@ const RenderingViewer = props => {
     const singleRef = React.useRef();
     const targetTabButton = React.useRef();
     const countWindow = React.useRef(0);
+    const disableScroll = React.useRef(false)
 
     function resizer(e) {
         window.addEventListener('mousemove', mousemove);
@@ -116,7 +117,9 @@ const RenderingViewer = props => {
                         height: rightWindowHeight},
                 },
             }
-
+            // 값이 변지 않았으면 신호를 보내지 않는다
+            if(leftRatio === windowInfo.ratio[0])return
+            disableScroll.current = true
             //propagate resize
             notifyWindowResize(propgationData);
 
@@ -465,6 +468,7 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
+                                disableScroll={disableScroll}
                             />
                         </div>
                     </div>,

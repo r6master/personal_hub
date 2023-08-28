@@ -65,7 +65,8 @@ const PDFViewer = props => {
         isActivated,
         isContentList,
         isChat,
-        targetWindow
+        targetWindow,
+        disableScroll
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -779,6 +780,10 @@ const PDFViewer = props => {
     };
 
     const handleScroll = () => {
+        if(disableScroll.current){
+            disableScroll.current = false
+            return
+        }
         if (!isSendPan.current) {
             isSendPan.current = true;
             return;
