@@ -894,40 +894,17 @@ const ContentUpdateModal = props => {
             </div>
         )};
 
-    const renderFileInfo = (
-        <>
-            <label className="Body2">File</label>
-            <div className="ChapterFileBox">
-                <div className="FileType">
-                    <span className="ButtonText4">{getFileTypeText()}</span>
-                </div>
-                {contentData?.type === 'video' ? renderChapterButton() : null}
-            </div>
-            <div className="FileInfo">
-                <div className="FileIcon">
-                    <ContentIcon type={contentData.type} size={24} />
-                </div>
-
-                <span className="FileName Body1">{fileName}</span>
-                <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
-                <div className="RemoveFileButton" onClick={resetFileData}>
-                    <CrossSmall size={24} color={'#B2B2B2'} />
-                </div>
-            </div>
-            {contentData?.type === 'video' ? renderVideoOptions : null}
-        </>
-    );
-
     const renderFileSelectBox = (
-        <>
+        <div className={!fileName ? "SelectFileBox": "ChapterFileBox"}>
             <BaseSelectBox
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
                 value={contentType ? contentType.find(el => el.type === contentData.type) : null}
                 isHideAll={true}
+                disabled={fileName ? true : false}
             />
-            {!fileSelectDisabled ? (
+            {!fileSelectDisabled && !fileName ? (
                 <label htmlFor="contained-button-file">
                     <input
                         accept={getAcceptedFileTypes()}
@@ -943,14 +920,39 @@ const ContentUpdateModal = props => {
                         <span className="ButtonText3">Select File</span>
                     </Button>
                 </label>
-            ) : null}
+            ) : (
+                <>
+                    {contentData?.type === 'video' ? renderChapterButton() : null}
+                </>
+            )}
+        </div>
+    );
+
+    const renderFileInfo = (
+        <>
+            <label className="Body2">File (*)</label>
+            {renderFileSelectBox}
+            {fileName ? 
+                <div className="FileInfo">
+                    <div className="FileIcon">
+                        <ContentIcon type={contentData.type} size={24} />
+                    </div>
+
+                    <span className="FileName Body1">{fileName}</span>
+                    <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
+                    <div className="RemoveFileButton" onClick={resetFileData}>
+                        <CrossSmall size={24} color={'#B2B2B2'} />
+                    </div>
+                </div>
+            : null}
+            {contentData?.type === 'video' ? renderVideoOptions : null}
         </>
     );
 
     const renderTitleInput = (
         <>
             <label className="Body2" htmlFor="title">
-                Title
+                Title (*)
             </label>
             <input
                 type="text"
@@ -998,7 +1000,7 @@ const ContentUpdateModal = props => {
     const renderPrivacyLevel = (
         <>
             <label className="Body2" htmlFor="privacy_level">
-                Privacy Level
+                Privacy Level (*)
             </label>
             {privacy_level && (
                 <div className="PrivacyLevelBox">
@@ -1098,14 +1100,7 @@ const ContentUpdateModal = props => {
     
     const renderUploadModalContent = (
         <div className="ContentUpdateModal">
-        {fileName ? (
             <div className="InfoBox">{renderFileInfo}</div>
-        ) : (
-            <div className="InfoBox">
-                <label className="Body2">File</label>
-                <div className="SelectFileBox"> {renderFileSelectBox}</div>
-            </div>
-        )}
         <div className="InfoBox">{renderTitleInput}</div>
         <div className="InfoBox">{renderDescriptionInput}</div>
         <div className="InfoBox">{renderPrivacyLevel}</div>
