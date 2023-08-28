@@ -571,8 +571,7 @@ const query = {
               keyword
                 ? `AND
                 (LOWER(title) LIKE LOWER('%${keyword}%') OR
-                LOWER(description) LIKE LOWER('%${keyword}%')OR
-                LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                LOWER(description) LIKE LOWER('%${keyword}%'))`
                 : ''
             }
             ${
@@ -626,9 +625,7 @@ const query = {
                 keyword
                     ? `AND
                     (LOWER(title) LIKE LOWER('%${keyword}%') OR
-                    LOWER(description) LIKE LOWER('%${keyword}%')OR
-                    LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
-                    )`
+                    LOWER(description) LIKE LOWER('%${keyword}%'))`
                     : ''
                 }
                 ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
@@ -679,8 +676,7 @@ const query = {
                 keyword
                 ? `AND
                 (LOWER(title) LIKE LOWER('%${keyword}%') OR
-                LOWER(description) LIKE LOWER('%${keyword}%')OR
-                LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                LOWER(description) LIKE LOWER('%${keyword}%'))`
                 : ''
             }
             ${
@@ -733,8 +729,7 @@ const query = {
                     keyword
                     ? `AND
                     (LOWER(title) LIKE LOWER('%${keyword}%') OR
-                    LOWER(description) LIKE LOWER('%${keyword}%')OR
-                    LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
+                    LOWER(description) LIKE LOWER('%${keyword}%'))`
                     : ''
                 }
                 ${
