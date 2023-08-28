@@ -65,7 +65,8 @@ const PDFViewer = props => {
         isActivated,
         isContentList,
         isChat,
-        targetWindow
+        targetWindow,
+        disableScroll
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -137,6 +138,7 @@ const PDFViewer = props => {
     }, [isChat, isContentList]);
 
     React.useEffect(() => {
+        // if (!pageInfo.current ) return;
         if (!pageInfo.current || reArrangeStatus !== 'completed') return;
         if(!windowInfo?.ratio) return
     
@@ -178,10 +180,10 @@ const PDFViewer = props => {
         // }
 
         //FIXME 순차적으로 윈도우 생성 사이즈 변경이 안되서 임의로 넣은 스크롤 반영
-         setTimeout(() => {
+        //  setTimeout(() => {
             setScrollPosition(pdfViewerRef.current, syncData);
-        }, 10);
-    }, [reArrangeStatus,windowInfo.ratio]);
+        // }, 10);
+    }, [windowInfo.ratio]);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -267,6 +269,8 @@ const PDFViewer = props => {
 
     //pdf가 activate 되었을때
     React.useEffect(() => {
+        // if (Object.keys(originImages.current).length == 0 ) return;
+        // if(reArrangeStatus !== 'completed')return
         if (Object.keys(originImages.current).length == 0 || !pdfViewerRef.current.clientWidth) return;
 
         if (isActivated) {
@@ -299,7 +303,8 @@ const PDFViewer = props => {
         } else {
             clearIntervals();
         }
-    }, [isActivated]);
+    // }, [isActivated]);
+    }, [reArrangeStatus,isActivated]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
@@ -775,6 +780,10 @@ const PDFViewer = props => {
     };
 
     const handleScroll = () => {
+        if(disableScroll.current){
+            disableScroll.current = false
+            return
+        }
         if (!isSendPan.current) {
             isSendPan.current = true;
             return;
@@ -814,6 +823,7 @@ const PDFViewer = props => {
 
         try {
             //update local zoom value
+            console.log(content.info.title)
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
 
@@ -831,13 +841,22 @@ const PDFViewer = props => {
         if(isNaN(renderingSize.width) || isNaN(zoom)) return;
 
         let screenSize;
-        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
-            screenSize = {
-                width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.clientHeight,
-            };
-        } else {
-            screenSize = getTargetScreenSize(content.info.id);
+        // if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+        //     screenSize = {
+        //         width: pdfViewerRef.current.clientWidth,
+        //         height: pdfViewerRef.current.clientHeight,
+        //     };
+        // } else {
+        //     screenSize = getTargetScreenSize(content.info.id);
+        // }
+        const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+        if (windowIndex < 0) return;
+
+        const renderingViewer = document.querySelector(`.RenderingViewer`)
+       const widthAdjustment = windowIndex === 0 ? 0 : 30
+         screenSize = {
+           width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+           height: renderingViewer.clientHeight - 44
         }
 
         document.getElementById(`scroll-${content.info.id}`).style.width =
@@ -1747,6 +1766,7 @@ const PDFViewer = props => {
     };
 
     const getCumulatedHeight = page => {
+        console.log(content.info.title)
         // 컨텐트의 높이 합
         let height = 0;
 
@@ -2196,13 +2216,22 @@ const PDFViewer = props => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
 
         let screenSize;
-        if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
-            screenSize = {
-                width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.clientHeight,
-            };
-        } else {
-            screenSize = getTargetScreenSize(content.info.id);
+        // if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
+        //     screenSize = {
+        //         width: pdfViewerRef.current.clientWidth,
+        //         height: pdfViewerRef.current.clientHeight,
+        //     };
+        // } else {
+        //     screenSize = getTargetScreenSize(content.info.id);
+        // }
+        const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+        if (windowIndex < 0) return;
+
+        const renderingViewer = document.querySelector(`.RenderingViewer`)
+       const widthAdjustment = windowIndex === 0 ? 0 : 30
+         screenSize = {
+           width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+           height: renderingViewer.clientHeight - 44
         }
 
         //DOM object resize
