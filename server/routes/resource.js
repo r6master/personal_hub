@@ -812,18 +812,26 @@ module.exports = (app) => {
                     message = "Data fields missing";
                     isFail = true;
                 }
+                let { type, title, description, privacy_level, size, groups, chapters } = fields;
+                type = apiFilter.validateFilter(type, false);
+                title = apiFilter.validateFilter(title, false);
+                description = apiFilter.validateFilter(description, false);
+                privacy_level = apiFilter.validateFilter(privacy_level, false);
+                size = apiFilter.validateFilter(size, false);
+                groups = apiFilter.validateFilter(groups, false);
+                chapters = apiFilter.validateFilter(chapters, false);
 
                 // DB 저장
                 const data = {
                     updator_id: id,
-                    type: fields.type,
-                    title: fields.title,
-                    description: fields.description,
+                    type: type,
+                    title: title,
+                    description: description,
                     company_id,
-                    privacy_level: fields.privacy_level,
+                    privacy_level: privacy_level,
                     file_name: null,
-                    size: fields.size,
-                    folder: fields.type,
+                    size: size,
+                    folder: type,
                     thumbnail_name: null,
                 };
 
@@ -832,12 +840,12 @@ module.exports = (app) => {
                 contentID = resource.rows[0].id;
 
                 // 그룹정보 저장
-                if(fields.groups) {
-                    await query.create_resource_groups(contentID, fields.groups);
+                if(groups) {
+                    await query.create_resource_groups(contentID, groups);
                 }
 
                 // 비디오 챕터 데이터
-                if (type === "video" && fields.chapters) {
+                if (type === "video" && chapters) {
                     await Promise.all(
                         chapters.map(async (element) => {
                             if (
@@ -897,7 +905,6 @@ module.exports = (app) => {
                                     element.info.keywords.map(
                                         async (element) => {
                                             await query.insert_chapter_keyword(
-                                                null,
                                                 chapter.rows[0].id,
                                                 element
                                             );
@@ -912,7 +919,7 @@ module.exports = (app) => {
                 let fileName, thumbnailName;
 
                 const extractedFile = storage.extractPathData(
-                    fields.type,
+                    type,
                     files.file,
                     contentID,
                     null,
@@ -929,7 +936,7 @@ module.exports = (app) => {
                 //스토리지 썸네일 파일 저장
                 if (files.thumbnail_file) {
                     const extractedThumbnailFile = storage.extractPathData(
-                        fields.type,
+                        type,
                         files.thumbnail_file,
                         contentID,
                         null,
