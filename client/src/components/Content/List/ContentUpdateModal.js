@@ -118,6 +118,7 @@ const ContentUpdateModal = props => {
             setFileName(result.title);
             setThumbnailSrc(result.thumbnail_url);
             setUpdateValues(result);
+            setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type === result.type));
             if (currentUser && currentUser.assigned_groups.length > 0) {
                 let group = createTreeNodes(currentUser.assigned_groups, null);
                 setGroupsTreeData(group);
@@ -887,16 +888,16 @@ const ContentUpdateModal = props => {
         )};
 
     const renderFileSelectBox = (
-        <div className={!fileName ? "SelectFileBox": "ChapterFileBox"}>
+        <div className={(fileName || updateID) ? "ChapterFileBox": "SelectFileBox"}>
             <BaseSelectBox
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
                 value={contentType ? contentType.find(el => el.type === contentData.type) : null}
                 isHideAll={true}
-                disabled={fileName ? true : false}
+                disabled={(fileName || updateID) ? true : false}
             />
-            {!fileSelectDisabled && !fileName ? (
+            {!fileSelectDisabled && !fileName && !updateID ? (
                 <label htmlFor="contained-button-file">
                     <input
                         accept={getAcceptedFileTypes()}
@@ -1110,11 +1111,8 @@ const ContentUpdateModal = props => {
         <div className="ContentUpdateModal">
             <div>
                 <div className="ChapterFileBox">
-                    <div>
-                        <span className="Body2">Type : </span>
-                        <span className="ButtonText4">{getFileTypeText()}</span>
-                    </div>
-                    {contentData?.type === 'video' ? renderChapterButton() : null}
+                    <span className="Body2 FileTitle">File (*) : </span>
+                    {renderFileSelectBox}
                 </div>
                 {contentData?.type === 'video' ? renderVideoOptions : null}
             </div>

@@ -873,6 +873,10 @@
     gap: .5rem;
 }
 
+.ChapterFileBox .FileTitle {
+    white-space: nowrap;
+}
+
 .InfoBox {
     display: flex;
     flex-direction: column;
