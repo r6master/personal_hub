@@ -278,7 +278,7 @@ module.exports = (app) => {
                         message: err,
                     });
                 }
-                const {
+                let {
                     id,
                     type,
                     title,
@@ -289,6 +289,15 @@ module.exports = (app) => {
                     is_edit_chapters,
                     groups,
                 } = fields;
+
+                type = apiFilter.validateFilter(type, false);
+                title = apiFilter.validateFilter(title, false);
+                description = apiFilter.validateFilter(description, false);
+                privacy_level = apiFilter.validateFilter(privacy_level, false);
+                groups = apiFilter.validateFilter(groups, false);
+                chapters = apiFilter.validateFilter(chapters, false);
+                is_edit_thumbnail = apiFilter.validateBoolFilter(is_edit_thumbnail, false);
+                is_edit_chapters = apiFilter.validateBoolFilter(is_edit_chapters, false);
 
                 // 2. update data
                 const data = {
@@ -311,11 +320,11 @@ module.exports = (app) => {
                             await storage.deleteFile(thumbnail_url);
                     }
                     let thumbnail_name = null;
-                    if (files.thumbnailFile) {
+                    if (files.thumbnail_file) {
                         const extractedThumbnailFile = storage.extractPathData(
-                            fields.type,
-                            files.thumbnailFile,
-                            fields.id,
+                            type,
+                            files.thumbnail_file,
+                            id,
                             null,
                             true,
                             true
@@ -416,7 +425,7 @@ module.exports = (app) => {
                 });
             } catch (err) {
                 logger.error(
-                    `Error while modifying resource ${id}: ${err}`
+                    `Error while modifying resource ${fields?.id}: ${err}`
                 );
                 return res.status(200).send({
                     is_success: false,
@@ -740,10 +749,10 @@ module.exports = (app) => {
                 );
 
                 let thumbnail_name = null;
-                if (files.thumbnailFile) {
+                if (files.thumbnail_file) {
                     const extractedThumbnailFile = storage.extractPathData(
                         fields.type,
-                        files.thumbnailFile,
+                        files.thumbnail_file,
                         fields.id,
                         null,
                         true,
