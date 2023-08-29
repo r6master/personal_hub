@@ -310,7 +310,6 @@ const Contents = props => {
             // 업로드 프로그래스 구성
             if(requestHeader) {
                 let timestamp = null;
-
                 requestHeader.onUploadProgress = progressEvent => {
                     timestamp = !timestamp ? Date.now() : timestamp;
                     const timeElapsed = Date.now() - timestamp;
