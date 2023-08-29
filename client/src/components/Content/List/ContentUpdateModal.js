@@ -67,7 +67,6 @@ const ContentUpdateModal = props => {
     });
     const [isChapterDisabled, setIsChapterDisabled] = React.useState(false);
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
-    const [isUpdateDisabled, setIsUpdateDisabled] = React.useState(false);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
     const [isJsonValid, setIsJsonValid] = React.useState(true);
     const [isValidConfirmOpen, setIsValidConfirmOpen] = React.useState(false);
@@ -91,7 +90,6 @@ const ContentUpdateModal = props => {
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
-    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
     const [updateValues, setUpdateValues] = React.useState(null);
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
@@ -143,20 +141,8 @@ const ContentUpdateModal = props => {
     }, [updateID])
 
     React.useEffect(() => {
-        const { privacy_level, title, size, type, blob } = contentData;
-        if (updateID) {
-            if (privacy_level && title && size && type) {
-                if (isUpdateInitialize && !isChapterDisabled) {
-                    setIsUpdateDisabled(false);
-                } else {
-                    // 최초로 팝업창이 로드되었을 때는 변경사항이 없으므로 update 버튼 disabled 
-                    setIsUpdateDisabled(true);
-                    setIsUpdateInitialize(true);
-                }
-            }
-        }
 
-        if (blob || updateID) {
+        if (contentData?.blob || updateID) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -437,6 +423,7 @@ const ContentUpdateModal = props => {
                 setErrorMessage('');
                 let updateBlob;
                 if (updateValues && !contentData.blob) {
+                    setInfoFileProgress(1);
                     let file = await fetch(updateValues.url);
                     updateBlob = await file.blob();
                     updateBlob.name = updateValues.title;
@@ -925,7 +912,7 @@ const ContentUpdateModal = props => {
         <>
             <label className="Body2">File (*)</label>
             {renderFileSelectBox}
-            {fileName ? 
+            {fileName && !updateID ? 
                 <div className="FileInfo">
                     <div className="FileIcon">
                         <ContentIcon type={contentData.type} size={24} />
@@ -1088,49 +1075,30 @@ const ContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleUpload}
                 text={confirmButtonText}
-                disabled={isUpdateDisabled}
                 // width={'164px'}
                 // height={'48px'}
             />
         </div>
     );
     
-    const renderUploadModalContent = (
+    const renderUpdateModalContent = (
         <div className="ContentUpdateModal">
             <div className="InfoBox">{renderFileInfo}</div>
         <div className="InfoBox">{renderTitleInput}</div>
         <div className="InfoBox">{renderDescriptionInput}</div>
         <div className="InfoBox">{renderPrivacyLevel}</div>
-        {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+        {(contentData.blob && contentData.type && contentData.type !== 'image') || (updateValues && updateValues.type !== 'image' && updateValues.type !== 'note') ? (
             <div className="InfoBox"> {renderThumbnailBox()}</div>
         ) : null}
     </div>
     )
-
-    const renderUpdateModalContent = (
-        <div className="ContentUpdateModal">
-            <div>
-                <div className="ChapterFileBox">
-                    <span className="Body2 FileTitle">File (*) : </span>
-                    {renderFileSelectBox}
-                </div>
-                {contentData?.type === 'video' ? renderVideoOptions : null}
-            </div>
-            <div className="InfoBox">{renderTitleInput}</div>
-            <div className="InfoBox">{renderDescriptionInput}</div>
-            <div className="InfoBox">{renderPrivacyLevel}</div>
-            {updateValues && updateValues.type !== 'image' && updateValues.type !== 'note' ? (
-                <div className="InfoBox"> {renderThumbnailBox()}</div>
-            ) : null}
-        </div>
-    );
 
     return (
         <>
             <BaseFrameModal
                 title={title}
                 // confirmButtonText={confirmButtonText}
-                contents={updateValues ? renderUpdateModalContent : renderUploadModalContent}
+                contents={renderUpdateModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
                 onClick={handleClose}
