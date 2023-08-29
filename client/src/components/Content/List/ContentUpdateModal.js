@@ -29,6 +29,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
+const MAX_FILE_SIZE = 1024*1024*1024;   //1G
 const isCustom = true;
 
 const ContentUpdateModal = props => {
@@ -57,7 +58,6 @@ const ContentUpdateModal = props => {
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
     const [inputDisabled, setInputDisabled] = React.useState(true);
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
-    const [defaultThumbnailSrc, setDefaultThumbnailSrc] = React.useState('');
     const pdfDoc = React.useRef();
     const [fileName, setFileName] = React.useState('');
     const [infoFile, setInfoFile] = React.useState({
@@ -66,7 +66,6 @@ const ContentUpdateModal = props => {
     });
     const [isChapterDisabled, setIsChapterDisabled] = React.useState(false);
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
-    const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
     const [isJsonValid, setIsJsonValid] = React.useState(true);
     const [isValidConfirmOpen, setIsValidConfirmOpen] = React.useState(false);
@@ -90,7 +89,6 @@ const ContentUpdateModal = props => {
     });
     const thumbnailRef = React.useRef(null);
     const [isThumbnailValid, setIsThumbnailValid] = React.useState(true);
-    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
     const [updateValues, setUpdateValues] = React.useState(null);
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
@@ -116,7 +114,9 @@ const ContentUpdateModal = props => {
             });
             setFileName(result.title);
             setThumbnailSrc(result.thumbnail_url);
+            setIsThumbnailValid(true);
             setUpdateValues(result);
+            setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type === result.type));
             if (currentUser && currentUser.assigned_groups.length > 0) {
                 let group = createTreeNodes(currentUser.assigned_groups, null);
                 setGroupsTreeData(group);
@@ -141,26 +141,8 @@ const ContentUpdateModal = props => {
     }, [updateID])
 
     React.useEffect(() => {
-        const { privacy_level, title, size, type, blob } = contentData;
-        if (updateID) {
-            if (privacy_level && title && size && type) {
-                if (isUpdateInitialize && !isChapterDisabled) {
-                    setIsUploadDisabled(false);
-                } else {
-                    // 최초로 팝업창이 로드되었을 때는 변경사항이 없으므로 update 버튼 disabled 
-                    setIsUploadDisabled(true);
-                    setIsUpdateInitialize(true);
-                }
-            }
-        } else {
-            if (privacy_level && title && size && type) {
-                setIsUploadDisabled(false);
-            } else {
-                setIsUploadDisabled(true);
-            }
-        }
 
-        if (blob || updateID) {
+        if (contentData?.blob || updateID) {
             setInputDisabled(false);
         } else {
             setInputDisabled(true);
@@ -225,7 +207,6 @@ const ContentUpdateModal = props => {
     const initData = () => {
         setFileName('');
         setThumbnailSrc('');
-        setDefaultThumbnailSrc('');
         setIsThumbnailValid(true);
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
@@ -409,7 +390,6 @@ const ContentUpdateModal = props => {
     const InfoFileUploadFail = () => {
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
-        setIsUploadDisabled(false);
         setIsChapterDisabled(false);
         setInputDisabled(false);
     };
@@ -442,6 +422,7 @@ const ContentUpdateModal = props => {
                 setErrorMessage('');
                 let updateBlob;
                 if (updateValues && !contentData.blob) {
+                    setInfoFileProgress(1);
                     let file = await fetch(updateValues.url);
                     updateBlob = await file.blob();
                     updateBlob.name = updateValues.title;
@@ -492,7 +473,6 @@ const ContentUpdateModal = props => {
                         is_edit_chapters: true,
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
-                    setIsUploadDisabled(false);
                     setIsChapterDisabled(false);
                     setInputDisabled(false);
                     setErrorMessage('');
@@ -502,7 +482,6 @@ const ContentUpdateModal = props => {
                 setIsJsonValid(false);
                 setErrorMessage("This is not chapter file.")
                 // setNotificationStatus({ open: true, success: false, text: 'Error!' });
-                setIsUploadDisabled(false);
                 setIsChapterDisabled(false);
                 setInputDisabled(false);
                 event.target.value = '';
@@ -518,7 +497,6 @@ const ContentUpdateModal = props => {
         setIsJsonValid(true);
         setContentData({ ...contentData, chapters: null, is_edit_chapters: true, });
         setInfoFileProgress(0);
-        setIsUploadDisabled(false);
         setIsChapterDisabled(false);
         setInputDisabled(false);
         setErrorMessage('');
@@ -567,7 +545,6 @@ const ContentUpdateModal = props => {
                 const thumbnailUrl = await fetch(thumbnailDataURL);
                 const thumbnailBlob = await thumbnailUrl.blob();
                 setThumbnailSrc(thumbnailDataURL);
-                setDefaultThumbnailSrc(thumbnailDataURL);
                 setContentData({
                     ...contentData,
                     thumbnail_file: thumbnailBlob,
@@ -580,6 +557,10 @@ const ContentUpdateModal = props => {
     };
 
     const checkValid = () => {
+        if (!updateID && !contentData?.blob) {
+            setErrorMessage("No file selected.");
+            return false;
+        }
         let required = ['title', 'privacy_level'];
         for (let el of required) {
             if (!contentData[el]) {
@@ -602,7 +583,6 @@ const ContentUpdateModal = props => {
             setIsValidConfirmOpen(true);
             return;
         }
-        setIsUploadDisabled(true);
         onConfirm(contentData);
     };
 
@@ -638,6 +618,12 @@ const ContentUpdateModal = props => {
         const sourceFile = event.target.files[0];
         const title = sourceFile.name.normalize('NFC');
 
+        if (sourceFile.size > MAX_FILE_SIZE) {
+            setErrorMessage(`File upload limit exceeded. You can upload up to ${formatDiskSize(MAX_FILE_SIZE, 1)}.`);
+            event.target.value = ''
+            return;
+        }
+
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
             const pdfjsLib = getPdfHandler();
@@ -650,7 +636,6 @@ const ContentUpdateModal = props => {
             await getVideoThumbnail(sourceFile, 2, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
                 .then(async data => {
                     setThumbnailSrc(data);
-                    setDefaultThumbnailSrc(data);
                     const tmpUrl = await fetch(data);
                     const file = await tmpUrl.blob();
                     setContentData({
@@ -662,11 +647,7 @@ const ContentUpdateModal = props => {
                     });
                 })
                 .catch(e => {
-                    setNotificationStatus({
-                        open: true,
-                        success: false,
-                        text: 'This file is not vaild',
-                    });
+                    setErrorMessage(`${e.message || 'This file is not vaild'}`)
                     event.target.value = '';
                     resetFileData();
                     return;
@@ -680,6 +661,7 @@ const ContentUpdateModal = props => {
                 blob: sourceFile,
             });
         }
+        setErrorMessage('');
         setFileName(title);
     };
 
@@ -702,23 +684,12 @@ const ContentUpdateModal = props => {
     };
 
     const handleThumbnailDelete = async () => {
-        if (defaultThumbnailSrc) {
-            setThumbnailSrc(defaultThumbnailSrc);
-            const tmp = await fetch(defaultThumbnailSrc);
-            const file = await tmp.blob();
-            setContentData({
-                ...contentData,
-                thumbnail_file: file,
-                is_edit_thumbnail: true,
-            });
-        } else {
-            setThumbnailSrc('');
-            setContentData({
-                ...contentData,
-                thumbnail_file: null,
-                is_edit_thumbnail: true,
-            });
-        }
+        setThumbnailSrc('');
+        setContentData({
+            ...contentData,
+            thumbnail_file: null,
+            is_edit_thumbnail: true,
+        });
     };
 
     /// Tree menu related functions ///
@@ -881,7 +852,6 @@ const ContentUpdateModal = props => {
                     style={{ display: 'none' }}
                     accept={'.txt, .json'}
                     onChange={(e) => {
-                        setIsUploadDisabled(true);
                         setIsChapterDisabled(true);
                         setInputDisabled(true);
                         handleParseJsonFile(e);
@@ -890,40 +860,17 @@ const ContentUpdateModal = props => {
             </div>
         )};
 
-    const renderFileInfo = (
-        <>
-            <label className="Body2">File</label>
-            <div className="ChapterFileBox">
-                <div className="FileType">
-                    <span className="ButtonText4">{getFileTypeText()}</span>
-                </div>
-                {contentData?.type === 'video' ? renderChapterButton() : null}
-            </div>
-            <div className="FileInfo">
-                <div className="FileIcon">
-                    <ContentIcon type={contentData.type} size={24} />
-                </div>
-
-                <span className="FileName Body1">{fileName}</span>
-                <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
-                <div className="RemoveFileButton" onClick={resetFileData}>
-                    <CrossSmall size={24} color={'#B2B2B2'} />
-                </div>
-            </div>
-            {contentData?.type === 'video' ? renderVideoOptions : null}
-        </>
-    );
-
     const renderFileSelectBox = (
-        <>
+        <div className={(fileName || updateID) ? "ChapterFileBox": "SelectFileBox"}>
             <BaseSelectBox
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
                 value={contentType ? contentType.find(el => el.type === contentData.type) : null}
                 isHideAll={true}
+                disabled={(fileName || updateID) ? true : false}
             />
-            {!fileSelectDisabled ? (
+            {!fileSelectDisabled && !fileName && !updateID ? (
                 <label htmlFor="contained-button-file">
                     <input
                         accept={getAcceptedFileTypes()}
@@ -939,14 +886,39 @@ const ContentUpdateModal = props => {
                         <span className="ButtonText3">Select File</span>
                     </Button>
                 </label>
-            ) : null}
+            ) : (
+                <>
+                    {contentData?.type === 'video' ? renderChapterButton() : null}
+                </>
+            )}
+        </div>
+    );
+
+    const renderFileInfo = (
+        <>
+            <label className="Body2">File (*)</label>
+            {renderFileSelectBox}
+            {fileName && !updateID ? 
+                <div className="FileInfo">
+                    <div className="FileIcon">
+                        <ContentIcon type={contentData.type} size={24} />
+                    </div>
+
+                    <span className="FileName Body1">{fileName}</span>
+                    <span className="Caption1 FileSize">{formatDiskSize(contentData.size, 2)}</span>
+                    <div className="RemoveFileButton" onClick={resetFileData}>
+                        <CrossSmall size={24} color={'#B2B2B2'} />
+                    </div>
+                </div>
+            : null}
+            {contentData?.type === 'video' ? renderVideoOptions : null}
         </>
     );
 
     const renderTitleInput = (
         <>
             <label className="Body2" htmlFor="title">
-                Title
+                Title (*)
             </label>
             <input
                 type="text"
@@ -956,15 +928,19 @@ const ContentUpdateModal = props => {
                 value={contentData.title}
                 onChange={handleChangeInput('title')}
                 disabled={inputDisabled}
+                placeholder={!inputDisabled ? 'Please enter title' : ''}
             />
         </>
     );
 
     const renderDescriptionInput = (
         <>
+        <div className="DescriptionTitle">
             <label className="Body2" htmlFor="description">
-                Description(Optional)
+                Description
             </label>
+            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
+        </div>
             <TextareaAutosize
                 className="TextInput InputText FileDescription"
                 maxLength={150}
@@ -974,8 +950,8 @@ const ContentUpdateModal = props => {
                 onChange={handleChangeInput('description')}
                 value={contentData.description}
                 disabled={inputDisabled}
+                placeholder={!inputDisabled ? 'Please enter description' : ''}
             />
-            <span className="Caption1 WordCount">{`${contentData.description ? contentData.description.length : 0} / 150`}</span>
         </>
     );
 
@@ -994,7 +970,7 @@ const ContentUpdateModal = props => {
     const renderPrivacyLevel = (
         <>
             <label className="Body2" htmlFor="privacy_level">
-                Privacy Level
+                Privacy Level (*)
             </label>
             {privacy_level && (
                 <div className="PrivacyLevelBox">
@@ -1024,14 +1000,7 @@ const ContentUpdateModal = props => {
 
     const renderThumbnailBox = () => {
         let result = [];
-        let thumbnail = '';
-        if (thumbnailSrc) {
-            thumbnail = thumbnailSrc;
-        } else if (defaultThumbnailSrc) {
-            thumbnail = defaultThumbnailSrc;
-        }
-
-        if (thumbnail && isThumbnailValid === true) {
+        if (thumbnailSrc && isThumbnailValid === true) {
             result.push(
                 <img
                     key={`${contentData.updator_id}_thumbnail`}
@@ -1043,7 +1012,8 @@ const ContentUpdateModal = props => {
                     }}
                 />,
             );
-        } else {
+            // image load error 발생 시 엑박 대신 출력
+        } else if (isThumbnailValid === false) {
             result.push(
                 <div key={`${contentData.updator_id}_thumbnailnone`} className="ThumbnailNone">
                     <ContentIcon type={contentData.type} size={40} />
@@ -1053,17 +1023,17 @@ const ContentUpdateModal = props => {
         return (
             <>
                 <label className="Body2" htmlFor="thumbnail">
-                    Thumbnail(Optional)
+                    Thumbnail
                 </label>
                 <div className="ThumbnailBox">
-                    <div className="ThumbnailImg">
-                        {result}
-                        {thumbnail && (
+                    {thumbnailSrc && (
+                        <div className="ThumbnailImg">
+                            {result}
                             <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
                                 <FilledCrossCircle size={16} />
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                     <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
                         <input
                             ref={thumbnailRef}
@@ -1085,62 +1055,32 @@ const ContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleUpload}
                 text={confirmButtonText}
-                disabled={isUploadDisabled}
                 // width={'164px'}
                 // height={'48px'}
             />
         </div>
     );
     
-    const renderUploadModalContent = (
+    const renderUpdateModalContent = (
         <div className="ContentUpdateModal">
-        {fileName ? (
             <div className="InfoBox">{renderFileInfo}</div>
-        ) : (
-            <div className="InfoBox">
-                <label className="Body2">File</label>
-                <div className="SelectFileBox"> {renderFileSelectBox}</div>
-            </div>
-        )}
         <div className="InfoBox">{renderTitleInput}</div>
         <div className="InfoBox">{renderDescriptionInput}</div>
         <div className="InfoBox">{renderPrivacyLevel}</div>
-        {contentData.blob && contentData.type && contentData.type !== 'image' ? (
+        {(contentData.blob && contentData.type && contentData.type !== 'image') || (updateValues && updateValues.type !== 'image' && updateValues.type !== 'note') ? (
             <div className="InfoBox"> {renderThumbnailBox()}</div>
         ) : null}
     </div>
     )
-
-    const renderUpdateModalContent = (
-        <div className="ContentUpdateModal">
-            <div>
-                <div className="ChapterFileBox">
-                    <div>
-                        <span className="Body2">Type : </span>
-                        <span className="ButtonText4">{getFileTypeText()}</span>
-                    </div>
-                    {contentData?.type === 'video' ? renderChapterButton() : null}
-                </div>
-                {contentData?.type === 'video' ? renderVideoOptions : null}
-            </div>
-            <div className="InfoBox">{renderTitleInput}</div>
-            <div className="InfoBox">{renderDescriptionInput}</div>
-            <div className="InfoBox">{renderPrivacyLevel}</div>
-            {updateValues && updateValues.type !== 'image' && updateValues.type !== 'note' ? (
-                <div className="InfoBox"> {renderThumbnailBox()}</div>
-            ) : null}
-        </div>
-    );
 
     return (
         <>
             <BaseFrameModal
                 title={title}
                 // confirmButtonText={confirmButtonText}
-                contents={updateValues ? renderUpdateModalContent : renderUploadModalContent}
+                contents={renderUpdateModalContent}
                 isOpen={isOpen}
                 isRightClose={true}
-                // isDisabled={isUploadDisabled}
                 onClick={handleClose}
                 // onConfirm={handleUpload}
                 width={'43.25rem'}
