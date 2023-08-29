@@ -27,7 +27,6 @@ const BundleContentUpdateModal = props => {
     const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUser = useSelector(state => state.current_user.data);
-    const [isUpdateBundleDisabled, setIsUpdateBundleDisabled] = React.useState(false);
     const [values, setValues] = React.useState({
         sub_contents: {},
         title: '',
@@ -155,23 +154,6 @@ const BundleContentUpdateModal = props => {
     const handleAddClose = () => {
         setIsAddContentMode(false);
     };
-
-    React.useEffect(() => {
-        const { title, privacy_level, sub_contents } = values;
-        if (updateID) {
-            if (privacy_level && title && sub_contents && Object.keys(sub_contents).length > 0) {
-                if (isUpdateInitialize) {
-                    setIsUpdateBundleDisabled(false);
-                } else {
-                    setIsUpdateBundleDisabled(true);
-                    setIsUpdateInitialize(true);
-                }
-            }
-            if (values && (values.is_edit_sub_content == true || values.is_edit_thumbnail == true)) {
-                setIsUpdateBundleDisabled(false);
-            }
-        }
-    }, [values]);
 
     const handleChangeInput = prop => async event => {
         let val = event.target.value;
@@ -594,7 +576,6 @@ const BundleContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleCreateBundleContent}
                 text={updateID ? 'Update' : 'Create'}
-                disabled={isUpdateBundleDisabled}
             />
         </div>
     );
