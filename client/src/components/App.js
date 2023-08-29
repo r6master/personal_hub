@@ -22,8 +22,11 @@ const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/Co
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
 const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage'));
 const GroupManagement = React.lazy(() =>
-    import('./SettingPage/Organization/GroupManagement/GroupManagement'),
+    import('./SettingPage/Organization/GroupManagement/GroupManagementV2'),
 );
+// const GroupManagement = React.lazy(() =>
+//     import('./SettingPage/Organization/GroupManagement/GroupManagement'),
+// );
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
 const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
