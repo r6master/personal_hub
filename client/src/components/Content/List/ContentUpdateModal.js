@@ -58,7 +58,6 @@ const ContentUpdateModal = props => {
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
     const [inputDisabled, setInputDisabled] = React.useState(true);
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
-    const [defaultThumbnailSrc, setDefaultThumbnailSrc] = React.useState('');
     const pdfDoc = React.useRef();
     const [fileName, setFileName] = React.useState('');
     const [infoFile, setInfoFile] = React.useState({
@@ -115,6 +114,7 @@ const ContentUpdateModal = props => {
             });
             setFileName(result.title);
             setThumbnailSrc(result.thumbnail_url);
+            setIsThumbnailValid(true);
             setUpdateValues(result);
             setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type === result.type));
             if (currentUser && currentUser.assigned_groups.length > 0) {
@@ -207,7 +207,6 @@ const ContentUpdateModal = props => {
     const initData = () => {
         setFileName('');
         setThumbnailSrc('');
-        setDefaultThumbnailSrc('');
         setIsThumbnailValid(true);
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
@@ -546,7 +545,6 @@ const ContentUpdateModal = props => {
                 const thumbnailUrl = await fetch(thumbnailDataURL);
                 const thumbnailBlob = await thumbnailUrl.blob();
                 setThumbnailSrc(thumbnailDataURL);
-                setDefaultThumbnailSrc(thumbnailDataURL);
                 setContentData({
                     ...contentData,
                     thumbnail_file: thumbnailBlob,
@@ -638,7 +636,6 @@ const ContentUpdateModal = props => {
             await getVideoThumbnail(sourceFile, 2, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
                 .then(async data => {
                     setThumbnailSrc(data);
-                    setDefaultThumbnailSrc(data);
                     const tmpUrl = await fetch(data);
                     const file = await tmpUrl.blob();
                     setContentData({
@@ -687,23 +684,12 @@ const ContentUpdateModal = props => {
     };
 
     const handleThumbnailDelete = async () => {
-        if (defaultThumbnailSrc) {
-            setThumbnailSrc(defaultThumbnailSrc);
-            const tmp = await fetch(defaultThumbnailSrc);
-            const file = await tmp.blob();
-            setContentData({
-                ...contentData,
-                thumbnail_file: file,
-                is_edit_thumbnail: true,
-            });
-        } else {
-            setThumbnailSrc('');
-            setContentData({
-                ...contentData,
-                thumbnail_file: null,
-                is_edit_thumbnail: true,
-            });
-        }
+        setThumbnailSrc('');
+        setContentData({
+            ...contentData,
+            thumbnail_file: null,
+            is_edit_thumbnail: true,
+        });
     };
 
     /// Tree menu related functions ///
@@ -1014,14 +1000,7 @@ const ContentUpdateModal = props => {
 
     const renderThumbnailBox = () => {
         let result = [];
-        let thumbnail = '';
-        if (thumbnailSrc) {
-            thumbnail = thumbnailSrc;
-        } else if (defaultThumbnailSrc) {
-            thumbnail = defaultThumbnailSrc;
-        }
-
-        if (thumbnail && isThumbnailValid === true) {
+        if (thumbnailSrc && isThumbnailValid === true) {
             result.push(
                 <img
                     key={`${contentData.updator_id}_thumbnail`}
@@ -1033,7 +1012,8 @@ const ContentUpdateModal = props => {
                     }}
                 />,
             );
-        } else {
+            // image load error 발생 시 엑박 대신 출력
+        } else if (isThumbnailValid === false) {
             result.push(
                 <div key={`${contentData.updator_id}_thumbnailnone`} className="ThumbnailNone">
                     <ContentIcon type={contentData.type} size={40} />
@@ -1043,17 +1023,17 @@ const ContentUpdateModal = props => {
         return (
             <>
                 <label className="Body2" htmlFor="thumbnail">
-                    Thumbnail(Optional)
+                    Thumbnail
                 </label>
                 <div className="ThumbnailBox">
-                    <div className="ThumbnailImg">
-                        {result}
-                        {thumbnail && (
+                    {thumbnailSrc && (
+                        <div className="ThumbnailImg">
+                            {result}
                             <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
                                 <FilledCrossCircle size={16} />
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                     <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
                         <input
                             ref={thumbnailRef}
