@@ -3,7 +3,7 @@ const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
 const getExtension = require('../utils/get_extension');
 
-const spaceContentOpen = async (space_id, user_id, data, target_window) => {
+const spaceContentOpen = async (space_id, user_id, data) => {
   const { content_id, option } = data;
 
   try {

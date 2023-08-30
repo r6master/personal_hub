@@ -132,12 +132,28 @@ io.on('connection', async (socket) => {
         const result = await spaceContentProcessor.spaceContentOpen(
           transaction.space_id,
           transaction.sender_id,
-          transaction.data,
-          transaction.data.target_window
+          transaction.data
         );
         let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
         data = { target_window: target_window, ...result };
+      }
 
+      if (transaction.event === commonTypes.CONTENTS_OPEN) {
+        let contents = [];
+        for (let i=0; i<transaction.data.contents.length; i++) {
+            const targetContent = transaction.data.contents[i];
+            const data = {content_id: targetContent.content_id, option: targetContent.option};
+            const result = await spaceContentProcessor.spaceContentOpen(
+                transaction.space_id,
+                transaction.sender_id,
+                data,
+            );
+
+            contents.push(result);
+        }
+
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, contents };
       }
 
       if (transaction.event === commonTypes.CAM_OPEN) {

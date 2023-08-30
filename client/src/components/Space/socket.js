@@ -70,194 +70,209 @@ export const subscribeHubSocket = (
     });
 
     socket.on('zinno_event', async transaction => {
-        if (transaction.event === types.SPACE_JOIN) {
-            const users = transaction.data;
-            if (users.controller) {
-                dispatch(setSpaceController(users.controller));
+        try {
+            if (transaction.event === types.SPACE_JOIN) {
+                const users = transaction.data;
+                if (users.controller) {
+                    dispatch(setSpaceController(users.controller));
+                }
+                dispatch(updateSpaceUser(users.user));
             }
-            dispatch(updateSpaceUser(users.user));
-        }
 
-        // 다른사람이 접속했을 때: 추가된 유저 정보 가져오기
-        if (transaction.event === types.AGORA_JOIN) {
-            dispatch(
-                updateSpaceAgoraUser({
-                    ...transaction.data,
-                }),
-            );
-        }
-
-        // 내가 접속했을 때: 전체 스페이스의 유저정보 가져오기
-        if (transaction.event === types.AGORA_JOINED) {
-            for (let key of Object.keys(transaction.data)) {
+            // 다른사람이 접속했을 때: 추가된 유저 정보 가져오기
+            if (transaction.event === types.AGORA_JOIN) {
                 dispatch(
                     updateSpaceAgoraUser({
-                        [key]: { uid: transaction.data[key].uid },
+                        ...transaction.data,
                     }),
                 );
             }
-        }
 
-        if (transaction.event === types.SPACE_EXIT) {
-            dispatch(removeSpaceUser(transaction.sender_id));
-        }
-
-        if (transaction.event === types.SPACE_CLOSE) {
-            handleOpenCloseSpaceMessage();
-        }
-
-        if (transaction.event === types.CONTROL_TAKE) {
-            if (transaction.data.controller !== undefined) {
-                dispatch(setSpaceController(transaction.data.controller));
+            // 내가 접속했을 때: 전체 스페이스의 유저정보 가져오기
+            if (transaction.event === types.AGORA_JOINED) {
+                for (let key of Object.keys(transaction.data)) {
+                    dispatch(
+                        updateSpaceAgoraUser({
+                            [key]: { uid: transaction.data[key].uid },
+                        }),
+                    );
+                }
             }
-        }
 
-        if (transaction.event === types.CHAT) {
-            onSetChatData(transaction.data);
-        }
-
-        if (
-            transaction.event === types.CONTENT_OPEN ||
-            transaction.event === types.CAM_OPEN ||
-            transaction.event === types.SCREEN_SHARE
-        ) {
-            let content = transaction.data;
-            
-            if(transaction.event === types.CAM_OPEN){
-                dispatch(setScreenLoadingStatus(true));
+            if (transaction.event === types.SPACE_EXIT) {
+                dispatch(removeSpaceUser(transaction.sender_id));
             }
-            dispatch(updateSpaceContent({ ...content }));
 
-            const target_window = store.getState().space.space_option?.window_info?.target_window;
-            notifyActivateContent(target_window ? target_window : 0, content.info.id);
-        }
-
-        if (transaction.event === types.CONTENT_CLOSE) {
-            if(transaction.data.target_window !== null){
-                dispatch(removeWindowContent(transaction.data.target_window));
+            if (transaction.event === types.SPACE_CLOSE) {
+                handleOpenCloseSpaceMessage();
             }
-            dispatch(
-                removeSpaceContent(
-                    transaction.data.target_window,
-                    transaction.data.space_content_id,
-                ),
-            );
-        }
 
-        if (transaction.event === types.CONTENT_ACTIVATE) {
-            const activateContent = store
-                .getState()
-                .space.contents.find(
-                    element => element.info.id === transaction.data.space_content_id,
-                );
-            const space_content_id = activateContent ? activateContent?.info.id : null;
-            const target_window = transaction.data?.target_window;
-
-            dispatch(setSpaceActivatedContent(space_content_id, target_window));
-        }
-
-        if (
-            transaction.event === types.MARKUP_ADD &&
-            (transaction.data.type === types.PEN_TOOL ||
-                transaction.data.type === types.HIGHLIGHT_TOOL ||
-                transaction.data.type === types.TEXT_TOOL)
-        ) {
-            dispatch(updateSpaceContentMarkup(transaction.data));
-        }
-
-        if (
-            transaction.event === types.MARKUP_ADD &&
-            transaction.data.type === types.POINTING_TOOL
-        ) {
-            dispatch(
-                setSpaceContentMarkupLaser({
-                    space_content_id: transaction.data.space_content_id,
-                    page: transaction.data.data.page,
-                    data: transaction.data.data.points,
-                }),
-            );
-        }
-
-        if (transaction.event === types.MARKUP_REMOVE) {
-            dispatch(removeSpaceContentMarkup(transaction.data));
-        }
-
-        if (transaction.event === types.MARKUP_REMOVE_ALL) {
-            dispatch(cleanSpaceContentMarkup(transaction.data.space_content_id));
-        }
-
-        if (transaction.event === types.CONTENT_NAVIGATION) {
-            const data = transaction.data;
-
-            if (transaction.data.type === types.ZOOM) {
-                dispatch(setSpaceContentControlZoom(data.space_content_id, data.data.ratio * 100));
+            if (transaction.event === types.CONTROL_TAKE) {
+                if (transaction.data.controller !== undefined) {
+                    dispatch(setSpaceController(transaction.data.controller));
+                }
             }
-            if (transaction.data.type === types.PAN) {
+
+            if (transaction.event === types.CHAT) {
+                onSetChatData(transaction.data);
+            }
+
+            if (
+                transaction.event === types.CONTENT_OPEN ||
+                transaction.event === types.CAM_OPEN ||
+                transaction.event === types.SCREEN_SHARE
+            ) {
+                let content = transaction.data;
+                
+                if(transaction.event === types.CAM_OPEN){
+                    dispatch(setScreenLoadingStatus(true));
+                }
+                dispatch(updateSpaceContent({ ...content }));
+
+                const target_window = store.getState().space.space_option?.window_info?.target_window;
+                notifyActivateContent(target_window ? target_window : 0, content.info.id);
+            }
+
+            if (transaction.event === types.CONTENTS_OPEN) {
+                let contents =  transaction.data.contents;
+
+                contents.map(content =>{
+                    dispatch(updateSpaceContent({ ...content }));
+                })
+
+                const target_window = store.getState().space.space_option?.window_info?.target_window;
+                notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
+            }
+
+            if (transaction.event === types.CONTENT_CLOSE) {
+                if(transaction.data.target_window !== null){
+                    dispatch(removeWindowContent(transaction.data.target_window));
+                }
                 dispatch(
-                    setSpaceContentControlPan(
-                        data.space_content_id,
-                        data.data.point_ratio,
-                        data.data.sync_ratio,
+                    removeSpaceContent(
+                        transaction.data.target_window,
+                        transaction.data.space_content_id,
                     ),
                 );
             }
-            if (transaction.data.type === types.TIMELINE_TOOL) {
-                const space_content_id = transaction.data.space_content_id;
-                const is_play = transaction.data.data.is_play;
-                const timeline = transaction.data.data.timeline;
-                dispatch(setSpaceContentControlTimeline(space_content_id, is_play, timeline));
+
+            if (transaction.event === types.CONTENT_ACTIVATE) {
+                const activateContent = store
+                    .getState()
+                    .space.contents.find(
+                        element => element.info.id === transaction.data.space_content_id,
+                    );
+                const space_content_id = activateContent ? activateContent?.info.id : null;
+                const target_window = transaction.data?.target_window;
+
+                dispatch(setSpaceActivatedContent(space_content_id, target_window));
             }
-        }
 
-        if (transaction.event === types.NOTE_ADD) {
-            dispatch(updateSpaceNote(transaction.data));
-        }
-        if (transaction.event === types.NOTE_EDIT) {
-            dispatch(updateSpaceNote(transaction.data));
-        }
+            if (
+                transaction.event === types.MARKUP_ADD &&
+                (transaction.data.type === types.PEN_TOOL ||
+                    transaction.data.type === types.HIGHLIGHT_TOOL ||
+                    transaction.data.type === types.TEXT_TOOL)
+            ) {
+                dispatch(updateSpaceContentMarkup(transaction.data));
+            }
 
-        if (transaction.event === types.NOTE_DELETE) {
-            dispatch(
-                removeSpaceNote({
-                    id: transaction.data.id,
-                }),
-            );
-        }
+            if (
+                transaction.event === types.MARKUP_ADD &&
+                transaction.data.type === types.POINTING_TOOL
+            ) {
+                dispatch(
+                    setSpaceContentMarkupLaser({
+                        space_content_id: transaction.data.space_content_id,
+                        page: transaction.data.data.page,
+                        data: transaction.data.data.points,
+                    }),
+                );
+            }
 
-        if (transaction.event === types.NOTE_THREAD_ADD) {
-            dispatch(
-                updateSpaceNoteThread({
-                    ...transaction.data,
-                    is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
-                }),
-            );
-        }
+            if (transaction.event === types.MARKUP_REMOVE) {
+                dispatch(removeSpaceContentMarkup(transaction.data));
+            }
 
-        if (transaction.event === types.WINDOW_ADD) {
-            const windowInfo = transaction.data;
-            dispatch(
-                addWindow(windowInfo.target_window, windowInfo.active_window, windowInfo.windows),
-            );
-        }
+            if (transaction.event === types.MARKUP_REMOVE_ALL) {
+                dispatch(cleanSpaceContentMarkup(transaction.data.space_content_id));
+            }
 
-        if (transaction.event === types.WINDOW_RESIZE) {
-            const windowInfo = transaction.data;
-            dispatch(resizeWindow(windowInfo));
-        }
+            if (transaction.event === types.CONTENT_NAVIGATION) {
+                const data = transaction.data;
 
-        if (transaction.event === types.WINDOW_ACTIVATE) {
-            const windowInfo = transaction.data;
-            dispatch(activateWindow(windowInfo.active_window));
-        }
+                if (transaction.data.type === types.ZOOM) {
+                    dispatch(setSpaceContentControlZoom(data.space_content_id, data.data.ratio * 100));
+                }
+                if (transaction.data.type === types.PAN) {
+                    dispatch(
+                        setSpaceContentControlPan(
+                            data.space_content_id,
+                            data.data.point_ratio,
+                            data.data.sync_ratio,
+                        ),
+                    );
+                }
+                if (transaction.data.type === types.TIMELINE_TOOL) {
+                    const space_content_id = transaction.data.space_content_id;
+                    const is_play = transaction.data.data.is_play;
+                    const timeline = transaction.data.data.timeline;
+                    dispatch(setSpaceContentControlTimeline(space_content_id, is_play, timeline));
+                }
+            }
 
-        if (transaction.event === types.WINDOW_SWAP) {
-            const windowInfo = transaction.data;
-            dispatch(swapWindow(windowInfo));
-        }
+            if (transaction.event === types.NOTE_ADD) {
+                dispatch(updateSpaceNote(transaction.data));
+            }
+            if (transaction.event === types.NOTE_EDIT) {
+                dispatch(updateSpaceNote(transaction.data));
+            }
 
-        if (transaction.event === types.WINDOW_REMOVE) {
-            const windowInfo = transaction.data;
-            dispatch(removeWindow(windowInfo));
+            if (transaction.event === types.NOTE_DELETE) {
+                dispatch(
+                    removeSpaceNote({
+                        id: transaction.data.id,
+                    }),
+                );
+            }
+
+            if (transaction.event === types.NOTE_THREAD_ADD) {
+                dispatch(
+                    updateSpaceNoteThread({
+                        ...transaction.data,
+                        is_read: transaction.sender_id === sender_id ? true : transaction.data.is_read,
+                    }),
+                );
+            }
+
+            if (transaction.event === types.WINDOW_ADD) {
+                const windowInfo = transaction.data;
+                dispatch(
+                    addWindow(windowInfo.target_window, windowInfo.active_window, windowInfo.windows),
+                );
+            }
+
+            if (transaction.event === types.WINDOW_RESIZE) {
+                const windowInfo = transaction.data;
+                dispatch(resizeWindow(windowInfo));
+            }
+
+            if (transaction.event === types.WINDOW_ACTIVATE) {
+                const windowInfo = transaction.data;
+                dispatch(activateWindow(windowInfo.active_window));
+            }
+
+            if (transaction.event === types.WINDOW_SWAP) {
+                const windowInfo = transaction.data;
+                dispatch(swapWindow(windowInfo));
+            }
+
+            if (transaction.event === types.WINDOW_REMOVE) {
+                const windowInfo = transaction.data;
+                dispatch(removeWindow(windowInfo));
+            }
+        } catch (error) {
+            console.log(error.message);
         }
     });
 
@@ -329,6 +344,10 @@ export const notifySendChat = (message, time) => {
 
 export const notifyOpenContent = (target_window, content_id, option) => {
     socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
+};
+
+export const notifyOpenContents = (target_window, contents) => {
+    socketSender(false, types.CONTENTS_OPEN, { target_window, contents });
 };
 
 export const notifyOpenScreenShare = (target_window, option) => {

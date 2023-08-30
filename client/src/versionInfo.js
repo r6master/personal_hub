@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.94';
+const version = '0.91.1';
 const note = `
-As of 08082023
+As of 08302023
 
 Enhancements / Features
--계층적 그룹에서 상하위 그룹 모두 할당시 버그 픽스
+-번들 컨텐트 오픈시 순서 유지 기능 추가
 `
 export const getVersion = () => {
     return version;
