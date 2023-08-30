@@ -873,10 +873,6 @@
     gap: .5rem;
 }
 
-.ChapterFileBox .FileTitle {
-    white-space: nowrap;
-}
-
 .InfoBox {
     display: flex;
     flex-direction: column;
@@ -885,12 +881,6 @@
     width: 100%;
     height: auto;
     gap: .5rem;
-}
-
-.DescriptionTitle {
-    width: 100%;
-    display : flex;
-    flex-direction: row;
 }
 
 .InfoBox .FileDescription {
@@ -909,19 +899,9 @@
     outline: 1.5px solid #3E7BFA;
 }
 
-.TextInput::placeholder {
-    font-size: 15px;
-    font-family: Inter;
-    line-height: 24px;
-    display: flex;
-    align-items: center;
-    color: #8F90A6;
-}
-
 .WordCount {
     display: flex;
     justify-content: flex-end;
-    align-items: center;
     width: 100%;
     color: #B2B2B2;
 }
@@ -1214,7 +1194,6 @@
 
 .CreateBundleFrame .Title {
     color: #4c4c4c;
-    width: 100%;
 }
 
 .CreateBundleFrame .AddContentBox .AddContentBtn {
@@ -1326,12 +1305,6 @@
     background: #F2F2F2;
     border: 1px solid #E6E6E6;
 
-}
-
-.CreateBundleFrame .AddContentBox .Extension .DescriptionTitle {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
 }
 
 .CreateBundleFrame .AddContentBox .Extension .ExtensionButtonContainer {
