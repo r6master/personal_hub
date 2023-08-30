@@ -804,6 +804,7 @@ const ToolBar = props => {
             toolType !== types.MODEL_TOOL &&
             toolType !== types.IMAGE_TOOL &&
             toolType !== types.PDF_TOOL && 
+            toolType !== types.QUICK_NOTE_TOOL &&
             toolType !== types.QUICK_CAPTURE_TOOL ? (
                 <div className="ZoomFrame">
                     <input
