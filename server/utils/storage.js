@@ -91,7 +91,7 @@ async function uploadFile(extractedFile) {
       await localStorage.uploadFile(extractedFile);
     }
   } catch (error) {
-    throw new Error(error);
+    Error(error);
   }
 }
 

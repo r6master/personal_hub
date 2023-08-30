@@ -27,12 +27,13 @@ const BundleContentUpdateModal = props => {
     const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUser = useSelector(state => state.current_user.data);
+    const [isUploadBundleDisabled, setIsUploadBundleDisabled] = React.useState(true);
     const [values, setValues] = React.useState({
         sub_contents: {},
         title: '',
         description: '',
         privacy_level: null,
-        thumbnail_file: null,
+        thumbnail: null,
         is_edit_thumbnail: false,
         is_edit_sub_content: false,
         is_empty_group: true,
@@ -97,7 +98,7 @@ const BundleContentUpdateModal = props => {
             sub_contents: {},
             title: '',
             description: '',
-            thumbnail_file: null,
+            thumbnail: null,
             privacy_level: list,
         });
         setThumbnailSrc('');
@@ -155,6 +156,29 @@ const BundleContentUpdateModal = props => {
         setIsAddContentMode(false);
     };
 
+    React.useEffect(() => {
+        const { title, privacy_level, sub_contents } = values;
+        if (updateID) {
+            if (privacy_level && title && sub_contents && Object.keys(sub_contents).length > 0) {
+                if (isUpdateInitialize) {
+                    setIsUploadBundleDisabled(false);
+                } else {
+                    setIsUploadBundleDisabled(true);
+                    setIsUpdateInitialize(true);
+                }
+            }
+            if (values && (values.is_edit_sub_content == true || values.is_edit_thumbnail == true)) {
+                setIsUploadBundleDisabled(false);
+            }
+        } else {
+            if (title && privacy_level && sub_contents && Object.keys(sub_contents).length > 0) {
+                setIsUploadBundleDisabled(false);
+            } else {
+                setIsUploadBundleDisabled(true);
+            }
+        }
+    }, [values]);
+
     const handleChangeInput = prop => async event => {
         let val = event.target.value;
         if (prop === 'description') {
@@ -184,7 +208,7 @@ const BundleContentUpdateModal = props => {
         await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
             async data => {
                 setThumbnailSrc(data.url);
-                setValues({ ...values, thumbnail_file: data.url, is_edit_thumbnail: true });
+                setValues({ ...values, thumbnail: data.url, is_edit_thumbnail: true });
             },
         );
         event.target.value = '';
@@ -194,7 +218,7 @@ const BundleContentUpdateModal = props => {
         setThumbnailSrc('');
         setValues({
             ...values,
-            thumbnail_file: null,
+            thumbnail: null,
             is_edit_thumbnail: true,
         });
     };
@@ -202,7 +226,7 @@ const BundleContentUpdateModal = props => {
     const renderThumbnailBox = (
         <>
             <label className="Body2" htmlFor="thumbnail">
-                Thumbnail
+                Thumbnail(Optional)
             </label>
             <div className="ThumbnailBox">
                 {thumbnailSrc ? (
@@ -379,16 +403,9 @@ const BundleContentUpdateModal = props => {
                                 </div>
                                 {editContent && editContent.id === values.sub_contents[key].id && (
                                     <div className="Extension">
-                                        <div className="DescriptionTitle">
-                                            <label className="Body2 Title" htmlFor="description">
-                                                Description(Optional)
-                                            </label>
-                                            <span className="Caption1 WordCount">{`${
-                                                editContent.description
-                                                    ? editContent.description.length
-                                                    : 0
-                                            } / 150`}</span>
-                                        </div>
+                                        <label className="Body2 Title" htmlFor="description">
+                                            Description(Optional)
+                                        </label>
                                         <TextareaAutosize
                                             className="InputText TextInput"
                                             style={{ resize: 'none' }}
@@ -403,9 +420,12 @@ const BundleContentUpdateModal = props => {
                                                 )
                                             }
                                             value={editContent.description}
-                                            placeholder='Please enter description'
                                         />
-                                        
+                                        <span className="Caption1 WordCount">{`${
+                                            editContent.description
+                                                ? editContent.description.length
+                                                : 0
+                                        } / 150`}</span>
                                         <div className="ExtensionButtonContainer">
                                             <button
                                                 className="ExtensionCancelBtn"
@@ -437,10 +457,7 @@ const BundleContentUpdateModal = props => {
     const renderContents = (
         <div className="CreateBundleFrame">
             <div className="AddContentBox BoxFrame">
-                <div className="DescriptionTitle">
-                    <label className="Body2 Title">Contents (*)</label>
-                    <span className="Caption1 WordCount">Total : {Object.keys(values.sub_contents)?.length > 0 ? Object.keys(values.sub_contents).length : 0}</span>
-                </div>
+                <span className="Body2 Title">Content</span>
                 {values.sub_contents && Object.keys(values.sub_contents).length > 0 && (
                     <DragDropContext onDragEnd={handleDragEnd}>
                         <Droppable droppableId="droppable-list">
@@ -467,7 +484,7 @@ const BundleContentUpdateModal = props => {
             </div>
             <div className="BoxFrame">
                 <label className="Body2 Title" htmlFor="title">
-                    Title (*)
+                    Title
                 </label>
                 <input
                     type="text"
@@ -476,16 +493,12 @@ const BundleContentUpdateModal = props => {
                     className="InputText TextInput"
                     value={values.title}
                     onChange={handleChangeInput('title')}
-                    placeholder='Please enter title'
                 />
             </div>
             <div className="BoxFrame">
-                <div className="DescriptionTitle">
-                    <label className="Body2 Title" htmlFor="description">
-                        Description
-                    </label>
-                    <span className="Caption1 WordCount">{`${values.description.length} / 150`}</span>
-                </div>
+                <label className="Body2 Title" htmlFor="description">
+                    Description(Optional)
+                </label>
                 <TextareaAutosize
                     className="InputText TextInput"
                     style={{ resize: 'none' }}
@@ -495,11 +508,11 @@ const BundleContentUpdateModal = props => {
                     minRows={1}
                     onChange={handleChangeInput('description')}
                     value={values.description}
-                    placeholder='Please enter description'
                 />
+                <span className="Caption1 WordCount">{`${values.description.length} / 150`}</span>
             </div>
             <div className="BoxFrame">
-                <label className="Body2 Title">Privacy Level (*)</label>
+                <label className="Body2 Title">Privacy Level</label>
                 <BaseSelectBox
                     title={'Privacy level'}
                     item={privacyLevelItemList}
@@ -519,16 +532,16 @@ const BundleContentUpdateModal = props => {
     );
 
     const checkValid = () => {
-        if (!Object.keys(values.sub_contents).length) {
-            setErrorMessage('You must select at least one content for this bundle');
-            return false;
-        }
-        let required = ['title', 'privacy_level'];
+        let required = ['title', 'privacy_level', 'sub_contents'];
         for (let el of required) {
             if (!values[el]) {
                 setErrorMessage(`${el} is required.`);
                 return false;
             }
+        }
+        if (!Object.keys(values.sub_contents).length) {
+            setErrorMessage('You must select at least one content for this bundle');
+            return false;
         }
         if (values.privacy_level.type === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
             setErrorMessage('You must select at least one group for this bundle');
@@ -576,6 +589,7 @@ const BundleContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleCreateBundleContent}
                 text={updateID ? 'Update' : 'Create'}
+                disabled={isUploadBundleDisabled}
             />
         </div>
     );
