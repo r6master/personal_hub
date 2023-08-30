@@ -1,5 +1,5 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.95';
+const version = '0.10.01';
 const note = `
 As of 08302023
 
