@@ -5,9 +5,10 @@ const { AUTHENTICATE } = require('../services/authentication');
 module.exports = app => {
     app.get('/api/role_permissions', AUTHENTICATE, async (req, res) => {
         try {
-            const role_permissions = await query.get_role_permissions(
+            const role_permissions = await query.get_company_role_permissions(
                 req.query.company_id
             );
+
             const merged_role_permissions = role_permissions.rows.reduce(
                 (acc, curr) => {
                     const duplicate = acc.find(({
@@ -37,6 +38,7 @@ module.exports = app => {
                 },
                 []
             );
+
             return res.status(200).send({
                 is_success: true,
                 role_permissions: merged_role_permissions,
@@ -52,20 +54,22 @@ module.exports = app => {
 
     app.post('/api/role_permission', AUTHENTICATE, async (req, res) => {
         try {
-            req.body.forEach(async ({
-                company_id,
-                permissions,
-                role_id
-            }) => {
-                await query.delete_role_permission(role_id);
-                for (const permission of permissions) {
-                    await query.create_role_permission(
-                        company_id,
-                        permission.id,
-                        role_id
-                    );
+            const rolePermissions = req.body;
+
+            for(let i=0; i<rolePermissions.length; i++) {
+                const permissions = rolePermissions[i].permissions;
+                const roleID = rolePermissions[i].role_id;
+
+                //기존 role 제거
+                await query.delete_role_permission(roleID);
+
+                //신규 feature mapping
+                if (permissions.length > 0) {
+                    const companyFeatureIDs = permissions.map(permission=>permission.company_feature_id);
+                    await query.create_role_permissions(companyFeatureIDs, roleID);
                 }
-            });
+            }
+
             logger.info(
                 `Role permission updated for company ${req.body[0].company_id}`
             );
