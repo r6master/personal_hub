@@ -6,7 +6,7 @@ import {
     baseButtonTheme,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
-import { ThemeProvider } from '@mui/material/styles';
+// import { ThemeProvider } from '@mui/material/styles';
 
 const BaseFrame = props => {
     const handleClick = event => {
@@ -49,12 +49,15 @@ const BaseFrame = props => {
     };
 
     return (
-        <ThemeProvider theme={baseButtonTheme}>
+        <>
+     
+            {/* <ThemeProvider theme={baseButtonTheme}> */}
             <LoadingButton
                 type={props.type}
                 onClick={handleClick}
                 loadingPosition={props.loadingPosition}
-                loading={props.isLoading}
+                loading={true}
+                // loading={props.isLoading}
                 startIcon={props.icon}
                 variant={props.isOutlined ? 'outlined' : 'contained'}
                 disabled={props.isDisabled}
@@ -62,7 +65,8 @@ const BaseFrame = props => {
             >
                 {props.title}
             </LoadingButton>
-        </ThemeProvider>
+            {/* </ThemeProvider> */}
+        </>
     );
 };
 

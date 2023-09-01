@@ -2218,15 +2218,16 @@ const query = {
   get_user_by_group_id: (group_id) =>
     pool.query(
       `
-    SELECT UG.id AS group_id, UG.id, US.id as user_id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role_name
-    FROM user_group AS UG
-    LEFT OUTER JOIN users AS US
-      ON US.id = UG.user_id
-    LEFT OUTER JOIN user_role AS UR
-      ON UR.user_id = US.id
-    LEFT OUTER JOIN role AS RL
-      ON RL.id = UR.role_id
-    WHERE UG.group_id = $1
+      SELECT UG.id AS group_id, UG.id, US.id as user_id, US.first_name, US.last_name, US.email, US.profile_url,
+      RL.name as role_name
+  FROM user_group AS UG
+  LEFT OUTER JOIN users AS US
+    ON US.id = UG.user_id
+  LEFT OUTER JOIN user_role AS UR
+    ON UR.user_id = US.id
+  LEFT OUTER JOIN role AS RL
+    ON RL.id = UR.role_id
+  WHERE UG.group_id = $1
   `,
       [group_id]
     ),

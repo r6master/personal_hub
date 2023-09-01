@@ -3,7 +3,7 @@ import React from 'react';
 import ChevronRight from '../../../Common/Icon/ChevronRight';
 import ChevronDown from '../../../Common/Icon/ChevronDown';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchGroupData } from '../../../../actions';
+import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, setGroupItem } from '../../../../actions';
 
 function GroupListTree(props) {
     const { companyID } = props;
@@ -12,25 +12,22 @@ function GroupListTree(props) {
     const groupData = useSelector(state => state.groups.tree_data);
 
     React.useEffect(() => {
-        // console.log(companyID)
         dispatch(fetchGroupData(companyID));
     }, []);
-    React.useEffect(() => {
-        console.log(groupData);
-    }, [groupData]);
+
+    const handleGroupSelect = (groupID) => {
+        // Group item 선택시 상세정보 불러오기
+        dispatch(fetchGroupDetailData(groupID))
+        dispatch(fetchGroupHierarchyData(groupID))
+        dispatch(fetchGroupUserData(groupID))
+    }
 
     const renderTreeItem = treeData => {
-        console.log(treeData.key)
-        if(treeData.children.length === 0)return
         return (
-            <TreeItem nodeId={treeData.key} label={treeData.title}>
-                { 
-                treeData.children.map(child => {
-                 
-                    return renderTreeItem(child)
-                }
-                    
-                ) }
+            <TreeItem key={treeData.key} nodeId={treeData.key} label={<div onClick={()=>handleGroupSelect(treeData.key)}>{treeData.title}</div>} >
+                {treeData.children.map(child => {
+                    return renderTreeItem(child);
+                })}
             </TreeItem>
         );
     };
@@ -42,7 +39,7 @@ function GroupListTree(props) {
                     defaultCollapseIcon={<ChevronDown />}
                     defaultExpandIcon={<ChevronRight />}
                 >
-                  {renderTreeItem(groupData[0])}
+                    {renderTreeItem(groupData[0])}
                 </TreeView>
             ) : null}
         </>

@@ -1,5 +1,6 @@
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
+const storage = require('../utils/storage');
 const logger = require('../utils/logger')('groups.js');
 const { AUTHENTICATE } = require('../services/authentication');
 
@@ -116,6 +117,16 @@ module.exports = app => {
       const request = await query.get_user_by_group_id(
         req.query.group_id
       );
+
+        await Promise.all(
+            request.rows.map(async user => {
+                    if(user.profile_url){
+                        user.profile_url = await storage.convertResourceAddress(user.profile_url);
+                        user.role_name= 'ss'
+                    }
+                  })
+            )
+    
       return res.status(200).send({is_success:true, users:request.rows, message:''});
     } catch (err) {
       return res.status(200).send({is_success:false, message:err.message});
