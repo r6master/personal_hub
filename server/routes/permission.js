@@ -4,7 +4,7 @@ const { AUTHENTICATE } = require('../services/authentication');
 module.exports = app => {
     app.get('/api/permission', AUTHENTICATE, async (req, res) => {
         try {
-            const permissions = await query.get_company_feature_based_on_module(
+            const permissions = await query.get_company_features(
                 req.query.company_id
             );
             return res.status(200).send({
