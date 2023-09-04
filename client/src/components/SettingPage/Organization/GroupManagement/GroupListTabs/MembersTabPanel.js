@@ -5,6 +5,7 @@ import GroupManagementButton from '../GroupManagementButton';
 import UserAvatar from '../../../../Common/ETC/UserAvatar';
 import { useSelector } from 'react-redux';
 import MoreOption from '../../../../Common/Button/MoreOption';
+import MoreOptionDropDown from '../../../../Common/ETC/MoreOptionDropDown';
 
 function MembersTabPanel(props) {
     const testUserArray = [
@@ -92,6 +93,21 @@ function MembersTabPanel(props) {
 
     const groupUserData = useSelector(state => state.groups.selected_group_user_data);
 
+    const [selectedUserID, setSelectedUserID] = React.useState(null);
+
+    const handleClickMoreOption = (userID) => {
+        setSelectedUserID(userID)
+    }
+
+    const renderMoreOption = () => {
+        let result = [];
+        result.push({
+            title: <span className="Body1 DeleteBtn">Remove From Group</span>,
+            // onClick: () => handleDetailClick(space),
+        });
+        return result;
+    };
+
     const renderMemberItem = userInfoArray => {
         if (groupUserData.length === 0) return null;
         const MemberItems = userInfoArray.map(userInfo => {
@@ -107,7 +123,10 @@ function MembersTabPanel(props) {
                         </div>
                     </div>
                     <div>
-                        <MoreOption />
+                        <MoreOptionDropDown
+                            onMoreOptionClick={() => handleClickMoreOption(userInfo.user_id)}
+                            childNodes={renderMoreOption()}
+                        />
                     </div>
                 </div>
             );

@@ -3,23 +3,34 @@ import React from 'react';
 import ChevronRight from '../../../Common/Icon/ChevronRight';
 import ChevronDown from '../../../Common/Icon/ChevronDown';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, setGroupItem } from '../../../../actions';
+import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, setGroupCompanyItem, setGroupItem } from '../../../../actions';
 
 function GroupListTree(props) {
-    const { companyID } = props;
+    // const { newGroupID } = props;
     const dispatch = useDispatch();
 
     const groupData = useSelector(state => state.groups.tree_data);
+    const selectedGroupID = useSelector(state => state.groups.selected_group_item);
 
-    React.useEffect(() => {
-        dispatch(fetchGroupData(companyID));
-    }, []);
+    const [selectedNode ,setSelectedNode] = React.useState('')
+
+    // React.useEffect(() => {
+    //     if(newGroupID){
+    //         console.log(newGroupID)
+    //         setSelectedNode(newGroupID)
+    //     }
+    // }, [newGroupID]);
+
+
 
     const handleGroupSelect = (groupID) => {
         // Group item 선택시 상세정보 불러오기
         dispatch(fetchGroupDetailData(groupID))
         dispatch(fetchGroupHierarchyData(groupID))
         dispatch(fetchGroupUserData(groupID))
+        dispatch(setGroupItem(groupID))
+
+        setSelectedNode(groupID)
     }
 
     const renderTreeItem = treeData => {
@@ -38,6 +49,7 @@ function GroupListTree(props) {
                 <TreeView
                     defaultCollapseIcon={<ChevronDown />}
                     defaultExpandIcon={<ChevronRight />}
+                    selected={selectedGroupID}
                 >
                     {renderTreeItem(groupData[0])}
                 </TreeView>

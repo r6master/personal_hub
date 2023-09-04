@@ -35,12 +35,13 @@ gap: 16px;
 .GroupManagementButton {
     width: fit-content;
     align-self: end;
-    background-color: #3e7bfa;
+    /* background-color: #3e7bfa; */
     color: white;
     padding: 10px 16px;
     text-align: center;
     border-radius: 20px;
     cursor: pointer;
+    min-width: 100px;
   }
 
 
@@ -61,6 +62,16 @@ gap: 16px;
     justify-content: space-between;
 }
 
+.TargetGroupInfo{
+    display: flex;
+    justify-content: space-between;
+}
+
+.DeleteModalMessage{
+    margin: 24px 0;
+    display: flex;
+}
+/* End Group Info */
 
 /* Tabs */
 .MembersTabPanel{
@@ -109,3 +120,82 @@ gap: 16px;
     flex-direction: column;
 }
 /* End Tabs */
+
+
+/* Modal */
+.GroupModalFrame {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    position: absolute;
+    border-radius: 9px;
+    top: 50%;
+    left: 50%;
+    padding: 0px 45px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    z-index: 35000;
+}
+
+.GroupModalHeader {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 32px 0;
+}
+
+.GroupModalTitle {
+    /* position: absolute;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 3px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); */
+}
+
+.GroupModalClose {
+    position: absolute;
+    right: 0;
+}
+
+.GroupModalAction {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.GroupModalContent {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: 0;
+    gap: 16px;
+}
+
+.groupInputBox{
+    display: flex;
+    flex-direction: column;
+}
+
+.groupInput{
+    height: 2.688rem;
+    padding: 11px 7px;
+    border: 1px solid #e6e6e6;
+    box-sizing: border-box;
+    border-radius: 0.25rem;
+    color: #4c4c4c;
+    outline-color: #3e7bfa;
+}
+/* End Modal */
+

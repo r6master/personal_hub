@@ -8,7 +8,6 @@ function GroupListTabs(props) {
 
     const handleTabChange = (e, newTabIndex) =>{
         setTabIndex(newTabIndex)
-        console.log(newTabIndex)
     }
 
     return (

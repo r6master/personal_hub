@@ -4,7 +4,7 @@ import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import TopMenu from './TopMenu';
 import MessageBox from './Common/Modal/MessageBox';
 import * as types from './LandingPage/types';
-import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
+// import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import queryString from 'query-string';
 import {
     fetchCurrentUserData,
