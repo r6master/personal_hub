@@ -129,7 +129,7 @@ export const subscribeHubSocket = (
                 }
                 dispatch(updateSpaceContent({ ...content }));
 
-                const target_window = store.getState().space.space_option?.window_info?.target_window;
+                const target_window = transaction.data.target_window;
                 notifyActivateContent(target_window ? target_window : 0, content.info.id);
             }
 
@@ -140,7 +140,7 @@ export const subscribeHubSocket = (
                     dispatch(updateSpaceContent({ ...content }));
                 })
 
-                const target_window = store.getState().space.space_option?.window_info?.target_window;
+                const target_window = transaction.data.target_window;
                 notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
             }
 
