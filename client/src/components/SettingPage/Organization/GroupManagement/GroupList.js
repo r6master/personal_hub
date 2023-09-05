@@ -10,8 +10,7 @@ function GroupList(props) {
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
 
     const [isModalOpen, setIsModalOpen] = React.useState(false);
-    // const [groupName, setGroupName] = React.useState(null)
-    // const [GroupDescription, setGroupDescription] = React.useState(null)
+
     const handleModalClose = () => {
         setIsModalOpen(false);
     };

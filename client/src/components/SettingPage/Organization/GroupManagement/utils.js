@@ -1,6 +1,6 @@
 import { fetchGroupAssetData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, resetGroupDetailData, resetGroupHierarchyData, resetSelectedGroupAssetItem, resetSelectedGroupUserItem, setGroupItem } from "../../../../actions";
 
-export const handleRefreshGroupData = (dispatch, groupID) => {
+export const handleGroupData = (dispatch, groupID) => {
     if (groupID === null) {
         dispatch(resetSelectedGroupUserItem());
         dispatch(resetSelectedGroupAssetItem());

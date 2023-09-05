@@ -8,10 +8,8 @@ function GroupModalFrame(props) {
     const {
         title,
         icon,
-        isBack,
         contents,
         isOpen,
-        isRightClose,
         onClose,
         width,
         height,

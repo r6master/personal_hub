@@ -3,129 +3,80 @@ import styles from '../../../Style/GroupManagement.module.css';
 import SearchBox from '../../../../Common/ETC/SearchBox';
 import GroupManagementButton from '../GroupManagementButton';
 import UserAvatar from '../../../../Common/ETC/UserAvatar';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import MoreOption from '../../../../Common/Button/MoreOption';
 import MoreOptionDropDown from '../../../../Common/ETC/MoreOptionDropDown';
+import AddMemberModal from '../Modal/AddMemberModal';
+import { fetchToken } from '../../../../../utils/auth';
+import axios from 'axios';
+import { fetchGroupUserData } from '../../../../../actions';
 
 function MembersTabPanel(props) {
-    const testUserArray = [
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: 'cac48a97-42a1-429d-9165-c6691a9cb69b',
-            first_name: 'soeun',
-            last_name: 'kim',
-            email: 'soeunkim@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '1',
-            first_name: 'a',
-            last_name: 'kim',
-            email: 'a@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '2',
-            first_name: 'b',
-            last_name: 'kim',
-            email: 'b@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '3',
-            first_name: 'c',
-            last_name: 'kim',
-            email: 'c@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '4',
-            first_name: 'd',
-            last_name: 'kim',
-            email: 'd@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '5',
-            first_name: 'e',
-            last_name: 'kim',
-            email: 'e@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '6',
-            first_name: 'f',
-            last_name: 'kim',
-            email: 'f@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-        {
-            group_id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            id: '20b9da41-94ba-40e5-bec8-8c1e915b227e',
-            user_id: '7',
-            first_name: 'g',
-            last_name: 'kim',
-            email: 'g@zinnotech.com',
-            profile_url: null,
-            role_name: 'General User',
-        },
-    ];
+    const dispatch = useDispatch()
 
     const groupUserData = useSelector(state => state.groups.selected_group_user_data);
+    const selectedGroupID = useSelector(state => state.groups.selected_group_item);
 
     const [selectedUserID, setSelectedUserID] = React.useState(null);
+    const [isModalOpen, setIsModalOpen] = React.useState(false);
 
     const handleClickMoreOption = (userID) => {
         setSelectedUserID(userID)
     }
 
-    const renderMoreOption = () => {
+    const handleModalOpen = () => {
+        setIsModalOpen(true)
+    }
+
+    const handleModalClose = () => {
+        setIsModalOpen(false)
+    }
+
+    const removeMember = async(userGroupId) => {
+        const request = await axios.delete('/api/user_group', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: userGroupId },
+        });
+
+        const { is_success,message } = request.data;
+
+        if (is_success) {
+    
+            dispatch(fetchGroupUserData(selectedGroupID));
+        }else{
+            console.log(message)
+        }
+    }
+
+    const renderMoreOption = (userGroupId) => {
         let result = [];
         result.push({
             title: <span className="Body1 DeleteBtn">Remove From Group</span>,
-            // onClick: () => handleDetailClick(space),
+            onClick: () => removeMember(userGroupId),
         });
         return result;
     };
 
-    const renderMemberItem = userInfoArray => {
+    const renderMemberItem = memberInfoArray => {
         if (groupUserData.length === 0) return null;
-        const MemberItems = userInfoArray.map(userInfo => {
+        const MemberItems = memberInfoArray.map(memberInfo => {
+            console.log(memberInfo)
+            const userGroupId = memberInfo.id
             return (
-                <div key={userInfo.user_id} className={styles.MemberItem}>
+                <div key={memberInfo.user_id} className={styles.MemberItem}>
                     <div className={styles.MemberIdentification}>
-                        <UserAvatar user={userInfo} />
+                        <UserAvatar user={memberInfo} />
                         <div className={styles.MemberTitle}>
                             <label className="Body_16pt">
-                                {userInfo.first_name + ' ' + userInfo.last_name}
+                                {memberInfo.first_name + ' ' + memberInfo.last_name}
                             </label>
-                            <label className="Stylized_Caption1">{userInfo.email}</label>
+                            <label className="Stylized_Caption1">{memberInfo.email}</label>
                         </div>
                     </div>
                     <div>
                         <MoreOptionDropDown
-                            onMoreOptionClick={() => handleClickMoreOption(userInfo.user_id)}
-                            childNodes={renderMoreOption()}
+                            onMoreOptionClick={() => handleClickMoreOption(memberInfo.user_id)}
+                            childNodes={renderMoreOption(userGroupId)}
                         />
                     </div>
                 </div>
@@ -156,9 +107,10 @@ function MembersTabPanel(props) {
                     <span className="SmallTitle">{`${groupUserData.length} Members`}</span>
                 </div>
 
-                <GroupManagementButton text={'Add Member'} />
+                {(selectedGroupID !== "NULL" && selectedGroupID) ? <GroupManagementButton text={'Add Member'} onClick={handleModalOpen}/>:null}
             </div>
-            <div className={styles.MemberList}>{renderMemberItem(testUserArray)}</div>
+            <div className={styles.MemberList}>{renderMemberItem(groupUserData)}</div>
+        {isModalOpen?<AddMemberModal isModalOpen={isModalOpen} onClose={handleModalClose}/> :null}
         </div>
     );
 }

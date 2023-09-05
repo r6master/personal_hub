@@ -5,7 +5,7 @@ import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGro
 import styles from '../../../Style/GroupManagement.module.css'
 import axios from 'axios';
 import GroupManagementButton from '../GroupManagementButton';
-import { handleRefreshGroupData } from '../utils';
+import { handleGroupData } from '../utils';
 import GroupModalFrame from './GroupModalFrame';
 
 function AddGroupModal(props) {
@@ -31,15 +31,6 @@ function AddGroupModal(props) {
             groupDescription: ''
         })
     }
-
-    // React.useEffect(() => {
-    //     if (currentUserCompanyID) {
-    //         setCompanyID(currentUserCompanyID);
-    //     }
-    // }, [currentUserCompanyID]);
-
-
-
 
     const handleChangeInput = (valueTitle) => (event) => {
         setValues({
@@ -75,9 +66,7 @@ function AddGroupModal(props) {
         const { is_success, group } = request.data;
         if (is_success) {
             // 새로 생성된 그룹 노드로 이동후 데이터 불러오기
-            handleRefreshGroupData(dispatch,group.id)
-   
-    
+            handleGroupData(dispatch,group.id)
             console.log( 'message:', 'Group item has been added' );
             dispatch(fetchGroupData(groupCompanyID));
         } else {
@@ -97,24 +86,24 @@ function AddGroupModal(props) {
                     <span className="SmallTitle">Hierarchy : </span>
                     <span className="Body_16pt">{groupPath}</span>
                 </div>
-                <div className={styles.groupInputBox}>
+                <div className={styles.GroupInputBox}>
                     <label htmlFor='groupName' className='Label'>Name</label>
                     <input
                     type="text"
                     id="groupName"
                     name="groupName"
-                    className={`${styles.groupInput} InputText`}
+                    className={`${styles.GroupInput} InputText`}
                     value={values.groupName}
                     onChange={handleChangeInput('groupName')}
                 />
                 </div>
-                <div className={styles.groupInputBox}>
+                <div className={styles.GroupInputBox}>
                     <label htmlFor='groupDescription' className='Label'>Description</label>
                     <input
                     type="text"
                     id="groupDescription"
                     name="groupDescription"
-                    className={`${styles.groupInput} InputText`}
+                    className={`${styles.GroupInput} InputText`}
                     value={values.groupDescription}
                     onChange={handleChangeInput('groupDescription')}
                 />
@@ -135,7 +124,7 @@ function AddGroupModal(props) {
             contents={renderAddGroupModal()}
             action={renderAddGroupAction()}
             width={500}
-            onClose={onClose}
+            onClose={handleModalClose}
         /> : null}
         </>
     );

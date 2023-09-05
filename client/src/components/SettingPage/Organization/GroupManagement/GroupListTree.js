@@ -4,6 +4,7 @@ import ChevronRight from '../../../Common/Icon/ChevronRight';
 import ChevronDown from '../../../Common/Icon/ChevronDown';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, setGroupCompanyItem, setGroupItem } from '../../../../actions';
+import { handleGroupData } from './utils';
 
 function GroupListTree(props) {
     // const { newGroupID } = props;
@@ -24,13 +25,15 @@ function GroupListTree(props) {
 
 
     const handleGroupSelect = (groupID) => {
-        // Group item 선택시 상세정보 불러오기
-        dispatch(fetchGroupDetailData(groupID))
-        dispatch(fetchGroupHierarchyData(groupID))
-        dispatch(fetchGroupUserData(groupID))
-        dispatch(setGroupItem(groupID))
+        handleGroupData(dispatch, groupID)
 
-        setSelectedNode(groupID)
+        // Group item 선택시 상세정보 불러오기
+        // dispatch(fetchGroupDetailData(groupID))
+        // dispatch(fetchGroupHierarchyData(groupID))
+        // dispatch(fetchGroupUserData(groupID))
+        // dispatch(setGroupItem(groupID))
+
+        // setSelectedNode(groupID)
     }
 
     const renderTreeItem = treeData => {

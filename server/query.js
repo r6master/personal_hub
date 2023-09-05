@@ -47,11 +47,16 @@ const query = {
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   delete_user_account: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
-  create_user_group: (user_id, group_id) =>
-    pool.query(
-      'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
-      [user_id, group_id]
+  create_user_groups: (user_ids, group_id) =>
+     pool.query(
+      `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
+      [user_ids, group_id]
     ),
+//   create_user_group: (user_id, group_id) =>
+//     pool.query(
+//       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
+//       [user_id, group_id]
+//     ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 

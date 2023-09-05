@@ -56,7 +56,7 @@ const BaseFrame = props => {
                 type={props.type}
                 onClick={handleClick}
                 loadingPosition={props.loadingPosition}
-                loading={true}
+                loading={props.isLoading}
                 // loading={props.isLoading}
                 startIcon={props.icon}
                 variant={props.isOutlined ? 'outlined' : 'contained'}

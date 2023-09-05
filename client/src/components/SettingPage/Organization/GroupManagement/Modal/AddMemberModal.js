@@ -1,0 +1,171 @@
+import React from 'react';
+import GroupModalFrame from './GroupModalFrame';
+import styles from '../../../Style/GroupManagement.module.css';
+import { checkTokenExpire } from '../../../../../utils/auth';
+import axios from 'axios';
+import { useDispatch, useSelector } from 'react-redux';
+import UserAvatar from '../../../../Common/ETC/UserAvatar';
+import GroupManagementButton from '../GroupManagementButton';
+import Cross from '../../../../Common/Button/Cross';
+import { handleGroupData } from '../utils';
+
+function AddMemberModal(props) {
+    const { isModalOpen, onClose } = props;
+    const MAX_SEARCH_LIMIT = 5;
+
+    const dispatch = useDispatch()
+
+    const currentCompany = useSelector(state => state.current_user.data.company_id);
+    const groupID = useSelector(state => state.groups.selected_group_item);
+
+    const [keyword, setKeyword] = React.useState('');
+    const [searchedMembers, setSearchedMembers] = React.useState([]);
+    const [selectedMembers, setSelectedMembers] = React.useState([]);
+
+    const handleModalClose = () => {
+        onClose();
+    };
+
+    const handleKeywordChange = async e => {
+        if(e.target.value === ''){
+            setKeyword('');
+            setSearchedMembers([]);
+            return
+        }
+
+        setKeyword(e.target.value);
+        const request = await axios.get(
+            `/api/company_assignable_users?company_id=${currentCompany}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            setSearchedMembers(result.users);
+        } else {
+            console.error(request.data.message);
+        }
+    };
+
+    const handleMemberClick = user => {
+        if (selectedMembers.find(member => member.id === user.id)) return;
+        setSelectedMembers([...selectedMembers, user]);
+        setSearchedMembers([]);
+        setKeyword('');
+    };
+
+    const handleAddMembers = async() => {
+        const memberIDs = selectedMembers.map(member => {
+            return member.id
+        })
+        
+        const formData = {
+            member_ids: memberIDs,
+            group_id: groupID,
+        }
+
+        const request = await axios.post('/api/user_group', formData, await checkTokenExpire());
+
+        const {is_success} = request.data
+
+        if(is_success){
+            handleGroupData(dispatch, groupID)
+            handleModalClose()
+        }
+    }
+
+    const removeMember = (memberID) => {
+        setSelectedMembers(prevState => {
+          return  prevState.filter((member)=>{
+                return  member.id !== memberID
+            })
+        })
+    }
+
+    const renderMemberInfo = (member, removeButton) => {
+        console.log(member)
+        return (
+            <div
+                className={styles.SearchedMember}
+                key={member.id}
+                onClick={() => handleMemberClick(member)}
+            >
+                <div className="SearchedUserAvatar">
+                    <UserAvatar
+                        user={{
+                            first_name: member.first_name,
+                            last_name: member.last_name,
+                            profile_url: member.profile_url,
+                        }}
+                        size={50}
+                    />
+                </div>
+                <div className={styles.SearchedMemberIdentifier}>
+                    <span
+                        className="Body1"
+                        style={{ color: 'black' }}
+                    >{`${member.first_name} ${member.last_name}`}</span>
+                    <span className="Caption1">{member.email}</span>
+                </div>
+                {removeButton ? (
+                    <div className={styles.RemoveButton}>
+                        <Cross onClick={()=>removeMember(member.id)}/>
+                    </div>
+                ) : null}
+            </div>
+        );
+    };
+
+    const renderAddMemberModal = () => {
+        return (
+                <div className={styles.MemberModal}>
+                    <div className="MemberSearchInputBox">
+                        <input
+                            className={styles.UserSearchInput}
+                            placeholder={'Search for members'}
+                            value={keyword}
+                            // onKeyUp={e => handleKeyUp(e)}
+                            onChange={e => {
+                                handleKeywordChange(e);
+                                // handleUserSearch(e);
+                            }}
+                        />
+                        {searchedMembers.length > 0 ? (
+                            <div className={styles.SearchResultBox}>
+                                {/* render searched members info */}
+                                {searchedMembers.map(member => {
+                                    return renderMemberInfo(member);
+                                })}
+                            </div>
+                        ) : null}
+                    </div>
+                    <div className={styles.SelectResultBox}>
+                        {/* render selected members info */}
+                        {selectedMembers.map(member => {
+                            const isRemoveButton = true;
+                            return renderMemberInfo(member, isRemoveButton);
+                        })}
+                    </div>
+                </div>
+     
+        );
+    };
+
+    const renderAddGroupAction = () => {
+        return <GroupManagementButton text={'Add'} onClick={handleAddMembers}/>
+    };
+
+    return (
+        <GroupModalFrame
+            title={'Add Member'}
+            isOpen={isModalOpen}
+            contents={renderAddMemberModal()}
+            action={renderAddGroupAction()}
+            width={500}
+            height={500}
+            onClose={handleModalClose}
+        />
+    );
+}
+
+export default AddMemberModal;
