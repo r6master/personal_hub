@@ -24,6 +24,11 @@ function AddGroupModal(props) {
         groupDescription: ''
     })
     
+    const isSelectedGroupNull = () =>{
+        if(selectedGroupID === 'NULL' || selectedGroupID === null)return true
+        return false
+    }
+
     const handleModalClose = () => {
         onClose();
         setValues({
@@ -84,7 +89,7 @@ function AddGroupModal(props) {
             <>
                 <div>
                     <span className="SmallTitle">Hierarchy : </span>
-                    <span className="Body_16pt">{groupPath}</span>
+                    <span className="Body_16pt">{isSelectedGroupNull() ? 'ALL' : groupPath}</span>
                 </div>
                 <div className={styles.GroupInputBox}>
                     <label htmlFor='groupName' className='Label'>Name</label>

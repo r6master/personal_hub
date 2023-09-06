@@ -13,27 +13,18 @@ function GroupListTree(props) {
     const groupData = useSelector(state => state.groups.tree_data);
     const selectedGroupID = useSelector(state => state.groups.selected_group_item);
 
-    const [selectedNode ,setSelectedNode] = React.useState('')
+    const [initSelectedItem, setInitSelectedItem] = React.useState(null)
 
-    // React.useEffect(() => {
-    //     if(newGroupID){
-    //         console.log(newGroupID)
-    //         setSelectedNode(newGroupID)
-    //     }
-    // }, [newGroupID]);
-
-
+    React.useEffect(()=>{
+        if(groupData.length !== 0 && !selectedGroupID && groupData[0]?.children.length !== 0){
+            const firstNodeID = groupData[0].children[0].key
+            setInitSelectedItem(firstNodeID)
+            handleGroupData(dispatch, firstNodeID)
+        }
+    },[groupData])
 
     const handleGroupSelect = (groupID) => {
         handleGroupData(dispatch, groupID)
-
-        // Group item 선택시 상세정보 불러오기
-        // dispatch(fetchGroupDetailData(groupID))
-        // dispatch(fetchGroupHierarchyData(groupID))
-        // dispatch(fetchGroupUserData(groupID))
-        // dispatch(setGroupItem(groupID))
-
-        // setSelectedNode(groupID)
     }
 
     const renderTreeItem = treeData => {
@@ -52,7 +43,8 @@ function GroupListTree(props) {
                 <TreeView
                     defaultCollapseIcon={<ChevronDown />}
                     defaultExpandIcon={<ChevronRight />}
-                    selected={selectedGroupID}
+                    selected={selectedGroupID ? selectedGroupID : initSelectedItem}
+                    defaultExpanded={['NULL']}
                 >
                     {renderTreeItem(groupData[0])}
                 </TreeView>

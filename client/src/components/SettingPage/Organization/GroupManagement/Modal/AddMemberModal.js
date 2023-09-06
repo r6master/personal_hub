@@ -17,8 +17,9 @@ function AddMemberModal(props) {
 
     const currentCompany = useSelector(state => state.current_user.data.company_id);
     const groupID = useSelector(state => state.groups.selected_group_item);
-
+    
     const [keyword, setKeyword] = React.useState('');
+    const [isPrintWarning, setIsPrintWaring] = React.useState(false)
     const [searchedMembers, setSearchedMembers] = React.useState([]);
     const [selectedMembers, setSelectedMembers] = React.useState([]);
 
@@ -32,7 +33,7 @@ function AddMemberModal(props) {
             setSearchedMembers([]);
             return
         }
-
+        setIsPrintWaring(false)
         setKeyword(e.target.value);
         const request = await axios.get(
             `/api/company_assignable_users?company_id=${currentCompany}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
@@ -55,6 +56,10 @@ function AddMemberModal(props) {
     };
 
     const handleAddMembers = async() => {
+        if(selectedMembers.length === 0){
+            setIsPrintWaring(true)
+            return
+        }
         const memberIDs = selectedMembers.map(member => {
             return member.id
         })
@@ -83,7 +88,7 @@ function AddMemberModal(props) {
     }
 
     const renderMemberInfo = (member, removeButton) => {
-        console.log(member)
+ 
         return (
             <div
                 className={styles.SearchedMember}
@@ -97,7 +102,7 @@ function AddMemberModal(props) {
                             last_name: member.last_name,
                             profile_url: member.profile_url,
                         }}
-                        size={50}
+                     
                     />
                 </div>
                 <div className={styles.SearchedMemberIdentifier}>
@@ -130,6 +135,9 @@ function AddMemberModal(props) {
                                 // handleUserSearch(e);
                             }}
                         />
+                        {isPrintWarning ? <div className={styles.MessageBar}>
+                            <span>You need to select at least one member to proceed</span>
+                        </div> : null}
                         {searchedMembers.length > 0 ? (
                             <div className={styles.SearchResultBox}>
                                 {/* render searched members info */}
@@ -152,7 +160,10 @@ function AddMemberModal(props) {
     };
 
     const renderAddGroupAction = () => {
-        return <GroupManagementButton text={'Add'} onClick={handleAddMembers}/>
+        return    (<div className={styles.AddGroupAction}>
+        <span className='SmallTitle'>{`${selectedMembers.length} members`}</span>
+        <GroupManagementButton text={'Add'} onClick={handleAddMembers}/>
+    </div>)
     };
 
     return (
