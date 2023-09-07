@@ -4,7 +4,6 @@ import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from '../List/CreateModal';
-import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';

@@ -11,6 +11,7 @@ import {
     FETCH_GROUP_USER_DATA_FAIL,
     SET_GROUP_USER_ITEM,
     RESET_SELECTED_GROUP_USER_ITEM,
+    RESET_SELECTED_GROUP_USER_DATA,
     RESET_GROUP_USER_DATA,
     FETCH_GROUP_GUIDE_DATA_REQUEST,
     FETCH_GROUP_GUIDE_DATA_SUCCESS,
@@ -127,6 +128,11 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             selected_group_user_item: {},
+        };
+        case RESET_SELECTED_GROUP_USER_DATA:
+        return {
+            ...state,
+            selected_group_user_data: {},
         };
         case RESET_GROUP_USER_DATA:
         const newStateUserObj = payload
