@@ -279,7 +279,7 @@ async function sendSpaceCompanyInvite(email, company_id, company_name, sender) {
                                                 has invited you to the 
                                                 <strong style="font-weight: 800;">${company_name}</strong>
                                                 <div style="width:300px; margin-top:24px; background:#3E7BFA; line-height:40px; border-radius:20px; pointer-events: auto; border: none;">
-                                                    <a href="${config.server_address}/signup?company_id=${company_id}"
+                                                    <a href="${config.server_address}/signup?company_id=${company_id}&email=${email}"
                                                         style="display:block; font-size:17px; font-weight:600; text-align:center; color:#fff; text-decoration:none">
                                                         Accept Invitation
                                                     </a>

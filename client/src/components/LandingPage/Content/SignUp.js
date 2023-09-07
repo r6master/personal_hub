@@ -25,6 +25,7 @@ const SignUp = props => {
     const [openAlert, setOpenAlert] = React.useState(false);
     const [isOpenWarning, setIsOpenWarning] = React.useState(false);
     const [isNextDisabled, setIsNextDisabled] = React.useState(true);
+    const [isInvited, setIsInvited] = React.useState(false);
 
     const [inputValues, setInputValues] = React.useState({
         Email: '',
@@ -46,6 +47,16 @@ const SignUp = props => {
     // call stored email
     React.useEffect(() => {
         if (location.search.company_id) console.log('location.search.company_id');
+
+        //초대받은 경우 초기화
+        const params = new URLSearchParams(location.search);
+        const company_id = params.get('company_id');
+        const email = params.get('email');
+        if (company_id && email) {
+            setIsInvited(true);
+            setInputValues({...inputValues, Email:email});
+        }
+
         return () => {
             setAgreement(false);
             setInputValues({
@@ -258,7 +269,7 @@ const SignUp = props => {
                 Next
             </a>
             <div className="InputBox">
-                <label className="Body2">Name*</label>
+                <label className="Body2">Name(*)</label>
                 <div className="InputBoxRow">
                     <div className="FormHelperTextContainer">
                         <input
@@ -281,9 +292,10 @@ const SignUp = props => {
                 </div>
             </div>
             <div className="InputBox">
-                <label className="Body2">Email*</label>
+                <label className="Body2">Email(*)</label>
                 <div className="FormHelperTextContainer">
                     <input
+                        disabled={isInvited}
                         className="InputText"
                         placeholder="Enter Your Email"
                         value={inputValues[EMAIL]}
@@ -293,7 +305,7 @@ const SignUp = props => {
                 </div>
             </div>
             <div className="InputBox">
-                <label className="Body2">Password*</label>
+                <label className="Body2">Password(*)</label>
                 <div className="FormHelperTextContainer PasswordMargin">
                     <input
                         className="InputText"

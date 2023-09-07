@@ -385,7 +385,8 @@ const RenderingViewer = props => {
                 return;
             if (
                 space.contents[i].info.type === types.IMAGE_TOOL ||
-                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL 
+                || space.contents[i].info.type === types.QUICK_NOTE_TOOL
             ) {
                 result.push(
                     <div

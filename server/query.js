@@ -2066,40 +2066,32 @@ const query = {
       `,
       [module_name]
     ),
-  get_company_feature_based_on_module: (company_id) =>
-    pool.query(
-      `
-            SELECT FT.id,
-            FT.parent_id,
-            FT.NAME,
-            FT.type,
-            FT.is_for_ca
-      FROM   feature AS FT
-      LEFT OUTER JOIN (SELECT *
-                      FROM   company_feature
-                      WHERE company_id = $1) AS CM
-                  ON CM.feature_id = FT.id
-      ORDER  BY id 
-  `,
+  get_company_features: (company_id) =>
+  pool.query(
+    `
+    SELECT CF.id AS company_feature_id, FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
+    FROM company_feature AS CF
+    JOIN feature AS FT
+        ON FT.id = CF.feature_id
+    WHERE CF.company_id = $1
+    ORDER BY CF.feature_id;
+    `,
       [company_id]
     ),
-  get_role_permissions: (company_id) =>
+  get_company_role_permissions: (company_id) =>
     pool.query(
-      `
-    SELECT 
-        RL.id AS role_id, RL.company_id, RL.name AS role_name,
-        PM.id AS permission_id,
-        FT.parent_id AS parent_feature_id, FT.id AS feature_id, FT.name AS feature_name
+    `
+    SELECT RL.company_id, RL.id AS role_id, RL.name AS role_name, FT.id AS feature_id, FT.parent_id AS parent_feature_id, FT.name AS feature_name
     FROM role AS RL
     LEFT OUTER JOIN permission AS PM
-    ON PM.role_id = RL.id
+        ON PM.role_id = RL.id
     LEFT OUTER JOIN company_feature AS CF
-    ON PM.company_feature_id = CF.id
+        ON CF.id = PM.company_feature_id
     LEFT OUTER JOIN feature AS FT
-        ON FT.id = CF.feature_id
+    	ON FT.id = CF.feature_id
     WHERE RL.company_id = $1
-    ORDER BY LOWER(RL.name) ASC
-  `,
+    ORDER BY RL.name, CF.feature_id
+    `,
       [company_id]
     ),
   create_role_permission: (company_feature_id, role_id) =>
@@ -2107,6 +2099,20 @@ const query = {
       'INSERT INTO permission (company_feature_id, role_id) VALUES ($1, $2)',
       [company_feature_id, role_id]
     ),
+  create_role_permissions: (company_feature_ids, role_id) => {
+    let insertBody = '';
+
+    for (let i=0; i<company_feature_ids.length; i++) {
+        if(i > 0) {
+            insertBody+= ',';
+        }
+        insertBody += `('${company_feature_ids[i]}', '${role_id}')`;
+    }
+
+    return pool.query(
+        `INSERT INTO permission (company_feature_id, role_id) VALUES ${insertBody};`
+    );
+  },
   delete_role_permission: (role_id) =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   delete_permission_by_company_id: (company_id) =>
@@ -3400,6 +3406,28 @@ const query = {
         LIMIT $3
         `,
       [user_id, company_id, limit]
+    ),
+    get_group_assignable_users: (company_id, group_id, limit, keyword) =>
+    pool.query(
+      `
+      SELECT id, email, first_name, last_name, profile_url
+      FROM users
+      WHERE company_id = $1
+        AND id NOT IN (
+            SELECT user_id 
+            FROM user_group AS UG
+            JOIN groups AS GR
+            ON GR.id = UG.group_id
+            WHERE GR.company_id = $1
+                AND UG.id = $2
+        )
+        AND 
+        (LOWER(first_name) like LOWER('%${keyword}%') OR
+        LOWER(last_name) like LOWER('%${keyword}%') OR
+        LOWER(email) like LOWER('%${keyword}%'))
+    LIMIT $3 
+    `,
+      [company_id, group_id, limit]
     ),
   get_company_user_count: (company_id, status, keyword) => {
     return pool.query(

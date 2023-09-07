@@ -134,6 +134,7 @@ export const AGORA_JOINED = 'agora_joined';
 export const AGORA_LEFT = 'agora_left';
 
 export const CONTENT_OPEN = 'content_open';
+export const CONTENTS_OPEN = 'contents_open';
 export const CONTENT_OPENED = 'content_opened';
 export const USER_CONTENT_OPEN = 'user_content_open';
 

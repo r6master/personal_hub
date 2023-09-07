@@ -23,6 +23,7 @@
  const USER_SPACE_CLOSE = 'user_space_close';
 
  const CONTENT_OPEN = 'content_open';
+ const CONTENTS_OPEN = 'contents_open';
  const CONTENT_OPENED = 'content_opened';
  const USER_CONTENT_OPEN = 'user_content_open';
 
@@ -90,6 +91,7 @@ const WINDOW_SWAP = 'window_swap';
      SPACE_JOINED,
      USER_SPACE_JOIN,
      CONTENT_OPEN,
+     CONTENTS_OPEN,
      CONTENT_OPENED,
      USER_CONTENT_OPEN,
      CAM_OPEN,

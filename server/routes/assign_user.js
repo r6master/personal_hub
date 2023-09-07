@@ -36,6 +36,38 @@ module.exports = (app) => {
     }
   });
 
+  app.get('/api/group_assignable_users', AUTHENTICATE, async (req, res) => {
+    let { company_id, group_id, keyword, limit } = req.query;
+
+    try {
+      company_id = apiFilter.validateFilter(company_id);
+      group_id = apiFilter.validateFilter(group_id);
+      keyword = apiFilter.validateFilter(keyword, false);
+      limit = apiFilter.validateDefaultValueFilter(limit, 5);
+
+      const result = await query.get_group_assignable_users(
+        company_id,
+        group_id,
+        limit,
+        keyword
+      );
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          users: result.rows,
+        },
+        message: '',
+      });
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+
   app.get('/api/company_user', AUTHENTICATE, async (req, res) => {
     let { company_id, status, keyword, sort_key, sort_order, page, limit } =
       req.query;

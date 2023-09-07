@@ -566,7 +566,9 @@ const PDFViewer = props => {
                             );
 
                             setIsLoading(false);
-                            sendPan()
+                            if(!content?.control?.sync_ratio && isControl){
+                                sendPan()
+                            }
                         }
                     } catch (error) {
                         if (process.env.REACT_APP_START_TYPE === 'development') {
