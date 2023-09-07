@@ -47,11 +47,16 @@ const query = {
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   delete_user_account: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
-  create_user_group: (user_id, group_id) =>
-    pool.query(
-      'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
-      [user_id, group_id]
+  create_user_groups: (user_ids, group_id) =>
+     pool.query(
+      `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
+      [user_ids, group_id]
     ),
+//   create_user_group: (user_id, group_id) =>
+//     pool.query(
+//       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
+//       [user_id, group_id]
+//     ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 
@@ -2224,15 +2229,16 @@ const query = {
   get_user_by_group_id: (group_id) =>
     pool.query(
       `
-    SELECT UG.id AS group_id, UG.id, US.id as user_id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role_name
-    FROM user_group AS UG
-    LEFT OUTER JOIN users AS US
-      ON US.id = UG.user_id
-    LEFT OUTER JOIN user_role AS UR
-      ON UR.user_id = US.id
-    LEFT OUTER JOIN role AS RL
-      ON RL.id = UR.role_id
-    WHERE UG.group_id = $1
+      SELECT UG.id AS group_id, UG.id, US.id as user_id, US.first_name, US.last_name, US.email, US.profile_url,
+      RL.name as role_name
+  FROM user_group AS UG
+  LEFT OUTER JOIN users AS US
+    ON US.id = UG.user_id
+  LEFT OUTER JOIN user_role AS UR
+    ON UR.user_id = US.id
+  LEFT OUTER JOIN role AS RL
+    ON RL.id = UR.role_id
+  WHERE UG.group_id = $1
   `,
       [group_id]
     ),
@@ -3400,6 +3406,28 @@ const query = {
         LIMIT $3
         `,
       [user_id, company_id, limit]
+    ),
+    get_group_assignable_users: (company_id, group_id, limit, keyword) =>
+    pool.query(
+      `
+      SELECT id, email, first_name, last_name, profile_url
+      FROM users
+      WHERE company_id = $1
+        AND id NOT IN (
+            SELECT user_id 
+            FROM user_group AS UG
+            JOIN groups AS GR
+            ON GR.id = UG.group_id
+            WHERE GR.company_id = $1
+                AND UG.group_id = $2
+        )
+        AND 
+        (LOWER(first_name) like LOWER('%${keyword}%') OR
+        LOWER(last_name) like LOWER('%${keyword}%') OR
+        LOWER(email) like LOWER('%${keyword}%'))
+    LIMIT $3 
+    `,
+      [company_id, group_id, limit]
     ),
   get_company_user_count: (company_id, status, keyword) => {
     return pool.query(

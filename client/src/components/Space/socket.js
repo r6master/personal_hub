@@ -123,14 +123,19 @@ export const subscribeHubSocket = (
                 transaction.event === types.SCREEN_SHARE
             ) {
                 let content = transaction.data;
-                
+                const controller = store.getState().space.controller;
+                const currentUser = store.getState().current_user.data.id
+
                 if(transaction.event === types.CAM_OPEN){
                     dispatch(setScreenLoadingStatus(true));
                 }
                 dispatch(updateSpaceContent({ ...content }));
 
                 const target_window = transaction.data.target_window;
-                notifyActivateContent(target_window ? target_window : 0, content.info.id);
+                if(controller === currentUser){
+                    notifyActivateContent(target_window ? target_window : 0, content.info.id);
+                }
+                dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
             }
 
             if (transaction.event === types.CONTENTS_OPEN) {
@@ -141,7 +146,8 @@ export const subscribeHubSocket = (
                 })
 
                 const target_window = transaction.data.target_window;
-                notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
+                // notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
+                dispatch(setSpaceActivatedContent( contents[contents.length-1].info.id, target_window ? target_window : 0));
             }
 
             if (transaction.event === types.CONTENT_CLOSE) {

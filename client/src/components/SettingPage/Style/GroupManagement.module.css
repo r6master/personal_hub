@@ -1,0 +1,298 @@
+@keyframes slideDown {
+    0% {
+        opacity: 0;
+        transform: translateY(0)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0px)
+    }
+}
+
+
+.GroupManagement{
+ display: flex;
+width: 100%;
+margin: 8px;
+gap: 16px;
+}
+
+.GroupList {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+    width: 20%;
+    max-width: 250px;
+    min-width: 180px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.24);
+}
+
+.rightPanel{
+     width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+
+.GroupListItem{
+   /* border: 1px solid black; */
+   padding: 16px;
+   box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.24);
+   height: 100%;
+}
+
+.GroupManagementButton {
+    width: fit-content;
+    align-self: end;
+    /* background-color: #3e7bfa; */
+    color: white;
+    padding: 10px 16px;
+    text-align: center;
+    border-radius: 20px;
+    cursor: pointer;
+    min-width: 100px;
+  }
+
+
+/* Group Info */
+.GroupInfo{
+    /* border: 1px solid black; */
+    padding: 16px;
+    display:flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.24);
+     /* height: 50%; */
+     min-height: 170px;
+ }
+
+.GroupPath{
+    display: flex;
+    justify-content: space-between;
+}
+
+.TargetGroupInfo{
+    display: flex;
+    justify-content: space-between;
+}
+
+.DeleteModalMessage{
+    margin: 24px 0;
+    display: flex;
+}
+/* End Group Info */
+
+/* Tabs */
+.MembersTabPanel{
+
+}
+
+.MemberSearch{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.MemberListHeader{
+    display: flex;
+    flex-direction: row;
+    padding: 16px 0;
+    justify-content: space-between;
+}
+
+.MemberList{
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow-y: auto;
+    min-height: 223px;
+    height: 45vh;
+    /* box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.24); */
+}
+
+.MemberItem{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* border: 1px solid rgba(0,0,0,.24); */
+    padding: 8px 4px;
+    border-radius: 8px;
+}
+
+.MemberItem:hover{
+    background: #F2F2F2;
+}
+
+.MemberIdentification{
+    display: flex;
+    gap: 8px;
+}
+
+.MemberTitle{
+    display: flex;
+    flex-direction: column;
+}
+/* End Tabs */
+
+
+/* Modal */
+.GroupModalFrame {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    position: absolute;
+    border-radius: 9px;
+    top: 50%;
+    left: 50%;
+    padding: 0px 45px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    z-index: 35000;
+}
+
+.GroupModalHeader {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 32px 0;
+}
+
+.GroupModalTitle {
+    /* position: absolute;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 3px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); */
+}
+
+.GroupModalClose {
+    position: absolute;
+    right: 0;
+}
+
+.GroupModalAction {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.GroupModalContent {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* height: 100%; */
+    height: 70%;
+    /* overflow-y: auto; */
+    scrollbar-width: 0;
+    gap: 16px;
+}
+
+.GroupInputBox{
+    display: flex;
+    flex-direction: column;
+}
+
+.GroupInput{
+    height: 2.688rem;
+    padding: 11px 7px;
+    border: 1px solid #e6e6e6;
+    box-sizing: border-box;
+    border-radius: 0.25rem;
+    color: #4c4c4c;
+    outline-color: #3e7bfa;
+}
+
+.SearchedMember{
+    display: flex;
+    gap: 8px;
+    padding: 4px 16px;
+    cursor: pointer;
+}
+.SearchedMember:hover{
+    background: #F2F2F2;
+}
+
+.SearchedMemberIdentifier {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.UserSearchInput {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    grid-gap: 16px;
+    gap: 16px;
+ 
+}
+
+.SearchResultBox {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: white;
+    /* top: 112%; */
+    left: 0;
+    width: 100%;
+    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
+    border-radius: 8px;
+    animation: slideDown 300ms ease-in-out forwards;
+    overflow-y: auto;
+    max-height: 240px;
+    z-index: 10;
+}
+
+.SelectResultBox{
+    overflow-y: auto;
+    height: 84%;
+    margin-top: 16px;
+}
+
+.RemoveButton{
+    margin-left: auto;
+    align-self: center;
+}
+
+.MemberModal{
+    height: 100%;
+}
+
+.AddGroupAction {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
+}
+
+.MessageBar{
+    background: rgb(253, 231, 233);
+    min-height: 32px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    margin-top: 16px;
+}
+/* End Modal */
+
