@@ -22,6 +22,13 @@ function AddMemberModal(props) {
     const [isPrintWarning, setIsPrintWaring] = React.useState(false)
     const [searchedMembers, setSearchedMembers] = React.useState([]);
     const [selectedMembers, setSelectedMembers] = React.useState([]);
+    const [companyID, setCompanyID] = React.useState(null)
+
+    React.useEffect(()=>{
+        if(currentCompany){
+            setCompanyID(currentCompany)
+        }
+    },[currentCompany])
 
     const handleModalClose = () => {
         onClose();
@@ -36,7 +43,7 @@ function AddMemberModal(props) {
         setIsPrintWaring(false)
         setKeyword(e.target.value);
         const request = await axios.get(
-            `/api/group_assignable_users?company_id=${currentCompany}&group_id=${groupID}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
+            `/api/group_assignable_users?company_id=${companyID}&group_id=${groupID}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;

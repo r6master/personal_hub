@@ -17,6 +17,9 @@ function GroupManagementV2(props) {
     const isSystemAdmin = useSelector(state=> state.current_user.data.is_system_admin)
     const isCompanyAdmin = useSelector(state=> state.current_user.data.is_company_admin)
     const companyAdminCompanyID = useSelector(state=> state.current_user.data.company_id)
+    // const initGroupNodeID = useSelector(state => state.groups?.tree_data[0]?.children[0]?.key)
+    const groupData = useSelector(state => state.groups.tree_data);
+    const selectedGroupID = useSelector(state => state.groups.selected_group_item);
     const dispatch = useDispatch()
 
     React.useEffect(()=>{
@@ -25,6 +28,17 @@ function GroupManagementV2(props) {
             fetchCompanies()
         }
     },[isSystemAdmin])
+
+
+    React.useEffect(()=>{
+        if(groupData.length !== 0 && groupData[0]?.children.length !== 0){
+            const firstNodeID = groupData[0].children[0].key
+            handleGroupData(dispatch, firstNodeID)
+        }
+    return () =>{
+            handleGroupData(dispatch, null)
+        }
+    },[])
     
     React.useEffect(()=>{
         // 컴퍼니 어드민이면 자신의 회사 그룹정보 불러오기
