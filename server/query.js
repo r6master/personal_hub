@@ -3401,6 +3401,28 @@ const query = {
         `,
       [user_id, company_id, limit]
     ),
+    get_group_assignable_users: (company_id, group_id, limit, keyword) =>
+    pool.query(
+      `
+      SELECT id, email, first_name, last_name, profile_url
+      FROM users
+      WHERE company_id = $1
+        AND id NOT IN (
+            SELECT user_id 
+            FROM user_group AS UG
+            JOIN groups AS GR
+            ON GR.id = UG.group_id
+            WHERE GR.company_id = $1
+                AND UG.id = $2
+        )
+        AND 
+        (LOWER(first_name) like LOWER('%${keyword}%') OR
+        LOWER(last_name) like LOWER('%${keyword}%') OR
+        LOWER(email) like LOWER('%${keyword}%'))
+    LIMIT $3 
+    `,
+      [company_id, group_id, limit]
+    ),
   get_company_user_count: (company_id, status, keyword) => {
     return pool.query(
       `
