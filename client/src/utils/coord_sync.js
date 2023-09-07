@@ -59,7 +59,7 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
 
       //가로핏, 세로핏에 따른 줌배율 계산
       const fitRatio =  calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
-      zoomRatio = fitRatio / syncRatio.width;
+      zoomRatio = fitRatio // / syncRatio.width;
 
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 

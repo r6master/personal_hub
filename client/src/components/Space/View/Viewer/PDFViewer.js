@@ -103,6 +103,7 @@ const PDFViewer = props => {
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
     const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
+    const localRatio = React.useRef({});
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };
 
@@ -141,6 +142,10 @@ const PDFViewer = props => {
         // if (!pageInfo.current ) return;
         if (!pageInfo.current || reArrangeStatus !== 'completed') return;
         if(!windowInfo?.ratio) return
+        if(JSON.stringify(localRatio.current) === windowInfo.ratio) {
+            console.log('duplicated ratio adjustment, pass it');
+            return;
+        }
     
         console.log(`applying window resize for content: ${content.info.title}`);
         /*윈도우의 비율이 변경됨
@@ -180,9 +185,12 @@ const PDFViewer = props => {
         // }
 
         //FIXME 순차적으로 윈도우 생성 사이즈 변경이 안되서 임의로 넣은 스크롤 반영
-        //  setTimeout(() => {
+         setTimeout(() => {
             setScrollPosition(pdfViewerRef.current, syncData);
-        // }, 10);
+            setLocalPan(syncData);
+        }, 10);
+
+        localRatio.current = {... windowInfo.ratio};
     }, [windowInfo.ratio]);
 
     React.useEffect(() => {
@@ -794,6 +802,7 @@ const PDFViewer = props => {
         const top = pdfViewerRef.current.scrollTop;
         const left = pdfViewerRef.current.scrollLeft;
 
+        console.log(`HANDLE SCROLL:${top}`);
         // apply scroll related data
         if (applyScroll({ top, left })) {
             if (isControl) {
@@ -1799,6 +1808,8 @@ const PDFViewer = props => {
         try {
             localPan.current.top = pan.top;
             localPan.current.left = pan.left;
+
+            console.log(`LOCAL PAN updated: ${pan.top}`);
         } catch (error) {
             console.log(error.message);
         }
