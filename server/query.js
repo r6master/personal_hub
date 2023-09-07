@@ -3419,7 +3419,7 @@ const query = {
             JOIN groups AS GR
             ON GR.id = UG.group_id
             WHERE GR.company_id = $1
-                AND UG.id = $2
+                AND UG.group_id = $2
         )
         AND 
         (LOWER(first_name) like LOWER('%${keyword}%') OR
