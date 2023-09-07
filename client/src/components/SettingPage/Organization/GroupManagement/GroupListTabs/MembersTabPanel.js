@@ -58,9 +58,8 @@ function MembersTabPanel(props) {
     };
 
     const renderMemberItem = memberInfoArray => {
-        if (groupUserData.length === 0) return null;
+        if (!memberInfoArray.length || memberInfoArray.length === 0 ) return null;
         const MemberItems = memberInfoArray.map(memberInfo => {
-            console.log(memberInfo)
             const userGroupId = memberInfo.id
             return (
                 <div key={memberInfo.user_id} className={styles.MemberItem}>
@@ -104,7 +103,7 @@ function MembersTabPanel(props) {
                         onDetailSearchCancel={null}
                         onDetailSearchClick={null}
                     />
-                    <span className="SmallTitle">{`${groupUserData.length} Members`}</span>
+                    <span className="SmallTitle">{`${groupUserData.length ? groupUserData.length : 0} Members`}</span>
                 </div>
 
                 {(selectedGroupID !== "NULL" && selectedGroupID) ? <GroupManagementButton text={'Add Member'} onClick={handleModalOpen}/>:null}

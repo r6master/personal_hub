@@ -6,23 +6,71 @@ import { useDispatch, useSelector } from 'react-redux';
 import GroupListTabs from './GroupListTabs/GroupListTabs';
 import GroupInfo from './GroupInfo';
 import GroupList from './GroupList';
-import { fetchGroupData, setGroupCompanyItem } from '../../../../actions';
+import { fetchGroupData, resetSelectedGroupItem, setCompanies, setCompany, setGroupCompanyItem } from '../../../../actions';
+import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
+import { handleGroupData } from './utils';
 
 function GroupManagementV2(props) {
-    const currentCompany = useSelector(state=> state.current_user.data.company_id)
-
+    const companyList = useSelector(state=> state.companies.companies)
+    const isSystemAdmin = useSelector(state=> state.current_user.data.is_system_admin)
+    const isCompanyAdmin = useSelector(state=> state.current_user.data.is_company_admin)
+    const companyAdminCompanyID = useSelector(state=> state.current_user.data.company_id)
     const dispatch = useDispatch()
 
-    React.useEffect(()=> {
-        if(currentCompany){
-            dispatch(fetchGroupData(currentCompany));
-            dispatch(setGroupCompanyItem(currentCompany))
+    React.useEffect(()=>{
+        // 시스템 어드민이면 회사목록 불러오기
+        if(isSystemAdmin){
+            fetchCompanies()
         }
-    },[currentCompany])
+    },[isSystemAdmin])
+    
+    React.useEffect(()=>{
+        // 컴퍼니 어드민이면 자신의 회사 그룹정보 불러오기
+        if(isCompanyAdmin){
+            dispatch(setCompany(companyAdminCompanyID))
+            dispatch(fetchGroupData(companyAdminCompanyID));
+            dispatch(setGroupCompanyItem(companyAdminCompanyID))
+        }
+    },[isCompanyAdmin])
+
+    React.useEffect(()=> {
+        // 시스템 어드민 회사목록 불러오면 목록 첫 번째 회사 정보 불러오기 
+        if(companyList[0]){
+            dispatch(setCompany(companyList[0].id))
+            dispatch(fetchGroupData(companyList[0].id));
+            dispatch(setGroupCompanyItem(companyList[0].id))
+        }
+  
+        
+    },[companyList])
+
+    const fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setCompanies(result.companies))
+        }
+    };
+
+    const handleSelect=(company) => {
+        handleGroupData(dispatch, null);
+        dispatch(resetSelectedGroupItem());
+        dispatch(fetchGroupData(company.id));
+        dispatch(setGroupCompanyItem(company.id));
+        dispatch(setCompany(company.id))
+    }
 
     return (
         <div className={styles.GroupManagement}>
             <div className={styles.GroupList}>
+            <div >
+                            <CompanyFilterDropdown
+                                onChange={handleSelect}
+                                isExcludeAll={true}
+                            />
+                        </div>
                 <GroupList />
             </div>
             <div className={styles.rightPanel}>

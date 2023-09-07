@@ -1,8 +1,8 @@
-import { fetchGroupAssetData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, resetGroupDetailData, resetGroupHierarchyData, resetSelectedGroupAssetItem, resetSelectedGroupUserItem, setGroupItem } from "../../../../actions";
+import { fetchGroupAssetData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, resetGroupDetailData, resetGroupHierarchyData, resetSelectedGroupAssetItem, resetSelectedGroupUserData, resetSelectedGroupUserItem, setGroupItem } from "../../../../actions";
 
 export const handleGroupData = (dispatch, groupID) => {
     if (groupID === null) {
-        dispatch(resetSelectedGroupUserItem());
+        dispatch(resetSelectedGroupUserData());
         dispatch(resetSelectedGroupAssetItem());
         dispatch(resetGroupDetailData());
         dispatch(resetGroupHierarchyData());

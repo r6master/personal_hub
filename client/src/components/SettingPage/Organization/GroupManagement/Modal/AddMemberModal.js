@@ -15,7 +15,7 @@ function AddMemberModal(props) {
 
     const dispatch = useDispatch()
 
-    const currentCompany = useSelector(state => state.current_user.data.company_id);
+    const currentCompany = useSelector(state=> state.companies.company);
     const groupID = useSelector(state => state.groups.selected_group_item);
     
     const [keyword, setKeyword] = React.useState('');
@@ -36,7 +36,7 @@ function AddMemberModal(props) {
         setIsPrintWaring(false)
         setKeyword(e.target.value);
         const request = await axios.get(
-            `/api/company_assignable_users?company_id=${currentCompany}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
+            `/api/group_assignable_users?company_id=${currentCompany}&group_id=${groupID}&keyword=${e.target.value}&limit=${MAX_SEARCH_LIMIT}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;

@@ -1406,6 +1406,9 @@ export const resetGroupUserData = data => ({
 export const resetSelectedGroupUserItem = () => ({
     type: types.RESET_SELECTED_GROUP_USER_ITEM,
 });
+export const resetSelectedGroupUserData = () => ({
+    type: types.RESET_SELECTED_GROUP_USER_DATA,
+});
 
 export const fetchGroupGuideData = id => async dispatch => {
     dispatch({
@@ -1926,8 +1929,9 @@ export const updateCompany = company => ({
     payload: company,
 });
 
-export const setCompany = () => ({
+export const setCompany = (company) => ({
     type: types.SET_COMPANY,
+    payload: company,
 });
 
 export const resetCompany = company => ({
