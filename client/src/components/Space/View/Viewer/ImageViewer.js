@@ -553,7 +553,11 @@ const ImageViewer = props => {
                     applyZoom(syncData.zoom);
                     applyScroll(syncData);
                 } else {
-                    sendPan()
+                    // fabric canvas가 초기화 됐을때 contro.sync_ratio를 받아오기 위한 코드
+                    if(isControl){
+                        sendPan()
+                    }
+            
                     applyZoom(localZoom.current);
                 }
 

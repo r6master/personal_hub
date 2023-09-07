@@ -254,53 +254,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT: {
-            const targetWindow = payload.target_window
             let contents = state.contents ? state.contents : [];
-            const isNew = contents.findIndex(content => content.info.id === payload?.info?.id);
-            if (isNew === -1) {
+
                 if(payload.target_window === 0 || payload.target_window === 1){
                     delete payload['target_window']
                 }
-                
-                contents.push({ ...payload, is_follow: true });
-                return {
-                    ...state,
-                    contents: contents,
-                    active_content: payload?.info?.id,
-                    space_option: {
-                        ...state.space_option,
-                        window_info: {
-                            ...state.space_option.window_info,
-                            target_window: targetWindow,
-                            contents: {
-                                ...state.space_option.window_info?.contents,
-                                [targetWindow]: payload?.info?.id,
-                            },
-                        },
-                    },
-                };
-            } else {
-                contents[isNew] = {
-                    ...contents[isNew],
-                    ...payload,
-                };
-                return {
-                    ...state,
-                    contents: contents,
-                    active_content: contents[isNew].info.id,
-                    space_option: {
-                        ...state.space_option,
-                        window_info: {
-                            ...state.space_option.window_info,
-                            target_window: targetWindow,
-                            contents: {
-                                ...state.space_option.window_info?.contents,
-                                [targetWindow]: payload.info.id,
-                            },
-                        },
-                    },
-                };
-            }
+
+            contents = [...contents, payload]
+
+        // update_space_content는 open된 content의 정보만 contents에 추가해주는 역할 
+            return {
+                ...state,
+                contents: contents,
+                space_option: {
+                    ...state.space_option,
+                },
+            };
         }
 
         case REMOVE_SPACE_CONTENT: {

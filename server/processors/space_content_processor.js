@@ -3,8 +3,8 @@ const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
 const getExtension = require('../utils/get_extension');
 
-const spaceContentOpen = async (space_id, user_id, data) => {
-  const { content_id, option } = data;
+const spaceContentOpen = async (space_id, user_id, data, isLastContent) => {
+  const { content_id, option, target_window } = data;
 
   try {
     const resource = await query.get_resource_data_by_id(content_id);
@@ -123,6 +123,27 @@ const spaceContentOpen = async (space_id, user_id, data) => {
       new Date().toUTCString(),
       null
     );
+
+    // open_contents신호의 마지막 이라면 해당 content로 window info를 업데이트 해준다
+    if(isLastContent){
+        const space_option = await query.get_space_option_by_type(
+            space_id,
+            'window_info'
+          );
+      
+          let windows = space_option.rows.length > 0 ? space_option.rows[0]?.data.windows : {};
+          windows[target_window] = {
+            space_content_id: space_content.rows[0].id,
+            ratio: windows[target_window] ? windows[target_window].ratio : 1,
+          };
+      
+          let windowInfoOption = {
+            active_window: target_window ? target_window : 0,
+            windows: windows,
+          };
+      
+          await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
+    }
 
     return result;
   } catch (e) {

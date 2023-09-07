@@ -129,10 +129,14 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.CONTENT_OPEN) {
+        // contents_open이 아니면 spaceContentProcessor.spaceContentOpen에서window_info 업데이트하지 않음
+        const isContentsOpen = false
+
         const result = await spaceContentProcessor.spaceContentOpen(
           transaction.space_id,
           transaction.sender_id,
-          transaction.data
+          transaction.data,
+          isContentsOpen
         );
         let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
         data = { target_window: target_window, ...result };
@@ -140,13 +144,18 @@ io.on('connection', async (socket) => {
 
       if (transaction.event === commonTypes.CONTENTS_OPEN) {
         let contents = [];
+        const lastContentIndex = transaction.data.contents.length - 1
         for (let i=0; i<transaction.data.contents.length; i++) {
+            // contents의 마지막 content인지 확인. true면 spaceContentProcessor.spaceContentOpen에서 window_info 업데이트
+            const isLastContent = lastContentIndex === i ? true : false
+
             const targetContent = transaction.data.contents[i];
-            const data = {content_id: targetContent.content_id, option: targetContent.option};
+            const data = {content_id: targetContent.content_id, option: targetContent.option, target_window: transaction.data.target_window};
             const result = await spaceContentProcessor.spaceContentOpen(
                 transaction.space_id,
                 transaction.sender_id,
                 data,
+                isLastContent
             );
 
             contents.push(result);
