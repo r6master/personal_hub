@@ -38,6 +38,7 @@ img, video {
   height: 100%;
   background-color: #F4F4F4;
   min-width: 884px;
+  overflow: hidden;
   /* min-height: 864px; */
 }
 
@@ -53,6 +54,7 @@ img, video {
   display: flex;
   flex: 1;
   background-color: #FFFFFF;
+  overflow: auto;
 }
 
 /* For pdf */
