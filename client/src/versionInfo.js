@@ -1,10 +1,11 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.92.2';
+const version = '0.92.21';
 const note = `
 As of 09012023
 
 Enhancements / Features
--분할화면 컨트롤시 pdf 동기화 안맞음 픽스.
+-컨텐트 수정기능 추가
+-레이아웃 스크롤 기능 픽스
 `
 export const getVersion = () => {
     return version;

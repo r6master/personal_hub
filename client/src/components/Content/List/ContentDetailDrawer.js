@@ -344,7 +344,7 @@ function ContentDetailDrawer(props) {
                     </div>
                     {accessList && accessList.length > 0 && (
                         <>
-                            <span className="Body1">Accessible User</span>
+                            <span className="Body1">Privacy Level</span>
                             <div className="AccessUserList">
                                 {/* <div className='AccessUserItem'>
                                     {renderUserInfo(currentUser.data)}
@@ -473,20 +473,24 @@ function ContentDetailDrawer(props) {
     );
 
     const renderAttributes = () => {
-        let parent = [];
-        let child = [];
-        let result = [];
-        for (let attribute of content.attributes) {
-            if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
-                result.push(<div key={attribute}>{parent[0]} | {child.join(',')}</div>);
-                parent = [];
-                child = [];
-            }
-            parent.push(attribute.split('|')[0]);
-            if(attribute.split('|')[1])
-            child.push(attribute.split('|')[1]);
-        }
-        result.push(<div key={content.id}>{parent[0]} | {child.join(',')}</div>);
+        // let parent = [];
+        // let child = [];
+        // let result = [];
+        // for (let attribute of content.attributes) {
+        //     if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
+        //         result.push(<div key={attribute}>{parent[0]} | {child.join(',')}</div>);
+        //         parent = [];
+        //         child = [];
+        //     }
+        //     parent.push(attribute.split('|')[0]);
+        //     if(attribute.split('|')[1])
+        //     child.push(attribute.split('|')[1]);
+        // }
+        // result.push(<div key={content.id}>{parent[0]} | {child.join(',')}</div>);
+        //FIXME: 레벨3 안나와서 일렬로 나오도록 임시수정
+        let result = content.attributes.map(d=>{return d+'\n'}).toString();
+        //newline 제거
+        result = result.substring(0, result.length-1);
 
         return (
             <div>
@@ -510,7 +514,7 @@ function ContentDetailDrawer(props) {
                         <div className="ContentThumbnail">{renderThumbnail()}</div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
-                                Accessible user
+                            Privacy Level
                             </div>
                             <div
                                 style={{
@@ -603,7 +607,7 @@ function ContentDetailDrawer(props) {
                                 </div>
                                 {content.attributes ? (
                                     <>
-                                        <div className="Body_14pt FileDetailTitle">Attribute</div>
+                                        <div className="Body_14pt FileDetailTitle">Groups</div>
                                         <div className="Body_14pt FileAttribute">
                                             {renderAttributes()}
                                         </div>
