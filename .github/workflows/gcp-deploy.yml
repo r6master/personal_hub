@@ -1,18 +1,21 @@
-name: Initialize Google Cloud SDK
-  uses: zxyle/publish-gae-action@master
-  with:
-    service_account_email: ${{ secrets.GCP_SA_EMAIL_DEV }}
-    service_account_key: ${{ secrets.ZINNO_SPACE_DEV }}
-    project_id: ${{ secrets.PROJECT_ID_DEV }}
-    # An optional variables parameter can be used
-    # gae_variables: ${{ secrets.GAE_VARIABLES }}
+name: CICD-SSH
+on:
+  push:
+      branches: [ develop ] #main 브랜치로 push나 merge가 될 때 사용할 것 
+      paths: #이 경로에 있는 파일이 변경된 후에만 실행!
+        - '/**'
 
-name: Publish app to Google App Engine
-  run: |
-    # This client-secret.json is converted by GCP_SA_KEY.
-    gcloud auth activate-service-account ${{ secrets.GCP_SA_EMAIL_DEV }} --key-file=client-secret.json
-    gcloud config set project ${{ secrets.PROJECT_ID_DEV }}
-    gcloud -q app deploy app.yaml --promote
-    
-    # Suppose you need a cron task.
-    gcloud -q app deploy cron.yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: executing remote ssh commands using ssh key
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.GCP_HOST_DEV }} 
+        username: ${{ secrets.GCP_SA_EMAIL_DEV }}
+        key: ${{ secrets.ZINNO_SPACE_DEV }}
+        port: 22
+        script: |
+            cd .ssh/${{ github.event.repository.name }}/test #경로주의
+            sh deploy_ssh.sh
