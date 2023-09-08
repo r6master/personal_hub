@@ -1,0 +1,16 @@
+- name: Deploy to App Engine
+uses: google-github-actions/deploy-appengine@v1.2.7
+with:
+credentials_json: ${{
+  "type": "service_account",
+  "project_id": "testemv-349822",
+  "private_key_id": "9839124563ba7edb6d6938af7f2861613620ba3d",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDbn79yQS/Wp9Ue\nWohWsqBkJkdv8lVuif9PWk3WNS0VwD/oGHquTSAKn/rEskKtW0P+tSsitqNqR05p\nmlFdMFagsf15jb/KEC0UApBoaoQBq/x00+JESs37zBBIJ/B/72q6lVtsLbTXWZ4G\n0Y04JU3+LVnzqNTkSMKqG//prnk6VDB4XUXYZCsEb0HP3uOtVfbR3GdZq9qaMf0C\nLOJ6H5pockZTDzN2ALurXrgexNrsG9kprAkAwI1kkbTFwyCteS7pz8300mxvSxh6\nXZqe6Ig7cxZchF7gaPA1iZgWKofcmBABiHx9fFJ5WWakvZFUrFc9kLsYLqDGxung\nIrPNxyejAgMBAAECggEAJHIEh5XItgLg62oToOuAkU4G4c1hnvfYfdca/paRdkAS\netYBGcajsA+vQg/g37q69FwlHdwYDy1pFj4tDV1VqtIOoarDrmjzyhPI2gL/B/X9\n7Xcx36pYN1Y8R3UVRG27FN5vLusAzRHKlxAUMsKCCFGHUVdtiLqIT0lZNPKmnGaI\ndiFp7jrYgbZBqtjT8XV1lzAseDQUciWOtHGbFtjbpZN8EZxnwycdC/Ky59aDmU6f\ntvjzd58+27+DeVO41McYWT/uxE1xYnVtaIlbyvwI9hTFhR2L2+verDA4siBHi1TU\nY3o9/vVTU8N0W3guyR0WbfjaccdTOPfECP7O4uCcSQKBgQDweD1PrUoBRve6X6hz\nrFySEg6prTf7ygAgqrT3K+hQqU+g0tPRT9lfnRwdpFNTAEKJWGd3MPj0dZ2t/UUs\n2MVUQEbySWyByi9AO+GmjihmZ2S1zajNm2yynN07oC2I4gomSApklT4h9IvATnK3\nXuQJXEcbIOWco3PEHOIonAYY2QKBgQDpztw/8s1EUH989gJftT1BeOvL8/mjy5fA\n3xf8DgOhrbyf2WkfeRjLwmA+HyAQPZ5ehvNrdvMfKmF9daQwJmKYEtqY7jWEBD8l\nEJ+njhy/ibPIzca5YYVprAxqVz8pGXPTkSe3lI2+wID01IUm4QkhSKErPnYU8yb2\n5uHfP49W2wKBgQDSuhvIcewzWFSI74D39SieHNLaoGA59xfLiKzTGZgY73ZHUdmr\nSFUOM+jKlREr4ENuhpkM206fM169dQAkv8WVAkrp0awTxPFJUfB5e4Qt0RdxNkth\n+nzzvQEmWkTs+mC4kVMCN8LeEKZTHKvsw2wEQ+hP/rEYZihxyHnr6mZxaQKBgGFH\n1JQ27fkylRjlMu+ndSk8qr9db80a9LUnHc+d9RzcMNNBnl+d/xcodOrkAG9BdBdY\nhwd7ooShGZcdz4bJMdScY5+l3VZkffFqDUOl+YgoP0mZdMnFLcFd+Hx2eK0dDfhF\nOQVFJgTsC7vSgORAVZAnrAdWIcNtuBSa0/gTdgxpAoGBALP0zunrw6bIFU8+bvrd\nVePCBpnQwEZ1GABQbX8eewhIG9/MA8nwrtJyCbvSClzjStUS3KziHlqaEYlE0Zca\nVSJZluv8c38ziyDgEcnGHcfZ+yJCzZHYXdKYzuXtWGpfpRZ4PVkGLWCxppIntteY\n9chn/6OPP/o0WD6dl2E93QOA\n-----END PRIVATE KEY-----\n",
+  "client_email": "git-publisher@testemv-349822.iam.gserviceaccount.com",
+  "client_id": "114883171314675497190",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/git-publisher%40testemv-349822.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}}
