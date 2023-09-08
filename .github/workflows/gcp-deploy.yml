@@ -1,4 +1,4 @@
-- name: Initialize Google Cloud SDK
+name: Initialize Google Cloud SDK
   uses: zxyle/publish-gae-action@master
   with:
     service_account_email: ${{ secrets.GCP_SA_EMAIL_DEV }}
@@ -7,7 +7,7 @@
     # An optional variables parameter can be used
     # gae_variables: ${{ secrets.GAE_VARIABLES }}
 
-- name: Publish app to Google App Engine
+name: Publish app to Google App Engine
   run: |
     # This client-secret.json is converted by GCP_SA_KEY.
     gcloud auth activate-service-account ${{ secrets.GCP_SA_EMAIL_DEV }} --key-file=client-secret.json
