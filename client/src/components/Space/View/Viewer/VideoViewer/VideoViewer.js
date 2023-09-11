@@ -170,31 +170,31 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        if(!isFailed) {
-            handleSourceManagement();
+        if(isFailed) return;
 
-            if (activeContent !== content.info.id) onClickChapterButton();
-            if (!isControl) return;
-            if (activeContent !== content.info.id) {
-                setIsControlIcon(false);
-                if (document.getElementById('video-' + content.info.id)) {
-                    fabricObject.current = null;
-                    document.getElementById('video-' + content.info.id).remove();
-                }
-                const element = document.getElementById('VideoViewer_' + content.info.id);
-                let isPlaying =
-                    element.currentTime > 0 &&
-                    !element.paused &&
-                    !element.ended &&
-                    element.readyState > element.HAVE_CURRENT_DATA;
+        handleSourceManagement();
 
-                if (isPlaying) {
-                    element.pause();
-                    setIsPlay(false);
-                }
-            } else {
-                initVideo();
+        if (activeContent !== content.info.id) onClickChapterButton();
+        if (!isControl) return;
+        if (activeContent !== content.info.id) {
+            setIsControlIcon(false);
+            if (document.getElementById('video-' + content.info.id)) {
+                fabricObject.current = null;
+                document.getElementById('video-' + content.info.id).remove();
             }
+            const element = document.getElementById('VideoViewer_' + content.info.id);
+            let isPlaying =
+                element.currentTime > 0 &&
+                !element.paused &&
+                !element.ended &&
+                element.readyState > element.HAVE_CURRENT_DATA;
+
+            if (isPlaying) {
+                element.pause();
+                setIsPlay(false);
+            }
+        } else {
+            initVideo();
         }
     }, [activeContent]);
 

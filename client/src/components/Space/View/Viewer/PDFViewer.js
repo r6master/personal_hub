@@ -279,8 +279,7 @@ const PDFViewer = props => {
 
     //pdf가 activate 되었을때
     React.useEffect(() => {
-        // if (Object.keys(originImages.current).length == 0 ) return;
-        // if(reArrangeStatus !== 'completed')return
+        if(isFailed) return;
         if (Object.keys(originImages.current).length == 0 || !pdfViewerRef.current.clientWidth) return;
 
         if (isActivated) {
@@ -313,7 +312,6 @@ const PDFViewer = props => {
         } else {
             clearIntervals();
         }
-    // }, [isActivated]);
     }, [reArrangeStatus,isActivated]);
 
     //toolbar 변경이 일어났을때
@@ -2405,46 +2403,50 @@ const PDFViewer = props => {
 
     return (
         <>
-            <div
-                className="PDFViewer"
-                id={`pdfViewer_${content.info.id}`}
-                ref={pdfViewerRef}
-                onScroll={handleScroll}
-                style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
-            >
-                {isFailed && <FailedOpenContent />}
-                {Object.keys(toolbar).length !== 0 &&
-                    isActivated &&
-                    !isNoteCapture &&
-                    !isQuickCapture &&
-                    isControl && (
-                        <div className="BottomFrame">
-                            <ToolBar
-                                toolType={types.PDF_TOOL}
-                                content={content}
-                                zoom={zoomDisplay}
-                                totalPage={pageInfo.current.totalPage}
-                                currentPage={pageInfo.current.currentPage}
-                                onPage={handleControlPage}
-                                onZoom={handleZoom}
-                                onUndo={handleUndo}
-                                onRedo={handleRedo}
-                                onReset={handleReset}
-                                isZoomPlusDisable={isZoomPlusDisable}
-                                orginWidth={
-                                    !splitScreenId
-                                        ? document.getElementsByClassName('RenderingViewer')[0] &&
-                                          document.getElementsByClassName('RenderingViewer')[0]
-                                              .clientWidth
-                                        : document.getElementById(`${splitScreenId}`) &&
-                                          document.getElementById(`${splitScreenId}`).clientWidth
-                                }
-                                activeObject={activeFabricObject}
-                            />
-                        </div>
-                    )}
-            </div>
-            {isLoading && <PageLoading />}
+            {isFailed ? (<FailedOpenContent />): (
+                <>
+                    <div
+                        className="PDFViewer"
+                        id={`pdfViewer_${content.info.id}`}
+                        ref={pdfViewerRef}
+                        onScroll={handleScroll}
+                        style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
+                    >
+                        {isFailed && <FailedOpenContent />}
+                        {Object.keys(toolbar).length !== 0 &&
+                            isActivated &&
+                            !isNoteCapture &&
+                            !isQuickCapture &&
+                            isControl && (
+                                <div className="BottomFrame">
+                                    <ToolBar
+                                        toolType={types.PDF_TOOL}
+                                        content={content}
+                                        zoom={zoomDisplay}
+                                        totalPage={pageInfo.current.totalPage}
+                                        currentPage={pageInfo.current.currentPage}
+                                        onPage={handleControlPage}
+                                        onZoom={handleZoom}
+                                        onUndo={handleUndo}
+                                        onRedo={handleRedo}
+                                        onReset={handleReset}
+                                        isZoomPlusDisable={isZoomPlusDisable}
+                                        orginWidth={
+                                            !splitScreenId
+                                                ? document.getElementsByClassName('RenderingViewer')[0] &&
+                                                document.getElementsByClassName('RenderingViewer')[0]
+                                                    .clientWidth
+                                                : document.getElementById(`${splitScreenId}`) &&
+                                                document.getElementById(`${splitScreenId}`).clientWidth
+                                        }
+                                        activeObject={activeFabricObject}
+                                    />
+                                </div>
+                            )}
+                    </div>
+                    {isLoading && <PageLoading />}
+                </>
+            )}
         </>
     );
 };
