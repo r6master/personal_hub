@@ -1,11 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.92.21';
+const version = '0.92.22';
 const note = `
-As of 09012023
+As of 09112023
 
 Enhancements / Features
--컨텐트 수정기능 추가
--레이아웃 스크롤 기능 픽스
+-더미 컨텐트 오픈시 메시지 출력
 `
 export const getVersion = () => {
     return version;

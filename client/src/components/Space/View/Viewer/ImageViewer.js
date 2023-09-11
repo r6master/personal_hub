@@ -316,6 +316,7 @@ const ImageViewer = props => {
 
     //image가 activate 되었을때
     React.useEffect(() => {
+        if(isFailed) return;
         if (!fabricObject.current || !originImage.current || !toolbar.type) return;
 
         if (isActivated) {
@@ -1672,35 +1673,38 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div
-                className={`ImageViewer ${content.info.id}`}
-                id={`imageViewer_${content.info.id}`}
-                ref={imageRef}
-                onScroll={handleScroll}
-                style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
-            >
-                {isFailed && <FailedOpenContent />}
-                {Object.keys(toolbar).length !== 0 &&
-                    isActivated &&
-                    !isNoteCapture &&
-                    !isQuickCapture &&
-                    isControl && (
-                        <div className="BottomFrame">
-                            <ToolBar
-                                toolType={content.info.type}
-                                content={content}
-                                zoom={zoomDisplay}
-                                isZoomPlusDisable={isZoomPlusDisable}
-                                onZoom={handleZoom}
-                                onUndo={handleUndo}
-                                onRedo={handleRedo}
-                                onReset={handleReset}
-                                activeObject={activeFabricObject}
-                            />
-                        </div>
-                    )}
-            </div>
-            {isLoading && <PageLoading />}
+            {isFailed ? (<FailedOpenContent />): (
+                <>
+                    <div
+                        className={`ImageViewer ${content.info.id}`}
+                        id={`imageViewer_${content.info.id}`}
+                        ref={imageRef}
+                        onScroll={handleScroll}
+                        style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
+                    >
+                        {Object.keys(toolbar).length !== 0 &&
+                            isActivated &&
+                            !isNoteCapture &&
+                            !isQuickCapture &&
+                            isControl && (
+                                <div className="BottomFrame">
+                                    <ToolBar
+                                        toolType={content.info.type}
+                                        content={content}
+                                        zoom={zoomDisplay}
+                                        isZoomPlusDisable={isZoomPlusDisable}
+                                        onZoom={handleZoom}
+                                        onUndo={handleUndo}
+                                        onRedo={handleRedo}
+                                        onReset={handleReset}
+                                        activeObject={activeFabricObject}
+                                    />
+                                </div>
+                            )}
+                    </div>
+                    {isLoading && <PageLoading />}
+                </>
+            )}
         </>
     );
 };
