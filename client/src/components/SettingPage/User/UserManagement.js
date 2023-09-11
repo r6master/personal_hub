@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { setUsers, resetUsers, updateUser, setCompanies, resetCompanies } from '../../../actions';
+import { setUsers, resetUsers, updateUser, setCompanies, resetCompanies, fetchGroupData } from '../../../actions';
 import {
     TableContainer,
     Table,
@@ -37,6 +37,7 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import InviteUserModal from './InviteUserModal';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
+import UserGroupAssignModal from './UserGroupAssignModal';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
@@ -54,6 +55,7 @@ const UserManagement = () => {
     });
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [isRoleModalOpen, setIsRoleModalOpen] = React.useState(false);
+    const [isGroupAssignModalOpen, setIsGroupAssignModalOpen] = React.useState(false);
     const [isInvitationModalOpen, setIsInvitationModalOpen] = React.useState(false);
     const [isAccessLogOpen, setIsAccessLogOpen] = React.useState(false);
     const [isAddAssignUser, setIsAddAssignUser] = React.useState(false);
@@ -110,6 +112,7 @@ const UserManagement = () => {
                 company_id: currentUser.company_id,
             });
         }
+
         setPageParam(pageOption);
 
         return(()=>{
@@ -121,6 +124,7 @@ const UserManagement = () => {
         if (companies.length === 0) return;
         const company = companies.find(element => element.id === currentUser.company_id);
         setCompany(company);
+        dispatch(fetchGroupData(company));
         const searchOption = { ...searchParam, company_id: currentUser.company_id };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
@@ -171,6 +175,7 @@ const UserManagement = () => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().searchOption, company_id: element.id };
         setCompany(element);
+        dispatch(fetchGroupData(element.id));
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
@@ -269,6 +274,11 @@ const UserManagement = () => {
         setSearchParam(searchOption);
     };
 
+    const handleGroupAssignModalOpen = () => {
+        setIsGroupAssignModalOpen(true);
+    };
+
+
     const renderMoreOption = user => {
         const handleRemoveCompanyModal = () => {
             setModelMessage({
@@ -310,6 +320,7 @@ const UserManagement = () => {
             setIsRoleModalOpen(true);
         };
 
+  
         const handleSuspendedUserModal = () => {
             if (user.is_banned) {
                 setModelMessage({
@@ -378,6 +389,14 @@ const UserManagement = () => {
                 </div>
             ),
             onClick: () => handleUserRoleModal(),
+        });
+        result.push({
+            title: (
+                <div key="UserGroup" id="UserGroup">
+                     Assign Group
+                </div>
+            ),
+            onClick: () => handleGroupAssignModalOpen(),
         });
         result.push({
             title: (
@@ -749,6 +768,15 @@ const UserManagement = () => {
                         isOpen={isRoleModalOpen}
                         onClose={handleCloseRoleModal}
                         onConfirm={handleNotificationOpen}
+                        user={user}
+                        companyId={user.company_id}
+                    />
+                )}
+                {user && (
+                    <UserGroupAssignModal
+                        isOpen={isGroupAssignModalOpen}
+                        // onClose={handleCloseRoleModal}
+                        // onConfirm={handleNotificationOpen}
                         user={user}
                         companyId={user.company_id}
                     />

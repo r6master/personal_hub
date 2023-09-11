@@ -107,6 +107,7 @@ export default function GmailTreeView(props) {
         let result = {};
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
+           
             result = {
                 ...result,
                 [id] : { isCheck: true }
@@ -137,6 +138,7 @@ export default function GmailTreeView(props) {
                 }
             }
         }
+        console.log(result,'===')
         setChecked({...values, ...result})
     }, [data, checkedGroup]);
 

@@ -60,7 +60,7 @@ function AddGroupModal(props) {
             '/api/group',
             {
                 name: values.groupName,
-                description: values.description || null,
+                description: values.groupDescription || null,
                 parent_id: parent_id,
                 level: level,
                 group_company_id: groupCompanyID,

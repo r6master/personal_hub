@@ -17,12 +17,18 @@ module.exports = app => {
   app.post('/api/user_group', AUTHENTICATE, async (req, res) => {
     try{
         const {member_ids, group_id} = req.body
-
-         await query.create_user_groups(
+        // group_id가 array로 들어오면 
+        if(Array.isArray(group_id)){
+            await query.create_multiple_user_groups(
                 member_ids,
-            group_id
-          );
-
+                group_id
+              );
+        } else{
+            await query.create_user_groups(
+                member_ids,
+                group_id
+              );
+        }
 
     return res.status(201).send({is_success:true, message:''});
     }catch(err){

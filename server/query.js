@@ -52,6 +52,11 @@ const query = {
       `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
       [user_ids, group_id]
     ),
+  create_multiple_user_groups: (group_id, user_ids ) =>
+     pool.query(
+      `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
+      [group_id, user_ids ]
+    ),
 //   create_user_group: (user_id, group_id) =>
 //     pool.query(
 //       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
