@@ -32,6 +32,7 @@ import {
 import { isMobile } from 'react-device-detect';
 import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../Common/ETC/PageLoading';
+import FailedOpenContent from '../../../Common/ETC/FailedOpenContent';
 import { ActionCreators } from 'redux-undo';
 import html2canvas from 'html2canvas';
 import {
@@ -83,6 +84,7 @@ const PDFViewer = props => {
     const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isFailed, setIsFailed] = React.useState(false);
     const pageInfo = React.useRef({
         totalPage: 0,
         currentPage: 0,
@@ -467,10 +469,15 @@ const PDFViewer = props => {
             let http = new XMLHttpRequest();
             http.open('HEAD', url, false);
             http.send();
-            if (http.status != 404) return true;
-            else return false;
+            if (http.status != 404) {
+                return true;
+            } else {
+                setIsFailed(true);
+                return false;
+            }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
+            setIsFailed(true);
             return false;
         }
     };
@@ -736,49 +743,51 @@ const PDFViewer = props => {
 
             await fabric.Image.fromURL(
                 url,
-                function (image) {
-                    canvas.off('object:added');
-                    image.set('selectable', false);
-                    image.set('evented', false);
-                    image.set('erasable', false);
-                    image.set('temporary', false);
+                function (image, isError) {
+                    if(!isError) {
+                        canvas.off('object:added');
+                        image.set('selectable', false);
+                        image.set('evented', false);
+                        image.set('erasable', false);
+                        image.set('temporary', false);
 
-                    canvas.add(image);
+                        canvas.add(image);
 
-                    const renderSize = {
-                        width: image.width * zoomRatio,
-                        height: image.height * zoomRatio,
-                    };
-                    // const yAdjustment = (num - 1) * renderSize.height + num;
-                    const yAdjustment = getCumulatedHeight(num - 1) * localZoom.current;
-                    updateFabricSize(canvas, renderSize, zoomRatio);
+                        const renderSize = {
+                            width: image.width * zoomRatio,
+                            height: image.height * zoomRatio,
+                        };
+                        // const yAdjustment = (num - 1) * renderSize.height + num;
+                        const yAdjustment = getCumulatedHeight(num - 1) * localZoom.current;
+                        updateFabricSize(canvas, renderSize, zoomRatio);
 
-                    updateCanvasTranslate(
-                        document.getElementById('page-' + content.info.id + '-' + num),
-                        renderSize,
-                        screenSize,
-                        yAdjustment,
-                        false,
-                    );
+                        updateCanvasTranslate(
+                            document.getElementById('page-' + content.info.id + '-' + num),
+                            renderSize,
+                            screenSize,
+                            yAdjustment,
+                            false,
+                        );
 
-                    if (content.markups && content.markups.length > 0) {
-                        let markups = content.markups.filter(element => element.data.page === num);
-                        markups.map(element => {
-                            let markup = element;
-                            let markup_data = {
-                                space_content_id: content.info.id,
-                                id: markup.id,
-                                type: markup.type,
-                                attribute: markup.attribute,
-                                data: markup.data,
-                            };
-                            addObject(canvas, markup_data, markup.data.page);
-                        });
+                        if (content.markups && content.markups.length > 0) {
+                            let markups = content.markups.filter(element => element.data.page === num);
+                            markups.map(element => {
+                                let markup = element;
+                                let markup_data = {
+                                    space_content_id: content.info.id,
+                                    id: markup.id,
+                                    type: markup.type,
+                                    attribute: markup.attribute,
+                                    data: markup.data,
+                                };
+                                addObject(canvas, markup_data, markup.data.page);
+                            });
+                        }
+                        setToolEvent(tool, canvas);
+                        canvas.renderAll();
+                        result[num] = canvas;
+                        setFabricObjects({ ...result });
                     }
-                    setToolEvent(tool, canvas);
-                    canvas.renderAll();
-                    result[num] = canvas;
-                    setFabricObjects({ ...result });
                 },
                 { crossOrigin: 'anonymous' },
             );
@@ -2403,6 +2412,7 @@ const PDFViewer = props => {
                 onScroll={handleScroll}
                 style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
             >
+                {isFailed && <FailedOpenContent />}
                 {Object.keys(toolbar).length !== 0 &&
                     isActivated &&
                     !isNoteCapture &&
