@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.92.22';
+const version = '0.93.1';
 const note = `
-As of 09112023
+As of 09122023
 
 Enhancements / Features
--더미 컨텐트 오픈시 메시지 출력
+-스페이스 종료 메시지 변경
 `
 export const getVersion = () => {
     return version;
