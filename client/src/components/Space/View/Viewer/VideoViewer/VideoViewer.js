@@ -262,6 +262,8 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
+            const videoEl = document.getElementById('VideoViewer_' + content.info.id);
+            videoEl.pause();
         } else {
             if (document.getElementById('video-' + content.info.id)) {
                 document.getElementById('video-' + content.info.id).remove();
