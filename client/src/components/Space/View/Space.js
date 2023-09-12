@@ -1017,8 +1017,8 @@ const Space = props => {
                 </div>
             )}
             <MessageBox
-                title="End Space"
-                description="The Master has ended this space. Please return to the lobby."
+                title="Space Ended"
+                description="The space was terminated by the owner. You will be moved to the lobby"
                 isOpen={isEndSpace}
                 onClick={() => {
                     handleExitSpace();
