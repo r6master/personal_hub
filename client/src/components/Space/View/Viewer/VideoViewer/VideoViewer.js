@@ -45,6 +45,7 @@ const VideoViewer = props => {
         isChapterOpen,
         onClickChapterButton,
         isQuickCapture,
+        isActivated,
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
@@ -76,6 +77,13 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
     const [isZeroChapterDisplay, setIsZeroChapterDisplay] = React.useState(false);
     const localControl = React.useRef(0);
+
+    React.useEffect(() => {
+        setTimeLine({
+            currentTime: 0,
+            totalTime: null
+        });
+    }, []);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -168,6 +176,15 @@ const VideoViewer = props => {
         handleSourceManagement();
     }, [windowInfo.contents]);
 
+    React.useEffect(() => {
+        if(!isActivated) {
+            //재생중인 영상 멈춤
+            if(isPlay) {
+                setIsPlay(false);
+            }
+        }
+    }, [isActivated]);
+
     // initialize
     React.useEffect(() => {
         if(isFailed) return;
@@ -245,6 +262,8 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
+            const videoEl = document.getElementById('VideoViewer_' + content.info.id);
+            videoEl.pause();
         } else {
             if (document.getElementById('video-' + content.info.id)) {
                 document.getElementById('video-' + content.info.id).remove();
@@ -966,11 +985,11 @@ const VideoViewer = props => {
                                     </div>
                                 )}
                                 <div>/</div>
-                                {timeLine.totalTime && (
+                                {timeLine.totalTime ? (
                                     <div className="duration">
                                         {handleTimeToIsoString(timeLine.totalTime)}
                                     </div>
-                                )}
+                                ) : <div className="duration">Calculating</div>}
                             </div>
                         ) : null}
                         {isTimeDisplay === true || !isPlay ? (

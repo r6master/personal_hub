@@ -506,6 +506,7 @@ const RenderingViewer = props => {
                                 isChapterOpen={isVideoChapterOpen}
                                 onClickChapterButton={() => setIsVideoChapterOpen(false)}
                                 isQuickCapture={isQuickCapture}
+                                isActivated={space.contents[i].info.id === space.active_content}
                                 isNoteCapture={isNoteCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 currentUserID={currentUser.id}
