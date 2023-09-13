@@ -52,16 +52,11 @@ const query = {
       `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
       [user_ids, group_id]
     ),
-  create_multiple_user_groups: (group_id, user_ids ) =>
-     pool.query(
-      `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
-      [group_id, user_ids ]
-    ),
-//   create_user_group: (user_id, group_id) =>
-//     pool.query(
-//       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
-//       [user_id, group_id]
-//     ),
+   assign_user_groups: (user_id, group_ids) =>
+    pool.query(
+     `INSERT INTO user_group (user_id, group_id) SELECT $1, unnest($2::uuid[]) RETURNING id`,
+     [user_id, group_ids]
+   ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 
@@ -2342,10 +2337,43 @@ const query = {
       'INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)',
       [resource_id, group_id]
     ),
+  create_resource_groups: (resource_id, group_ids_string) => {
+        let body = ''
+        const group_ids = group_ids_string.split(',');
+
+        for (let i=0; i<group_ids.length; i++) {
+            const group_id = group_ids[i];
+            if(i > 0) {
+                body += ',';
+            }
+            body += `('${resource_id}', '${group_id}')`;
+        }
+
+        return pool.query(
+        `INSERT INTO resource_group (resource_id, group_id) VALUES ${body};`
+        )
+    },
   delete_resource_group: (resource_id) =>
     pool.query('DELETE FROM resource_group WHERE resource_id = $1', [
       resource_id,
     ]),
+  delete_resource_groups: (resource_id, group_ids_string) => {
+        let body = ''
+        const group_ids = group_ids_string.split(',');
+   
+        for (let i=0; i<group_ids.length; i++) {
+            const group_id = group_ids[i];
+            if(i > 0) {
+                body += ',';
+            }
+            body += `('${resource_id}', '${group_id}')`;
+        }
+   
+        return pool.query(
+        `DELETE FROM resource_group
+        WHERE re (resource_id, group_id) VALUES ${body};`
+        )
+        },
   get_users_count_by_company_id: (company_id) =>
     pool.query(
       'SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1',

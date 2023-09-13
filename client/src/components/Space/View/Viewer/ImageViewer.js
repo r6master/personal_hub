@@ -32,6 +32,7 @@ import {
     colorTypeToColor,
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
+import FailedOpenContent from '../../../Common/ETC/FailedOpenContent';
 import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
 import {
@@ -83,6 +84,7 @@ const ImageViewer = props => {
 
     const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isFailed, setIsFailed] = React.useState(false);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -314,6 +316,7 @@ const ImageViewer = props => {
 
     //image가 activate 되었을때
     React.useEffect(() => {
+        if(isFailed) return;
         if (!fabricObject.current || !originImage.current || !toolbar.type) return;
 
         if (isActivated) {
@@ -482,97 +485,101 @@ const ImageViewer = props => {
 
         fabric.Image.fromURL(
             content.info.url,
-            function (image) {
-                canvas.off('object:added');
-                image.set('selectable', false);
-                image.set('evented', false);
-                image.set('erasable', false);
-                image.set('temporary', false);
+            function (image, isError) {
+                if(!isError) {
+                    canvas.off('object:added');
+                    image.set('selectable', false);
+                    image.set('evented', false);
+                    image.set('erasable', false);
+                    image.set('temporary', false);
 
-                //calcuate zoom ratio
-                let screenSize;
-                if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
-                    screenSize = {
-                        width: imageRef.current.clientWidth,
-                        height: imageRef.current.clientHeight
-                    };
-                } else {
-                    screenSize = getTargetScreenSize(content.info.id);
-                }
-
-                //set zoom
-                localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
-                    width: image.width,
-                    height: image.height,
-                });
-
-                setZoomDisplay(localZoom.current);
-
-                //set pan
-                localPan.current.top = 0;
-                localPan.current.left = 0;
-                localPan.current.right = 0;
-
-                //make scroll area
-                const scrollArea = calculateScrollArea(
-                    image.width,
-                    image.height,
-                    localZoom.current,
-                );
-                scrollDiv.style.width = scrollArea.width;
-                scrollDiv.style.height = scrollArea.height;
-                scrollDiv.style.zIndex = 0;
-
-                originImage.current = {
-                    width: image.width,
-                    height: image.height,
-                };
-
-                const renderinsSize = {
-                    width: image.width * localZoom.current,
-                    height: image.height * localZoom.current,
-                };
-
-                canvas.setWidth(renderinsSize.width);
-                canvas.setHeight(renderinsSize.height);
-                canvas.add(image);
-
-                updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
-                updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
-
-                canvas.on('object:added', handleAddedObject);
-                canvas.on('object:removed', handleRemoveObject);
-                canvas.renderAll();
-
-                if (content.control.sync_ratio) {
-                    const syncData = calculateAudienceCoordSync(
-                        getTargetScreenSize(content.info.id),
-                        { width: image.width, height: image.height },
-                        content.control.sync_ratio,
-                    );
-                    applyZoom(syncData.zoom);
-                    applyScroll(syncData);
-                } else {
-                    // fabric canvas가 초기화 됐을때 contro.sync_ratio를 받아오기 위한 코드
-                    if(isControl){
-                        sendPan()
+                    //calcuate zoom ratio
+                    let screenSize;
+                    if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
+                        screenSize = {
+                            width: imageRef.current.clientWidth,
+                            height: imageRef.current.clientHeight
+                        };
+                    } else {
+                        screenSize = getTargetScreenSize(content.info.id);
                     }
-            
-                    applyZoom(localZoom.current);
-                }
 
-                syncMarkups(canvas);
+                    //set zoom
+                    localZoom.current = calculateFitRatio(types.FIT_SIZE, screenSize, {
+                        width: image.width,
+                        height: image.height,
+                    });
 
-                if (isControl) {
-                    dispatch(
-                        setSpaceToolBar({
-                            type: types.WAND_TOOL,
-                            option: null,
-                        }),
+                    setZoomDisplay(localZoom.current);
+
+                    //set pan
+                    localPan.current.top = 0;
+                    localPan.current.left = 0;
+                    localPan.current.right = 0;
+
+                    //make scroll area
+                    const scrollArea = calculateScrollArea(
+                        image.width,
+                        image.height,
+                        localZoom.current,
                     );
-                    setToolEvent({ type: types.WAND_TOOL }, canvas);
-                }
+                    scrollDiv.style.width = scrollArea.width;
+                    scrollDiv.style.height = scrollArea.height;
+                    scrollDiv.style.zIndex = 0;
 
+                    originImage.current = {
+                        width: image.width,
+                        height: image.height,
+                    };
+
+                    const renderinsSize = {
+                        width: image.width * localZoom.current,
+                        height: image.height * localZoom.current,
+                    };
+
+                    canvas.setWidth(renderinsSize.width);
+                    canvas.setHeight(renderinsSize.height);
+                    canvas.add(image);
+
+                    updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
+                    updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
+
+                    canvas.on('object:added', handleAddedObject);
+                    canvas.on('object:removed', handleRemoveObject);
+                    canvas.renderAll();
+
+                    if (content.control.sync_ratio) {
+                        const syncData = calculateAudienceCoordSync(
+                            getTargetScreenSize(content.info.id),
+                            { width: image.width, height: image.height },
+                            content.control.sync_ratio,
+                        );
+                        applyZoom(syncData.zoom);
+                        applyScroll(syncData);
+                    } else {
+                        // fabric canvas가 초기화 됐을때 contro.sync_ratio를 받아오기 위한 코드
+                        if(isControl){
+                            sendPan()
+                        }
+                
+                        applyZoom(localZoom.current);
+                    }
+
+                    syncMarkups(canvas);
+
+                    if (isControl) {
+                        dispatch(
+                            setSpaceToolBar({
+                                type: types.WAND_TOOL,
+                                option: null,
+                            }),
+                        );
+                        setToolEvent({ type: types.WAND_TOOL }, canvas);
+                    }
+                } else {
+                    setIsFailed(true);
+                }
+                
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
@@ -1666,34 +1673,38 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div
-                className={`ImageViewer ${content.info.id}`}
-                id={`imageViewer_${content.info.id}`}
-                ref={imageRef}
-                onScroll={handleScroll}
-                style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
-            >
-                {Object.keys(toolbar).length !== 0 &&
-                    isActivated &&
-                    !isNoteCapture &&
-                    !isQuickCapture &&
-                    isControl && (
-                        <div className="BottomFrame">
-                            <ToolBar
-                                toolType={content.info.type}
-                                content={content}
-                                zoom={zoomDisplay}
-                                isZoomPlusDisable={isZoomPlusDisable}
-                                onZoom={handleZoom}
-                                onUndo={handleUndo}
-                                onRedo={handleRedo}
-                                onReset={handleReset}
-                                activeObject={activeFabricObject}
-                            />
-                        </div>
-                    )}
-            </div>
-            {isLoading && <PageLoading />}
+            {isFailed ? (<FailedOpenContent />): (
+                <>
+                    <div
+                        className={`ImageViewer ${content.info.id}`}
+                        id={`imageViewer_${content.info.id}`}
+                        ref={imageRef}
+                        onScroll={handleScroll}
+                        style={isDisabledSplitContent ? { overflow: 'hidden' } : null}
+                    >
+                        {Object.keys(toolbar).length !== 0 &&
+                            isActivated &&
+                            !isNoteCapture &&
+                            !isQuickCapture &&
+                            isControl && (
+                                <div className="BottomFrame">
+                                    <ToolBar
+                                        toolType={content.info.type}
+                                        content={content}
+                                        zoom={zoomDisplay}
+                                        isZoomPlusDisable={isZoomPlusDisable}
+                                        onZoom={handleZoom}
+                                        onUndo={handleUndo}
+                                        onRedo={handleRedo}
+                                        onReset={handleReset}
+                                        activeObject={activeFabricObject}
+                                    />
+                                </div>
+                            )}
+                    </div>
+                    {isLoading && <PageLoading />}
+                </>
+            )}
         </>
     );
 };

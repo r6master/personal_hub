@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.91.3';
+const version = '0.93.2';
 const note = `
-As of 09012023
+As of 09122023
 
 Enhancements / Features
--분할화면 컨트롤시 pdf 동기화 안맞음 픽스
+-윈도우가 액티브 상태가 아닐때 비디오 정지 기능 추가
 `
 export const getVersion = () => {
     return version;

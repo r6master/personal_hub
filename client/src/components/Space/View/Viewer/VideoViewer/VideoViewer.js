@@ -10,6 +10,7 @@ import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../../Common/ETC/PageLoading';
+import FailedOpenContent from '../../../../Common/ETC/FailedOpenContent';
 import PauseIcon from '../../../../Common/Icon/Pause';
 import {
     coordinateToPathRatio,
@@ -44,6 +45,7 @@ const VideoViewer = props => {
         isChapterOpen,
         onClickChapterButton,
         isQuickCapture,
+        isActivated,
         setIsQuickCapture,
         currentUserID,
         isNoteCapture,
@@ -65,6 +67,7 @@ const VideoViewer = props => {
     const [isPlay, setIsPlay] = React.useState(false);
     const fabricObject = React.useRef(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isFailed, setIsFailed] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
@@ -74,6 +77,13 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
     const [isZeroChapterDisplay, setIsZeroChapterDisplay] = React.useState(false);
     const localControl = React.useRef(0);
+
+    React.useEffect(() => {
+        setTimeLine({
+            currentTime: 0,
+            totalTime: null
+        });
+    }, []);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -110,6 +120,13 @@ const VideoViewer = props => {
         var source = document.createElement('source');
         source.src = content.info.url;
         source.type = 'video/mp4';
+
+        // 로딩 에러용 이벤트 핸들러
+        source.addEventListener('error', () => {
+            console.log('video open error');
+            setIsFailed(true);
+        })
+
         element.appendChild(source);
         element.load();
 
@@ -159,8 +176,19 @@ const VideoViewer = props => {
         handleSourceManagement();
     }, [windowInfo.contents]);
 
+    React.useEffect(() => {
+        if(!isActivated) {
+            //재생중인 영상 멈춤
+            if(isPlay) {
+                setIsPlay(false);
+            }
+        }
+    }, [isActivated]);
+
     // initialize
     React.useEffect(() => {
+        if(isFailed) return;
+
         handleSourceManagement();
 
         if (activeContent !== content.info.id) onClickChapterButton();
@@ -234,6 +262,8 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
+            const videoEl = document.getElementById('VideoViewer_' + content.info.id);
+            videoEl.pause();
         } else {
             if (document.getElementById('video-' + content.info.id)) {
                 document.getElementById('video-' + content.info.id).remove();
@@ -877,173 +907,177 @@ const VideoViewer = props => {
     };
 
     return (
-        <div
-            className="VideoViewerContainer"
-            onMouseEnter={() => setIsTimeDisplay(true)}
-            onMouseLeave={() => setIsTimeDisplay(false)}
-        >
-            {ref &&
-                ref.current &&
-                isChapterOpen &&
-                content &&
-                content.sub_contents &&
-                activeContent == content.info.id && (
-                    <ChapterViewer
-                        chapterInfo={content?.sub_contents}
-                        isControl={isControl}
-                        onChangeTime={handleChangeTime}
-                        onClose={onClickChapterButton}
-                        time={ref.current.currentTime.toFixed(5)}
-                        total={timeLine.totalTime}
-                        handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
-                        isChapterOpen={isChapterOpen}
-                        setActiveChapter={setActiveChapter}
-                        activeChapter={activeChapter}
-                    />
-                )}
-            <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
-                <div className="VideoViewer">
-                    <div
-                        className="Video"
-                        ref={videoViewerRef}
-                        onClick={e => {
-                            handleVideoPlay(!isPlay);
-                        }}
-                    >
-                        {!isQuickCapture && isControl && isPlay && isControlIcon && (
-                            <button
-                                className="VideoControlButton Play"
-                                onClick={e => {
-                                    handleVideoPlay(false);
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <Play size={50} color="#FFFFFF" />
-                            </button>
-                        )}
-                        {!isQuickCapture && isControl && !isPlay && isControlIcon && (
-                            <button
-                                className="VideoControlButton Pause"
-                                onClick={e => {
-                                    handleVideoPlay(true);
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <PauseIcon size={50} color="#FFFFFF" />
-                            </button>
-                        )}
-                        <video
-                            id={'VideoViewer_' + content.info.id}
-                            crossOrigin="anonymous"
-                            ref={ref}
-                            onTimeUpdate={addTimeUpdate}
-                            onLoadedData={initVideo}
-                            onEnded={handleEnded}
-                            onPause={sendControlDataOnPause}
-                            playsInline
-                        ></video>
-                    </div>
-                    {isTimeDisplay === true || !isPlay ? (
-                        <div className="ButtonText3 TimeLine">
-                            {timeLine.currentTime === 0 ? (
-                                <div className="current">00:00</div>
-                            ) : (
-                                <div className="current">
-                                    {handleTimeToIsoString(timeLine.currentTime)}
-                                </div>
-                            )}
-                            <div>/</div>
-                            {timeLine.totalTime && (
-                                <div className="duration">
-                                    {handleTimeToIsoString(timeLine.totalTime)}
-                                </div>
-                            )}
-                        </div>
-                    ) : null}
-                    {isTimeDisplay === true || !isPlay ? (
-                        <VideoSiderBar
+        <div className="VideoViewerContainer">
+            {isFailed ? (<FailedOpenContent />) : (
+            <div
+                className="VideoViewerContainer"
+                onMouseEnter={() => setIsTimeDisplay(true)}
+                onMouseLeave={() => setIsTimeDisplay(false)}
+            >
+                {ref &&
+                    ref.current &&
+                    isChapterOpen &&
+                    content &&
+                    content.sub_contents &&
+                    activeContent == content.info.id && (
+                        <ChapterViewer
+                            chapterInfo={content?.sub_contents}
                             isControl={isControl}
-                            isThumb={true}
-                            onPlayChange={handlePlayChange}
-                            value={videoSidebarValue()}
-                            onClick={e => {
-                                e.stopPropagation();
-                            }}
+                            onChangeTime={handleChangeTime}
+                            onClose={onClickChapterButton}
+                            time={ref.current.currentTime.toFixed(5)}
+                            total={timeLine.totalTime}
+                            handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
+                            isChapterOpen={isChapterOpen}
+                            setActiveChapter={setActiveChapter}
+                            activeChapter={activeChapter}
                         />
-                    ) : null}
-                </div>
-                <div className="BottomFrame">
-                    {content.sub_contents && content.sub_contents.length > 0 && (
-                        <>
-                            {isControl === true && (
+                    )}
+                <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
+                    <div className="VideoViewer">
+                        <div
+                            className="Video"
+                            ref={videoViewerRef}
+                            onClick={e => {
+                                handleVideoPlay(!isPlay);
+                            }}
+                        >
+                            {!isQuickCapture && isControl && isPlay && isControlIcon && (
                                 <button
-                                    className="Button"
+                                    className="VideoControlButton Play"
                                     onClick={e => {
-                                        handlePreviousChapter();
+                                        handleVideoPlay(false);
                                         e.stopPropagation();
                                     }}
-                                    disabled={
-                                        (activeChapter &&
-                                            activeChapter.id === content.sub_contents[0]?.id) ||
-                                        isZeroChapterDisplay
-                                    }
                                 >
-                                    <PreviousIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Previous</label>
+                                    <Play size={50} color="#FFFFFF" />
                                 </button>
                             )}
-                        </>
-                    )}
-                    {isControl === true && (
-                        <Replay10Button
-                            size={32}
-                            iconColor="#FFFFFF"
-                            onClick={e => {
-                                handleFastBackward();
-                                e.stopPropagation();
-                            }}
-                        />
-                    )}
-                    {content.sub_contents && content.sub_contents.length > 0 && (
-                        <label className="Body1 ChapterTitle">
-                            {activeChapter && activeChapter.title}
-                        </label>
-                    )}
-                    {isControl === true && (
-                        <Forward10Button
-                            size={32}
-                            iconColor="#FFFFFF"
-                            onClick={e => {
-                                handleFastForward();
-                                e.stopPropagation();
-                            }}
-                        />
-                    )}
-                    {content.sub_contents && content.sub_contents.length > 0 && (
-                        <>
-                            {isControl === true && (
+                            {!isQuickCapture && isControl && !isPlay && isControlIcon && (
                                 <button
-                                    className="Button"
+                                    className="VideoControlButton Pause"
                                     onClick={e => {
-                                        handleNextChapter();
+                                        handleVideoPlay(true);
                                         e.stopPropagation();
                                     }}
-                                    disabled={
-                                        activeChapter &&
-                                        activeChapter.id ===
-                                            content.sub_contents[content.sub_contents.length - 1]
-                                                ?.id
-                                    }
                                 >
-                                    <NextIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Next</label>
+                                    <PauseIcon size={50} color="#FFFFFF" />
                                 </button>
                             )}
-                        </>
-                    )}
+                            <video
+                                id={'VideoViewer_' + content.info.id}
+                                crossOrigin="anonymous"
+                                ref={ref}
+                                onTimeUpdate={addTimeUpdate}
+                                onLoadedData={initVideo}
+                                onEnded={handleEnded}
+                                onPause={sendControlDataOnPause}
+                                playsInline
+                            ></video>
+                        </div>
+                        {isTimeDisplay === true || !isPlay ? (
+                            <div className="ButtonText3 TimeLine">
+                                {timeLine.currentTime === 0 ? (
+                                    <div className="current">00:00</div>
+                                ) : (
+                                    <div className="current">
+                                        {handleTimeToIsoString(timeLine.currentTime)}
+                                    </div>
+                                )}
+                                <div>/</div>
+                                {timeLine.totalTime ? (
+                                    <div className="duration">
+                                        {handleTimeToIsoString(timeLine.totalTime)}
+                                    </div>
+                                ) : <div className="duration">Calculating</div>}
+                            </div>
+                        ) : null}
+                        {isTimeDisplay === true || !isPlay ? (
+                            <VideoSiderBar
+                                isControl={isControl}
+                                isThumb={true}
+                                onPlayChange={handlePlayChange}
+                                value={videoSidebarValue()}
+                                onClick={e => {
+                                    e.stopPropagation();
+                                }}
+                            />
+                        ) : null}
+                    </div>
+                    <div className="BottomFrame">
+                        {content.sub_contents && content.sub_contents.length > 0 && (
+                            <>
+                                {isControl === true && (
+                                    <button
+                                        className="Button"
+                                        onClick={e => {
+                                            handlePreviousChapter();
+                                            e.stopPropagation();
+                                        }}
+                                        disabled={
+                                            (activeChapter &&
+                                                activeChapter.id === content.sub_contents[0]?.id) ||
+                                            isZeroChapterDisplay
+                                        }
+                                    >
+                                        <PreviousIcon size={32} color="#FFFFFF" />
+                                        <label className="ButtonText3">Previous</label>
+                                    </button>
+                                )}
+                            </>
+                        )}
+                        {isControl === true && (
+                            <Replay10Button
+                                size={32}
+                                iconColor="#FFFFFF"
+                                onClick={e => {
+                                    handleFastBackward();
+                                    e.stopPropagation();
+                                }}
+                            />
+                        )}
+                        {content.sub_contents && content.sub_contents.length > 0 && (
+                            <label className="Body1 ChapterTitle">
+                                {activeChapter && activeChapter.title}
+                            </label>
+                        )}
+                        {isControl === true && (
+                            <Forward10Button
+                                size={32}
+                                iconColor="#FFFFFF"
+                                onClick={e => {
+                                    handleFastForward();
+                                    e.stopPropagation();
+                                }}
+                            />
+                        )}
+                        {content.sub_contents && content.sub_contents.length > 0 && (
+                            <>
+                                {isControl === true && (
+                                    <button
+                                        className="Button"
+                                        onClick={e => {
+                                            handleNextChapter();
+                                            e.stopPropagation();
+                                        }}
+                                        disabled={
+                                            activeChapter &&
+                                            activeChapter.id ===
+                                                content.sub_contents[content.sub_contents.length - 1]
+                                                    ?.id
+                                        }
+                                    >
+                                        <NextIcon size={32} color="#FFFFFF" />
+                                        <label className="ButtonText3">Next</label>
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
                 </div>
+                {isLoading && <PageLoading />}
             </div>
-            {isLoading && <PageLoading />}
+            )}
         </div>
     );
 };

@@ -84,4 +84,20 @@ module.exports = app => {
       return res.status(200).send({is_success:false, message:err.message});
     }
   });
+
+  
+  app.post('/api/group_user', AUTHENTICATE, async (req, res) => {
+    try{
+        const {user_id, group_ids} = req.body
+
+        await query.assign_user_groups(
+            user_id,
+            group_ids
+        );
+        return res.status(201).send({is_success:true, message:''});
+    }catch(err){
+        logger.error(`Error while assigning user: ${err}`);
+        return res.status(200).send({is_success:false, message:err.message});
+    }
+   });
 };

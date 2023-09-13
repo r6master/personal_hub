@@ -5,13 +5,14 @@ import OptionDropDown from '../ETC/OptionDropDown';
 import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isExceptAllType, setIsExceptAllType] = React.useState(false);
+    const [isDisabled, setIsDisabled] = React.useState(false);
 
     React.useEffect(() => {
         if (isHideAll) setIsExceptAllType(true);
@@ -19,6 +20,11 @@ const BaseFrame = props => {
             setSelectionItem({});
         };
     }, []);
+
+    React.useEffect(() => {
+        if (disabled) setIsDisabled(true)
+        else setIsDisabled(false);
+    }, [disabled])
 
     React.useEffect(() => {
         setSelectionItem({});
@@ -92,12 +98,13 @@ const BaseFrame = props => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
                 }}
+                disabled={isDisabled}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
                     {selectionItem && selectionItem.name ? selectionItem.name : title}
                 </label>
                 <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                    <ChevronDownIcon color="#28293D" />
+                    <ChevronDownIcon color={isDisabled ? "#B8BEC5" : "#28293D"} />
                 </div>
             </button>
             {item && (
