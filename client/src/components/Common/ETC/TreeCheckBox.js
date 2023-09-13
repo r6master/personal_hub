@@ -119,7 +119,7 @@ export default function GmailTreeView(props) {
             let checkCount 
             result = {
                 ...result,
-                [id] : { isCheck: true }
+                [id] : { ...result[id], isCheck: true }
             }
             const parentList = getParentList(searchList, id);
             // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
@@ -132,7 +132,7 @@ export default function GmailTreeView(props) {
                     })
 
    
-                    checkCount = (result[i.key] &&(result[i.key].checkCount || result[i.key].checkCount === 0)) ? result[i.key].checkCount : 0;
+                    checkCount = (result[i.key] &&(result[i.key].checkCount )) ? result[i.key].checkCount : 0;
                     // if(checkCount || checkCount === 0){
                     //     console.log(result[i.key].checkCount)
                     // }
@@ -165,15 +165,15 @@ export default function GmailTreeView(props) {
                     let isIndeterminate = false;
                     let isParentCheck = false;
                     if ( checkCount !== i.children.length) {
-                        // if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                        //     console.log('Indeterminate check count :', checkCount)
-                        // }
+                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
+                            console.log('Indeterminate check count :', checkCount)
+                        }
                         isIndeterminate = true;
                     }
                     if ( checkCount == i.children.length) {
-                        // if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                        //     console.log('ALL check count :', checkCount)
-                        // }
+                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
+                            console.log('ALL check count :', checkCount)
+                        }
                         isParentCheck = true;
                     }
                     result = {
@@ -196,7 +196,7 @@ export default function GmailTreeView(props) {
         if (e) e.stopPropagation();
         let result = values;
         let isCheck = true;
-
+        console.log({id})
         if (values[id] && values[id].isCheck) {
             isCheck = false;
         }
@@ -371,6 +371,7 @@ export default function GmailTreeView(props) {
             defaultExpandIcon={<ChevronRightSmallIcon size={16} />}
             defaultEndIcon={<div style={{ width: 16 }} />}
             sx={{ height: '100%', width: '100%', flexGrow: 1, overflowY: 'auto' }}
+            
         >
             {data && renderTreeNodes(data)}
         </TreeView>

@@ -82,6 +82,8 @@ module.exports = (app) => {
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
+  
+
       const total_count = await query.get_company_user_count(
         company_id,
         status,
@@ -97,10 +99,14 @@ module.exports = (app) => {
         keyword
       );
 
+   
+
       for (let key in users.rows) {
+        const assigned_groups = await query.get_user_assigned_groups(users.rows[key].id);
         users.rows[key].profile_url = await storage.convertResourceAddress(
           users.rows[key].profile_url
         );
+        users.rows[key].assigned_groups = assigned_groups.rows
       }
 
       return res.status(200).send({

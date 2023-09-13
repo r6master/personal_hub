@@ -72,7 +72,7 @@ function AddMemberModal(props) {
         })
         
         const formData = {
-            member_ids: memberIDs,
+            user_ids: memberIDs,
             group_id: groupID,
         }
 

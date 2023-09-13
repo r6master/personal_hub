@@ -277,6 +277,9 @@ const UserManagement = () => {
     const handleGroupAssignModalOpen = () => {
         setIsGroupAssignModalOpen(true);
     };
+    const handleGroupAssignModalClose = () => {
+        setIsGroupAssignModalOpen(false);
+    };
 
 
     const renderMoreOption = user => {
@@ -772,13 +775,14 @@ const UserManagement = () => {
                         companyId={user.company_id}
                     />
                 )}
-                {user && (
+                {user && isGroupAssignModalOpen &&(
                     <UserGroupAssignModal
                         isOpen={isGroupAssignModalOpen}
-                        // onClose={handleCloseRoleModal}
+                        onClose={handleGroupAssignModalClose}
                         // onConfirm={handleNotificationOpen}
                         user={user}
                         companyId={user.company_id}
+                        
                     />
                 )}
                 <Notification
