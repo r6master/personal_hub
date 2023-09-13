@@ -52,11 +52,11 @@ const query = {
       `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
       [user_ids, group_id]
     ),
-//   create_user_group: (user_id, group_id) =>
-//     pool.query(
-//       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
-//       [user_id, group_id]
-//     ),
+   assign_user_groups: (user_id, group_ids) =>
+    pool.query(
+     `INSERT INTO user_group (user_id, group_id) SELECT $1, unnest($2::uuid[]) RETURNING id`,
+     [user_id, group_ids]
+   ),
   remove_user_from_user_group: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 
