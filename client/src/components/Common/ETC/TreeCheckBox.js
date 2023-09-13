@@ -116,16 +116,16 @@ export default function GmailTreeView(props) {
         }
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
-           
+            let checkCount 
             result = {
                 ...result,
                 [id] : { isCheck: true }
             }
             const parentList = getParentList(searchList, id);
             // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
-            console.log('parent list :',parentList)
+            // console.log('parent list :',parentList)
             if (parentList) {
-                let checkCount = 0
+               
                 for (let i of parentList) {
                     const child = i?.children.find(child => {
                         return(child.key === id)              
@@ -165,15 +165,15 @@ export default function GmailTreeView(props) {
                     let isIndeterminate = false;
                     let isParentCheck = false;
                     if ( checkCount !== i.children.length) {
-                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                            console.log('Indeterminate check count :', checkCount)
-                        }
+                        // if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
+                        //     console.log('Indeterminate check count :', checkCount)
+                        // }
                         isIndeterminate = true;
                     }
                     if ( checkCount == i.children.length) {
-                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                            console.log('ALL check count :', checkCount)
-                        }
+                        // if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
+                        //     console.log('ALL check count :', checkCount)
+                        // }
                         isParentCheck = true;
                     }
                     result = {

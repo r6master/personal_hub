@@ -61,9 +61,6 @@ function UserGroupAssignModal(props) {
            
             </div>
         } 
-
-        return <h1>!!!</h1>
-    
     }
 
     return (
