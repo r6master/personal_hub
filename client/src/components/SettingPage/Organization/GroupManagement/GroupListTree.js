@@ -7,7 +7,7 @@ import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGro
 import { handleGroupData } from './utils';
 
 function GroupListTree(props) {
-    // const { newGroupID } = props;
+
     const dispatch = useDispatch();
 
     const groupData = useSelector(state => state.groups.tree_data);
@@ -16,7 +16,7 @@ function GroupListTree(props) {
     const [initSelectedItem, setInitSelectedItem] = React.useState(null)
 
     React.useEffect(()=>{
-        if(groupData.length !== 0 && !selectedGroupID && groupData[0]?.children.length !== 0){
+        if(groupData[0] && groupData.length !== 0 && !selectedGroupID && groupData[0]?.children.length !== 0){
             const firstNodeID = groupData[0].children[0].key
             setInitSelectedItem(firstNodeID)
             handleGroupData(dispatch, firstNodeID)

@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
+import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose, privacy_level } = props;
@@ -94,22 +95,6 @@ const CreateModal = props => {
         }
     }, [isOpen]);
     
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-        for (let element of parentGroup) {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        }
-        return result;
-    };
 
     const handleClose = () => {
         onClose();

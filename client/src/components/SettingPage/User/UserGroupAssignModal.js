@@ -7,35 +7,47 @@ import { fetchGroupData } from '../../../actions';
 import { Button } from '@mui/material';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
+import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 function UserGroupAssignModal(props) {
     const {isOpen, onClose, companyId ,user, setNotificationStatus} = props
 
     const dispatch = useDispatch()
 
-    const isSystemAdmin = useSelector(state=> state.current_user.data.is_system_admin)
-    const isCompanyAdmin = useSelector(state=> state.current_user.data.is_company_admin)
     const groupData = useSelector(state=> state.groups.tree_data)
-    const currentUserAssignedGroup = useSelector(state=> state.current_user.data.assigned_groups)
     const currentUser = useSelector(state=> state.current_user.data)
 
     const [checkedGroupID, setCheckedGroupID] = React.useState([])
+    const [companyGroupData, setCompanyGroupData] = React.useState(null);
+    const [userAssignedGroups, setUserAssignedGroups] = React.useState([])
+
 
     React.useEffect(()=> {
-        if(user?.assigned_groups){
-            setCheckedGroupID(user?.assigned_groups.map(group=>group.id))
-        }
+
+        getUserGroupCompanyGroupData()
         dispatch(fetchGroupData(companyId))
     },[])
-    React.useEffect(()=> {
-        // checkedGroupID 초기값 설정
-        if(currentUserAssignedGroup){
-            const assignedGroupIDs = currentUserAssignedGroup.map((group)=> {
-               return group.id
-            })
-            // setCheckedGroupID(assignedGroupIDs)
+
+    const getUserGroupCompanyGroupData = async()=>{
+        const request = await axios.get(
+            `/api/group_user?user_id=${user.id}&company_id=${companyId}`,
+            await checkTokenExpire(),
+        );
+
+        const { is_success, result, message } = request.data;
+
+        if(is_success){
+           const companyGroup = createTreeNodes(result.company_groups, null)
+
+            setCompanyGroupData(companyGroup);
+            setUserAssignedGroups(result.user_groups.map((group)=> group.group_id));
+            // setUserAssignedGroups(result.user_groups);
+
+            
+        } else{
+            console.log(message)
         }
-    },[])
+    }
 
     const handleChangeSelectTreeItem = (groupIds) =>{
         let result = [];
@@ -43,7 +55,7 @@ function UserGroupAssignModal(props) {
             let data = currentUser.assigned_groups.find(element=>element.id === value);
             if (data) result.push(value);
         }
-        console.log(result)
+
         setCheckedGroupID(result)
     }
 
@@ -83,15 +95,19 @@ function UserGroupAssignModal(props) {
     const renderGroupTree = (
         <>
          
-                <TreeCheckBox data={groupData} 
+                <TreeCheckBox data={companyGroupData} 
+                // <TreeCheckBox data={groupData} 
                 onChange={handleChangeSelectTreeItem} 
-                checkedGroup={checkedGroupID}
+                checkedGroup={userAssignedGroups}
                 />
        
         </>
     );
 
+
+
     const renderUserGroupModal = () => {
+        console.log('group data',groupData)
             return  <div className={styles.UserGroupModal}>
             {renderGroupTree}
             </div>
@@ -111,7 +127,7 @@ function UserGroupAssignModal(props) {
 
     return (
         <>
-       {groupData?.length > 0 ? <BaseFrameModal
+       {companyGroupData?.length > 0 ? <BaseFrameModal
             title="User Group"
             contents={renderUserGroupModal()}
             isOpen={isOpen}

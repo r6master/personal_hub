@@ -19,6 +19,7 @@ import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ButtonFrame from './ButtonFrame';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
+import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
@@ -121,22 +122,7 @@ const BundleContentUpdateModal = props => {
         })
     }
 
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
 
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-        for (let element of parentGroup) {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        }
-        return result;
-    };
 
     
 

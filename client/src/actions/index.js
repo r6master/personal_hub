@@ -3,6 +3,7 @@ import axios from 'axios';
 import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
+import { createTreeNodes } from '../utils/createTreeNodes';
 
 export const fetchContents =
     (
@@ -1297,25 +1298,10 @@ export const resetRelatedArc = () => ({
     type: types.RESET_RELATED_ARC,
 });
 
+
+
+
 export const fetchGroupData = id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
 
     dispatch({
         type: types.FETCH_GROUP_DATA_REQUEST,
@@ -1593,24 +1579,6 @@ export const resetGroupSelectKey = () => ({
 });
 
 export const fetchProductData = company_id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
     dispatch({
         type: types.FETCH_PRODUCT_DATA_REQUEST,
         payload: { fetching: true },
