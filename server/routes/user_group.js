@@ -79,16 +79,41 @@ module.exports = app => {
     }
   });
 
-  
   app.post('/api/group_user', AUTHENTICATE, async (req, res) => {
     try{
         const {user_id, group_ids} = req.body
+        //기존 그룹정보 삭제
+        await query.remove_user_from_user_group_by_user_id(user_id);
 
+        //새로운 그룹 정보 입력
         await query.assign_user_groups(
             user_id,
             group_ids
         );
         return res.status(201).send({is_success:true, message:''});
+    }catch(err){
+        logger.error(`Error while assigning user: ${err}`);
+        return res.status(200).send({is_success:false, message:err.message});
+    }
+   });
+
+   app.get('/api/group_user', AUTHENTICATE, async (req, res) => {
+    try{
+        const {user_id, company_id} = req.query
+        // 사용자가 소속된 회사의 그룹정보 가져오기
+        const groupResult = await query.get_group_list(company_id);
+        
+        // 사용자에게 할당된 그룹정보 가져오기
+        const userResult = await query.get_user_group_data_by_user(user_id);
+
+        return res.status(201).send({
+            is_success: true, 
+            result: {
+                company_groups: groupResult.rows,
+                user_groups: userResult.rows,
+            },
+            message:''
+        });
     }catch(err){
         logger.error(`Error while assigning user: ${err}`);
         return res.status(200).send({is_success:false, message:err.message});
