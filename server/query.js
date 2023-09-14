@@ -2019,19 +2019,15 @@ const query = {
       `,
       [company_id]
     ),
-  get_user_group_data_by_id: (id) =>
+  get_user_group_data_by_user: (user_id) =>
     pool.query(
       `
-              SELECT 
-              UG.id, UG.group_id,
-              US.id AS user_id, US.email,
-              CONCAT(US.first_name, ' ', US.last_name) AS name
-              FROM user_group AS UG
-              JOIN users AS US
-                ON UG.user_id = US.id
-              WHERE UG.id = $1
-            `,
-      [id]
+        SELECT 
+            id, group_id
+        FROM user_group 
+        WHERE user_id = $1
+        `,
+      [user_id]
     ),
   get_company_roles_by_company_id: (company_id) =>
     pool.query(
