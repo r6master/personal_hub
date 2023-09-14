@@ -9,7 +9,7 @@ import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 
 function UserGroupAssignModal(props) {
-    const {isOpen, onClose, companyId ,user} = props
+    const {isOpen, onClose, companyId ,user, setNotificationStatus} = props
 
     const dispatch = useDispatch()
 
@@ -58,8 +58,24 @@ function UserGroupAssignModal(props) {
         const { is_success, message } = request.data;
 
         if(is_success){
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: 'User assigned successfully',
+                failText: '',
+                text: '',
+                progress: 0,
+            });
             onClose()   
         } else{
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: '',
+                failText: 'Failed to assign user.',
+                text: '',
+                progress: 0,
+            });
             console.log(message)
         }
     }

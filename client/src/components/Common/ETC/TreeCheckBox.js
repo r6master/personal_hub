@@ -116,71 +116,52 @@ export default function GmailTreeView(props) {
         }
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
-            let checkCount 
             result = {
                 ...result,
                 [id] : { ...result[id], isCheck: true }
             }
             const parentList = getParentList(searchList, id);
             // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
-            // console.log('parent list :',parentList)
             if (parentList) {
-               
-                for (let i of parentList) {
-                    const child = i?.children.find(child => {
+                for (let parent of parentList) {
+                    const child = parent?.children.find(child => {
                         return(child.key === id)              
                     })
 
-   
-                    checkCount = (result[i.key] &&(result[i.key].checkCount )) ? result[i.key].checkCount : 0;
-                    // if(checkCount || checkCount === 0){
-                    //     console.log(result[i.key].checkCount)
-                    // }
-
-                    if(child && checkCount === 0 && result[child.key]?.isCheck){
-                        checkCount = 1
+                    // checkCount값 초기화 
+                    // 기존값이 있으면 checkCount = 기존값 
+                    // 기존값이 없으면 checkCount = 0
+                    result = {
+                        ...result,
+                        [parent.key] : {
+                            ...parent,
+                            checkCount : (result[parent.key] &&(result[parent.key].checkCount )) ? result[parent.key].checkCount : 0,
+    
+                        }
                     }
-
-
-                    if(result[i.key] && (result[i.key].checkCount || result[i.key].checkCount === 0) ){
-                        // if(i.key === "NULL"){
-                         
+       
+                    if(result[parent.key] && (result[parent.key].checkCount || result[parent.key].checkCount === 0) ){
+                            // parentNode에 checkCount값이 존재 하고 parent의 직속 child가 isCheck === true라면(grandChild는 포함 x)
+                            //checkCount에 1을 더해준다
                             if(child && result[child.key]?.isCheck){
-                                checkCount = result[i.key].checkCount + 1
+                                result[parent.key].checkCount++
                             }
-                            // result[i.key].children.find(child => {
-                            //     if(child.key === id){
-                            //         checkCount = result[i.key].checkCount + 1
-                            //         return true
-                            //     } 
-                            // })
-                        // } else checkCount = result[i.key].checkCount + 1
                         
                     } 
 
-                    checkCount = checkCount > i.children.length ? i.children.length : checkCount;
-
-                    // let checkCount = (result[i.key] && result[i.key].checkCount) ? result[i.key].checkCount + 1 : 1;
-                    
                     let isIndeterminate = false;
                     let isParentCheck = false;
-                    if ( checkCount !== i.children.length) {
-                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                            console.log('Indeterminate check count :', checkCount)
-                        }
+                    if ( result[parent.key].checkCount !== parent.children.length) {
                         isIndeterminate = true;
                     }
-                    if ( checkCount == i.children.length) {
-                        if(i.key=== 'c9c90dc2-3743-4887-8508-2cc047f7f7ac'){
-                            console.log('ALL check count :', checkCount)
-                        }
+                    if ( result[parent.key].checkCount == parent.children.length) {
                         isParentCheck = true;
                     }
                     result = {
                         ...result,
-                        [i.key] : {
-                            ...i,
-                            checkCount : checkCount,
+                        [parent.key] : {
+                            ...parent,
+                            checkCount : result[parent.key].checkCount,
                             isIndeterminate : isIndeterminate,
                             isCheck: isParentCheck
                         }
@@ -188,7 +169,6 @@ export default function GmailTreeView(props) {
                 }
             }
         }
-        console.log(result,'===')
         setChecked({...values, ...result})
     }, [data, checkedGroup]);
 
@@ -371,7 +351,7 @@ export default function GmailTreeView(props) {
             defaultExpandIcon={<ChevronRightSmallIcon size={16} />}
             defaultEndIcon={<div style={{ width: 16 }} />}
             sx={{ height: '100%', width: '100%', flexGrow: 1, overflowY: 'auto' }}
-            
+            defaultExpanded={['NULL']}
         >
             {data && renderTreeNodes(data)}
         </TreeView>

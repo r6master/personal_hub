@@ -782,7 +782,7 @@ const UserManagement = () => {
                         // onConfirm={handleNotificationOpen}
                         user={user}
                         companyId={user.company_id}
-                        
+                        setNotificationStatus={setNotificationStatus}
                     />
                 )}
                 <Notification
