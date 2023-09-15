@@ -605,7 +605,7 @@ export const resetCompanyModules = () => ({
 export const fetchUserGroup = group_id => async dispatch => {
     dispatch({ type: types.FETCH_USER_GROUP_REQUEST, payload: true });
     const request = await axios.get(
-        `/api/user_group?group_id=${group_id}`,
+        `/api/group_assign_users?group_id=${group_id}`,
         await checkTokenExpire(),
     );
     const { is_success, users, message } = request.data;
