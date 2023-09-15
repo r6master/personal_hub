@@ -61,7 +61,7 @@ function GroupManagementV2(props) {
 
     React.useEffect(()=> {
         // 시스템 어드민 회사목록 불러오면 목록 첫 번째 회사 정보 불러오기 
-        if(companyList[0]){
+        if(isSystemAdmin && companyList[0]){
             dispatch(setCompany(companyList[0].id))
             dispatch(fetchGroupData(companyList[0].id));
             dispatch(setGroupCompanyItem(companyList[0].id))

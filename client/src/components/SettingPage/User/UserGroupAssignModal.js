@@ -28,7 +28,7 @@ function UserGroupAssignModal(props) {
 
     const getUserGroupCompanyGroupData = async()=>{
         const request = await axios.get(
-            `/api/group_user?user_id=${user.id}&company_id=${companyId}`,
+            `/api/user_assign_groups_company?user_id=${user.id}&company_id=${companyId}`,
             await checkTokenExpire(),
         );
 
@@ -61,7 +61,7 @@ function UserGroupAssignModal(props) {
             group_ids : checkedGroupID
         };
 
-        const request = await axios.post('/api/group_user', formData, await checkTokenExpire());
+        const request = await axios.post('/api/user_assign_groups', formData, await checkTokenExpire());
         const { is_success, message } = request.data;
 
         if(is_success){

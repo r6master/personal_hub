@@ -1,10 +1,11 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.93.2';
+const version = '0.94.1';
 const note = `
-As of 09122023
+As of 09152023
 
 Enhancements / Features
--윈도우가 액티브 상태가 아닐때 비디오 정지 기능 추가
+-그룹설정 기능 개선
+-사용자 목록에서 그룹 설정기능 추가
 `
 export const getVersion = () => {
     return version;

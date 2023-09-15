@@ -47,21 +47,33 @@ const query = {
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   delete_user_account: (id) =>
     pool.query('delete from users WHERE id = $1', [id]),
-  create_user_groups: (user_ids, group_id) =>
+  assign_users_to_group: (user_ids, group_id) =>
      pool.query(
       `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
       [user_ids, group_id]
     ),
-   assign_user_groups: (user_id, group_ids) =>
+   assign_groups_to_user: (user_id, group_ids) =>
     pool.query(
      `INSERT INTO user_group (user_id, group_id) SELECT $1, unnest($2::uuid[]) RETURNING id`,
      [user_id, group_ids]
    ),
-  remove_user_from_user_group: (id) =>
+  remove_user_group_by_id: (id) =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 
   remove_user_from_user_group_by_user_id: (user_id) =>
     pool.query('DELETE FROM user_group WHERE user_id = $1', [user_id]),
+
+  remove_user_from_user_group_by_user_ids: (user_ids) =>
+    pool.query(`
+        DELETE FROM user_group 
+        WHERE user_id = ANY($1::uuid[])
+        `, [user_ids]),
+
+  remove_group_from_user_group_by_group_ids: (user_id, group_ids) =>
+  pool.query(`
+      DELETE FROM user_group 
+      WHERE user_id = $1 AND group_id = ANY($1::uuid[])
+      `, [user_id, group_ids]),
 
   set_refresh_token: (email, token) =>
     pool.query(
@@ -2225,16 +2237,16 @@ const query = {
   get_user_by_group_id: (group_id) =>
     pool.query(
       `
-      SELECT UG.id AS group_id, UG.id, US.id as user_id, US.first_name, US.last_name, US.email, US.profile_url,
-      RL.name as role_name
-  FROM user_group AS UG
-  LEFT OUTER JOIN users AS US
-    ON US.id = UG.user_id
-  LEFT OUTER JOIN user_role AS UR
-    ON UR.user_id = US.id
-  LEFT OUTER JOIN role AS RL
-    ON RL.id = UR.role_id
-  WHERE UG.group_id = $1
+        SELECT UG.id AS group_id, UG.id, US.id as user_id, US.first_name, US.last_name, US.email, US.profile_url,
+            RL.name as role_name
+        FROM user_group AS UG
+        LEFT OUTER JOIN users AS US
+            ON US.id = UG.user_id
+        LEFT OUTER JOIN user_role AS UR
+            ON UR.user_id = US.id
+        LEFT OUTER JOIN role AS RL
+            ON RL.id = UR.role_id
+        WHERE UG.group_id = $1
   `,
       [group_id]
     ),
