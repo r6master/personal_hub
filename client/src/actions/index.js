@@ -3,6 +3,7 @@ import axios from 'axios';
 import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
+import { createTreeNodes } from '../utils/createTreeNodes';
 
 export const fetchContents =
     (
@@ -604,7 +605,7 @@ export const resetCompanyModules = () => ({
 export const fetchUserGroup = group_id => async dispatch => {
     dispatch({ type: types.FETCH_USER_GROUP_REQUEST, payload: true });
     const request = await axios.get(
-        `/api/user_group?group_id=${group_id}`,
+        `/api/group_assign_users?group_id=${group_id}`,
         await checkTokenExpire(),
     );
     const { is_success, users, message } = request.data;
@@ -1297,25 +1298,10 @@ export const resetRelatedArc = () => ({
     type: types.RESET_RELATED_ARC,
 });
 
+
+
+
 export const fetchGroupData = id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
 
     dispatch({
         type: types.FETCH_GROUP_DATA_REQUEST,
@@ -1593,24 +1579,6 @@ export const resetGroupSelectKey = () => ({
 });
 
 export const fetchProductData = company_id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
     dispatch({
         type: types.FETCH_PRODUCT_DATA_REQUEST,
         payload: { fetching: true },

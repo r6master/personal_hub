@@ -11,6 +11,7 @@ import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdo
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { handleGroupData } from './utils';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 function GroupManagementV2(props) {
     const companyList = useSelector(state=> state.companies.companies)
@@ -21,6 +22,15 @@ function GroupManagementV2(props) {
     const groupData = useSelector(state => state.groups.tree_data);
     const selectedGroupID = useSelector(state => state.groups.selected_group_item);
     const dispatch = useDispatch()
+
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
 
     React.useEffect(()=>{
         // 시스템 어드민이면 회사목록 불러오기
@@ -51,7 +61,7 @@ function GroupManagementV2(props) {
 
     React.useEffect(()=> {
         // 시스템 어드민 회사목록 불러오면 목록 첫 번째 회사 정보 불러오기 
-        if(companyList[0]){
+        if(isSystemAdmin && companyList[0]){
             dispatch(setCompany(companyList[0].id))
             dispatch(fetchGroupData(companyList[0].id));
             dispatch(setGroupCompanyItem(companyList[0].id))
@@ -76,6 +86,17 @@ function GroupManagementV2(props) {
         dispatch(setCompany(company.id))
     }
 
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
+
     return (
         <div className={styles.GroupManagement}>
             <div className={styles.GroupList}>
@@ -85,7 +106,7 @@ function GroupManagementV2(props) {
                                 isExcludeAll={true}
                             />
                         </div>
-                <GroupList />
+                <GroupList setNotificationStatus={setNotificationStatus}/>
             </div>
             <div className={styles.rightPanel}>
                 <div className={styles.GroupInfo}>
@@ -95,6 +116,16 @@ function GroupManagementV2(props) {
                     <GroupListTabs />
                 </div>
             </div>
+            <InfoNotification
+                    isOpen={notificationStatus.open}
+                    progressValue={notificationStatus.progress}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                    buttonText={'Cancel'}
+                    isSuccess={notificationStatus.success}
+                    successText={notificationStatus.successText}
+                    failText={notificationStatus.failText}
+                />
         </div>
     );
 }

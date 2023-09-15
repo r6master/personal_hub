@@ -9,7 +9,7 @@ import { handleGroupData } from '../utils';
 import GroupModalFrame from './GroupModalFrame';
 
 function AddGroupModal(props) {
-    const {isModalOpen, onClose} = props
+    const {isModalOpen, onClose, setNotificationStatus} = props
     const dispatch = useDispatch()
 
     const groupPath = useSelector
@@ -60,7 +60,7 @@ function AddGroupModal(props) {
             '/api/group',
             {
                 name: values.groupName,
-                description: values.description || null,
+                description: values.groupDescription || null,
                 parent_id: parent_id,
                 level: level,
                 group_company_id: groupCompanyID,
@@ -74,8 +74,25 @@ function AddGroupModal(props) {
             handleGroupData(dispatch,group.id)
             console.log( 'message:', 'Group item has been added' );
             dispatch(fetchGroupData(groupCompanyID));
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: 'Group item has been added',
+                failText: '',
+                text: '',
+                progress: 0,
+            });
+
         } else {
-            console.error({ message: 'Group item cannot be added' });
+            setNotificationStatus({
+                open: true,
+                success: false,
+                successText: '',
+                failText: 'Group item cannot be added',
+                text: '',
+                progress: 0,
+            });
+
         }
         setValues({
             groupName: '',

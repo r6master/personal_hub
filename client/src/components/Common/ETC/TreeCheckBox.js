@@ -103,33 +103,68 @@ export default function GmailTreeView(props) {
 
     // 기존에 체크해야하는 항목이 있다면 
     React.useEffect(() => {
-        if (checkedGroup === undefined || checkedGroup?.length == 0) return;
+        if (checkedGroup === undefined ) return;
+
         let result = {};
+
+        if(checkedGroup?.length === 0){
+            // result = {
+            //     ['NULL'] : {isCheck: false}
+            // }
+            setChecked({...values, ...result})
+
+
+ 
+            return
+        }
         let searchList = getTreeList(data, 0);
         for (let id of checkedGroup) {
             result = {
                 ...result,
-                [id] : { isCheck: true }
+                [id] : { ...result[id], isCheck: true }
             }
             const parentList = getParentList(searchList, id);
             // 자식들이 체크되긴 했지만 모두 체크되어있지 않으면 부모는 isIndeterminate 아이콘을 출력해야하므로 checkCount 계산
             if (parentList) {
-                for (let i of parentList) {
-                    let checkCount = (result[i.key] && result[i.key].checkCount) ? result[i.key].checkCount + 1 : 1;
-                    checkCount = checkCount > i.children.length ? i.children.length : checkCount;
+                for (let parent of parentList) {
+                    const child = parent?.children.find(child => {
+                        return(child.key === id)              
+                    })
+
+                    // checkCount값 초기화 
+                    // 기존값이 있으면 checkCount = 기존값 
+                    // 기존값이 없으면 checkCount = 0
+                    result = {
+                        ...result,
+                        [parent.key] : {
+                            ...parent,
+                            checkCount : (result[parent.key] &&(result[parent.key].checkCount )) ? result[parent.key].checkCount : 0,
+    
+                        }
+                    }
+       
+                    if(result[parent.key] && (result[parent.key].checkCount || result[parent.key].checkCount === 0) ){
+                            // parentNode에 checkCount값이 존재 하고 parent의 직속 child가 isCheck === true라면(grandChild는 포함 x)
+                            //checkCount에 1을 더해준다
+                            if(child && result[child.key]?.isCheck){
+                                result[parent.key].checkCount++
+                            }
+                        
+                    } 
+
                     let isIndeterminate = false;
                     let isParentCheck = false;
-                    if (checkCount !== 0 && checkCount !== i.children.length) {
+                    if ( result[parent.key].checkCount !== parent.children.length) {
                         isIndeterminate = true;
                     }
-                    if (checkCount !== 0 && checkCount == i.children.length) {
+                    if ( result[parent.key].checkCount == parent.children.length) {
                         isParentCheck = true;
                     }
                     result = {
                         ...result,
-                        [i.key] : {
-                            ...i,
-                            checkCount : checkCount,
+                        [parent.key] : {
+                            ...parent,
+                            checkCount : result[parent.key].checkCount,
                             isIndeterminate : isIndeterminate,
                             isCheck: isParentCheck
                         }
@@ -222,6 +257,15 @@ export default function GmailTreeView(props) {
             item.push(key);
         }
         onChange(item);
+
+        // checkCount가 0이고 isCheck가 false면서 result에 남아있는 찌꺼기 데이터 삭제
+        for (const groupKey in result){
+            if (!result[groupKey].isCheck && result[groupKey].checkCount === 0) {
+                delete result[groupKey];
+                continue;
+            }
+        }
+
 
         setChecked(prev => {
             return {
@@ -319,6 +363,7 @@ export default function GmailTreeView(props) {
             defaultExpandIcon={<ChevronRightSmallIcon size={16} />}
             defaultEndIcon={<div style={{ width: 16 }} />}
             sx={{ height: '100%', width: '100%', flexGrow: 1, overflowY: 'auto' }}
+            defaultExpanded={['NULL']}
         >
             {data && renderTreeNodes(data)}
         </TreeView>

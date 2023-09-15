@@ -82,6 +82,8 @@ module.exports = (app) => {
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
+  
+
       const total_count = await query.get_company_user_count(
         company_id,
         status,
@@ -96,6 +98,8 @@ module.exports = (app) => {
         status,
         keyword
       );
+
+   
 
       for (let key in users.rows) {
         users.rows[key].profile_url = await storage.convertResourceAddress(

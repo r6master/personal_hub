@@ -24,6 +24,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import ButtonFrame from './ButtonFrame';
+import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -187,22 +188,7 @@ const ContentUpdateModal = props => {
         }
     };
 
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
 
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-        for (let element of parentGroup) {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        }
-        return result;
-    };
 
     const initData = () => {
         setFileName('');
@@ -291,6 +277,7 @@ const ContentUpdateModal = props => {
             groups: result,
             is_empty_group : result.length === 0 ? true : false,
         })
+        setCheckedGroupID(result)
     }
 
     const getRatio = (width, height, viewWidth, viewHeight) => {

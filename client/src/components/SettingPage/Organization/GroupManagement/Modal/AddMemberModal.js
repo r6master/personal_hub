@@ -72,11 +72,11 @@ function AddMemberModal(props) {
         })
         
         const formData = {
-            member_ids: memberIDs,
+            user_ids: memberIDs,
             group_id: groupID,
         }
 
-        const request = await axios.post('/api/user_group', formData, await checkTokenExpire());
+        const request = await axios.post('/api/group_assign_users', formData, await checkTokenExpire());
 
         const {is_success} = request.data
 

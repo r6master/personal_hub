@@ -1032,6 +1032,7 @@ const PDFViewer = props => {
                 var viewport = pageObject.getViewport({ scale: 2 });
                 const canvas = document.createElement('canvas');
                 canvas.id = 'page-' + content.info.id + '-' + targetPage + '-canvas';
+                canvas.dataset.page= targetPage;
                 const ctx = canvas.getContext('2d');
                 canvas.height = viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                 canvas.width =
@@ -1360,7 +1361,8 @@ const PDFViewer = props => {
             id: e.target.id,
             type: types.ERASER_TOOL,
             attribute: null,
-            data: { page: pageInfo.current.currentPage },
+            data: { page: parseInt(e.target.canvas.lowerCanvasEl.dataset.page,10) },
+            // data: { page: pageInfo.current.currentPage },
         };
         dispatch(removeSpaceContentMarkup({ space_content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);

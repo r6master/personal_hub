@@ -168,7 +168,6 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
     });
 
     if(isCam ){  
-        console.log(window_info)
         if(Object.keys(window_info).length >=2){
             const nonCamWindow =  camWindow === 0 ? 1 : 0;
             windows = {
