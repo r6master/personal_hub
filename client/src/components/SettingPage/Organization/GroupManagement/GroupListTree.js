@@ -3,7 +3,6 @@ import React from 'react';
 import ChevronRight from '../../../Common/Icon/ChevronRight';
 import ChevronDown from '../../../Common/Icon/ChevronDown';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchGroupData, fetchGroupDetailData, fetchGroupHierarchyData, fetchGroupUserData, setGroupCompanyItem, setGroupItem } from '../../../../actions';
 import { handleGroupData } from './utils';
 
 function GroupListTree(props) {

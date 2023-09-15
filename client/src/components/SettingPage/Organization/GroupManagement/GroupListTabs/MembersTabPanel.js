@@ -88,7 +88,7 @@ function MembersTabPanel(props) {
 
     const renderMemberItem = memberInfoArray => {
         if (!memberInfoArray.length || memberInfoArray.length === 0) return null;
-        const MemberItems = memberInfoArray.map(memberInfo => {
+        const memberItems = memberInfoArray.map(memberInfo => {
             const userGroupId = memberInfo.id;
             return (
                 <div key={memberInfo.user_id} className={styles.MemberItem}>
@@ -110,7 +110,7 @@ function MembersTabPanel(props) {
                 </div>
             );
         });
-        return MemberItems;
+        return memberItems;
     };
 
     return (
@@ -141,7 +141,7 @@ function MembersTabPanel(props) {
                     <GroupManagementButton text={'Add Member'} onClick={handleModalOpen} />
                 ) : null}
             </div>
-            <div className={styles.MemberList}>{renderMemberItem(userList)}</div>
+            <div className={styles.TabPanelList}>{renderMemberItem(userList)}</div>
             {isModalOpen ? (
                 <AddMemberModal isModalOpen={isModalOpen} onClose={handleModalClose} />
             ) : null}

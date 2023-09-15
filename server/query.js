@@ -2156,7 +2156,7 @@ const query = {
   get_resource_by_group_id: (group_id) =>
     pool.query(
       `
-    SELECT RS.id, RS.title, CT.name as type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    SELECT RS.id, RS.title, RS.time_created, RS.size, CT.name as type, CONCAT(US.first_name, ' ', US.last_name) AS creator
     FROM resource_group AS RG
     LEFT OUTER JOIN resource AS RS
       ON RS.id = RG.resource_id

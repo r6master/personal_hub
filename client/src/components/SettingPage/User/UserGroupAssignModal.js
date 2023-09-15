@@ -14,12 +14,10 @@ function UserGroupAssignModal(props) {
 
     const dispatch = useDispatch()
 
-    const groupData = useSelector(state=> state.groups.tree_data)
     const currentUser = useSelector(state=> state.current_user.data)
 
     const [checkedGroupID, setCheckedGroupID] = React.useState([])
     const [companyGroupData, setCompanyGroupData] = React.useState(null);
-    const [userAssignedGroups, setUserAssignedGroups] = React.useState([])
 
 
     React.useEffect(()=> {
@@ -40,10 +38,7 @@ function UserGroupAssignModal(props) {
            const companyGroup = createTreeNodes(result.company_groups, null)
 
             setCompanyGroupData(companyGroup);
-            setUserAssignedGroups(result.user_groups.map((group)=> group.group_id));
-            // setUserAssignedGroups(result.user_groups);
-
-            
+            setCheckedGroupID(result.user_groups.map((group)=> group.group_id))
         } else{
             console.log(message)
         }
@@ -96,9 +91,8 @@ function UserGroupAssignModal(props) {
         <>
          
                 <TreeCheckBox data={companyGroupData} 
-                // <TreeCheckBox data={groupData} 
                 onChange={handleChangeSelectTreeItem} 
-                checkedGroup={userAssignedGroups}
+                checkedGroup={checkedGroupID}
                 />
        
         </>
@@ -107,7 +101,6 @@ function UserGroupAssignModal(props) {
 
 
     const renderUserGroupModal = () => {
-        console.log('group data',groupData)
             return  <div className={styles.UserGroupModal}>
             {renderGroupTree}
             </div>

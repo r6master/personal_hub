@@ -277,6 +277,7 @@ const ContentUpdateModal = props => {
             groups: result,
             is_empty_group : result.length === 0 ? true : false,
         })
+        setCheckedGroupID(result)
     }
 
     const getRatio = (width, height, viewWidth, viewHeight) => {

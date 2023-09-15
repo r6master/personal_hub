@@ -108,10 +108,13 @@ export default function GmailTreeView(props) {
         let result = {};
 
         if(checkedGroup?.length === 0){
-            result = {
-                ['NULL'] : {isCheck: false}
-            }
+            // result = {
+            //     ['NULL'] : {isCheck: false}
+            // }
             setChecked({...values, ...result})
+
+
+ 
             return
         }
         let searchList = getTreeList(data, 0);
@@ -176,7 +179,7 @@ export default function GmailTreeView(props) {
         if (e) e.stopPropagation();
         let result = values;
         let isCheck = true;
-        console.log({id})
+
         if (values[id] && values[id].isCheck) {
             isCheck = false;
         }
@@ -254,6 +257,15 @@ export default function GmailTreeView(props) {
             item.push(key);
         }
         onChange(item);
+
+        // checkCount가 0이고 isCheck가 false면서 result에 남아있는 찌꺼기 데이터 삭제
+        for (const groupKey in result){
+            if (!result[groupKey].isCheck && result[groupKey].checkCount === 0) {
+                delete result[groupKey];
+                continue;
+            }
+        }
+
 
         setChecked(prev => {
             return {

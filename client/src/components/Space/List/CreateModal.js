@@ -28,7 +28,7 @@ const CreateModal = props => {
     });
     const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
     const [comboValue, setComboValue] = React.useState();
-
+    const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
     React.useEffect(async () => {
@@ -193,6 +193,7 @@ const CreateModal = props => {
             ...values,
             groups: result,
         });
+        setCheckedGroupID(result)
     };
 
     const customPrivacyLevelSetting = () => {
@@ -219,6 +220,7 @@ const CreateModal = props => {
                                 data={groupsTreeData}
                                 onChange={handleChangeSelectTreeItem}
                                 isCheckSiblingMode={true}
+                                checkedGroup={checkedGroupID}
                             />
                         </div>
                         <label className="Stylized_Caption2 Description">
