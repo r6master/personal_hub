@@ -45,13 +45,7 @@ function UserGroupAssignModal(props) {
     }
 
     const handleChangeSelectTreeItem = (groupIds) =>{
-        let result = [];
-        for(let value of groupIds){
-            let data = currentUser.assigned_groups.find(element=>element.id === value);
-            if (data) result.push(value);
-        }
-
-        setCheckedGroupID(result)
+        setCheckedGroupID(groupIds)
     }
 
     const handleAssignGroups = async() => {

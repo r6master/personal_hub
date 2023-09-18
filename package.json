@@ -22,6 +22,7 @@
     "axios": "^0.27.2",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.1",
+    "caniuse-lite": "^1.0.30001535",
     "clsx": "^1.2.1",
     "cors": "^2.8.5",
     "crypto-js": "^4.1.1",
