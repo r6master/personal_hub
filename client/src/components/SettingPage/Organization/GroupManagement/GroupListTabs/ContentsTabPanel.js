@@ -81,7 +81,13 @@ function ContentsTabPanel(props) {
     const renderContentItem = contentInfoArray => {
         if (!contentInfoArray.length || contentInfoArray.length === 0) return null;
         const contentItem = contentInfoArray.map(contentInfo => {
-            let size = formatDiskSize(contentInfo.size, 1);
+            let size;
+            if(contentInfo.size) {
+                size = formatDiskSize(contentInfo.size, 1);
+            } else {
+                size = 'N/A';
+            }
+             
             return (
                 <div key={contentInfo.id} className={`${styles.ContentItem} Body1`}>
                     <div className={`${styles.col1} ${styles.ContentName}`}>
@@ -92,7 +98,7 @@ function ContentsTabPanel(props) {
                         <span>{size}</span>
                     </div>
                     <div className={styles.col3}>
-                        <span>{contentInfo.creator}</span>
+                        <span>{contentInfo.first_name+' '+contentInfo.last_name}</span>
                     </div>
                     <div className={styles.col4}>
                         <span>{getLocalTime(contentInfo.time_created).daysAgo}</span>

@@ -2168,18 +2168,27 @@ const query = {
   get_resource_by_group_id: (group_id) =>
     pool.query(
       `
-    SELECT RS.id, RS.title, RS.time_created, RS.size, CT.name as type, CONCAT(US.first_name, ' ', US.last_name) AS creator
-    FROM resource_group AS RG
-    LEFT OUTER JOIN resource AS RS
-      ON RS.id = RG.resource_id
-    LEFT OUTER JOIN users AS US
-      ON US.id = RS.updator_id
-      LEFT OUTER JOIN (
-        SELECT id, name
-        FROM content_type
-      ) AS CT
-    ON RS.type = CT.id
-    WHERE RG.group_id = $1;
+    SELECT RESOURCE_LIST.id, RESOURCE_LIST.title, RESOURCE_LIST.time_created, RESOURCE_LIST.size,
+    CT.name AS type, US.first_name, US.last_name, US.profile_url, US.email
+    FROM (
+        SELECT RG.resource_id AS id, RS.type AS type_id, RS.title, RS.time_created, RS.size, RS.updator_id AS user_id
+        FROM resource_group AS RG
+        JOIN resource AS RS
+            ON RS.id = RG.resource_id
+        WHERE RG.group_id = $1
+        
+        UNION
+        
+        SELECT RG.resource_id AS id, BC.type AS type_id, BC.title, BC.time_created, null AS size, BC.creator_id AS user_id
+        FROM resource_group AS RG
+        JOIN bundle_content AS BC
+            ON BC.id = RG.resource_id
+        WHERE RG.group_id = $1
+    ) AS RESOURCE_LIST
+    JOIN users AS US
+        ON US.id = RESOURCE_LIST.user_id
+    JOIN content_type AS CT
+        ON CT.id = RESOURCE_LIST.type_id;
   `,
       [group_id]
     ),
