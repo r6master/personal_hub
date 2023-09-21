@@ -44,7 +44,8 @@ import {
     WINDOW_ACTIVATE,
     WINDOW_REMOVE,
     WINDOW_CONTENT_REMOVE,
-    SET_SCREEN_LOADING_STATUS
+    SET_SCREEN_LOADING_STATUS,
+    SET_SPACE_LOCAL_DEVICE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -66,8 +67,16 @@ const INITIAL_STATE = {
     active_content: null,
     attendees: {},
     local_device: {
-        mic: {}, // object
-        cam: {}, // object
+        selected_cam:{
+            deviceId:'',
+            label:''
+        },
+        selected_mic:{
+            deviceId:'',
+            label:''
+        },
+        mic: [], // array
+        cam: [], // array
         speaker: true, // bool
     },
     contents: [
@@ -219,7 +228,49 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_LOCAL_DEVICE: {
             let device = state.local_device;
-            device.speaker = payload;
+
+            switch (payload.deviceType) {
+                case 'cam':
+                    device.cam = payload.data;
+                  break;
+                case 'mic':
+                    device.mic = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
+              
+            // device.speaker = payload.data;
+            return {
+                ...state,
+                local_device: device,
+            };
+        }
+
+        case SET_SPACE_LOCAL_DEVICE: {
+            let device = state.local_device;
+
+            switch (payload.deviceType) {
+                case 'cam':
+                    device.selected_cam.deviceId = payload.data.deviceId;
+                    device.selected_cam.label = payload.data.label;
+                  break;
+                case 'mic':
+                    device.selected_mic.deviceId = payload.data.deviceId;
+                    device.selected_mic.label = payload.data.label;
+                  break;
+                case 'speaker':
+                    device.speaker = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
             return {
                 ...state,
                 local_device: device,

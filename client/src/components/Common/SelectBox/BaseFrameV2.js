@@ -5,7 +5,7 @@ import OptionDropDown from '../ETC/OptionDropDown';
 import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled, width } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -76,7 +76,7 @@ const BaseFrame = props => {
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (
-                    <StyledTooltipItem value={item[i].name} className="Body1 SelectBoxItem " />
+                    <StyledTooltipItem value={item[i].name} className="Body1 SelectBoxItem " width={(width-20) + 'px' }/>
                 ),
                 onClick: () => handleClick(item[i]),
             });
@@ -113,7 +113,8 @@ const BaseFrame = props => {
                     closeMoreOptions={handleClose}
                     anchorEl={anchorEl}
                     childNodes={renderOptions()}
-                    width="139px"
+                    width={width +'px'}
+                    // width="139px"
                     margin="8px 0px 0px 0px"
                     horizontalBoxPosition="left"
                 />

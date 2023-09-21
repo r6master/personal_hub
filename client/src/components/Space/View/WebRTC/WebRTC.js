@@ -15,8 +15,9 @@ import {
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
-import { updateSpaceAgoraUser } from '../../../../actions';
+import { updateSpaceAgoraUser, updateSpaceLocalDevice } from '../../../../actions';
 import * as logger from '../../../../utils/logger';
+import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
     const {
@@ -26,10 +27,12 @@ const WebRTC = props => {
         isShareVideoStream,
         isComponentReset,
         isSound,
+        selectedVideoDevice
     } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const storeAgoraUser = useSelector(state => state.space.agora.users);
+    const selectedCamId = useSelector(state => state.space.local_device.selected_cam.deviceId)
     const history = createBrowserHistory();
     const dispatch = useDispatch();
     const localTracks = React.useRef({
@@ -40,6 +43,7 @@ const WebRTC = props => {
     const ref = React.useRef();
     const agoraUid = React.useRef();
     const agoraUsers = React.useRef({});
+    const videoTrack = React.useRef({});
     const [agoraUser, setAgoraUser] = React.useState({});
     const [trackHistory, setTrackHistory] = React.useState({});
 
@@ -54,6 +58,12 @@ const WebRTC = props => {
         facingMode: 'environment',
         optimizationMode: 'detail'
     }
+
+    React.useEffect(async()=> {
+        const devicesList = await getDevicesList();
+
+        dispatch(updateSpaceLocalDevice({deviceType:'cam', data:devicesList.camList}));
+    },[])
 
     React.useEffect(async () => {
         try {
@@ -77,11 +87,11 @@ const WebRTC = props => {
             for (let key of Object.keys(storeAgoraUser)) {
                 if (
                     agoraUser[storeAgoraUser[key].uid] &&
-                    agoraUser[storeAgoraUser[key].uid].videoTrack
+                    (agoraUser[storeAgoraUser[key].uid].videoTrack || agoraUser[storeAgoraUser[key].uid].videoTrack === null)
                 ) {
                     dispatch(
                         updateSpaceAgoraUser({
-                            [key]: { videoTrack: agoraUser[storeAgoraUser[key].uid].videoTrack },
+                            [key]: { videoTrack: agoraUser[storeAgoraUser[key].uid].videoTrack, videoLabel:agoraUser[storeAgoraUser[key].uid].videoLabel},
                         }),
                     );
                 }
@@ -210,6 +220,8 @@ const WebRTC = props => {
     }, [history]);
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
+        const devicesList = await getDevicesList('mic');
+        dispatch(updateSpaceLocalDevice({deviceType:'mic', data:devicesList.micList}));
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
             localTracks.current.audioTrack.setDevice(changedDevice.device.deviceId);
@@ -223,6 +235,10 @@ const WebRTC = props => {
         logger.debug(`MicrophoneChanged to ${changedDevice.state}`, true);
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
+        const devicesList = await getDevicesList('cam');
+        dispatch(updateSpaceLocalDevice({deviceType:'cam', data:devicesList.camList}));
+
+        if(!localTracks.current.videoTrack)return
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
             localTracks.current.videoTrack.setDevice(changedDevice.device.deviceId);
@@ -278,6 +294,7 @@ const WebRTC = props => {
 
     React.useEffect(async () => {
         try {
+            let videoLabel
             if (isShareVideoStream) {
                 const uid = agoraUid.current;
                 if (isMobile) {
@@ -286,11 +303,33 @@ const WebRTC = props => {
                         localTracks.current.videoTrack.stop();
                         await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                     }
-                    localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
+
+                    var constraints = window.constraints = { audio: true, video: {deviceId:selectedCamId}};
+                    // A method to request media stream object.
+                    await navigator.mediaDevices.getUserMedia(constraints)
+                    .then(function(stream) {
+                      // Get all the available video tracks.
+                      var videoTracks = stream.getVideoTracks();
+                      videoLabel = videoTracks[0].label
+                      console.log('Using video device: ' + videoTracks[0].label);
+                      // Create a custom video track.
+                      localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                        mediaStreamTrack: videoTracks[0],
+                        });
+                    })
+                    .catch(function(error) {
+                    console.log(error);
+                    });
+
+                    // localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
                     await agoraEngine.current?.publish(localTracks.current.videoTrack);
                     setAgoraUser({
-                        [uid]: { videoTrack: localTracks.current.videoTrack },
+                        [uid]: { videoTrack: localTracks.current.videoTrack , videoLabel: videoLabel},
                     });
+
+
+                    if(storeAgoraUser[currentUserID]?.videoTrack)return
+                    // if(windowInfo.contents[0])return
 
                     notifyOpenCam(windowInfo.active_window, {
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -329,7 +368,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [isShareVideoStream]);
+    }, [isShareVideoStream, selectedCamId]);
 
     React.useEffect(async () => {
         const contents = space.contents.filter(

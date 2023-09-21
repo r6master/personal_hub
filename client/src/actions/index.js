@@ -1941,6 +1941,10 @@ export const updateSpaceLocalDevice = value => ({
     type: types.UPDATE_SPACE_LOCAL_DEVICE,
     payload: value,
 });
+export const setSpaceLocalDevice = value => ({
+    type: types.SET_SPACE_LOCAL_DEVICE,
+    payload: value,
+});
 
 export const removeSpaceUser = user_id => ({
     type: types.REMOVE_SPACE_USER,

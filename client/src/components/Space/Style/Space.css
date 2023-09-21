@@ -498,7 +498,7 @@ div:has(.SpaceContainer) {
     color: #4c4c4c;
 }
 
-.TopBarContainer .RightContainer .SoundContainer {
+.TopBarContainer .RightContainer .SettingContainer {
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
@@ -508,11 +508,37 @@ div:has(.SpaceContainer) {
     margin-right: 40px;
 }
 
-.TopBarContainer .RightContainer .SoundContainer .SoundIcon {
+.TopBarContainer .RightContainer .SettingContainer .SoundIcon {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px 12px;
+}
+
+.SpaceSettingButton{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    background-color: #e6e6e6
+}
+
+.SpaceSettingButtonDisabled{
+    background-color: #F7D1D9;
+}
+
+.SpaceSettingButton:hover{
+    background-color: #CCCBCB;
+}
+
+.SpaceSettingButtonDisabled:hover{
+    background-color: #FFB8C7;
 }
 
 .TopBarContainer .RightContainer .ExitContainer {
@@ -525,7 +551,7 @@ div:has(.SpaceContainer) {
         margin-right: 24px;
     }
 
-    .TopBarContainer .RightContainer .SoundContainer {
+    .TopBarContainer .RightContainer .SettingContainer {
         margin-right: 24px;
     }
 

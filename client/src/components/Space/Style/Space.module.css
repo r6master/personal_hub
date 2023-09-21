@@ -1,0 +1,4 @@
+.InputSettingsContent{
+    display: flex;
+    flex-direction: column;
+}
