@@ -11,11 +11,15 @@ import {
     notifyOpenCam,
     notifyAgoraJoin,
     socketDisconnect,
-    notifyAgoraLeft
+    notifyAgoraLeft,
 } from '../../socket';
 import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
-import { updateSpaceAgoraUser, updateSpaceLocalDevice } from '../../../../actions';
+import {
+    setSpaceLocalDevice,
+    updateSpaceAgoraUser,
+    updateSpaceLocalDevice,
+} from '../../../../actions';
 import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
@@ -27,12 +31,12 @@ const WebRTC = props => {
         isShareVideoStream,
         isComponentReset,
         isSound,
-        selectedVideoDevice
     } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const storeAgoraUser = useSelector(state => state.space.agora.users);
-    const selectedCamId = useSelector(state => state.space.local_device.selected_cam.deviceId)
+    const selectedCam = useSelector(state => state.space.local_device.selected_cam);
+    const selectedMicId = useSelector(state => state.space.local_device.selected_mic.deviceId);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
     const localTracks = React.useRef({
@@ -47,23 +51,31 @@ const WebRTC = props => {
     const [agoraUser, setAgoraUser] = React.useState({});
     const [trackHistory, setTrackHistory] = React.useState({});
 
-    const videoTrackConfig =  {
-        encoderConfig : {
+    const videoTrackConfig = {
+        encoderConfig: {
             width: 1280,
             // Specify a value range and an ideal value
             height: { ideal: 720, min: 600, max: 750 },
             frameRate: 15,
-            bitrateMin: 910, bitrateMax: 1130
+            bitrateMin: 910,
+            bitrateMax: 1130,
         },
         facingMode: 'environment',
-        optimizationMode: 'detail'
-    }
+        optimizationMode: 'detail',
+    };
 
-    React.useEffect(async()=> {
+    React.useEffect(async () => {
         const devicesList = await getDevicesList();
 
-        dispatch(updateSpaceLocalDevice({deviceType:'cam', data:devicesList.camList}));
-    },[])
+        dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
+        dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
+    }, []);
+
+    React.useEffect(async () => {
+        if (localTracks.current.audioTrack && selectedMicId) {
+            localTracks.current.audioTrack.setDevice(selectedMicId);
+        }
+    }, [selectedMicId]);
 
     React.useEffect(async () => {
         try {
@@ -87,11 +99,15 @@ const WebRTC = props => {
             for (let key of Object.keys(storeAgoraUser)) {
                 if (
                     agoraUser[storeAgoraUser[key].uid] &&
-                    (agoraUser[storeAgoraUser[key].uid].videoTrack || agoraUser[storeAgoraUser[key].uid].videoTrack === null)
+                    (agoraUser[storeAgoraUser[key].uid].videoTrack ||
+                        agoraUser[storeAgoraUser[key].uid].videoTrack === null)
                 ) {
                     dispatch(
                         updateSpaceAgoraUser({
-                            [key]: { videoTrack: agoraUser[storeAgoraUser[key].uid].videoTrack, videoLabel:agoraUser[storeAgoraUser[key].uid].videoLabel},
+                            [key]: {
+                                videoTrack: agoraUser[storeAgoraUser[key].uid].videoTrack,
+                                videoLabel: agoraUser[storeAgoraUser[key].uid].videoLabel,
+                            },
                         }),
                     );
                 }
@@ -210,7 +226,7 @@ const WebRTC = props => {
                     if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
                         agoraEngine.current.stopProxyServer();
                     }
-                    
+
                     notifyAgoraLeft();
                 }
             });
@@ -221,7 +237,7 @@ const WebRTC = props => {
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
         const devicesList = await getDevicesList('mic');
-        dispatch(updateSpaceLocalDevice({deviceType:'mic', data:devicesList.micList}));
+        dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
             localTracks.current.audioTrack.setDevice(changedDevice.device.deviceId);
@@ -236,9 +252,9 @@ const WebRTC = props => {
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
         const devicesList = await getDevicesList('cam');
-        dispatch(updateSpaceLocalDevice({deviceType:'cam', data:devicesList.camList}));
+        dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
 
-        if(!localTracks.current.videoTrack)return
+        if (!localTracks.current.videoTrack) return;
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
             localTracks.current.videoTrack.setDevice(changedDevice.device.deviceId);
@@ -262,7 +278,7 @@ const WebRTC = props => {
             localTracks.current.audioTrack.stop();
         }
         localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack({
-            optimizationMode: "detail",
+            optimizationMode: 'detail',
         });
     };
 
@@ -294,7 +310,7 @@ const WebRTC = props => {
 
     React.useEffect(async () => {
         try {
-            let videoLabel
+            let videoLabel;
             if (isShareVideoStream) {
                 const uid = agoraUid.current;
                 if (isMobile) {
@@ -304,32 +320,49 @@ const WebRTC = props => {
                         await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                     }
 
-                    var constraints = window.constraints = { audio: true, video: {deviceId:selectedCamId}};
-                    // A method to request media stream object.
-                    await navigator.mediaDevices.getUserMedia(constraints)
-                    .then(function(stream) {
-                      // Get all the available video tracks.
-                      var videoTracks = stream.getVideoTracks();
-                      videoLabel = videoTracks[0].label
-                      console.log('Using video device: ' + videoTracks[0].label);
-                      // Create a custom video track.
-                      localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                        mediaStreamTrack: videoTracks[0],
-                        });
-                    })
-                    .catch(function(error) {
-                    console.log(error);
+                    const constraints = (window.constraints = {
+                        audio: true,
+                        video: { deviceId: selectedCam.deviceId },
                     });
+                    // A method to request media stream object.
+                    await navigator.mediaDevices
+                        .getUserMedia(constraints)
+                        .then(function (stream) {
+                            // Get all the available video tracks.
+                            const videoTracks = stream.getVideoTracks();
+                            videoLabel = videoTracks[0].label;
+                            console.log('Using video device: ' + videoTracks[0].label);
+                            // Create a custom video track.
+                            localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                                mediaStreamTrack: videoTracks[0],
+                            });
+
+                            // 처음 선택된 cam device label 정보 초기화
+                            if (!selectedCam.label) {
+                                dispatch(
+                                    setSpaceLocalDevice({
+                                        deviceType: 'cam',
+                                        data: { label: videoTracks[0].label },
+                                    }),
+                                );
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        });
 
                     // localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
                     await agoraEngine.current?.publish(localTracks.current.videoTrack);
                     setAgoraUser({
-                        [uid]: { videoTrack: localTracks.current.videoTrack , videoLabel: videoLabel},
+                        [uid]: {
+                            videoTrack: localTracks.current.videoTrack,
+                            videoLabel: videoLabel,
+                        },
                     });
 
-
-                    if(storeAgoraUser[currentUserID]?.videoTrack)return
-                    // if(windowInfo.contents[0])return
+                    // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
+                    // videoTrack만 바꿔주고 openCam은 하지 않는다.
+                    if (storeAgoraUser[currentUserID]?.videoTrack) return;
 
                     notifyOpenCam(windowInfo.active_window, {
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -368,7 +401,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [isShareVideoStream, selectedCamId]);
+    }, [isShareVideoStream, selectedCam]);
 
     React.useEffect(async () => {
         const contents = space.contents.filter(
@@ -402,7 +435,7 @@ const WebRTC = props => {
         }
     };
 
-    const initWebRTC = async() => {
+    const initWebRTC = async () => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
@@ -453,7 +486,10 @@ const WebRTC = props => {
 
             agoraEngine.current.on('network-quality', quality => {
                 if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
-                    logger.debug(`bad network-quality(excellent *1<---->5* poor) up:${quality.uplinkNetworkQuality}-down${quality.downlinkNetworkQuality}`, true);
+                    logger.debug(
+                        `bad network-quality(excellent *1<---->5* poor) up:${quality.uplinkNetworkQuality}-down${quality.downlinkNetworkQuality}`,
+                        true,
+                    );
                 }
             });
 
@@ -513,9 +549,9 @@ const WebRTC = props => {
                 console.error(e.message);
             }
         }
-    }
+    };
 
-    const joinWebRTC = async() => {
+    const joinWebRTC = async () => {
         try {
             const agoraAppid = decrypt(space.agora.agora_appid);
             const agoraChannelName = space.agora.agora_channel_name;
@@ -524,6 +560,13 @@ const WebRTC = props => {
 
             await getAudio();
 
+            // mic초기화 할 때 mic label 정보 저장
+            dispatch(
+                setSpaceLocalDevice({
+                    deviceType: 'mic',
+                    data: { label: localTracks.current.audioTrack._deviceName },
+                }),
+            );
             const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
             notifyAgoraJoin({
                 [currentUserID]: {
@@ -538,7 +581,7 @@ const WebRTC = props => {
                 console.error(e.message);
             }
         }
-    }
+    };
 
     return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };

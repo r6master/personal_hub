@@ -12,6 +12,7 @@ function InputSettingModal({isOpen, onClose, onCameraSelect}) {
     const localDevice = useSelector(state => state.space.local_device);
     const currentUserId = useSelector(state =>state.current_user.data.id)
     const selectedCamLabel = useSelector(state => state.space.local_device.selected_cam.label)
+    const selectedMicLabel = useSelector(state => state.space.local_device.selected_mic.label)
 
     const [camDevices, setCamDevices] = React.useState([]);
     const [micDevices, setMicDevices] = React.useState([]);
@@ -38,9 +39,13 @@ function InputSettingModal({isOpen, onClose, onCameraSelect}) {
 
 
 
-   const handleChangeVideoSource = (element) =>{
+   const handleChangeCamSource = (element) =>{
     dispatch(setSpaceLocalDevice({deviceType:'cam', data:{deviceId:element.type, label:element.name}}));
-    //    onCameraSelect(element.type);
+    
+   }
+   const handleChangeMicSource = (element) =>{
+    dispatch(setSpaceLocalDevice({deviceType:'mic', data:{deviceId:element.type, label:element.name}}));
+    
    }
    
 
@@ -53,17 +58,17 @@ function InputSettingModal({isOpen, onClose, onCameraSelect}) {
                             title={selectedCamLabel ? selectedCamLabel : 'Camera'}
                             item={camDevices}
                             width={'300'}
-                            onChange={handleChangeVideoSource}
+                            onChange={handleChangeCamSource}
                         />
             </div>
                    <div >
                 <label>Microphone </label>
                 <SelectBoxFrame
                             isHideAll={true}
-                            title={'Microphone'}
+                            title={selectedMicLabel ? selectedMicLabel : 'Microphone'}
                             item={micDevices}
                             width={'300'}
-                            onChange={handleChangeVideoSource}
+                            onChange={handleChangeMicSource}
                         />
             </div>
         </div>
@@ -80,7 +85,7 @@ function InputSettingModal({isOpen, onClose, onCameraSelect}) {
         contents={content}
         action={null}
         width={'400px'}
-        // height={'auto'}
+        height={'300px'}
     />
     );
 }
