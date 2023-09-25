@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
-import '../../Style/Space.css';
-import ContentsSearchModal from '../Contents/ContentsSearchModal';
+import '../Style/Space.css';
+import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 
 import {
     subscribeHubSocket,
@@ -13,18 +13,18 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
-} from '../../socket';
-import Chat from '../Chat/Chat';
-import Notes from '../Note';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
-import WebRTC from '../WebRTC/WebRTC';
-import * as types from '../../type';
-import NoteIcon from '../../../Common/Icon/NoteIcon';
-import QuickCaptureIcon from '../../../Common/Icon/QuickCapture';
-import ChatIcon from '../../../Common/Icon/Chat';
-import FollowIcon from '../../../Common/Icon/Follow';
-import SideToolButton from '../SideToolButton';
-import Bookmark from '../../../Common/Icon/Bookmark';
+} from '../socket';
+import Chat from '../View/Chat/Chat';
+import Notes from '../View/Note';
+import InfoNotification from '../../Common/ETC/InfoNotification';
+import WebRTC from '../View/WebRTC/WebRTC';
+import * as types from '../type';
+import NoteIcon from '../../Common/Icon/NoteIcon';
+import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
+import ChatIcon from '../../Common/Icon/Chat';
+import FollowIcon from '../../Common/Icon/Follow';
+import SideToolButton from '../View/SideToolButton';
+import Bookmark from '../../Common/Icon/Bookmark';
 import {
     resetSpace,
     resetSpaceActivatedContent,
@@ -34,9 +34,9 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceLocalDevice,
-} from '../../../../actions';
-import RenderingViewer from '../Viewer/RenderingViewer';
-import SpaceHeader from './Header/SpaceHeader';
+} from '../../../actions';
+import RenderingViewer from '../View/Viewer/RenderingViewer';
+import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
 
 const Space = props => {

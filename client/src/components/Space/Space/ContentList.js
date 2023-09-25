@@ -1,12 +1,13 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledToolTip } from '../../../Common/Style/CommonComponentStyle';
-import CloudIcon from '../../../Common/Icon/Cloud';
-import ScreenShare from '../../../Common/Icon/ScreenShare';
-import { resetSpaceSelectedNote } from '../../../../actions';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
+import CloudIcon from '../../Common/Icon/Cloud';
+import ScreenShare from '../../Common/Icon/ScreenShare';
+// import { resetSpaceSelectedNote } from '../../../../actions';
 import { isMobile } from 'react-device-detect';
-import Cam from '../../../Common/Icon/Cam';
-import ContentListItem from '../Contents/ContentListItem';
+import Cam from '../../Common/Icon/Cam';
+import ContentListItem from '../View/Contents/ContentListItem';
+import { resetSpaceSelectedNote } from '../../../actions';
 function ContentList({isContentList, isVideoChapterOpen , onOpenScreenShare, onClickOpenContentButton, isSplitView}) {
     const dispatch = useDispatch();
 

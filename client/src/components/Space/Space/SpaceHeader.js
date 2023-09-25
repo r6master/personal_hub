@@ -1,21 +1,24 @@
 import React from 'react';
-import { StyledToolTip } from '../../../../Common/Style/CommonComponentStyle';
+import styles from '../Style/Space.module.css';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import { useDispatch, useSelector } from 'react-redux';
-import SpeakerDisabled from '../../../../Common/Icon/SpeakerDisabled';
-import Speaker2 from '../../../../Common/Icon/Speaker2';
-import Microphone from '../../../../Common/Icon/Microphone';
-import MicrophoneDisabled from '../../../../Common/Icon/MicrophoneDisabled';
-import MoreOptionDropDown from '../../../../Common/ETC/MoreOptionDropDown';
-import Leave from '../../../../Common/Button/Leave';
-import StyledTooltipItem from '../../../../Common/ETC/StyledTooltipItem';
-import SidebarRightIcon from '../../../../Common/Icon/SidebarRightArrow';
-import SidebarLeftIcon from '../../../../Common/Icon/SidebarLeftArrow';
-import ChevronRightIcon from '../../../../Common/Icon/ChevronRight';
-import { setSpaceLocalDevice, updateSpaceUser } from '../../../../../actions';
-import UserAvatar from '../../../../Common/ETC/UserAvatar';
-import AttendeesModal from '../../AttendeesModal';
-import InputSettingModal from '../../InputSettingModal';
-import MessageBox from '../../../../Common/Modal/MessageBox';
+import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import Leave from '../../Common/Button/Leave';
+import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
+import { setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
+import UserAvatar from '../../Common/ETC/UserAvatar';
+import AttendeesModal from '../View/AttendeesModal';
+import InputSettingModal from '../View/InputSettingModal';
+import MessageBox from '../../Common/Modal/MessageBox';
+import FileOpenIcon from '@mui/icons-material/FileOpen';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
+import SpeakerDisabled from '../../Common/Icon/SpeakerDisabled';
+import Speaker2 from '../../Common/Icon/Speaker2';
+import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
+import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
+import ChevronRightIcon from '../../Common/Icon/ChevronRight';
+import Microphone from '../../Common/Icon/Microphone';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -29,7 +32,7 @@ function SpaceHeader({
     isMute,
     isSplitView,
     isContentList,
-    isEndSpace
+    isEndSpace,
 }) {
     const dispatch = useDispatch();
 
@@ -40,6 +43,26 @@ function SpaceHeader({
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
     const [isExit, setIsExit] = React.useState(false);
+    const [isContentOptions, setIsContentOptions] = React.useState(false);
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [openTooltip, setOpenTooltip] = React.useState(false);
+
+    const handleOpenTooltip = () => {
+        if (!anchorEl) {
+            setOpenTooltip(true);
+        }
+    };
+
+    const handleContentOptionsClick = e => {
+        setIsContentOptions(!isContentOptions);
+        setAnchorEl(e.currentTarget);
+        setOpenTooltip(false);
+    };
+
+    const handleContentOptionsClose = () => {
+        setIsContentOptions(false);
+        setAnchorEl(null);
+    };
 
     const handleMicButtonClick = value => {
         let attendees = space.attendees;
@@ -62,6 +85,29 @@ function SpaceHeader({
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
+    };
+
+    const renderContentOptions = () => {
+        let result = [];
+        result.push(
+            {
+                title: <span className="Body1">Cloud</span>,
+                // onClick: handleInputSettingsModalOpen,
+            },
+            {
+                title: <span className="Body1">Local</span>,
+                // onClick: handleInputSettingsModalOpen,
+            },
+            {
+                title: <span className="Body1">Cam</span>,
+                // onClick: handleInputSettingsModalOpen,
+            },
+            {
+                title: <span className="Body1">Screen Share</span>,
+                // onClick: handleInputSettingsModalOpen,
+            },
+        );
+        return result;
     };
 
     const renderMoreOption = () => {
@@ -113,7 +159,7 @@ function SpaceHeader({
                     result.push(
                         <div key={ncUser[i].id}>
                             <StyledToolTip title={userTitle} arrow>
-                                <div className="CountAvatar">
+                                <div className={styles.CountAvatar}>
                                     <label className="Body1">
                                         +{ncUser.length - (ncUserLimit - 1)}
                                     </label>
@@ -152,7 +198,7 @@ function SpaceHeader({
     };
 
     const renderExitMessageBox = () => {
-        if(!isExit && !isEndSpace)return
+        if (!isExit && !isEndSpace) return;
         if (isExit) {
             //control이 있는 상태에서는 End Space 메시지 박스 출력
             if (space.controller === currentUser.data.id) {
@@ -170,7 +216,7 @@ function SpaceHeader({
                     />
                 );
             }
-            
+
             // control이 없는 상태에서는 Leave Space 메시지 박스 출력
             return (
                 <MessageBox
@@ -195,17 +241,16 @@ function SpaceHeader({
                 />
             );
         }
-    
     };
-
-  
 
     return (
         <div className="TopBarContainer">
-            <div className="LeftContainer">
+            <div className={styles.ContentControl}>
                 <StyledToolTip title="Content List" arrow>
                     <button
-                        className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
+                        className={
+                            styles.SideButton + ' ' + (isContentList ? styles.SideButtonOn : '')
+                        }
                         onClick={onContentListOpen}
                         disabled={isSplitView && space.controller !== currentUser.data.id}
                     >
@@ -216,15 +261,49 @@ function SpaceHeader({
                         )}
                     </button>
                 </StyledToolTip>
-
-                <div className="SpaceInfoBox">
+                <StyledToolTip
+                    title="Content"
+                    arrow
+                    open={openTooltip}
+                    onOpen={handleOpenTooltip}
+                    onClose={() => setOpenTooltip(false)}
+                >
+                    <div className="ContentOption" onClick={e => e.stopPropagation()}>
+                        <button
+                            onClick={e => {
+                                handleContentOptionsClick(e);
+                            }}
+                        >
+                            <FileOpenIcon />
+                        </button>
+                        <OptionDropDown
+                            isMoreOptions={isContentOptions}
+                            closeMoreOptions={handleContentOptionsClose}
+                            childNodes={renderContentOptions()}
+                            anchorEl={anchorEl}
+                            horizontalBoxPosition="left"
+                        />
+                    </div>
+                </StyledToolTip>
+                <StyledToolTip title="Control" arrow>
+                    <button
+                        className={styles.SpaceControlButton}
+                        onClick={onTakeControl}
+                        disabled={space.controller === currentUser.data.id}
+                    >
+                        <span className="ButtonText2">Control</span>
+                    </button>
+                </StyledToolTip>
+            </div>
+            <div className="SpaceInfo">
+                <div className={styles.SpaceInfoBox}>
                     <StyledTooltipItem
                         value={space.info.title}
-                        className="ButtonText1 SpaceTitle "
+                        className={`ButtonText1 ${styles.SpaceTitle} `}
                     />
                     <StyledToolTip title={'Participants'} arrow>
                         <button
-                            className="Body2 AttendeesButton"
+                            className={`Body2 ${styles.AttendeesButton}`}
                             onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                         >
                             {space.attendees &&
@@ -236,65 +315,57 @@ function SpaceHeader({
                     </StyledToolTip>
                 </div>
             </div>
-            <div className="RightContainer">
-                <StyledToolTip title="Control" arrow>
+
+            <div className="Attendees">
+                <div className={styles.AvatarList}>{space && renderAvatar(space)}</div>
+            </div>
+            <div className={styles.SpaceControl}>
+                <StyledToolTip title="Speaker" arrow>
                     <button
-                        className="SpaceControlButton"
-                        onClick={onTakeControl}
-                        disabled={space.controller === currentUser.data.id}
+                        className={`SpaceSettingButton ${
+                            isSound ? '' : 'SpaceSettingButtonDisabled'
+                        }`}
+                        onClick={() => {
+                            dispatch(
+                                setSpaceLocalDevice({ deviceType: 'speaker', data: !isSound }),
+                            );
+                            onClickSpeakerButton(!isSound);
+                        }}
                     >
-                        <span className="ButtonText2">Control</span>
+                        <span className={styles.SoundIcon}>
+                            {isSound ? (
+                                <Speaker2 color="#4c4c4c" size={24} />
+                            ) : (
+                                <SpeakerDisabled color="#ea3423" size={24} />
+                            )}
+                        </span>
                     </button>
                 </StyledToolTip>
-
-                <div className="AvatarList">{space && renderAvatar(space)}</div>
-                <div className="SettingContainer">
-                    <StyledToolTip title="Speaker" arrow>
-                        <button
-                            className={`SpaceSettingButton ${
-                                isSound ? '' : 'SpaceSettingButtonDisabled'
-                            }`}
-                            onClick={() => {
-                                dispatch(
-                                    setSpaceLocalDevice({ deviceType: 'speaker', data: !isSound }),
-                                );
-                                onClickSpeakerButton(!isSound);
-                            }}
-                        >
-                            <span className="SoundIcon">
-                                {isSound ? (
-                                    <Speaker2 color="#4c4c4c" size={24} />
-                                ) : (
-                                    <SpeakerDisabled color="#ea3423" size={24} />
-                                )}
-                            </span>
-                        </button>
-                    </StyledToolTip>
-                    <StyledToolTip title="Mic" arrow>
-                        <button
-                            className={`SpaceSettingButton ${
-                                isMute ? 'SpaceSettingButtonDisabled' : ''
-                            }`}
-                            onClick={() => handleMicButtonClick(!isMute)}
-                        >
-                            <span className="SoundIcon">
-                                {!isMute ? (
-                                    <Microphone color="#4c4c4c" size={24} />
-                                ) : (
-                                    <MicrophoneDisabled color="#ea3423" size={24} />
-                                )}
-                            </span>
-                        </button>
-                    </StyledToolTip>
-                    <div className={`SpaceSettingButton`}>
-                        <MoreOptionDropDown
-                            margin={'12px'}
-                            onMoreOptionClick={() => {}}
-                            childNodes={renderMoreOption()}
-                            disableButtonRipple={true}
-                        />
-                    </div>
+                <StyledToolTip title="Mic" arrow>
+                    <button
+                        className={`SpaceSettingButton ${
+                            isMute ? 'SpaceSettingButtonDisabled' : ''
+                        }`}
+                        onClick={() => handleMicButtonClick(!isMute)}
+                    >
+                        <span className={styles.SoundIcon}>
+                            {!isMute ? (
+                                <Microphone color="#4c4c4c" size={24} />
+                            ) : (
+                                <MicrophoneDisabled color="#ea3423" size={24} />
+                            )}
+                        </span>
+                    </button>
+                </StyledToolTip>
+                <div className={`SpaceSettingButton`}>
+                    <MoreOptionDropDown
+                        margin={'12px'}
+                        onMoreOptionClick={() => {}}
+                        childNodes={renderMoreOption()}
+                        disableButtonRipple={true}
+                    />
                 </div>
+
                 <StyledToolTip title={'Exit'} arrow>
                     <div className="ExitContainer">
                         <Leave
@@ -321,8 +392,9 @@ function SpaceHeader({
                     onClose={() => setIsInputSettingsOpen(false)}
                 />
             ) : null}
-            { renderExitMessageBox()  }
-            {isEndConfirmOpen ?                 <MessageBox
+            {renderExitMessageBox()}
+            {isEndConfirmOpen ? (
+                <MessageBox
                     isOpen={isEndConfirmOpen}
                     title="Notice"
                     description="This will end the space for everyone. Are you sure?"
@@ -330,7 +402,8 @@ function SpaceHeader({
                     onCancel={() => setIsEndConfirmOpen(false)}
                     onClick={onEndSpace}
                     buttonText1="OK"
-                /> :null}
+                />
+            ) : null}
         </div>
     );
 }

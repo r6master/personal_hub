@@ -39,7 +39,7 @@ const ProductManagement = React.lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
-const Space = React.lazy(() => import('./Space/View/Space/Space'));
+const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
 
 // Custom Page 컴포넌트 import
