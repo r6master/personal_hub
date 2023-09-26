@@ -17,7 +17,7 @@ const { AUTHENTICATE } = require("../services/authentication");
 const { type } = require("os");
 const logger = require("../utils/logger")("resource.js");
 
-// const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
 
 module.exports = (app) => {
     app.get("/api/resource_accessiblity", AUTHENTICATE, async (req, res) => {
@@ -268,7 +268,7 @@ module.exports = (app) => {
     app.put("/api/resource", AUTHENTICATE, async (req, res) => {
         const form = formidable({
             multiples: true,
-            maxFileSize: 1024 * 1024 * 1024 * 1024,
+            maxFileSize: MAX_FILE_SIZE,
         });
         form.parse(req, async (err, fields, files) => {
             try {
@@ -792,7 +792,7 @@ module.exports = (app) => {
 
         const form = formidable({
             multiples: true,
-            maxFileSize: 1024 * 1024 * 1024 * 1024,
+            maxFileSize: MAX_FILE_SIZE,
         });
         // 폼 데이터 파싱
         form.parse(req, async (err, fields, files) => {

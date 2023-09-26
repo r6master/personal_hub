@@ -388,7 +388,7 @@ module.exports = (app) => {
 
             await storage_gcp
               .asyncRecognizeGCSWords(
-                audio_gsutil_url,
+                {uri: audio_gsutil_url},
                 'MP3',
                 44100,
                 'ko-KR',

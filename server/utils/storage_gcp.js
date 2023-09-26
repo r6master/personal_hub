@@ -50,7 +50,7 @@ async function gsutilUrl(file_name) {
 }
 
 async function asyncRecognizeGCSWords(
-    gcsUri,
+    audio,
     encoding,
     sampleRateHertz,
     languageCode,
@@ -69,10 +69,6 @@ async function asyncRecognizeGCSWords(
         sampleRateHertz: sampleRateHertz,
         languageCode: languageCode,
         alternativeLanguageCodes: alternativeLanguageCodes
-    };
-
-    const audio = {
-        uri: gcsUri,
     };
 
     const request = {
