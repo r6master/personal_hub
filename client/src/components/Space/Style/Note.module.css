@@ -1,0 +1,46 @@
+.VoiceMemo{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    border-top: 1px solid #E6E6E6;
+    padding: 8px 16px;
+    grid-gap: 8px;
+    gap: 8px;
+}
+
+.VoiceMemo span:nth-child(2){
+    margin-right: auto;
+}
+
+.RecordingStatus{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.RecordIcon{
+    display: flex;
+    width: 15px;
+    height: 15px;
+    background-color: tomato;
+    border-radius: 50%;
+}
+
+.StartRecordingBtn{
+    cursor: pointer;
+    display: flex;
+}
+
+#AudioControlContainer{
+    position: relative;
+    margin: 100px 5% auto 5%;
+    width: 90%;
+    max-width: 500px;
+    height: 80px;
+    background: #fff;
+}
+
+#AudioControlContainer::-webkit-media-controls-panel {
+    background-color:#fff;
+  }
