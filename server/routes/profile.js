@@ -55,7 +55,8 @@ module.exports = (app) => {
         last_name,
         title,
         telephone,
-        new_profile_url
+        new_profile_url,
+        transcript_lang
       );
       logger.info(`Profile updated: ${id}`);
       return res.status(201).send({

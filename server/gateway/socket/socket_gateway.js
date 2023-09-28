@@ -232,6 +232,15 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
+      if (transaction.event === commonTypes.NOTE_VOICE_ADD) {
+        const result = await spaceContentProcessor.spaceNoteVoiceAdd(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+
       if (transaction.event === commonTypes.NOTE_ADD) {
         const result = await spaceContentProcessor.spaceNoteAdd(
           transaction.data

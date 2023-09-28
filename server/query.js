@@ -39,11 +39,12 @@ const query = {
     last_name,
     title,
     telephone,
-    profile_url
+    profile_url,
+    transcript_lang
   ) =>
     pool.query(
-      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6 WHERE id = $1',
-      [id, first_name, last_name, title, telephone, profile_url]
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, profile_url, transcript_lang]
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
@@ -4921,7 +4922,7 @@ const query = {
     );
   },
 
-  get_note_item_by_id: (id, user_id) => {
+  get_note_item_by_id: (note_item_id) => {
     return pool.query(
       `
         SELECT 
@@ -4937,11 +4938,9 @@ const query = {
                 ON NI.space_content_id = SC.id
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
-            LEFT OUTER JOIN note_read AS NR
-            	ON NR.note_id = NI.id AND NR.user_id = $2
             WHERE NI.id = $1
         `,
-      [id, user_id]
+      [note_item_id]
     );
   },
 

@@ -117,9 +117,14 @@ module.exports = (app) => {
                     throw new Error(message);
                 }
 
+                const noteItemID = item.rows[0].id;
+
                 logger.info(`note created successful`);
                 return res.status(201).send({
                     is_success: true,
+                    data: {
+                        note_item_id: noteItemID
+                    },
                     message: "note created",
                 });
             } catch (error) {
