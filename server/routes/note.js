@@ -2,12 +2,12 @@ const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const { AUTHENTICATE } = require("../services/authentication");
 const logger = require("../utils/logger")("note.js");
-const config = require("../../config/keys");
+const audio = require('../utils/audio_process');
+const path = require('path')
 const formidable = require("formidable");
 const notification = require("../utils/notification");
 
 const MAX_FILE_SIZE = 1024 * 1024 * 100; //100mb
-const LANGUAGE_SET = ['ko-KR', 'en-US'];
 
 module.exports = (app) => {
     app.get("/api/note", AUTHENTICATE, async (req, res) => {
@@ -231,12 +231,15 @@ module.exports = (app) => {
         }
     });
 
-    app.post("/api/speech_text", AUTHENTICATE, async (req, res) => {
+    app.post("/api/transcript", AUTHENTICATE, async (req, res) => {
+        const userID = req.user.id;
+        const language = req.user.transcript_lang;
+
         const form = formidable({
             multiples: false,
             maxFileSize: MAX_FILE_SIZE,
         });
-        form.parse(req, async (err, fields, files) => {
+        form.parse(req, async (err, files) => {
             try {
                 if (err) {
                     return res.status(200).send({
@@ -245,65 +248,21 @@ module.exports = (app) => {
                     });
                 }
 
-                if (!files.audio_file) {
-                    await query.delete_resource(fields.id);
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "file is required",
-                    });
-                }
+                //코덱변환을 위한 파일 준비
+                const oldPath = files.audio_file.filepath;
+                const newPath = path.join(__dirname,'../../', `audioMemos/${userID}.mp3`);
 
-                let speechLanguage;
-                if (fields.language && LANGUAGE_SET.indexOf(fields.language)) {
-                    //매칭되는 언어로 셋팅
-                    speechLanguage = fields.language;
-                } else {
-                    // 기본 언어로 셋팅
-                    speechLanguage = LANGUAGE_SET[0];
-                }
-
-
-                // const extractedAudioFile = storage.extractPathData(
-                //     'audio',
-                //     {
-                //       mimetype: 'video/mp4',
-                //       filepath: to_audio_file,
-                //     },
-                //     null,
-                //     null,
-                //     false,
-                //     true
-                // );
-                // await storage.uploadFile(extractedAudioFile);
-
-                // let audio_gsutil_url = await storage.convertResourceAddress(
-                //   `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`,
-                //   true
-                // );
-
-                const convertResult = await storage_gcp
-                .asyncRecognizeGCSWords(
-                  files.file,
-                  'MP3',
-                  44100,
-                  speechLanguage,
-                  []
-                )
-
-                await storage_gcp.deleteFile(
-                    `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`
-                );
-
-                return res.status(201).send({
+                //음성 처리를 위해 mp3로 변환
+                const convertResult = await audio.speechToText(oldPath, newPath, language, 'webm');
+         
+                return res.status(200).send({
                     is_success: true,
                     result: {
-                        id: fields.id,
-                        url: url,
+                        text: convertResult
                     },
                     message: "",
                 });
             } catch (e) {
-                await query.delete_resource(fields.id);
                 return res.status(200).send({
                     is_success: false,
                     message: e.message,

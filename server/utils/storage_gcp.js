@@ -12,9 +12,11 @@ const logger = require('./logger')('storage_gcp.js');
 // Instantiate a storage client
 const storage = new Storage();
 const bucket_name = config.GCLOUD_STORAGE_BUCKET;
+const speech = require('@google-cloud/speech');
 
 // A bucket is a container for objects (files).
 const bucket = storage.bucket(bucket_name);
+const fs = require('fs');
 
 function attachCloudUrl(url) {
     let attached_url;
@@ -49,7 +51,7 @@ async function gsutilUrl(file_name) {
     return url;
 }
 
-async function asyncRecognizeGCSWords(
+async function transcriptChapter(
     audio,
     encoding,
     sampleRateHertz,
@@ -84,6 +86,50 @@ async function asyncRecognizeGCSWords(
     const [response] = await operation.promise();
     return response
     // [END speech_transcribe_async_word_time_offsets_gcs]
+}
+
+async function transcriptAudio(
+    audio,
+    encoding,
+    sampleRateHertz,
+    languageCode
+) {
+    const client = new speech.SpeechClient();
+
+    const config = {
+        encoding: 'audio/mpeg',
+        sampleRateHertz: 44100,
+        languageCode: 'ko-KR',
+    };
+
+    const gcsUri = 'gs://cloud-samples-data/speech/brooklyn_bridge.raw';
+
+    // The audio file's encoding, sample rate in hertz, and BCP-47 language code
+    const audio2 = {
+      uri: gcsUri,
+    };
+
+    const audio3 = {
+        content: fs.readFileSync('/Users/taehunchoi/Desktop/Zinnotech/zinnoHUB/Project/Web/hub/english2.wav').toString('base64'),
+      };
+
+    const audio4 = {
+        content: fs.readFileSync(audio).toString('base64'),
+      };
+
+    const request = {
+        audio: audio4,
+        config: config,
+    };
+
+     // Detects speech in the audio file
+    const [response] = await client.recognize(request);
+    const transcription = response.results
+        .map(result => result.alternatives[0].transcript)
+        .join('\n');
+    console.log(`Transcription: ${transcription}`);
+
+    return transcription;
 }
 
 function downloadFile(url) {
@@ -175,5 +221,6 @@ module.exports = {
     downloadFile,
     generateV4ReadSignedUrl,
     gsutilUrl,
-    asyncRecognizeGCSWords
+    transcriptChapter,
+    transcriptAudio
 }

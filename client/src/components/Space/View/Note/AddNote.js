@@ -8,6 +8,7 @@ import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
+import AudioRecoder from './AudioRecoder';
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
@@ -123,6 +124,8 @@ const AddNote = props => {
                 setNameList={setMentionList}
                 mentions={[]}
             />
+            
+            <AudioRecoder></AudioRecoder>
             
             <div className="Footer">
                 <button className="ButtonText4 CancelButton" onClick={handleCancel} disabled={!isSave}>
