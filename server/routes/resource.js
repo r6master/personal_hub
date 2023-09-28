@@ -15,6 +15,7 @@ const formidable = require("formidable");
 // 기본으로 1MB 파일 사이즈 limit
 const { AUTHENTICATE } = require("../services/authentication");
 const { type } = require("os");
+const content = require("../utils/content_helper");
 const logger = require("../utils/logger")("resource.js");
 
 const MAX_FILE_SIZE = 1024 * 1024 * 1024; //1G
@@ -803,10 +804,10 @@ module.exports = (app) => {
 
             try {
                 if (err) {
-                    console.error("error inside form.parse");
+                    console.error('error inside form.parse');
                     console.error(err);
                     res.writeHead(err.httpCode || 400, {
-                        "Content-Type": "text/plain",
+                        'Content-Type': 'text/plain',
                     });
                     res.end(String(err));
                     return;
@@ -814,11 +815,11 @@ module.exports = (app) => {
 
                 //기본조건 검사
                 if (!files.file) {
-                    message = "File missing";
+                    message = 'File missing';
                     isFail = true;
                 }
                 if (!fields) {
-                    message = "Data fields missing";
+                    message = 'Data fields missing';
                     isFail = true;
                 }
                 let { type, title, description, privacy_level, size, groups, chapters } = fields;
@@ -830,138 +831,13 @@ module.exports = (app) => {
                 groups = apiFilter.validateFilter(groups, false);
                 chapters = apiFilter.validateFilter(chapters, false);
 
-                // DB 저장
-                const data = {
-                    updator_id: id,
-                    type: type,
-                    title: title,
-                    description: description,
-                    company_id,
-                    privacy_level: privacy_level,
-                    file_name: null,
-                    size: size,
-                    folder: type,
-                    thumbnail_name: null,
-                };
+                contentID = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
 
-                // 리소스 메타 데이터 저장
-                const resource = await query.create_resource(data);
-                contentID = resource.rows[0].id;
-
-                // 그룹정보 저장
-                if(groups) {
-                    await query.create_resource_groups(contentID, groups);
+                if (!contentID) {
+                    message = 'error occured during update';
+                    isFail = true;
                 }
-
-                // 비디오 챕터 데이터
-                if (type === "video" && chapters) {
-                    await Promise.all(
-                        chapters.map(async (element) => {
-                            if (
-                                !element.timestamp ||
-                                !moment(
-                                    element.timestamp,
-                                    "HH:mm:ss",
-                                    true
-                                ).isValid()
-                            ) {
-                                return res.status(200).send({
-                                    is_success: false,
-                                    message: "There is no timestamp value",
-                                });
-                            }
-
-                            const chapter = await query.insert_video_chapter(
-                                resource.rows[0].id,
-                                element.timestamp,
-                                element.title,
-                                element.description,
-                                null
-                            );
-
-                            // 2. upload thumbnail
-                            let thumbnail_url = null;
-                            if (element.thumbnail_file) {
-                                const extractedThumbnailFile =
-                                    storage.extractPathData(
-                                        type,
-                                        element.thumbnail_file,
-                                        resource.rows[0].id,
-                                        null,
-                                        true
-                                    );
-
-                                await storage.uploadFile({
-                                    data: extractedThumbnailFile.data,
-                                    fileName: chapter.rows[0].id + ".png",
-                                    folder: extractedThumbnailFile.folder,
-                                    uuid: resource.rows[0].id,
-                                });
-                                thumbnail_url = `${
-                                    extractedThumbnailFile.folder
-                                }/${extractedThumbnailFile.uuid}/${
-                                    chapter.rows[0].id + ".png"
-                                }`;
-
-                                await query.update_video_chapter_thumbnail(
-                                    thumbnail_url,
-                                    chapter.rows[0].id
-                                );
-                            }
-
-                            if (element.info.keywords)
-                                await Promise.all(
-                                    element.info.keywords.map(
-                                        async (element) => {
-                                            await query.insert_chapter_keyword(
-                                                chapter.rows[0].id,
-                                                element
-                                            );
-                                        }
-                                    )
-                                );
-                        })
-                    );
-                }
-
-                //스토리지 파일 저장
-                let fileName, thumbnailName;
-
-                const extractedFile = storage.extractPathData(
-                    type,
-                    files.file,
-                    contentID,
-                    null,
-                    false,
-                    true
-                );
-                fileName = extractedFile.fileName; 
-                await storage.uploadFile(extractedFile);
-
-                url = await storage.convertResourceAddress(
-                    `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
-                );
-
-                //스토리지 썸네일 파일 저장
-                if (files.thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        type,
-                        files.thumbnail_file,
-                        contentID,
-                        null,
-                        true,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnailName = extractedThumbnailFile.fileName;
-                }
-
-                //DB 파일명 정보 업데이트
-                await query.update_resource_fileupload(contentID, fileName, thumbnailName);
-
-                //임시파일 제거
-                fs.unlinkSync(files.file.filepath);
-
+           
                 if (isFail) {
                     throw new Error(message);
                 }
@@ -975,21 +851,6 @@ module.exports = (app) => {
                 });
             } catch (error) {
                 logger.error(error);
-                
-                if(contentID) {
-                    // 리소스 삭제
-                    await query.delete_resource(contentID);
-                }
-
-                if(fields.groups) {
-                    // 그룹 삭제
-                    await query.delete_resource_group(contentID);
-                }
-                
-                if(url) {
-                    //파일 삭제
-                    await storage.deleteFile(url);
-                }
 
                 return res.status(200).send({
                     is_success: false,

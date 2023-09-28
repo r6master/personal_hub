@@ -4803,17 +4803,18 @@ const query = {
     note_id,
     space_content_id,
     resource_id,
+    audio_resource_id,
     creator_id,
     title,
     description
   ) => {
     return pool.query(
       `
-        INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO note_item (note_id, space_content_id, resource_id, audio_resource_id, creator_id, title, description)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
 
         returning id;`,
-      [note_id, space_content_id, resource_id, creator_id, title, description]
+      [note_id, space_content_id, resource_id, audio_resource_id, creator_id, title, description]
     );
   },
 

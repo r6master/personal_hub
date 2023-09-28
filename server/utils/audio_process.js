@@ -1,10 +1,20 @@
+const path = require('path');
 const ffmpeg = require("fluent-ffmpeg");
 const fs = require("fs");
 const storage_gcp = require("./storage_gcp");
-
 const LANGUAGE_SET = ['ko-KR', 'en-US', 'zh-TW', 'zh', 'ja-JP', 'es-US', 'es-ES'];
 const CHAPTER_KEYWORD = ['문단나눔', 'Chapter Split'];
 const CONVERT_FPS = 44100;
+
+const logger = require('../utils/logger')('audio_process.js');
+
+// 오디오 저장 폴더 유무 확인
+const audioPath = path.join(__dirname,'../../', `audioMemos`);
+if (!fs.existsSync(audioPath)){
+    fs.mkdirSync(audioPath);
+
+    logger.info('audio processing dir created');
+}
 
 const checkLanguageCode = (code) => {
     // 변환 언어 설정
@@ -173,6 +183,7 @@ const extractChapterFromVideo = async (originalVideoPath, targetAudioPath, langu
 };
 
 const convertWebmToMp3Promise = (input, output) => {
+    // 컨버팅
     return new Promise((resolve, reject) => {
         ffmpeg(input)
             .output(output)

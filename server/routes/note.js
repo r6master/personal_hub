@@ -3,6 +3,7 @@ const apiFilter = require("../utils/api_filter");
 const { AUTHENTICATE } = require("../services/authentication");
 const logger = require("../utils/logger")("note.js");
 const audio = require('../utils/audio_process');
+const content = require("../utils/content_helper");
 const path = require('path')
 const formidable = require("formidable");
 const notification = require("../utils/notification");
@@ -39,95 +40,96 @@ module.exports = (app) => {
     });
 
     app.post("/api/note", AUTHENTICATE, async (req, res) => {
-        try {
-            //note_id: same as space id
-            //company_id: space's company_id
-            //privacy_level: space's privacy_level
-            const {
-                note_id,
-                company_id,
-                privacy_level,
-                original_resource_id,
-                resource_id,
-                description,
-            } = req.body;
-            const creator_id = req.user.id;
+        const company_id = req.user.company_id;
+        const creator_id = req.user.id;
 
-            // store summary
-            await query.add_note_summary(
-                note_id,
-                creator_id,
-                company_id,
-                privacy_level
-            );
+        const form = formidable({
+            multiples: true,
+            maxFileSize: MAX_FILE_SIZE,
+        });
+        // 폼 데이터 파싱
+        form.parse(req, async (err, fields, files) => {
+            try {
+                let isFail = false;
+                let message;
+                let contentID;
+                let audioContentID;
+                
+                //기본조건 검사
+                if (err) {
+                    message = 'error inside form.parse';
+                    isFail = true;
+                }
+                if (!files.file) {
+                    message = 'File missing';
+                    isFail = true;
+                }
+                if (!fields) {
+                    message = 'Data fields missing';
+                    isFail = true;
+                }
 
-            // store items
-            await query.add_note_item(
-                note_id,
-                original_resource_id,
-                resource_id,
-                creator_id,
-                description
-            );
+                let { note_id, privacy_level, groups, space_content_id, title, description, size, audio_size } = fields;
+                title = apiFilter.validateFilter(title, false);
+                description = apiFilter.validateFilter(description, false);
+                privacy_level = apiFilter.validateFilter(privacy_level, false);
+                size = apiFilter.validateFilter(size, false);
+                audio_size = apiFilter.validateFilter(audio_size, false);
+                groups = apiFilter.validateFilter(groups, false);
 
-            logger.info(`note created: ${note_id}`);
-            return res.status(201).send({
-                is_success: true,
-                message: "note created",
-            });
-        } catch (err) {
-            logger.error(`Error while creating note: ${err}`);
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
+                //노트 첨부 이미지 핸들링
+                contentID = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'image', title, description, size, privacy_level, groups});
 
-    app.post("/api/note_v2", AUTHENTICATE, async (req, res) => {
-        try {
-            //note_id: same as space id
-            //company_id: space's company_id
-            //privacy_level: space's privacy_level
-            const {
-                note_id,
-                company_id,
-                privacy_level,
-                original_resource_id,
-                resource_id,
-                description,
-            } = req.body;
-            const creator_id = req.user.id;
+                //노트 첨부 음성 핸들링
+                if(files.audio_file) {
+                    audioContentID = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                }
 
-            // store summary
-            await query.add_note_summary(
-                note_id,
-                creator_id,
-                company_id,
-                privacy_level
-            );
+                if(contentID) {
+                    //노트 헤더 정보 저장
+                    await query.add_note_summary(
+                        note_id,
+                        creator_id,
+                        company_id,
+                        privacy_level
+                    );
 
-            // store items
-            await query.add_note_item(
-                note_id,
-                original_resource_id,
-                resource_id,
-                creator_id,
-                description
-            );
+                    //노트 아이템 저장
+                    const item = await query.add_note_item(
+                        note_id,
+                        space_content_id,
+                        contentID,
+                        audioContentID,
+                        creator_id,
+                        title,
+                        description
+                    );
 
-            logger.info(`note created: ${note_id}`);
-            return res.status(201).send({
-                is_success: true,
-                message: "note created",
-            });
-        } catch (err) {
-            logger.error(`Error while creating note: ${err}`);
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
+                    //읽지 않음 표시
+                    await query.unread_note_all_user(note_id);
+                } else {
+                    message = 'error occured during update';
+                    isFail = true;
+                }
+
+                //최종 에러 검사
+                if (isFail) {
+                    throw new Error(message);
+                }
+
+                logger.info(`note created successful`);
+                return res.status(201).send({
+                    is_success: true,
+                    message: "note created",
+                });
+            } catch (error) {
+                logger.error(error);
+                return res.status(200).send({
+                    is_success: false,
+                    message: error.message,
+                });
+            }
+        })
     });
 
     app.put("/api/note_read", AUTHENTICATE, async (req, res) => {
