@@ -236,6 +236,10 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
+      if (transaction.event === commonTypes.POINTER) {
+        data = transaction.data;
+      }
+
       if (transaction.event === commonTypes.MARKUP_REMOVE) {
         await spaceContentProcessor.spaceContentRemove(transaction.data);
         data = transaction.data;

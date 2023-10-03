@@ -11,6 +11,7 @@ import {
     notifyClearMarkups,
     notifyUpdateNavigation,
     notifyOpenContent,
+    notifyPointer
 } from '../../socket';
 import {
     addContentMarkUps,
@@ -63,7 +64,8 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         isChat,
-        targetWindow
+        targetWindow,
+        pointers
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -75,6 +77,7 @@ const ImageViewer = props => {
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const currentUser = useSelector(state => state.current_user);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -100,6 +103,8 @@ const ImageViewer = props => {
     const localPan = React.useRef({});
     const coordSyncRatio = React.useRef({});
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
+
+    const [pointerPositions, setPointerPositions] = React.useState({});
 
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
@@ -277,6 +282,12 @@ const ImageViewer = props => {
         //1.event handler
         setToolEvent(toolbar, fabricObject.current);
     }, [toolbar]);
+
+    React.useEffect(() => {
+        if (!fabricObject.current || !originImage.current) return;
+
+        drawPointer(pointers);
+    }, [pointers]);
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
@@ -546,6 +557,9 @@ const ImageViewer = props => {
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
                 tool.type === types.HAND_TOOL ? 2 : 0;
+
+            //포인터
+            fCanvas.on('mouse:move', handlePointer);
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -895,6 +909,31 @@ const ImageViewer = props => {
         return result;
     };
 
+    const drawPointer = (pointers) => {
+        // 커서 렌더링 로직
+        for(let i=0; i<Object.keys(pointers).length; i++) {
+            const userID = Object.keys(pointers)[i];
+            const pointer = pointers[userID];
+
+            //포인터 위치 변동 감지
+            if(!pointerPositions[userID]) {
+                //신규 포인터 드로잉
+
+                //포인터 위치 저장
+                setPointerPositions({[userID]: pointers});
+            } else {
+                const oldPosition = JSON.stringify(pointerPositions[userID].coordinates);
+                const newPosition = JSON.stringify(pointer.coordinates);
+                if(oldPosition !== newPosition) {
+                    // 위치변동 -> 포인터 이동
+                }
+            }
+        }
+
+        // 커서를 렌더링하려면 캔버스를 다시 렌더링
+        fabricObject.current.renderAll();
+    }
+
     /**laser fade out 기능 개발중*/
     const drawLaserStart = (x, y) => {
         lastPoint.current = [];
@@ -983,13 +1022,32 @@ const ImageViewer = props => {
         startLaserBufferSender(content.info.id, types.POINTING_TOOL);
     };
 
+    const handlePointer = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        
+        const x = event.absolutePointer.x / originImage.current.width;
+        const y = event.absolutePointer.y / originImage.current.height;
+        const space_content_id = content.info.id;
+
+        const pointerInfo = {
+            user_id: currentUser.data.id,
+            first_name: currentUser.data.first_name,
+            last_name: currentUser.data.last_name,
+            color: '#0000FF',
+            coordinates: [x, y]
+        }
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer:pointerInfo});
+    };
+
     const handleLaser = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!isDrag) return;
 
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
-
+        
         renderingManager({ data: [x, y] });
 
         setLaserBufferData([x, y]);

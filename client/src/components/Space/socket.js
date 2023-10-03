@@ -9,6 +9,8 @@ import {
     setSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPan,
+    updateContentPointer,
+    updateSpaceContentPointer,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
@@ -175,6 +177,10 @@ export const subscribeHubSocket = (
                 const target_window = transaction.data?.target_window;
 
                 dispatch(setSpaceActivatedContent(space_content_id, target_window));
+            }
+
+            if (transaction.event === types.POINTER){
+                dispatch(updateSpaceContentPointer(transaction.data));
             }
 
             if (
@@ -390,6 +396,10 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
     if (content_id) {
         socketSender(null, types.CONTENT_REQUEST, { target_window: target_window ? target_window : 0, content_id }, target_id);
     }
+};
+
+export const notifyPointer = data => {
+    socketSender(true, types.POINTER, { ...data });
 };
 
 export const notifyAddMarkup = data => {
