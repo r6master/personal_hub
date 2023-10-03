@@ -2019,21 +2019,6 @@ export const updateSpaceContentPointer = pointer => ({
     payload: pointer,
 });
 
-export const updateContentPointer = pointer => ({
-    type: types.UPDATE_CONTENT_POINTERS,
-    payload: pointer,
-});
-
-export const resetContentPointer = pointer => ({
-    type: types.RESET_CONTENT_POINTERS,
-    payload: pointer,
-});
-
-export const removeContentPointer = pointer => ({
-    type: types.REMOVE_CONTENT_POINTERS,
-    payload: pointer,
-});
-
 export const updateSpaceContentMarkup = markup => ({
     type: types.UPDATE_SPACE_CONTENT_MARKUP,
     payload: markup,
