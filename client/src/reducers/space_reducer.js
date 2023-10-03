@@ -16,6 +16,7 @@ import {
     SET_SPACE_CONTENT_CONTROL_PAGE,
     SET_SPACE_CONTENT_CONTROL_PAN,
     SET_SPACE_CONTENT_CONTROL_ZOOM,
+    UPDATE_SPACE_CONTENT_POINTER,
     UPDATE_SPACE_CONTENT_MARKUP,
     REMOVE_SPACE_CONTENT_MARKUP,
     SET_CONTENT_MARK_UP_LASER,
@@ -129,6 +130,14 @@ const INITIAL_STATE = {
         //             },
         //         },
         //     ],
+        //     pointers: {
+        //          USER_ID: {
+        //              first_name,
+        //              last_name,
+        //              color,
+        //              coordinates:[x,y]
+        //          }
+        //     ]
         // }
     ],
     rearrange_status: null,
@@ -487,6 +496,90 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: contents,
             };
+        }
+
+        case UPDATE_SPACE_CONTENT_POINTER: {
+            if (!payload || !payload.space_content_id) return state;
+
+            // 컨텐트 존재 유무 확인
+            const contentIndex = state.contents.findIndex(element => element.info.id === payload.space_content_id);
+            if(contentIndex < 0) return state;
+
+            //보낸유저 정보
+            const userID = payload.pointer.user_id;
+            const contentID = payload.space_content_id;
+            let updatedContents;
+            
+            // contents 배열 내에서 특정 content의 user_id 키의 pointer 정보 업데이트
+            updatedContents = state.contents.map((content) => {
+                if (content.info.id === contentID) {
+                    if(content.pointers) {
+                        //포인터들이 있음
+                        return {
+                            ...content,
+                            pointers: {
+                            ...content.pointers,
+                            [userID]: {
+                                ...content.pointers[userID],
+                                coordinates: payload.pointer.coordinates, // coordinates 업데이트
+                            },
+                            },
+                        };
+                    } else {
+                        //아직 포인터가 없음
+                        return {
+                            ...content,
+                            pointers: {
+                                [userID]: {...payload.pointer},
+                            },
+                        };
+                    }
+
+                }
+                return content;
+            });
+
+            // 새로운 state 구조 생성
+            return {
+                ...state,
+                contents: updatedContents,
+            };
+
+            // if(pointerIndex >= 0) {
+            //     // 기존 포인터 존재
+            //     const updatedContents = state.contents.map((content) => ({
+            //         ...content,
+            //         pointers: content.pointers.map((pointer) => {
+            //         // pointer의 user_id로 업데이트할 users를 찾음
+            //         if (pointer.user_id === userID) {
+            //             return {
+            //             ...pointer,
+            //             coordinates: payload.pointer.coordinates, // coordinates 업데이트
+            //             };
+            //         }
+            //         return pointer;
+            //         }),
+            //     }));
+                
+            //     // 새로운 state 구조 생성
+            //     return {
+            //         ...state,
+            //         contents: updatedContents,
+            //     };
+            // } else {
+            //     // 기존 포인터 없음
+            //     // contents 배열 내에서 새로운 pointer 정보 추가
+            //     const updatedContents = state.contents.map((content) => ({
+            //         ...content,
+            //         pointers: [...content.pointers, payload.pointer], // 새로운 pointer 정보 추가
+            //     }));
+                
+            //     // 새로운 state 구조 생성
+            //     return {
+            //         ...state,
+            //         contents: updatedContents,
+            //     };
+            // }
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {

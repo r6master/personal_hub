@@ -38,6 +38,7 @@ import companyUsageReducer from './company_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
 import privacyLevelReducer from './privacy_level_reducer';
 import contentMarkupsReducer from './content_markups_reducer';
+import contentPointersReducer from './content_pointers_reducer';
 import planReducer from './plan_reducer';
 import contentReducer from './content_reducer';
 
@@ -90,6 +91,7 @@ const rootReducer = combineReducers({
     space: spaceReducer,
     privacy_level: privacyLevelReducer,
     content_markups: contentMarkupsReducer,
+    content_pointers: contentPointersReducer,
     plans: planReducer,
     contents: contentReducer,
 });
