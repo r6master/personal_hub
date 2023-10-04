@@ -52,8 +52,13 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
+    setSpaceLocalDevice,
 } from '../../../actions';
 import RenderingViewer from './Viewer/RenderingViewer';
+import MoreVert from '@mui/icons-material/MoreVert';
+import { settingButtonStyle } from '../Style/SpaceStyle';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import InputSettingModal from './InputSettingModal';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -82,6 +87,7 @@ const Space = props => {
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
+    const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
@@ -96,11 +102,30 @@ const Space = props => {
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
+    // const [videoDevices, setVideoDevices] = React.useState([]) 
+    const [selectedVideoDevice, setSelectedVideoDevice] = React.useState(null)
+    const [audioDevices, setAudioDevices] = React.useState([]) 
 
     const contentListRef = React.useRef(null);
     const isQuickCapturing = React.useRef(null);
 
 
+    // React.useEffect(async() => {
+    //     await navigator.mediaDevices.enumerateDevices()
+    //     .then(function(devices) {
+    //         const videoDeviceList = [];
+    //         const audioDeviceList = [];
+    //       console.log(devices);
+    //       devices.forEach(device => {
+    //         if(device.kind === 'videoinput'){
+    //             videoDeviceList.push({name: device.label, type: device.deviceId})
+    //         }
+            
+    //       })
+    //       setVideoDevices(videoDeviceList);
+    //     })
+    // }, []);
+    
     React.useEffect(() => {
         if (!space.info.id) fetchList(props.space_id);
         return () => {
@@ -115,19 +140,7 @@ const Space = props => {
         } else setIsSplitView(false);
     }, [windowInfo?.ratio]);
 
-    const soundButtonStyle = value => ({
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '45px',
-        width: '80px',
-        background: value === true ? '#D3F5D0' : '#FFCFD9',
-        borderRadius: '20px',
-        padding: '0',
-        border: 'none',
-        cursor: 'pointer',
-    });
+
 
     React.useEffect(() => {
         setIsMute(space.attendees[currentUser.id]?.status.mute);
@@ -141,7 +154,8 @@ const Space = props => {
     }, [space.controller]);
 
     React.useEffect(() => {
-        dispatch(updateSpaceLocalDevice(true));
+        // dispatch(updateSpaceLocalDevice({deviceType:'speaker', data:true}));
+        dispatch(setSpaceLocalDevice({deviceType:'speaker', data:true}));
     }, [space.info?.id]);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
@@ -498,6 +512,10 @@ const Space = props => {
         }
     };
 
+    const handleVideoSelect = (deviceInfo) => {
+        setSelectedVideoDevice(deviceInfo)
+    }
+
     const renderContentContainer = () => {
         const contentOpenButton = (
             <StyledToolTip title={'Open Content'} arrow>
@@ -800,6 +818,14 @@ const Space = props => {
                         setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
+                {isInputSettingsOpen ? (
+                    <InputSettingModal
+                        isOpen={isInputSettingsOpen}
+                        onClose={() => setIsInputSettingsOpen(false)}
+                        onCameraSelect={handleVideoSelect}
+               
+                    />
+                ) : null}
             </>
         );
     };
@@ -838,6 +864,22 @@ const Space = props => {
         if (isVideoChapterOpen) {
             setIsVideoChapterOpen(false);
         }
+    };
+
+    const handleInputSettingsOpen =() => {
+        setIsInputSettingsOpen(true)
+    }
+ 
+    const renderMoreOption = () => {
+        let result = [];
+        result.push({
+            title: <span className="Body1">Input Setting</span>,
+            onClick: handleInputSettingsOpen,
+        });
+
+
+
+        return result;
     };
 
     return (
@@ -897,38 +939,63 @@ const Space = props => {
                             </StyledToolTip>
 
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
-                            <div className="SoundContainer">
+                            <div className="SettingContainer">
                                 <StyledToolTip title="Speaker" arrow>
                                     <button
-                                        style={soundButtonStyle(isSound)}
+                                        className={`SpaceSettingButton ${isSound ? '' : 'SpaceSettingButtonDisabled'}`}
+                                        // style={settingButtonStyle(isSound)}
                                         onClick={() => {
-                                            dispatch(updateSpaceLocalDevice(!isSound));
+                                            // dispatch(updateSpaceLocalDevice(!isSound));
+                                            dispatch(setSpaceLocalDevice({deviceType:'speaker', data:!isSound}));
                                             setIsSound(!isSound);
                                         }}
                                     >
                                         <span className="SoundIcon">
                                             {isSound ? (
-                                                <Speaker color="#49D63D" size={24} />
+                                                <Speaker color="#4c4c4c" size={24} />
                                             ) : (
-                                                <SpeakerDisabled color="#FF0000" size={24} />
+                                                <SpeakerDisabled color="#ea3423" size={24} />
                                             )}
                                         </span>
                                     </button>
                                 </StyledToolTip>
                                 <StyledToolTip title="Mic" arrow>
                                     <button
-                                        style={soundButtonStyle(!isMute)}
+                                    className={`SpaceSettingButton ${isMute ? 'SpaceSettingButtonDisabled' : ''}`}
                                         onClick={() => handleMicClick(!isMute)}
                                     >
                                         <span className="SoundIcon">
                                             {!isMute ? (
-                                                <Microphone color="#49D63D" size={24} />
+                                                <Microphone color="#4c4c4c" size={24} />
                                             ) : (
-                                                <MicrophoneDisabled color="#FF0000" size={24} />
+                                                <MicrophoneDisabled color="#ea3423" size={24} />
                                             )}
                                         </span>
                                     </button>
                                 </StyledToolTip>
+                  
+                                    {/* <button
+                                         className={`SpaceSettingButton`}
+                                        // onClick={() => handleMicClick(!isMute)}
+                                    >
+                                        <span className="SoundIcon">
+                                            {<MoreVert/>}
+                                        </span>
+                                    </button> */}
+                                    <div      className={`SpaceSettingButton`}>
+                                       <MoreOptionDropDown
+                                       margin={'12px'}
+                            onMoreOptionClick={() =>{}}
+                            childNodes={renderMoreOption()}
+                            disableButtonRipple={true}
+                        />
+
+                                    </div>
+     
+                                {/* <MoreOptionDropDown
+                            // onMoreOptionClick={() => handleClickMoreOption(groupDetail.id)}
+                            childNodes={renderMoreOption()}
+                        /> */}
                             </div>
                             <StyledToolTip title={'Exit'} arrow>
                                 <div className="ExitContainer">
@@ -999,6 +1066,7 @@ const Space = props => {
                                 isSound={isSound}
                                 isControl={space.controller === currentUser.data.id}
                                 isSplitView={isSplitView}
+                                selectedVideoDevice={selectedVideoDevice}
                             />
                         )}
                         {renderModal()}
@@ -1069,6 +1137,10 @@ const Space = props => {
                 onClick={handleEndSpace}
                 buttonText1="OK"
             />
+            {/* {videoDevices.length !== 0 ? <div style={{display:'flex', flexDirection:'column'}}>
+                <span onClick={()=>{setSelectedVideoDevice(videoDevices[0].deviceId)}}>{videoDevices[0].label}</span>
+                <span onClick={()=>{setSelectedVideoDevice(videoDevices[1].deviceId)}}>{videoDevices[1].label}</span>
+               </div>: null}  */}
         </>
     );
 };

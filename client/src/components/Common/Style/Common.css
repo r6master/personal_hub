@@ -1121,6 +1121,7 @@
     align-items: center;
     justify-content: center;
     width: auto;
+    max-width: 300px;
     height: 40px;
     background: #FFFFFF;
     border: 1px solid #E4E4EB;
