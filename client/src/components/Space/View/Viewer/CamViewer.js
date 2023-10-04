@@ -18,7 +18,7 @@ const CamViewer = props => {
     const {
         content,
         isActivated,
-        onOpenShareVideoSteam,
+        onStopCam,
         isQuickCapture,
         isNoteCapture,
         notificationStatus,
@@ -40,7 +40,7 @@ const CamViewer = props => {
         return () => {
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
-                onOpenShareVideoSteam(false);
+                onStopCam();
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
@@ -70,7 +70,7 @@ const CamViewer = props => {
                             content.info.id,
                         );
 
-                        onOpenShareVideoSteam(false);
+                        onStopCam();
 
                         if (!isMobile) {
 

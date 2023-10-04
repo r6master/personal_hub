@@ -5,20 +5,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import { setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import FileOpenIcon from '@mui/icons-material/FileOpen';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
 import SpeakerDisabled from '../../Common/Icon/SpeakerDisabled';
 import Speaker2 from '../../Common/Icon/Speaker2';
 import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
-import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import Microphone from '../../Common/Icon/Microphone';
+import OpenFile from '../../Common/Icon/OpenFile';
+import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
+import SpaceUpload from './SpaceUpload';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -33,11 +33,14 @@ function SpaceHeader({
     isSplitView,
     isContentList,
     isEndSpace,
+    onStartCam,
+    onStartScreenShare
 }) {
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
+    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
 
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
@@ -46,6 +49,19 @@ function SpaceHeader({
     const [isContentOptions, setIsContentOptions] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [openTooltip, setOpenTooltip] = React.useState(false);
+    const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
+    const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
+    const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+
+    React.useEffect(()=> {
+        if(space?.info.privacy_level){
+            const spacePrivacyInfo = privacyLevel.find((privacy)=>{
+               return privacy.id === space.info.privacy_level
+            })
+
+            setSpacePrivacyLevel(spacePrivacyInfo.level)
+        }
+    },[space.info.privacy_level])
 
     const handleOpenTooltip = () => {
         if (!anchorEl) {
@@ -87,24 +103,28 @@ function SpaceHeader({
         setIsExit(!isExit);
     };
 
+    const closeContentModal = () =>{
+        setIsContentUploadModal(false)
+    }
+
     const renderContentOptions = () => {
         let result = [];
         result.push(
             {
                 title: <span className="Body1">Cloud</span>,
-                // onClick: handleInputSettingsModalOpen,
+                onClick: ()=> {setIsOpenContentSearch(true)},
             },
             {
                 title: <span className="Body1">Local</span>,
-                // onClick: handleInputSettingsModalOpen,
+                onClick: ()=>setIsContentUploadModal(true),
             },
             {
                 title: <span className="Body1">Cam</span>,
-                // onClick: handleInputSettingsModalOpen,
+                onClick: ()=> onStartCam(),
             },
             {
                 title: <span className="Body1">Screen Share</span>,
-                // onClick: handleInputSettingsModalOpen,
+                onClick: ()=> onStartScreenShare(true),
             },
         );
         return result;
@@ -268,26 +288,27 @@ function SpaceHeader({
                     onOpen={handleOpenTooltip}
                     onClose={() => setOpenTooltip(false)}
                 >
-                    <div className="ContentOption" onClick={e => e.stopPropagation()}>
+                    <div className={styles.ContentOption} onClick={e => e.stopPropagation()}>
                         <button
                             onClick={e => {
                                 handleContentOptionsClick(e);
                             }}
                         >
-                            <FileOpenIcon />
+                            <OpenFile size={28} color={'#2D3E60'}/>
                         </button>
                         <OptionDropDown
                             isMoreOptions={isContentOptions}
                             closeMoreOptions={handleContentOptionsClose}
                             childNodes={renderContentOptions()}
                             anchorEl={anchorEl}
+                            margin={'12px'}
                             horizontalBoxPosition="left"
                         />
                     </div>
                 </StyledToolTip>
                 <StyledToolTip title="Control" arrow>
                     <button
-                        className={styles.SpaceControlButton}
+                        className={styles.SpaceButton}
                         onClick={onTakeControl}
                         disabled={space.controller === currentUser.data.id}
                     >
@@ -295,29 +316,20 @@ function SpaceHeader({
                     </button>
                 </StyledToolTip>
             </div>
-            <div className="SpaceInfo">
-                <div className={styles.SpaceInfoBox}>
-                    <StyledTooltipItem
-                        value={space.info.title}
-                        className={`ButtonText1 ${styles.SpaceTitle} `}
-                    />
-                    <StyledToolTip title={'Participants'} arrow>
-                        <button
-                            className={`Body2 ${styles.AttendeesButton}`}
-                            onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                        >
-                            {space.attendees &&
-                                (Object.keys(space.attendees).length === 1
-                                    ? '1 Participant'
-                                    : `${Object.keys(space.attendees).length} Participants`)}
-                            <ChevronRightIcon size={16} color="#4C4C4C" />
-                        </button>
-                    </StyledToolTip>
-                </div>
+            <div className={styles.SpaceInfo}>
+                    <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
+                    <div className={`Body2`}>Privacy Level : {spacePrivacyLevel}</div>
             </div>
 
-            <div className="Attendees">
+            <div className={styles.Attendees}>
                 <div className={styles.AvatarList}>{space && renderAvatar(space)}</div>
+                <button
+                        className={styles.SpaceButton}
+                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                        // disabled={space.controller === currentUser.data.id}
+                    >
+                        <span className="ButtonText2">Share</span>
+                    </button>
             </div>
             <div className={styles.SpaceControl}>
                 <StyledToolTip title="Speaker" arrow>
@@ -404,6 +416,21 @@ function SpaceHeader({
                     buttonText1="OK"
                 />
             ) : null}
+                        {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={()=> setIsOpenContentSearch(false)}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                                {isContentUploadModal ? (
+                    <SpaceUpload 
+                    setNotificationStatus={setNotificationStatus}
+                        isContentUploadModal={isContentUploadModal}
+                        onCloseModal={closeContentModal}
+                        />
+                ) : null}
+                
         </div>
     );
 }

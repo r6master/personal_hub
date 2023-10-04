@@ -4,7 +4,6 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
-import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 
 import {
     subscribeHubSocket,
@@ -51,14 +50,15 @@ const Space = props => {
         isNew: false,
         messages: [],
     });
- 
+
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
-    const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
+    const [isScreenShare, setIsScreenShare] = React.useState(false);
+    const [isCam, setIsCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
@@ -263,9 +263,7 @@ const Space = props => {
         handleExitSpace();
     };
 
-    const handleOpenShareVideoSteam = isOpen => {
-        setIsShareVideoStream(isOpen);
-    };
+
 
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
@@ -534,32 +532,30 @@ const Space = props => {
         );
     };
 
-    const renderModal = () => {
-        if (!space) return;
-        return (
-            <>
-                {isOpenContentSearch ? (
-                    <ContentsSearchModal
-                        isOpen={isOpenContentSearch}
-                        onClose={handleOpenContentModalOpen}
-                        spaceID={space.id}
-                    />
-                ) : null}
-            </>
-        );
-    };
-
     const handleChangeQuickcapture = value => {
         setIsQuickCapture(value);
     };
-
-
 
     const handleContentListOpen = () => {
         setIsContentList(!isContentList);
         if (isVideoChapterOpen) {
             setIsVideoChapterOpen(false);
         }
+    };
+
+    const handleStartScreenShare = isOpen => {
+        // cam이 켜져있으면 작동 x
+        if(isCam)return
+        setIsScreenShare(isOpen);
+    };
+
+    const handleStartCam = () => {
+        // screen share가 켜져있으면 작동 x
+        if(isScreenShare)return
+        setIsCam(true);
+    };
+    const handleStopCam = () => {
+        setIsCam(false);
     };
 
     return (
@@ -572,8 +568,10 @@ const Space = props => {
                         onExitSpace={handleExitSpace}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
-                        setNotificationStatus={setNotificationStatus}
                         onTakeControl={handleTakeControlClick}
+                        onStartCam={handleStartCam}
+                        onStartScreenShare={handleStartScreenShare}
+                        setNotificationStatus={setNotificationStatus}
                         isSound={isSound}
                         isMute={isMute}
                         isSplitView={isSplitView}
@@ -585,7 +583,7 @@ const Space = props => {
                             isContentList={isContentList}
                             isVideoChapterOpen={isVideoChapterOpen}
                             isSplitView={isSplitView}
-                            onOpenScreenShare={handleOpenShareVideoSteam}
+                            onOpenScreenShare={handleStartScreenShare}
                             onClickOpenContentButton={handleOpenContentModalOpen}
                         />
                         <img
@@ -623,26 +621,22 @@ const Space = props => {
                                 isQuickCapturing.current = false;
                             }}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
-                            handleOpenShareVideoSteam={handleOpenShareVideoSteam}
+                            onStopCam={handleStopCam}
                             setNotificationStatus={setNotificationStatus}
                         />
 
                         {space && space.info.id && (
                             <WebRTC
-                                isMute={isMute}
-                                setNotificationStatus={setNotificationStatus}
                                 currentUserID={currentUser.data.id}
-                                onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                isShareVideoStream={isShareVideoStream}
+                                isScreenShare={isScreenShare}
+                                isCam={isCam}
                                 isComponentReset={isComponentReset}
-                                isQuickCapture={isQuickCapture}
-                                isNoteCapture={isNoteCapture}
+                                isMute={isMute}
                                 isSound={isSound}
-                                isControl={space.controller === currentUser.data.id}
-                                isSplitView={isSplitView}
+                                onStartScreenShare={handleStartScreenShare}
+                                onStopCam={handleStopCam}
                             />
                         )}
-                        {renderModal()}
                         {renderRightSideToolList()}
                         <InfoNotification
                             isOpen={notificationStatus.open}

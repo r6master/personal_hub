@@ -102,26 +102,6 @@ function ContentList({isContentList, isVideoChapterOpen , onOpenScreenShare, onC
         }
         key={space.info.id}
     >
-        {space.controller === currentUser.data.id ? (
-            <div
-                className={
-                    isContentList || isVideoChapterOpen
-                        ? 'ContentTopOptionContainer OnList'
-                        : 'ContentTopOptionContainer OffList'
-                }
-            >
-                {contentOpenButton}
-                <div
-                    className={
-                        isContentList || isVideoChapterOpen
-                            ? 'SeparationOn'
-                            : 'SeparationOff'
-                    }
-                />
-
-                {camOpenButton}
-            </div>
-        ) : null}
         {isContentList && (
             <div
                 className="ContentListBox"
