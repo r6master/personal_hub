@@ -16,6 +16,7 @@ import { CheckStorageAllowance } from '../utils/auth';
 import axios from 'axios';
 
 // 컴포넌트 import
+const ErrorBoundary = import('./ErrorBoundary');
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
