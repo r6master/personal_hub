@@ -5,7 +5,7 @@ import OptionDropDown from '../ETC/OptionDropDown';
 import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled } = props;
+    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled, width } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -113,7 +113,7 @@ const BaseFrame = props => {
                     closeMoreOptions={handleClose}
                     anchorEl={anchorEl}
                     childNodes={renderOptions()}
-                    width="139px"
+                    width={width ? width : "139px"}
                     margin="8px 0px 0px 0px"
                     horizontalBoxPosition="left"
                 />

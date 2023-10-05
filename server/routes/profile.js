@@ -18,10 +18,13 @@ module.exports = (app) => {
         last_name,
         title,
         telephone,
+        transcript_lang
       } = req.body;
 
       first_name = apiFilter.validateFilter(first_name);
       last_name = apiFilter.validateFilter(last_name);
+
+      const userInfo = await query.get_user_info(id);
 
       // create new file if profile picture is updated
       if (is_avatar_changed && blob) {
@@ -47,7 +50,7 @@ module.exports = (app) => {
 
       // do nothing if no change
       if (!is_avatar_changed && !blob) {
-        new_profile_url = profile_url;
+        new_profile_url = userInfo.rows[0].profile_url;
       }
       await query.update_user_info(
         id,
