@@ -544,16 +544,11 @@ const Space = props => {
     };
 
     const handleStartScreenShare = isOpen => {
-        // cam이 켜져있으면 작동 x
-        if(isCam)return
+        // 이미 화면 공유중이면 작동 x
+        if(isScreenShare && isOpen === true)return
         setIsScreenShare(isOpen);
     };
 
-    const handleStartCam = () => {
-        // screen share가 켜져있으면 작동 x
-        if(isScreenShare)return
-        setIsCam(true);
-    };
     const handleStopCam = () => {
         setIsCam(false);
     };
@@ -569,7 +564,6 @@ const Space = props => {
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
-                        onStartCam={handleStartCam}
                         onStartScreenShare={handleStartScreenShare}
                         setNotificationStatus={setNotificationStatus}
                         isSound={isSound}
@@ -621,7 +615,6 @@ const Space = props => {
                                 isQuickCapturing.current = false;
                             }}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}
-                            onStopCam={handleStopCam}
                             setNotificationStatus={setNotificationStatus}
                         />
 
@@ -634,7 +627,6 @@ const Space = props => {
                                 isMute={isMute}
                                 isSound={isSound}
                                 onStartScreenShare={handleStartScreenShare}
-                                onStopCam={handleStopCam}
                             />
                         )}
                         {renderRightSideToolList()}

@@ -38,7 +38,6 @@ const RenderingViewer = props => {
         isContentList,
         setIsQuickCapture,
         setIsVideoChapterOpen,
-        onStopCam,
         setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
@@ -589,7 +588,6 @@ const RenderingViewer = props => {
                                 isControl={space.controller === currentUser.id}
                                 spaceID={space.info.id}
                                 isActivated={space.contents[i].info.id === space.active_content}
-                                onStopCam={onStopCam}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 isNoteCapture={isNoteCapture}

@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import { setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
+import { setIsCamera, setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
@@ -19,6 +19,8 @@ import Microphone from '../../Common/Icon/Microphone';
 import OpenFile from '../../Common/Icon/OpenFile';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import SpaceUpload from './SpaceUpload';
+import { notifyCloseContent } from '../socket';
+import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -33,14 +35,15 @@ function SpaceHeader({
     isSplitView,
     isContentList,
     isEndSpace,
-    onStartCam,
-    onStartScreenShare
+    onStartScreenShare,
 }) {
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
+    const contents = useSelector(state => state.space.contents)
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
@@ -107,6 +110,43 @@ function SpaceHeader({
         setIsContentUploadModal(false)
     }
 
+    const handleCamOpen = () => {
+        closeTargetTypeContent('screen_share');
+        onStartScreenShare(false);
+        dispatch(setIsCamera(true));
+    }
+
+    const handleScreenShareOpen = () => {
+        closeTargetTypeContent('camera');
+        dispatch(setIsCamera(false));
+        onStartScreenShare(true)
+    }
+
+
+    const closeTargetTypeContent = (targetType) => {
+        const targetContent = contents.find(content => {
+            return content.info.type === targetType
+        });
+
+        if(targetContent){
+            // content가 윈도우상에 열려있는지 확인
+            const windowContentIndex = findWindowContentIndex(windowInfo.contents,targetContent.info.id);
+
+            if(windowContentIndex === -1){
+                notifyCloseContent(null, targetContent.info.id);
+    
+            } else {
+                // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
+                notifyCloseContent(windowContentIndex, targetContent.info.id);
+            }
+        }
+    }
+
+
+
+/////////////////////
+// Rendering logic //
+/////////////////////
     const renderContentOptions = () => {
         let result = [];
         result.push(
@@ -120,11 +160,11 @@ function SpaceHeader({
             },
             {
                 title: <span className="Body1">Cam</span>,
-                onClick: ()=> onStartCam(),
+                onClick: ()=>handleCamOpen(),
             },
             {
                 title: <span className="Body1">Screen Share</span>,
-                onClick: ()=> onStartScreenShare(true),
+                onClick: ()=> handleScreenShareOpen(),
             },
         );
         return result;
@@ -288,8 +328,9 @@ function SpaceHeader({
                     onOpen={handleOpenTooltip}
                     onClose={() => setOpenTooltip(false)}
                 >
-                    <div className={styles.ContentOption} onClick={e => e.stopPropagation()}>
+                    <div className={`${space.controller !== currentUser.data.id ? styles.BtnDisabled : ''} ${styles.ContentOption}`} onClick={e => e.stopPropagation()}>
                         <button
+
                             onClick={e => {
                                 handleContentOptionsClick(e);
                             }}

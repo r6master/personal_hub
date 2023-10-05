@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { resetContent } from '../../../actions';
+import { notifyOpenContent } from '../socket';
 
 function SpaceUpload({
     isContentUploadModal,
@@ -12,6 +13,7 @@ function SpaceUpload({
 }) {
     const dispatch = useDispatch();
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
 
@@ -130,8 +132,8 @@ function SpaceUpload({
             formData.append('groups', values.groups);
             
             //업로드 요청
-            const result = await axios.post('/api/resource', formData, requestHeader);
-            const {is_success, message} = result.data;
+            const response = await axios.post('/api/resource', formData, requestHeader);
+            const {is_success, result ,message} = response.data;
             // 업로드 완료되었으므로 interval 삭제
             if (timer) {
                 clearInterval(timer);
@@ -148,7 +150,11 @@ function SpaceUpload({
                             text: 'Uploaded!',
                             progress: 100,
                         });
+
+                        notifyOpenContent(windowInfo.active_window, result.id);
                     }
+
+
                 });
       
             } else {

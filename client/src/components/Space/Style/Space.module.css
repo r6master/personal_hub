@@ -145,14 +145,19 @@
     padding: 10px 12px;
 }
 
-/* .ContentOption{
-    cursor:pointer;
-} */
-
 .ContentOption button{
     background-color: unset;
     border: unset;
     display: flex;
     cursor:pointer;
+}
+
+.BtnDisabled{
+    display: flex;
+    align-items: center;
+    background: #E6E6E6;
+    height: 40px;
+    border-radius: 12px;
+    pointer-events: none;
 }
 /* End Space Header */

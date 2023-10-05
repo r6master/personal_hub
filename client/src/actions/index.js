@@ -2183,3 +2183,8 @@ export const removeWindowContent = (targetWindow) => ({
     type: types.WINDOW_CONTENT_REMOVE,
     payload: targetWindow,
 });
+
+export const setIsCamera = (isCamera) => ({
+    type: types.SET_IS_CAMERA,
+    payload: isCamera
+})

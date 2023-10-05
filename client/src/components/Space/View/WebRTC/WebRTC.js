@@ -4,8 +4,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
 import AgoraRTC from 'agora-rtc-sdk-ng';
 import { decrypt } from '../../../../utils/cipher';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
 import {
     notifyOpenScreenShare,
     notifyOpenCam,
@@ -13,7 +11,6 @@ import {
     socketDisconnect,
     notifyAgoraLeft,
 } from '../../socket';
-import { isMobile } from 'react-device-detect';
 import { createBrowserHistory } from 'history';
 import {
     setSpaceLocalDevice,
@@ -27,18 +24,18 @@ const WebRTC = props => {
     const {
         currentUserID,
         isScreenShare,
-        isCam,
         isComponentReset,
         isMute,
         isSound,
         onStartScreenShare,
-        onStopCam
     } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const storeAgoraUser = useSelector(state => state.space.agora.users);
     const selectedCam = useSelector(state => state.space.local_device.selected_cam);
     const selectedMicId = useSelector(state => state.space.local_device.selected_mic.deviceId);
+    const isCam = useSelector(state=> state.space.local_device.is_camera);
+
     const history = createBrowserHistory();
     const dispatch = useDispatch();
     const localTracks = React.useRef({
@@ -363,7 +360,7 @@ const WebRTC = props => {
 
                 // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
                 // videoTrack만 바꿔주고 openCam은 하지 않는다.
-                if (storeAgoraUser[currentUserID]?.videoTrack) return;
+                if (storeAgoraUser[currentUserID]?.videoTrack && storeAgoraUser[currentUserID]?.videoLabel) return;
                 if(!localTracks.current.videoTrack._originMediaStreamTrack) return
                 notifyOpenCam(windowInfo.active_window, {
                     width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -377,67 +374,8 @@ const WebRTC = props => {
 
     React.useEffect(async () => {
         try {
-            let videoLabel;
             if (isScreenShare) {
                 const uid = agoraUid.current;
-                // if (isMobile) {
-                //     if (localTracks.current?.videoTrack) {
-                //         localTracks.current.videoTrack.close();
-                //         localTracks.current.videoTrack.stop();
-                //         await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
-                //     }
-
-                //     const constraints = (window.constraints = {
-                //         audio: true,
-                //         video: { deviceId: selectedCam.deviceId },
-                //     });
-                //     // A method to request media stream object.
-                //     await navigator.mediaDevices
-                //         .getUserMedia(constraints)
-                //         .then(function (stream) {
-                //             // Get all the available video tracks.
-                //             const videoTracks = stream.getVideoTracks();
-                //             videoLabel = videoTracks[0].label;
-                //             console.log('Using video device: ' + videoTracks[0].label);
-                //             // Create a custom video track.
-                //             localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                //                 mediaStreamTrack: videoTracks[0],
-                //             });
-
-                //             // 처음 선택된 cam device label 정보 초기화
-                //             if (!selectedCam.label) {
-                //                 dispatch(
-                //                     setSpaceLocalDevice({
-                //                         deviceType: 'cam',
-                //                         data: { label: videoTracks[0].label },
-                //                     }),
-                //                 );
-                //             }
-                //         })
-                //         .catch(function (error) {
-                //             console.log(error);
-                //         });
-
-                //     // localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
-                //     await agoraEngine.current?.publish(localTracks.current.videoTrack);
-                //     setAgoraUser({
-                //         [uid]: {
-                //             videoTrack: localTracks.current.videoTrack,
-                //             videoLabel: videoLabel,
-                //         },
-                //     });
-
-                //     // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
-                //     // videoTrack만 바꿔주고 openCam은 하지 않는다.
-                //     if (storeAgoraUser[currentUserID]?.videoTrack) return;
-
-                //     notifyOpenCam(windowInfo.active_window, {
-                //         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                //             .width,
-                //         height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                //             .height,
-                //     });
-                // } else {
                     const stream = await openScreen();
 
                     if (stream) {
@@ -479,7 +417,7 @@ const WebRTC = props => {
         const localContent = contents.find(element => element.open_by.id === currentUserID);
         if (!localContent) {
             onStartScreenShare(false);
-            onStopCam()
+            // onStopCam()
             if (
                 localTracks.current &&
                 localTracks.current.videoTrack &&
