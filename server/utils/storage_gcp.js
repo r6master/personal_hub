@@ -97,28 +97,17 @@ async function transcriptAudio(
     const client = new speech.SpeechClient();
 
     const config = {
-        encoding: 'audio/mpeg',
-        sampleRateHertz: 44100,
-        languageCode: 'ko-KR',
+        encoding,
+        sampleRateHertz,
+        languageCode,
     };
 
-    const gcsUri = 'gs://cloud-samples-data/speech/brooklyn_bridge.raw';
-
-    // The audio file's encoding, sample rate in hertz, and BCP-47 language code
-    const audio2 = {
-      uri: gcsUri,
-    };
-
-    const audio3 = {
-        content: fs.readFileSync('/Users/taehunchoi/Desktop/Zinnotech/zinnoHUB/Project/Web/hub/english2.wav').toString('base64'),
-      };
-
-    const audio4 = {
+    const audioContent = {
         content: fs.readFileSync(audio).toString('base64'),
       };
 
     const request = {
-        audio: audio4,
+        audio: audioContent,
         config: config,
     };
 
