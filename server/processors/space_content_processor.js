@@ -436,6 +436,52 @@ const spaceNoteAdd = async (data) => {
     }
 };
 
+const spaceNoteAddV2 = async(data, user_id) => {
+    try{
+        
+    const addedNote = await query.get_note_item_by_id(data.note_item_id,user_id)
+    const addedNotes = await query.get_note_items_by_id(data.note_item_id,user_id)
+
+    const result = {
+        description: addedNote.rows[0].description,
+        id: addedNote.rows[0].id,
+        time_created: addedNote.rows[0].time_created,
+        title: addedNote.rows[0].title,
+        url: await storage.convertResourceAddress(addedNote.rows[0].url),
+        audio_url: await storage.convertResourceAddress(addedNote.rows[0].audio_url),
+        type: addedNote.rows[0].type,
+        create_by: {
+            id: addedNote.rows[0].creator_id,
+            first_name: addedNote.rows[0].first_name,
+            last_name: addedNote.rows[0].last_name,
+            email: addedNote.rows[0].email,
+            profile_url: await storage.convertResourceAddress(
+                addedNote.rows[0].profile_url
+            ),
+        },
+        thread: {
+            data: [],
+            count: 0,
+            count_unread: 0,
+            time_last_thread: null,
+        },
+        is_read: false,
+    };
+    return result;
+
+
+    }catch(error){
+        console.log(error.message);
+        return {
+            [commonTypes.NOTE_ADD_V2]: {
+                is_success: false,
+                result: null,
+                message: error.message,
+            },
+        };
+    }
+}
+
 const spaceNoteVoiceAdd = async (data) => {
     try {
         let addedNote = await query.get_note_item_by_id(data.space_note_id);
@@ -574,6 +620,7 @@ module.exports = {
     spaceContentClose,
     spaceScreenShare,
     spaceNoteAdd,
+    spaceNoteAddV2,
     spaceNoteVoiceAdd,
     spaceNoteThreadAdd,
     spaceNoteEdit,

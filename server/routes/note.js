@@ -42,6 +42,7 @@ module.exports = (app) => {
     app.post("/api/note", AUTHENTICATE, async (req, res) => {
         const company_id = req.user.company_id;
         const creator_id = req.user.id;
+        let noteItem 
 
         const form = formidable({
             multiples: true,
@@ -96,7 +97,7 @@ module.exports = (app) => {
                     );
 
                     //노트 아이템 저장
-                    const item = await query.add_note_item(
+                     item = await query.add_note_item(
                         note_id,
                         space_content_id,
                         contentID,

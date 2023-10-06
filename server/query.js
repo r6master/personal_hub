@@ -4922,12 +4922,13 @@ const query = {
     );
   },
 
-  get_note_item_by_id: (note_item_id) => {
+  get_note_item_by_id: (note_item_id, user_id) => {
     return pool.query(
       `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
             JOIN resource AS RS
@@ -4938,9 +4939,11 @@ const query = {
                 ON NI.space_content_id = SC.id
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
+            LEFT OUTER JOIN note_read AS NR
+            	ON NR.note_id = NI.id AND NR.user_id = $2
             WHERE NI.id = $1
         `,
-      [note_item_id]
+      [note_item_id, user_id]
     );
   },
 

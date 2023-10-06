@@ -63,6 +63,7 @@
  const USER_INVITED = 'user_invited';
 
  const NOTE_ADD = 'note_add';
+ const NOTE_ADD_V2 = 'note_add_v2';
  const NOTE_VOICE_ADD = 'note_voice_add';
  const NOTE_THREAD_ADD = 'note_thread_add';
  const NOTE_EDIT = 'note_edit';
@@ -126,6 +127,7 @@ const WINDOW_SWAP = 'window_swap';
      USER_INVITE,
      USER_INVITED,
      NOTE_ADD,
+     NOTE_ADD_V2,
      NOTE_VOICE_ADD,
      NOTE_EDIT,
      NOTE_THREAD_ADD,

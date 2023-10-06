@@ -528,6 +528,7 @@ module.exports = (app) => {
           time_updated: element.time_updated,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           thumbnail_url: await storage.convertResourceAddress(
             element.thumbnail_url
           ),

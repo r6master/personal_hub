@@ -4,16 +4,18 @@ import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import Microphone from '../../../Common/Icon/Microphone';
 import StopCircle from '../../../Common/Icon/StopCircle';
+import Trash2 from '../../../Common/Icon/Trash2';
+import BaseFrame from '../../../Common/Button/BaseFrame';
 
 const MAX_RECORD_TIME = 10;
 
-const AudioRecoder = () => {
+const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disableSaveButton }) => {
     const [stream, setStream] = useState();
     const [media, setMedia] = useState();
     const [onRec, setOnRec] = useState(false);
     const [source, setSource] = useState();
     const [analyser, setAnalyser] = useState();
-    const [audioBlob, setAudioBlob] = useState(null);
+    // const [audioBlob, setAudioBlob] = useState(null);
     const [audioUrl, setAudioUrl] = useState(null);
 
     const onRecAudio = () => {
@@ -49,8 +51,12 @@ const AudioRecoder = () => {
         // dataavailable 이벤트로 Blob 데이터에 대한 응답을 받을 수 있음
         media.ondataavailable = function (e) {
             console.log('stopped audio');
-            setAudioBlob(e.data);
 
+            // blob type을 audio/mp3로 변환
+            // const blob = new Blob([e.data], {
+            //     'type': 'audio/mp3'
+            //   });
+            handleAudioBlob(e.data);
             const url = URL.createObjectURL(e.data);
             setAudioUrl(url);
             setOnRec(false);
@@ -114,7 +120,8 @@ const AudioRecoder = () => {
 
     const handleDelete = () => {
         //음성 녹음 파일 제거
-        setAudioBlob(null);
+        // setAudioBlob(null);
+        handleAudioBlob(null);
         setAudioUrl(null);
     };
 
@@ -129,51 +136,66 @@ const AudioRecoder = () => {
         console.log(sound); 
         */
 
+        disableSaveButton(false)
+
         // 폼데이터 구성
         let formData = new FormData();
 
         //파일 파트
-        const file = new File([audioBlob], "transcript.wav", {lastModified: Date.now});
+        // const file = new File([audioBlob], 'transcript.wav', { lastModified: Date.now });
+
         formData.append('audio_file', audioBlob);
 
         const request = await axios.post('/api/transcript', formData, await checkTokenExpire());
         const { is_success, result, message } = request.data;
 
-        if(is_success) {
+        if (is_success) {
+            handleTranscriptText(result.text);
             //메모 텍스트 상태 저장로직
+
+            disableSaveButton(true)
         } else {
             //오류 팝업 출력
+            console.error(message)
         }
     };
 
     return (
-        <div>
-            <div>
-                {!audioUrl ? (
-                    <>
-                        <button onClick={!onRec ? onRecAudio : offRecAudio}>
-                            <span className="AudioIcon">
-                                {onRec ? (
-                                    <StopCircle color="#000000" size={12} />
-                                ) : (
-                                    <Microphone color="#000000" size={12} />
-                                )}
-                            </span>
-                        </button>
-                        <label>{onRec ? 'Recording' : 'Voice Record'}</label>
-                    </>
-                ) : (
-                    <>
-                        <audio src={audioUrl ? audioUrl : ''} controls></audio>
-                        <button onClick={handleDelete} disabled={audioUrl ? false : true}>
-                            Delete
-                        </button>
-                        <button onClick={handleTranscript} disabled={audioUrl ? false : true}>
+        <div className="RecorderContainer">
+            {!audioUrl ? (
+                <>
+                    <button onClick={!onRec ? onRecAudio : offRecAudio}>
+                        {/* <span className="AudioIcon"> */}
+                        {onRec ? (
+                            <StopCircle color="#000000" size={24} />
+                        ) : (
+                            <Microphone color="#000000" size={24} />
+                        )}
+                    </button>
+                    <label>{onRec ? 'Recording' : 'Voice Record'}</label>
+                </>
+            ) : (
+                <>
+                    <audio src={audioUrl ? audioUrl : ''} controls></audio>
+                    <button onClick={handleDelete} disabled={audioUrl ? false : true}>
+                        <Trash2 size={24} />
+                    </button>
+                    {/* <button onClick={handleTranscript} disabled={audioUrl ? false : true}>
                             Transcript
-                        </button>
-                    </>
-                )}
-            </div>
+                        </button> */}
+                    <BaseFrame
+                        title="Transcript"
+                        isOutlined={true}
+                        isLoading={false}
+                        onClick={handleTranscript}
+                        baseColor="#3E7BFA"
+                        width="100px"
+                        height="34px"
+                        fontSize="0.8rem"
+                        isDisabled={audioUrl ? false : true}
+                    />
+                </>
+            )}
         </div>
     );
 };
