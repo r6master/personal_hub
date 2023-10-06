@@ -54,6 +54,7 @@ module.exports = (app) => {
                 let message;
                 let contentID;
                 let audioContentID;
+                let noteItemID;
                 
                 //기본조건 검사
                 if (err) {
@@ -105,6 +106,8 @@ module.exports = (app) => {
                         description
                     );
 
+                    noteItemID = item.rows[0].id;
+
                     //읽지 않음 표시
                     await query.unread_note_all_user(note_id);
                 } else {
@@ -117,7 +120,6 @@ module.exports = (app) => {
                     throw new Error(message);
                 }
 
-                const noteItemID = item.rows[0].id;
 
                 logger.info(`note created successful`);
                 return res.status(201).send({
