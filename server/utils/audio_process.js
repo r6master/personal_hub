@@ -19,7 +19,7 @@ if (!fs.existsSync(audioPath)){
 const checkLanguageCode = (code) => {
     // 변환 언어 설정
     let langCode;
-    if (language && LANGUAGE_SET.indexOf(code)) {
+    if (code && LANGUAGE_SET.indexOf(code)) {
         //매칭되는 언어로 셋팅
         langCode = code;
     } else {

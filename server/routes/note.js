@@ -248,7 +248,7 @@ module.exports = (app) => {
             multiples: false,
             maxFileSize: MAX_FILE_SIZE,
         });
-        form.parse(req, async (err, files) => {
+        form.parse(req, async (err, fields, files) => {
             try {
                 if (err) {
                     return res.status(200).send({
@@ -256,6 +256,7 @@ module.exports = (app) => {
                         message: err.message,
                     });
                 }
+
 
                 //코덱변환을 위한 파일 준비
                 const oldPath = files.audio_file.filepath;
