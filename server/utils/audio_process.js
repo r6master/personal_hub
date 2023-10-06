@@ -1,4 +1,5 @@
 const path = require('path');
+const ffmpegInstaller = require('@ffmpeg-installer/ffmpeg');
 const ffmpeg = require("fluent-ffmpeg");
 const fs = require("fs");
 const storage_gcp = require("./storage_gcp");
@@ -7,6 +8,8 @@ const CHAPTER_KEYWORD = ['문단나눔', 'Chapter Split'];
 const CONVERT_FPS = 44100;
 
 const logger = require('../utils/logger')('audio_process.js');
+
+ffmpeg.setFfmpegPath(ffmpegInstaller.path);
 
 // 오디오 저장 폴더 유무 확인
 const audioPath = path.join(__dirname,'../../', `audioMemos`);
@@ -194,7 +197,7 @@ const convertWebmToMp3Promise = (input, output) => {
                 resolve(null);
             })
             .on("error", function (err) {
-                console.log("error: ", e.code, e.msg);
+                logger.error(err);
                 reject(err);
             })
             .run();
