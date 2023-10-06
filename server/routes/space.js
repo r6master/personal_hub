@@ -531,6 +531,7 @@ module.exports = (app) => {
           thumbnail_url: await storage.convertResourceAddress(
             element.thumbnail_url
           ),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           type: element.type,
           create_by: {
             id: element.creator_id,

@@ -436,7 +436,7 @@ const spaceNoteAdd = async (data) => {
     }
 };
 
-const spaceNoteVoiceAdd = async (data) => {
+const spaceNoteAddV2 = async (data) => {
     try {
         let addedNote = await query.get_note_item_by_id(data.space_note_id);
 
@@ -446,6 +446,7 @@ const spaceNoteVoiceAdd = async (data) => {
             time_created: addedNote.rows[0].time_created,
             title: addedNote.rows[0].title,
             url: await storage.convertResourceAddress(addedNote.rows[0].url),
+            audio_url: await storage.convertResourceAddress(element.audio_url),
             type: addedNote.rows[0].type,
             create_by: {
                 id: addedNote.rows[0].creator_id,
@@ -468,7 +469,7 @@ const spaceNoteVoiceAdd = async (data) => {
     } catch (error) {
         console.log(error.message);
         return {
-            [commonTypes.NOTE_VOICE_ADD]: {
+            [commonTypes.NOTE_ADD]: {
                 is_success: false,
                 result: null,
                 message: error.message,
@@ -574,7 +575,7 @@ module.exports = {
     spaceContentClose,
     spaceScreenShare,
     spaceNoteAdd,
-    spaceNoteVoiceAdd,
+    spaceNoteAddV2,
     spaceNoteThreadAdd,
     spaceNoteEdit,
     spaceNoteDelete,
