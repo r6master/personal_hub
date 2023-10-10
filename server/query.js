@@ -4899,14 +4899,17 @@ const query = {
   get_note_items_by_id: (note_id, user_id) => {
     return pool.query(
       `
-        SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, u.email, 
-            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
-            CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
-            FROM note_item AS NI
+      SELECT
+        NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, u.email, 
+        CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+        CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+        CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
+        CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
+        FROM note_item AS NI
             JOIN resource AS RS
                 ON RS.id = NI.resource_id
+            LEFT OUTER JOIN resource AS ARS
+                ON ARS.id = NI.audio_resource_id
             INNER JOIN users AS u
                 ON NI.creator_id = u.id
             INNER JOIN space_contents AS SC
@@ -4914,8 +4917,8 @@ const query = {
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
             LEFT OUTER JOIN note_read AS NR
-            	ON NR.note_id = NI.id AND NR.user_id = $2
-            WHERE NI.note_id = $1
+                ON NR.note_id = NI.id AND NR.user_id = $2
+        WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
       [note_id, user_id]
