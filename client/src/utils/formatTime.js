@@ -60,5 +60,10 @@ export function formatTimeYYMMDDHHmmssms(originalDate) {
         console.log(error.message);
         return null;
     }
+}
 
+export function convertTimestampToLocalString(timestamp) {
+    const time = new Date(timestamp);
+
+    return time.toLocaleString();
 }

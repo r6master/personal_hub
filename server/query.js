@@ -3822,12 +3822,14 @@ const query = {
               s.description,
               su.user_id,
               s.privacy_level,
-              s.company_id
+              s.company_id,
+              s.time_created
       FROM   (SELECT id,
                     title,
                     description,
                     privacy_level,
-                    company_id
+                    company_id,
+                    time_created
               FROM   space
               WHERE  id = $1 AND time_finish IS NULL
               ) AS s
