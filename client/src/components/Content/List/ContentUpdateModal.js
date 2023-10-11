@@ -25,6 +25,9 @@ import { checkTokenExpire } from '../../../utils/auth';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import ButtonFrame from './ButtonFrame';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
+import { pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
@@ -501,9 +504,7 @@ const ContentUpdateModal = props => {
         }
     };
 
-    const getPdfHandler = () => {
-        return window['pdfjs-dist/build/pdf'];
-    };
+
 
     const fetchPDFThumbnail = async sourceFile => {
         // extract img file from pdf canvas
@@ -613,8 +614,7 @@ const ContentUpdateModal = props => {
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
-            const pdfjsLib = getPdfHandler();
-            const loadingTask = pdfjsLib.getDocument(pdfUrl);
+            const loadingTask = pdfjs.getDocument(pdfUrl);
             await loadingTask.promise.then(async pdf => {
                 pdfDoc.current = pdf;
             });
