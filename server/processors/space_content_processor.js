@@ -436,9 +436,9 @@ const spaceNoteAdd = async (data) => {
     }
 };
 
-const spaceNoteAddV2 = async (data) => {
+const spaceNoteAddV2 = async (data,user_id) => {
     try {
-        let addedNote = await query.get_note_item_by_id(data.space_note_id);
+        let addedNote = await query.get_note_item_by_id(data.note_item_id,user_id);
 
         const result = {
             description: addedNote.rows[0].description,
@@ -446,7 +446,7 @@ const spaceNoteAddV2 = async (data) => {
             time_created: addedNote.rows[0].time_created,
             title: addedNote.rows[0].title,
             url: await storage.convertResourceAddress(addedNote.rows[0].url),
-            audio_url: await storage.convertResourceAddress(element.audio_url),
+            audio_url: await storage.convertResourceAddress(addedNote.rows[0].audio_url),
             type: addedNote.rows[0].type,
             create_by: {
                 id: addedNote.rows[0].creator_id,

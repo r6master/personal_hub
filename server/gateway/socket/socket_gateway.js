@@ -232,13 +232,7 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
-      if (transaction.event === commonTypes.NOTE_ADD_V2) {
-        const result = await spaceContentProcessor.spaceNoteAddV2(
-          transaction.data
-        );
 
-        data = result;
-      }
 
 
       if (transaction.event === commonTypes.NOTE_ADD) {

@@ -283,7 +283,7 @@ export const subscribeHubSocket = (
                 dispatch(removeWindow(windowInfo));
             }
         } catch (error) {
-            console.log(error.message);
+            console.error(error);
         }
     });
 

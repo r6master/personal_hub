@@ -43,6 +43,7 @@ const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disabl
 
             setOnRec(true);
         });
+        disableSaveButton(false)
     };
 
     // 사용자가 음성 녹음을 중지했을 때
@@ -72,6 +73,7 @@ const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disabl
         // 메서드가 호출 된 노드 연결 해제
         analyser.disconnect();
         source.disconnect();
+        disableSaveButton(true)
     };
 
     /*
