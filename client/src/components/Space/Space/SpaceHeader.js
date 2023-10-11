@@ -469,6 +469,7 @@ function SpaceHeader({
                     setNotificationStatus={setNotificationStatus}
                         isContentUploadModal={isContentUploadModal}
                         onCloseModal={closeContentModal}
+                        defaultPrivacyLevel={space.info.privacy_level}
                         />
                 ) : null}
                 

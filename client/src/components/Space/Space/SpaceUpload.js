@@ -9,7 +9,8 @@ import { notifyOpenContent } from '../socket';
 function SpaceUpload({
     isContentUploadModal,
     onCloseModal,
-    setNotificationStatus
+    setNotificationStatus,
+    defaultPrivacyLevel
 }) {
     const dispatch = useDispatch();
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -23,6 +24,7 @@ function SpaceUpload({
                 type: element.id,
                 name: element.level.toLowerCase(),
                 description: element.description,
+                isDefault: element.id === defaultPrivacyLevel ? true : false
             };
         });
         setPrivacyLevelItemList(tempObject);
