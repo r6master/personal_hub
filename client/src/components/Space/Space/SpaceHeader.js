@@ -335,7 +335,7 @@ function SpaceHeader({
                                 handleContentOptionsClick(e);
                             }}
                         >
-                            <OpenFile size={28} color={'#2D3E60'}/>
+                            <OpenFile size={28} color={space.controller !== currentUser.data.id ? '#959191' : '#2D3E60'}/>
                         </button>
                         <OptionDropDown
                             isMoreOptions={isContentOptions}
