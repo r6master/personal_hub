@@ -9,6 +9,7 @@ import {
     updateSpaceTempNote,
     setSpaceActivatedContent,
     setScreenLoadingStatus,
+    setIsCamera,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
@@ -18,7 +19,6 @@ const CamViewer = props => {
     const {
         content,
         isActivated,
-        onOpenShareVideoSteam,
         isQuickCapture,
         isNoteCapture,
         notificationStatus,
@@ -40,7 +40,7 @@ const CamViewer = props => {
         return () => {
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
-                onOpenShareVideoSteam(false);
+                dispatch(setIsCamera(false))
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
@@ -70,7 +70,7 @@ const CamViewer = props => {
                             content.info.id,
                         );
 
-                        onOpenShareVideoSteam(false);
+                        dispatch(setIsCamera(false))
 
                         if (!isMobile) {
 

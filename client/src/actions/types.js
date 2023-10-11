@@ -354,7 +354,7 @@ export const SET_SOCKET_CONNECTION_STATUS = 'set_socket_connection_status';
 export const SET_AGORA_CONNECTION_STATUS = 'set_agora_connection_status';
 export const SET_SCREEN_LOADING_STATUS = 'SET_SCREEN_LOADING_STATUS';
 export const SET_SPACE_LOCAL_DEVICE = 'SET_SPACE_LOCAL_DEVICE';
-
+export const SET_IS_CAMERA = 'SET_IS_CAMERA'
 
 //window info
 export const WINDOW_ADD = 'WINDOW_ADD';
