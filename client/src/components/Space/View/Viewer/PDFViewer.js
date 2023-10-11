@@ -462,7 +462,6 @@ const PDFViewer = props => {
     }, [toolbar.option]);
 
     /** pdf render logic */
-
     const UrlExists = url => {
         //FIXME: 이부분 공통 유틸로 이동
         try {
