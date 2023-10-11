@@ -76,7 +76,7 @@ const BaseFrame = props => {
         for (let i = 0; i < item.length; i++) {
             result.push({
                 title: (
-                    <StyledTooltipItem value={item[i].name} className="Body1 SelectBoxItem " />
+                    <StyledTooltipItem value={item[i].name} className="Body1 SelectBoxItem " width={(width-20) + 'px' }/>
                 ),
                 onClick: () => handleClick(item[i]),
             });

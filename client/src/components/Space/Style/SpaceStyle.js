@@ -39,3 +39,7 @@ export const contentTapMenuStyle = {
     // top: '23px',
     boxShadow: '0px 4px 30px 3px rgba(0, 0, 0, 0.1)',
 };
+
+export const settingButtonStyle = value => ({
+    background: value === true ? '#E6E6E6' : '#F7D1D9',
+});

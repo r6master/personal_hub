@@ -1,11 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.94.1';
+const version = '0.94.2';
 const note = `
-As of 09152023
+As of 10022023
 
 Enhancements / Features
--그룹설정 기능 개선
--사용자 목록에서 그룹 설정기능 추가
+-이미지 스왑시 동기화 꺠지는 현상 픽스
 `
 export const getVersion = () => {
     return version;

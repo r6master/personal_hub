@@ -44,7 +44,8 @@ import {
     WINDOW_ACTIVATE,
     WINDOW_REMOVE,
     WINDOW_CONTENT_REMOVE,
-    SET_SCREEN_LOADING_STATUS
+    SET_SCREEN_LOADING_STATUS,
+    SET_SPACE_LOCAL_DEVICE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -66,8 +67,16 @@ const INITIAL_STATE = {
     active_content: null,
     attendees: {},
     local_device: {
-        mic: {}, // object
-        cam: {}, // object
+        selected_cam:{
+            deviceId:'',
+            label:''
+        },
+        selected_mic:{
+            deviceId:'',
+            label:''
+        },
+        mic: [], // array
+        cam: [], // array
         speaker: true, // bool
     },
     contents: [
@@ -219,7 +228,57 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_LOCAL_DEVICE: {
             let device = state.local_device;
-            device.speaker = payload;
+
+            switch (payload.deviceType) {
+                case 'cam':
+                    device.cam = payload.data;
+                  break;
+                case 'mic':
+                    device.mic = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
+              
+            // device.speaker = payload.data;
+            return {
+                ...state,
+                local_device: device,
+            };
+        }
+
+        case SET_SPACE_LOCAL_DEVICE: {
+            let device = state.local_device;
+
+            switch (payload.deviceType) {
+                case 'cam':
+                    device.selected_cam = {
+                        deviceId : payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId,
+                        label : payload.data.label ? payload.data.label : device.selected_cam.label,
+                    }
+                    // device.selected_cam.deviceId = payload.data.deviceId;
+                    // device.selected_cam.label = payload.data.label;
+                  break;
+                case 'mic':
+                    device.selected_mic = {
+                        deviceId : payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId,
+                        label : payload.data.label ? payload.data.label : device.selected_cam.label,
+                    }
+                    // device.selected_mic.deviceId = payload.data.deviceId;
+                    // device.selected_mic.label = payload.data.label;
+                  break;
+                case 'speaker':
+                    device.speaker = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
             return {
                 ...state,
                 local_device: device,
@@ -273,6 +332,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case REMOVE_SPACE_CONTENT: {
+            //console.log('STATE: REMOVE_SPACE_CONTENT');
             //remove content
             let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
             let activateContent = null;
@@ -313,6 +373,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
+            //console.log('STATE: SET_SPACE_ACTIVATED_CONTENT');
             let targetWindow 
             let windowContents = state.space_option.window_info?.contents;
          if(windowContents){
@@ -368,7 +429,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_REARRANGE_STATUS: {
-            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
+            //console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
             let rearrange_status = payload;
             return {
                 ...state,
@@ -819,6 +880,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_ADD: {
+            //console.log('STATE: WINDOW_ADD')
             let contents = state.space_option.window_info.contents;
             let ratio = state.space_option.window_info.ratio;
 
@@ -851,6 +913,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_RESIZE: {
+            //console.log('STATE: WINDOW_RESIZE')
             let ratio = state.space_option.window_info.ratio;
             // let width = state.space_option.window_info.width;
             // let height = state.space_option.window_info.height;
@@ -884,6 +947,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_CONTENT_REMOVE: {
+            //console.log('STATE: WINDOW_CONTENT_REMOVE')
             let contents = state.space_option.window_info.contents;
             contents = {
                 ...contents,
@@ -904,7 +968,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_SWAP: {
-            // let contents = state.space_option.window_info.contents;
+            //console.log('STATE: WINDOW_SWAP')
+            
             let contents = {}
             let ratio
             for (let i of Object.keys(payload.windows)) {
@@ -934,6 +999,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_ACTIVATE: {
+            //console.log('STATE: WINDOW_ACTIVATE')
             return {
                 ...state,
                 space_option: {
@@ -947,6 +1013,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_REMOVE: {
+            //console.log('STATE: WINDOW_REMOVE')
             let contents = state.space_option.window_info.contents
             const remainingWindowIndex = payload.target_window === 1 ? 0 : 1
 

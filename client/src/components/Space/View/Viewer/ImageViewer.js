@@ -114,25 +114,6 @@ const ImageViewer = props => {
         };
     }, [content?.info.id]);
 
-
-    // viewer의 크기가 변하면 컨텐츠 위치 재조정
-    // React.useEffect(() => {
-    //     const observer = new ResizeObserver(() => {
-    //         // resizePosition();
-    //         // updateContentSize();
-    //     });
-
-    //     if (imageRef.current) {
-    //         observer.observe(imageRef.current);
-    //     }
-
-    //     return () => {
-    //         if (imageRef.current) {
-    //             observer.unobserve(imageRef.current);
-    //         }
-    //     };
-    // }, []);
-
     React.useEffect(() => {
         isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
@@ -174,9 +155,9 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (!originImage.current || reArrangeStatus !== 'completed') return;
-        if (!windowInfo?.ratio) return;
-
-        console.log(`applying window resize for content: ${content.info.title}`);
+        if(!windowInfo?.ratio) return
+        
+        console.log(`applying window resize for content: ${content.info.title}->${JSON.stringify(windowInfo.ratio)}`);
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
          -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
@@ -196,13 +177,8 @@ const ImageViewer = props => {
             height: renderingViewer.clientHeight - 44,
         };
 
-        //  const screenSize = {
-        //     width: windowInfo.width[windowIndex],
-        //     height: windowInfo.height[windowIndex]
-        //  }
-
-        //새로운 줌배율 계산
-        let syncData = calculateAudienceCoordSync(
+         //새로운 줌배율 계산
+         let syncData = calculateAudienceCoordSync(
             screenSize,
             // screenSize,
             { width: originImage.current.width, height: originImage.current.height },
@@ -211,66 +187,13 @@ const ImageViewer = props => {
 
         //줌배율 반영
         applyZoom(syncData.zoom);
-        setScrollPosition(imageRef.current, syncData);
+        
+        // dom 핸들링으로 인한 임시 딜레이
+        setTimeout(() => {
+            setScrollPosition(imageRef.current, syncData);    
+        }, 10);
     }, [windowInfo.ratio]);
-    // }, [reArrangeStatus, windowInfo.ratio]);
-
-    // React.useEffect(() => {
-    //     console.log(`applying window resize for content: ${content.info.title}`)
-
-    //     if (!originImage.current ) return;
-
-    //     // if (reArrangeStatus == 'completed') {
-    //     if (windowInfo.ratio) {
-    //         //apply zoom pan
-    //         let targetNode;
-    //         let screenSize;
-
-    //         //adjust width for split screen
-    //         if (Object.keys(windowInfo.contents).length >= 2) {
-
-    //             //split window
-    //             const ratio = windowInfo.ratio[findWindowContentIndex(windowInfo.contents,content.info.id)];
-    //             if (ratio && ratio > 0) {
-    //                 for (let i = 0; i < Object.keys(windowInfo.contents).length; i++) {
-    //                     if (
-    //                         windowInfo.contents[i] &&
-    //                         windowInfo.contents[i] == content.info.id
-    //                     ) {
-    //                         targetNode = 'Screen' + (i + 1);
-    //                         break;
-    //                     }
-    //                 }
-    //             }
-    //         } else {
-    //             targetNode = 'SingleScreen';
-    //         }
-
-    //         if (!content.control.sync_ratio ) return;
-
-    //         if (targetNode) {
-    //             screenSize = getTargetScreenSize(content.info.id);
-
-    //             let syncData = calculateAudienceCoordSync(
-    //                 screenSize,
-    //                 { width: originImage.current.width, height: originImage.current.height },
-    //                 content.control.sync_ratio,
-    //             );
-    //             applyZoom(syncData.zoom);
-    //             localPan.current = { ...localPan.current, top: 0 };
-    //             applyScroll(syncData);
-    //             setScrollPosition(imageRef.current, syncData);
-
-    //             console.log(
-    //                 `REARRANGE: ${content.info.title}: ${JSON.stringify(
-    //                     content.control.sync_ratio,
-    //                 )}->${JSON.stringify(syncData)}`,
-    //             );
-    //         }
-    //     }
-    // }, [windowInfo.ratio]);
-    // }, [reArrangeStatus]);
-
+ 
     //control 동기화
     React.useEffect(() => {
         if (
@@ -1380,7 +1303,7 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current) return;
-
+        if(targetZoom > 4)targetZoom = 4
         setIsZoomPlusDisable(false);
 
         let screenSize;

@@ -6,11 +6,12 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 const MoreOption = props => {
     const {
         onClick,
+        disableButtonRipple
     } = props;
 
     return (
         <>
-            <IconButton aria-label="more" size="big" onClick={onClick} sx={{ padding: 0 }}>
+            <IconButton aria-label="more" size="big" onClick={onClick} sx={{ padding: 0 }} disableRipple={disableButtonRipple ? disableButtonRipple : false}>
                 <MoreVertIcon fontSize="inherit" />
             </IconButton>
         </>

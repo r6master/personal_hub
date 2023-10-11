@@ -2,7 +2,7 @@ import * as React from 'react';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
 
 const StyledTooltipItem = props => {
-    const { value, className } = props;
+    const { value, className,width } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
     const [toolTipContent, setToolTipContent] = React.useState('');
@@ -20,7 +20,7 @@ const StyledTooltipItem = props => {
 
     const renderItem = value => {
         let item = (
-            <div className={`isOverFlow TextEllipsis ${className}`}>{value}</div>
+            <div className={`isOverFlow TextEllipsis ${className}`} style={{width:width}}>{value}</div>
         );
 
         if (isToolTipShow === true) {
