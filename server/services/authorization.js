@@ -48,12 +48,19 @@ const getAccessiblePrivacyLevel = async (companyID, userID, isAdmin) => {
     const assigned_groups = isAdmin
       ? await query.get_admin_user_assigned_groups(companyID)
       : await query.get_user_assigned_groups(userID);
-    const space_privacy_levels = await query.get_company_space_privacy_level(
-      companyID
-    );
-    const content_privacy_levels =
-      await query.get_company_content_privacy_level(companyID);
 
+    let space_privacy_levels;
+    let content_privacy_levels;
+
+    //기본으로 사용할 privacy_level 가져오기
+    if(companyID) {
+        space_privacy_levels = await query.get_company_space_privacy_level(companyID);
+        content_privacy_levels = await query.get_company_content_privacy_level(companyID);
+    } else {
+        space_privacy_levels = await query.get_system_default_privacy_level();
+        content_privacy_levels = space_privacy_levels;
+    }
+    
     return {
       assigned_groups: assigned_groups.rows,
       space_privacy_levels: space_privacy_levels.rows,

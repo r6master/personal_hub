@@ -45,11 +45,8 @@ const Contents = props => {
     // const [isRefreshing, setIsRefreshing] = React.useState(false);
     // const abortControllerRef = React.useRef();
 
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const privacy_level_filter = useSelector(state => state.privacy_level.privacy_level);
     const contents = useSelector(state => state.contents);
-    const groupPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    );
     const current_user = useSelector(state => state.current_user);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
@@ -114,7 +111,8 @@ const Contents = props => {
 
     React.useEffect(() => {
         let tempObject = [];
-        privacy_level.map(element => {
+        //컨텐트 필터에서 사용할 privacy level(모든 레벨)
+        privacy_level_filter.map(element => {
             tempObject.push({
                 type: element.id,
                 name: element.level.toLowerCase(),
@@ -122,7 +120,7 @@ const Contents = props => {
             });
         });
         setPrivacyLevel(tempObject);
-    }, [privacy_level]);
+    }, [privacy_level_filter]);
 
     const getPrivacyLevelUUID = level => {
         return privacyLevel.find(el => el.name === level).type;
@@ -672,7 +670,6 @@ const Contents = props => {
                         <BundleContentUpdateModal
                             isOpen={contentUpdateStatus.isBundleOpen}
                             onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
-                            privacyLevelItemList={privacyLevel}
                             onConfirm={(values) => {onUpdateBundle(values); setIsUploadDisabled(true)}}
                             updateID={contentUpdateStatus.contentID}
                     />

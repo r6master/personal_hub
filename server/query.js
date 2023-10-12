@@ -2009,9 +2009,19 @@ const query = {
       [company_id]
     );
   },
+  get_system_default_privacy_level: () =>
+    pool.query(
+      `SELECT  id, level AS privacy_level, description, sequence, 
+            CASE WHEN level = 'PUBLIC' THEN true ELSE false END AS is_default_level
+        FROM privacy_level
+        WHERE level = 'PUBLIC' OR level = 'PRIVATE'
+        ORDER BY sequence;
+      `
+    ),
+
   get_company_space_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_space_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -2022,7 +2032,7 @@ const query = {
     ),
   get_company_content_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_content_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level

@@ -3,6 +3,7 @@ import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { makePrivacyLevelItems } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
@@ -11,7 +12,7 @@ import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 const CreateModal = props => {
-    const { isOpen, onCreate, onClose, privacy_level } = props;
+    const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
@@ -26,69 +27,28 @@ const CreateModal = props => {
         message: null,
         type: null,
     });
-    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
-    const [comboValue, setComboValue] = React.useState();
+    const [privacyLevels, setPrivacyLevels] = React.useState([]);
+    const [defaultPrivacyLevel, setDefaultPrivacyLevel] = React.useState();
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
     React.useEffect(async () => {
-        if (currentUser && currentUser.space_privacy_levels.length > 0) {
-            let privateLevel = currentUser.space_privacy_levels.find(
-                element => element.privacy_level.toUpperCase() === 'PRIVATE',
-            );
-            let result = [];
-            for (let element of currentUser.space_privacy_levels) {
-                result.push({
-                    type: element.id,
-                    name: element.privacy_level.toLowerCase(),
-                    description: element.description,
-                });
-            }
-            setPrivacyLevelCombo(result);
-            setComboValue({
-                type: privateLevel.id,
-                name: privateLevel.privacy_level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            setValues({
-                ...values,
-                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-                privacy_level: privateLevel.id,
-                description: '',
-            });
-        } else {
-            let privateLevel = privacy_level.find(
-                element => element.level.toUpperCase() === 'PRIVATE',
-            );
-            let publicLevel = privacy_level.find(
-                element => element.level.toUpperCase() === 'PUBLIC',
-            );
-            let result = [];
-            result.push({
-                type: privateLevel.id,
-                name: privateLevel.level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            result.push({
-                type: publicLevel.id,
-                name: publicLevel.level.toLowerCase(),
-                description: publicLevel.description,
-            });
+        const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+        
+        //privacy_level 콤보 설정
+        setPrivacyLevels(levels);
 
-            setPrivacyLevelCombo(result);
-            setComboValue({
-                type: privateLevel.id,
-                name: privateLevel.level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            setValues({
-                ...values,
-                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-                privacy_level: privateLevel.id,
-                description: '',
-            });
-        }
+        //디폴트 privacy_level 설정
+        setDefaultPrivacyLevel(defaultLevel);
 
+        setValues({
+            ...values,
+            title: `SPACE ${(new Date()).toLocaleString()} by ${currentUser.first_name} ${currentUser.last_name}`,
+            privacy_level: defaultLevel.type,
+            description: '',
+        });
+
+        //그룹 트리 
         if (currentUser && currentUser.assigned_groups.length > 0) {
             let result = createTreeNodes(currentUser.assigned_groups, null);
             setGroupsTreeData(result);
@@ -176,7 +136,7 @@ const CreateModal = props => {
             });
             return;
         }
-        setComboValue(element);
+        setDefaultPrivacyLevel(element);
         setValues({
             ...values,
             privacy_level: element.type,
@@ -203,16 +163,16 @@ const CreateModal = props => {
                 <div className="ComboFrame">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={privacyLevelCombo}
+                        item={privacyLevels}
                         onChange={handleChangePrivacyOption}
-                        value={comboValue}
+                        value={defaultPrivacyLevel}
                         isHideAll={true}
                     />
                 </div>
                 <label className="Stylized_Caption1 Description">
-                    {comboValue && comboValue.description}
+                    {defaultPrivacyLevel && defaultPrivacyLevel.description}
                 </label>
-                {comboValue && comboValue.name && comboValue.name.toUpperCase() === 'GROUP' && (
+                {defaultPrivacyLevel && defaultPrivacyLevel.name && defaultPrivacyLevel.name.toUpperCase() === 'GROUP' && (
                     <>
                         <label className="Body_16pt Title">Access Setting</label>
                         <div className="TreeConatiner">

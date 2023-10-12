@@ -86,7 +86,7 @@ const App = () => {
             dispatch(fetchCurrentUserData());
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
             dispatch(fetchNotificationsFromFirebase(true));
-            dispatch(fetchPrivacyLevelData());
+            // dispatch(fetchPrivacyLevelData());
             const request = await axios.get(
                 `/api/company_landing_page_path?url=${window.location.hostname}`,
             );
