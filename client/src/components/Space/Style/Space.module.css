@@ -4,3 +4,25 @@
     width:100%;
     gap: 32px;
 }
+
+.ReportOptions{
+    display: flex;
+    flex-direction:column;
+}
+
+.NoteList{
+    list-style: none;
+    padding-left: 15px;
+}
+
+.ReportExportModalContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.NotesSelectBoxHeader{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

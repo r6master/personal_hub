@@ -59,6 +59,7 @@ import MoreVert from '@mui/icons-material/MoreVert';
 import { settingButtonStyle } from '../Style/SpaceStyle';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import InputSettingModal from './InputSettingModal';
+import ExportReportModal from './ExportReportModal';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -88,6 +89,7 @@ const Space = props => {
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
+    const [isExportReportModal, setIsExportReportModal] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
@@ -826,6 +828,12 @@ const Space = props => {
                
                     />
                 ) : null}
+                {isExportReportModal ? (
+                    <ExportReportModal
+                        isOpen={isExportReportModal}
+                        onClose={() => setIsExportReportModal(false)}               
+                    />
+                ) : null}
             </>
         );
     };
@@ -869,12 +877,19 @@ const Space = props => {
     const handleInputSettingsOpen =() => {
         setIsInputSettingsOpen(true)
     }
+    const handleExportReportOpen =() => {
+        setIsExportReportModal(true)
+    }
  
     const renderMoreOption = () => {
         let result = [];
         result.push({
             title: <span className="Body1">Input Setting</span>,
             onClick: handleInputSettingsOpen,
+        });
+        result.push({
+            title: <span className="Body1">Report</span>,
+            onClick: handleExportReportOpen,
         });
 
 
@@ -884,7 +899,7 @@ const Space = props => {
 
     return (
         <>
-            {space && space !== {} && (
+            {space && (
                 <div className="SpaceContainer">
                     <div className="TopBarContainer">
                         <div className="LeftContainer">
