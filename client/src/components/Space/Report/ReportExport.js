@@ -13,156 +13,211 @@ import ErrorBoundary from '../../ErrorBoundary';
 import { convertTimestampToLocalString } from '../../../utils/formatTime';
 import { grey } from '@material-ui/core/colors';
 import { BLACK } from '../../Common/Style/ColorType';
-import NotoSansKRRegular from '../../../utils/font/NotoSansKR-Regular.ttf'
+// import NotoSansKRRegular from '../../../utils/font/NotoSansKR-Regular.ttf';
 // import '../Style/Report.css';
+import {ReportButton} from '../Style/Space.module.css'
 
 const styles = StyleSheet.create({
     page: {
         backgroundColor: '#FFFFFF',
-        padding:'32px',
-
+        padding: '32px',
     },
     section: {
         margin: 10,
         padding: 10,
-        flexGrow: 1
+        flexGrow: 1,
     },
     title: {
         fontSize: '24px',
-        marginBottom: '18px'
+        marginBottom: '18px',
     },
     summary: {
         fontSize: 10,
         color: '#4c4c4c',
-      	border: '1px solid black',
-      	padding: '8px',
-      	lineHeight:'1.5px',
+        border: '1px solid black',
+        padding: '8px',
+        lineHeight: '1.5px',
     },
     contents: {
         fontSize: 10,
-        color: '#4c4c4c'
+        color: '#4c4c4c',
     },
-  contentBox: {
-    border:'1px solid black',
-    padding: 8
-  },
+    contentBox: {
+        border: '1px solid black',
+        padding: 8,
+    },
     note: {
         fontSize: 10,
         color: '#000000',
-        margin: 10
+        margin: 10,
     },
     image: {
         width: '50%',
-        height: '50%'
+        height: '50%',
     },
-  label:{
-    fontSize: 18,
-    color:'rgb(128, 128, 128)',
-    marginTop: 12,
-    marginBottom: 4
-  },
-  flexRow: {
-    flexDirection:'row',
-    fontFamily: 'Noto Sans KR'
+    label: {
+        fontSize: 18,
+        color: 'rgb(128, 128, 128)',
+        marginTop: 12,
+        marginBottom: 4,
+    },
+    flexRow: {
+        flexDirection: 'row',
+        // fontFamily: 'Noto Sans KR'
     },
     author: {
-        flexDirection:'row',
-        marginLeft:'18px'
-      }
+        flexDirection: 'row',
+        marginLeft: '18px',
+    },
+    hr: {
+        width: '100%',
+        height: '1px',
+        backgroundColor: 'grey',
+        margin: '8px 0',
+    },
+    image: {
+        width: '200px',
+    },
+    noteDetail: {
+        flexDirection: 'row',
+        gap: '8px',
+        lineHeight: '1.5',
+    },
+    noteHeader: {
+        fontSize:'12px',
+    flexDirection:'row',
+    gap:'20px'
+    },
+    // attendeeList:{
+        
+    // }
 });
 
 // PDF를 동적으로 생성하는 컴포넌트
-const MyDynamicDocument = ({ exportOptions,
+const MyDynamicDocument = ({
+    exportOptions,
     spaceInfo,
     creator,
     userInfo,
     contents,
-    noteItems 
+    noteItems,
 }) => {
     //헤더
     const title = `${spaceInfo.title} Report`;
-    const attendees = Object.keys(userInfo).map(uid=>userInfo[uid]);
-    
-    Font.register({
-        family: 'Noto Sans KR',
-        format: 'truetype',
-        src: NotoSansKRRegular
-      });
-    
-    return (    
+    const attendees = Object.keys(userInfo).map(uid => userInfo[uid]);
+
+    // Font.register({
+    //     family: 'Noto Sans KR',
+    //     format: 'truetype',
+    //     src: NotoSansKRRegular
+    //   });
+
+    // Font.register({
+    //     family: 'Noto Sans KR',
+    //     fonts:[
+    //       {
+    //         src: 'https://fonts.gstatic.com/s/notosanskr/v36/PbyxFmXiEBPT4ITbgNA5Cgms3VYcOA-vvnIzzuoyeLTq8H4hfeE.ttf'
+    //       }
+    //     ]
+    //   });
+
+    return (
         <Document title={title} author={creator}>
             <Page size="A4" style={styles.page}>
                 <View style={styles.title}>
                     <Text>{title}</Text>
                 </View>
                 <View style={styles.summary}>
-                    <View style={styles.flexRow}>
+                    {exportOptions.createTime ? <View style={styles.flexRow}>
                         <Text>Space Created: </Text>
                         <Text>{convertTimestampToLocalString(new Date())}</Text>
-                    </View>
+                    </View> : null}
                     <View style={styles.flexRow}>
                         <Text>Report Generated: </Text>
-                        <Text>{convertTimestampToLocalString(spaceInfo.time_created) }</Text>
-                        
-                        <View style={styles.author}>              
-                    	<Text> by {creator.email}</Text>
-                        <Text>({creator.first_name +' '+ creator.last_name})</Text>
-                  </View>
-                        
+                        <Text>{convertTimestampToLocalString(spaceInfo.time_created)}</Text>
+
+                        <View style={styles.author}>
+                            <Text> by {creator.email}</Text>
+                            <Text>({creator.first_name + ' ' + creator.last_name})</Text>
+                        </View>
                     </View>
-                    <View style={styles.flexRow}>
+                   {exportOptions.attendees ? <View style={styles.flexRow}>
                         <Text>Attendees: </Text>
-                        {attendees.map((attendee)=>(
-                            <View key={attendee.info.email}>
+                        <View style={styles.attendeeList}>
+                        {attendees.map(attendee => (
+                            <View style={styles.flexRow} key={attendee.info.email}>
                                 <Text>{attendee.info.email}</Text>
-                                <Text>({attendee.info.first_name +' '+ attendee.info.last_name})</Text>
+                                <Text>
+                                    ({attendee.info.first_name + ' ' + attendee.info.last_name})
+                                </Text>
+                            </View>
+                        ))}
+                        </View>
+                    </View> : null}
+                </View>
+                {exportOptions.contents ? <View style={styles.contents}>
+                    <Text style={styles.label}>Contents</Text>
+                    <View style={styles.contentBox}>
+                        {contents.map(content => (
+                            <View key={content.info.id}>
+                                <Text>{content.info.type}</Text>
+                                <Text>{content.info.title}</Text>
                             </View>
                         ))}
                     </View>
-                </View>
-                <View style={styles.contents}>
-                    <Text style={styles.label}>Contents</Text>
-                    <View style={styles.contentBox}>
-                    {contents.map((content)=>(
-                         <View key={content.info.id}>
-                            <Text>{content.info.type}</Text>
-                            <Text>{content.info.title}</Text>
-                         </View>
-                    ))}
-                    </View>
-                </View>
+                </View> : null}
+                <View style={styles.hr}></View>
+                <Text style={styles.label}>{`Note : ${noteItems.length}`}</Text>
                 {noteItems.map((item, index) => (
                     <View style={styles.note} key={item.id}>
-                        <Text>
-                            {index+1} {item.title}
-                        </Text>
-                        <Image src={item.url} className="image" />
-                        <Text>
-                            {item.description}
-                        </Text>
+                                   <View style={styles.noteHeader}>
+                            <Text>{`${index + 1}.`}{' '}
+                            {convertTimestampToLocalString(spaceInfo.time_created)}</Text>
+                            <Text>{`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
+                        </View>
+        
+                        <View style={styles.noteDetail}>
+                            <Image style={styles.image} src={item.url} className="image" />
+                            <View>
+                                <Text>{item.title}</Text>
+                                <Text>{item.description}</Text>
+                            </View>
+                        </View>
                     </View>
                 ))}
             </Page>
         </Document>
-  
-)};
+    );
+};
 
 // PDF를 새 창에 열기 위한 컴포넌트
 const ReportExport = props => {
-    const { onReportExport, spaceInfo, contents, userInfo, creator, exportingNotes, exportOptions } = props;
+    const {
+        onReportExport,
+        spaceInfo,
+        contents,
+        userInfo,
+        creator,
+        exportingNotes,
+        exportOptions,
+    } = props;
 
     const fileName = spaceInfo.title + '-report.pdf';
 
     return (
         <ErrorBoundary>
             <PDFDownloadLink
-                document={<MyDynamicDocument 
-                    exportOptions={exportOptions}
-                    spaceInfo={spaceInfo}
-                    creator={creator}
-                    userInfo={userInfo}
-                    contents={contents}
-                    noteItems={exportingNotes} />}
+            className={ReportButton}
+                document={
+                    <MyDynamicDocument
+                        exportOptions={exportOptions}
+                        spaceInfo={spaceInfo}
+                        creator={creator}
+                        userInfo={userInfo}
+                        contents={contents}
+                        noteItems={exportingNotes}
+                    />
+                }
                 fileName={fileName}
                 onClick={onReportExport}
             >

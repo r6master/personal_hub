@@ -17,7 +17,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
     const [isAllSelected, setIsAllSelected] = React.useState(false);
     const [exportingNotes, setExportingNote] = React.useState([]);
     const [exportOptions, setExportOptions] = React.useState({
-        'spaceCreated':true,
+        'createTime':true,
         'attendees':true,
         'contents':true,
     })
@@ -113,7 +113,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
     const content = (
         <div className={styles.ReportExportModalContent}>
             <div className={styles.ReportOptions}>
-                <FormControlLabel control={<Checkbox value={'spaceCreated'} size="small" checked={exportOptions['spaceCreated']}
+                <FormControlLabel control={<Checkbox value={'createTime'} size="small" checked={exportOptions['createTime']}
                                             onChange={handleOptionCheck}/>} label="Space Created" />
                 <FormControlLabel control={<Checkbox value={'attendees'} size="small" checked={exportOptions['attendees']}
                                             onChange={handleOptionCheck}/>} label="Attendees" />
@@ -158,9 +158,9 @@ const ExportReportModal = ({ isOpen, onClose }) => {
     );
 
     const action = (
-        <button>
+        // <button>
             <ReportExport
-                exportOptions={{ createTime: true, attendees: true, contents: true }}
+                exportOptions={{ createTime: exportOptions['createTime'], attendees: exportOptions['attendees'], contents: exportOptions['contents'] }}
                 spaceInfo={spaceInfo}
                 contents={contents}
                 userInfo={userInfo}
@@ -168,7 +168,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 exportingNotes={exportingNotes}
                 onReportExport={handleReportExport}
             />
-        </button>
+        // </button>
     );
 
     return (
@@ -182,7 +182,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 contents={content}
                 action={action}
                 width={'400px'}
-                height={'450px'}
+                height={'400px'}
             />
         </>
     );
