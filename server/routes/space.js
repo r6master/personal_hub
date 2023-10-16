@@ -8,6 +8,7 @@ const keys = require('../../config/keys');
 const url = require('url');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
+const color = require('../utils/string_color');
 const agora = require('../utils/agora');
 const {
   exportBroadcastIncludeRequester,
@@ -319,10 +320,13 @@ module.exports = (app) => {
 
       let presenter = null;
       let attendees = {};
-      for (let element of users.rows) {
+      for (let i=0; i<users.rowCount; i++) {
+        const element = users.rows[i];
         if (element.has_control) {
           presenter = element.user_id;
         }
+
+        const colorCode = color.extractColorFromOrder(i);
         attendees[element.user_id] = {
           info: {
             id: element.user_id,
@@ -338,6 +342,7 @@ module.exports = (app) => {
           agora: {
             uid: parseInt(element.uid),
           },
+          border_color: colorCode
         };
       }
 

@@ -134,9 +134,6 @@ const RenderingViewer = props => {
         applySplitStatusChange();
     }, [windowInfo.contents]);
 
-
-
-
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
         const updatedWindowCount = Object.keys(windowInfo.ratio).length;
@@ -157,7 +154,6 @@ const RenderingViewer = props => {
         // applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
     }, [windowInfo.ratio]);
 
-
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
             setIsControl(true);
@@ -165,6 +161,10 @@ const RenderingViewer = props => {
             setIsControl(false);
         }
     }, [space && space.controller]);
+
+    React.useEffect(() => {
+        if (space.contents.points) console.log(JSON.stringify(space.contents.points));
+    }, [space.contents]);
 
     const handleClickWindow = content => {
         const contentId = content?.info?.id ? content.info.id : null;
@@ -411,6 +411,7 @@ const RenderingViewer = props => {
                             {renderTabTitle(space.contents[i])}
                             <ImageViewer
                                 content={space.contents[i]}
+                                pointers={space.contents[i].pointers ? space.contents[i].pointers : {}}
                                 isControl={space.controller === currentUser.id}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}

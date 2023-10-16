@@ -48,6 +48,8 @@
  const USER_CONTROL_TAKE = 'user_control_take';
 
  const MARKUP_ADD = 'markup_add';
+ const POINTER = 'pointer';
+ 
  const MARKUP_REMOVE = 'markup_remove';
  const MARKUP_REMOVE_ALL = 'markup_remove_all';
  const POINTING_TOOL = 'pointing';
@@ -104,6 +106,7 @@ const WINDOW_SWAP = 'window_swap';
      CONTROL_TAKEN,
      USER_CONTROL_TAKE,
      MARKUP_ADD,
+     POINTER,
      ZOOM,
      PAN,
      PLAY,
