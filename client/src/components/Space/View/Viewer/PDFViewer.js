@@ -50,6 +50,8 @@ import {
 
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import { pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const PDFViewer = props => {
     const {
@@ -457,10 +459,6 @@ const PDFViewer = props => {
     }, [toolbar.option]);
 
     /** pdf render logic */
-    const getPdfHandler = () => {
-        return window['pdfjs-dist/build/pdf'];
-    };
-
     const UrlExists = url => {
         //FIXME: 이부분 공통 유틸로 이동
         try {
@@ -489,8 +487,7 @@ const PDFViewer = props => {
         scrollDiv.id = `scroll-${content.info.id}`;
         pdfViewerRef.current.appendChild(scrollDiv);
 
-        const pdfjsLib = getPdfHandler();
-        const loadingTask = pdfjsLib.getDocument(content.info.url);
+        const loadingTask = pdfjs.getDocument(content.info.url);
         let images = {};
         await loadingTask.promise.then(async pdf => {
             pdfDoc.current = pdf;

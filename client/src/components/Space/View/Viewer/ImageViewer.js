@@ -62,7 +62,6 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
-        isContentList,
         isChat,
         targetWindow
     } = props;

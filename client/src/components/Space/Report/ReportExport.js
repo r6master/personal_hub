@@ -11,11 +11,9 @@ import {
 } from '@react-pdf/renderer';
 import ErrorBoundary from '../../ErrorBoundary';
 import { convertTimestampToLocalString } from '../../../utils/formatTime';
-import { grey } from '@material-ui/core/colors';
-import { BLACK } from '../../Common/Style/ColorType';
-// import NotoSansKRRegular from '../../../utils/font/NotoSansKR-Regular.ttf';
-// import '../Style/Report.css';
-import {ReportButton} from '../Style/Space.module.css'
+
+import { ReportButton } from '../Style/Space.module.css';
+import ReactPdfIcon from './ReactPdfIcon';
 
 const styles = StyleSheet.create({
     page: {
@@ -63,7 +61,6 @@ const styles = StyleSheet.create({
     },
     flexRow: {
         flexDirection: 'row',
-        // fontFamily: 'Noto Sans KR'
     },
     author: {
         flexDirection: 'row',
@@ -84,13 +81,13 @@ const styles = StyleSheet.create({
         lineHeight: '1.5',
     },
     noteHeader: {
-        fontSize:'12px',
-    flexDirection:'row',
-    gap:'20px'
+        fontSize: '12px',
+        flexDirection: 'row',
+        gap: '20px',
     },
-    // attendeeList:{
-        
-    // }
+    nanumGothic: {
+        fontFamily: 'Nanum Gothic',
+    },
 });
 
 // PDF를 동적으로 생성하는 컴포넌트
@@ -106,20 +103,10 @@ const MyDynamicDocument = ({
     const title = `${spaceInfo.title} Report`;
     const attendees = Object.keys(userInfo).map(uid => userInfo[uid]);
 
-    // Font.register({
-    //     family: 'Noto Sans KR',
-    //     format: 'truetype',
-    //     src: NotoSansKRRegular
-    //   });
-
-    // Font.register({
-    //     family: 'Noto Sans KR',
-    //     fonts:[
-    //       {
-    //         src: 'https://fonts.gstatic.com/s/notosanskr/v36/PbyxFmXiEBPT4ITbgNA5Cgms3VYcOA-vvnIzzuoyeLTq8H4hfeE.ttf'
-    //       }
-    //     ]
-    //   });
+    Font.register({
+        family: 'Nanum Gothic',
+        src: 'https://fonts.gstatic.com/ea/nanumgothic/v5/NanumGothic-ExtraBold.ttf',
+    });
 
     return (
         <Document title={title} author={creator}>
@@ -128,57 +115,75 @@ const MyDynamicDocument = ({
                     <Text>{title}</Text>
                 </View>
                 <View style={styles.summary}>
-                    {exportOptions.createTime ? <View style={styles.flexRow}>
-                        <Text>Space Created: </Text>
-                        <Text>{convertTimestampToLocalString(new Date())}</Text>
-                    </View> : null}
+                    {exportOptions.createTime ? (
+                        <View style={styles.flexRow}>
+                            <Text>Space Created: </Text>
+                            <Text style={styles.nanumGothic}>
+                                {convertTimestampToLocalString(new Date())}
+                            </Text>
+                        </View>
+                    ) : null}
                     <View style={styles.flexRow}>
                         <Text>Report Generated: </Text>
-                        <Text>{convertTimestampToLocalString(spaceInfo.time_created)}</Text>
+                        <Text style={styles.nanumGothic}>
+                            {convertTimestampToLocalString(spaceInfo.time_created)}
+                        </Text>
 
                         <View style={styles.author}>
                             <Text> by {creator.email}</Text>
-                            <Text>({creator.first_name + ' ' + creator.last_name})</Text>
+                            <Text style={styles.nanumGothic}>
+                                ({creator.first_name + ' ' + creator.last_name})
+                            </Text>
                         </View>
                     </View>
-                   {exportOptions.attendees ? <View style={styles.flexRow}>
-                        <Text>Attendees: </Text>
-                        <View style={styles.attendeeList}>
-                        {attendees.map(attendee => (
-                            <View style={styles.flexRow} key={attendee.info.email}>
-                                <Text>{attendee.info.email}</Text>
-                                <Text>
-                                    ({attendee.info.first_name + ' ' + attendee.info.last_name})
-                                </Text>
+                    {exportOptions.attendees ? (
+                        <View style={styles.flexRow}>
+                            <Text>Attendees: </Text>
+                            <View style={styles.attendeeList}>
+                                {attendees.map(attendee => (
+                                    <View style={styles.flexRow} key={attendee.info.email}>
+                                        <Text>{attendee.info.email}</Text>
+                                        <Text style={styles.nanumGothic}>
+                                            (
+                                            {attendee.info.first_name +
+                                                ' ' +
+                                                attendee.info.last_name}
+                                            )
+                                        </Text>
+                                    </View>
+                                ))}
                             </View>
-                        ))}
                         </View>
-                    </View> : null}
+                    ) : null}
                 </View>
-                {exportOptions.contents ? <View style={styles.contents}>
-                    <Text style={styles.label}>Contents</Text>
-                    <View style={styles.contentBox}>
-                        {contents.map(content => (
-                            <View key={content.info.id}>
-                                <Text>{content.info.type}</Text>
-                                <Text>{content.info.title}</Text>
-                            </View>
-                        ))}
+                {exportOptions.contents ? (
+                    <View style={styles.contents}>
+                        <Text style={styles.label}>Contents</Text>
+                        <View style={styles.contentBox}>
+                            {contents.map(content => (
+                                <View key={content.info.id} style={styles.flexRow}>
+                                    <ReactPdfIcon contentType={content.info.type} />
+                                    <Text style={styles.nanumGothic}>{content.info.title}</Text>
+                                </View>
+                            ))}
+                        </View>
                     </View>
-                </View> : null}
+                ) : null}
                 <View style={styles.hr}></View>
                 <Text style={styles.label}>{`Note : ${noteItems.length}`}</Text>
                 {noteItems.map((item, index) => (
                     <View style={styles.note} key={item.id}>
-                                   <View style={styles.noteHeader}>
-                            <Text>{`${index + 1}.`}{' '}
-                            {convertTimestampToLocalString(spaceInfo.time_created)}</Text>
-                            <Text>{`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
-                        </View>
-        
                         <View style={styles.noteDetail}>
                             <Image style={styles.image} src={item.url} className="image" />
-                            <View>
+
+                            <View style={styles.nanumGothic}>
+                                <Text style={styles.nanumGothic}>
+                                    {`${index + 1}.`}{' '}
+                                    {convertTimestampToLocalString(spaceInfo.time_created)}
+                                </Text>
+                                <Text
+                                    style={[styles.nanumGothic, {color:'grey'}]}
+                                >{`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
                                 <Text>{item.title}</Text>
                                 <Text>{item.description}</Text>
                             </View>
@@ -207,7 +212,7 @@ const ReportExport = props => {
     return (
         <ErrorBoundary>
             <PDFDownloadLink
-            className={ReportButton}
+                className={ReportButton}
                 document={
                     <MyDynamicDocument
                         exportOptions={exportOptions}
