@@ -163,19 +163,19 @@ const ImageViewer = props => {
          -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
         */
 
-         //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
-         const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
-         if (windowIndex < 0) return;
+        //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
+        const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+        if (windowIndex < 0) return;
 
-         const renderingViewer = document.querySelector(`.RenderingViewer`)
-         const screen = document.querySelector(`#imageViewer_${content.info.id}`)
+        const renderingViewer = document.querySelector(`.RenderingViewer`);
+        const screen = document.querySelector(`#imageViewer_${content.info.id}`);
 
         //  width는 screen2 일때 resize bar 너비 만큼 조절
         // height top tab 높이 만큼 조절
-         const screenSize = {
-            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex]-30,
-            height: renderingViewer.clientHeight - 44
-         }
+        const screenSize = {
+            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - 30,
+            height: renderingViewer.clientHeight - 44,
+        };
 
          //새로운 줌배율 계산
          let syncData = calculateAudienceCoordSync(
@@ -207,7 +207,7 @@ const ImageViewer = props => {
         const width = originImage.current.width;
         const height = originImage.current.height;
 
-        const tscreen = getTargetScreenSize(content.info.id)
+        const tscreen = getTargetScreenSize(content.info.id);
 
         let syncData = calculateAudienceCoordSync(
             getTargetScreenSize(content.info.id),
@@ -239,11 +239,10 @@ const ImageViewer = props => {
 
     //image가 activate 되었을때
     React.useEffect(() => {
-        if(isFailed) return;
+        if (isFailed) return;
         if (!fabricObject.current || !originImage.current || !toolbar.type) return;
 
         if (isActivated) {
-
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -271,7 +270,7 @@ const ImageViewer = props => {
         } else {
             clearIntervals();
         }
-    }, [reArrangeStatus,isActivated]);
+    }, [reArrangeStatus, isActivated]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
@@ -348,27 +347,29 @@ const ImageViewer = props => {
                         blob,
                     };
 
-                    const result = await captureUploader(info, file, {
-                        data: notificationStatus,
-                        set: setNotificationStatus,
-                    });
-
-                    if (result.success) {
+                    try {
                         if (isQuickCapture) {
-                            notifyOpenContent(targetWindow, result.contentId);
-                            setIsQuickCapture(false);
+                            const result = await captureUploader(info, file, {
+                                data: notificationStatus,
+                                set: setNotificationStatus,
+                            });
+                            if (result.success) {
+                                notifyOpenContent(targetWindow, result.contentId);
+                                setIsQuickCapture(false);
+                            }
                         }
 
                         if (isNoteCapture) {
                             dispatch(
                                 updateSpaceTempNote({
                                     contentId: content.info.id,
-                                    imageContentId: result.imageContentId,
-                                    url: result.url,
+                                    // imageContentId: result.imageContentId,
+                                    // file: blob,
+                                    file: blob,
                                 }),
                             );
                         }
-                    } else {
+                    } catch (error) {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';
@@ -409,7 +410,7 @@ const ImageViewer = props => {
         fabric.Image.fromURL(
             content.info.url,
             function (image, isError) {
-                if(!isError) {
+                if (!isError) {
                     canvas.off('object:added');
                     image.set('selectable', false);
                     image.set('evented', false);
@@ -421,7 +422,7 @@ const ImageViewer = props => {
                     if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
                         screenSize = {
                             width: imageRef.current.clientWidth,
-                            height: imageRef.current.clientHeight
+                            height: imageRef.current.clientHeight,
                         };
                     } else {
                         screenSize = getTargetScreenSize(content.info.id);
@@ -481,10 +482,10 @@ const ImageViewer = props => {
                         applyScroll(syncData);
                     } else {
                         // fabric canvas가 초기화 됐을때 contro.sync_ratio를 받아오기 위한 코드
-                        if(isControl){
-                            sendPan()
+                        if (isControl) {
+                            sendPan();
                         }
-                
+
                         applyZoom(localZoom.current);
                     }
 
@@ -502,7 +503,7 @@ const ImageViewer = props => {
                 } else {
                     setIsFailed(true);
                 }
-                
+
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
@@ -782,7 +783,7 @@ const ImageViewer = props => {
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
-            lockRotation: true
+            lockRotation: true,
         });
 
         object.controls.br = new fabric.Control({
@@ -1036,7 +1037,7 @@ const ImageViewer = props => {
             lockScalingFlip: true,
             temporary: true,
             erasable: false,
-            lockRotation: true
+            lockRotation: true,
         });
 
         renderObjectConrol(target);
@@ -1106,7 +1107,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
+                        lockRotation: true,
                     },
                 );
                 object.animate('opacity', '0', {
@@ -1135,7 +1136,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
+                        lockRotation: true,
                     },
                 );
             }
@@ -1157,7 +1158,7 @@ const ImageViewer = props => {
                         fill: null,
                         selectable: false,
                         temporary: true,
-                        lockRotation: true
+                        lockRotation: true,
                     },
                 );
             }
@@ -1176,7 +1177,7 @@ const ImageViewer = props => {
                     fontFamily: 'Noto Sans',
                     temporary: true,
                     erasable: false,
-                    lockRotation: true
+                    lockRotation: true,
                 });
                 renderObjectConrol(object);
             }
@@ -1309,7 +1310,7 @@ const ImageViewer = props => {
         if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
             screenSize = {
                 width: imageRef.current.clientWidth,
-                height: imageRef.current.clientHeight
+                height: imageRef.current.clientHeight,
             };
         } else {
             screenSize = getTargetScreenSize(content.info.id);
@@ -1417,16 +1418,16 @@ const ImageViewer = props => {
             //     screenSize = getTargetScreenSize(content.info.id);
             // }
 
-            const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+            const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
             if (windowIndex < 0) return;
-  
-            const renderingViewer = document.querySelector(`.RenderingViewer`)
-           const widthAdjustment = windowIndex === 0 ? 0 : 30
-             screenSize = {
-               width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-               height: renderingViewer.clientHeight - 44
-            }
 
+            const renderingViewer = document.querySelector(`.RenderingViewer`);
+            const widthAdjustment = windowIndex === 0 ? 0 : 30;
+            screenSize = {
+                width:
+                    renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+                height: renderingViewer.clientHeight - 44,
+            };
 
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
@@ -1593,10 +1594,11 @@ const ImageViewer = props => {
         }
     };
 
-
     return (
         <>
-            {isFailed ? (<FailedOpenContent />): (
+            {isFailed ? (
+                <FailedOpenContent />
+            ) : (
                 <>
                     <div
                         className={`ImageViewer ${content.info.id}`}

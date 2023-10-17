@@ -38,7 +38,12 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail, is
 
     if (isBlob) {
       typeFolder = resourceType;
-      fileExtension = blob.mimetype.split("/")[1];
+      if(resourceType === 'audio'){
+        //webm 파일일때
+        fileExtension = blob.mimetype.split('/')[1].split(';')[0]
+      } else{
+          fileExtension = blob.mimetype.split("/")[1];
+      }
       if (!isThumbnail) {
         fileName = `${uuid}.${fileExtension}`;
       } else {

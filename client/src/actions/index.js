@@ -755,6 +755,7 @@ export const changeUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
@@ -780,6 +781,7 @@ export const deleteUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
@@ -2069,6 +2071,7 @@ export const updateSpaceNote = note => ({
     type: types.UPDATE_SPACE_NOTE,
     payload: note,
 });
+
 
 export const removeSpaceNote = id => ({
     type: types.REMOVE_SPACE_NOTE,

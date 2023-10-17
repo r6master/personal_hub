@@ -327,6 +327,10 @@
   border-radius: 0.25rem;
 }
 
+.TranscriptSelectBox{
+    margin-right: auto
+}
+
 /*End User Management*/
 
 @media(max-width: 914px) {

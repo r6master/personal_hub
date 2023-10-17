@@ -836,7 +836,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     temp_data: {
                         ...content,
                         contentId: payload.imageContentId,
-                        url: payload.url,
+                        file: payload.file,
                     },
                     UPDATE_SPACE_NOTE_READ,
                 },

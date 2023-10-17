@@ -28,7 +28,6 @@ import { createTreeNodes } from '../../../utils/createTreeNodes';
 import { pdfjs } from 'react-pdf';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
-
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 const THUMBNAIL_WIDTH = 640;
@@ -503,7 +502,6 @@ const ContentUpdateModal = props => {
             );
         }
     };
-
 
 
     const fetchPDFThumbnail = async sourceFile => {

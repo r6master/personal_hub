@@ -227,9 +227,14 @@ export const subscribeHubSocket = (
                 }
             }
 
+            if (transaction.event === types.NOTE_ADD_V2) {
+                dispatch(updateSpaceNote(transaction.data));
+            }
+
             if (transaction.event === types.NOTE_ADD) {
                 dispatch(updateSpaceNote(transaction.data));
             }
+
             if (transaction.event === types.NOTE_EDIT) {
                 dispatch(updateSpaceNote(transaction.data));
             }
@@ -278,7 +283,7 @@ export const subscribeHubSocket = (
                 dispatch(removeWindow(windowInfo));
             }
         } catch (error) {
-            console.log(error.message);
+            console.error(error);
         }
     });
 
@@ -395,6 +400,9 @@ export const notifyUpdateNavigation = data => {
 
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
+};
+export const notifyNoteV2 = data => {
+    socketSender(false, types.NOTE_ADD_V2, { ...data });
 };
 
 export const notifyEditNote = data => {
