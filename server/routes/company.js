@@ -142,10 +142,14 @@ module.exports = app => {
             id
         } = req.query
         try {
-            let company_data = await query.get_company_info(id);
+            const company_data = await query.get_company_info(id);
             const company_managers = await query.get_company_managers(
                 id, req.user.id
             );
+
+            const system_privacy_levels = await query.get_privacy_level();
+            const space_privacy_levels = await query.get_company_space_privacy_level(id);
+            const content_privacy_levels = await query.get_company_content_privacy_level(id);
 
             if (company_data.rows[0].logo_url) {
                 await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
@@ -154,7 +158,7 @@ module.exports = app => {
             }
 
 
-            company_data.rows[0].managers = await Promise.all(company_managers.rows.map(async (element) => {
+            const managers = await Promise.all(company_managers.rows.map(async (element) => {
                 if (element.profile_url !== null) {
                     element.profile_url = await storage.convertResourceAddress(
                         element.profile_url
@@ -165,7 +169,15 @@ module.exports = app => {
 
             return res.status(200).send({
                 is_success: true,
-                result: company_data.rows[0],
+                result: 
+                    {
+                        ...company_data.rows[0],
+                        managers: [... company_managers.rows],
+                        system_privacy_levels: [... system_privacy_levels.rows],
+                        space_privacy_levels: [... space_privacy_levels.rows],
+                        content_privacy_levels: [... content_privacy_levels.rows]
+
+                    },
                 message: ''
             });
         } catch (err) {
@@ -258,7 +270,9 @@ module.exports = app => {
                 plan_id,
                 time_from,
                 time_to,
-                is_allow_onprem_function
+                is_allow_onprem_function,
+                space_privacy_levels,
+                content_privacy_levels
             } = req.body;
 
             // create new file if company logo is updated
@@ -294,6 +308,7 @@ module.exports = app => {
                 await storage.deleteFile(`${logo_url}`);
             }
 
+            //회사정보 업데이트
             const company = await query.update_company_info(
                 company_id,
                 name,
@@ -305,6 +320,12 @@ module.exports = app => {
                 is_allow_onprem_function ? true : false
             );
 
+            //privacy level 정보 업데이트
+            await query.reset_company_space_privacy_level(company_id);
+            await query.set_company_space_privacy_level(company_id, space_privacy_levels);
+            await query.reset_company_content_privacy_level(company_id);
+            await query.set_company_content_privacy_level(company_id, space_privacy_levels);
+
             logger.info(`Company modified: ${company_id}`);
             return res.status(200).send({
                 is_success: true,
@@ -312,7 +333,7 @@ module.exports = app => {
                 message: 'Company info has been modified',
             });
         } catch (err) {
-            logger.error(`Error while modifiying company ${company_id}: ${err}`);
+            logger.error(err.message);
             return res.status(200).send({
                 is_success: false,
                 message: err.message
