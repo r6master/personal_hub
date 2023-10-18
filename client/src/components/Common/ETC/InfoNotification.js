@@ -10,8 +10,6 @@ const InfoNotification = props => {
         isOpen,
         onOpen,
         progressValue,
-        buttonText,
-        onCancel,
         isSuccess,
         successText,
         failText,

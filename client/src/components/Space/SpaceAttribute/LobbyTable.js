@@ -11,7 +11,7 @@ import * as types from '../type';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
-import { subscribeHubSocket, unsubscribeHubSocket, nofityCloseSpace } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket } from '../socket';
 
 function LobbyTable(props) {
     const { spaces, onRowClick, selectedRow, onOpenSpace, onRefresh, pageParam, handleChangePage } =
@@ -134,6 +134,8 @@ function LobbyTable(props) {
                         <div className="Machine TextEllipsis Body_16pt">{child.join(',')}</div>
                     </div>
                 );
+            default:
+                return (<></>);
         }
     };
 

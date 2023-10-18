@@ -149,33 +149,38 @@ export const checkTokenExpire = async () => {
 };
 
 export const makePrivacyLevelItems = (originalPrivacyLevels) => {
-    let refinedPrivacyLevels = [];
-    let defaultPrivacyLevel;
+    try {
+        let refinedPrivacyLevels = [];
+        let defaultPrivacyLevel;
 
-    //사용가능한 privacy_level 목록 구성
-    for (let level of originalPrivacyLevels) {
-        const privacyLevel = {
-            type: level.id,
-            name: level.privacy_level.toLowerCase(),
-            description: level.description,
+        //사용가능한 privacy_level 목록 구성
+        for (let level of originalPrivacyLevels) {
+            const privacyLevel = {
+                type: level.id,
+                name: level.privacy_level.toLowerCase(),
+                description: level.description,
+            }
+
+            refinedPrivacyLevels.push(privacyLevel);
+
+            //디폴트 privacy_level 설정
+            if (level.is_default_level) {
+                defaultPrivacyLevel = {...privacyLevel};
+            }
         }
 
-        refinedPrivacyLevels.push(privacyLevel);
-
-        //디폴트 privacy_level 설정
-        if (level.is_default_level) {
-            defaultPrivacyLevel = {...privacyLevel};
+        if(!defaultPrivacyLevel) {
+            //기본 privacy_level이 없으면 가장 마지막것을 기본으로 설정
+            defaultPrivacyLevel = refinedPrivacyLevels[refinedPrivacyLevels.length-1];
         }
-    }
 
-    if(!defaultPrivacyLevel) {
-        //기본 privacy_level이 없으면 가장 마지막것을 기본으로 설정
-        defaultPrivacyLevel = refinedPrivacyLevels[refinedPrivacyLevels.length-1];
-    }
-
-    return {
-        levels: refinedPrivacyLevels,
-        defaultLevel: defaultPrivacyLevel
+        return {
+            levels: refinedPrivacyLevels,
+            defaultLevel: defaultPrivacyLevel
+        }  
+    } catch (error) {
+        console.log(error);
+        return null;    
     }
 };
 

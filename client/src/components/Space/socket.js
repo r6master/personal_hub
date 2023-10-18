@@ -141,9 +141,10 @@ export const subscribeHubSocket = (
             if (transaction.event === types.CONTENTS_OPEN) {
                 let contents =  transaction.data.contents;
 
-                contents.map(content =>{
+                for (let i = 0; i < contents.length; i++) {
+                    const content = contents[i];
                     dispatch(updateSpaceContent({ ...content }));
-                })
+                }
 
                 const target_window = transaction.data.target_window;
                 // notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);

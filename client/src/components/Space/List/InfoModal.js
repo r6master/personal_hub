@@ -6,12 +6,10 @@ import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
-import { useDispatch } from 'react-redux';
 
 const InfoModal = props => {
     const { onClose, space } = props;
     const history = useHistory();
-    const dispatch = useDispatch();
 
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {

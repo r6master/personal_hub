@@ -109,7 +109,6 @@ const Profile = props => {
         dispatch(deleteUserProfileUrl({ currentUser: current_user }))
     }
 
-
     const renderEditOptions = () => {
         let result = [];
         result.push({
