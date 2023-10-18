@@ -16,6 +16,9 @@ import ArrowLeft from '../../Common/Button/ArrowLeft';
 import LogoEditorModal from './LogoEditorModal';
 import { IconButton } from '@mui/material';
 import Camera from '../../Common/Icon/Camera';
+import Checkbox from '../../Common/SelectBox/Checkbox';
+import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
+import PrivacyLevels from './PrivacyLevels';
 
 const CompanyInformation = props => {
     const { company, onFetchCompany, onNotificationOpen, isSystemAdmin } = props;
@@ -43,8 +46,13 @@ const CompanyInformation = props => {
         time_from: null,
         time_to: null,
         is_logo_changed: false,
-        is_allow_onprem_function: null
+        is_allow_onprem_function: null,
+        system_privacy_levels: [],
+        space_privacy_levels: [],
+        content_privacy_levels: [],
     });
+
+    const systemPrivacyLevels = React.useRef([]);
 
     React.useEffect(() => {
         if (company.logo_url) setThumbnailUrl(company.logo_url);
@@ -61,9 +69,18 @@ const CompanyInformation = props => {
             plan_id: company.plan_id,
             time_from: Date.parse(company.time_from),
             time_to: Date.parse(company.time_to),
-            is_allow_onprem_function: company.is_onprem
+            is_allow_onprem_function: company.is_onprem,
+            space_privacy_levels: company.space_privacy_levels,
+            content_privacy_levels: company.content_privacy_levels
         });
+
+        systemPrivacyLevels.current = company.system_privacy_levels;
     }, [company]);
+
+    if(!values.company_id) {
+        //데이터가 초기화 되지 않았을때 렌더링 방지
+        return null;
+    }
 
     const fetchCompanyManager = async paramSearch => {
         const { headers } = await checkTokenExpire();
@@ -110,14 +127,13 @@ const CompanyInformation = props => {
         setIsSave(true);
     };
 
-    const handleOnPremFunction = event => {
+    const handleOnPremFunction = (optionType) => {
         setIsSave(true);
         setValues({
             ...values,
-            is_allow_onprem_function: event.target.checked,
+            is_allow_onprem_function: !values.is_allow_onprem_function,
         });
     };
-    
 
     const handleCancel = () => {
         onFetchCompany(company.id);
@@ -126,31 +142,48 @@ const CompanyInformation = props => {
     };
 
     const handleSave = async () => {
-        const request = await axios.put(
-            '/api/company',
-            {
-                ...values,
-                time_from: new Date(values.time_from).toISOString(),
-                time_to: new Date(values.time_to).toISOString(),
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
+        let isValidate = true;
+        //validation
+        if (values.name.length === 0) {
+            isValidate = false;
+        }
+        if(values.space_privacy_levels.length === 0 || values.content_privacy_levels.length === 0) {
+            isValidate = false;
+        }
 
-        if (is_success) {
-            handleCancel();
+        if(!isValidate) {
             onNotificationOpen({
                 open: true,
-                message: 'Company successfully updated',
-                type: 'success',
-            });
-        } else {
-            handleCancel();
-            onNotificationOpen({
-                open: true,
-                message: 'Company could not be modified',
+                message: 'Please check all required(*) fields',
                 type: 'error',
             });
+        } else {
+            const request = await axios.put(
+                '/api/company',
+                {
+                    ...values,
+                    time_from: new Date(values.time_from).toISOString(),
+                    time_to: new Date(values.time_to).toISOString(),
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success } = request.data;
+    
+            if (is_success) {
+                handleCancel();
+                onNotificationOpen({
+                    open: true,
+                    message: 'Company successfully updated',
+                    type: 'success',
+                });
+            } else {
+                handleCancel();
+                onNotificationOpen({
+                    open: true,
+                    message: 'Company could not be modified',
+                    type: 'error',
+                });
+            }
         }
     };
 
@@ -247,6 +280,14 @@ const CompanyInformation = props => {
         setKeyword(addUser.email);
         setSearchManagerList([]);
     };
+    
+    const handlePrivacyLevelChange = (type, updatedValue) => {
+        setValues({
+            ...values,
+            [type]: updatedValue
+        });
+        setIsSave(true);
+    }
 
     const renderManagerItems = managerList => {
         return (
@@ -314,7 +355,7 @@ const CompanyInformation = props => {
                                     type="text"
                                     id="name"
                                     name="name"
-                                    placeholder="name"
+                                    placeholder="name(*)"
                                     value={values.name}
                                     onChange={handleInputChange('name')}
                                 />
@@ -362,13 +403,38 @@ const CompanyInformation = props => {
                                 }}
                             />
                         </div>
-                        <div className='OnPrem'>
-                            <label >* Allow On-Premise Functions : </label>
-                            <input className="SingleCheck" 
+                    </div>
+                    <div>
+                        <label className="SmallTitle">Features</label>
+                        <div className='SettingGroup'>
+                            <PrivacyLevels
+                                disabled={!isEdit}
+                                title={'Space'}
+                                systemPrivacyLevels={systemPrivacyLevels.current}
+                                privacyLevels={values.space_privacy_levels}
+                                onPrivacyLevelChange={handlePrivacyLevelChange}
+                            />
+                        </div>
+                        <div className='SettingGroup'>
+                            <PrivacyLevels
+                                disabled={!isEdit}
+                                title={'Content'}
+                                systemPrivacyLevels={systemPrivacyLevels.current}
+                                privacyLevels={values.content_privacy_levels}
+                                onPrivacyLevelChange={handlePrivacyLevelChange}
+                            />
+                        </div>
+
+                        <div className='SettingGroup'>
+                            <label className='SettingSubTitle'>On-Premise Functions</label>
+                            <Checkbox
                                 disabled={!isEdit || !isSystemAdmin} 
-                                type="checkbox" 
                                 checked={values.is_allow_onprem_function}
-                                onClick={handleOnPremFunction}/>
+                                onChange={handleOnPremFunction}
+                                optionType="is_allow_onprem_function"
+                            >
+                                Allow
+                            </Checkbox>
                         </div>
                     </div>
                 </div>

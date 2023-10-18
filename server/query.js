@@ -1182,7 +1182,7 @@ const query = {
     ),
   get_privacy_level: () =>
     pool.query(
-      'SELECT id, level, description, sequence FROM privacy_level ORDER BY sequence asc'
+      'SELECT id, level, level AS privacy_level, description, sequence FROM privacy_level ORDER BY sequence asc'
     ),
   get_privacy_id: (level) =>
     pool.query('SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);', [
@@ -2012,9 +2012,73 @@ const query = {
       [company_id]
     );
   },
+  get_system_default_privacy_level: () =>
+    pool.query(
+      `SELECT  id, level AS privacy_level, description, sequence, 
+            CASE WHEN level = 'PUBLIC' THEN true ELSE false END AS is_default_level
+        FROM privacy_level
+        WHERE level = 'PUBLIC' OR level = 'PRIVATE'
+        ORDER BY sequence;
+      `
+    ),
+
+    reset_company_space_privacy_level: (company_id) =>
+        pool.query(`
+        DELETE FROM company_space_privacy 
+        WHERE company_id = $1
+    `, [company_id]),
+
+    set_company_space_privacy_level: (company_id, privacy_levels) => {
+        let insertBody = ''
+
+        for(let i=0; i<privacy_levels.length; i++) {
+            const privacyLevel = privacy_levels[i];
+            insertBody += `('${company_id}','${privacyLevel.id}',${privacyLevel.is_default_level ? privacyLevel.is_default_level : false})`
+
+            if(i < privacy_levels.length-1) {
+                insertBody +=','
+            } else {
+                insertBody +=';'
+            }
+        }
+
+        return pool.query(`
+            INSERT INTO company_space_privacy (company_id, privacy_level, is_default_level)
+            VALUES 
+            ${insertBody}
+        `);
+    },
+
+    reset_company_content_privacy_level: (company_id) =>
+    pool.query(`
+    DELETE FROM company_content_privacy 
+    WHERE company_id = $1
+    `, [company_id]),
+
+    set_company_content_privacy_level: (company_id, privacy_levels) => {
+        let insertBody = ''
+
+        for(let i=0; i<privacy_levels.length; i++) {
+            const privacyLevel = privacy_levels[i];
+            insertBody += `('${company_id}','${privacyLevel.id}',${privacyLevel.is_default_level ? privacyLevel.is_default_level : false})`
+
+            if(i < privacy_levels.length-1) {
+                insertBody +=','
+            } else {
+                insertBody +=';'
+            }
+        }
+
+        return pool.query(`
+            INSERT INTO company_content_privacy (company_id, privacy_level, is_default_level)
+            VALUES 
+            ${insertBody}
+        `);
+    },
+
   get_company_space_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_space_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -2025,7 +2089,7 @@ const query = {
     ),
   get_company_content_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_content_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level

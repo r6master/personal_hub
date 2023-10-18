@@ -17,7 +17,7 @@ import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ButtonFrame from './ButtonFrame';
-import { checkTokenExpire } from '../../../utils/auth';
+import { checkTokenExpire, makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/auth';
 import axios from 'axios';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
 
@@ -25,7 +25,7 @@ const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const BundleContentUpdateModal = props => {
-    const { isOpen, onClose, privacyLevelItemList, onConfirm, updateID } = props;
+    const { isOpen, onClose, onConfirm, updateID } = props;
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUser = useSelector(state => state.current_user.data);
     const [values, setValues] = React.useState({
@@ -49,7 +49,8 @@ const BundleContentUpdateModal = props => {
     const [editContent, setEditContent] = React.useState({});
     const [isEditSave, setIsEditSave] = React.useState(false);
 
-    const [isUpdateInitialize, setIsUpdateInitialize] = React.useState(false);
+    const [privacyLevels, setPrivacyLevels] = React.useState([]);
+    const [defaultPrivacyLevel, setDefaultPrivacyLevel] = React.useState();
     const [errorMessage, setErrorMessage] = React.useState('');
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const viewportNode = document.getElementsByClassName('ContentsModalFrame')[0]; // drag and drop parent container 에서 transform 사용하는 곳
@@ -60,12 +61,18 @@ const BundleContentUpdateModal = props => {
             const request = await axios.get('/api/bundle_resource', { params: { id: updateID }, headers });
             let { is_success, result } = request.data;
             if (is_success) {
-                let privacyLevelItem = privacyLevelItemList.find(el => el.type == result.privacy_level);
+                const { levels } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+
+                //privacy_level 콤보 설정
+                setPrivacyLevels(levels);
+
+                let currentPrivacyLevel = levels.find(el => el.type == result.privacy_level.toLowerCase());
+
                 setValues({
                     ...values,
                     ...result,
                     sub_contents: {...result.sub_resource},
-                    privacy_level : privacyLevelItem,
+                    privacy_level : currentPrivacyLevel,
                     is_empty_group : result.attributes ? false : true,
                 });
                 setThumbnailSrc(result.thumbnail_url);
@@ -93,13 +100,20 @@ const BundleContentUpdateModal = props => {
     }, [updateID])
 
     const initModal = () => {
-        let list = privacyLevelItemList.find(level => level.name === 'company');
+        const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+
+        //privacy_level 콤보 설정
+        setPrivacyLevels(levels);
+
+        //디폴트 privacy_level 설정
+        setDefaultPrivacyLevel(defaultLevel);
+
         setValues({
             sub_contents: {},
             title: '',
             description: '',
             thumbnail_file: null,
-            privacy_level: list,
+            privacy_level: defaultLevel,
         });
         setThumbnailSrc('');
         setIsAddContentMode(false);
@@ -121,11 +135,7 @@ const BundleContentUpdateModal = props => {
             is_empty_group : result.length === 0 ? true : false,
         })
         setCheckedGroupID(result)
-    }
-
-
-
-    
+    }    
 
     React.useEffect(() => {
         if (isOpen && !updateID) {
@@ -489,7 +499,7 @@ const BundleContentUpdateModal = props => {
                 <label className="Body2 Title">Privacy Level (*)</label>
                 <BaseSelectBox
                     title={'Privacy level'}
-                    item={privacyLevelItemList}
+                    item={privacyLevels}
                     value={values ? values.privacy_level : null}
                     onChange={handleChangePrivacyLevel}
                     isHideAll={true}
@@ -499,7 +509,7 @@ const BundleContentUpdateModal = props => {
                         {values.privacy_level.description}
                     </div>
                 ) : null}
-                {values.privacy_level?.type === groupPrivacyLevel?.id ? renderGroupTree : null}
+                {findPrivacyLevelByID(privacyLevels, values.privacy_level?.type) == 'group' ? renderGroupTree : null}
             </div>
             <div className="BoxFrame">{renderThumbnailBox}</div>
         </div>
@@ -517,7 +527,8 @@ const BundleContentUpdateModal = props => {
                 return false;
             }
         }
-        if (values.privacy_level.type === groupPrivacyLevel.id && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
+        
+        if (findPrivacyLevelByID(privacyLevels, values.privacy_level.type) == 'group' && ((!values.groups || values.groups?.length === 0) && values.is_empty_group == true)) {
             setErrorMessage('You must select at least one group for this bundle');
             return false;
         }
@@ -552,7 +563,7 @@ const BundleContentUpdateModal = props => {
 
     const renderAddContent = (
         <ContentSearch
-            privacyLevelItemList={privacyLevelItemList}
+            privacyLevelItemList={privacyLevels}
             onDoubleClick={handleAddContent}
         />
     );
