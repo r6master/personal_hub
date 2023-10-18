@@ -1,6 +1,5 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-// import Refresh from '../../Common/Icon/Refresh';
 import BundleContentUpdateModal from './BundleContentUpdateModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
@@ -42,9 +41,6 @@ const initParam = {
 const Contents = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
-    // const [isRefreshing, setIsRefreshing] = React.useState(false);
-    // const abortControllerRef = React.useRef();
-
     const privacy_level_filter = useSelector(state => state.privacy_level.privacy_level);
     const contents = useSelector(state => state.contents);
     const current_user = useSelector(state => state.current_user);
@@ -68,15 +64,11 @@ const Contents = props => {
         text: '',
         progress: 0,
     });
-    // const controller = new AbortController();
 
     React.useEffect(() => {
         return () => {
             dispatch(resetContents());
             dispatch(setContentsPage(0));
-            // if (abortControllerRef.current) {
-            //     abortControllerRef.current.cancel();
-            // }
         };
     }, []);
 
