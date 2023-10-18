@@ -67,7 +67,6 @@ const Spaces = props => {
 
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        dispatch(fetchPrivacyLevelData());
         return () => {
             handleChangePage(0);
             setKeyword('');

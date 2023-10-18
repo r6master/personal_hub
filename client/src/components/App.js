@@ -24,9 +24,6 @@ const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage')
 const GroupManagement = React.lazy(() =>
     import('./SettingPage/Organization/GroupManagement/GroupManagementV2'),
 );
-// const GroupManagement = React.lazy(() =>
-//     import('./SettingPage/Organization/GroupManagement/GroupManagement'),
-// );
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
 const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
@@ -86,7 +83,7 @@ const App = () => {
             dispatch(fetchCurrentUserData());
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
             dispatch(fetchNotificationsFromFirebase(true));
-            // dispatch(fetchPrivacyLevelData());
+            dispatch(fetchPrivacyLevelData());
             const request = await axios.get(
                 `/api/company_landing_page_path?url=${window.location.hostname}`,
             );

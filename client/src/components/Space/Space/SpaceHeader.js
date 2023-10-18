@@ -57,14 +57,14 @@ function SpaceHeader({
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
 
     React.useEffect(()=> {
-        if(space?.info.privacy_level){
+        if(space?.info.privacy_level && privacyLevel.length > 0){
             const spacePrivacyInfo = privacyLevel.find((privacy)=>{
                return privacy.id === space.info.privacy_level
             })
 
             setSpacePrivacyLevel(spacePrivacyInfo.level)
         }
-    },[space.info.privacy_level])
+    },[space, privacyLevel])
 
     const handleOpenTooltip = () => {
         if (!anchorEl) {

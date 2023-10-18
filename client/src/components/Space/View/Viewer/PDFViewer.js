@@ -103,8 +103,7 @@ const PDFViewer = props => {
     const renderQueue = React.useRef([]);
     const destroyQueue = React.useRef([]);
     const isEventControl = React.useRef(false);
-    const isPan = React.useRef(true);
-
+    
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
     const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
@@ -119,7 +118,6 @@ const PDFViewer = props => {
 
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
-    const RENDERING_INTERVAL = 50;
     const RENDERING_LIMIT = 3000;
     const garbageCollectorDOM = React.useRef();
     const scrollPosition = React.useRef();
@@ -129,7 +127,7 @@ const PDFViewer = props => {
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
-        initPdfInfo();
+        initPdfInfo(content.info.id);
 
         garbageCollector();
         isEventControl.current = isControl;
@@ -159,18 +157,14 @@ const PDFViewer = props => {
         */
 
          //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
-         const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
-         if (windowIndex < 0) return;
-         const screenNumber = windowIndex === 0 ? 1 : 2;
-         
-         const renderingViewer = document.querySelector(`.RenderingViewer`)
-         const screen = document.querySelector(`#pdfViewer_${content.info.id}`)
-        //  const screen = document.querySelector(`.Screen${screenNumber}`)
+        const windowIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+        if (windowIndex < 0) return;
+        const renderingViewer = document.querySelector(`.RenderingViewer`)
         const widthAdjustment = windowIndex === 0 ? 0 : 30
-         const screenSize = {
+        const screenSize = {
             width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
             height: renderingViewer.clientHeight - 44
-         }
+        }
 
          //원본 컨텐트 사이즈 계산
         const totalHeight = getCumulatedHeight(pageInfo.current.totalPage);
@@ -195,7 +189,7 @@ const PDFViewer = props => {
             setLocalPan(syncData);
         }, 10);
 
-        localRatio.current = {... windowInfo.ratio};
+        localRatio.current = {...windowInfo.ratio};
     }, [windowInfo.ratio]);
 
     React.useEffect(() => {
@@ -218,7 +212,7 @@ const PDFViewer = props => {
     //control 동기화
     React.useEffect(() => {
         if (
-            content.is_follow == false ||
+            content.is_follow === false ||
             isControl ||
             !content.control.sync_ratio ||
             !pageInfo.current.totalPage
@@ -250,7 +244,7 @@ const PDFViewer = props => {
         handleZoom(syncData.zoom);
 
         //mobile device limit adjust logic
-        if (isMobile && syncData.zoom != localZoom.current) {
+        if (isMobile && syncData.zoom !== localZoom.current) {
 
 
             let screenSize;
@@ -283,7 +277,7 @@ const PDFViewer = props => {
     //pdf가 activate 되었을때
     React.useEffect(() => {
         if(isFailed) return;
-        if (Object.keys(originImages.current).length == 0 || !pdfViewerRef.current.clientWidth) return;
+        if (Object.keys(originImages.current).length === 0 || !pdfViewerRef.current.clientWidth) return;
 
         if (isActivated) {
             console.log(`content activated changed: ${content.info.title}`);
@@ -298,10 +292,10 @@ const PDFViewer = props => {
             }
 
             //re-adjust scroll, when pdf is initialized in background
-            if (pdfViewerRef.current.clientTop != localPan.current.top) {
+            if (pdfViewerRef.current.clientTop !== localPan.current.top) {
                 setScrollPosition(pdfViewerRef.current, localPan.current);
                 const page = getScrollPage(pdfViewerRef.current);
-                if (page != pageInfo.current.currentPage) {
+                if (page !== pageInfo.current.currentPage) {
                     renderPages(page, { type: types.WAND_TOOL, option: null });
                 }
             }
@@ -416,7 +410,6 @@ const PDFViewer = props => {
                             );
                         }
                     } catch (error) {
-                        let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';
                     }
@@ -481,13 +474,13 @@ const PDFViewer = props => {
         }
     };
 
-    const initPdfInfo = async () => {
+    const initPdfInfo = async (contentID) => {
         if (!UrlExists(content.info.url)) return;
         setIsLoading(true);
 
         let scrollDiv = document.createElement('div');
         scrollDiv.className = `ScrollFrame`;
-        scrollDiv.id = `scroll-${content.info.id}`;
+        scrollDiv.id = `scroll-${contentID}`;
         pdfViewerRef.current.appendChild(scrollDiv);
 
         const loadingTask = pdfjs.getDocument(content.info.url);

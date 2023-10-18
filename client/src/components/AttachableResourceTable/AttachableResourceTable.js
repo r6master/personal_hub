@@ -131,9 +131,11 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
 
     useEffect(() => {
         let tempObject = {};
-        privacy_level.map(element => {
+        for (let i = 0; i < privacy_level.length; i++) {
+            const element = privacy_level[i];
             tempObject[element.level.toLowerCase()] = element.id;
-        });
+        }
+
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
 

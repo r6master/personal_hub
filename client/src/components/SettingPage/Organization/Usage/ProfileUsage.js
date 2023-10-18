@@ -9,7 +9,6 @@ import Chart from 'chart.js/auto';
 import CustomDatePicker from './CustomDatePicker';
 
 const ProfileUsage = () => {
-    const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user.data);
     const [personalData, setPersonalData] = React.useState();
     const ref = React.useRef();
@@ -19,7 +18,7 @@ const ProfileUsage = () => {
         renderChart();
     }, [ref, personalData]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const date = new Date();
         const startDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), 1, 0, 0, 0));
         const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
@@ -313,4 +312,4 @@ const ProfileUsage = () => {
     );
 };
 
-export default ProfileUsage;
+export default React.memo(ProfileUsage);

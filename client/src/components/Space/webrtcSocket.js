@@ -9,10 +9,8 @@ let connect = null;
 let peerConnections = {};
 let dataChannels = {};
 let globalDispatch = null;
-let remoteSteams = [];
 let connectionStatus = {};
 let selfID = null;
-let pingData = {};
 let sampleData = null;
 
 const iceServers = {
