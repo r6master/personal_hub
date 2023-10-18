@@ -12,14 +12,10 @@ import MessageBox from '../Common/Modal/MessageBox';
 import InfoNotification from '../Common/ETC/InfoNotification';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2'
 import * as firebase from '../../utils/firebaseStore';
-
-
-import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
+import { fetchCurrentUserData, changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
-// import AvatarEditorModal from '../Modals/AvatarEditorModal';
-// import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
 import { languageList } from '../../constants/dropDownMenuItem';
 
@@ -39,6 +35,11 @@ const Profile = props => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const [notification, setNotification] = React.useState({ isOpen: false, isSuccess: false, message: '' });
     const [selectedLanguage, setSelectedLanguage] = React.useState('')
+
+    React.useEffect(async () => {
+        //get the latest user profile then store it to redux
+        await dispatch(await fetchCurrentUserData());
+    }, [])
 
     React.useEffect(()=> {
         if(transcriptLang){
@@ -117,12 +118,6 @@ const Profile = props => {
             </div>,
             onClick: () => handleImageUploadClick()
         },
-            // {
-            //     title: <div className="ProfileImageEditDropItem Body1">
-            //         <Camera size="20" color="#4C4C4C" />Take photo
-            //     </div>,
-            //     onClick: () => handleTakePhoto()
-            // }, 
             {
                 title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
                     <Trash size="20" color="#FF6565" />Remove current picture
