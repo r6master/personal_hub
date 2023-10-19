@@ -21,6 +21,7 @@ import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
+import Cursor from '../../Common/Icon/Cursor';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -403,7 +404,8 @@ function SpaceHeader({
                     >
                         <span className={styles.SoundIcon}>
                             {!isMute ? (
-                                <Microphone color="#4c4c4c" size={24} />
+                                <Cursor/>
+                                // <Microphone color="#4c4c4c" size={24} />
                             ) : (
                                 <MicrophoneDisabled color="#ea3423" size={24} />
                             )}
