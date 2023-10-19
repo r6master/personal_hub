@@ -305,6 +305,7 @@ module.exports = (app) => {
           description: space.rows[0].description,
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
+          time_created: space.rows[0].time_created,
           space_group: groups
         },
         host: space.rows[0].user_id,
@@ -533,9 +534,11 @@ module.exports = (app) => {
           time_updated: element.time_updated,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           thumbnail_url: await storage.convertResourceAddress(
             element.thumbnail_url
           ),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           type: element.type,
           create_by: {
             id: element.creator_id,

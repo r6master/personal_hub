@@ -113,8 +113,7 @@ const BaseFrame = props => {
                     closeMoreOptions={handleClose}
                     anchorEl={anchorEl}
                     childNodes={renderOptions()}
-                    width={width +'px'}
-                    // width="139px"
+                    width={width ? width : "139px"}
                     margin="8px 0px 0px 0px"
                     horizontalBoxPosition="left"
                 />

@@ -166,6 +166,7 @@ export const USER_INVITE = 'user_invite';
 export const USER_INVITED = 'user_invited';
 
 export const NOTE_ADD = 'note_add';
+export const NOTE_ADD_V2 = 'note_add_v2';
 export const NOTE_ADDED = 'note_added';
 export const USER_NOTE_ADD = 'user_note_add';
 export const NOTE_EDIT = 'note_edit';

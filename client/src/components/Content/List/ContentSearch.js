@@ -9,7 +9,6 @@ import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
 import * as types from '../type';
-import { useSelector } from 'react-redux';
 import ButtonFrame from './ButtonFrame';
 
 function ContentsSearch(props) {
@@ -33,11 +32,11 @@ function ContentsSearch(props) {
         limit: 12,
     });
 
-    useEffect(() => {
+    React.useEffect(() => {
         setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle' && element.type !== 'note'));
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         setQuery({
             type: null,
             keyword: null,
@@ -52,7 +51,7 @@ function ContentsSearch(props) {
         setContents([]);
     }, [isAddContentMode]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         let observer;
         let options = {
             root: null,

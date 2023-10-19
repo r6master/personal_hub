@@ -158,31 +158,33 @@ const CamViewer = props => {
                                 blob,
                             };
 
-                            const result = await captureUploader(info, file, {
-                                data: notificationStatus,
-                                set: setNotificationStatus,
-                            });
-
-                            if (result.success) {
+                            try {
                                 if (isQuickCapture) {
-                                    notifyOpenContent(targetWindow, result.contentId);
-                                    setIsQuickCapture(false);
+                                    const result = await captureUploader(info, file, {
+                                        data: notificationStatus,
+                                        set: setNotificationStatus,
+                                    });
+                                    if (result.success) {
+                                        notifyOpenContent(targetWindow, result.contentId);
+                                        setIsQuickCapture(false);
+                                    }
                                 }
-
+        
                                 if (isNoteCapture) {
                                     dispatch(
                                         updateSpaceTempNote({
                                             contentId: content.info.id,
-                                            imageContentId: result.imageContentId,
-                                            url: result.url,
+                                            file: blob,
                                         }),
                                     );
                                 }
-                            } else {
+                            } catch (error) {
                                 let content = '';
                                 if (isQuickCapture) content = 'Quick Capture';
                                 if (isNoteCapture) content = 'Note';
                             }
+
+        
                         });
                     }
                 }

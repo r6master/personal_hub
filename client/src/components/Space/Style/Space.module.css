@@ -5,6 +5,49 @@
     gap: 32px;
 }
 
+/* Report */
+.ReportOptions{
+    display: flex;
+    flex-direction:column;
+    gap: 4px;
+}
+
+.NoteList{
+    list-style: none;
+    padding-left: 15px;
+}
+
+.ReportExportModalContent {
+    display: flex;
+    flex-direction: column;
+    grid-gap: 16px;
+    gap: 20px;
+    align-items: flex-start;
+    min-width: 200px;
+}
+
+.NotesSelectBoxHeader{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ReportButton{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 24px;
+    background: #3E7BFA;
+    border-radius: 20px;
+    border: none;
+    width: 103px;
+    height: 40px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+/* End Report */
+
 /* Space Header */
 
 .ContentControl{

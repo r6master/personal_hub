@@ -95,7 +95,7 @@ const LobbyCard = props => {
     const renderMoreOption = () => {
         let result = [];
         result.push(
-            <a
+            <input
                 key="Detail"
                 data-value="Detail"
                 id="Detail"
@@ -105,7 +105,7 @@ const LobbyCard = props => {
                 onClick={handleOpenSpaceInfo}
             >
                 Detail
-            </a>,
+            </input>,
         );
 
         if (
@@ -114,7 +114,7 @@ const LobbyCard = props => {
             space.creator_id === currentUser.data.id
         )
             result.push(
-                <a
+                <input
                     key="Delete"
                     data-value="Delete"
                     id="Delete"
@@ -124,7 +124,7 @@ const LobbyCard = props => {
                     onClick={handleDeleteSpace}
                 >
                     Delete
-                </a>,
+                </input>,
             );
         return result;
     };
