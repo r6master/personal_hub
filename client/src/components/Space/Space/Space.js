@@ -65,6 +65,8 @@ const Space = props => {
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
+  
+
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,

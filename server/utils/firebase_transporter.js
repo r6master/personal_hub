@@ -1,5 +1,5 @@
 // Import the functions you need from the SDKs you need
-const { response } = require('express');
+
 const admin = require('firebase-admin');
 const { google } = require('googleapis');
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');

@@ -5,6 +5,7 @@ import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
 import EditNote from './EditNote';
+import ReportExport from '../../Report/ReportExport';
 import { useSelector, useDispatch } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import CheckCircle from '../../../Common/Icon/CheckCircle';
@@ -37,6 +38,8 @@ const Notes = props => {
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user.data);
+    const spaceInfo = useSelector(state => state.space.info);
+    const userInfo = useSelector(state => state.space.attendees);
 
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
