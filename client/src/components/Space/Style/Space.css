@@ -2441,7 +2441,7 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 32px 0;
+    padding: 16px 0px 32px 0px;
     /* padding-top: 32px;
     padding-left: 20px;
     padding-right: 20px;
@@ -2482,6 +2482,7 @@ button.PenSizeFrame:nth-last-child {
     height: auto;
     justify-content: flex-end;
     align-items: center;
+    margin: 10px 5px 10px 5px;
 }
 
 .SpaceModalTitle label {
