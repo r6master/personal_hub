@@ -18,6 +18,8 @@ import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import Microphone from '../../Common/Icon/Microphone';
 import OpenFile from '../../Common/Icon/OpenFile';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
+import ExportReportModal from '../View/ExportReportModal';
+
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
@@ -48,6 +50,7 @@ function SpaceHeader({
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
+    const [isExportReportModal, setIsExportReportModal] = React.useState(false);
     const [isExit, setIsExit] = React.useState(false);
     const [isContentOptions, setIsContentOptions] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
@@ -101,6 +104,10 @@ function SpaceHeader({
     const handleInputSettingsModalOpen = () => {
         setIsInputSettingsOpen(true);
     };
+
+    const handleExportReportOpen =() => {
+        setIsExportReportModal(true)
+    }
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
@@ -175,6 +182,10 @@ function SpaceHeader({
         result.push({
             title: <span className="Body1">Input Setting</span>,
             onClick: handleInputSettingsModalOpen,
+        });
+        result.push({
+            title: <span className="Body1">Report</span>,
+            onClick: handleExportReportOpen,
         });
         return result;
     };
@@ -445,6 +456,12 @@ function SpaceHeader({
                     onClose={() => setIsInputSettingsOpen(false)}
                 />
             ) : null}
+                        {isExportReportModal ? (
+                    <ExportReportModal
+                        isOpen={isExportReportModal}
+                        onClose={() => setIsExportReportModal(false)}               
+                    />
+                ) : null}
             {renderExitMessageBox()}
             {isEndConfirmOpen ? (
                 <MessageBox

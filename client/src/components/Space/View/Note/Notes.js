@@ -548,13 +548,6 @@ const Notes = props => {
                                                     <label  style={{color: isDisabled() ? "#B4B4B4" : "#3E7BFA"}}>Add note</label>
                                                 </button>
                                              }
-                                            <ReportExport
-                                                exportOptions={{createTime: true, attendees:true, contents:true}}
-                                                spaceInfo={spaceInfo} 
-                                                contents={contents} 
-                                                userInfo={userInfo} 
-                                                creator={currentUser} 
-                                                data={notes.data}/>
                                             <CrossButton
                                                 onClick={handleCloseNotes}
                                                 size={24}
