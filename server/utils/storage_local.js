@@ -56,6 +56,7 @@ async function deleteFile(url) {
         }
     }
 }
+
 module.exports = {
     uploadFile,
     downloadFile,

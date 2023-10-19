@@ -2,12 +2,13 @@ import React from 'react';
 import '../../Style/Spaces.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
-import { notifyNote } from '../../socket';
+import { notifyNote, notifyNoteV2, notifyOpenRequestContent } from '../../socket';
 import * as types from '../../type';
 import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
+import AudioRecoder from './AudioRecoder';
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
@@ -20,6 +21,17 @@ const AddNote = props => {
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
     const [isSave, setIsSave] = React.useState(true);
+    const [audioBlob, setAudioBlob] = React.useState(null);
+
+    const notes = useSelector(state => state.space.notes);
+    const [tempThumbnail, setTempThumbnail] = React.useState(null);
+    React.useEffect(()=> {
+        if(notes?.temp_data){
+            const url = window.URL.createObjectURL(notes.temp_data.file);
+            console.log(url, notes.temp_data.file)
+            setTempThumbnail(url)
+        }
+    },[notes?.temp_data])
 
     React.useEffect(() => {
         let title = '';
@@ -35,16 +47,18 @@ const AddNote = props => {
 
     const handleCancel = async () => {
         if (!isSave) return;
-        await axios.delete('/api/resource', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: editingNote.contentId },
-        });
+        // await axios.delete('/api/resource', {
+        //     headers: { Authorization: `Bearer ${fetchToken()}` },
+        //     data: { id: editingNote.contentId },
+        // });
         setIsAddMode(false);
         setisNoteCapture(false);
-        dispatch(resetSpaceTempNote(editingNote.contentId))
+        dispatch(resetSpaceTempNote())
+        // dispatch(resetSpaceTempNote(editingNote.contentId))
     };
 
     const handleSave = async () => {
+        let formData = new FormData();
         let tmpData = description;
         if (mentionList) {
             const li = mentionList.reduce((acc, cur) => {
@@ -66,21 +80,50 @@ const AddNote = props => {
             }
         }
 
-        notifyNote({
-            note_id: space.info.id,
-            company_id: space.info.company_id,
-            creator_id: currentUser.data.id,
-            privacy_level: space.info.privacy_level,
-            space_content_id: editingNote.info.id,
-            title: title,
-            resource_id: editingNote.contentId,
-            description: tmpData,
-        });
-        setIsAddMode(false);
-        setisNoteCapture(false);
-        dispatch(resetSpaceTempNote(editingNote.contentId));
-        setNotificationStatus({ open: true, success: true, text: 'Saved!' });
+        formData.append('file', notes.temp_data.file)
+        if(audioBlob){
+            formData.append('audio_file',audioBlob)
+            formData.append('audio_size',audioBlob.size)
+
+        }
+
+        formData.append('note_id', space.info.id)
+        formData.append('privacy_level', space.info.privacy_level)
+        formData.append('space_content_id', editingNote.info.id)
+        formData.append('title', title)
+        formData.append('description', tmpData)
+        formData.append('size', notes.temp_data.file.size)
+
+     
+
+        const response = await axios.post('/api/note', formData, await checkTokenExpire());
+
+        const {is_success, message, data} = response.data
+
+        if(is_success){
+            setIsAddMode(false);
+            setisNoteCapture(false);
+            dispatch(resetSpaceTempNote());
+            notifyNoteV2({note_item_id: data.note_item_id})
+            setNotificationStatus({ open: true, success: true, text: 'Saved!' });
+        } else {
+            console.error(message)
+        }
+
+ 
     };
+
+    const handleAudioBlob = (blob) => {
+        setAudioBlob(blob)
+    }
+
+    const handleTranscriptText = (text) => {
+        setDescription(text)
+    }
+
+    const disableSaveButton = (isDisabled) => {
+        setIsSave(isDisabled)
+    }
 
     return (
         <div className="AddNote">
@@ -93,16 +136,15 @@ const AddNote = props => {
                 style={{
                     display:
                         editingNote &&
-                        !editingNote.url &&
+                        !editingNote.file &&
                         'none',
                     background:
-                        isImgError === true || !editingNote?.url ? '#F2F2F2' : '',
+                        isImgError === true || !editingNote?.file ? '#F2F2F2' : '',
                 }}
             >
                 <img
                     src={
-                        editingNote &&
-                        editingNote.url
+                        tempThumbnail 
                     }
                     onError={e => {
                         e.onError = null;
@@ -124,7 +166,10 @@ const AddNote = props => {
                 mentions={[]}
             />
             
+            <AudioRecoder handleAudioBlob={handleAudioBlob} handleTranscriptText={handleTranscriptText} disableSaveButton={disableSaveButton} audioBlob={audioBlob}></AudioRecoder>
+            
             <div className="Footer">
+            {/* <img src={tempThumbnail} alt="" /> */}
                 <button className="ButtonText4 CancelButton" onClick={handleCancel} disabled={!isSave}>
                     Cancel
                 </button>

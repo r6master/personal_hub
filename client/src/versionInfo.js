@@ -1,10 +1,13 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.94.2';
+const version = '0.95.1';
 const note = `
-As of 10022023
+As of 10182023
 
 Enhancements / Features
--이미지 스왑시 동기화 꺠지는 현상 픽스
+-음성메모 기능 추가
+-헤더 디자인 변경
+-웹 캠 기능 추가
+-privacy level 기능 추가
 `
 export const getVersion = () => {
     return version;

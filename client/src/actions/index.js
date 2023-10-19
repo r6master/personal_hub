@@ -755,6 +755,7 @@ export const changeUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
@@ -780,6 +781,7 @@ export const deleteUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
@@ -2070,6 +2072,7 @@ export const updateSpaceNote = note => ({
     payload: note,
 });
 
+
 export const removeSpaceNote = id => ({
     type: types.REMOVE_SPACE_NOTE,
     payload: id,
@@ -2183,3 +2186,8 @@ export const removeWindowContent = (targetWindow) => ({
     type: types.WINDOW_CONTENT_REMOVE,
     payload: targetWindow,
 });
+
+export const setIsCamera = (isCamera) => ({
+    type: types.SET_IS_CAMERA,
+    payload: isCamera
+})

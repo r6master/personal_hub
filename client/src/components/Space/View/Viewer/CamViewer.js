@@ -9,6 +9,7 @@ import {
     updateSpaceTempNote,
     setSpaceActivatedContent,
     setScreenLoadingStatus,
+    setIsCamera,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
@@ -18,7 +19,6 @@ const CamViewer = props => {
     const {
         content,
         isActivated,
-        onOpenShareVideoSteam,
         isQuickCapture,
         isNoteCapture,
         notificationStatus,
@@ -40,7 +40,7 @@ const CamViewer = props => {
         return () => {
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
-                onOpenShareVideoSteam(false);
+                dispatch(setIsCamera(false))
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
@@ -70,7 +70,7 @@ const CamViewer = props => {
                             content.info.id,
                         );
 
-                        onOpenShareVideoSteam(false);
+                        dispatch(setIsCamera(false))
 
                         if (!isMobile) {
 
@@ -158,31 +158,33 @@ const CamViewer = props => {
                                 blob,
                             };
 
-                            const result = await captureUploader(info, file, {
-                                data: notificationStatus,
-                                set: setNotificationStatus,
-                            });
-
-                            if (result.success) {
+                            try {
                                 if (isQuickCapture) {
-                                    notifyOpenContent(targetWindow, result.contentId);
-                                    setIsQuickCapture(false);
+                                    const result = await captureUploader(info, file, {
+                                        data: notificationStatus,
+                                        set: setNotificationStatus,
+                                    });
+                                    if (result.success) {
+                                        notifyOpenContent(targetWindow, result.contentId);
+                                        setIsQuickCapture(false);
+                                    }
                                 }
-
+        
                                 if (isNoteCapture) {
                                     dispatch(
                                         updateSpaceTempNote({
                                             contentId: content.info.id,
-                                            imageContentId: result.imageContentId,
-                                            url: result.url,
+                                            file: blob,
                                         }),
                                     );
                                 }
-                            } else {
+                            } catch (error) {
                                 let content = '';
                                 if (isQuickCapture) content = 'Quick Capture';
                                 if (isNoteCapture) content = 'Note';
                             }
+
+        
                         });
                     }
                 }

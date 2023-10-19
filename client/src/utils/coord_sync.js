@@ -11,11 +11,11 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
 
     try {
         //calculate pan ratio top
-        if (renderSize.width != 0) {
+        if (renderSize.width !== 0) {
             areaOfInterestRatioLeft = pan.left / renderSize.width;
             areaOfInterestRatioWidth = screenSize.width / renderSize.width;
         }
-        if (renderSize.height != 0) {
+        if (renderSize.height !== 0) {
             areaOfInterestRatioTop = pan.top / renderSize.height;
             areaOfInterestRatioHeight = screenSize.height / renderSize.height;
         }
@@ -51,7 +51,6 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
     }
 
     try {
-        let allowanceHorizontal, allowanceVertical;
         let renderSizeWidth, renderSizeHeight;
         let areaOfInterestTop, areaOfInterestLeft;
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
@@ -107,7 +106,7 @@ export const calculateAreaOfInterestAdjustment = (screenSize, pan, oldZoom, newZ
         top: 0,
         left: 0,
     };
-    if (oldZoom != 0) {
+    if (oldZoom !== 0) {
         const newAreaOfInterestCenter = {
             top: areaOfInterestCenter.top * (newZoom / oldZoom),
             left: areaOfInterestCenter.left * (newZoom / oldZoom),
@@ -285,11 +284,11 @@ export const calculateFitRatio = (mode, screenSize, contentSize) => {
     let zoomRatio = 1.0;
 
     try {
-        if(mode == types.FIT_WIDTH) {
+        if(mode === types.FIT_WIDTH) {
             zoomRatio = screenSize.width / contentSize.width;
-        } else if(mode == types.FIT_HEIGHT) {
+        } else if(mode === types.FIT_HEIGHT) {
             zoomRatio = screenSize.height / contentSize.height;
-        } else if(mode == types.FIT_SIZE) {
+        } else if(mode === types.FIT_SIZE) {
             let widthRatio = screenSize.width / contentSize.width;
             let heightRatio = screenSize.height / contentSize.height;
 

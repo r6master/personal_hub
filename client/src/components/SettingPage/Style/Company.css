@@ -213,9 +213,6 @@
     border: 1px solid #ccc;
 }
 
-.CompanyContainer .PlanContainer .SingleCheck{
-    width: 1rem;
-}
 /*End Company Base css*/
 
 /*Add Company Modal*/
@@ -328,5 +325,13 @@
     cursor: pointer;
     font-size: 0.8rem;
 
+}
+
+.SettingGroup {
+    margin-bottom: 1.5rem;
+}
+
+.SettingSubTitle {
+    font-weight: 500;
 }
 /* End Company Logo Editor */

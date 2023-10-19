@@ -97,29 +97,29 @@ const ARCList = () => {
     });
     const [viewMode, setViewMode] = useState('listView');
 
-    useEffect(() => {
+    React.useEffect(() => {
         handleTableDataFetch();
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (isGuidesDeleted) {
             handleTableDataFetch();
         }
     }, [isGuidesDeleted]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (isGuidesUpdated) {
             handleTableDataFetch();
         }
     }, [isGuidesUpdated]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (page !== 0) {
             handleTableDataFetch();
         }
     }, [page]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         return () => {
             dispatch(resetGuideData());
             dispatch(resetGuideList());

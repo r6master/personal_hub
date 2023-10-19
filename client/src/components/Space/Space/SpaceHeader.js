@@ -1,0 +1,479 @@
+import React from 'react';
+import styles from '../Style/Space.module.css';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
+import { useDispatch, useSelector } from 'react-redux';
+import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import Leave from '../../Common/Button/Leave';
+import { setIsCamera, setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
+import UserAvatar from '../../Common/ETC/UserAvatar';
+import AttendeesModal from '../View/AttendeesModal';
+import InputSettingModal from '../View/InputSettingModal';
+import MessageBox from '../../Common/Modal/MessageBox';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
+import SpeakerDisabled from '../../Common/Icon/SpeakerDisabled';
+import Speaker2 from '../../Common/Icon/Speaker2';
+import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
+import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
+import Microphone from '../../Common/Icon/Microphone';
+import OpenFile from '../../Common/Icon/OpenFile';
+import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
+import SpaceUpload from './SpaceUpload';
+import { notifyCloseContent } from '../socket';
+import { findWindowContentIndex } from '../../../utils/getWindowInfo';
+
+function SpaceHeader({
+    onClickSpeakerButton,
+    onClickMicButton,
+    onExitSpace,
+    onEndSpace,
+    onContentListOpen,
+    onTakeControl,
+    setNotificationStatus,
+    isSound,
+    isMute,
+    isSplitView,
+    isContentList,
+    isEndSpace,
+    onStartScreenShare,
+}) {
+    const dispatch = useDispatch();
+
+    const space = useSelector(state => state.space);
+    const contents = useSelector(state => state.space.contents)
+    const currentUser = useSelector(state => state.current_user);
+    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
+    const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
+    const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
+    const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
+    const [isExit, setIsExit] = React.useState(false);
+    const [isContentOptions, setIsContentOptions] = React.useState(false);
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [openTooltip, setOpenTooltip] = React.useState(false);
+    const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
+    const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
+    const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+
+    React.useEffect(()=> {
+        if(space?.info.privacy_level && privacyLevel.length > 0){
+            const spacePrivacyInfo = privacyLevel.find((privacy)=>{
+               return privacy.id === space.info.privacy_level
+            })
+
+            setSpacePrivacyLevel(spacePrivacyInfo.level)
+        }
+    },[space, privacyLevel])
+
+    const handleOpenTooltip = () => {
+        if (!anchorEl) {
+            setOpenTooltip(true);
+        }
+    };
+
+    const handleContentOptionsClick = e => {
+        setIsContentOptions(!isContentOptions);
+        setAnchorEl(e.currentTarget);
+        setOpenTooltip(false);
+    };
+
+    const handleContentOptionsClose = () => {
+        setIsContentOptions(false);
+        setAnchorEl(null);
+    };
+
+    const handleMicButtonClick = value => {
+        let attendees = space.attendees;
+        let user = {
+            [currentUser.data.id]: {
+                ...attendees[currentUser.data.id],
+                status: {
+                    ...attendees[currentUser.data.id].status,
+                    mute: value,
+                },
+            },
+        };
+        dispatch(updateSpaceUser(user));
+        onClickMicButton(value);
+    };
+
+    const handleInputSettingsModalOpen = () => {
+        setIsInputSettingsOpen(true);
+    };
+
+    const toggleExitModal = () => {
+        setIsExit(!isExit);
+    };
+
+    const closeContentModal = () =>{
+        setIsContentUploadModal(false)
+    }
+
+    const handleCamOpen = () => {
+        closeTargetTypeContent('screen_share');
+        onStartScreenShare(false);
+        dispatch(setIsCamera(true));
+    }
+
+    const handleScreenShareOpen = () => {
+        closeTargetTypeContent('camera');
+        dispatch(setIsCamera(false));
+        onStartScreenShare(true)
+    }
+
+
+    const closeTargetTypeContent = (targetType) => {
+        const targetContent = contents.find(content => {
+            return content.info.type === targetType
+        });
+
+        if(targetContent){
+            // content가 윈도우상에 열려있는지 확인
+            const windowContentIndex = findWindowContentIndex(windowInfo.contents,targetContent.info.id);
+
+            if(windowContentIndex === -1){
+                notifyCloseContent(null, targetContent.info.id);
+    
+            } else {
+                // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
+                notifyCloseContent(windowContentIndex, targetContent.info.id);
+            }
+        }
+    }
+
+
+
+/////////////////////
+// Rendering logic //
+/////////////////////
+    const renderContentOptions = () => {
+        let result = [];
+        result.push(
+            {
+                title: <span className="Body1">Cloud</span>,
+                onClick: ()=> {setIsOpenContentSearch(true)},
+            },
+            {
+                title: <span className="Body1">Local</span>,
+                onClick: ()=>setIsContentUploadModal(true),
+            },
+            {
+                title: <span className="Body1">Cam</span>,
+                onClick: ()=>handleCamOpen(),
+            },
+            {
+                title: <span className="Body1">Screen Share</span>,
+                onClick: ()=> handleScreenShareOpen(),
+            },
+        );
+        return result;
+    };
+
+    const renderMoreOption = () => {
+        let result = [];
+        result.push({
+            title: <span className="Body1">Input Setting</span>,
+            onClick: handleInputSettingsModalOpen,
+        });
+        return result;
+    };
+
+    const renderAvatar = space => {
+        if (Object.keys(space.attendees).length === 0) return;
+
+        try {
+            const result = [];
+
+            if (space && Object.keys(space.attendees).indexOf(space.controller) >= 0) {
+                result.push(
+                    <div key={space.controller} className="Avatar">
+                        <UserAvatar
+                            user={{
+                                first_name: space.attendees[space.controller].info.first_name,
+                                last_name: space.attendees[space.controller].info.last_name,
+                                profile_url: space.attendees[space.controller].info.profile_url,
+                            }}
+                            size={50}
+                            isController={true}
+                        />
+                    </div>,
+                );
+            }
+
+            let ncUser = [];
+            for (let key in space.attendees) {
+                if (key !== space.controller) {
+                    ncUser.push({ ...space.attendees[key].info, id: key });
+                }
+            }
+
+            const ncUserLimit = 4;
+            const tmp = ncUser.slice(ncUserLimit - 1);
+            const userTitle = tmp.map((t, i) => (
+                <div key={i}>{`${t.first_name} ${t.last_name} \n`}</div>
+            ));
+
+            for (let i = 0; i < ncUser.length; i++) {
+                if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
+                    result.push(
+                        <div key={ncUser[i].id}>
+                            <StyledToolTip title={userTitle} arrow>
+                                <div className={styles.CountAvatar}>
+                                    <label className="Body1">
+                                        +{ncUser.length - (ncUserLimit - 1)}
+                                    </label>
+                                </div>
+                            </StyledToolTip>
+                        </div>,
+                    );
+                    return result;
+                }
+
+                let tempAvatar = (
+                    <UserAvatar
+                        user={{
+                            first_name: ncUser[i].first_name,
+                            last_name: ncUser[i].last_name,
+                            profile_url: ncUser[i].profile_url,
+                        }}
+                        size={50}
+                    />
+                );
+
+                tempAvatar = (
+                    <div key={ncUser[i].id} className="Avatar">
+                        {tempAvatar}
+                    </div>
+                );
+
+                result.push(tempAvatar);
+            }
+            return result;
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    };
+
+    const renderExitMessageBox = () => {
+        if (!isExit && !isEndSpace) return;
+        if (isExit) {
+            //control이 있는 상태에서는 End Space 메시지 박스 출력
+            if (space.controller === currentUser.data.id) {
+                return (
+                    <MessageBox
+                        title="End Space"
+                        description="Would you like to end the space? If you don’t want, you can just leave the space."
+                        buttonText1="End"
+                        buttonText2="Leave"
+                        isOpen={isExit}
+                        buttonCount={3}
+                        onClick1={() => setIsEndConfirmOpen(true)}
+                        onClick2={onExitSpace}
+                        onCancel={toggleExitModal}
+                    />
+                );
+            }
+
+            // control이 없는 상태에서는 Leave Space 메시지 박스 출력
+            return (
+                <MessageBox
+                    title="Leave Space"
+                    description="Would you like to leave the space?"
+                    buttonText1="Leave"
+                    isOpen={isExit}
+                    buttonCount={2}
+                    onClick={onExitSpace}
+                    onCancel={toggleExitModal}
+                />
+            );
+        }
+
+        if (isEndSpace) {
+            return (
+                <MessageBox
+                    title="Space Ended"
+                    description="The space was terminated by the owner. You will be moved to the lobby"
+                    isOpen={isEndSpace}
+                    onClick={onExitSpace}
+                />
+            );
+        }
+    };
+
+    return (
+        <div className="TopBarContainer">
+            <div className={styles.ContentControl}>
+                <StyledToolTip title="Content List" arrow>
+                    <button
+                        className={
+                            styles.SideButton + ' ' + (isContentList ? styles.SideButtonOn : '')
+                        }
+                        onClick={onContentListOpen}
+                        disabled={isSplitView && space.controller !== currentUser.data.id}
+                    >
+                        {isContentList ? (
+                            <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                        ) : (
+                            <SidebarRightIcon size={32} color={'#2D3E60'} />
+                        )}
+                    </button>
+                </StyledToolTip>
+                <StyledToolTip
+                    title="Content"
+                    arrow
+                    open={openTooltip}
+                    onOpen={handleOpenTooltip}
+                    onClose={() => setOpenTooltip(false)}
+                >
+                    <div className={`${space.controller !== currentUser.data.id ? styles.BtnDisabled : ''} ${styles.ContentOption}`} onClick={e => e.stopPropagation()}>
+                        <button
+
+                            onClick={e => {
+                                handleContentOptionsClick(e);
+                            }}
+                        >
+                            <OpenFile size={28} color={'#2D3E60'}/>
+                        </button>
+                        <OptionDropDown
+                            isMoreOptions={isContentOptions}
+                            closeMoreOptions={handleContentOptionsClose}
+                            childNodes={renderContentOptions()}
+                            anchorEl={anchorEl}
+                            margin={'12px'}
+                            horizontalBoxPosition="left"
+                        />
+                    </div>
+                </StyledToolTip>
+                <StyledToolTip title="Control" arrow>
+                    <button
+                        className={styles.SpaceButton}
+                        onClick={onTakeControl}
+                        disabled={space.controller === currentUser.data.id}
+                    >
+                        <span className="ButtonText2">Control</span>
+                    </button>
+                </StyledToolTip>
+            </div>
+            <div className={styles.SpaceInfo}>
+                    <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
+                    <div className={`Body2`}>Privacy Level : {spacePrivacyLevel}</div>
+            </div>
+
+            <div className={styles.Attendees}>
+                <div className={styles.AvatarList}>{space && renderAvatar(space)}</div>
+                <button
+                        className={styles.SpaceButton}
+                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                        // disabled={space.controller === currentUser.data.id}
+                    >
+                        <span className="ButtonText2">Share</span>
+                    </button>
+            </div>
+            <div className={styles.SpaceControl}>
+                <StyledToolTip title="Speaker" arrow>
+                    <button
+                        className={`SpaceSettingButton ${
+                            isSound ? '' : 'SpaceSettingButtonDisabled'
+                        }`}
+                        onClick={() => {
+                            dispatch(
+                                setSpaceLocalDevice({ deviceType: 'speaker', data: !isSound }),
+                            );
+                            onClickSpeakerButton(!isSound);
+                        }}
+                    >
+                        <span className={styles.SoundIcon}>
+                            {isSound ? (
+                                <Speaker2 color="#4c4c4c" size={24} />
+                            ) : (
+                                <SpeakerDisabled color="#ea3423" size={24} />
+                            )}
+                        </span>
+                    </button>
+                </StyledToolTip>
+                <StyledToolTip title="Mic" arrow>
+                    <button
+                        className={`SpaceSettingButton ${
+                            isMute ? 'SpaceSettingButtonDisabled' : ''
+                        }`}
+                        onClick={() => handleMicButtonClick(!isMute)}
+                    >
+                        <span className={styles.SoundIcon}>
+                            {!isMute ? (
+                                <Microphone color="#4c4c4c" size={24} />
+                            ) : (
+                                <MicrophoneDisabled color="#ea3423" size={24} />
+                            )}
+                        </span>
+                    </button>
+                </StyledToolTip>
+                <div className={`SpaceSettingButton`}>
+                    <MoreOptionDropDown
+                        margin={'12px'}
+                        onMoreOptionClick={() => {}}
+                        childNodes={renderMoreOption()}
+                        disableButtonRipple={true}
+                    />
+                </div>
+
+                <StyledToolTip title={'Exit'} arrow>
+                    <div className="ExitContainer">
+                        <Leave
+                            onClick={toggleExitModal}
+                            BGColor={'#F2F2F2'}
+                            iconColor={'#4C4C4C'}
+                            hoverIconColor={'#FFFFFF'}
+                            hoverBGColor={'#E12046'}
+                        />
+                    </div>
+                </StyledToolTip>
+            </div>
+            {isAttendeesModal ? (
+                <AttendeesModal
+                    isOpen={isAttendeesModal}
+                    space={space}
+                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                    setNotificationStatus={setNotificationStatus}
+                />
+            ) : null}
+            {isInputSettingsOpen ? (
+                <InputSettingModal
+                    isOpen={isInputSettingsOpen}
+                    onClose={() => setIsInputSettingsOpen(false)}
+                />
+            ) : null}
+            {renderExitMessageBox()}
+            {isEndConfirmOpen ? (
+                <MessageBox
+                    isOpen={isEndConfirmOpen}
+                    title="Notice"
+                    description="This will end the space for everyone. Are you sure?"
+                    buttonCount={2}
+                    onCancel={() => setIsEndConfirmOpen(false)}
+                    onClick={onEndSpace}
+                    buttonText1="OK"
+                />
+            ) : null}
+                        {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={()=> setIsOpenContentSearch(false)}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                                {isContentUploadModal ? (
+                    <SpaceUpload 
+                    setNotificationStatus={setNotificationStatus}
+                        isContentUploadModal={isContentUploadModal}
+                        onCloseModal={closeContentModal}
+                        />
+                ) : null}
+                
+        </div>
+    );
+}
+
+export default SpaceHeader;

@@ -45,7 +45,8 @@ import {
     WINDOW_REMOVE,
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
-    SET_SPACE_LOCAL_DEVICE
+    SET_SPACE_LOCAL_DEVICE,
+    SET_IS_CAMERA
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -67,6 +68,7 @@ const INITIAL_STATE = {
     active_content: null,
     attendees: {},
     local_device: {
+        is_camera:false,
         selected_cam:{
             deviceId:'',
             label:''
@@ -282,6 +284,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 local_device: device,
+            };
+        }
+
+        case SET_IS_CAMERA: {
+            let device = state.local_device;
+            device.is_camera = payload;
+            
+            return {
+                ...state,
+                local_device : device
             };
         }
 
@@ -824,7 +836,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     temp_data: {
                         ...content,
                         contentId: payload.imageContentId,
-                        url: payload.url,
+                        file: payload.file,
                     },
                     UPDATE_SPACE_NOTE_READ,
                 },
@@ -1043,6 +1055,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
+
 
         default:
             return state;

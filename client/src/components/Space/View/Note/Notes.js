@@ -55,6 +55,10 @@ const Notes = props => {
     const [isSend, setIsSend] = React.useState(true);
     const replyScrollRef = React.useRef(null);
 
+
+
+
+
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.is_read === false);
         if (newNoteList.length > 0) {
@@ -229,6 +233,9 @@ const Notes = props => {
         let result = [];
         result = notes.data.map(note => {
             const { fullDateTime } = getLocalTime(note.time_created);
+            if( !note.create_by){
+                console.log( note)
+            }
             return (
                 <div key={note.id} className="Note">
                     <div className="Info">
@@ -284,6 +291,9 @@ const Notes = props => {
                     <div className="NoteDescription" onClick={() => handleThreadOpen(note)}>
                         {renderMentionDisplay(note.description)}
                     </div>
+                    {note.audio_url ? <div className='AudioControl'>
+                        <audio src={note.audio_url} controls></audio>
+                    </div> : null}
                     {note.thread && note.thread.count > 0 ? (
                         <div
                             className="ThreadReplyContainer"
@@ -505,7 +515,7 @@ const Notes = props => {
                     <>{renderNoteThread(notes.selected_note)}</>
                 ) : (
                     <>
-                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.url ? (
+                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.file ? (
                             <AddNote
                                 setisNoteCapture={setisNoteCapture}
                                 setIsAddMode={setIsAddMode}
@@ -560,6 +570,7 @@ const Notes = props => {
                         )}
                     </>
                 )}
+
             </div>
             <MessageBox
                 title="Delete"

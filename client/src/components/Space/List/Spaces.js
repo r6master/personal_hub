@@ -67,7 +67,6 @@ const Spaces = props => {
 
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        dispatch(fetchPrivacyLevelData());
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -76,14 +75,13 @@ const Spaces = props => {
 
     useEffect(() => {
         let tempObject = [];
+        //스페이스 필터에서 사용할 privacy level(모든 레벨)
         privacy_level.map(element => {
-            if (element.level !== 'GROUP') {
-                tempObject.push({
-                    type: element.id,
-                    name: element.level.toLowerCase(),
-                    description: element.description,
-                });
-            }
+            tempObject.push({
+                type: element.id,
+                name: element.level.toLowerCase(),
+                description: element.description,
+            });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
@@ -311,7 +309,6 @@ const Spaces = props => {
                 )}
                 {privacy_level && privacy_level.length > 0 && (
                     <CreateModal
-                        privacy_level={privacy_level}
                         isOpen={isCreateSpace}
                         onCreate={handleCreateSpaceClick}
                         onClose={handleCloseCreateSpaceClick}

@@ -7,8 +7,7 @@ import { notifyOpenContent, notifyOpenContents } from '../../socket';
 import { useDispatch } from 'react-redux';
 
 const BundleViewer = props => {
-    const dispatch = useDispatch();
-    const { content, spaceID, isControl, targetWindow } = props;
+    const { content, isControl, targetWindow } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 

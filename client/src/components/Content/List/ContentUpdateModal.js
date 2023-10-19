@@ -8,52 +8,40 @@ import Plus from '../../Common/Icon/Plus';
 import CrossSmall from '../../Common/Icon/CrossSmall';
 import * as commonTypes from '../type';
 import { useSelector } from 'react-redux';
-import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
-import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
-import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 import Camera from '../../Common/Icon/Camera';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { formatDiskSize } from '../../../utils/numberFormatter';
-import ContentCut from '../../Common/Icon/ContentCut';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/auth';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import ButtonFrame from './ButtonFrame';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
+import { pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 const MAX_FILE_SIZE = 1024*1024*1024;   //1G
-const isCustom = true;
 
 const ContentUpdateModal = props => {
-    const { isOpen, onClose, onConfirm, privacyLevelItemList, setNotificationStatus, title, confirmButtonText, updateID } = props;
+    const { isOpen, onClose, onConfirm, setNotificationStatus, title, confirmButtonText, updateID } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const currentUser = useSelector(state => state.current_user.data);
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
-    const companyPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'COMPANY'),
-    );
-    const groupPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    );
-    const privatePrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'PRIVATE'),
-    );
-
     const [checked, setChecked] = React.useState([]);
     const [indeterminateCheckBox, setIndeterminateCheckBox] = React.useState({});
-    const [expanded, setExpanded] = React.useState([]);
+    const [privacyLevels, setPrivacyLevels] = React.useState([]);
+    const [defaultPrivacyLevel, setDefaultPrivacyLevel] = React.useState();
 
     const [contentType, setContentType] = React.useState(null);
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
@@ -70,7 +58,6 @@ const ContentUpdateModal = props => {
     const [isAutoCut, setIsAutoCut] = React.useState(false);
     const [isJsonValid, setIsJsonValid] = React.useState(true);
     const [isValidConfirmOpen, setIsValidConfirmOpen] = React.useState(false);
-    const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(false);
     const [contentData, setContentData] = React.useState({
         company_id: '',
         privacy_level: '',
@@ -105,39 +92,44 @@ const ContentUpdateModal = props => {
             const request = await axios.get(`/api/resource?id=${updateID}`, await checkTokenExpire());
             let { is_success, result } = request.data;
             if (is_success) {
-            let privacyLevelItem = privacyLevelItemList.find(el => el.name == result.privacy_level.toLowerCase());
-            setContentData({
-                ...contentData,
-                ...result,
-                privacy_level : privacyLevelItem.type,
-                privacy_level_description : privacyLevelItem.description,
-                is_empty_group: result.attributes ? false : true,
-            });
-            setFileName(result.title);
-            setThumbnailSrc(result.thumbnail_url);
-            setIsThumbnailValid(true);
-            setUpdateValues(result);
-            setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type === result.type));
-            if (currentUser && currentUser.assigned_groups.length > 0) {
-                let group = createTreeNodes(currentUser.assigned_groups, null);
-                setGroupsTreeData(group);
-                // tree에 체크하기 위해, 현재 content 의 그룹들의 key 값을 중복 없이 checkedList 에 모두 추가
-                if (result.attributes) {
-                    let checkedList = new Set();
-                    for (let i = 0; i < result.attributes.length; i++) {
-                        let element = result.attributes[i].split('|');
-                        let target = group;
-                        for (let el of element) {
-                            let idx = target.findIndex(g => g.title == el);
-                            checkedList.add(target[idx].key);
-                            target = target[idx].children;
+                const { levels } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+
+                //privacy_level 콤보 설정
+                setPrivacyLevels(levels);
+        
+                let currentPrivacyLevel = levels.find(el => el.name == result.privacy_level.toLowerCase());
+                setContentData({
+                    ...contentData,
+                    ...result,
+                    privacy_level : currentPrivacyLevel.type,
+                    privacy_level_description : currentPrivacyLevel.description,
+                    is_empty_group: result.attributes ? false : true,
+                });
+                setFileName(result.title);
+                setThumbnailSrc(result.thumbnail_url);
+                setIsThumbnailValid(true);
+                setUpdateValues(result);
+                setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type === result.type));
+                if (currentUser && currentUser.assigned_groups.length > 0) {
+                    let group = createTreeNodes(currentUser.assigned_groups, null);
+                    setGroupsTreeData(group);
+                    // tree에 체크하기 위해, 현재 content 의 그룹들의 key 값을 중복 없이 checkedList 에 모두 추가
+                    if (result.attributes) {
+                        let checkedList = new Set();
+                        for (let i = 0; i < result.attributes.length; i++) {
+                            let element = result.attributes[i].split('|');
+                            let target = group;
+                            for (let el of element) {
+                                let idx = target.findIndex(g => g.title == el);
+                                checkedList.add(target[idx].key);
+                                target = target[idx].children;
+                            }
                         }
+                        setCheckedGroupID([...checkedList]);
                     }
-                    setCheckedGroupID([...checkedList]);
+                    
                 }
-                
             }
-        }
         }
     }, [updateID])
 
@@ -162,6 +154,14 @@ const ContentUpdateModal = props => {
     }, [contentData.type]);
 
     const initModal = async () => {
+        const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+
+        //privacy_level 콤보 설정
+        setPrivacyLevels(levels);
+
+        //디폴트 privacy_level 설정
+        setDefaultPrivacyLevel(defaultLevel);
+
         setContentType(
             commonTypes.CONTENT_TYPE.filter(
                 element => element.type !== 'bundle' && element.type !== 'quick_capture' && element.type !== 'note',
@@ -172,10 +172,8 @@ const ContentUpdateModal = props => {
             ...contentData,
             company_id: currentUserCompanyID,
             updator_id: currentUserID,
-            privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
-            privacy_level_description: isCustom
-            ? privatePrivacyLevel?.description
-            : companyPrivacyLevel?.description,
+            privacy_level: defaultLevel.type,
+            privacy_level_description: defaultLevel.description,
             chapters: null,
         });
         
@@ -203,10 +201,8 @@ const ContentUpdateModal = props => {
             company_id: '',
             description: '',
             type: '',
-            privacy_level: isCustom ? privatePrivacyLevel?.id : companyPrivacyLevel?.id,
-            privacy_level_description: isCustom
-                ? privatePrivacyLevel?.description
-                : companyPrivacyLevel?.description,
+            privacy_level: updateID ? '' : defaultPrivacyLevel.type,
+            privacy_level_description: updateID ? '' : defaultPrivacyLevel.description,
             name: '',
             size: '',
             thumbnail_file: '',
@@ -501,9 +497,6 @@ const ContentUpdateModal = props => {
         }
     };
 
-    const getPdfHandler = () => {
-        return window['pdfjs-dist/build/pdf'];
-    };
 
     const fetchPDFThumbnail = async sourceFile => {
         // extract img file from pdf canvas
@@ -555,7 +548,7 @@ const ContentUpdateModal = props => {
                 return false;
             }
         }
-        if (contentData.privacy_level === groupPrivacyLevel.id && ((!contentData.groups || contentData.groups?.length === 0) && contentData.is_empty_group == true)) {
+        if(findPrivacyLevelByID(privacyLevels, contentData.privacy_level) == 'group' && ((!contentData.groups || contentData.groups?.length === 0) && contentData.is_empty_group == true)) {
             setErrorMessage('You must select at least one group for this resource');
             return false;
         }
@@ -613,8 +606,7 @@ const ContentUpdateModal = props => {
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
-            const pdfjsLib = getPdfHandler();
-            const loadingTask = pdfjsLib.getDocument(pdfUrl);
+            const loadingTask = pdfjs.getDocument(pdfUrl);
             await loadingTask.promise.then(async pdf => {
                 pdfDoc.current = pdf;
             });
@@ -959,13 +951,13 @@ const ContentUpdateModal = props => {
             <label className="Body2" htmlFor="privacy_level">
                 Privacy Level (*)
             </label>
-            {privacy_level && (
+            {
                 <div className="PrivacyLevelBox">
                     <BaseSelectBox
                         title={'Privacy Level'}
                         optionType={'privacy_level'}
-                        item={privacyLevelItemList}
-                        value={contentData.privacy_level ? privacyLevelItemList.find(el => el.type == contentData.privacy_level) : null}
+                        item={privacyLevels}
+                        value={contentData.privacy_level ? privacyLevels.find(el => el.type == contentData.privacy_level) : null}
                         onChange={handleChangePrivacyLevel}
                         isHideAll={true}
                     />
@@ -975,10 +967,11 @@ const ContentUpdateModal = props => {
                         </span>
                     ) : null}
                 </div>
-            )}
-            {contentData.privacy_level === groupPrivacyLevel.id ? renderGroupTree : null}
+            }
+            {findPrivacyLevelByID(privacyLevels, contentData.privacy_level) == 'group' ? renderGroupTree : null}
         </>
-    );
+    )
+    
 
     const handleThumbnailUploadClick = () => {
         if (!thumbnailRef.current) return;
@@ -1096,4 +1089,4 @@ const ContentUpdateModal = props => {
     );
 };
 
-export default ContentUpdateModal;
+export default React.memo(ContentUpdateModal);

@@ -11,7 +11,9 @@ const pool = new Pool({
 const query = {
   get_user_by_value: (key, value) =>
     pool.query(
-      `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, refresh_token FROM users WHERE ${key} = $1`,
+      `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, refresh_token, transcript_lang
+      FROM users 
+      WHERE ${key} = $1`,
       [value]
     ),
   get_company_id_by_domain: (domain) =>
@@ -37,11 +39,12 @@ const query = {
     last_name,
     title,
     telephone,
-    profile_url
+    profile_url,
+    transcript_lang
   ) =>
     pool.query(
-      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6 WHERE id = $1',
-      [id, first_name, last_name, title, telephone, profile_url]
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, profile_url, transcript_lang]
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
@@ -1179,7 +1182,7 @@ const query = {
     ),
   get_privacy_level: () =>
     pool.query(
-      'SELECT id, level, description, sequence FROM privacy_level ORDER BY sequence asc'
+      'SELECT id, level, level AS privacy_level, description, sequence FROM privacy_level ORDER BY sequence asc'
     ),
   get_privacy_id: (level) =>
     pool.query('SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);', [
@@ -2009,9 +2012,73 @@ const query = {
       [company_id]
     );
   },
+  get_system_default_privacy_level: () =>
+    pool.query(
+      `SELECT  id, level AS privacy_level, description, sequence, 
+            CASE WHEN level = 'PUBLIC' THEN true ELSE false END AS is_default_level
+        FROM privacy_level
+        WHERE level = 'PUBLIC' OR level = 'PRIVATE'
+        ORDER BY sequence;
+      `
+    ),
+
+    reset_company_space_privacy_level: (company_id) =>
+        pool.query(`
+        DELETE FROM company_space_privacy 
+        WHERE company_id = $1
+    `, [company_id]),
+
+    set_company_space_privacy_level: (company_id, privacy_levels) => {
+        let insertBody = ''
+
+        for(let i=0; i<privacy_levels.length; i++) {
+            const privacyLevel = privacy_levels[i];
+            insertBody += `('${company_id}','${privacyLevel.id}',${privacyLevel.is_default_level ? privacyLevel.is_default_level : false})`
+
+            if(i < privacy_levels.length-1) {
+                insertBody +=','
+            } else {
+                insertBody +=';'
+            }
+        }
+
+        return pool.query(`
+            INSERT INTO company_space_privacy (company_id, privacy_level, is_default_level)
+            VALUES 
+            ${insertBody}
+        `);
+    },
+
+    reset_company_content_privacy_level: (company_id) =>
+    pool.query(`
+    DELETE FROM company_content_privacy 
+    WHERE company_id = $1
+    `, [company_id]),
+
+    set_company_content_privacy_level: (company_id, privacy_levels) => {
+        let insertBody = ''
+
+        for(let i=0; i<privacy_levels.length; i++) {
+            const privacyLevel = privacy_levels[i];
+            insertBody += `('${company_id}','${privacyLevel.id}',${privacyLevel.is_default_level ? privacyLevel.is_default_level : false})`
+
+            if(i < privacy_levels.length-1) {
+                insertBody +=','
+            } else {
+                insertBody +=';'
+            }
+        }
+
+        return pool.query(`
+            INSERT INTO company_content_privacy (company_id, privacy_level, is_default_level)
+            VALUES 
+            ${insertBody}
+        `);
+    },
+
   get_company_space_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_space_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -2022,7 +2089,7 @@ const query = {
     ),
   get_company_content_privacy_level: (company_id) =>
     pool.query(
-      `SELECT PL.id, PL.level AS privacy_level, PL.description
+      `SELECT PL.id, PL.level AS privacy_level, PL.description, PL.sequence, CCP.is_default_level
       FROM company_content_privacy AS CCP
       JOIN privacy_level AS PL
           ON PL.id = CCP.privacy_level
@@ -4803,17 +4870,18 @@ const query = {
     note_id,
     space_content_id,
     resource_id,
+    audio_resource_id,
     creator_id,
     title,
     description
   ) => {
     return pool.query(
       `
-        INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO note_item (note_id, space_content_id, resource_id, audio_resource_id, creator_id, title, description)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
 
         returning id;`,
-      [note_id, space_content_id, resource_id, creator_id, title, description]
+      [note_id, space_content_id, resource_id, audio_resource_id, creator_id, title, description]
     );
   },
 
@@ -4897,14 +4965,17 @@ const query = {
   get_note_items_by_id: (note_id, user_id) => {
     return pool.query(
       `
-        SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, u.email, 
-            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
-            CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
-            FROM note_item AS NI
+      SELECT
+        NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, u.email, 
+        CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+        CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+        CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
+        CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
+        FROM note_item AS NI
             JOIN resource AS RS
                 ON RS.id = NI.resource_id
+            LEFT OUTER JOIN resource AS ARS
+                ON ARS.id = NI.audio_resource_id
             INNER JOIN users AS u
                 ON NI.creator_id = u.id
             INNER JOIN space_contents AS SC
@@ -4912,24 +4983,28 @@ const query = {
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
             LEFT OUTER JOIN note_read AS NR
-            	ON NR.note_id = NI.id AND NR.user_id = $2
-            WHERE NI.note_id = $1
+                ON NR.note_id = NI.id AND NR.user_id = $2
+        WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
       [note_id, user_id]
     );
   },
 
-  get_note_item_by_id: (id, user_id) => {
+  get_note_item_by_id: (note_item_id, user_id) => {
     return pool.query(
       `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
+            CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
             JOIN resource AS RS
                 ON RS.id = NI.resource_id
+            LEFT OUTER JOIN resource AS ARS
+                ON ARS.id = NI.audio_resource_id
             INNER JOIN users AS u
                 ON NI.creator_id = u.id
             INNER JOIN space_contents AS SC
@@ -4940,7 +5015,7 @@ const query = {
             	ON NR.note_id = NI.id AND NR.user_id = $2
             WHERE NI.id = $1
         `,
-      [id, user_id]
+      [note_item_id, user_id]
     );
   },
 

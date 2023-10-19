@@ -3,10 +3,10 @@ import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyActivateContent, notifyCloseContent, notifyOpenContent, notifyWindowActivate, notifyWindowRemove } from '../../socket';
+import { notifyActivateContent, notifyCloseContent} from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
-import { setSpaceActivatedContent } from '../../../../actions';
+import { setIsCamera, setSpaceActivatedContent } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { isMobile } from 'react-device-detect';
 
@@ -99,7 +99,8 @@ const ContentListItem = props => {
     );
 
     const handleContentClose = (content) => {
-        const content_id = content.info.id
+        const content_id = content.info.id;
+        const contentType = content.info.type;
         const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
         let remainingContents = space.contents.filter(element => element.info.id !== content_id);
         const activateContent = remainingContents[remainingContents.length - 1];
@@ -126,10 +127,12 @@ const ContentListItem = props => {
         }
         if(windowContentIndex === -1){
             notifyCloseContent(null, content_id);
+            if(contentType === 'camera')dispatch(setIsCamera(false));
 
         } else {
             // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
             notifyCloseContent(windowContentIndex, content_id);
+            if(contentType === 'camera')dispatch(setIsCamera(false));
             // if(windowInfo.active_window !== windowContentIndex){
             //     notifyActivateContent(windowContentIndex, null)
             //     dispatch(setSpaceActivatedContent(null, windowContentIndex));

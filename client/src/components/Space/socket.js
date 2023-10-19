@@ -141,9 +141,10 @@ export const subscribeHubSocket = (
             if (transaction.event === types.CONTENTS_OPEN) {
                 let contents =  transaction.data.contents;
 
-                contents.map(content =>{
+                for (let i = 0; i < contents.length; i++) {
+                    const content = contents[i];
                     dispatch(updateSpaceContent({ ...content }));
-                })
+                }
 
                 const target_window = transaction.data.target_window;
                 // notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
@@ -227,9 +228,14 @@ export const subscribeHubSocket = (
                 }
             }
 
+            if (transaction.event === types.NOTE_ADD_V2) {
+                dispatch(updateSpaceNote(transaction.data));
+            }
+
             if (transaction.event === types.NOTE_ADD) {
                 dispatch(updateSpaceNote(transaction.data));
             }
+
             if (transaction.event === types.NOTE_EDIT) {
                 dispatch(updateSpaceNote(transaction.data));
             }
@@ -278,7 +284,7 @@ export const subscribeHubSocket = (
                 dispatch(removeWindow(windowInfo));
             }
         } catch (error) {
-            console.log(error.message);
+            console.error(error);
         }
     });
 
@@ -395,6 +401,9 @@ export const notifyUpdateNavigation = data => {
 
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
+};
+export const notifyNoteV2 = data => {
+    socketSender(false, types.NOTE_ADD_V2, { ...data });
 };
 
 export const notifyEditNote = data => {

@@ -295,7 +295,7 @@ export const BaseCardStyle = isActive => [
 ];
 
 export const StyledToolTip = styled(({ className, ...props }) => (
-    <Tooltip {...props} arrow classes={{ popper: className }} />
+    <Tooltip {...props} arrow classes={{ popper: className }} disableFocusListener disableTouchListener/>
 ))(() => ({
     [`& .${tooltipClasses.arrow}`]: {
         color: '#2D3E60',

@@ -294,31 +294,33 @@ const VideoViewer = props => {
                     blob,
                 };
 
-                const result = await captureUploader(info, file, {
-                    data: notificationStatus,
-                    set: setNotificationStatus,
-                });
+                    try {
+                        if (isQuickCapture) {
+                            const result = await captureUploader(info, file, {
+                                data: notificationStatus,
+                                set: setNotificationStatus,
+                            });
+                            if (result.success) {
+                                notifyOpenContent(windowInfo.active_window, result.contentId);
+                                setIsQuickCapture(false);
+                            }
+                        }
 
-                if (result.success) {
-                    if (isQuickCapture) {
-                        notifyOpenContent(windowInfo.active_window, result.contentId);
-                        setIsQuickCapture(false);
+                        if (isNoteCapture) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.info.id,
+                                    // imageContentId: result.imageContentId,
+                                    // file: blob,
+                                    file: blob,
+                                }),
+                            );
+                        }
+                    } catch (error) {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNoteCapture) content = 'Note';
                     }
-
-                    if (isNoteCapture) {
-                        dispatch(
-                            updateSpaceTempNote({
-                                contentId: content.info.id,
-                                imageContentId: result.imageContentId,
-                                url: result.url,
-                            }),
-                        );
-                    }
-                } else {
-                    let content = '';
-                    if (isQuickCapture) content = 'Quick Capture';
-                    if (isNoteCapture) content = 'Note';
-                }
             });
         }
     }, [isQuickCapture, isNoteCapture]);

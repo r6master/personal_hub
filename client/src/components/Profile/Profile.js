@@ -7,24 +7,24 @@ import PasswordEye from '../Common/Button/PasswordEye';
 import EditBadge from '../Common/Button/EditBadge';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import Picture from '../Common/Icon/Picture';
-import Camera from '../Common/Icon/Camera';
 import Trash from '../Common/Icon/Trash2';
 import MessageBox from '../Common/Modal/MessageBox';
 import InfoNotification from '../Common/ETC/InfoNotification';
+import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2'
 import * as firebase from '../../utils/firebaseStore';
-
-import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
+import { fetchCurrentUserData, changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
-// import AvatarEditorModal from '../Modals/AvatarEditorModal';
-// import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
+import { languageList } from '../../constants/dropDownMenuItem';
 
 const Profile = props => {
     const dispatch = useDispatch();
     const fileRef = React.useRef(null);
     const current_user = useSelector(state => state.current_user.data);
+    const transcriptLang = useSelector(state => state.current_user.data.transcript_lang)
+    
     const [isShowPassword, setIsShowPassword] = React.useState(false);
     const [isSaveActivate, setIsSaveActivate] = React.useState(false);
     const [password, setPassword] = React.useState('');
@@ -34,6 +34,23 @@ const Profile = props => {
     const [isEditDropOpen, setIsEditDropOpen] = React.useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const [notification, setNotification] = React.useState({ isOpen: false, isSuccess: false, message: '' });
+    const [selectedLanguage, setSelectedLanguage] = React.useState('')
+
+    React.useEffect(async () => {
+        //get the latest user profile then store it to redux
+        await dispatch(await fetchCurrentUserData());
+    }, [])
+
+    React.useEffect(()=> {
+        if(transcriptLang){
+            const targetLang = languageList.find(language => {
+               return language.languageCode === transcriptLang
+            })
+            if(targetLang){
+                setSelectedLanguage(targetLang)
+            }
+        }
+    },[transcriptLang])
 
     React.useEffect(() => {
         if (password.length > 0 && newPassword.length > 7) {
@@ -41,7 +58,19 @@ const Profile = props => {
         } else {
             setIsSaveActivate(false)
         }
+
+        if (password.length == 0 && newPassword.length === 0 && transcriptLang !== selectedLanguage.languageCode){
+            setIsSaveActivate(true)
+        }
     }, [password, newPassword]);
+
+    React.useEffect(() => {
+        if (transcriptLang !== selectedLanguage.languageCode) {
+            setIsSaveActivate(true)
+        } else {
+            setIsSaveActivate(false)
+        }
+    }, [selectedLanguage]);
 
     const saveBtnStyle = {
         borderRadius: '21px',
@@ -80,10 +109,6 @@ const Profile = props => {
         dispatch(deleteUserProfileUrl({ currentUser: current_user }))
     }
 
-    const handleTakePhoto = () => {
-        console.log(' 2 click')
-    }
-
     const renderEditOptions = () => {
         let result = [];
         result.push({
@@ -92,12 +117,6 @@ const Profile = props => {
             </div>,
             onClick: () => handleImageUploadClick()
         },
-            // {
-            //     title: <div className="ProfileImageEditDropItem Body1">
-            //         <Camera size="20" color="#4C4C4C" />Take photo
-            //     </div>,
-            //     onClick: () => handleTakePhoto()
-            // }, 
             {
                 title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
                     <Trash size="20" color="#FF6565" />Remove current picture
@@ -108,20 +127,43 @@ const Profile = props => {
     }
 
     const handleSaveClick = async () => {
-        const request = await axios.put('/api/update_password', { current_password: password, new_password: newPassword }, await checkTokenExpire());
-        const { is_success, message } = request.data;
-        if (is_success) {
-            setNewPassword('');
-            setPassword('');
-            setPasswordError('');
-            setNotification({ isOpen: true, isSuccess: true, message: 'Changed successfully' })
-        } else {
-            if (message.includes('The current password you entered is incorrect')) {
-                setPasswordError('Not Correct password')
+        if(password && newPassword){
+            const request = await axios.put('/api/update_password', { current_password: password, new_password: newPassword }, await checkTokenExpire());
+            const { is_success, message } = request.data;
+            if (is_success) {
+                setNewPassword('');
+                setPassword('');
+                setPasswordError('');
+                setNotification({ isOpen: true, isSuccess: true, message: 'Changed successfully' })
             } else {
-                setPasswordError(message);
+                if (message.includes('The current password you entered is incorrect')) {
+                    setPasswordError('Incorrect password')
+                } else {
+                    setPasswordError(message);
+                }
             }
         }
+
+        // transcript language가 변경됐다면
+        if(transcriptLang !== selectedLanguage.languageCode){
+            const request = await axios.put('/api/profile',{
+                id: current_user.id,
+                profile_url: current_user.profile_url,
+                first_name: current_user.first_name,
+                last_name: current_user.last_name,
+                title: current_user.title,
+                telephone: current_user.telephone,
+                transcript_lang: selectedLanguage.languageCode}, await checkTokenExpire());
+            const {is_success , message} = request.data;
+
+            if(is_success){
+                setNotification({ isOpen: true, isSuccess: true, message: 'Changed transcript language successfully' })
+            } else {
+                console.error(message)
+            }
+
+        }
+
     }
 
     const handleLogout = async () => {
@@ -166,6 +208,10 @@ const Profile = props => {
         }
     }
 
+    const handleLanguageSelect = (language) => {
+        setSelectedLanguage(language);
+    }
+
     const renderLeftContent = (
         <div className="ProfileInfoBox">
             <div className="ProfileInfoItem">
@@ -184,6 +230,21 @@ const Profile = props => {
             <div className="ProfileInfoItem">
                 <label className="ButtonText4">Title</label>
                 <div className="InputText">{current_user.title ? current_user.title : <div>&nbsp;</div>}</div>
+            </div>
+            <div className='TranscriptSelectBox'>
+                <label className="ButtonText4">Transcript Language</label>
+                <div className="InputText">
+        
+                <SelectBaseFrame
+                    title="Please select language"
+                    item={languageList}
+                    value={selectedLanguage}
+                    onChange={handleLanguageSelect}
+                    width={'180px'}
+                    isHideAll={true}
+                />
+
+                </div>
             </div>
         </div>
     )
