@@ -17,6 +17,8 @@ import ReactPdfIcon from './ReactPdfIcon';
 
 const styles = StyleSheet.create({
     page: {
+        fontFamily: 'Nanum Gothic',
+        color: '#000000',
         backgroundColor: '#FFFFFF',
         padding: '32px',
     },
@@ -26,19 +28,21 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     title: {
-        fontSize: '24px',
+        fontSize: '20px',
         marginBottom: '18px',
     },
     summary: {
-        fontSize: 10,
-        color: '#4c4c4c',
         border: '1px solid black',
         padding: '8px',
         lineHeight: '1.5px',
+        fontSize: 8,
+        color: '#000000',
+        fontWeight: 'light'
     },
     contents: {
-        fontSize: 10,
-        color: '#4c4c4c',
+        fontSize: 8,
+        color: '#000000',
+        fontWeight: 'light'
     },
     contentBox: {
         border: '1px solid black',
@@ -53,11 +57,34 @@ const styles = StyleSheet.create({
         width: '50%',
         height: '50%',
     },
-    label: {
-        fontSize: 18,
+    subTitle: {
+        fontSize: 14,
         color: 'rgb(128, 128, 128)',
         marginTop: 12,
         marginBottom: 4,
+        fontWeight: 'bold'
+    },
+    noteTitle: {
+        fontSize: 12,
+        color: 'rgb(128, 128, 128)',
+        marginTop: 12,
+        marginBottom: 4,
+        fontWeight: 'medium'
+    },
+    textMinor: {
+        fontSize: 8,
+        color: 'rgb(128, 128, 128)',
+        fontWeight: 'thin'
+    },
+    textMajor: {
+        fontSize: 10,
+        color: '#000000',
+        fontWeight: 'medium'
+    },
+    textDesc: {
+        fontSize: 8,
+        color: '#000000',
+        fontWeight: 'light'
     },
     flexRow: {
         flexDirection: 'row',
@@ -87,6 +114,8 @@ const styles = StyleSheet.create({
     },
     nanumGothic: {
         fontFamily: 'Nanum Gothic',
+        fontSize: 10,
+        color: '#000000',
     },
 });
 
@@ -118,20 +147,19 @@ const MyDynamicDocument = ({
                     {exportOptions.createTime ? (
                         <View style={styles.flexRow}>
                             <Text>Space Created: </Text>
-                            <Text style={styles.nanumGothic}>
+                            <Text >
                                 {convertTimestampToLocalString(new Date())}
                             </Text>
                         </View>
                     ) : null}
                     <View style={styles.flexRow}>
                         <Text>Report Generated: </Text>
-                        <Text style={styles.nanumGothic}>
+                        <Text >
                             {convertTimestampToLocalString(spaceInfo.time_created)}
                         </Text>
-
                         <View style={styles.author}>
-                            <Text> by {creator.email}</Text>
-                            <Text style={styles.nanumGothic}>
+                            <Text>by {creator.email}</Text>
+                            <Text >
                                 ({creator.first_name + ' ' + creator.last_name})
                             </Text>
                         </View>
@@ -143,7 +171,7 @@ const MyDynamicDocument = ({
                                 {attendees.map(attendee => (
                                     <View style={styles.flexRow} key={attendee.info.email}>
                                         <Text>{attendee.info.email}</Text>
-                                        <Text style={styles.nanumGothic}>
+                                        <Text >
                                             (
                                             {attendee.info.first_name +
                                                 ' ' +
@@ -158,34 +186,29 @@ const MyDynamicDocument = ({
                 </View>
                 {exportOptions.contents ? (
                     <View style={styles.contents}>
-                        <Text style={styles.label}>Contents</Text>
+                        <Text style={styles.subTitle}>Contents</Text>
                         <View style={styles.contentBox}>
                             {contents.map(content => (
                                 <View key={content.info.id} style={styles.flexRow}>
                                     <ReactPdfIcon contentType={content.info.type} />
-                                    <Text style={styles.nanumGothic}>{content.info.title}</Text>
+                                    <Text >{content.info.title}</Text>
                                 </View>
                             ))}
                         </View>
                     </View>
                 ) : null}
                 <View style={styles.hr}></View>
-                <Text style={styles.label}>{`Note : ${noteItems.length}`}</Text>
                 {noteItems.map((item, index) => (
                     <View style={styles.note} key={item.id}>
+                        <Text style={styles.subTitle}>{`Note #${index + 1} out of ${noteItems.length}`}</Text>
                         <View style={styles.noteDetail}>
                             <Image style={styles.image} src={item.url} className="image" />
 
-                            <View style={styles.nanumGothic}>
-                                <Text style={styles.nanumGothic}>
-                                    {`${index + 1}.`}{' '}
-                                    {convertTimestampToLocalString(spaceInfo.time_created)}
-                                </Text>
-                                <Text
-                                    style={[styles.nanumGothic, {color:'grey'}]}
-                                >{`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
-                                <Text>{item.title}</Text>
-                                <Text>{item.description}</Text>
+                            <View >
+                                <Text style={styles.textMinor}>
+                                    {convertTimestampToLocalString(spaceInfo.time_created)} {`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
+                                <Text style={styles.textMajor}>{item.title}</Text>
+                                <Text style={styles.textDesc}>{item.description}</Text>
                             </View>
                         </View>
                     </View>
