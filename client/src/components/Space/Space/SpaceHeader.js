@@ -23,7 +23,6 @@ import ExportReportModal from '../View/ExportReportModal';
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
-import Cursor from '../../Common/Icon/Cursor';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -415,8 +414,7 @@ function SpaceHeader({
                     >
                         <span className={styles.SoundIcon}>
                             {!isMute ? (
-                                <Cursor/>
-                                // <Microphone color="#4c4c4c" size={24} />
+                                <Microphone color="#4c4c4c" size={24} />
                             ) : (
                                 <MicrophoneDisabled color="#ea3423" size={24} />
                             )}

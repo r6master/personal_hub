@@ -11,7 +11,7 @@ import {
     notifyClearMarkups,
     notifyUpdateNavigation,
     notifyOpenContent,
-    notifyPointer
+    notifyPointer,
 } from '../../socket';
 import {
     addContentMarkUps,
@@ -50,7 +50,7 @@ import {
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
-import throttle from 'lodash.throttle'
+import throttle from 'lodash.throttle';
 // import SpaceCursor from '../../SpaceCursor';
 
 const ImageViewer = props => {
@@ -67,13 +67,13 @@ const ImageViewer = props => {
         isDisabledSplitContent,
         isChat,
         targetWindow,
-        pointers
+        pointers,
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
-    const activeContentId = useSelector(state=> state.space.active_content)
+    const activeContentId = useSelector(state => state.space.active_content);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
@@ -108,12 +108,12 @@ const ImageViewer = props => {
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
 
     // const [pointerPositions, setPointerPositions] = React.useState({});
-    const pointerPositions = React.useRef({})
+    const pointerPositions = React.useRef({});
 
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
-    let testRef = React.useRef(null)
-    
+    let testRef = React.useRef(null);
+
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
@@ -165,9 +165,13 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (!originImage.current || reArrangeStatus !== 'completed') return;
-        if(!windowInfo?.ratio) return
-        
-        console.log(`applying window resize for content: ${content.info.title}->${JSON.stringify(windowInfo.ratio)}`);
+        if (!windowInfo?.ratio) return;
+
+        console.log(
+            `applying window resize for content: ${content.info.title}->${JSON.stringify(
+                windowInfo.ratio,
+            )}`,
+        );
         /*윈도우의 비율이 변경됨
          -줌을 다시 맞춰야함
          -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
@@ -187,8 +191,8 @@ const ImageViewer = props => {
             height: renderingViewer.clientHeight - 44,
         };
 
-         //새로운 줌배율 계산
-         let syncData = calculateAudienceCoordSync(
+        //새로운 줌배율 계산
+        let syncData = calculateAudienceCoordSync(
             screenSize,
             // screenSize,
             { width: originImage.current.width, height: originImage.current.height },
@@ -197,13 +201,13 @@ const ImageViewer = props => {
 
         //줌배율 반영
         applyZoom(syncData.zoom);
-        
+
         // dom 핸들링으로 인한 임시 딜레이
         setTimeout(() => {
-            setScrollPosition(imageRef.current, syncData);    
+            setScrollPosition(imageRef.current, syncData);
         }, 10);
     }, [windowInfo.ratio]);
- 
+
     //control 동기화
     React.useEffect(() => {
         if (
@@ -292,16 +296,13 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current || !content.pointers) return;
 
-        if(isControl){
+        if (isControl) {
             fabricObject.current.remove(cursorObject.current);
-            return
+            return;
         }
-        
+
         drawPointer(pointers);
     }, [pointers, isControl]);
-
-
-
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
@@ -335,7 +336,6 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current) return;
         if (isControl) {
-            
             setToolEvent({ type: types.WAND_TOOL }, fabricObject.current);
             dispatch(
                 setSpaceToolBar({
@@ -353,10 +353,8 @@ const ImageViewer = props => {
         if (isControl || !content.temp_data || !content.temp_data.laser) return;
         lastPoint.current = [];
         drawLaser(content.temp_data.laser.data);
-        console.log('===')
+        console.log('===');
     }, [content.temp_data && content.temp_data.laser]);
-
-
 
     React.useEffect(() => {
         if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
@@ -407,8 +405,6 @@ const ImageViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
 
-
-
     // fabric canvas render
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
@@ -431,30 +427,11 @@ const ImageViewer = props => {
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'image-' + content.info.id + '-canvas';
         div.appendChild(originCanvas);
-        
+
         const canvas = new fabric.Canvas(originCanvas.id);
         //to prevent ipad white screen
         canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
-
-        // fabricObject.current.setCursor('url("/icon/audio.png"),auto')
-        // // let group = []
-        // // fabric.loadSVGFromURL('/icon/arc.svg',(objects, options)=>{
-        //     // const obj = fabric.util.groupSVGElements(objects, options);
-        //     // canvas.add(obj).renderAll();
-        //     fabric.loadSVGFromString(`<svg id="glyphicons-basic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-        //     <path id="three-dimensional-full" d="M5,10.56616l10,6.00025V27.56616L5.48535,21.85742A1.00022,1.00022,0,0,1,5,21ZM16.51465,3.14258a1.003,1.003,0,0,0-1.0293,0L6.00012,8.83374l9.99988,6,9.99988-6ZM17,16.56641V27.56616l9.51465-5.70874A1.00022,1.00022,0,0,0,27,21V10.56616Z"/>
-        //   </svg>`,function(objects, options) {
-        //         var obj = fabric.util.groupSVGElements(objects, options);
-        //         obj.scale(2)
-        //         obj.set({ left: canvas.width/2, top: canvas.height })
-        //         obj.
-                
-        //         canvas.add(obj).renderAll();
-        // })
-
-
-
 
         fabric.Image.fromURL(
             content.info.url,
@@ -558,7 +535,6 @@ const ImageViewer = props => {
             { crossOrigin: 'anonymous' },
         );
 
- 
         canvas.renderAll();
     };
 
@@ -600,12 +576,11 @@ const ImageViewer = props => {
                 tool.type === types.HAND_TOOL ? 2 : 0;
 
             //포인터
-            
+
             // fCanvas.on('mouse:move', handlePointer);
             fCanvas.on('mouse:move', throttledPointerHandler);
 
             if (tool.type === types.WAND_TOOL) {
-                
                 // fCanvas.defaultCursor = 'crosshair';
                 fCanvas.selection = false;
                 fCanvas.on('mouse:up', handleLaserEnd);
@@ -639,8 +614,6 @@ const ImageViewer = props => {
             }
 
             if (tool.type === types.TEXT_TOOL) {
-                
-
                 fCanvas.off('object:added');
                 fCanvas.off('object:removed');
                 fCanvas.getObjects().forEach(function (o) {
@@ -955,90 +928,102 @@ const ImageViewer = props => {
         return result;
     };
 
-
     // test //
-const smoothingCursorMovement = (cursorObj, newCoordinates) => {
-    console.log(newCoordinates)
-    const newX = newCoordinates[0]  * originImage.current.width
-    const newY = newCoordinates[1] * originImage.current.height
+    const smoothingCursorMovement = (cursorObj, newCoordinates) => {
+        console.log(newCoordinates);
+        const newX = newCoordinates[0] * originImage.current.width;
+        const newY = newCoordinates[1] * originImage.current.height;
 
-    fabric.util.animate({
-        startValue:{left:cursorObj.left, top:cursorObj.top},
-        endValue: { left: newX, top:newY},
-        duration: 100,
-        onChange: (value) => {
-            // value가 object인지 확인
-            if(typeof value === 'string')return
+        fabric.util.animate({
+            startValue: { left: cursorObj.left, top: cursorObj.top },
+            endValue: { left: newX, top: newY },
+            duration: 100,
+            onChange: value => {
+                // value가 object인지 확인
+                if (typeof value === 'string') return;
 
-            cursorObj.set({ left: value.left, top: value.top });
-            fabricObject.current.renderAll();
-        },
-        onComplete: function () {
-            fabricObject.current.renderAll();
-          },
-    })
-}
+                cursorObj.set({ left: value.left, top: value.top });
+                fabricObject.current.renderAll();
+            },
+            onComplete: function () {
+                fabricObject.current.renderAll();
+            },
+        });
+    };
 
-    const drawPointer = (pointers) => {
+    const drawPointer = pointers => {
         // 커서 렌더링 로직
-        for(let i=0; i<Object.keys(pointers).length; i++) {
+        for (let i = 0; i < Object.keys(pointers).length; i++) {
             const userID = Object.keys(pointers)[i];
-            const pointer = pointers[userID];
+            const usersPointerData = pointers[userID];
 
             //포인터 위치 변동 감지
-            if(!pointerPositions.current[userID]) {
+            if (!pointerPositions.current[userID]) {
                 //신규 포인터 드로잉
-                pointerPositions.current = {[userID]:pointer.coordinates}
+                const userName = `${usersPointerData.first_name} ${usersPointerData.last_name}`;
+                const cursorColor = usersPointerData.color;
 
+                pointerPositions.current = { [userID]: usersPointerData.coordinates };
 
+                const cursor = new fabric.Path(
+                    'M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',
+                    {
+                        fill: cursorColor,
+                        stroke: cursorColor,
+                        top: 0,
+                        left: 0,
+                    },
+                );
 
-                const cursor = new fabric.Path('M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',{
-                    fill: '#2D9BF0', 
-                    stroke: '#2D9BF0', 
-                    top:0,
-                    left:0
-                })
-                
-                const nameText = new fabric.Textbox('John Doe', {
+                const nameText = new fabric.Text(userName, {
                     fontSize: 16,
-                    textAlign: 'center',
-                    width: 100 ,
-                    height:20,
-                    top: 20,
-                    // selectable: false,
-                    textBackgroundColor:'#2D9BF0',
-                    fill:'white'
-                  });
-        
-                  nameText.scaleToHeight(20 / localZoom.current)
-                  nameText.scaleToWidth(100 / localZoom.current)
-    
-                  const namedCursor = new fabric.Group([nameText,cursor],{
-                    left: pointerPositions.current[userID][0]  * originImage.current.width,
-                    top: pointerPositions.current[userID][1] * originImage.current.height
-                  })
+                    fill: '#FFF',
+                    fontFamily: 'Inter',
+                });
 
-        
-                fabricObject.current.add(namedCursor)
-                cursorObject.current = namedCursor
-                fabricObject.current.setActiveObject(namedCursor)
+                const textBox = new fabric.Rect({
+                    width: nameText.width + 15,
+                    height: 20,
+                    top: 20,
+                    left: 20,
+                    rx: 5,
+                    ry: 5,
+                    fill: cursorColor,
+                });
+
+                // nameText를 textBox중앙에 정렬
+                nameText.set({
+                    left: textBox.left + (textBox.width - nameText.width) / 2,
+                    top: 20,
+                });
+
+                const namedCursor = new fabric.Group([textBox, nameText, cursor], {
+                    // 커서 object임을 특정하기 위해 추가
+                    objectType: 'custom-cursor',
+                    left: pointerPositions.current[userID][0] * originImage.current.width,
+                    top: pointerPositions.current[userID][1] * originImage.current.height,
+                });
+
+                namedCursor.set({ scaleX: 1 / localZoom.current, scaleY: 1 / localZoom.current });
+
+                fabricObject.current.add(namedCursor);
+                cursorObject.current = namedCursor;
             } else {
                 const oldPosition = pointerPositions.current[userID];
-                const newPosition = pointer.coordinates;
-                if(JSON.stringify(oldPosition) !== JSON.stringify(newPosition)) {
+                const newPosition = usersPointerData.coordinates;
+                if (JSON.stringify(oldPosition) !== JSON.stringify(newPosition)) {
                     //새로운 포인터 위치 저장
-                    pointerPositions.current = {[userID]:newPosition}
-      
-                    // 위치변동 -> 포인터 이동
-                    smoothingCursorMovement(cursorObject.current, pointerPositions.current[userID])
+                    pointerPositions.current = { [userID]: newPosition };
 
+                    // 위치변동 -> 포인터 이동
+                    smoothingCursorMovement(cursorObject.current, pointerPositions.current[userID]);
                 }
             }
         }
 
         // 커서를 렌더링하려면 캔버스를 다시 렌더링
         // fabricObject.current.renderAll();
-    }
+    };
 
     /**laser fade out 기능 개발중*/
     const drawLaserStart = (x, y) => {
@@ -1062,11 +1047,13 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
                 let arrPoint = lastPoint.current.concat(laser.current);
 
                 let path = null;
-                console.log(coordinateToPathRatio(
-                    arrPoint,
-                    originImage.current.width,
-                    originImage.current.height,
-                ))
+                console.log(
+                    coordinateToPathRatio(
+                        arrPoint,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                );
 
                 path = new fabric.Path(
                     coordinateToPathRatio(
@@ -1105,7 +1092,7 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
                     laser.current[laser.current.length - 2],
                     laser.current[laser.current.length - 1],
                 ];
-               
+
                 laser.current = [];
                 isRendering.current = false;
                 fabricObject.current.on('object:added', handleAddedObject);
@@ -1135,10 +1122,10 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
     };
 
     const handlePointer = event => {
-        console.log("🚀 ~ file: ImageViewer.js:1029 ~ handlePointer ~ event:", event)
-        
+        console.log('🚀 ~ file: ImageViewer.js:1029 ~ handlePointer ~ event:', event);
+
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        
+
         // const x = event.absolutePointer.x / fabricObject.current.width;
         // const y = event.absolutePointer.y / fabricObject.current.height;
         const x = event.absolutePointer.x / originImage.current.width;
@@ -1149,15 +1136,15 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#0000FF',
-            coordinates: [x, y]
-        }
+            color: '#ED5565',
+            coordinates: [x, y],
+        };
 
         //포인터 위치 전송
-        notifyPointer({ space_content_id, pointer:pointerInfo});
+        notifyPointer({ space_content_id, pointer: pointerInfo });
     };
 
-    const throttledPointerHandler = React.useMemo(()=>throttle(handlePointer,200),[])
+    const throttledPointerHandler = React.useMemo(() => throttle(handlePointer, 200), []);
 
     const handleLaser = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
@@ -1165,7 +1152,7 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
 
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
-        
+
         renderingManager({ data: [x, y] });
 
         setLaserBufferData([x, y]);
@@ -1214,7 +1201,6 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
             erasable: false,
             lockRotation: true,
         });
-        console.log(event.absolutePointer)
 
         renderObjectConrol(target);
         fabricObject.current.add(target);
@@ -1385,6 +1371,9 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
     const removeObject = id => {
         fabricObject.current.getObjects().forEach(function (o) {
             if (o.temporary !== false && o.id === id) {
+                // 마크업 사용시 포인터 사라짐 방지
+                if (o?.objectType === 'custom-cursor') return;
+
                 fabricObject.current.remove(o);
                 fabricObject.current.renderAll();
             }
@@ -1479,29 +1468,12 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom == localZoom.current) return;
-        if(targetZoom > 4)targetZoom = 4
+        if (targetZoom > 4) targetZoom = 4;
         setIsZoomPlusDisable(false);
 
-        const cursor = fabricObject.current.getObjects().find((object=>{
-            return object._objects?.length === 2
-        }))
-        console.log("🚀 ~ file: ImageViewer.js:1434 ~ handleZoom ~ cursorObject:", fabricObject.current.getObjects())
-
-        if(cursor){
-            // cursorObject.set({
-            //     width: 200 / targetZoom,
-            //     height: 100/ targetZoom
-            // })
-            // cursorObject.scaleToHeight(100 / targetZoom)
-            // cursorObject.scaleToWidth(200 / targetZoom)
-            // cursorObject.current.scaleToHeight(cursorObject.current.height / targetZoom)
-            // cursorObject.current.scaleToWidth(cursorObject.current.width / targetZoom)
-
-            cursor._objects[1].scaleToHeight(20 / targetZoom)
-            cursor._objects[1].scaleToWidth(20 / targetZoom)
-            cursor._objects[0].scaleToHeight(20 / targetZoom)
-            cursor._objects[0].scaleToWidth(110 / targetZoom)
-
+        // zoom값이 변해도 cursor object의 크기를 유지
+        if (cursorObject.current) {
+            cursorObject.current.set({ scaleX: 1 / targetZoom, scaleY: 1 / targetZoom });
         }
 
         let screenSize;
@@ -1603,7 +1575,6 @@ const smoothingCursorMovement = (cursorObj, newCoordinates) => {
 
     const updateContentSize = () => {
         try {
-            
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             let screenSize;

@@ -3813,3 +3813,7 @@ height: 28px;
     width: 12px;
     height: 12px;
 }
+
+.video-fabric-js-canvas{
+    position: absolute !important;
+}

@@ -24,6 +24,7 @@ import {
     notifyClearMarkups,
     notifyUpdateNavigation,
     notifyOpenContent,
+    notifyPointer,
 } from '../../../socket';
 import {
     addContentMarkUps,
@@ -37,6 +38,7 @@ import Replay10Button from '../../../../Common/Button/Replay10';
 import Forward10Button from '../../../../Common/Button/Forward10';
 import { captureUploader } from '../../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../../utils/getWindowInfo';
+import usePointer from '../../../../../utils/CustomHooks/usePointer';
 
 const VideoViewer = props => {
     const {
@@ -52,8 +54,12 @@ const VideoViewer = props => {
         notificationStatus,
         setNotificationStatus,
     } = props;
+
+    const currentUser = useSelector(state => state.current_user);
+
     const dispatch = useDispatch();
     const ref = React.useRef(null);
+    const videoViewerContainerRef = React.useRef(null);
     const videoViewerRef = React.useRef(null);
     const toolbar = useSelector(state => state.space.toolbar);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -79,6 +85,7 @@ const VideoViewer = props => {
     const localControl = React.useRef(0);
 
     React.useEffect(() => {
+    
         setTimeLine({
             currentTime: 0,
             totalTime: null
@@ -93,6 +100,50 @@ const VideoViewer = props => {
     React.useEffect(() => {
         handleVideoPlay(false);
     }, [isControl]);
+
+    // React.useEffect(() => {
+    //     if (!fabricObject.current || !videoViewerContainerRef.current || !content.pointers) return;
+
+  
+
+ 
+    // }, [pointers, isControl]);
+
+    usePointer({
+        fabricCanvas: fabricObject.current,
+        originSize: {
+            width: 1000,
+            height: 800,
+            // width: videoViewerContainerRef.current.clientWidth,
+            // height: videoViewerContainerRef.current.clientHeight,
+        },
+        pointers:content.pointers,
+        zoom: 1,
+        isControl
+    })
+
+    const handlePointer = event => {
+        console.log('🚀 ~ file: ImageViewer.js:1029 ~ handlePointer ~ event:', event);
+
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+
+        // const x = event.absolutePointer.x / fabricObject.current.width;
+        // const y = event.absolutePointer.y / fabricObject.current.height;
+        const x = event.absolutePointer.x / videoViewerContainerRef.current.clientWidth;
+        const y = event.absolutePointer.y / videoViewerContainerRef.current.clientHeight;
+        const space_content_id = content.info.id;
+
+        const pointerInfo = {
+            user_id: currentUser.data.id,
+            first_name: currentUser.data.first_name,
+            last_name: currentUser.data.last_name,
+            color: '#ED5565',
+            coordinates: [x, y],
+        };
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer: pointerInfo });
+    };
 
     const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
@@ -549,44 +600,50 @@ const VideoViewer = props => {
             document.getElementById('video-' + content.info.id).remove();
         }
 
-        let div = document.createElement('div');
-        div.className = `video-canvas`;
-        div.id = 'video-' + content.info.id;
-        div.width = ref.current.videoWidth * ratio + 'px';
-        div.height = ref.current.videoHeight * ratio + 'px';
-        videoViewerRef.current.appendChild(div);
+        // let div = document.createElement('div');
+        // div.className = `video-canvas`;
+        // div.id = 'video-' + content.info.id;
+        // div.width = ref.current.videoWidth * ratio + 'px';
+        // div.height = ref.current.videoHeight * ratio + 'px';
+        // videoViewerRef.current.appendChild(div);
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'video-' + content.info.id + '-canvas';
-        div.appendChild(originCanvas);
-        div.onclick = e => {
-            e.stopPropagation();
-        };
+        videoViewerContainerRef.current.appendChild(originCanvas);
+        // div.onclick = e => {
+        //     e.stopPropagation();
+        // };
 
         const canvas = new fabric.Canvas(originCanvas.id, {
-            width: ref.current.videoWidth * ratio,
-            height: ref.current.videoHeight * ratio,
+            containerClass: "video-fabric-js-canvas",
+            // position:'absolute',
+            width: videoViewerContainerRef.current.clientWidth,
+            height: videoViewerContainerRef.current.clientHeight,
         });
         //to prevent ipad white screen
         canvas.enableRetinaScaling = false;
+
+        canvas.on('mouse:move', handlePointer);
         fabricObject.current = canvas;
 
-        if (isControl) {
-            canvas.on('object:added', handleAddedObject);
-            canvas.on('object:removed', handleRemoveObject);
-            canvas.renderAll();
-            setToolEventHandler(
-                {
-                    type: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_BLUE,
-                    },
-                },
-                canvas,
-            );
-        }
 
-        syncMarkups(canvas);
+
+        // if (isControl) {
+        //     canvas.on('object:added', handleAddedObject);
+        //     canvas.on('object:removed', handleRemoveObject);
+        //     canvas.renderAll();
+        //     setToolEventHandler(
+        //         {
+        //             type: types.PEN_TOOL,
+        //             option: {
+        //                 weight: types.SIZE_MIDDLE,
+        //                 color: types.MARK_UP_COLOR_BLUE,
+        //             },
+        //         },
+        //         canvas,
+        //     );
+        // }
+
+        // syncMarkups(canvas);
     };
 
     const syncMarkups = canvas => {
@@ -605,6 +662,8 @@ const VideoViewer = props => {
     };
 
     const initVideo = () => {
+        // 포인터 표시를 위해 audience만 fabric 초기화
+        if(!isControl)initFabric()
         const element = document.getElementById('VideoViewer_' + content.info.id);
 
         if (element) {
@@ -913,6 +972,7 @@ const VideoViewer = props => {
             {isFailed ? (<FailedOpenContent />) : (
             <div
                 className="VideoViewerContainer"
+                ref={videoViewerContainerRef}
                 onMouseEnter={() => setIsTimeDisplay(true)}
                 onMouseLeave={() => setIsTimeDisplay(false)}
             >
