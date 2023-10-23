@@ -198,9 +198,10 @@ const MyDynamicDocument = ({
                     </View>
                 ) : null}
                 <View style={styles.hr}></View>
+                <Text style={styles.subTitle}>Notes</Text>
                 {noteItems.map((item, index) => (
                     <View style={styles.note} key={item.id}>
-                        <Text style={styles.subTitle}>{`Note #${index + 1} out of ${noteItems.length}`}</Text>
+                        <Text style={styles.noteTitle}>{`#${index + 1} out of ${noteItems.length}`}</Text>
                         <View style={styles.noteDetail}>
                             <Image style={styles.image} src={item.url} className="image" />
 
