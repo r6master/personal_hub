@@ -488,7 +488,8 @@ module.exports = (app) => {
           });
           if(space_option.rows[0].data.windows){
             const activeWindow = space_option.rows[0].data.active_window 
-            result.active_content = space_option.rows[0].data.windows[activeWindow].space_content_id;
+            const contentID = space_option.rows[0].data.windows[activeWindow].space_content_id;
+            result.active_content = contentID ? contentID : lastestContent.info.id;
           } else{
               result.active_content = lastestContent.info.id;
           }
