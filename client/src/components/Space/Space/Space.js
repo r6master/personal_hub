@@ -208,7 +208,7 @@ const Space = props => {
                 const spaceWindow = result.space_option.window_info;
                 dispatch(
                     setSpaceActivatedContent(
-                        spaceWindow.contents[spaceWindow.active_window],
+                        result.active_content,
                         spaceWindow.active_window,
                     ),
                 );
@@ -557,7 +557,7 @@ const Space = props => {
 
     return (
         <>
-            {space && space !== {} && (
+            {space && space.info.id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
                         onClickSpeakerButton={setIsSound}
@@ -648,4 +648,4 @@ const Space = props => {
         </>
     );
 };
-export default Space;
+export default React.memo(Space);
