@@ -1,29 +1,93 @@
 import React from 'react';
 import { fabric } from 'fabric';
-
-function usePointer({fabricCanvas ,originSize, pointers, zoom, isControl}) {
+// import { useSelector } from 'react-redux';
+// import { notifyPointer } from '../../components/Space/socket';
+// import throttle from 'lodash.throttle';
+function usePointer({fabricCanvas ,originSize, pointers, zoom, isControl,isActivated}) {
+    // const currentUser = useSelector(state => state.current_user.data);
     const pointerPositions = React.useRef({});
     const cursorObject = React.useRef();
 
 
     React.useEffect(() => {
-        if (!fabricCanvas || !originSize || !pointers) return;
-        if (isControl) {
+        if (!fabricCanvas || !originSize.width || !pointers ) return;
+
+        // audience => presenter로 전환 되거나  
+        // content의 isActivated === false일때 canvas에서 포인터를 제거
+        if (isControl || !isActivated) {
             fabricCanvas.remove(cursorObject.current);
             return;
         }
 
         drawPointer(pointers);
-    }, [pointers, isControl]);
+    }, [pointers, isControl, originSize.width,fabricCanvas, isActivated]);
+
+    React.useEffect(()=>{
+        // presenter => audience로 전환 됐을때 
+        //포인터object가 이미 존재하면 canvas에 추가
+        if(!isControl && cursorObject.current && isActivated){
+            fabricCanvas.add(cursorObject.current);
+        }
+    },[isControl, isActivated])
+
+    React.useEffect(()=>{
+        // 커서 크기 유지
+        if(cursorObject.current){
+            cursorObject.current.set({ scaleX: 1 / zoom, scaleY: 1 / zoom });
+        }
+    },[zoom])
+
+    // React.useEffect(() => {
+    //     if (!fabricCanvas ) return;
+    //     if (isControl) {
+    //         fabricCanvas?.on('mouse:move', handlePointer);
+    //         return;
+    //     }
+    // }, [isControl,fabricCanvas]);
+
+    // React.useEffect(()=>{
+    //     if (isControl) {
+ 
+      
+    //     }
+    // },[fabricCanvas, isControl])
+
+
+
+    // const handlePointer = event => {
+    //     if(!isControl)return
+    //     if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+
+    //     const x = event.absolutePointer.x / originSize.width;
+    //     const y = event.absolutePointer.y / originSize.height;
+    //     console.log([x,y])
+
+    //     const space_content_id = contentId;
+
+    //     const pointerInfo = {
+    //         user_id: currentUser.id,
+    //         first_name: currentUser.first_name,
+    //         last_name: currentUser.last_name,
+    //         color: '#ED5565',
+    //         coordinates: [x, y],
+    //     };
+
+    //     //포인터 위치 전송
+    //     notifyPointer({ space_content_id, pointer: pointerInfo });
+    // };
+
+    // const throttledPointerHandler = React.useMemo(() => throttle(handlePointer, 200), [fabricCanvas,originSize.width]);
+
 
     const drawPointer = pointers => {
+
         // 커서 렌더링 로직
         for (let i = 0; i < Object.keys(pointers).length; i++) {
             const userID = Object.keys(pointers)[i];
             const usersPointerData = pointers[userID];
 
             //포인터 위치 변동 감지
-            if (!pointerPositions.current[userID]) {
+            if (!pointerPositions.current[userID] ) {
                 //신규 포인터 드로잉
                 const userName = `${usersPointerData.first_name} ${usersPointerData.last_name}`;
                 const cursorColor = usersPointerData.color;
@@ -91,7 +155,6 @@ function usePointer({fabricCanvas ,originSize, pointers, zoom, isControl}) {
     };
 
     const smoothingCursorMovement = (cursorObj, newCoordinates) => {
-        console.log(newCoordinates);
         const newX = newCoordinates[0] * originSize.width;
         const newY = newCoordinates[1] * originSize.height;
 
@@ -100,15 +163,15 @@ function usePointer({fabricCanvas ,originSize, pointers, zoom, isControl}) {
             endValue: { left: newX, top: newY },
             duration: 100,
             onChange: value => {
-                // value가 object인지 확인
+                // value의 dataType이 object인지 확인
                 if (typeof value === 'string') return;
 
                 cursorObj.set({ left: value.left, top: value.top });
                 fabricCanvas.renderAll();
             },
-            onComplete: function () {
-                fabricCanvas.renderAll();
-            },
+            // onComplete: function () {
+            //     fabricCanvas.renderAll();
+            // },
         });
     };
 
