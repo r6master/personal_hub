@@ -60,7 +60,7 @@ const CamViewer = props => {
                     .replaceChildren();
                 remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
-                    mirror: false,
+                    mirror: true,
                 });
                 dispatch(setScreenLoadingStatus(false));
                 if (content.open_by.id === currentUserID) {
