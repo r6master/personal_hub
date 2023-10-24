@@ -28,6 +28,8 @@
  const USER_CONTENT_OPEN = 'user_content_open';
 
  const CAM_OPEN = 'cam_open';
+ const AR_ON_OFF = 'ar_on_off';
+ const AR_SHOW_HIDE = 'ar_show_hide';
  const CAM_OPENED = 'cam_opened';
  const USER_CAM_OPEN = 'user_cam_open';
 
@@ -96,6 +98,8 @@ const WINDOW_SWAP = 'window_swap';
      CONTENT_OPENED,
      USER_CONTENT_OPEN,
      CAM_OPEN,
+     AR_ON_OFF,
+     AR_SHOW_HIDE,
      CAM_OPENED,
      USER_CAM_OPEN,
      CONTENT_ACTIVATE,
