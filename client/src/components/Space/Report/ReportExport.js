@@ -15,83 +15,51 @@ import { convertTimestampToLocalString } from '../../../utils/formatTime';
 import { ReportButton } from '../Style/Space.module.css';
 import ReactPdfIcon from './ReactPdfIcon';
 
+import nanumGothic from '../../../library/fonts/NanumGothic.ttf';
+import nanumGothicBold from '../../../library/fonts/NanumGothicBold.ttf';
+import nanumGothicLight from '../../../library/fonts/NanumGothicLight.ttf';
+
 const styles = StyleSheet.create({
     page: {
         fontFamily: 'Nanum Gothic',
+        fontWeight: 'normal',
         color: '#000000',
         backgroundColor: '#FFFFFF',
         padding: '32px',
     },
-    section: {
-        margin: 10,
-        padding: 10,
-        flexGrow: 1,
+    titleBox: {
+        marginTop: '10px',
+        marginBottom: '15px',
     },
-    title: {
-        fontSize: '20px',
-        marginBottom: '18px',
-    },
-    summary: {
+    summaryBox: {
         border: '1px solid black',
-        padding: '8px',
-        lineHeight: '1.5px',
-        fontSize: 8,
-        color: '#000000',
-        fontWeight: 'light'
-    },
-    contents: {
-        fontSize: 8,
-        color: '#000000',
-        fontWeight: 'light'
+        padding: '5px',
     },
     contentBox: {
         border: '1px solid black',
-        padding: 8,
+        padding: '8px',
     },
-    note: {
-        fontSize: 10,
-        color: '#000000',
-        margin: 10,
+    noteDetailBox: {
+        flexDirection: 'row',
+        gap: '8px',
+        lineHeight: '1.5',
     },
     image: {
         width: '50%',
         height: '50%',
     },
-    subTitle: {
-        fontSize: 14,
-        color: 'rgb(128, 128, 128)',
-        marginTop: 12,
-        marginBottom: 4,
-        fontWeight: 'bold'
-    },
-    noteTitle: {
-        fontSize: 12,
-        color: 'rgb(128, 128, 128)',
-        marginTop: 12,
-        marginBottom: 4,
-        fontWeight: 'medium'
-    },
-    textMinor: {
-        fontSize: 8,
-        color: 'rgb(128, 128, 128)',
-        fontWeight: 'thin'
-    },
-    textMajor: {
-        fontSize: 10,
-        color: '#000000',
-        fontWeight: 'medium'
-    },
-    textDesc: {
-        fontSize: 8,
-        color: '#000000',
-        fontWeight: 'light'
-    },
     flexRow: {
         flexDirection: 'row',
+        padding: '5px',
+        lineHeight: '1px',
+    },
+    flexRowAttendee: {
+        flexDirection: 'row',
+        lineHeight: '1px',
     },
     author: {
         flexDirection: 'row',
-        marginLeft: '18px',
+        marginLeft: '5px',
     },
     hr: {
         width: '100%',
@@ -99,22 +67,55 @@ const styles = StyleSheet.create({
         backgroundColor: 'grey',
         margin: '8px 0',
     },
-    image: {
-        width: '200px',
+    title: {
+        fontSize: '16px',
+        marginBottom: '18px',
+        fontWeight: 'bold'
     },
-    noteDetail: {
-        flexDirection: 'row',
-        gap: '8px',
-        lineHeight: '1.5',
+    subTitle: {
+        fontSize: '14px',
+        fontWeight: 'bold',
+        marginTop: '10px',
+        marginBottom: '10px',
     },
-    noteHeader: {
-        fontSize: '12px',
-        flexDirection: 'row',
-        gap: '20px',
+    subTitleGrey: {
+        fontSize: '14px',
+        fontWeight: 'bold',
+        color: 'rgb(128, 128, 128)',
     },
-    nanumGothic: {
-        fontFamily: 'Nanum Gothic',
-        fontSize: 10,
+    text: {
+        fontSize: '11px',
+        fontWeight: 'normal',
+        color: '#000000',
+    },
+    textBold: {
+        fontSize: '11px',
+        fontWeight: 'bold',
+        color: '#000000',
+    },
+    textGrey: {
+        fontSize: '11px',
+        fontWeight: 'bold',
+        color: 'rgb(128, 128, 128)',
+    },
+    textGreyBold: {
+        fontSize: '11px',
+        fontWeight: 'normal',
+        color: 'rgb(128, 128, 128)',
+    },
+    textMinor: {
+        fontSize: '9px',
+        fontWeight: 'normal',
+        color: '#000000',
+    },
+    textMinorGray: {
+        fontSize: '9px',
+        fontWeight: 'normal',
+        color: 'rgb(128, 128, 128)',
+    },
+    textMinorBold: {
+        fontSize: '9px',
+        fontWeight: 'bold',
         color: '#000000',
     },
 });
@@ -134,26 +135,30 @@ const MyDynamicDocument = ({
 
     Font.register({
         family: 'Nanum Gothic',
-        src: 'https://fonts.gstatic.com/ea/nanumgothic/v5/NanumGothic-ExtraBold.ttf',
+        fonts:[
+            {src: nanumGothic, fontWeight: 'normal'},
+            {src: nanumGothicBold, fontWeight: 'bold'},
+            {src: nanumGothicLight, fontWeight: 'light'},
+        ]
     });
 
     return (
         <Document title={title} author={creator}>
             <Page size="A4" style={styles.page}>
-                <View style={styles.title}>
+                <View style={[styles.titleBox, styles.title]}>
                     <Text>{title}</Text>
                 </View>
-                <View style={styles.summary}>
+                <View style={[styles.summaryBox, styles.textMinor]}>
                     {exportOptions.createTime ? (
                         <View style={styles.flexRow}>
-                            <Text>Space Created: </Text>
+                            <Text style={styles.textMinorBold}>Space Created: </Text>
                             <Text >
                                 {convertTimestampToLocalString(new Date())}
                             </Text>
                         </View>
                     ) : null}
                     <View style={styles.flexRow}>
-                        <Text>Report Generated: </Text>
+                        <Text style={styles.textMinorBold}>Report Generated: </Text>
                         <Text >
                             {convertTimestampToLocalString(spaceInfo.time_created)}
                         </Text>
@@ -166,17 +171,12 @@ const MyDynamicDocument = ({
                     </View>
                     {exportOptions.attendees ? (
                         <View style={styles.flexRow}>
-                            <Text>Attendees: </Text>
-                            <View style={styles.attendeeList}>
+                            <Text style={styles.textMinorBold}>Attendees: </Text>
+                            <View>
                                 {attendees.map(attendee => (
-                                    <View style={styles.flexRow} key={attendee.info.email}>
+                                    <View style={styles.flexRowAttendee} key={attendee.info.email}>
                                         <Text>{attendee.info.email}</Text>
-                                        <Text >
-                                            (
-                                            {attendee.info.first_name +
-                                                ' ' +
-                                                attendee.info.last_name}
-                                            )
+                                        <Text>({attendee.info.first_name + ' ' + attendee.info.last_name})
                                         </Text>
                                     </View>
                                 ))}
@@ -185,11 +185,11 @@ const MyDynamicDocument = ({
                     ) : null}
                 </View>
                 {exportOptions.contents ? (
-                    <View style={styles.contents}>
+                    <View>
                         <Text style={styles.subTitle}>Contents</Text>
                         <View style={styles.contentBox}>
                             {contents.map(content => (
-                                <View key={content.info.id} style={styles.flexRow}>
+                                <View key={content.info.id} style={[styles.flexRow, styles.textMinor]}>
                                     <ReactPdfIcon contentType={content.info.type} />
                                     <Text >{content.info.title}</Text>
                                 </View>
@@ -200,16 +200,16 @@ const MyDynamicDocument = ({
                 <View style={styles.hr}></View>
                 <Text style={styles.subTitle}>Notes</Text>
                 {noteItems.map((item, index) => (
-                    <View style={styles.note} key={item.id}>
-                        <Text style={styles.noteTitle}>{`#${index + 1} out of ${noteItems.length}`}</Text>
-                        <View style={styles.noteDetail}>
+                    <View key={item.id}>
+                        <Text style={styles.textGreyBold}>{`#${index + 1} out of ${noteItems.length}`}</Text>
+                        <View style={[styles.noteDetailBox, styles.text]}>
                             <Image style={styles.image} src={item.url} className="image" />
 
                             <View >
-                                <Text style={styles.textMinor}>
-                                    {convertTimestampToLocalString(spaceInfo.time_created)} {`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
-                                <Text style={styles.textMajor}>{item.title}</Text>
-                                <Text style={styles.textDesc}>{item.description}</Text>
+                                <Text style={styles.textMinorGray}>
+                                    {convertTimestampToLocalString(item.time_created)} {`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
+                                <Text style={styles.textBold}>{item.title}</Text>
+                                <Text>{item.description}</Text>
                             </View>
                         </View>
                     </View>
