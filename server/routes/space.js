@@ -577,7 +577,7 @@ module.exports = (app) => {
 
   app.post('/api/space_invite_user', AUTHENTICATE, async (req, res) => {
     try {
-      const { id } = req.user;
+      const { id, first_name, last_name } = req.user;
 
       //space 정보
       let { space_id, users } = req.body;
@@ -602,7 +602,7 @@ module.exports = (app) => {
             'web',
             space.rows[0].title,
             space.rows[0].description ? space.rows[0].description : '',
-            `${space.rows[0].first_name} ${space.rows[0].last_name}`
+            `${first_name} ${last_name}`
           )
           .then(() => {
             success_count++;

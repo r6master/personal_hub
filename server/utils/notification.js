@@ -5,7 +5,7 @@ const firebase = require('../utils/firebase_transporter');
 
 const logger = require('./logger')('/utils/notification.js');
 
-const defaultEmailAddress = process.env.MAIL_USER;
+const defaultEmailAddress = process.env.MAIL_USER || 'noreply@zinnospace.com';
 
 async function sendPush(notification) {
   await firebase.sendPush(notification);
@@ -67,7 +67,6 @@ async function sendSpaceInvitation(
                     </a>		
                     <p>Space Title: ${title}</p>
                     <p>Space Description: ${description}</p>
-                    <p>Space Creator: ${creator}</p>
                     <p>Thank you</p>
                     `,
         };
