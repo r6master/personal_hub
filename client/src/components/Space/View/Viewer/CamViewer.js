@@ -36,7 +36,7 @@ const CamViewer = props => {
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         return () => {
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
@@ -51,7 +51,7 @@ const CamViewer = props => {
         localWindowInfo.current = windowInfo;
     }, [windowInfo]);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         try {
             const remoteTrack = storeAgoraUser[content.open_by.id];
             if (remoteTrack && remoteTrack.videoTrack) {
@@ -63,52 +63,52 @@ const CamViewer = props => {
                     mirror: false,
                 });
                 dispatch(setScreenLoadingStatus(false));
-                // if (content.open_by.id === currentUserID) {
-                //     remoteTrack.videoTrack.on('track-ended', () => {
-                //         console.log('cam detected track-ended');
-                //         const windowContentIndex = findWindowContentIndex(
-                //             localWindowInfo.current.contents,
-                //             content.info.id,
-                //         );
+                if (content.open_by.id === currentUserID) {
+                    remoteTrack.videoTrack.on('track-ended', () => {
+                        console.log('cam detected track-ended');
+                        const windowContentIndex = findWindowContentIndex(
+                            localWindowInfo.current.contents,
+                            content.info.id,
+                        );
 
-                //         dispatch(setIsCamera(false))
+                        dispatch(setIsCamera(false))
 
-                //         if (!isMobile) {
+                        if (!isMobile) {
 
-                //             if (windowContentIndex === -1) {
-                //                 notifyCloseContent(null, content.info.id);
-                //             } else {
-                //                 notifyCloseContent(windowContentIndex, content.info.id);
+                            if (windowContentIndex === -1) {
+                                notifyCloseContent(null, content.info.id);
+                            } else {
+                                notifyCloseContent(windowContentIndex, content.info.id);
 
-                //                 if(windowInfo.active_window !== windowContentIndex){
-                //                     notifyActivateContent(windowContentIndex, null)
-                //                     dispatch(setSpaceActivatedContent(null, windowContentIndex));
-                //                 }
-                //             }
-                //         }
-                //     });
-                // }
+                                if(windowInfo.active_window !== windowContentIndex){
+                                    notifyActivateContent(windowContentIndex, null)
+                                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                                }
+                            }
+                        }
+                    });
+                }
             }
         } catch (e) {
             console.log(e);
         }
     }, [storeAgoraUser]);
 
-    // React.useEffect(async () => {
-    //     try {
-    //         return history.listen(async location => {
-    //             if (history.action === 'PUSH' || history.action === 'POP') {
-    //                 const agora = storeAgoraUser[content.open_by.id];
-    //                 if (agora && agora.videoTrack) {
-    //                     agora.videoTrack.close();
-    //                     agora.videoTrack.stop();
-    //                 }
-    //             }
-    //         });
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // }, [history]);
+    React.useEffect(() => {
+        try {
+            return history.listen(location => {
+                if (history.action === 'PUSH' || history.action === 'POP') {
+                    const agora = storeAgoraUser[content.open_by.id];
+                    if (agora && agora.videoTrack) {
+                        agora.videoTrack.close();
+                        agora.videoTrack.stop();
+                    }
+                }
+            });
+        } catch (e) {
+            console.log(e);
+        }
+    }, [history]);
 
     React.useEffect(() => {
         try {
