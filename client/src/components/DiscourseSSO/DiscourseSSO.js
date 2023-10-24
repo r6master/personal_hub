@@ -117,7 +117,7 @@ class DiscourseSSO extends Component {
         return (
             <div className={styles.Container}>
                 <div>
-                    <Typography>Log In to Intellian's Community</Typography>
+                    <Typography>Log In to zinnoSPACE's Community</Typography>
                     <Form onSubmit={this.handleFormSubmit}>
                         {this.renderFormItem()}
                         <Form.Item>
