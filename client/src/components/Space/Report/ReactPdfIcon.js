@@ -7,8 +7,8 @@ function ReactPdfIcon({contentType}) {
         switch (contentType) {
             case 'model':
                 return (        <Svg
-                    width='16'
-                    height='16'
+                    width='12'
+                    height='12'
                     viewBox="0 0 16 16"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -35,8 +35,8 @@ function ReactPdfIcon({contentType}) {
             case 'pdf':
                 return (
                     <Svg
-                    width='16'
-                    height='16'
+                    width='12'
+                    height='12'
                     viewBox="0 0 16 16"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -59,8 +59,8 @@ function ReactPdfIcon({contentType}) {
             case 'image':
                 return (
                     <Svg
-                    width='16'
-                    height='16'
+                    width='12'
+                    height='12'
                     viewBox="0 0 16 16"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -74,8 +74,8 @@ function ReactPdfIcon({contentType}) {
                 );
             case 'video':
                 return <Svg
-                width='16'
-                height='16'
+                width='12'
+                height='12'
                 viewBox="0 0 16 16"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -100,8 +100,8 @@ function ReactPdfIcon({contentType}) {
             case 'quick_capture':
                 return (
                     <Svg
-                    width='16'
-                    height='16'
+                    width='12'
+                    height='12'
                     viewBox="0 0 24 25"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -121,8 +121,8 @@ function ReactPdfIcon({contentType}) {
             case 'note':
                 return (
                     <Svg
-                    width='16'
-                    height='16'
+                    width='12'
+                    height='12'
                     viewBox="0 0 24 25"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
