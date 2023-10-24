@@ -2025,6 +2025,14 @@ export const updateSpaceContentPointer = pointer => ({
     payload: pointer,
 });
 
+export const resetSpaceContentPointer = (spaceContentId, userId) => ({
+    type: types.RESET_SPACE_CONTENT_POINTER,
+    payload: {
+        userId,
+        spaceContentId
+    },
+});
+
 export const updateSpaceContentMarkup = markup => ({
     type: types.UPDATE_SPACE_CONTENT_MARKUP,
     payload: markup,

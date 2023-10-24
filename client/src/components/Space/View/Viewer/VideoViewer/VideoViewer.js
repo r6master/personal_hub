@@ -109,13 +109,14 @@ const VideoViewer = props => {
         },
         pointers:content.pointers,
         zoom: localZoom.current,
-        // zoom: localZoom.current,
         isControl,
-        isActivated
+        isActivated,
+        contentId: content.info.id
     })
 
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        if(!ref.current?.videoWidth || !ref.current?.videoHeight) return
 
         const x = event.absolutePointer.x / ref.current?.videoWidth;
         const y = event.absolutePointer.y / ref.current?.videoHeight;

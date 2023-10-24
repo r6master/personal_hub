@@ -81,6 +81,7 @@ const PDFViewer = props => {
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user.data);
+    const controllerId = useSelector(state => state.space.controller);
 
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -89,6 +90,7 @@ const PDFViewer = props => {
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [isZoomPlusDisable, setIsZoomPlusDisable] = React.useState(false);
     const [fabricObjects, setFabricObjects] = React.useState({});
+    // const [targetFabricCanvas,setTargetFabricCanvas] = React.useState(null)
     const [isLoading, setIsLoading] = React.useState(false);
     const [isFailed, setIsFailed] = React.useState(false);
     const pageInfo = React.useRef({
@@ -126,18 +128,22 @@ const PDFViewer = props => {
     const scrollPosition = React.useRef();
 
     const isSendPan = React.useRef(true);
+    const targetFabricCanvas = React.useRef();
 
-    // usePointer({
-    //     fabricCanvas: fabricObjects[pageInfo.current.currentPage],
-    //     originSize:{
-    //         width: originImages.current[pageInfo.current.currentPage]?.width,
-    //         height: originImages.current[pageInfo.current.currentPage]?.height
-    //     },
-    //     pointers: content.pointers,
-    //     zoom: localZoom.current,
-    //     isControl,
-    //     isActivated
-    // })
+
+    usePointer({
+        // fabricCanvas: fabricObjects[pageInfo.current.currentPage],
+        fabricCanvas: content.pointers ? fabricObjects[content?.pointers[controllerId]?.page] : null,
+        originSize:{
+            width: originImages.current[pageInfo.current.currentPage]?.width,
+            height: originImages.current[pageInfo.current.currentPage]?.height
+        },
+        pointers: content.pointers,
+        zoom: localZoom.current,
+        isControl,
+        isActivated,
+        page: content.pointers ? content?.pointers[controllerId]?.page : null
+    })
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -792,7 +798,7 @@ const PDFViewer = props => {
                         }
                         setToolEvent(tool, canvas);
                         canvas.set('page',num)
-                        // canvas.page = num 
+                        targetFabricCanvas.current = canvas
                         canvas.dataset = num
                         canvas.renderAll();
                         result[num] = canvas;
@@ -1216,8 +1222,11 @@ const PDFViewer = props => {
 
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        const targetPage = event.e.target.offsetParent.children[0].dataset.page
+        const targetPage = parseInt(event.e.target.offsetParent.children[0].dataset.page,10)
 
+        if(!targetFabricCanvas.current || targetFabricCanvas.current.page !== targetPage ){
+            targetFabricCanvas.current = fabricObjects[targetPage]
+        }
         const x = event.absolutePointer.x / originImages.current[targetPage].width;
         const y = event.absolutePointer.y / originImages.current[targetPage].height;
         const space_content_id = content.info.id;
@@ -1229,7 +1238,7 @@ const PDFViewer = props => {
             first_name: currentUser.first_name,
             last_name: currentUser.last_name,
             color: '#ED5565',
-            page: parseInt(targetPage,10),
+            page: targetPage,
             coordinates: [x, y],
         };
 

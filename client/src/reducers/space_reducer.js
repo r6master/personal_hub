@@ -47,7 +47,8 @@ import {
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
     SET_SPACE_LOCAL_DEVICE,
-    SET_IS_CAMERA
+    SET_IS_CAMERA,
+    RESET_SPACE_CONTENT_POINTER
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -589,12 +590,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         return {
                             ...content,
                             pointers: {
-                            ...content.pointers,
-                            [userID]: {
-                                ...content.pointers[userID],
-                                coordinates: payload.pointer.coordinates, // coordinates 업데이트
+                                [userID]: {...payload.pointer},
+                            
                             },
-                            },
+                            // pointers: {
+                            // ...content.pointers,
+                            // [userID]: {
+                            //     ...content.pointers[userID],
+                            //     coordinates: payload.pointer.coordinates, // coordinates 업데이트
+                            // },
+                            // },
                         };
                     } else {
                         //아직 포인터가 없음
@@ -651,6 +656,23 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             //         contents: updatedContents,
             //     };
             // }
+        }
+
+
+        case RESET_SPACE_CONTENT_POINTER: {
+            const {spaceContentId} = payload
+            const updatedContents = state.contents.forEach(content => {
+                // 해당 유저가 아닌 다른 유저의 pointer정보 삭제
+                if (content.space_content_id === spaceContentId ){
+                    delete content.pointers
+                }
+            })
+
+            return {
+                ...state,
+                contents: updatedContents,
+            };
+      
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {

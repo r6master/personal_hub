@@ -303,7 +303,8 @@ const ImageViewer = props => {
         pointers:content.pointers,
         zoom: localZoom.current,
         isControl,
-        isActivated
+        isActivated,
+        contentId: content.info.id
     })
 
     //markup 변경이 일어났을때
@@ -1039,7 +1040,7 @@ const ImageViewer = props => {
         notifyPointer({ space_content_id, pointer: pointerInfo });
     };
 
-    const throttledPointerHandler = React.useMemo(() => throttle(handlePointer, 200), []);
+    const throttledPointerHandler = React.useMemo(() => throttle(handlePointer, 100), []);
 
     const handleLaser = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
