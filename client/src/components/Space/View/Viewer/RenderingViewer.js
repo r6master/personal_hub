@@ -24,8 +24,6 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
-import { json } from 'body-parser';
-// import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 
 const RenderingViewer = props => {
     const {
@@ -376,8 +374,7 @@ const RenderingViewer = props => {
     const renderContents = () => {
         if (!windowInfo.contents) return;
         if (!space.contents) return;
-        // contentsLength.current = 0;
-        // if(contentsLength === space.contents.length)return
+        
         const result = [];
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
@@ -1043,4 +1040,4 @@ const RenderingViewer = props => {
     );
 };
 
-export default RenderingViewer;
+export default React.memo(RenderingViewer);
