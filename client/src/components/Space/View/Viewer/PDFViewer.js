@@ -10,6 +10,7 @@ import {
     notifyAddMarkup,
     notifyClearMarkups,
     notifyOpenContent,
+    notifyPointer,
 } from '../../socket';
 import {
     removeContentMarkUps,
@@ -51,6 +52,7 @@ import {
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { pdfjs } from 'react-pdf';
+import usePointer from '../../../../utils/CustomHooks/usePointer';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const PDFViewer = props => {
@@ -78,6 +80,7 @@ const PDFViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -123,6 +126,18 @@ const PDFViewer = props => {
     const scrollPosition = React.useRef();
 
     const isSendPan = React.useRef(true);
+
+    // usePointer({
+    //     fabricCanvas: fabricObjects[pageInfo.current.currentPage],
+    //     originSize:{
+    //         width: originImages.current[pageInfo.current.currentPage]?.width,
+    //         height: originImages.current[pageInfo.current.currentPage]?.height
+    //     },
+    //     pointers: content.pointers,
+    //     zoom: localZoom.current,
+    //     isControl,
+    //     isActivated
+    // })
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -728,10 +743,11 @@ const PDFViewer = props => {
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
+             
             });
             //to prevent ipad white screen
             canvas.enableRetinaScaling = false;
-
+           
             await fabric.Image.fromURL(
                 url,
                 function (image, isError) {
@@ -775,6 +791,9 @@ const PDFViewer = props => {
                             });
                         }
                         setToolEvent(tool, canvas);
+                        canvas.set('page',num)
+                        // canvas.page = num 
+                        canvas.dataset = num
                         canvas.renderAll();
                         result[num] = canvas;
                         setFabricObjects({ ...result });
@@ -1195,6 +1214,29 @@ const PDFViewer = props => {
         }
     };
 
+    const handlePointer = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        const targetPage = event.e.target.offsetParent.children[0].dataset.page
+
+        const x = event.absolutePointer.x / originImages.current[targetPage].width;
+        const y = event.absolutePointer.y / originImages.current[targetPage].height;
+        const space_content_id = content.info.id;
+
+      
+
+        const pointerInfo = {
+            user_id: currentUser.id,
+            first_name: currentUser.first_name,
+            last_name: currentUser.last_name,
+            color: '#ED5565',
+            page: parseInt(targetPage,10),
+            coordinates: [x, y],
+        };
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer: pointerInfo });
+    };
+
     const setToolEvents = toolbar => {
         const maxPage = pageInfo.current.totalPage;
         const currentPage = pageInfo.current.currentPage;
@@ -1216,6 +1258,8 @@ const PDFViewer = props => {
 
             if (isControl) {
                 eventOff(fCanvas);
+
+                fCanvas.on('mouse:move', handlePointer);
 
                 if (tool.type !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
