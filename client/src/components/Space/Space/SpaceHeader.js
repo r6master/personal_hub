@@ -58,6 +58,18 @@ function SpaceHeader({
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+    const [camList, setCamList] = React.useState([]);
+
+    React.useEffect(()=> {
+        navigator.mediaDevices.enumerateDevices()
+        .then(devices => {
+          const cameras = devices.filter(device => device.kind === 'videoinput');
+          cameras.forEach(camera => {
+            setCamList([...camList, camera.label]);
+          });
+        })
+        .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
+    },[])
 
     React.useEffect(()=> {
         if(space?.info.privacy_level && privacyLevel.length > 0){
@@ -164,11 +176,16 @@ function SpaceHeader({
             {
                 title: <span className="Body1">Local</span>,
                 onClick: ()=>setIsContentUploadModal(true),
-            },
+            });
+
+        if(camList.length > 0) {
+            result.push(
             {
                 title: <span className="Body1">Cam</span>,
                 onClick: ()=>handleCamOpen(),
-            },
+            });
+        }
+        result.push(
             {
                 title: <span className="Body1">Screen Share</span>,
                 onClick: ()=> handleScreenShareOpen(),
