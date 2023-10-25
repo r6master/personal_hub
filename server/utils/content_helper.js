@@ -92,7 +92,7 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         fs.unlinkSync(thumbnail_file.filepath);
     }
 
-    return contentID
+    return {contentID, url};
 }
 
 module.exports = {
