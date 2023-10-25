@@ -387,6 +387,7 @@ const spaceNoteAdd = async (data) => {
             data.note_id,
             data.space_content_id,
             data.resource_id,
+            null,
             data.creator_id,
             data.title,
             data.description
