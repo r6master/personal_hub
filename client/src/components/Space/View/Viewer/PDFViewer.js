@@ -22,6 +22,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentControlPan,
+    resetCommand
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -77,6 +78,7 @@ const PDFViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+    const command = useSelector(state => state.space.command);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [textSubToolOption, setTextSubToolOption] = React.useState({
@@ -148,6 +150,12 @@ const PDFViewer = props => {
         if(JSON.stringify(localRatio.current) === windowInfo.ratio) {
             console.log('duplicated ratio adjustment, pass it');
             return;
+        }
+
+        //스왑 모드일 경우는 pan 데이터 전송금지
+        if(command === 'WINDOW_SWAP') {
+            console.log('window swap, pass it');
+            isSendPan.current = false;
         }
     
         console.log(`applying window resize for content: ${content.info.title}`);
@@ -807,6 +815,9 @@ const PDFViewer = props => {
         if (applyScroll({ top, left })) {
             if (isControl) {
                 sendPan();
+            } else {
+                console.log(`window swapping, skip propagation`);
+                dispatch(resetCommand());
             }
         }
     };
@@ -1864,7 +1875,6 @@ const PDFViewer = props => {
             },
         };
 
-        console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         notifyUpdateNavigation(control_data);
         dispatch(
             setSpaceContentControlPan(
@@ -2224,6 +2234,9 @@ const PDFViewer = props => {
         updateScrollPanel(renderingPageSize, localZoom.current);
         if (isControl) {
             sendPan();
+        } else {
+            console.log(`window swapping, skip propagation`);
+            dispatch(resetCommand());
         }
     };
 
