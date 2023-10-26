@@ -46,7 +46,8 @@ import {
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
     SET_SPACE_LOCAL_DEVICE,
-    SET_IS_CAMERA
+    SET_IS_CAMERA,
+    COMMAND_RESET
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -81,6 +82,7 @@ const INITIAL_STATE = {
         cam: [], // array
         speaker: true, // bool
     },
+    command: null,  //store latest socket event name
     contents: [
         // {
         //     space_content_id: uuid, //space_content table에 등록된 고유 id
@@ -453,6 +455,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 rearrange_status: INITIAL_STATE.rearrange_status,
+            };
+        }
+
+        case COMMAND_RESET: {
+            return {
+                ...state,
+                command: null,
             };
         }
 
@@ -998,6 +1007,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             return {
                 ...state,
+                command: type,
                 space_option: {
                     window_info: {
                         ...state.space_option.window_info,

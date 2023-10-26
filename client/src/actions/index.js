@@ -2191,3 +2191,7 @@ export const setIsCamera = (isCamera) => ({
     type: types.SET_IS_CAMERA,
     payload: isCamera
 })
+
+export const resetCommand = () => ({
+    type: types.COMMAND_RESET,
+});
