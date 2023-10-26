@@ -25,7 +25,8 @@ import {
     swapWindow,
     removeWindow,
     removeWindowContent,
-    setScreenLoadingStatus
+    setScreenLoadingStatus,
+    toggleAR
 } from '../../actions';
 import * as types from './type';
 
@@ -127,7 +128,7 @@ export const subscribeHubSocket = (
                 const currentUser = store.getState().current_user.data.id
 
                 if(transaction.event === types.CAM_OPEN){
-                    dispatch(setScreenLoadingStatus(true));
+                    dispatch(setScreenLoadingStatus('loading'));
                 }
                 dispatch(updateSpaceContent({ ...content }));
 
@@ -179,8 +180,10 @@ export const subscribeHubSocket = (
                 transaction.event === types.MARKUP_ADD &&
                 (transaction.data.type === types.PEN_TOOL ||
                     transaction.data.type === types.HIGHLIGHT_TOOL ||
+                    transaction.data.type === types.SHAPE_TOOL ||
                     transaction.data.type === types.TEXT_TOOL)
             ) {
+                console.log(transaction.data)
                 dispatch(updateSpaceContentMarkup(transaction.data));
             }
 
@@ -283,6 +286,13 @@ export const subscribeHubSocket = (
                 const windowInfo = transaction.data;
                 dispatch(removeWindow(windowInfo));
             }
+            
+            if (transaction.event === types.AR_ON_OFF) {
+                const {space_content_id, is_ar_on} = transaction.data
+                dispatch(toggleAR(space_content_id, is_ar_on));
+            }
+
+
         } catch (error) {
             console.error(error);
         }

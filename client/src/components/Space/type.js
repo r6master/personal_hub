@@ -23,6 +23,9 @@ export const HIGHLIGHT_TOOL = 'highlighter';
 export const ERASER_TOOL = 'eraser';
 export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
+export const LINE_TOOL = 'line';
+export const SHAPE_TOOL = 'shape';
+export const AR_TOGGLE = 'ar_toggle';
 export const ZOOM_TOOL = 'zoom';
 export const PAN_TOOL = 'pan';
 export const PAGED_PAN_TOOL = 'paged_pan';
@@ -49,8 +52,8 @@ export const ALIGN_LEFT = 'left';
 export const ALIGN_CENTER = 'center';
 export const ALIGN_RIGHT = 'right';
 
-export const MARK_UP_ARROW_DOWN = 'arrowDown';
-export const MARK_UP_ARROW_UP = 'arrowUp';
+export const MARK_UP_ARROW_DOWN = 'arrow_down';
+export const MARK_UP_ARROW_UP = 'arrow_up';
 export const MARK_UP_CAUTION = 'caution';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
@@ -141,6 +144,8 @@ export const USER_CONTENT_OPEN = 'user_content_open';
 export const CAM_OPEN = 'cam_open';
 export const CAM_OPENED = 'cam_opened';
 export const USER_CAM_OPEN = 'user_cam_open';
+export const AR_ON_OFF = 'ar_on_off';
+
 
 export const CONTENT_ACTIVATE = 'content_activate';
 export const CONTENT_ACTIVATED = 'content_activated';
@@ -196,6 +201,7 @@ export const WINDOW_RESIZE = 'window_resize';
 export const WINDOW_REMOVE = 'window_remove';
 export const WINDOW_ACTIVATE = 'window_activate';
 export const WINDOW_SWAP = 'window_swap';
+
 
 // SplitViewer
 

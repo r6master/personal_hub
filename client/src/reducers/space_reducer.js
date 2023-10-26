@@ -46,12 +46,13 @@ import {
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
     SET_SPACE_LOCAL_DEVICE,
-    SET_IS_CAMERA
+    SET_IS_CAMERA,
+    TOGGLE_AR
 } from '../actions/types';
 
 const INITIAL_STATE = {
     status: {
-        is_screen_loading: false,
+        is_screen_loading: null,
         is_socket_connection: false,
         is_agora_connection: false,
     },
@@ -1057,6 +1058,25 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
 
+        case TOGGLE_AR: {
+            const {space_content_id, is_ar_on} = payload
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.info.id === space_content_id);
+
+            
+            contents[idx] = {
+                ...contents[idx],
+                is_ar_on
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+
+ 
 
         default:
             return state;

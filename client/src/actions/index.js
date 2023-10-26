@@ -2191,3 +2191,9 @@ export const setIsCamera = (isCamera) => ({
     type: types.SET_IS_CAMERA,
     payload: isCamera
 })
+
+export const toggleAR = (space_content_id, is_ar_on) => ({
+    type: types.TOGGLE_AR,
+    payload: {space_content_id, is_ar_on}
+})
+
