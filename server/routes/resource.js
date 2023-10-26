@@ -831,7 +831,9 @@ module.exports = (app) => {
                 groups = apiFilter.validateFilter(groups, false);
                 chapters = apiFilter.validateFilter(chapters, false);
 
-                contentID = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
+                contentID = uploadResult.contentID;
+                url = uploadResult.url;
 
                 if (!contentID) {
                     message = 'error occured during update';

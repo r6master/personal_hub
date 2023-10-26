@@ -71,7 +71,7 @@ module.exports = (app) => {
                     isFail = true;
                 }
 
-                let { note_id, privacy_level, groups, space_content_id, title, description, size, audio_size } = fields;
+                let { note_id, privacy_level, groups, space_content_id, title, capture_title, description, size, audio_size } = fields;
                 title = apiFilter.validateFilter(title, false);
                 description = apiFilter.validateFilter(description, false);
                 privacy_level = apiFilter.validateFilter(privacy_level, false);
@@ -80,11 +80,13 @@ module.exports = (app) => {
                 groups = apiFilter.validateFilter(groups, false);
 
                 //노트 첨부 이미지 핸들링
-                contentID = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'image', title, description, size, privacy_level, groups});
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                contentID = uploadResult.contentID;
 
                 //노트 첨부 음성 핸들링
                 if(files.audio_file) {
-                    audioContentID = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                    const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                    audioContentID = uploadResult.contentID;
                 }
 
                 if(contentID) {

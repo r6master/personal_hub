@@ -9,6 +9,7 @@ import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import AudioRecoder from './AudioRecoder';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
@@ -87,10 +88,15 @@ const AddNote = props => {
 
         }
 
+        //auto create title
+        const date = new Date();
+        const captureTitle = `note-${title}-${formatTimeYYMMDDHHmmss(date)}`;
+
         formData.append('note_id', space.info.id)
         formData.append('privacy_level', space.info.privacy_level)
         formData.append('space_content_id', editingNote.info.id)
         formData.append('title', title)
+        formData.append('capture_title', captureTitle)
         formData.append('description', tmpData)
         formData.append('size', notes.temp_data.file.size)
 

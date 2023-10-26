@@ -2197,3 +2197,6 @@ export const toggleAR = (space_content_id, is_ar_on) => ({
     payload: {space_content_id, is_ar_on}
 })
 
+export const resetCommand = () => ({
+    type: types.COMMAND_RESET,
+});
