@@ -144,6 +144,14 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
     let camWindow;
     let isCam = false;
 
+    const space_user = await query.get_space_user_by_space_id_user_id(
+        space_id,
+        user_id
+      );
+
+    // 사용자가 컨트롤 권한을가지고 있는지 확인
+    let hasControl = space_user.rows[0]?.has_control
+
   await query.update_space_user_time_disconnect(space_id, user_id);
 
   const content = await query.update_last_use_content_camera(space_id, user_id);
@@ -168,8 +176,8 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
     });
 
     if(isCam ){  
+        const nonCamWindow =  camWindow === 0 ? 1 : 0;
         if(Object.keys(window_info).length >=2){
-            const nonCamWindow =  camWindow === 0 ? 1 : 0;
             windows = {
               [nonCamWindow]: {
                 ratio: window_info[nonCamWindow].ratio,
@@ -189,9 +197,21 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
             }
         }
   
+    let newActiveWindow
+
+
+    if(hasControl && Object.keys(window_info).length >=2){
+        //분할화면 중 사용자가 컨트롤 권한이 있고 && cam이 active 되어 있다면 반대 window로 아니면 현재 window로 
+        newActiveWindow = (space_option.rows[0]?.data?.active_window === camWindow) ? nonCamWindow : camWindow
+    } else{
+        newActiveWindow = space_option.rows[0]?.data?.active_window
+    }
+        
+     
 
        const windowData = {
-        active_window: space_option.rows[0]?.data?.active_window,
+        active_window: newActiveWindow,
+        // active_window: space_option.rows[0]?.data?.active_window,
         windows,
       };
       await query.upsert_space_option(space_id, 'window_info', windowData);

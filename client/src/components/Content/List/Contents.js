@@ -638,6 +638,7 @@ const Contents = props => {
                         setNotificationStatus={setNotificationStatus}
                         title="Upload Content"
                         confirmButtonText="Upload"
+                        disableConfirmButton={isUploadDisabled}
                     />
                 ) : null}
                 {contentUpdateStatus.isOpen ? (
@@ -650,6 +651,7 @@ const Contents = props => {
                         title="Update Content"
                         confirmButtonText="Update"
                         updateID={contentUpdateStatus.contentID}
+                        disableConfirmButton={isUploadDisabled}
                     />
                 ) : null}
                 <BundleContentUpdateModal

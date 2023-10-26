@@ -16,6 +16,7 @@ function SpaceUpload({
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
+    const [isUploading, setIsUploading] = React.useState(false);
 
     React.useEffect(() => {
         const tempObject = privacyLevel.map(element => {
@@ -50,6 +51,7 @@ function SpaceUpload({
 
     const onUploadContent = async values => {
         try {
+            setIsUploading(true);
             //토큰 만료 검사 및 request 헤더 구성
             let requestHeader = await checkTokenExpire();
 
@@ -73,6 +75,7 @@ function SpaceUpload({
 
                     // api 서버로 formData 전송 완료한 이후 storage 에 업로드하는 동안 progress bar 표시
                     progressEvent.currentTarget.onloadend = (e) => {
+                       
                         // 파일 사이즈가 100MB 이하인 경우엔 바로 99% 출력
                         if (progressEvent.total <= 1024 * 1024 * 100) {
                             uploadValue = 99;
@@ -154,7 +157,7 @@ function SpaceUpload({
                         notifyOpenContent(windowInfo.active_window, result.id);
                     }
 
-
+                    setIsUploading(false)
                 });
       
             } else {
@@ -178,6 +181,7 @@ function SpaceUpload({
                 success: false,
                 failText: `${error.message}`,
             });
+            setIsUploading(false)
         }
     };
 
@@ -191,6 +195,7 @@ function SpaceUpload({
                 setNotificationStatus={setNotificationStatus}
                 title="Upload Content"
                 confirmButtonText="Upload"
+                disableConfirmButton={isUploading}
             />
         ) 
         </>

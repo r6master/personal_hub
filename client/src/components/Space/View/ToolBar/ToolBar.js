@@ -38,11 +38,11 @@ const ToolBar = props => {
         result.push(
             <Tool
                 toolType={toolType}
-                type={types.CLEAN_TOOL}
+                type={types.AR_CLEAN_TOOL}
                 onReset={onReset}
-                markupLength={content && content.markups && content.markups.length}
+                markupLength={content?.markups && content.markups.length ? content.markups.length : 0 }
                 is2DMode={is2DMode}
-                key={`${content.info.id} - ${types.CLEAN_TOOL}`}
+                key={`${content.info.id} - ${types.AR_CLEAN_TOOL}`}
                 isArOn={isArOn}
             />,
         );

@@ -21,11 +21,11 @@ import TextAlignLeftButton from '../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../../Common/Button/TextAlignRight';
 import StampButton from '../../../Common/Button/Stamp';
-import LineButton from '../../../Common/Button/Shape';
+// import LineButton from '../../../Common/Button/Shape';
 import PlayButton from '../../../Common/Button/Play';
-import MarkUpArrowDownButton from '../../../Common/Button/MarkUpArrowDown';
-import MarkUpArrowUpButton from '../../../Common/Button/MarkUpArrowUp';
-import MarkUpCautionButton from '../../../Common/Button/MarkUpCaution';
+// import MarkUpArrowDownButton from '../../../Common/Button/MarkUpArrowDown';
+// import MarkUpArrowUpButton from '../../../Common/Button/MarkUpArrowUp';
+// import MarkUpCautionButton from '../../../Common/Button/MarkUpCaution';
 import MarkUpArrowDownIcon from '../../../Common/Icon/MarkUpArrowDown';
 import MarkUpArrowUpIcon from '../../../Common/Icon/MarkUpArrowUp';
 import MarkUpCautionIcon from '../../../Common/Icon/MarkUpCaution';
@@ -715,10 +715,12 @@ const ToolBar = props => {
                 iconColor={
                     toolbar.type === types.SHAPE_TOOL && isArOn
                         ? ColorTypes.MAINBLUE
-                        : ColorTypes.TOOL_BAR_ICON
+                        :'rgba(45,62,96, 0.5)'
+                        // : ColorTypes.TOOL_BAR_ICON
                 }
                 type={types.SHAPE_TOOL}
                 isActivate={toolbar.type === types.SHAPE_TOOL && isArOn}
+                disabled={!isArOn}
             />
         </div>
     );
@@ -802,6 +804,16 @@ const ToolBar = props => {
             <AllRemoveButton
                 color={markupLength !== 0 ? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
                 disabled={markupLength == 0}
+                onClick={handleClickClean}
+            />
+        </div>
+    );
+
+    const renderingArClean = (
+        <div className="ToolBarButton">
+            <AllRemoveButton
+                color={(markupLength !== 0 && isArOn === false )? ColorTypes.TOOL_BAR_ICON : 'rgba(45,62,96, 0.5)'}
+                disabled={markupLength === 0 && isArOn === false}
                 onClick={handleClickClean}
             />
         </div>
@@ -953,6 +965,9 @@ const ToolBar = props => {
         }
         if (type === types.CLEAN_TOOL) {
             result = renderingClean;
+        }
+        if (type === types.AR_CLEAN_TOOL) {
+            result = renderingArClean;
         }
         if (type === types.ZOOM_TOOL) {
             result = renderingZoom;

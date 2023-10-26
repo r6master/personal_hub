@@ -144,7 +144,7 @@ function SpaceHeader({
 
     const closeTargetTypeContent = (targetType) => {
         const targetContent = contents.find(content => {
-            return content.info.type === targetType
+            return content.info.type === targetType && content.open_by.id === currentUser.data.id
         });
 
         if(targetContent){

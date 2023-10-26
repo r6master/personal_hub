@@ -30,6 +30,7 @@ export const ZOOM_TOOL = 'zoom';
 export const PAN_TOOL = 'pan';
 export const PAGED_PAN_TOOL = 'paged_pan';
 export const CLEAN_TOOL = 'clean';
+export const AR_CLEAN_TOOL = 'ar_clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
