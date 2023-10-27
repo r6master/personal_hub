@@ -308,6 +308,7 @@ const WebRTC = props => {
     }, [isMute]);
 
     React.useEffect(async()=>{
+        if(!storeAgoraUser) return;
         let videoLabel;
         const uid = agoraUid.current;
         if(isCam){
