@@ -845,7 +845,6 @@ const PDFViewer = props => {
 
         try {
             //update local zoom value
-            console.log(content.info.title)
             localZoom.current = targetZoom;
             setZoomDisplay(localZoom.current);
 

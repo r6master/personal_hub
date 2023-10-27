@@ -219,7 +219,7 @@ const query = {
           ON SU.module_id = F.id
       WHERE space_id = $1
       AND  su.time_entry IS NOT NULL
-        AND (su.time_exit IS NULL
+        AND ((su.time_exit IS NULL AND su.time_disconnect IS NULL)
         OR su.time_entry > su.time_exit)
     `,
       [space_id]
@@ -579,7 +579,7 @@ const query = {
           `
             SELECT * 
             FROM get_accessible_content_list($1)
-            WHERE 1=1
+            WHERE type != 'audio' 
             ${
               creator_name
                 ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
@@ -633,7 +633,7 @@ const query = {
             SELECT count(id) AS total_count 
             FROM (
                 SELECT * FROM get_accessible_content_list($1)
-                WHERE 1=1
+                WHERE type != 'audio' 
                 ${
                     creator_name
                       ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
@@ -685,7 +685,7 @@ const query = {
             company_name,
             like_count, download_count, comment_count
         FROM get_accessible_resource_list($1)
-        WHERE type != '3da_meta' AND type != 'quick_capture' AND type != 'note'
+        WHERE type != '3da_meta' AND type != 'quick_capture' AND type != 'note' AND type != 'audio' 
             ${
                 creator_name
                 ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
@@ -738,7 +738,7 @@ const query = {
             FROM (
                 SELECT id
                 FROM get_accessible_resource_list($1)
-                WHERE type != '3da_meta' AND type != 'quick_capture' AND type != 'note'
+                WHERE type != '3da_meta' AND type != 'quick_capture' AND type != 'note' AND type != 'audio'
                 ${
                     creator_name
                     ? `AND LOWER(creator_name) = LOWER('${creator_name}')`

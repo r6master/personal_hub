@@ -9,11 +9,7 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import MoreOption from '../../Common/Button/MoreOption';
-import {
-    subscribeHubSocket,
-    unsubscribeHubSocket,
-    nofityCloseSpace,
-} from '../socket';
+
 
 const LobbyCard = props => {
     const dispatch = useDispatch();
@@ -86,7 +82,6 @@ const LobbyCard = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(dispatch, null, false);
             onRefresh();
         }
         setIsMoreOption(false);

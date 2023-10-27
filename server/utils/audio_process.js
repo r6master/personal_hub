@@ -176,7 +176,7 @@ const extractChapterFromVideo = async (originalVideoPath, targetAudioPath, langu
         }
     }
 
-    console.log(chapterInfo);
+    logger.info(chapterInfo);
 
     // 불필요한 오디오 파일 삭제
     fs.unlinkSync(originalPath);
@@ -193,7 +193,7 @@ const convertWebmToMp3Promise = (input, output) => {
             .outputFPS(CONVERT_FPS)
             .outputOption("-ac", 1)
             .on("end", function () {
-                console.log("conversion ended");
+                logger.info("conversion ended");
                 resolve(null);
             })
             .on("error", function (err) {

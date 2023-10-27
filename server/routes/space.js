@@ -274,7 +274,7 @@ module.exports = (app) => {
       const { id, module_id } = req.user;
       const { space_id } = req.body;
 
-      console.log('socket space join');
+      logger.info('socket space join');
 
       // 1. log user entry
       await query.insert_user_space(

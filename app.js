@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 5000;
 const app = express();
 const path = require('path');
 const keys = require('./config/keys');
-const logger = require('./server/utils/logger')();
+const logger = require('./server/utils/logger')('app.js');
 const bodyParser = require("body-parser");
 
 //get environment from .env

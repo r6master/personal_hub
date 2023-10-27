@@ -216,4 +216,4 @@ function ContentsSearch(props) {
     );
 }
 
-export default ContentsSearch;
+export default React.memo(ContentsSearch);
