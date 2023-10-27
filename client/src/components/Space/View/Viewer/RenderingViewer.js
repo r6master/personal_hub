@@ -301,7 +301,9 @@ const RenderingViewer = props => {
                             className={`ContentTabButton`}
                             onMouseDown={e => {
                                 e.stopPropagation();
-                                notifyWindowActivate(windowIndex)
+                                if (windowInfo?.active_window !== windowIndex) {
+                                    notifyWindowActivate(windowIndex);
+                                }
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >
@@ -962,7 +964,6 @@ const RenderingViewer = props => {
                                     handleClickWindow(windowInfo.contents[0]);
                                 }}
                                 onTouchStart={() => {
-                                    // notifyWindowActivate(0);
                                     handleClickWindow(windowInfo.contents[0]);
                                 }}
                             >
@@ -1010,7 +1011,6 @@ const RenderingViewer = props => {
                                 handleClickWindow(windowInfo.contents[1])
                             }}
                             onTouchStart={() => {
-                                // notifyWindowActivate(1);
                                 handleClickWindow(windowInfo.contents[1])
                             }}
                         >

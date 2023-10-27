@@ -273,7 +273,7 @@ const Notes = props => {
                         onClick={() => handleThumbnailClick(note)}
                     >
                         <img
-                            src={note.url}
+                            src={note.thumbnail_url ? note.thumbnail_url : note.url}
                             onError={e => {
                                 e.onError = null;
                                 setIsImgError(true);

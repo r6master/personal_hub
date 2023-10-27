@@ -10,6 +10,10 @@ import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import AudioRecoder from './AudioRecoder';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
@@ -18,7 +22,6 @@ const AddNote = props => {
     const [title, setTitle] = React.useState('');
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
-    const currentUser = useSelector(state => state.current_user);
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
     const [isSave, setIsSave] = React.useState(true);
@@ -81,11 +84,18 @@ const AddNote = props => {
             }
         }
 
-        formData.append('file', notes.temp_data.file)
-        if(audioBlob){
-            formData.append('audio_file',audioBlob)
-            formData.append('audio_size',audioBlob.size)
+        formData.append('file', notes.temp_data.file);
+        await convertResizeThumbnail(
+            notes.temp_data.file,
+            THUMBNAIL_WIDTH,
+            THUMBNAIL_HEIGHT
+        ).then(async (thumbnailData) => {
+            formData.append('thumbnail_file', thumbnailData.file);
+        });
 
+        if(audioBlob){
+            formData.append('audio_file',audioBlob);
+            formData.append('audio_size',audioBlob.size);
         }
 
         //auto create title
@@ -99,8 +109,6 @@ const AddNote = props => {
         formData.append('capture_title', captureTitle)
         formData.append('description', tmpData)
         formData.append('size', notes.temp_data.file.size)
-
-     
 
         const response = await axios.post('/api/note', formData, await checkTokenExpire());
 

@@ -43,6 +43,25 @@ const responseRequester = (socket_id, space_id, sender_id, event, data) => {
   io.in(socket_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
+const transactionLogger = (transaction) => {
+    let sender = 'unknown';
+    let event = 'unknown';
+    let spaceID = 'unknown';
+    if (transaction.sender_id) {
+        sender = transaction.sender_id;
+    }
+
+    if(transaction.event) {
+        event = transaction.event;
+    }
+
+    if(transaction.space_id) {
+        spaceID = transaction.space_id;
+    }
+
+    logger.info(`space(${spaceID}): user(${sender}) request for ${transaction.event}`)
+}
+
 io.attach(httpServer, {
   path: '/socket.io',
   pingInterval: 10000,
@@ -55,6 +74,8 @@ io.on('connection', async (socket) => {
   socket.on('zinno_event', async (transaction) => {
     try {
       let data = null;
+      transactionLogger(transaction);
+
       if (transaction.event === commonTypes.SPACE_JOIN) {
         let result = await spaceProcessor.spaceJoin(
           transaction.space_id,
@@ -278,6 +299,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.AGORA_JOIN) {
+        logger.info(`user(${transaction.sender_id})'s agora uid : ${transaction.data[transaction.sender_id].uid}`);
         state.setUserState(
           'ADD',
           transaction.space_id,

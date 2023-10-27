@@ -32,7 +32,7 @@ export async function captureUploader(info, file, notification) {
             THUMBNAIL_WIDTH,
             THUMBNAIL_HEIGHT
         ).then(async (thumbnailData) => {
-            formData.append("thumbnailFile", thumbnailData.file);
+            formData.append('thumbnail_file', thumbnailData.file);
         });
         
 
@@ -42,7 +42,6 @@ export async function captureUploader(info, file, notification) {
         formData.append('title', contentTitle);
         formData.append('privacy_level', info.privacyLevel);
         if(info.spaceGroup){
-            
             formData.append('groups', info.spaceGroup);
         }
         
