@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     },
     image: {
         width: '50%',
-        height: '50%',
+        height: 'auto',
     },
     flexRow: {
         flexDirection: 'row',
