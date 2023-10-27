@@ -141,7 +141,10 @@ const spaceClose = async (space_id, user_id, isAccess) => {
 };
 
 const spaceConnectionDisconnect = async (space_id, user_id) => {
-    let camWindow;
+    // camWindow
+    // null ==> window상에 없는 상태
+    // 0 || 1 ==> window상 위치
+    let camWindow = null;
     let isCam = false;
 
     const space_user = await query.get_space_user_by_space_id_user_id(
@@ -163,19 +166,20 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
    
     let windows;
 
+    if(data.space_content_id)isCam = true
 
 //window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
     Object.keys(window_info).forEach((windowContentIndex) => {
       if (
         window_info[windowContentIndex].space_content_id ===
         data.space_content_id
-      ){
-          isCam = true;
+      ){ 
           camWindow = parseInt(windowContentIndex,10);
       }
     });
 
-    if(isCam ){  
+    // window상에 스트림 콘텐츠가 열려있는경우 어떤 윈도우를 닫아줄지 window index를 찾는 logic 
+    if(camWindow){ 
         const nonCamWindow =  camWindow === 0 ? 1 : 0;
         if(Object.keys(window_info).length >=2){
             windows = {
@@ -201,8 +205,9 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
 
     if(hasControl && Object.keys(window_info).length >=2){
-        //분할화면 중 사용자가 컨트롤 권한이 있고 && cam이 active 되어 있다면 반대 window로 아니면 현재 window로 
-        newActiveWindow = (space_option.rows[0]?.data?.active_window === camWindow) ? nonCamWindow : camWindow
+        //분할화면 중 사용자가 컨트롤 권한이 있고 && cam이 active_window에 있다면 현재 window로 아니면 반대 window 
+        newActiveWindow = (space_option.rows[0]?.data?.active_window !== camWindow) ? nonCamWindow : camWindow
+        // newActiveWindow = camWindow
     } else{
         newActiveWindow = space_option.rows[0]?.data?.active_window
     }
@@ -221,7 +226,8 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
   const result = {
     active_window: space_option.rows[0]?.data?.active_window, 
-    target_window: camWindow !== undefined ? camWindow : space_option.rows[0]?.data?.active_window,
+    target_window: camWindow ,
+    // target_window: camWindow !== null ? camWindow : space_option.rows[0]?.data?.active_window,
     contents: content.rows,
     isCam
   };

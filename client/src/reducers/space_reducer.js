@@ -101,7 +101,7 @@ const INITIAL_STATE = {
         //         //content에 따라 상이
         //         width: integer,
         //         height: integer,
-        //         is_ar: bool
+        //         is_ar_on: bool
         //     }
         //     sub_contents:[],
         //     open_by: {
@@ -1076,7 +1076,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             
             contents[idx] = {
                 ...contents[idx],
-                is_ar_on
+                option:{
+                    ...contents[idx].option,
+                    is_ar_on}
             };
 
             return {

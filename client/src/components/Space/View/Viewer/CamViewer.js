@@ -63,6 +63,7 @@ const CamViewer = props => {
                 if(isControlRef.current){
                     dispatch(setIsCamera(false));
                 }
+          
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
@@ -107,10 +108,20 @@ const CamViewer = props => {
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, [ref.current]);
-    // React.useEffect(() => {
-    //     handleResize();
-    // }, [windowInfo]);
+    }, [ref.current?.clientWidth]);
+
+    React.useEffect(() => {
+        // if(windowInfo.contents.length === 1)return
+        handleResize();
+    }, [windowInfo?.ratio]);
+
+
+    React.useEffect(() => {
+        if(reArrangeStatus === 'completed'){
+            // fixme: 사이즈 변경이 없어도 active될때 resize가 된다.
+            handleResize();
+        }
+    }, [reArrangeStatus]);
 
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
@@ -146,8 +157,8 @@ const CamViewer = props => {
             );
 
             const canvas = document.createElement('canvas');
-            canvas.width = videoTrack._videoWidth * localRatio.current;
-            canvas.height = videoTrack._videoHeight * localRatio.current;
+            canvas.width = videoTrack?._videoWidth * localRatio.current;
+            canvas.height = videoTrack?._videoHeight * localRatio.current;
             canvas.className = 'cam-canvas';
        
 
@@ -158,17 +169,18 @@ const CamViewer = props => {
     // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
 
     const handleResize = () => {
+        if(ref.current?.clientWidth === 0)return
         if (!canvasRef.current) return;
-        const ratio = getRatio(
-            videoTrack._videoWidth,
-            videoTrack._videoHeight,
-            ref.current.clientWidth,
-            ref.current.clientHeight,
+         localRatio.current = getRatio(
+            videoTrack?._videoWidth,
+            videoTrack?._videoHeight,
+            ref.current?.clientWidth,
+            ref.current?.clientHeight,
         );
 
         const renderingSize = {
-            width: videoTrack._videoWidth * ratio,
-            height: videoTrack._videoHeight * ratio,
+            width: videoTrack?._videoWidth * localRatio.current,
+            height: videoTrack?._videoHeight * localRatio.current,
         };
 
         canvasRef.current.width = renderingSize.width;
@@ -252,7 +264,7 @@ const CamViewer = props => {
                 ) {
                     let video = null;
 
-                    video = document.getElementById('video_' + agora.videoTrack._ID);
+                    video = document.getElementById('video_' + agora.videoTrack?._ID);
 
                     if (
                         content &&
@@ -345,11 +357,11 @@ const CamViewer = props => {
     };
 
     const handleAddShape = event => {
-        const agora = storeAgoraUser[content.open_by.id];
-        const video = document.getElementById('video_' + agora.videoTrack._ID);
-
-        const newX = event.offsetX / (video.videoWidth * localRatio.current);
-        const newY = event.offsetY / (video.videoHeight * localRatio.current);
+        // const agora = storeAgoraUser[content.open_by.id];
+        // const video = document.getElementById('video_' + agora?.videoTrack?._ID);
+                
+        const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
+        const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
 
         console.log(event);
         if (!newX || !newY) return;
@@ -395,7 +407,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                isArOn={content?.option.is_ar_on ? content?.option.is_ar_on : false}
+                                // isArOn={true}
+                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}

@@ -137,7 +137,7 @@ function SpaceHeader({
 
     const handleScreenShareOpen = () => {
         closeTargetTypeContent('camera');
-        dispatch(setIsCamera(false));
+        // dispatch(setIsCamera(false));
         onStartScreenShare(true)
     }
 

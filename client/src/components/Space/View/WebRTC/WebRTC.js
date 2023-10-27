@@ -239,12 +239,12 @@ const WebRTC = props => {
         dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
-            localTracks.current.audioTrack.setDevice(changedDevice.device.deviceId);
+            localTracks.current.audioTrack?.setDevice(changedDevice.device.deviceId);
             // Switch to an existing device when the current device is unplugged.
         } else if (changedDevice.device.label === localTracks.current.audioTrack.getTrackLabel()) {
             const oldMicrophones = await AgoraRTC.getMicrophones();
             oldMicrophones[0] &&
-                localTracks.current.audioTrack.setDevice(oldMicrophones[0].deviceId);
+                localTracks.current.audioTrack?.setDevice(oldMicrophones[0].deviceId);
         }
 
         logger.debug(`MicrophoneChanged to ${changedDevice.state}`, true);
@@ -256,11 +256,11 @@ const WebRTC = props => {
         if (!localTracks.current.videoTrack) return;
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
-            localTracks.current.videoTrack.setDevice(changedDevice.device.deviceId);
+            localTracks.current.videoTrack?.setDevice(changedDevice.device.deviceId);
             // Switch to an existing device when the current device is unplugged.
         } else if (changedDevice.device.label === localTracks.current.videoTrack.getTrackLabel()) {
             const oldCameras = await AgoraRTC.getCameras();
-            oldCameras[0] && localTracks.current.videoTrack.setDevice(oldCameras[0].deviceId);
+            oldCameras[0] && localTracks.current.videoTrack?.setDevice(oldCameras[0].deviceId);
         }
 
         logger.debug(`CameraChanged to ${changedDevice.state}`, true);
@@ -378,6 +378,17 @@ const WebRTC = props => {
                 const uid = agoraUid.current;
                     const stream = await openScreen();
 
+// FIXME: 
+                if(storeAgoraUser[currentUserID] && storeAgoraUser[currentUserID]?.videoLabel ){
+                    dispatch(
+                        updateSpaceAgoraUser({
+                            [currentUserID]: {
+                                videoTrack: agoraUser[storeAgoraUser[currentUserID].uid].videoTrack,
+                                videoLabel: null,
+                            },
+                        }))
+                }
+
                     if (stream) {
                         if (localTracks.current?.videoTrack) {
                             localTracks.current.videoTrack.close();
@@ -398,6 +409,7 @@ const WebRTC = props => {
                             height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                                 .height,
                         });
+                        
                     } else {
                         onStartScreenShare(false);
                     }
