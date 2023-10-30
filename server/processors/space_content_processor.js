@@ -2,6 +2,7 @@ const query = require("../query");
 const commonTypes = require("../common_types");
 const storage = require("../utils/storage");
 const getExtension = require("../utils/get_extension");
+const logger = require("../utils/logger")("space_content_processor.js");
 
 const spaceContentOpen = async (space_id, user_id, data, isLastContent) => {
     const { content_id, option, target_window } = data;
@@ -159,7 +160,7 @@ const spaceContentOpen = async (space_id, user_id, data, isLastContent) => {
 
         return result;
     } catch (e) {
-        console.log(e.message);
+        logger.error(e.message);
     }
 };
 const spaceCamArOnOff = async (data) => {
@@ -229,7 +230,7 @@ const spaceCamOpen = async (space_id, user_id, data) => {
 
         return result;
     } catch (e) {
-        console.log(e.message);
+        logger.error(e.message);
     }
 };
 
@@ -274,7 +275,7 @@ const spaceScreenShare = async (space_id, user_id, data) => {
 
         return result;
     } catch (e) {
-        console.log(e.message);
+        logger.error(e.message);
     }
 };
 
@@ -317,7 +318,7 @@ const spaceContentActivate = async (space_id, data) => {
 
         return result;
     } catch (e) {
-        console.log(e.message);
+        logger.error(e.message);
     }
 };
 
@@ -389,7 +390,7 @@ const spaceContentClose = async (space_id, user_id, data) => {
         const result = { space_content_id: content.rows[0].id };
         return result;
     } catch (e) {
-        console.log(e.message);
+        logger.error(e.message);
     }
 };
 
@@ -451,7 +452,7 @@ const spaceNoteAdd = async (data) => {
         };
         return result;
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         return {
             [commonTypes.NOTE_ADD]: {
                 is_success: false,
@@ -493,7 +494,7 @@ const spaceNoteAddV2 = async (data,user_id) => {
         };
         return result;
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         return {
             [commonTypes.NOTE_ADD_V2]: {
                 is_success: false,
@@ -514,7 +515,7 @@ const spaceNoteEdit = async (data, user_id) => {
         };
         return result;
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         return {
             [commonTypes.NOTE_ADD]: {
                 is_success: false,
@@ -533,7 +534,7 @@ const spaceNoteDelete = async (data) => {
         };
         return result;
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         return {
             [commonTypes.NOTE_ADD]: {
                 is_success: false,
@@ -579,7 +580,7 @@ const spaceNoteThreadAdd = async (data) => {
         };
         return result;
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         return {
             [commonTypes.NOTE_THREAD_ADD]: {
                 is_success: false,

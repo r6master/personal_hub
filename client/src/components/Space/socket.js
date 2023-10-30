@@ -35,6 +35,9 @@ let sender_id = '';
 let space_id = '';
 let is_rest_mode = false;
 
+let navigationTimer = null;
+const SOCKET_PREVENT_INTERVAL = 50;
+
 export const subscribeHubSocket = (
     dispatch,
     handleOpenCloseSpaceMessage,
@@ -148,7 +151,6 @@ export const subscribeHubSocket = (
                 }
 
                 const target_window = transaction.data.target_window;
-                // notifyActivateContent(target_window ? target_window : 0, contents[contents.length-1].info.id);
                 dispatch(setSpaceActivatedContent( contents[contents.length-1].info.id, target_window ? target_window : 0));
             }
 
@@ -365,19 +367,21 @@ export const notifySendChat = (message, time) => {
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {
-    socketSender(false, types.CONTENT_OPEN, { target_window, content_id, option });
+    if (content_id) {
+        socketSender(false, types.CONTENT_OPEN, { target_window: target_window ? target_window : 0, content_id, option });
+    }
 };
 
 export const notifyOpenContents = (target_window, contents) => {
-    socketSender(false, types.CONTENTS_OPEN, { target_window, contents });
+    socketSender(false, types.CONTENTS_OPEN, { target_window: target_window ? target_window : 0, contents });
 };
 
 export const notifyOpenScreenShare = (target_window, option) => {
-    socketSender(false, types.SCREEN_SHARE, { target_window, option });
+    socketSender(false, types.SCREEN_SHARE, { target_window: target_window ? target_window : 0, option });
 };
 
 export const notifyOpenCam = (target_window, option) => {
-    socketSender(false, types.CAM_OPEN, { target_window, option });
+    socketSender(false, types.CAM_OPEN, { target_window: target_window ? target_window : 0, option });
 };
 
 export const notifyCloseContent = (target_window, space_content_id) => {
@@ -387,12 +391,15 @@ export const notifyCloseContent = (target_window, space_content_id) => {
 };
 
 export const notifyActivateContent = (target_window, space_content_id) => {
-    target_window = parseInt(target_window, 10);
-    socketSender(true, types.CONTENT_ACTIVATE, { target_window, space_content_id });
+    if (space_content_id) {
+        socketSender(true, types.CONTENT_ACTIVATE, { target_window: target_window ? target_window : 0, space_content_id });
+    }
 };
 
 export const notifyOpenRequestContent = (target_window, content_id, target_id) => {
-    socketSender(null, types.CONTENT_REQUEST, { target_window, content_id }, target_id);
+    if (content_id) {
+        socketSender(null, types.CONTENT_REQUEST, { target_window: target_window ? target_window : 0, content_id }, target_id);
+    }
 };
 
 export const notifyAddMarkup = data => {
@@ -408,7 +415,15 @@ export const notifyClearMarkups = data => {
 };
 
 export const notifyUpdateNavigation = data => {
-    socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+    //기존에 요청된 내용이 있다면 취소
+    if (navigationTimer) {
+        console.log('prevent too many requests');
+        clearTimeout(navigationTimer);
+    }
+    // 소켓 요청사항 전송: 인터벌 0.05초
+    navigationTimer = setTimeout(() => {
+        socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+    }, SOCKET_PREVENT_INTERVAL);
 };
 
 export const notifyNote = data => {
@@ -439,7 +454,7 @@ export const notifyAgoraLeft = data => {
 };
 
 export const notifyWindowAdd = (target_window, active_window, windows) => {
-    socketSender(false, types.WINDOW_ADD, { target_window, active_window, windows });
+    socketSender(false, types.WINDOW_ADD, { target_window: target_window ? target_window : 0, active_window, windows });
 };
 
 export const notifyWindowResize = windows => {

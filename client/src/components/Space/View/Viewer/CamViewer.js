@@ -175,6 +175,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             const remoteTrack = storeAgoraUser[content.open_by.id];
+            const isMirror = content.info.type === 'screen_share' ? false : true;
             if (remoteTrack && remoteTrack.videoTrack) {
                 setVideoTrack(remoteTrack.videoTrack);
 
@@ -183,7 +184,7 @@ const CamViewer = props => {
                 //     .replaceChildren();
                 remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
-                    // mirror: true,
+                    mirror: isMirror
                 });
 
                 if(space.status.is_screen_loading !== 'completed'){

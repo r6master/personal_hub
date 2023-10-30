@@ -169,7 +169,7 @@ const RenderingViewer = props => {
     const handleClickWindow = content => {
         const contentId = content?.info?.id ? content.info.id : null;
         if (space.controller !== currentUser.id) return;
-        if (contentId === space.active_content) return;
+        if (contentId === space.active_content && contentId !== null) return;
         if (Object.keys(windowInfo?.ratio).length === 1) return;
         for (let key of Object.keys(windowInfo?.contents)) {
             if (windowInfo.contents[key] === contentId) {
@@ -304,10 +304,13 @@ const RenderingViewer = props => {
                         <div
                             className={`ContentTabButton`}
                             onMouseDown={e => {
-                                // e.stopPropagation();
-                                // if (space.controller !== currentUser.id) return;
-                                // notifyWindowActivate(windowIndex)
-                                handleClickWindow(null);
+                                e.stopPropagation();
+                                // // if (space.controller !== currentUser.id) return;
+                                // // notifyWindowActivate(windowIndex)
+                                if (windowInfo?.active_window !== windowIndex) {
+                                    handleClickWindow(null);
+                                    notifyWindowActivate(windowIndex);
+                                }
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >

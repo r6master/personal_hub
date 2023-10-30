@@ -5,6 +5,7 @@ const getExtension = require('../utils/get_extension');
 const notification = require('../utils/notification');
 const { encodeAES } = require('../utils/cipher.js');
 const { v4: uuidv4 } = require('uuid');
+const logger = require('../utils/logger')('space_processor.js');
 
 const spaceJoin = async (space_id, user_id) => {
   try {
@@ -46,7 +47,7 @@ const spaceJoin = async (space_id, user_id) => {
 
     return result;
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
   }
 };
 
@@ -285,7 +286,7 @@ const addSpaceWindowInfo = async (space_id, data) => {
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
   }
 };
 
@@ -311,7 +312,7 @@ const resizeSpaceWindowInfo = async (space_id, data) => {
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
   }
 };
 
@@ -329,7 +330,7 @@ const activateSpaceWindowInfo = async (space_id, data) => {
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
   }
 };
 
@@ -356,7 +357,7 @@ const swapSpaceWindowInfo = async (space_id, data) => {
 
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
   }
 };
 
@@ -393,7 +394,7 @@ const removeSpaceWindowInfo = async (space_id, data) => {
     };
     await query.upsert_space_option(space_id, 'window_info', windowInfoOption);
   } catch (e) {
-    console.log(e.message);
+    logger.error(e.message);
     return false;
   }
 };
