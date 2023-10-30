@@ -417,6 +417,10 @@ export const notifyUpdateNavigation = data => {
     }
 };
 
+export const notifyPointer = data => {
+    socketSender(true, types.POINTER, { ...data });
+};
+
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });
 };
