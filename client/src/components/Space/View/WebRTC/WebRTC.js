@@ -76,6 +76,19 @@ const WebRTC = props => {
         }
     }, [selectedMicId]);
 
+    // React.useEffect(()=> {
+    //     if(!isCam && storeAgoraUser && storeAgoraUser[currentUserID]?.uid){
+    //         dispatch(
+    //             updateSpaceAgoraUser({
+    //                 [currentUserID]: {
+    //                     ...agoraUser[storeAgoraUser[currentUserID].uid],
+    //                     videoLabel: null,
+    //                 },
+    //             }))
+    //     }
+
+    // },[isCam])
+
     React.useEffect(async () => {
         try {
             let users = agoraUsers.current ? agoraUsers.current : {};
@@ -307,70 +320,86 @@ const WebRTC = props => {
         }
     }, [isMute]);
 
-    React.useEffect(async()=>{
-        if(!storeAgoraUser) return;
-        let videoLabel;
-        const uid = agoraUid.current;
-        if(isCam){
-        
-                if (localTracks.current?.videoTrack) {
-                    localTracks.current.videoTrack.close();
-                    localTracks.current.videoTrack.stop();
-                    await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
-                }
-
-                const constraints = (window.constraints = {
-                    audio: true,
-                    video: { deviceId: selectedCam.deviceId },
-                });
-                // A method to request media stream object.
-                await navigator.mediaDevices
-                    .getUserMedia(constraints)
-                    .then(function (stream) {
-                        // Get all the available video tracks.
-                        const videoTracks = stream.getVideoTracks();
-                        videoLabel = videoTracks[0].label;
-                        console.log('Using video device: ' + videoTracks[0].label);
-                        // Create a custom video track.
-                        localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                            mediaStreamTrack: videoTracks[0],
-                        });
-
-                        // 처음 선택된 cam device label 정보 초기화
-                        if (!selectedCam.label) {
-                            dispatch(
-                                setSpaceLocalDevice({
-                                    deviceType: 'cam',
-                                    data: { label: videoTracks[0].label },
-                                }),
-                            );
-                        }
-                    })
-                    .catch(function (error) {
-                        console.log(error);
-                    });
-
-                // localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
-                await agoraEngine.current?.publish(localTracks.current.videoTrack);
-                setAgoraUser({
-                    [uid]: {
-                        videoTrack: localTracks.current.videoTrack,
-                        videoLabel: videoLabel,
-                    },
-                });
-
-                // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
-                // videoTrack만 바꿔주고 openCam은 하지 않는다.
-                if (storeAgoraUser[currentUserID]?.videoTrack && storeAgoraUser[currentUserID]?.videoLabel) return;
-                if(!localTracks.current.videoTrack._originMediaStreamTrack) return
-                notifyOpenCam(windowInfo.active_window, {
-                    width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .width,
-                    height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .height,
-                });
+    React.useEffect(()=>{
+        const handleCamera = async() => {
+            if(!storeAgoraUser) return;
+            let videoLabel;
+            const uid = agoraUid.current;
+            if(isCam){
             
+                    if (localTracks.current?.videoTrack) {
+                        localTracks.current.videoTrack.close();
+                        localTracks.current.videoTrack.stop();
+                        await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
+                    }
+    
+                    const constraints = (window.constraints = {
+                        audio: true,
+                        video: { deviceId: selectedCam.deviceId },
+                    });
+                    // A method to request media stream object.
+                    await navigator.mediaDevices
+                        .getUserMedia(constraints)
+                        .then(function (stream) {
+                            // Get all the available video tracks.
+                            const videoTracks = stream.getVideoTracks();
+                            videoLabel = videoTracks[0].label;
+                            console.log('Using video device: ' + videoTracks[0].label);
+                            // Create a custom video track.
+                            localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                                mediaStreamTrack: videoTracks[0],
+                            });
+    
+                            // 처음 선택된 cam device label 정보 초기화
+                            if (!selectedCam.label) {
+                                dispatch(
+                                    setSpaceLocalDevice({
+                                        deviceType: 'cam',
+                                        data: { label: videoTracks[0].label },
+                                    }),
+                                );
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        });
+    
+                    // localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack(videoTrackConfig);
+                    await agoraEngine.current?.publish(localTracks.current.videoTrack);
+                    setAgoraUser({
+                        [uid]: {
+                            videoTrack: localTracks.current.videoTrack,
+                            videoLabel: videoLabel,
+                        },
+                    });
+    
+                    // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
+                    // videoTrack만 바꿔주고 openCam은 하지 않는다.
+                    if (storeAgoraUser[currentUserID]?.videoTrack && storeAgoraUser[currentUserID]?.videoLabel) return;
+                    if(!localTracks.current.videoTrack._originMediaStreamTrack) return
+                    notifyOpenCam(windowInfo.active_window, {
+                        width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                            .width,
+                        height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                            .height,
+                    });
+                
+            } else {
+                // cam이 꺼질때 
+                if(storeAgoraUser[currentUserID]?.uid){
+                    dispatch(
+                        updateSpaceAgoraUser({
+                            [currentUserID]: {
+                                // ...agoraUser[storeAgoraUser[currentUserID].uid],
+                                videoTrack:null,
+                                videoLabel: null,
+                            },
+                        }))
+                }
+            }
         }
+
+        handleCamera()
     },[isCam, selectedCam])
 
     React.useEffect(async () => {

@@ -376,7 +376,7 @@ div:has(.SpaceContainer) {
     gap: 40px;
 
     /* 임시조치 */
-    overflow-x: auto;
+    /* overflow-x: auto; */
 }
 
 .TopBarContainer::-webkit-scrollbar{

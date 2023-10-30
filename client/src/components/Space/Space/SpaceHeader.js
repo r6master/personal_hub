@@ -54,7 +54,7 @@ function SpaceHeader({
     const [isExit, setIsExit] = React.useState(false);
     const [isContentOptions, setIsContentOptions] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
-    const [openTooltip, setOpenTooltip] = React.useState(false);
+   
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
@@ -71,6 +71,8 @@ function SpaceHeader({
         .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
     },[])
 
+
+
     React.useEffect(()=> {
         if(space?.info.privacy_level && privacyLevel.length > 0){
             const spacePrivacyInfo = privacyLevel.find((privacy)=>{
@@ -81,16 +83,10 @@ function SpaceHeader({
         }
     },[space, privacyLevel])
 
-    const handleOpenTooltip = () => {
-        if (!anchorEl) {
-            setOpenTooltip(true);
-        }
-    };
-
     const handleContentOptionsClick = e => {
         setIsContentOptions(!isContentOptions);
         setAnchorEl(e.currentTarget);
-        setOpenTooltip(false);
+
     };
 
     const handleContentOptionsClose = () => {
@@ -352,29 +348,26 @@ function SpaceHeader({
                 <StyledToolTip
                     title="Content"
                     arrow
-                    open={openTooltip}
-                    onOpen={handleOpenTooltip}
-                    onClose={() => setOpenTooltip(false)}
                 >
                     <div className={`${space.controller !== currentUser.data.id ? styles.BtnDisabled : ''} ${styles.ContentOption}`} onClick={e => e.stopPropagation()}>
                         <button
-
                             onClick={e => {
                                 handleContentOptionsClick(e);
                             }}
                         >
                             <OpenFile size={28} color={'#2D3E60'}/>
                         </button>
-                        <OptionDropDown
+          
+                    </div>
+                </StyledToolTip>
+                {isContentOptions ?<OptionDropDown
                             isMoreOptions={isContentOptions}
                             closeMoreOptions={handleContentOptionsClose}
                             childNodes={renderContentOptions()}
                             anchorEl={anchorEl}
                             margin={'12px'}
                             horizontalBoxPosition="left"
-                        />
-                    </div>
-                </StyledToolTip>
+                        /> : null}
                 <StyledToolTip title="Control" arrow>
                     <button
                         className={styles.SpaceButton}
@@ -387,7 +380,7 @@ function SpaceHeader({
             </div>
             <div className={styles.SpaceInfo}>
                     <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
-                    <div className={`Body2`}>Privacy Level : {spacePrivacyLevel}</div>
+                    <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
             </div>
 
             <div className={styles.Attendees}>
@@ -505,7 +498,7 @@ function SpaceHeader({
                         onCloseModal={closeContentModal}
                         />
                 ) : null}
-                
+                     
         </div>
     );
 }

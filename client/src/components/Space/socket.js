@@ -382,7 +382,7 @@ export const notifyOpenCam = (target_window, option) => {
 
 export const notifyCloseContent = (target_window, space_content_id) => {
     if (space_content_id) {
-        socketSender(false, types.CONTENT_CLOSE, { target_window: target_window ? target_window : 0, space_content_id });
+        socketSender(false, types.CONTENT_CLOSE, { target_window, space_content_id });
     }
 };
 

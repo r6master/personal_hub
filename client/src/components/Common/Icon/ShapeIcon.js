@@ -28,17 +28,17 @@ function ShapeIcon(props) {
             <g
                 id="Free-Icons"
                 stroke="none"
-                stroke-width="1"
+                strokeWidth="1"
                 fill="none"
-                fill-rule="evenodd"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                fillRule="evenodd"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             >
                 <g
                     transform="translate(-525.000000, -600.000000)"
                     id="Group"
                     stroke={iconColor}
-                    stroke-width="2"
+                    strokeWidth="2"
                 >
                     <g transform="translate(523.000000, 598.000000)" id="Shape">
                         <path d="M11,8 L18,8 C19.6568542,8 21,9.34314575 21,11 L21,18 C21,19.6568542 19.6568542,21 18,21 L11,21 C9.34314575,21 8,19.6568542 8,18 L8,11 C8,9.34314575 9.34314575,8 11,8 Z"></path>

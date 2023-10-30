@@ -42,6 +42,8 @@ const RenderingViewer = props => {
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
@@ -188,16 +190,17 @@ const RenderingViewer = props => {
                             ? 'ContentTab'
                             : 'ContentTab TabDisabled'
                     }
-                    onClick={() => {
-                        handleClickWindow(content);
-                    }}
+                    // onClick={() => {
+                    // // console.log('ContentTab')
+                    //     // handleClickWindow(content);
+                    // }}
                 >
                     {space.controller === currentUser.id ? (
                         <StyledToolTip title={'Split Option'} arrow>
                             <div
                                 className={`ContentTabButton`}
                                 onMouseDown={e => {
-                                    e.stopPropagation();
+                                    // e.stopPropagation();
                                     handleClickWindow(content);
                                     targetTabButton.current = content.info.id;
                                     setContentTabMenuAnchor(e.currentTarget);
@@ -215,7 +218,8 @@ const RenderingViewer = props => {
                             </div>
                         </StyledToolTip>
                     ) : (
-                        <div style={{ height: '24px' }}></div>
+                        <div></div>
+                        // <div style={{ height: '24px' }}></div>
                     )}
                     {
                         <Popover
@@ -291,17 +295,19 @@ const RenderingViewer = props => {
                         ? 'ContentTab'
                         : 'ContentTab TabDisabled'
                 }
-                onClick={() => {
-                    handleClickWindow(null);
-                }}
+                // onClick={() => {
+                //     handleClickWindow(null);
+                // }}
             >
                 {space.controller === currentUser.id ? (
                     <StyledToolTip title={'Split Option'} arrow>
                         <div
                             className={`ContentTabButton`}
                             onMouseDown={e => {
-                                e.stopPropagation();
-                                notifyWindowActivate(windowIndex)
+                                // e.stopPropagation();
+                                // if (space.controller !== currentUser.id) return;
+                                // notifyWindowActivate(windowIndex)
+                                handleClickWindow(null);
                                 setContentTabMenuAnchor(e.currentTarget);
                             }}
                         >
@@ -401,9 +407,9 @@ const RenderingViewer = props => {
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            onTouchStart={() => {
-                                handleClickWindow(space.contents[i]);
-                            }}
+                            // onTouchStart={() => {
+                            //     handleClickWindow(space.contents[i]);
+                            // }}
                         >
                             {renderTabTitle(space.contents[i])}
                             <ImageViewer
@@ -445,9 +451,7 @@ const RenderingViewer = props => {
                             onClick={e => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            onTouchStart={() => {
-                                handleClickWindow(space.contents[i]);
-                            }}
+
                         >
                             {renderTabTitle(space.contents[i])}
                             <PDFViewer
@@ -491,9 +495,7 @@ const RenderingViewer = props => {
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            onTouchStart={() => {
-                                handleClickWindow(space.contents[i]);
-                            }}
+             
                         >
                             {renderTabTitle(space.contents[i])}
                             <VideoViewer
@@ -535,9 +537,7 @@ const RenderingViewer = props => {
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            onTouchStart={() => {
-                                handleClickWindow(space.contents[i]);
-                            }}
+      
                         >
                             {renderTabTitle(space.contents[i])}
                             <BundleViewer
@@ -575,9 +575,7 @@ const RenderingViewer = props => {
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            onTouchStart={() => {
-                                handleClickWindow(space.contents[i]);
-                            }}
+  
                         >
                             {renderTabTitle(space.contents[i])}
                             <CamViewer
@@ -703,7 +701,9 @@ const RenderingViewer = props => {
             //set active window
             applyActiveWindow(isSplit);
             setTimeout(() => {
-                dispatch(setRearrangeStatus('completed'));
+                if(reArrangeStatus !== 'completed'){
+                    dispatch(setRearrangeStatus('completed'));
+                }
 
                 const leftWindowWidth = screen1Ref.current?.clientWidth;
                 const leftWindowHeight = screen1Ref.current?.clientHeight;
@@ -958,13 +958,11 @@ const RenderingViewer = props => {
                                 id="SelectionScreen1"
                                 className="SelectionScreen"
                                 onClick={() => {
+                                    if (space.controller !== currentUser.id) return;
                                     notifyWindowActivate(0);
                                     handleClickWindow(windowInfo.contents[0]);
                                 }}
-                                onTouchStart={() => {
-                                    // notifyWindowActivate(0);
-                                    handleClickWindow(windowInfo.contents[0]);
-                                }}
+                  
                             >
                                     {emptyTab(0)}
                                 <span className="Title3 EmptyText">
@@ -1006,13 +1004,11 @@ const RenderingViewer = props => {
                             id="SelectionScreen2"
                             className="SelectionScreen"
                             onClick={() => {
+                                if (space.controller !== currentUser.id) return;
                                 notifyWindowActivate(1);
                                 handleClickWindow(windowInfo.contents[1])
                             }}
-                            onTouchStart={() => {
-                                // notifyWindowActivate(1);
-                                handleClickWindow(windowInfo.contents[1])
-                            }}
+      
                         >
                             {emptyTab(1)}
                             <span className="Title3 EmptyText">

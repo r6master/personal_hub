@@ -16,7 +16,6 @@ import {
     setSpaceActivatedContent,
     setScreenLoadingStatus,
     setIsCamera,
-    setSpaceToolBar,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
@@ -46,7 +45,6 @@ const CamViewer = props => {
     const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
-    // const videoTrackRef = React.useRef();
     const localRatio = React.useRef();
     const canvasRef = React.useRef();
     const isControlRef = React.useRef();
@@ -76,22 +74,10 @@ const CamViewer = props => {
         isControlRef.current = isControl;
     }, [isControl]);
 
+    // 분할 중 window가 resize됐을때
     React.useEffect(() => {
         localWindowInfo.current = windowInfo;
     }, [windowInfo]);
-
-    // React.useEffect(() => {
-    //     if (!canvasRef.current) return;
-    //     if (isControl) {
-    //         setToolEvent({ type: types.SHAPE_TOOL }, canvasRef.current);
-    //     } else {
-    //         removeEvents();
-    //     }
-
-    //     return () => {
-    //         removeEvents();
-    //     };
-    // }, [isControl, canvasRef.current]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
@@ -102,7 +88,7 @@ const CamViewer = props => {
         };
     }, [toolbar]);
 
-    // window size 변경이 일어났을떄
+    
     React.useEffect(() => {
         window.addEventListener('resize', handleResize);
         return () => {
@@ -118,7 +104,6 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         if(reArrangeStatus === 'completed'){
-            // fixme: 사이즈 변경이 없어도 active될때 resize가 된다.
             handleResize();
         }
     }, [reArrangeStatus]);
@@ -200,7 +185,11 @@ const CamViewer = props => {
                     fit: 'revert',
                     // mirror: true,
                 });
-                dispatch(setScreenLoadingStatus('completed'));
+
+                if(space.status.is_screen_loading !== 'completed'){
+                    dispatch(setScreenLoadingStatus('completed'));
+                }
+
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
                         console.log('cam detected track-ended');
@@ -357,9 +346,8 @@ const CamViewer = props => {
     };
 
     const handleAddShape = event => {
-        // const agora = storeAgoraUser[content.open_by.id];
-        // const video = document.getElementById('video_' + agora?.videoTrack?._ID);
-                
+        if(!isControl)return
+
         const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
         const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
 
