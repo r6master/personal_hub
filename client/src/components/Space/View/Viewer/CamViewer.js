@@ -395,8 +395,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                isArOn={true}
-                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                // isArOn={true}
+                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}
