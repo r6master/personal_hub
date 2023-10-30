@@ -2020,9 +2020,9 @@ export const setSpaceContentControlZoom = (contentID, zoom) => ({
     },
 });
 
-export const updateSpaceContentPointer = pointer => ({
-    type: types.UPDATE_SPACE_CONTENT_POINTER,
-    payload: pointer,
+export const updateSpaceContentPointer = data => ({
+    type: types.UPDATE_CONTENT_POINTER,
+    payload: data,
 });
 
 export const updateSpaceContentMarkup = markup => ({

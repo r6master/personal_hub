@@ -1942,6 +1942,15 @@ button.PenSizeFrame:nth-last-child {
     z-index: 100;
 }
 
+.PointerViewer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.0); /* 배경 색상 및 투명도 설정 */
+}
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/

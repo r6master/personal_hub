@@ -50,6 +50,7 @@ import {
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import PointerViewer from './PointerViewer';
 
 const ImageViewer = props => {
     const {

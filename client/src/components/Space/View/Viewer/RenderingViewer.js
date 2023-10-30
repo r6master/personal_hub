@@ -24,6 +24,7 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
+import PointerViewer from './PointerViewer';
 
 const RenderingViewer = props => {
     const {
@@ -378,6 +379,7 @@ const RenderingViewer = props => {
         if (!space.contents) return;
         
         const result = [];
+    
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
@@ -938,7 +940,6 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-        
             {/* {(space.contents.length === 0 || ? ( */}
             {(space.contents && windowInfo) ? (
                 <>
@@ -950,7 +951,6 @@ const RenderingViewer = props => {
                      <img alt="temp-screen" className={space.active_content === null ? "EmptyScreen ContentOn" : "EmptyScreen ContentOff"} src="/icon/EmptySpace.png" />
                     {renderContents()}
                 </div>
-
                 <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
                     <div
                         id="Screen1"
@@ -1028,13 +1028,12 @@ const RenderingViewer = props => {
                         </div>
                     </div>
                 </div>
-            
+                <div id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                    <PointerViewer/>
+                </div>
             </>
             ) : (
                 <img  alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
-
-
-               
             )}
         </div>
     );
