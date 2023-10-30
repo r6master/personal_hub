@@ -352,7 +352,6 @@ const CamViewer = props => {
         const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
         const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
 
-        console.log(event);
         if (!newX || !newY) return;
         if (toolbar.type !== types.SHAPE_TOOL) return;
 
@@ -396,8 +395,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                // isArOn={true}
-                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                isArOn={true}
+                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}

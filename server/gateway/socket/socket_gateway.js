@@ -430,7 +430,7 @@ io.on('connection', async (socket) => {
       socket.user_id
     );
 
-    if (results.contents.length > 0 && results.isCam) {
+    if (results?.contents?.length > 0 && results.isCam) {
       await Promise.all(
         results.contents.map((element) => {
           broadcastIncludeRequester(

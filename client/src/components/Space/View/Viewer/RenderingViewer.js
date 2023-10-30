@@ -704,9 +704,9 @@ const RenderingViewer = props => {
             //set active window
             applyActiveWindow(isSplit);
             setTimeout(() => {
-                if(reArrangeStatus !== 'completed'){
+                // if(reArrangeStatus !== 'completed'){
                     dispatch(setRearrangeStatus('completed'));
-                }
+                // }
 
                 const leftWindowWidth = screen1Ref.current?.clientWidth;
                 const leftWindowHeight = screen1Ref.current?.clientHeight;

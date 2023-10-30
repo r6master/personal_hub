@@ -162,14 +162,18 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   const space_option = await query.get_space_option(space_id);
   const window_info = space_option.rows[0]?.data?.windows;
 
+
+ 
   for (let data of content.rows) {
     if(!window_info)break
    
     let windows;
 
-    if(data.space_content_id)isCam = true
+    if(data.space_content_id){
+        isCam = true
+    }
 
-//window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
+//window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리(없으면 target_window = null)
     Object.keys(window_info).forEach((windowContentIndex) => {
       if (
         window_info[windowContentIndex].space_content_id ===
@@ -180,9 +184,12 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
     });
 
     // window상에 스트림 콘텐츠가 열려있는경우 어떤 윈도우를 닫아줄지 window index를 찾는 logic 
-    if(camWindow){ 
+    if(camWindow === undefined || camWindow === null)break
         const nonCamWindow =  camWindow === 0 ? 1 : 0;
         if(Object.keys(window_info).length >=2){
+            if(!window_info[nonCamWindow]?.ratio){
+                return
+            }
             windows = {
               [nonCamWindow]: {
                 ratio: window_info[nonCamWindow].ratio,
@@ -194,9 +201,12 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
               }
             };
         } else {
+            if(!window_info[camWindow]?.ratio){
+                return
+            }
             windows = {
                 [camWindow] : {
-                    ratio: window_info[camWindow].ratio,
+                    ratio: window_info[camWindow]?.ratio,
                     space_content_id: null,
                   }
             }
@@ -222,7 +232,7 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
       };
       await query.upsert_space_option(space_id, 'window_info', windowData);
       break;
-      }
+    //   }
   }
 
   const result = {
