@@ -221,8 +221,27 @@ const query = {
       AND  su.time_entry IS NOT NULL
         AND ((su.time_exit IS NULL AND su.time_disconnect IS NULL)
         OR su.time_entry > su.time_exit)
+      ORDER BY SU.time_entry;
     `,
       [space_id]
+    ),
+
+    get_space_user_enter_order: (space_id, user_id) =>
+    pool.query(
+      `
+      SELECT enter_order
+      FROM (
+          SELECT
+              ROW_NUMBER () OVER (ORDER BY time_entry) AS enter_order,
+              user_id
+          FROM space_users
+          WHERE space_id = $1
+              AND  time_entry IS NOT NULL
+              AND (time_exit IS NULL OR time_entry > time_exit)
+      ) AS INNER_TABLE
+      WHERE INNER_TABLE.user_id = $2
+    `,
+      [space_id, user_id]
     ),
 
   check_user_is_invited: (space_id, user_id) =>
