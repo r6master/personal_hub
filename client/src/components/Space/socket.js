@@ -391,7 +391,7 @@ export const notifyCloseContent = (target_window, space_content_id) => {
 };
 
 export const notifyActivateContent = (target_window, space_content_id) => {
-    if (space_content_id) {
+    if (space_content_id !== undefined) {
         socketSender(true, types.CONTENT_ACTIVATE, { target_window: target_window ? target_window : 0, space_content_id });
     }
 };
