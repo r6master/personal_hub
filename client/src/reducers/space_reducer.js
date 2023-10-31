@@ -47,12 +47,13 @@ import {
     SET_SCREEN_LOADING_STATUS,
     SET_SPACE_LOCAL_DEVICE,
     SET_IS_CAMERA,
+    TOGGLE_AR,
     COMMAND_RESET
 } from '../actions/types';
 
 const INITIAL_STATE = {
     status: {
-        is_screen_loading: false,
+        is_screen_loading: null,
         is_socket_connection: false,
         is_agora_connection: false,
     },
@@ -100,7 +101,7 @@ const INITIAL_STATE = {
         //         //content에 따라 상이
         //         width: integer,
         //         height: integer,
-        //         is_ar: bool
+        //         is_ar_on: bool
         //     }
         //     sub_contents:[],
         //     open_by: {
@@ -1067,6 +1068,27 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
 
+        case TOGGLE_AR: {
+            const {space_content_id, is_ar_on} = payload
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.info.id === space_content_id);
+
+            
+            contents[idx] = {
+                ...contents[idx],
+                option:{
+                    ...contents[idx].option,
+                    is_ar_on}
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+
+ 
 
         default:
             return state;

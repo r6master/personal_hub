@@ -391,6 +391,7 @@ module.exports = (app) => {
                 : null,
             time_last_use: element.time_last_use,
           },
+          option: element.option,
           open_by: {
             id: element.user_id,
             first_name: element.first_name,

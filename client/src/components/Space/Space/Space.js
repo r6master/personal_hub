@@ -33,6 +33,7 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceLocalDevice,
+    setIsCamera,
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -208,7 +209,8 @@ const Space = props => {
                 const spaceWindow = result.space_option.window_info;
                 dispatch(
                     setSpaceActivatedContent(
-                        result.active_content,
+                        // result.active_content,
+                        spaceWindow.contents[spaceWindow.active_window],
                         spaceWindow.active_window,
                     ),
                 );
@@ -549,11 +551,16 @@ const Space = props => {
         // 이미 화면 공유중이면 작동 x
         if(isScreenShare && isOpen === true)return
         setIsScreenShare(isOpen);
+
+        // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
+        if(isOpen){
+            dispatch(setIsCamera(false))
+        }
     };
 
-    const handleStopCam = () => {
-        setIsCam(false);
-    };
+    // const handleStopCam = () => {
+    //     setIsCam(false);
+    // };
 
     return (
         <>

@@ -196,6 +196,16 @@ io.on('connection', async (socket) => {
         data = { target_window: target_window, ...result };
       }
 
+      if (transaction.event === commonTypes.AR_ON_OFF) {
+        const result = await spaceContentProcessor.spaceCamArOnOff(transaction.data);
+        data = { ...result };
+      }
+
+      if (transaction.event === commonTypes.AR_SHOW_HIDE) {
+        const result = await spaceContentProcessor.spaceCamArShowHide(transaction.data);
+        data = { ...result };
+      }
+
       if (transaction.event === commonTypes.SCREEN_SHARE) {
         const result = await spaceContentProcessor.spaceScreenShare(
           transaction.space_id,
@@ -420,7 +430,7 @@ io.on('connection', async (socket) => {
       socket.user_id
     );
 
-    if (results.contents.length > 0 && results.isCam) {
+    if (results?.contents?.length > 0 && results.isCam) {
       await Promise.all(
         results.contents.map((element) => {
           broadcastIncludeRequester(

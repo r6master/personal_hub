@@ -163,6 +163,31 @@ const spaceContentOpen = async (space_id, user_id, data, isLastContent) => {
         logger.error(e.message);
     }
 };
+const spaceCamArOnOff = async (data) => {
+    try {
+        const {space_content_id, is_ar_on} = data;
+        const result = await query.toggle_ar_on(space_content_id, is_ar_on);
+        return {
+            space_content_id,
+            is_ar_on
+        };
+    } catch (e) {
+        console.log(e.message);
+    }
+};
+
+const spaceCamArShowHide = async (data) => {
+    try {
+        const {space_content_id, is_ar_on} = data;
+        const result = await query.toggle_ar_show(data.space_content_id, data.is_ar_show);
+        return {
+            space_content_id,
+            is_ar_on
+        };
+    } catch (e) {
+        console.log(e.message);
+    }
+};
 
 const spaceCamOpen = async (space_id, user_id, data) => {
     const { option } = data;
@@ -581,4 +606,6 @@ module.exports = {
     spaceNoteThreadAdd,
     spaceNoteEdit,
     spaceNoteDelete,
+    spaceCamArOnOff,
+    spaceCamArShowHide
 };

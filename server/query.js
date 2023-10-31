@@ -4144,6 +4144,29 @@ const query = {
       [space_id, user_id, resource_id, option]
     );
   },
+toggle_ar_on: (space_content_id, value) =>
+    pool.query(`UPDATE space_contents
+    SET option = jsonb_set(
+        option::jsonb, 
+        '{is_ar_on}', 
+        $2::jsonb, 
+        true)	
+    WHERE id = $1
+    RETURNING option->>'is_ar_on' as result;
+    `,
+    [space_content_id, value]),
+
+toggle_ar_show: (space_content_id, value) =>
+    pool.query(`UPDATE space_contents
+    SET option = jsonb_set(
+        option::jsonb, 
+        '{is_ar_show}', 
+        $2::jsonb, 
+        true)	
+    WHERE id = $1
+    RETURNING option->>'is_ar_show' as result
+    `,
+    [space_content_id, value]),
 
   add_space_ar_camera: (space_id, user_id, type, option) =>
     pool.query(

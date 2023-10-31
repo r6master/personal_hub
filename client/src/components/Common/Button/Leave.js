@@ -20,7 +20,7 @@ const Mic = props => {
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    padding: '8px 32px',
+                    padding: '8px 12px',
                     height: '48px',
                 }}
                 onMouseEnter={() => setIsHover(true)}
