@@ -389,6 +389,7 @@ export const notifyCloseContent = (target_window, space_content_id) => {
 
 export const notifyActivateContent = (target_window, space_content_id) => {
     if (space_content_id) {
+        target_window = parseInt(target_window, 10);
         socketSender(true, types.CONTENT_ACTIVATE, { target_window: target_window ? target_window : 0, space_content_id });
     }
 };
@@ -415,10 +416,6 @@ export const notifyUpdateNavigation = data => {
         socketSender(true, types.CONTENT_NAVIGATION, { ...data });
         lastNavigationSentTime = Date.now();
     }
-};
-
-export const notifyPointer = data => {
-    socketSender(true, types.POINTER, { ...data });
 };
 
 export const notifyAddMarkup = data => {
@@ -461,6 +458,7 @@ export const notifyAgoraLeft = data => {
 };
 
 export const notifyWindowAdd = (target_window, active_window, windows) => {
+    target_window = parseInt(target_window, 10);
     socketSender(false, types.WINDOW_ADD, { target_window: target_window ? target_window : 0, active_window, windows });
 };
 
