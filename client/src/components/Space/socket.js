@@ -386,12 +386,14 @@ export const notifyOpenCam = (target_window, option) => {
 
 export const notifyCloseContent = (target_window, space_content_id) => {
     if (space_content_id) {
+        target_window = parseInt(target_window, 10);
         socketSender(false, types.CONTENT_CLOSE, { target_window, space_content_id });
     }
 };
 
 export const notifyActivateContent = (target_window, space_content_id) => {
     if (space_content_id !== undefined) {
+        target_window = parseInt(target_window, 10);
         socketSender(true, types.CONTENT_ACTIVATE, { target_window: target_window ? target_window : 0, space_content_id });
     }
 };
@@ -473,6 +475,7 @@ export const notifyWindowActivate = active_window => {
 };
 
 export const notifyWindowSwap = (active_window, windows) => {
+    active_window = parseInt(active_window, 10);
     socketSender(false, types.WINDOW_SWAP, { active_window, windows });
 };
 
