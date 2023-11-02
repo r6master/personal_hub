@@ -67,3 +67,11 @@ export function convertTimestampToLocalString(timestamp) {
 
     return time.toLocaleString();
 }
+
+
+export function extractYearMonth(date) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+
+    return {year, month};
+}

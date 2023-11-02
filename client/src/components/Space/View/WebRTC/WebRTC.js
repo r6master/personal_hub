@@ -28,6 +28,7 @@ const WebRTC = props => {
         isMute,
         isSound,
         onStartScreenShare,
+        screenStream
     } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -343,6 +344,7 @@ const WebRTC = props => {
                         .then(function (stream) {
                             // Get all the available video tracks.
                             const videoTracks = stream.getVideoTracks();
+                            
                             videoLabel = videoTracks[0].label;
                             console.log('Using video device: ' + videoTracks[0].label);
                             // Create a custom video track.
@@ -404,10 +406,8 @@ const WebRTC = props => {
 
     React.useEffect(async () => {
         try {
-            if (isScreenShare) {
+            if (isScreenShare && screenStream) {
                 const uid = agoraUid.current;
-                    const stream = await openScreen();
-
 // FIXME: 
                 if(storeAgoraUser[currentUserID] && storeAgoraUser[currentUserID]?.videoLabel ){
                     dispatch(
@@ -419,13 +419,13 @@ const WebRTC = props => {
                         }))
                 }
 
-                    if (stream) {
+                    if (screenStream) {
                         if (localTracks.current?.videoTrack) {
                             localTracks.current.videoTrack.close();
                             localTracks.current.videoTrack.stop();
                             await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
                         }
-                        var videoTracks = stream.getVideoTracks();
+                        var videoTracks = screenStream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                             mediaStreamTrack: videoTracks[0],
                         });
@@ -448,7 +448,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e);
         }
-    }, [isScreenShare]);
+    }, [isScreenShare, screenStream]);
 
     React.useEffect(async () => {
         const contents = space.contents.filter(
@@ -478,8 +478,9 @@ const WebRTC = props => {
     const openScreen = async () => {
         try {
             return await navigator.mediaDevices.getDisplayMedia({ video: true });
-        } catch (e) {
-            console.log('(ERROR)' + e.message);
+        } catch (error) {
+            console.error('Error accessing screen:', error);
+            return null;
         }
     };
 

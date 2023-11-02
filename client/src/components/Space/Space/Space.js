@@ -66,6 +66,7 @@ const Space = props => {
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
+    const [screenStream, setScreenStream] = React.useState(null);
   
 
     const [notificationStatus, setNotificationStatus] = React.useState({
@@ -547,14 +548,26 @@ const Space = props => {
         }
     };
 
-    const handleStartScreenShare = isOpen => {
+    const handleStartScreenShare = async(isOpen) => {
         // 이미 화면 공유중이면 작동 x
         if(isScreenShare && isOpen === true)return
         setIsScreenShare(isOpen);
 
-        // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
         if(isOpen){
+            //화면공유창 열기
+            const stream = await openScreen();
+            setScreenStream(stream);
+            // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
             dispatch(setIsCamera(false))
+        }
+    };
+
+    const openScreen = async () => {
+        try {
+            return await navigator.mediaDevices.getDisplayMedia({ video: true });
+        } catch (error) {
+            console.error('Error accessing screen:', error);
+            return null;
         }
     };
 
@@ -636,6 +649,7 @@ const Space = props => {
                                 isMute={isMute}
                                 isSound={isSound}
                                 onStartScreenShare={handleStartScreenShare}
+                                screenStream={screenStream}
                             />
                         )}
                         {renderRightSideToolList()}
