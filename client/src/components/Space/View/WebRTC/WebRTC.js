@@ -344,6 +344,7 @@ const WebRTC = props => {
                         .then(function (stream) {
                             // Get all the available video tracks.
                             const videoTracks = stream.getVideoTracks();
+                            
                             videoLabel = videoTracks[0].label;
                             console.log('Using video device: ' + videoTracks[0].label);
                             // Create a custom video track.

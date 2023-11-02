@@ -18,6 +18,10 @@ export const formatDiskSize = (number, decimalPoint) => {
     return (number / si[i].value).toFixed(decimalPoint).replace(rx, '$1') + si[i].symbol;
 };
 
+export const formatDiskSizeFromMB = (number, decimalPoint) => {
+    return formatDiskSize(number * 1000000, decimalPoint);
+};
+
 export const formatNumber = (number, decimalPoint) => {
     // parameter 로 넘어온 숫자를 포맷해주는 로직
     // 예) 1,500 -> 1.5K
@@ -39,3 +43,43 @@ export const formatNumber = (number, decimalPoint) => {
     }
     return (number / si[i].value).toFixed(decimalPoint).replace(rx, '$1') + si[i].symbol;
 };
+
+export const calculateRatioMaxed100 = (number1, number2, decimalPoint, isNotPercent) => {
+    // calculate ratio of two numbers, if the ratio is greater than 100% than return 100%
+    // also display decimal point as parameter
+    if(number1 === 0 || number2 === 0) {
+        return 0;
+    }
+    let ratio;
+    if(isNotPercent) {
+        ratio = (number1 / number2);
+
+        if (ratio > 1) {
+            ratio = 1;
+        }
+    } else {
+        ratio = (number1 / number2) * 100;
+
+        if (ratio > 100) {
+            ratio = 100;
+        }
+    }
+
+    return ratio.toFixed(decimalPoint);
+}
+
+export const calculateRatio = (number1, number2, decimalPoint, isNotPercent) => {
+    // calculate ratio of two numbers, if the ratio is greater than 100% than return 100%
+    // also display decimal point as parameter
+    if(number1 === 0 || number2 === 0) {
+        return 0;
+    }
+    let ratio;
+    if(isNotPercent) {
+        ratio = (number1 / number2);
+    } else {
+        ratio = (number1 / number2) * 100;
+    }
+
+    return ratio.toFixed(decimalPoint);
+}

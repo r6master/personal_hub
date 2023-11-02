@@ -1077,21 +1077,6 @@ export const changeTaskAttachTitle = ({ taskSequence, stepSequence, uid, title }
     },
 });
 
-export const fetchPersonalUsageChartData = (user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_REQUEST, payload: true });
-
-    const request = await axios.get(
-        `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
-        await checkTokenExpire(),
-    );
-    const { is_success, chart_type, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_SUCCESS, payload: chart_type });
-    } else {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_FAIL, payload: message });
-    }
-};
-
 export const fetchPersonalUsageData = (user_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload: true });
 
@@ -1099,40 +1084,24 @@ export const fetchPersonalUsageData = (user_id, year, month) => async dispatch =
         `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
         await checkTokenExpire(),
     );
-    const { is_success, bar_type, chart_type, message } = request.data;
+    const { is_success, result, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload: result });
     } else {
         dispatch({ type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message });
     }
 };
-
-export const fetchCompanyUsageChartData = (company_id, user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_REQUEST, payload: true });
-
-    const request = await axios.get(
-        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
-        await checkTokenExpire(),
-    );
-    //returned data from Usage API
-    const { is_success, chart_type, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_SUCCESS, payload: chart_type });
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_FAIL, payload: message });
-    }
-};
-export const fetchCompanyUsageData = (company_id, user_id, year, month) => async dispatch => {
+export const fetchCompanyUsageData = (company_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_USAGE_REQUEST, payload: true });
 
     const request = await axios.get(
-        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        `/api/company_usage?company_id=${company_id}&year=${year}&month=${month}`,
         await checkTokenExpire(),
     );
     //returned data from Usage API
-    const { is_success, bar_type, chart_type, message } = request.data;
+    const { is_success, result, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+        dispatch({ type: types.FETCH_COMPANY_USAGE_SUCCESS, payload: result });
     } else {
         dispatch({ type: types.FETCH_COMPANY_USAGE_FAIL, payload: message });
     }

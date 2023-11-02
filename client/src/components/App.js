@@ -27,7 +27,7 @@ const GroupManagement = React.lazy(() =>
 );
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
-const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
+const PersonalUsage = React.lazy(() => import('./SettingPage/Organization/Usage/PersonalUsage'));
 const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
@@ -291,7 +291,7 @@ const App = () => {
                             <Route
                                 path="/profile/usage"
                                 render={props => (
-                                    <ProfileUsage
+                                    <PersonalUsage
                                         setIsRefresh={setIsRefresh}
                                         isRefresh={isRefresh}
                                     />

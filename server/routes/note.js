@@ -147,14 +147,9 @@ module.exports = (app) => {
             const { id } = req.user;
             const { notes } = req.body;
 
-            let noteStr = "";
-            for (let key in notes) {
-                noteStr += `'${notes[key]}'`;
-                if (parseInt(key) !== notes.length - 1) noteStr += ",";
-            }
-            await query.insert_note_read(noteStr, id);
+            await query.insert_note_read(notes, id);
 
-            logger.info(`note read: ${notes}`);
+            logger.info(`user(${id}) read note`);
             return res.status(201).send({
                 is_success: true,
                 message: "notes read",
