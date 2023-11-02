@@ -1,13 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.95.1';
+const version = '3.6.11';
 const note = `
-As of 10182023
+As of 11022023
 
 Enhancements / Features
--음성메모 기능 추가
--헤더 디자인 변경
--웹 캠 기능 추가
--privacy level 기능 추가
+-그룹 버그 픽스
 `
 export const getVersion = () => {
     return version;
