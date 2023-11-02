@@ -44,6 +44,8 @@ module.exports = (app) => {
       privacy_level = apiFilter.validateFilter(privacy_level);
       sort_key = apiFilter.validateSortKey('content', sort_key);
       sort_order = apiFilter.validateSortOrder(sort_order);
+      page = apiFilter.validatePositiveNumber(page);
+      limit = apiFilter.validatePositiveNumber(limit);
 
       //1. get space list
       total_count = await query.get_space_count({
