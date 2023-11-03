@@ -38,6 +38,25 @@ let is_rest_mode = false;
 let navigationTimer = null;
 const SOCKET_PREVENT_INTERVAL = 50;
 
+const transactionLogger = (transaction) => {
+    let sender = 'unknown';
+    let event = 'unknown';
+    let spaceID = 'unknown';
+    if (transaction.sender_id) {
+        sender = transaction.sender_id;
+    }
+
+    if(transaction.event) {
+        event = transaction.event;
+    }
+
+    if(transaction.space_id) {
+        spaceID = transaction.space_id;
+    }
+
+    console.log(`receive socket from ${sender}: space(${spaceID}) for ${transaction.event}`)
+}
+
 export const subscribeHubSocket = (
     dispatch,
     handleOpenCloseSpaceMessage,
@@ -75,6 +94,8 @@ export const subscribeHubSocket = (
 
     socket.on('zinno_event', async transaction => {
         try {
+            transactionLogger(transaction);
+
             if (transaction.event === types.SPACE_JOIN) {
                 const users = transaction.data;
                 if (users.controller) {

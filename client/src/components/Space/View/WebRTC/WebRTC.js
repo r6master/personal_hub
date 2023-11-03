@@ -209,8 +209,9 @@ const WebRTC = props => {
                         agoraUser[key].audioTrack.stop();
                     }
                 console.log('user left agora space!');
+
                 await agoraEngine.current.leave();
-                agoraEngine.stopProxyServer();
+                agoraEngine.current.stopProxyServer();
                 notifyAgoraLeft();
             }
         } catch (e) {
