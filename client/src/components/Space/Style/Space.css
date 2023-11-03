@@ -3822,3 +3822,7 @@ height: 28px;
     width: 12px;
     height: 12px;
 }
+
+.PointerViewer{
+    z-index: 1;
+}

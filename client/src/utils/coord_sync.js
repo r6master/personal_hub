@@ -180,28 +180,29 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
             }
         } else {
             if (isImage) {
-                let transform = '';
-
+     
                 if (renderingSize.width > screenSize.width) {
                     canvas.style.left = '0px';
-
-                    canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                    canvas.style.marginLeft = ""
+ 
                 } else {
                     canvas.style.left = '50%';
 
-                    transform += 'translateX(-50%)';
+                    canvas.style.marginLeft = `-${canvas.clientWidth/2}px`
+    
                 }
 
                 if (renderingSize.height > screenSize.height) {
                     canvas.style.top = '0px';
-
-                    canvas.style.transform = canvas.style.transform + ' translateY(0%)';
+                    canvas.style.marginTop = ""
+ 
                 } else {
                     canvas.style.top = '50%';
 
-                    transform += 'translateY(-50%)';
+                    canvas.style.marginTop = `-${canvas.clientHeight/2}px`
+
                 }
-                canvas.style.transform = transform;
+         
             } else {
                 canvas.style.left = '0px';
                 canvas.style.transform = 'translateX(0%)';

@@ -51,6 +51,8 @@ import {
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import PointerViewer from './PointerViewer';
+import { debounce } from 'lodash';
+
 
 const ImageViewer = props => {
     const {
@@ -109,6 +111,61 @@ const ImageViewer = props => {
 
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
+    const debouncedCanvasTranslate = debounce(()=> {
+        console.log('debounced')
+        updateLayout();
+    },300)
+
+    const updateLayout = () => {
+        try {
+            console.log(`content resize: ${content.info.title}`);
+            let canvasDOM = document.getElementById('image-' + content.info.id);
+            let screenSize;
+            // if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+
+
+            const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+            if (windowIndex < 0) return;
+
+            const renderingViewer = document.querySelector(`.RenderingViewer`);
+            const widthAdjustment = windowIndex === 0 ? 0 : 30;
+            screenSize = {
+                width:
+                    renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+                height: renderingViewer.clientHeight - 44,
+            };
+
+            const width = originImage.current.width * localZoom.current;
+            const height = originImage.current.height * localZoom.current;
+            const renderingSize = { height, width };
+
+            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            let transform = '';
+            if (screenSize.width <= renderingSize.width) {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+            } else {
+                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
+                transform += 'translateX(-50%) ';
+            }
+            if (screenSize.height <= renderingSize.height) {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+            } else {
+                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
+                transform += 'translateY(-50%)';
+            }
+
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
+
+            //update fabric size and translate
+            updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
+
+        } catch (error) {
+            console.log(error.message);
+        }
+    };
+
+
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
@@ -118,6 +175,14 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, [content?.info.id]);
+
+    React.useEffect(() => {
+       window.addEventListener('resize',debouncedCanvasTranslate)
+
+       return()=> {
+        window.removeEventListener('resize',debouncedCanvasTranslate)
+       }
+    }, []);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -427,6 +492,10 @@ const ImageViewer = props => {
                     image.set('evented', false);
                     image.set('erasable', false);
                     image.set('temporary', false);
+
+                    //element에 original size dataset 추가 
+                    div.dataset.originalWidth = image.width;
+                    div.dataset.originalHeight = image.height;
 
                     //calcuate zoom ratio
                     let screenSize;
@@ -1684,8 +1753,12 @@ const ImageViewer = props => {
                                     />
                                 </div>
                             )}
+                                       {/* <div id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                    <PointerViewer viewerElement={imageRef.current} contentId={content.info.id}/>
+                </div> */}
                     </div>
                     {isLoading && <PageLoading />}
+         
                 </>
             )}
         </>

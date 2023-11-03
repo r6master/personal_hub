@@ -2,24 +2,36 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { fabric } from 'fabric';
 
-const PointerViewer = props => {
+const PointerViewer = ({ contentId}) => {
     const pointers = useSelector(state => state.pointer);
     const activeContent = useSelector(state => state.space.active_content);
+    const windowInfo = useSelector(state => state.space.space_option.window_info.ratio);
+    // const activeContent = useSelector(state => state.space.active_content);
     const canvasRef = React.useRef(null);
+    const contentTabHeight = 44
 
     React.useEffect(() => {
-        initCanvas();
+      
+            initCanvas();
+        
     }, []);
+    // React.useEffect(() => {
+    //     if(viewerElement){
+    //         initCanvas();
+    //     }
+    // }, [viewerElement]);
 
     React.useEffect(()=>{
         renderPointer(pointers[activeContent]);
     }, [pointers, activeContent]);
 
     const initCanvas = () => {
-        //initialize canvas and save it to canvsRef
+        //initialize canvas and save it to canvasRef
         const canvas = new fabric.Canvas(canvasRef.current, {
             width: document.getElementsByClassName("RenderingViewer")[0].clientWidth,
             height: document.getElementsByClassName("RenderingViewer")[0].clientHeight,
+            // width: viewerElement?.clientWidth,
+            // height: viewerElement?.clientHeight,
             selection: false, // 사용자가 객체를 선택할 수 없게 만듭니다.
             skipTargetFind: true, // 마우스 이벤트를 무시합니다.
             });
@@ -32,6 +44,7 @@ const PointerViewer = props => {
     const renderPointer = (userPointers) => {
         try {
             if (!userPointers) return;
+            const contentElement = document.getElementById(`image-${activeContent}`)
             const userIDs = Object.keys(userPointers);
             if(userIDs.length === 0) return;
 
@@ -45,8 +58,12 @@ const PointerViewer = props => {
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
                 let x, y;
-                x = pointerInfo.coordinates[0] * canvas.width;
-                y = pointerInfo.coordinates[1] * canvas.height;
+                x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) );
+                // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) + (contentElement.clientWidth - document.getElementsByClassName("RenderingViewer")[0].clientWidth));
+                // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth)+ contentElement.offsetLeft);
+                y = ((pointerInfo.coordinates[1] * contentElement.clientHeight)+ contentElement.offsetTop) + contentTabHeight;
+                // x = pointerInfo.coordinates[0] * canvas.width;
+                // y = pointerInfo.coordinates[1] * canvas.height;
 
                 console.log(`POINTER: ${pointerInfo.coordinates[0]},${pointerInfo.coordinates[1]}->${x}, ${y}`)
 
@@ -74,6 +91,8 @@ const PointerViewer = props => {
             console.log(error);
         }
     }
+
+
 
     return (
     <canvas 
