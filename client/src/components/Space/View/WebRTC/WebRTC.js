@@ -350,6 +350,7 @@ const WebRTC = props => {
                             // Create a custom video track.
                             localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                                 mediaStreamTrack: videoTracks[0],
+                                optimizationMode: 'detail'
                             });
     
                             // 처음 선택된 cam device label 정보 초기화
@@ -428,6 +429,7 @@ const WebRTC = props => {
                         var videoTracks = screenStream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                             mediaStreamTrack: videoTracks[0],
+                            optimizationMode: 'detail'
                         });
                         await agoraEngine.current?.publish(localTracks.current.videoTrack);
                         setAgoraUser({

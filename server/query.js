@@ -275,7 +275,7 @@ const query = {
                     WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
                         SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
                         FROM groups AS GR
-                        WHERE GR.parent_id IS NULL
+                        ${attribute ? `WHERE GR.id = '${attribute}'` : ''}
                     
                         UNION ALL
                         
@@ -285,8 +285,7 @@ const query = {
                     )
                     SELECT * FROM nodes_cte AS PT
                 ) AS PT
-                    ON PT.id = SG.group_id
-                ${attribute ? `WHERE group_id = '${attribute}'` : ''}
+                    ON PT.id = SG.group_id               
             ) AS INNER_TABLE
             GROUP BY space_id
         ) AS PL
@@ -1929,67 +1928,46 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `SELECT
-            id, name, parent_id, max(level)
-        FROM (
-            SELECT 
-                id, name, parent_id, max(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                    
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
+    `  
+    SELECT id, name, parent_id, level, path
+    FROM (      
+    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+            FROM user_group AS UG
+            JOIN groups AS GR
+                ON GR.id = UG.group_id
+            WHERE UG.user_id = $1
             
-            UNION
+            UNION ALL
             
-            SELECT 
-                id, name, parent_id, min(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                    
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on fd.parent_id = d.id --case2. 조직도 모든 상위 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
-        ) AS OUTER_TABLE
-        GROUP BY id, name, parent_id
-        ORDER BY name
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, (GR.name::TEXT || ' | ' || ND.path) 
+            FROM nodes_cte AS ND, groups AS GR
+            JOIN user_group AS SUG
+                ON SUG.group_id = GR.id
+            WHERE GR.parent_id = ND.id AND SUG.user_id = $1
+    )
+    SELECT * FROM nodes_cte AS PT
+    ) AS INNER_TABLE
+    
+    UNION
+    
+    SELECT id, name, parent_id, level, path
+    FROM (
+    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+            FROM user_group AS UG
+            JOIN groups AS GR
+                ON GR.id = UG.group_id
+            WHERE UG.user_id = $1
+            
+            UNION ALL
+            
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, (GR.name::TEXT) AS path 
+            FROM nodes_cte AS ND, groups AS GR
+            WHERE ND.parent_id = GR.id
+    )
+    SELECT * FROM nodes_cte AS PT
+    ) AS INNER_TABLE    
     `,
       [user_id]
     );
