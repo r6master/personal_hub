@@ -4,6 +4,7 @@ import { fabric } from 'fabric';
 
 const PointerViewer = ({ contentId}) => {
     const pointers = useSelector(state => state.pointer);
+    const contents = useSelector(state => state.space.contents)
     const activeContent = useSelector(state => state.space.active_content);
     const windowInfo = useSelector(state => state.space.space_option.window_info.ratio);
     // const activeContent = useSelector(state => state.space.active_content);
@@ -45,6 +46,7 @@ const PointerViewer = ({ contentId}) => {
         try {
             if (!userPointers) return;
             const contentElement = document.getElementById(`image-${activeContent}`)
+            const viewerElement = document.getElementById(`imageViewer_${activeContent}`)
             const userIDs = Object.keys(userPointers);
             if(userIDs.length === 0) return;
 
@@ -58,10 +60,13 @@ const PointerViewer = ({ contentId}) => {
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
                 let x, y;
-                x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) );
+                x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) - (contents[0].control?.sync_ratio.left * contentElement.clientWidth));
+                y = ((pointerInfo.coordinates[1] * contentElement.clientHeight) - viewerElement.scrollTop + contentTabHeight);
+                // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) - viewerElement.scrollLeft);
+                // y = ((pointerInfo.coordinates[1] * contentElement.clientHeight) - viewerElement.scrollTop + contentTabHeight);
                 // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) + (contentElement.clientWidth - document.getElementsByClassName("RenderingViewer")[0].clientWidth));
                 // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth)+ contentElement.offsetLeft);
-                y = ((pointerInfo.coordinates[1] * contentElement.clientHeight)+ contentElement.offsetTop) + contentTabHeight;
+                // y = ((pointerInfo.coordinates[1] * contentElement.clientHeight)+ contentElement.offsetTop) + contentTabHeight;
                 // x = pointerInfo.coordinates[0] * canvas.width;
                 // y = pointerInfo.coordinates[1] * canvas.height;
 
