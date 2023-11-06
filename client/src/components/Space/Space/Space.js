@@ -81,6 +81,14 @@ const Space = props => {
     const isQuickCapturing = React.useRef(null);
 
     React.useEffect(() => {
+        // Clean up the socket when the component is unmounted or the space is closed
+        return () => {
+            handleExitSpace();
+        };
+    }, []);
+    
+
+    React.useEffect(() => {
         if (!space.info.id) initSpaceInfo(props.space_id);
         return () => {
             dispatch(resetSpace());
@@ -265,7 +273,7 @@ const Space = props => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('unexpected space exit detected');
         }
-        handleExitSpace();
+        // handleExitSpace();
     };
 
 
@@ -319,6 +327,10 @@ const Space = props => {
         }
     };
 
+    const handleMoveToLobby = () => {
+        history.push(mainMenus[0].url);
+    }
+
     const handleExitSpace = async () => {
         const request = await axios.put(
             `/api/space_exit`,
@@ -329,10 +341,11 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
+            console.log('exited from space');
             setIsComponentReset(true);
             nofityExitSpace(space.info.id, currentUser.data.id);
             dispatch(resetSpaceActivatedContent());
-            history.push(mainMenus[0].url);
+            
         }
     };
 
@@ -360,8 +373,9 @@ const Space = props => {
         const { is_success, result } = request.data;
         if (is_success) {
             nofityCloseSpace();
-            handleClearSpace();
         }
+
+        handleClearSpace();
     };
 
     const renderFollowButton = () => {
@@ -571,10 +585,6 @@ const Space = props => {
         }
     };
 
-    // const handleStopCam = () => {
-    //     setIsCam(false);
-    // };
-
     return (
         <>
             {space && space.info.id && (
@@ -582,7 +592,7 @@ const Space = props => {
                     <SpaceHeader
                         onClickSpeakerButton={setIsSound}
                         onClickMicButton={setIsMute}
-                        onExitSpace={handleExitSpace}
+                        onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}

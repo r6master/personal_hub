@@ -507,5 +507,7 @@ export const notifyWindowSwap = (active_window, windows) => {
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();
+
+        console.log('zinnoSPACE socket disconnected');
     }
 };
