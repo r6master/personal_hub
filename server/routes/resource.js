@@ -11,8 +11,7 @@ const keys = require("../../config/keys");
 const mv = require("mv");
 const multer = require("multer");
 const formidable = require("formidable");
-// Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
-// 기본으로 1MB 파일 사이즈 limit
+
 const { AUTHENTICATE } = require("../services/authentication");
 const { type } = require("os");
 const content = require("../utils/content_helper");
