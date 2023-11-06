@@ -69,6 +69,9 @@ const WebRTC = props => {
 
     React.useEffect(() => {
         async function fetchData() {
+            await initWebRTC();
+            await joinWebRTC();
+
             const devicesList = await getDevicesList();
 
             dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
@@ -81,7 +84,7 @@ const WebRTC = props => {
         }
     }, []);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         if (localTracks.current.audioTrack && selectedMicId) {
             localTracks.current.audioTrack.setDevice(selectedMicId);
         }
@@ -100,7 +103,7 @@ const WebRTC = props => {
 
     // },[isCam])
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         try {
             let users = agoraUsers.current ? agoraUsers.current : {};
             let key = Object.keys(agoraUser)[0];
@@ -195,73 +198,6 @@ const WebRTC = props => {
             }
         }
     }, [storeAgoraUser, agoraUser]);
-
-    React.useEffect(async () => {
-        await initWebRTC();
-        await joinWebRTC();
-    }, []);
-
-    React.useEffect(async () => {
-        // try {
-        //     if (isComponentReset) {
-        //         if (localTracks.current.audioTrack) {
-        //             localTracks.current.audioTrack.stop();
-        //             localTracks.current.audioTrack.close();
-        //         }
-
-        //         if (localTracks.current.videoTrack) {
-        //             localTracks.current.videoTrack.stop();
-        //             localTracks.current.videoTrack.close();
-        //         }
-
-        //         if (agoraUser && Object.keys(agoraUser).length > 0)
-        //             for (let key of Object.keys(agoraUser)) {
-        //                 if (!agoraUser[key].audioTrack) continue;
-        //                 agoraUser[key].audioTrack.stop();
-        //             }
-        //         console.log('user left agora space!');
-
-        //         await agoraEngine.current.leave();
-        //         if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
-        //             agoraEngine.current.stopProxyServer();
-        //         }
-        //         notifyAgoraLeft();
-        //     }
-        // } catch (e) {
-        //     console.log(e);
-        // }
-    }, [isComponentReset]);
-
-    React.useEffect(async () => {
-        // try {
-        //     console.log(`HISTORY user left agora space!! : ${history.action}`);
-        //     return history.listen(async location => {
-        //         if (history.action === 'PUSH' || history.action === 'POP') {
-        //             socketDisconnect();
-
-        //             if (localTracks.current.audioTrack) {
-        //                 localTracks.current.audioTrack.stop();
-        //             }
-
-        //             if (agoraUser) {
-        //                 for (let key of Object.keys(agoraUser)) {
-        //                     if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
-        //                 }
-        //             }
-        //             console.log('user left agora space!!');
-        //             await agoraEngine.current.leave();
-
-        //             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
-        //                 agoraEngine.current.stopProxyServer();
-        //             }
-
-        //             notifyAgoraLeft();
-        //         }
-        //     });
-        // } catch (e) {
-        //     console.log(e);
-        // }
-    }, [history]);
 
     //make a function that handles agora leave and stop streaming and release devices
     const handleLeave = () => {
