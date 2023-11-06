@@ -231,6 +231,7 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         try {
+            console.log(`HISTORY camviewer, ${history.action}`);
             return history.listen(location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
                     const agora = storeAgoraUser[content.open_by.id];

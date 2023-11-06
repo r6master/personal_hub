@@ -52,23 +52,33 @@ const WebRTC = props => {
     const [trackHistory, setTrackHistory] = React.useState({});
 
     const videoTrackConfig = {
-        encoderConfig: {
-            width: 1280,
-            // Specify a value range and an ideal value
-            height: { ideal: 720, min: 600, max: 750 },
-            frameRate: 15,
-            bitrateMin: 910,
-            bitrateMax: 1130,
-        },
-        facingMode: 'environment',
+        width: { ideal: 960, min: 640, max: 1280 },
+        // Specify a value range and an ideal value
+        height: { ideal: 540, min: 360, max: 720 },
+        frameRate: 20,
+        bitrateMin: 400,
+        bitrateMax: 3000,
         optimizationMode: 'detail',
     };
 
-    React.useEffect(async () => {
-        const devicesList = await getDevicesList();
+    const audioTrackConfig = {
+        AEC: true,  // Enable acoustic echo cancellation, which is enabled by default.
+        AGC: true,  // Enable automatic gain control, which is enabled by default.
+        ANS: true,  // Enable automatic noise suppression, which is enabled by default.
+    };
 
-        dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
-        dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
+    React.useEffect(() => {
+        async function fetchData() {
+            const devicesList = await getDevicesList();
+
+            dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
+            dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
+        }
+        fetchData();
+        
+        return () => {
+            handleLeave();
+        }
     }, []);
 
     React.useEffect(async () => {
@@ -192,62 +202,95 @@ const WebRTC = props => {
     }, []);
 
     React.useEffect(async () => {
-        try {
-            if (isComponentReset) {
-                if (localTracks.current.audioTrack) {
-                    localTracks.current.audioTrack.stop();
-                }
+        // try {
+        //     if (isComponentReset) {
+        //         if (localTracks.current.audioTrack) {
+        //             localTracks.current.audioTrack.stop();
+        //             localTracks.current.audioTrack.close();
+        //         }
 
-                if (localTracks.current.videoTrack) {
-                    localTracks.current.videoTrack.stop();
-                    localTracks.current.videoTrack.close();
-                }
+        //         if (localTracks.current.videoTrack) {
+        //             localTracks.current.videoTrack.stop();
+        //             localTracks.current.videoTrack.close();
+        //         }
 
-                if (agoraUser && Object.keys(agoraUser).length > 0)
-                    for (let key of Object.keys(agoraUser)) {
-                        if (!agoraUser[key].audioTrack) continue;
-                        agoraUser[key].audioTrack.stop();
-                    }
-                console.log('user left agora space!');
+        //         if (agoraUser && Object.keys(agoraUser).length > 0)
+        //             for (let key of Object.keys(agoraUser)) {
+        //                 if (!agoraUser[key].audioTrack) continue;
+        //                 agoraUser[key].audioTrack.stop();
+        //             }
+        //         console.log('user left agora space!');
 
-                await agoraEngine.current.leave();
-                agoraEngine.current.stopProxyServer();
-                notifyAgoraLeft();
-            }
-        } catch (e) {
-            console.log(e);
-        }
+        //         await agoraEngine.current.leave();
+        //         if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
+        //             agoraEngine.current.stopProxyServer();
+        //         }
+        //         notifyAgoraLeft();
+        //     }
+        // } catch (e) {
+        //     console.log(e);
+        // }
     }, [isComponentReset]);
 
     React.useEffect(async () => {
-        try {
-            return history.listen(async location => {
-                if (history.action === 'PUSH' || history.action === 'POP') {
-                    socketDisconnect();
+        // try {
+        //     console.log(`HISTORY user left agora space!! : ${history.action}`);
+        //     return history.listen(async location => {
+        //         if (history.action === 'PUSH' || history.action === 'POP') {
+        //             socketDisconnect();
 
-                    if (localTracks.current.audioTrack) {
-                        localTracks.current.audioTrack.stop();
-                    }
+        //             if (localTracks.current.audioTrack) {
+        //                 localTracks.current.audioTrack.stop();
+        //             }
 
-                    if (agoraUser) {
-                        for (let key of Object.keys(agoraUser)) {
-                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
-                        }
-                    }
-                    console.log('user left agora space!!');
-                    await agoraEngine.current.leave();
+        //             if (agoraUser) {
+        //                 for (let key of Object.keys(agoraUser)) {
+        //                     if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
+        //                 }
+        //             }
+        //             console.log('user left agora space!!');
+        //             await agoraEngine.current.leave();
 
-                    if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
-                        agoraEngine.current.stopProxyServer();
-                    }
+        //             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
+        //                 agoraEngine.current.stopProxyServer();
+        //             }
 
-                    notifyAgoraLeft();
-                }
-            });
-        } catch (e) {
-            console.log(e);
-        }
+        //             notifyAgoraLeft();
+        //         }
+        //     });
+        // } catch (e) {
+        //     console.log(e);
+        // }
     }, [history]);
+
+    //make a function that handles agora leave and stop streaming and release devices
+    const handleLeave = () => {
+        //로컬 트랙 정리
+        if (localTracks.current.audioTrack) {
+            localTracks.current.audioTrack.stop();
+            localTracks.current.audioTrack.close();
+        }
+
+        if (localTracks.current.videoTrack) {
+            localTracks.current.videoTrack.stop();
+            localTracks.current.videoTrack.close();
+        }
+
+        //아고라 정리
+        if (agoraUser) {
+            for (let key of Object.keys(agoraUser)) {
+                if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
+            }
+        }
+        agoraEngine.current.leave();
+
+        if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
+            agoraEngine.current.stopProxyServer();
+        }
+
+        console.log('streaming and agora leave completed');
+        notifyAgoraLeft();
+    };
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
         const devicesList = await getDevicesList('mic');
@@ -291,9 +334,7 @@ const WebRTC = props => {
         if (localTracks.current.audioTrack) {
             localTracks.current.audioTrack.stop();
         }
-        localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack({
-            optimizationMode: 'detail',
-        });
+        localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack(audioTrackConfig);
     };
 
     React.useEffect(async () => {
@@ -351,7 +392,7 @@ const WebRTC = props => {
                             // Create a custom video track.
                             localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                                 mediaStreamTrack: videoTracks[0],
-                                optimizationMode: 'detail'
+                                ...videoTrackConfig
                             });
     
                             // 처음 선택된 cam device label 정보 초기화
@@ -430,7 +471,7 @@ const WebRTC = props => {
                         var videoTracks = screenStream.getVideoTracks();
                         localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
                             mediaStreamTrack: videoTracks[0],
-                            optimizationMode: 'detail'
+                            ...videoTrackConfig
                         });
                         await agoraEngine.current?.publish(localTracks.current.videoTrack);
                         setAgoraUser({

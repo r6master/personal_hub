@@ -31,6 +31,7 @@ const ResourceView = () => {
 
     const resourceAccessibility = useCallback(
         async resource_id => {
+            console.log(`HISTORY resourceAccessibility, ${history.action}`);
             const request = await axios.get(
                 `/api/resource_accessiblity?id=${resource_id}`,
                 await checkTokenExpire(),
@@ -55,6 +56,7 @@ const ResourceView = () => {
     );
 
     const resourcePdf = useCallback(async () => {
+        console.log(`HISTORY ResourceView, ${history.action}`);
         const request = await axios.get(`/api/resource_pdf?id=${id}`, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
