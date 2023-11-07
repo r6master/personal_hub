@@ -38,34 +38,15 @@ let is_rest_mode = false;
 let navigationTimer = null;
 const SOCKET_PREVENT_INTERVAL = 50;
 
-const transactionLogger = (transaction) => {
-    let sender = 'unknown';
-    let event = 'unknown';
-    let spaceID = 'unknown';
-    if (transaction.sender_id) {
-        sender = transaction.sender_id;
-    }
-
-    if(transaction.event) {
-        event = transaction.event;
-    }
-
-    if(transaction.space_id) {
-        spaceID = transaction.space_id;
-    }
-
-    console.log(`receive socket from ${sender}: space(${spaceID}) for ${transaction.event}`)
-}
-
 export const subscribeHubSocket = (
+    spaceID,
     dispatch,
     handleOpenCloseSpaceMessage,
     isAccess,
     onSetChatData,
 ) => {
     sender_id = store.getState().current_user.data.id;
-    space_id = store.getState().space.info.id;
-
+    space_id = spaceID;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -94,9 +75,8 @@ export const subscribeHubSocket = (
 
     socket.on('zinno_event', async transaction => {
         try {
-            transactionLogger(transaction);
-
             if (transaction.event === types.SPACE_JOIN) {
+                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -125,10 +105,12 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_EXIT) {
+                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
+                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming}`);
                 handleOpenCloseSpaceMessage();
             }
 
@@ -360,7 +342,7 @@ export const socketDisconnect = () => {
 };
 
 const notifyJoinSpace = () => {
-    socketSender(true, types.SPACE_JOIN);
+    socketSender(false, types.SPACE_JOIN);
 };
 
 export const loggingServer = message => {

@@ -201,6 +201,15 @@ exports.getSpaceState = (spaceID, key) => {
     }
 }
 
+exports.getSpaceUserCount = (spaceID) => {
+    try {
+        return Object.keys(spaces[spaceID].users).length;
+    } catch (error){
+        logger.error(error.message);
+        return 1;
+    }
+}
+
 exports.getUserState = (spaceID, userID) => {
     try {
         if(userID) {
