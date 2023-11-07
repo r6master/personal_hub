@@ -205,14 +205,12 @@ const WebRTC = props => {
 
         async function fetchData() {
             if (isMute) {
-                await agoraEngine.current.unpublish(localTracks.current.audioTrack);
-                // localTracks.current.audioTrack.setEnabled(false);
                 logger.debug(`user requested to mute`, true);
+                await agoraEngine.current.unpublish(localTracks.current.audioTrack);
             } else {
+                logger.debug(`user requested to unmute`, true);
                 if (!localTracks.current.audioTrack) await getAudio();
                 await agoraEngine.current.publish(localTracks.current.audioTrack);
-                // localTracks.current.audioTrack.setEnabled(true);
-                logger.debug(`user requested to unmute`, true);
             }
         }
         fetchData();

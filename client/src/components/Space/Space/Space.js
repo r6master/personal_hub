@@ -44,7 +44,7 @@ const Space = props => {
     const history = useHistory();
     const space = useSelector(state => state.space);
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
-    const currentUser = useSelector(state => state.current_user);
+    const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [spaceChat, setSpaceChat] = React.useState({
@@ -52,7 +52,7 @@ const Space = props => {
         messages: [],
     });
 
-    const [isComponentReset, setIsComponentReset] = React.useState(false);
+    // const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
@@ -81,19 +81,8 @@ const Space = props => {
     const isQuickCapturing = React.useRef(null);
 
     React.useEffect(() => {
-        // Clean up the socket when the component is unmounted or the space is closed
-        return () => {
-            handleExitSpace();
-        };
-    }, []);
-    
-
-    React.useEffect(() => {
         if (!space.info.id) initSpaceInfo(props.space_id);
-        return () => {
-            dispatch(resetSpace());
-        };
-    }, [currentUser && currentUser.data]);
+    }, [currentUser]);
 
     React.useEffect(() => {
         if (!windowInfo?.ratio) return;
@@ -103,47 +92,49 @@ const Space = props => {
     }, [windowInfo?.ratio]);
 
     React.useEffect(() => {
-        setIsMute(space.attendees[currentUser.id]?.status.mute);
-    }, [currentUser]);
+        if (Object.keys(space.attendees).length === 0) return;
+        //사용자 mute 처리
+        if (setIsMute(space.attendees[currentUser.id]?.status?.mute)) {
+            console.log('host requested to mute');
+            setIsMute(true);
+        }
+        
+    }, [space.attendees]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
-        if (space.controller !== currentUser.data.id && isSplitView) {
+        if (space.controller !== currentUser.id && isSplitView) {
             setIsContentList(false);
         }
     }, [space.controller]);
 
     React.useEffect(() => {
-        // dispatch(updateSpaceLocalDevice({deviceType:'speaker', data:true}));
         dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
     }, [space.info?.id]);
 
-    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('add unexpected space exit event handling');
-        }
-
-        //1. window event
+        if (!space.info.id || !currentUser.id) return;
+        // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
         window.addEventListener('beforeunload', e =>
-            handleDisconnect(e, space.id, currentUser.data.id),
+            handleDisconnect(e, space.info.id, currentUser.id),
         );
-        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
+        window.addEventListener('unload', e => handleDisconnect(e, space.info.id, currentUser.id));
+        console.log('added unexpected exit event listener');
+
         return () => {
-            dispatch(resetSpace());
-            dispatch(resetSpaceActivatedContent());
-            setIsComponentReset(true);
             window.removeEventListener('beforeunload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
+            handleDisconnect(e, space.info.id, currentUser.id),
             );
             window.removeEventListener('unload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
+                handleDisconnect(e, space.info.id, currentUser.id),
             );
+            
+            handleExitSpace();
         };
-    }, [space && space.id]);
+    }, [space.info.id, currentUser.id]);
 
     React.useEffect(() => {
-        if (isSplitView && space.controller !== currentUser.data.id) {
+        if (isSplitView && space.controller !== currentUser.id) {
             setIsContentList(false);
         }
     }, [isSplitView]);
@@ -225,7 +216,7 @@ const Space = props => {
                 );
             }
 
-            console.log(`---------------socket current user ${currentUser.data.id}`);
+            console.log(`---------------socket current user ${currentUser.id}`);
             subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
             setNotificationStatus({
@@ -236,7 +227,7 @@ const Space = props => {
                 text: '',
                 progress: 0,
             });
-            setIsComponentReset(true);
+            // setIsComponentReset(true);
             history.push(mainMenus[0].url);
         }
     };
@@ -270,10 +261,8 @@ const Space = props => {
 
     const handleDisconnect = e => {
         e.preventDefault();
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('unexpected space exit detected');
-        }
-        // handleExitSpace();
+        console.log('unexpected space exit detected');
+        handleExitSpace();
     };
 
 
@@ -332,6 +321,8 @@ const Space = props => {
     }
 
     const handleExitSpace = async () => {
+        console.log(`user exiting from space ${space.info.id}`);
+        //데이터 상에서 유저 나감 처리
         const request = await axios.put(
             `/api/space_exit`,
             {
@@ -342,27 +333,15 @@ const Space = props => {
         const { is_success } = request.data;
         if (is_success) {
             console.log('exited from space');
-            setIsComponentReset(true);
-            nofityExitSpace(space.info.id, currentUser.data.id);
+            // setIsComponentReset(true);
+            nofityExitSpace(space.info.id, currentUser.id);
             dispatch(resetSpaceActivatedContent());
-            
-        }
-    };
-
-    const handleClearSpace = () => {
-        try {
-            unsubscribeHubSocket();
-            dispatch(resetSpaceActivatedContent());
-        } catch (e) {
-            console.log('[ERROR] ' + e.message);
-            console.log('clearing space failed');
-        } finally {
-            setIsComponentReset(true);
-            history.push(mainMenus[0].url);
+            dispatch(resetSpace());
         }
     };
 
     const handleEndSpace = async () => {
+        // 스페이스 종료 처리
         const request = await axios.put(
             `/api/space_quit`,
             {
@@ -375,7 +354,7 @@ const Space = props => {
             nofityCloseSpace();
         }
 
-        handleClearSpace();
+        // handleClearSpace();
     };
 
     const renderFollowButton = () => {
@@ -386,7 +365,7 @@ const Space = props => {
         });
         if (
             content &&
-            space.controller !== currentUser.data.id &&
+            space.controller !== currentUser.id &&
             (content.info.type === types.IMAGE_TOOL ||
                 content.info.type === types.QUICK_CAPTURE_TOOL ||
                 content.info.type === types.PDF_TOOL)
@@ -502,7 +481,7 @@ const Space = props => {
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
-                                    space.controller !== currentUser.data.id ||
+                                    space.controller !== currentUser.id ||
                                     space.contents?.length === 0 ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
@@ -511,7 +490,7 @@ const Space = props => {
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
-                                            space.controller !== currentUser.data.id ||
+                                            space.controller !== currentUser.id ||
                                             space.contents?.length === 0 ||
                                             isSplitView ||
                                             isBundleContent
@@ -542,7 +521,7 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsNotes}
                         setisNoteCapture={setisNoteCapture}
-                        isControl={space.controller === currentUser.data.id}
+                        isControl={space.controller === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
                         isSplitView={isSplitView}
                     />
@@ -627,6 +606,7 @@ const Space = props => {
                                 space.notes.selected_note &&
                                 space.notes.selected_note.url
                             }
+                            alt="default-screen"
                         />
 
                         <RenderingViewer
@@ -652,10 +632,9 @@ const Space = props => {
 
                         {space && space.info.id && (
                             <WebRTC
-                                currentUserID={currentUser.data.id}
+                                currentUserID={currentUser.id}
                                 isScreenShare={isScreenShare}
                                 isCam={isCam}
-                                isComponentReset={isComponentReset}
                                 isMute={isMute}
                                 isSound={isSound}
                                 onStartScreenShare={handleStartScreenShare}

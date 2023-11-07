@@ -221,8 +221,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case RESET_SPACE:
+        case RESET_SPACE: {
+            console.log('RESET_SPACE')
             return INITIAL_STATE;
+        }
 
         case SET_SPACE_CONTROLLER: {
             return {
