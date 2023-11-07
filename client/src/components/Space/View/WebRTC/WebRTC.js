@@ -71,7 +71,7 @@ const WebRTC = props => {
         return () => {
             handleLeave();
         };
-    }, []);
+    }, [space.agora.agora_appid]);
 
     React.useEffect(() => {
         if (localTracks.current.audioTrack && selectedMicId) {
@@ -79,18 +79,18 @@ const WebRTC = props => {
         }
     }, [selectedMicId]);
 
-    // React.useEffect(()=> {
-    //     if(!isCam && storeAgoraUser && storeAgoraUser[currentUserID]?.uid){
-    //         dispatch(
-    //             updateSpaceAgoraUser({
-    //                 [currentUserID]: {
-    //                     ...agoraUser[storeAgoraUser[currentUserID].uid],
-    //                     videoLabel: null,
-    //                 },
-    //             }))
-    //     }
+    React.useEffect(()=> {
+        if(!isCam && storeAgoraUser && storeAgoraUser[currentUserID]?.uid){
+            dispatch(
+                updateSpaceAgoraUser({
+                    [currentUserID]: {
+                        ...agoraUser[storeAgoraUser[currentUserID].uid],
+                        videoLabel: null,
+                    },
+                }))
+        }
 
-    // },[isCam])
+    },[isCam])
 
     React.useEffect(() => {
         try {

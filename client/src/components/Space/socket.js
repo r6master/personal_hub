@@ -41,7 +41,7 @@ const SOCKET_PREVENT_INTERVAL = 50;
 const transactionLogger = (transaction) => {
     let sender = 'unknown';
     let event = 'unknown';
-    let spaceID = 'unknown';
+
     if (transaction.sender_id) {
         sender = transaction.sender_id;
     }
@@ -50,22 +50,20 @@ const transactionLogger = (transaction) => {
         event = transaction.event;
     }
 
-    if(transaction.space_id) {
-        spaceID = transaction.space_id;
-    }
-
-    console.log(`receive socket from ${sender}: space(${spaceID}) for ${transaction.event}`)
+    console.log(`receive socket from ${sender}: space(${space_id}) for ${transaction.event}`)
 }
 
 export const subscribeHubSocket = (
+    spaceID,
     dispatch,
     handleOpenCloseSpaceMessage,
     isAccess,
     onSetChatData,
 ) => {
+    console.log('connecting zinnoSPACE socket');
+    space_id = spaceID;
     sender_id = store.getState().current_user.data.id;
-    space_id = store.getState().space.info.id;
-
+    
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -86,9 +84,6 @@ export const subscribeHubSocket = (
 
         if (!sender_id) {
             console.log(`sender_id not exist : sender_id ${sender_id}`);
-        }
-        if (!space_id) {
-            console.log(`space_id not exist : space_id ${space_id}`);
         }
     });
 

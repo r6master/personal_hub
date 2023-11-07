@@ -40,6 +40,7 @@ import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
 
 const Space = props => {
+    const { space_id } = props;
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
@@ -52,7 +53,6 @@ const Space = props => {
         messages: [],
     });
 
-    // const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
@@ -79,10 +79,19 @@ const Space = props => {
     });
 
     const isQuickCapturing = React.useRef(null);
-
+    
     React.useEffect(() => {
-        if (!space.info.id) initSpaceInfo(props.space_id);
-    }, [currentUser]);
+        if (!currentUser.id) return;
+        //스페이스 초기화
+        initSpaceInfo(space_id);
+        dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
+
+        // 데이터 동기화용 소켓 연결
+        subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
+
+        //비정상 종료시 핸들링 로직
+        handleUnexpectedExitEvent();
+    }, [currentUser.id]);
 
     React.useEffect(() => {
         if (!windowInfo?.ratio) return;
@@ -107,32 +116,7 @@ const Space = props => {
             setIsContentList(false);
         }
     }, [space.controller]);
-
-    React.useEffect(() => {
-        dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
-    }, [space.info?.id]);
-
-    React.useEffect(() => {
-        if (!space.info.id || !currentUser.id) return;
-        // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
-        window.addEventListener('beforeunload', e =>
-            handleDisconnect(e, space.info.id, currentUser.id),
-        );
-        window.addEventListener('unload', e => handleDisconnect(e, space.info.id, currentUser.id));
-        console.log('added unexpected exit event listener');
-
-        return () => {
-            window.removeEventListener('beforeunload', e =>
-            handleDisconnect(e, space.info.id, currentUser.id),
-            );
-            window.removeEventListener('unload', e =>
-                handleDisconnect(e, space.info.id, currentUser.id),
-            );
-            
-            handleExitSpace();
-        };
-    }, [space.info.id, currentUser.id]);
-
+    
     React.useEffect(() => {
         if (isSplitView && space.controller !== currentUser.id) {
             setIsContentList(false);
@@ -146,7 +130,28 @@ const Space = props => {
         }
     };
 
+    const handleDisconnect = e => {
+        e.preventDefault();
+        e.returnValue = '';
+        
+        console.log('unexpected space exit detected');
+        handleExitSpace();
+    };
+
+    const handleUnexpectedExitEvent = () => {
+        window.onpopstate = handleDisconnect;
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+
+        return () => {
+            window.onpopstate = null;
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
+        };
+    };
+
     const initSpaceInfo = async spaceId => {
+        console.log('initializing space info');
         const request = await axios.put(
             `/api/space_join`,
             {
@@ -159,6 +164,7 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
+            console.log('user join updated to db');
             const windows = result.space_option.window_info?.windows;
             if (!windows || windows.length === 0) {
                 const target_window = 0;
@@ -215,9 +221,6 @@ const Space = props => {
                     ),
                 );
             }
-
-            console.log(`---------------socket current user ${currentUser.id}`);
-            subscribeHubSocket(dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
         } else {
             setNotificationStatus({
                 open: true,
@@ -227,7 +230,7 @@ const Space = props => {
                 text: '',
                 progress: 0,
             });
-            // setIsComponentReset(true);
+            // 버추얼 라우팅 메뉴에 로비 추가
             history.push(mainMenus[0].url);
         }
     };
@@ -259,11 +262,13 @@ const Space = props => {
         }
     };
 
-    const handleDisconnect = e => {
-        e.preventDefault();
-        console.log('unexpected space exit detected');
-        handleExitSpace();
-    };
+    // const handleDisconnect = e => {
+    //     e.preventDefault();
+    //     e.returnValue = '';
+        
+    //     console.log('unexpected space exit detected');
+    //     handleExitSpace();
+    // };
 
 
 
@@ -321,12 +326,13 @@ const Space = props => {
     }
 
     const handleExitSpace = async () => {
-        console.log(`user exiting from space ${space.info.id}`);
+        console.log(`user exiting from space ${space_id}`);
+        nofityExitSpace(space_id, currentUser.id);
         //데이터 상에서 유저 나감 처리
         const request = await axios.put(
             `/api/space_exit`,
             {
-                space_id: space.info.id,
+                space_id: space_id,
             },
             await checkTokenExpire(),
         );
@@ -334,7 +340,7 @@ const Space = props => {
         if (is_success) {
             console.log('exited from space');
             // setIsComponentReset(true);
-            nofityExitSpace(space.info.id, currentUser.id);
+            nofityExitSpace(space_id, currentUser.id);
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
         }
@@ -345,7 +351,7 @@ const Space = props => {
         const request = await axios.put(
             `/api/space_quit`,
             {
-                space_id: space.info.id,
+                space_id: space_id,
             },
             await checkTokenExpire(),
         );
@@ -566,7 +572,7 @@ const Space = props => {
 
     return (
         <>
-            {space && space.info.id && (
+            {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
                         onClickSpeakerButton={setIsSound}
@@ -630,11 +636,10 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                         />
 
-                        {space && space.info.id && (
+                        {space && space_id && (
                             <WebRTC
                                 currentUserID={currentUser.id}
                                 isScreenShare={isScreenShare}
-                                isCam={isCam}
                                 isMute={isMute}
                                 isSound={isSound}
                                 onStartScreenShare={handleStartScreenShare}
