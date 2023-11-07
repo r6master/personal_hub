@@ -1028,7 +1028,7 @@ const RenderingViewer = props => {
                         </div>
                     </div>
                 </div>
-                <div id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                <div onScroll={e=>console.log(e)} id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
                     <PointerViewer/>
                 </div>
             </>
