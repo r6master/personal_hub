@@ -38,21 +38,6 @@ let is_rest_mode = false;
 let navigationTimer = null;
 const SOCKET_PREVENT_INTERVAL = 50;
 
-const transactionLogger = (transaction) => {
-    let sender = 'unknown';
-    let event = 'unknown';
-
-    if (transaction.sender_id) {
-        sender = transaction.sender_id;
-    }
-
-    if(transaction.event) {
-        event = transaction.event;
-    }
-
-    console.log(`receive socket from ${sender}: space(${space_id}) for ${transaction.event}`)
-}
-
 export const subscribeHubSocket = (
     spaceID,
     dispatch,
@@ -60,10 +45,8 @@ export const subscribeHubSocket = (
     isAccess,
     onSetChatData,
 ) => {
-    console.log('connecting zinnoSPACE socket');
-    space_id = spaceID;
     sender_id = store.getState().current_user.data.id;
-    
+    space_id = spaceID;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -85,13 +68,15 @@ export const subscribeHubSocket = (
         if (!sender_id) {
             console.log(`sender_id not exist : sender_id ${sender_id}`);
         }
+        if (!space_id) {
+            console.log(`space_id not exist : space_id ${space_id}`);
+        }
     });
 
     socket.on('zinno_event', async transaction => {
         try {
-            transactionLogger(transaction);
-
             if (transaction.event === types.SPACE_JOIN) {
+                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -120,10 +105,12 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_EXIT) {
+                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
+                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming}`);
                 handleOpenCloseSpaceMessage();
             }
 
@@ -355,7 +342,7 @@ export const socketDisconnect = () => {
 };
 
 const notifyJoinSpace = () => {
-    socketSender(true, types.SPACE_JOIN);
+    socketSender(false, types.SPACE_JOIN);
 };
 
 export const loggingServer = message => {
@@ -502,7 +489,5 @@ export const notifyWindowSwap = (active_window, windows) => {
 export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();
-
-        console.log('zinnoSPACE socket disconnected');
     }
 };

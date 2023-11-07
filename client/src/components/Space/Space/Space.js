@@ -82,16 +82,24 @@ const Space = props => {
     
     React.useEffect(() => {
         if (!currentUser.id) return;
-        //스페이스 초기화
+        //스페이스 초기화 및 db에 입장 업데이트
         initSpaceInfo(space_id);
+    
         dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
-
-        // 데이터 동기화용 소켓 연결
-        subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
 
         //비정상 종료시 핸들링 로직
         handleUnexpectedExitEvent();
+        return () => {
+            handleExitSpace();
+        }
     }, [currentUser.id]);
+
+    React.useEffect(() => {
+        if(!space.info.id) return;
+
+         // db에 입장 업데이트 되었으므로 데이터 동기화용 소켓 연결
+         subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
+    }, [space.info]);
 
     React.useEffect(() => {
         if (!windowInfo?.ratio) return;

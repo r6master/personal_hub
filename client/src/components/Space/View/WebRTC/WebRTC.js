@@ -58,9 +58,8 @@ const WebRTC = props => {
 
     React.useEffect(() => {
         async function fetchData() {
+            console.log('initializing WebRTC');
             await initWebRTC();
-            await joinWebRTC();
-
             const devicesList = await getDevicesList();
 
             dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
@@ -71,6 +70,16 @@ const WebRTC = props => {
         return () => {
             handleLeave();
         };
+    }, []);
+
+    React.useEffect(() => {
+        if(!space.agora.agora_appid) return;
+
+        async function fetchData() {
+            console.log('establishing WebRTC connection');
+            await joinWebRTC();
+        }
+        fetchData();
     }, [space.agora.agora_appid]);
 
     React.useEffect(() => {
@@ -617,6 +626,8 @@ const WebRTC = props => {
         }
     };
 
+
     return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
-export default WebRTC;
+
+export default React.memo(WebRTC);
