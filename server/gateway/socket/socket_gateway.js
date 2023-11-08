@@ -12,8 +12,6 @@ const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
 const apiFilter = require('../../utils/api_filter');
 
-const MIN_STREAMING_USRES = 2;
-
 /* export include requester */
 exports.exportBroadcastIncludeRequester = (
   space_id,
@@ -96,13 +94,12 @@ io.on('connection', async (socket) => {
           socket.id
         );
 
-        const countUsers = state.getSpaceUserCount(transaction.space_id);
-        logger.info(`space(${transaction.space_id}) current user count : ${countUsers}`);
-
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        
         data = {
           controller: result.has_control ? transaction.sender_id : undefined,
           user: { [transaction.sender_id]: result.user },
-          is_streaming: countUsers >= MIN_STREAMING_USRES,
+          is_streaming_available
         };
       }
 
@@ -113,10 +110,10 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
-        const countUsers = state.getSpaceUserCount(transaction.space_id);
-        data = {is_streaming: countUsers >= MIN_STREAMING_USRES};
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        data = {is_streaming_available};
         logger.info(
-          `user (${transaction.sender_id}) exited space : ${transaction.space_id}, current user count : ${countUsers}`
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
       }
 
@@ -127,10 +124,10 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
-        const countUsers = state.getSpaceUserCount(transaction.space_id);
-        data = {is_streaming: countUsers >= MIN_STREAMING_USRES};
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        data = {is_streaming_available};
         logger.info(
-          `user (${transaction.sender_id}) exited space : ${transaction.space_id}, current user count : ${countUsers}`
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
       }
 

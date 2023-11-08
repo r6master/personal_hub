@@ -81,6 +81,7 @@ export const setToken = value => {
         settingValue = '';
     }
 
+    console.log('TOKEN: ' + settingValue);
     localStorage.setItem(TOKEN, settingValue);
 };
 

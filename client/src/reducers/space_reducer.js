@@ -34,8 +34,8 @@ import {
     RESET_SPACE_TEMP_NOTE,
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
-    UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER,
+    UPDATE_SPACE_USER_WEBRTC,
+    RESET_SPACE_USER_WEBRTC,
     SET_SOCKET_CONNECTION_STATUS,
     SET_AGORA_CONNECTION_STATUS,
     WINDOW_ADD,
@@ -45,17 +45,19 @@ import {
     WINDOW_REMOVE,
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
-    SET_SPACE_LOCAL_DEVICE,
+    SET_SPACE_SELECTED_DEVICE_ID,
     SET_IS_CAMERA,
     TOGGLE_AR,
-    COMMAND_RESET
+    COMMAND_RESET,
+    SET_STREAMING_AVAILABILITY,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     status: {
         is_screen_loading: null,
-        is_socket_connection: false,
-        is_agora_connection: false,
+        is_socket_connected: false,
+        is_agora_connected: null, //null:webrtc init 안됨, false: webrtc 연결안됨, true: webrtc 연결됨
+        is_streaming_available: false,
     },
     info: {
         id: null, //uuid
@@ -68,19 +70,27 @@ const INITIAL_STATE = {
     host: null,
     controller: null,
     active_content: null,
-    attendees: {},
+    attendees: {
+        //USER_ID: {
+            //info:{id, first_name, last_name, email, profile_url}
+            //time_entry,
+            //module_name
+            //agora: {
+                //uid:int,
+                //session_info: {}
+            //}
+        //}
+    },
     local_device: {
         is_camera:false,
-        selected_cam:{
-            deviceId:'',
-            label:''
-        },
-        selected_mic:{
-            deviceId:'',
-            label:''
-        },
-        mic: [], // array
-        cam: [], // array
+        selected_cam: null, //id
+        selected_mic: null, //id
+        mic: [
+            // {deviceId,label:''}
+        ], // array
+        cam: [
+            // {deviceId,label:''}
+        ], // array
         speaker: true, // bool
     },
     command: null,  //store latest socket event name
@@ -161,10 +171,11 @@ const INITIAL_STATE = {
         },
     },
     agora: {
-        // agora_channel_name: text,
-        // agora_appid: text,
-        // uid: 0,
-        // token: text
+        //agora_appid
+        //agora_channel_name
+        //token
+        //uid
+        //zinnospace_userid
     },
     toolbar: {
         type: null, //text
@@ -178,7 +189,7 @@ const INITIAL_STATE = {
     },
 };
 
-const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
+const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
     switch (type) {
         case SET_SCREEN_LOADING_STATUS: {
             return {
@@ -195,7 +206,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 status: {
                     ...state.status,
-                    is_socket_connection: payload,
+                    is_socket_connected: payload,
                 },
             };
         }
@@ -205,7 +216,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 status: {
                     ...state.status,
-                    is_agora_connection: payload,
+                    is_agora_connected: payload,
                 },
             };
         }
@@ -224,6 +235,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACE: {
             console.log('RESET_SPACE')
             return INITIAL_STATE;
+        }
+
+        case SET_STREAMING_AVAILABILITY: {
+            //set state that state.status.is_streaming_available according to payload
+
+            if(payload !== null) {
+                return {
+                    ...state,
+                    status: {
+                        ...state.status,
+                        is_streaming_available: payload,
+                    },
+                };
+            } else {
+                return state;
+            }
         }
 
         case SET_SPACE_CONTROLLER: {
@@ -257,25 +284,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case SET_SPACE_LOCAL_DEVICE: {
+        case SET_SPACE_SELECTED_DEVICE_ID: {
             let device = state.local_device;
 
             switch (payload.deviceType) {
                 case 'cam':
-                    device.selected_cam = {
-                        deviceId : payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId,
-                        label : payload.data.label ? payload.data.label : device.selected_cam.label,
-                    }
-                    // device.selected_cam.deviceId = payload.data.deviceId;
-                    // device.selected_cam.label = payload.data.label;
+                    device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId;
                   break;
                 case 'mic':
-                    device.selected_mic = {
-                        deviceId : payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId,
-                        label : payload.data.label ? payload.data.label : device.selected_cam.label,
-                    }
-                    // device.selected_mic.deviceId = payload.data.deviceId;
-                    // device.selected_mic.label = payload.data.label;
+                    device.selected_mic = payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId
                   break;
                 case 'speaker':
                     device.speaker = payload.data;
@@ -302,6 +319,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
+        //make a ca
+
         case UPDATE_SPACE_USER: {
             let attendees = state.attendees;
             let key = Object.keys(payload)[0];
@@ -322,6 +341,59 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case REMOVE_SPACE_USER: {
             let attendees = state.attendees;
             delete attendees[payload];
+
+            return {
+                ...state,
+                attendees: attendees,
+            };
+        }
+
+        case UPDATE_SPACE_USER_WEBRTC: {
+            console.log('UPDATE_SPACE_USER_WEBRTC' + updateKey + JSON.stringify(payload));
+
+            const targetUID = Object.keys(payload)[0];
+            const targetAgoraInfo = Object.values(payload)[0];
+
+            //make a logic to update state.attendees[uid].webrtd.uid
+            let attendees = state.attendees;
+
+            if(!attendees[targetUID]) return state;
+
+            attendees = {
+                ...attendees,
+                [targetUID]: {
+                    ...attendees[targetUID],
+                    agora: {
+                        ...attendees[targetUID].agora,
+                        [updateKey]: targetAgoraInfo[updateKey],
+                    },
+                },
+            };
+
+            return {
+                ...state,
+                attendees: attendees,
+            };
+        }
+
+        case RESET_SPACE_USER_WEBRTC: {
+            console.log('RESET_SPACE_USER_WEBRTC' + JSON.stringify(payload));
+
+            const targetUID = Object.keys(payload)[0];
+            
+            //make a logic to update state.attendees[uid].webrtd.uid
+            let attendees = state.attendees;
+
+            if(!attendees[targetUID]) return state;
+
+            attendees = {
+                ...attendees,
+                [targetUID]: {
+                    ...attendees[targetUID],
+                    webrtc: {
+                    },
+                },
+            };
 
             return {
                 ...state,
@@ -861,44 +933,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 notes: {
                     ...state.notes,
                     temp_data: {},
-                },
-            };
-        }
-
-        case UPDATE_SPACE_AGORA_USER: {
-            let users = state.agora.users ? state.agora.users : {};
-            let key = Object.keys(payload)[0];
-            for (let key of Object.keys(users)) {
-                if (users[key] === payload[key]) {
-                    delete users[key];
-                }
-            }
-            users = {
-                ...users,
-                [key]: {
-                    ...users[key],
-                    ...payload[key],
-                },
-            };
-
-            return {
-                ...state,
-                agora: {
-                    ...state.agora,
-                    users: users,
-                },
-            };
-        }
-
-        case REMOVE_SPACE_AGORA_USER: {
-            let users = state.agora.users;
-            delete users[payload];
-
-            return {
-                ...state,
-                agora: {
-                    ...state.agora,
-                    users: users,
                 },
             };
         }

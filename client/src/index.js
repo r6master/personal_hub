@@ -14,7 +14,7 @@ const composeEnhancer =
             trace: true, 
             traceLimit: 25,
             maxAge: 30,
-            actionsBlacklist:['UPDATE_SPACE_AGORA_USER', 'SET_REARRANGE_STATUS']
+            actionsBlacklist:['UPDATE_SPACE_USER_WEBRTC', 'SET_REARRANGE_STATUS']
          })) ||
     compose;
 

@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 const notification = require("../utils/notification");
-const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('email_verification.js');
 const query = require('../query');
 const config = require('../../config/keys');
@@ -13,7 +12,7 @@ module.exports = app => {
         .send({ is_success: false, message: "Error: No token was given" });
     }
     try {
-      jwt.verify(token, serviceAccount.private_key, async (err, decoded) => {
+      jwt.verify(token, process.env.TOKEN_KEY, async (err, decoded) => {
         if (err) {
           logger.info("Email verification link expired");
           return res.status(200).send(`
@@ -89,7 +88,7 @@ module.exports = app => {
         role_id,
         user_id: user_data.rows[0].id,
       },
-      serviceAccount.private_key,
+      process.env.TOKEN_KEY,
       { expiresIn: '1h' },
       async (err, token) => {
         if (err)

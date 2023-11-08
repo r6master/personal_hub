@@ -32,8 +32,9 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    setSpaceLocalDevice,
+    setSpaceSelectedDeviceID,
     setIsCamera,
+    setAgoraConnectionStatus
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -59,12 +60,12 @@ const Space = props => {
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isScreenShare, setIsScreenShare] = React.useState(false);
-    const [isCam, setIsCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isMute, setIsMute] = React.useState(false);
-    const [isSound, setIsSound] = React.useState(true);
+    const [isSendAudio, setIsSendAudio] = React.useState(false);
+    const [isSendVideo, setIsSendVideo] = React.useState(false);
+    const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [screenStream, setScreenStream] = React.useState(null);
   
@@ -85,7 +86,7 @@ const Space = props => {
         //스페이스 초기화 및 db에 입장 업데이트
         initSpaceInfo(space_id);
     
-        dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
+        dispatch(setSpaceSelectedDeviceID({ deviceType: 'speaker', data: true }));
 
         //비정상 종료시 핸들링 로직
         handleUnexpectedExitEvent();
@@ -111,9 +112,9 @@ const Space = props => {
     React.useEffect(() => {
         if (Object.keys(space.attendees).length === 0) return;
         //사용자 mute 처리
-        if (setIsMute(space.attendees[currentUser.id]?.status?.mute)) {
+        if (setIsSendAudio(space.attendees[currentUser.id]?.status?.mute)) {
             console.log('host requested to mute');
-            setIsMute(true);
+            setIsSendAudio(true);
         }
         
     }, [space.attendees]);
@@ -349,6 +350,7 @@ const Space = props => {
             console.log('exited from space');
             // setIsComponentReset(true);
             nofityExitSpace(space_id, currentUser.id);
+            dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
         }
@@ -583,16 +585,16 @@ const Space = props => {
             {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
-                        onClickSpeakerButton={setIsSound}
-                        onClickMicButton={setIsMute}
+                        onClickSpeakerButton={setIsPlaySound}
+                        onClickMicButton={setIsSendAudio}
                         onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
                         onStartScreenShare={handleStartScreenShare}
                         setNotificationStatus={setNotificationStatus}
-                        isSound={isSound}
-                        isMute={isMute}
+                        isPlaySound={isPlaySound}
+                        isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
@@ -648,8 +650,8 @@ const Space = props => {
                             <WebRTC
                                 currentUserID={currentUser.id}
                                 isScreenShare={isScreenShare}
-                                isMute={isMute}
-                                isSound={isSound}
+                                isSendAudio={isSendAudio}
+                                isPlaySound={isPlaySound}
                                 onStartScreenShare={handleStartScreenShare}
                                 screenStream={screenStream}
                             />

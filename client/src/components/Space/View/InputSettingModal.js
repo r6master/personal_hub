@@ -3,19 +3,38 @@ import BaseFrameModal from './SpaceModalFrame';
 import styles from '../Style/Space.module.css';
 import SelectBoxFrame from '../../Common/SelectBox/BaseFrameV2';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceLocalDevice } from '../../../actions';
+import { setSpaceSelectedDeviceID } from '../../../actions';
 
 function InputSettingModal({ isOpen, onClose }) {
     const dispatch = useDispatch();
 
     const localDevice = useSelector(state => state.space.local_device);
-    const selectedCamLabel = useSelector(state => state.space.local_device.selected_cam.label);
-    const selectedMicLabel = useSelector(state => state.space.local_device.selected_mic.label);
+    const selectedCamID = useSelector(state => state.space.local_device.selected_cam);
+    const selectedMicID = useSelector(state => state.space.local_device.selected_mic);
 
     const [camDevices, setCamDevices] = React.useState([]);
     const [micDevices, setMicDevices] = React.useState([]);
 
-    React.useEffect(async () => {
+    const selectedCam = React.useRef('unknown');
+    const selectedMic = React.useRef('unknown');
+
+    React.useEffect(() => {
+        if(!selectedCamID || !localDevice) return;
+        const camInfo = localDevice.cam.filter(cam => cam.deviceId === selectedCamID);
+        if(camInfo.length === 0) return;
+
+        selectedCam.current = camInfo[0].label;
+    }, [localDevice, selectedCamID]);
+
+    React.useEffect(() => {
+        if(!selectedMicID || !localDevice) return;
+        const micInfo = localDevice.mic.filter(mic => mic.deviceId === selectedMicID);
+        if(micInfo.length === 0) return;
+
+        selectedMic.current = micInfo[0].label;
+    }, [localDevice, selectedMicID]);
+
+    React.useEffect(() => {
         if (!localDevice) return;
         const camSelectItem = localDevice.cam.map(cam => {
             return { name: cam.label, type: cam.deviceId };
@@ -23,7 +42,7 @@ function InputSettingModal({ isOpen, onClose }) {
         setCamDevices(camSelectItem);
     }, [localDevice?.cam]);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         if (!localDevice) return;
         const micSelectItem = localDevice.mic.map(mic => {
             return { name: mic.label, type: mic.deviceId };
@@ -34,7 +53,7 @@ function InputSettingModal({ isOpen, onClose }) {
 
     const handleChangeCamSource = element => {
         dispatch(
-            setSpaceLocalDevice({
+            setSpaceSelectedDeviceID({
                 deviceType: 'cam',
                 data: { deviceId: element.type, label: element.name },
             }),
@@ -42,20 +61,20 @@ function InputSettingModal({ isOpen, onClose }) {
     };
     const handleChangeMicSource = element => {
         dispatch(
-            setSpaceLocalDevice({
+            setSpaceSelectedDeviceID({
                 deviceType: 'mic',
                 data: { deviceId: element.type, label: element.name },
             }),
         );
     };
-
+    
     const content = (
         <div className={styles.InputSettingsContent}>
             <div>
                 <label>Camera </label>
                 <SelectBoxFrame
                     isHideAll={true}
-                    title={selectedCamLabel ? selectedCamLabel : 'Camera'}
+                    title={selectedCam.current}
                     item={camDevices}
                     width={'300'}
                     onChange={handleChangeCamSource}
@@ -65,7 +84,7 @@ function InputSettingModal({ isOpen, onClose }) {
                 <label>Microphone </label>
                 <SelectBoxFrame
                     isHideAll={true}
-                    title={selectedMicLabel ? selectedMicLabel : 'Microphone'}
+                    title={selectedMic.current}
                     item={micDevices}
                     width={'300'}
                     onChange={handleChangeMicSource}

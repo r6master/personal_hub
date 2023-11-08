@@ -172,7 +172,7 @@ module.exports = (app) => {
                 mac_address,
             });
 
-            logger.info(`${req.user.email} logged in`);
+            logger.info(`${req.user.email} logged in with token:${token}`);
 
             // Send token back to client
             return res.status(200).send({
@@ -208,7 +208,7 @@ module.exports = (app) => {
                     encrypted
                 )}`
             );
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: true,
                 result: `${
                     keys.server_address
@@ -216,7 +216,7 @@ module.exports = (app) => {
                 message: "You have successfully QR data",
             });
         } catch (e) {
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: false,
                 message: e.message,
             });
@@ -298,7 +298,7 @@ module.exports = (app) => {
         } catch (error) {
             logger.error(error.message);
 
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: false,
                 message: error.message,
             });
@@ -309,12 +309,12 @@ module.exports = (app) => {
         try {
             logger.info(`User logout`);
             req.logout();
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: true,
                 message: "You have successfully logged out",
             });
         } catch (error) {
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: false,
                 message: error.message,
             });
@@ -333,12 +333,12 @@ module.exports = (app) => {
 
             logger.info(`${email} logout`);
 
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: true,
                 message: "You have successfully logged out",
             });
         } catch (error) {
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: false,
                 message: error.message,
             });
@@ -354,7 +354,7 @@ module.exports = (app) => {
         } catch (error) {
             logger.error(error.message);
 
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: false,
                 message: error.message,
             });
@@ -374,14 +374,15 @@ module.exports = (app) => {
 
             logger.info(`${email} issued refresh token`);
 
-            res.status(200).send({
+            return res.status(200).send({
                 is_success: true,
                 result: {
                     token,
                 },
             });
         } catch (e) {
-            res.status(200).send({
+            logger.error(e);
+            return res.status(200).send({
                 is_success: false,
                 message: e.message,
             });
