@@ -74,7 +74,7 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
-    const activeContentId = useSelector(state=> state.space.active_content)
+    // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
@@ -86,6 +86,7 @@ const ImageViewer = props => {
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
+    const isActivatedRef = React.useRef();
 
     const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -115,6 +116,10 @@ const ImageViewer = props => {
         console.log('debounced')
         updateLayout();
     },300)
+
+    React.useEffect(()=> {
+        isActivatedRef.current = isActivated
+    },[isActivated])
 
     const updateLayout = () => {
         try {
@@ -1094,7 +1099,7 @@ const ImageViewer = props => {
 
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        
+        if(!isActivatedRef.current)return
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
         const space_content_id = content.info.id;

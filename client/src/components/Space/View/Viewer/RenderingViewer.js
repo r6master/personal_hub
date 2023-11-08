@@ -1028,9 +1028,9 @@ const RenderingViewer = props => {
                         </div>
                     </div>
                 </div>
-                <div onScroll={e=>console.log(e)} id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
-                    <PointerViewer/>
-                </div>
+                {!isControl ? <div onScroll={e=>console.log(e)} id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                    <PointerViewer screen1Width={screen1Ref.current?.clientWidth} isSplitModeLocal={isSplitModeLocal && windowInfo.active_window === 1}/>
+                </div> : null}
             </>
             ) : (
                 <img  alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />

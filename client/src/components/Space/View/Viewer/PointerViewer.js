@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { fabric } from 'fabric';
 
-const PointerViewer = ({ contentId}) => {
+const PointerViewer = ({ isSplitModeLocal ,screen1Width}) => {
     const controllerId = useSelector(state => state.space.controller);
     const currentUserId = useSelector(state => state.current_user.data.id)
     const pointers = useSelector(state => state.pointer);
@@ -14,8 +14,8 @@ const PointerViewer = ({ contentId}) => {
     const pointersRef = React.useRef(null);
     const audienceOffset =React.useRef(null);
     const cursorRef = React.useRef(null)
-    const contentTabHeight = 44
-
+    const CONTENT_TAB_HEIGHT = 42
+    const RESIZE_PANEL_WIDTH = 16
     const handleScroll = React.useCallback(()=>{
 
         if(controllerId !== currentUserId){
@@ -33,8 +33,7 @@ const PointerViewer = ({ contentId}) => {
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
                 let x, y;
-                // x = (audienceOffset.current.x );
-                // y = (audienceOffset.current.y);
+
                 x = (audienceOffset.current.x + (audienceOffset.current.scrollLeft - viewerElement.scrollLeft));
                 y = (audienceOffset.current.y + (audienceOffset.current.scrollTop - viewerElement.scrollTop));
 
@@ -110,11 +109,15 @@ const PointerViewer = ({ contentId}) => {
     const renderPointer = (userPointers) => {
         try {
             if (!userPointers) return;
+            let splitScreenOffset = 0
             const contentElement = document.getElementById(`image-${activeContent}`)
             const viewerElement = document.getElementById(`imageViewer_${activeContent}`)
 
             pointersRef.current = userPointers;
 
+            if(isSplitModeLocal){
+                splitScreenOffset = screen1Width + RESIZE_PANEL_WIDTH
+            }
             // if(Math.abs(viewerElement.scrollHeight - viewerElement.clientHeight - viewerElement.scrollTop) > 1) {
             //     syncRatioRef.current = {
             //         presenterOffsetLeft : contents[0].control?.sync_ratio.left * contentElement.clientWidth,
@@ -140,22 +143,22 @@ const PointerViewer = ({ contentId}) => {
 
                 if(viewerElement.scrollWidth === viewerElement.clientWidth){
                     // x축 scroll이 없을 때
-                    x = x + contentElement.offsetLeft
+                    x = x + splitScreenOffset + contentElement.offsetLeft
                 } else {
                     // x축 scroll이 있을 때
-                   x = x - (viewerElement.scrollLeft)
+                   x = x + splitScreenOffset - (viewerElement.scrollLeft)
                 }
 
                 if(viewerElement.scrollHeight === viewerElement.clientHeight){
                     // y축 scroll이 없을 때
-                    y = y + contentElement.offsetTop + contentTabHeight
+                    y = y + contentElement.offsetTop + CONTENT_TAB_HEIGHT
                 } else {
                     // y축 scroll이 있을 때
-                   y = y - (viewerElement.scrollTop) + contentTabHeight
+                   y = y - (viewerElement.scrollTop) + CONTENT_TAB_HEIGHT
                 }
 
                 // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) - (viewerElement.scrollLeft));
-                // y = ((pointerInfo.coordinates[1] * contentElement.clientHeight) - (viewerElement.scrollTop) + contentTabHeight);
+                // y = ((pointerInfo.coordinates[1] * contentElement.clientHeight) - (viewerElement.scrollTop) + CONTENT_TAB_HEIGHT);
 
 
                 audienceOffset.current = {
@@ -167,21 +170,59 @@ const PointerViewer = ({ contentId}) => {
                 console.log(`POINTER: ${pointerInfo.coordinates[0]},${pointerInfo.coordinates[1]}->${x}, ${y}`)
 
                 if(!cursorRef.current){
-                    const pointer = new fabric.Circle({
-                        radius: 5,
-                        fill: 'black',
-                        left: x,
-                        top: y,
-                      });
+                    // const pointer = new fabric.Circle({
+                    //     radius: 5,
+                    //     fill: 'black',
+                    //     left: x,
+                    //     top: y,
+                    //   });
+
+                    const cursorColor = pointerInfo.color;
+                    const userName = `${pointerInfo.first_name} ${pointerInfo.last_name}`;
+
+                    const pointer = new fabric.Path(
+                        'M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',
+                        {
+                            fill: cursorColor,
+                            stroke: cursorColor,
+                            left: x,
+                                top: y,
+                        },
+                    );
+    
                 
-                      const text = new fabric.Text(`${pointerInfo.first_name} ${pointerInfo.last_name}`, {
-                        left: x + 10,
-                        top: y - 10,
-                        fontSize: 12,
-                        fill: 'black',
-                      });
+                    //   const text = new fabric.Text(`${pointerInfo.first_name} ${pointerInfo.last_name}`, {
+                    //     left: x + 15,
+                    //     top: y + 20,
+                    //     fontSize: 14,
+                    //     fill: cursorColor,
+                    //   });
+
+
+                    const nameText = new fabric.Text(userName, {
+                        fontSize: 14,
+                        fill: '#fff',
+                        fontFamily: 'Inter',
+                        top: y+20,
+                        left: x+20,
+                    });
+                    // nameText.bringToFront()
+                    const textBox = new fabric.Rect({
+                        width: nameText.width + 15,
+                        height: 20,
+                        top: y+20,
+                        left: x+20,
+                        rx: 5,
+                        ry: 5,
+                        fill: cursorColor,
+                    });
                 
-                      const group = new fabric.Group([pointer, text], {
+                    nameText.set({
+                        left: textBox.left + (textBox.width - nameText.width) / 2,
+                        // top: 20,
+                    });
+
+                      const group = new fabric.Group([pointer, textBox,nameText], {
                         selectable: false,
                         left: x,
                         top: y,

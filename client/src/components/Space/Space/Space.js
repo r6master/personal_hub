@@ -208,7 +208,8 @@ const Space = props => {
                 const spaceWindow = result.space_option.window_info;
                 dispatch(
                     setSpaceActivatedContent(
-                        result.active_content,
+                        // result.active_content,
+                        spaceWindow.contents[spaceWindow.active_window],
                         spaceWindow.active_window,
                     ),
                 );
