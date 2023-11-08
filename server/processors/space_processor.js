@@ -1,11 +1,6 @@
 const query = require('../query');
 const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
-const color = require('../utils/string_color');
-const getExtension = require('../utils/get_extension');
-const notification = require('../utils/notification');
-const { encodeAES } = require('../utils/cipher.js');
-const { v4: uuidv4 } = require('uuid');
 const logger = require('../utils/logger')('space_processor.js');
 
 const spaceJoin = async (space_id, user_id) => {
@@ -147,8 +142,19 @@ const spaceClose = async (space_id, user_id, isAccess) => {
 };
 
 const spaceConnectionDisconnect = async (space_id, user_id) => {
-    let camWindow;
+    // camWindow
+    // null ==> window상에 없는 상태
+    // 0 || 1 ==> window상 위치
+    let camWindow = null;
     let isCam = false;
+
+    const space_user = await query.get_space_user_by_space_id_user_id(
+        space_id,
+        user_id
+      );
+
+    // 사용자가 컨트롤 권한을가지고 있는지 확인
+    let hasControl = space_user.rows[0]?.has_control
 
   await query.update_space_user_time_disconnect(space_id, user_id);
 
@@ -156,26 +162,34 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   const space_option = await query.get_space_option(space_id);
   const window_info = space_option.rows[0]?.data?.windows;
 
+
+ 
   for (let data of content.rows) {
     if(!window_info)break
    
     let windows;
 
+    if(data.space_content_id){
+        isCam = true
+    }
 
-//window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리
+//window contents에  스트림 콘텐츠가 있는지 확인후 데이터 처리(없으면 target_window = null)
     Object.keys(window_info).forEach((windowContentIndex) => {
       if (
         window_info[windowContentIndex].space_content_id ===
         data.space_content_id
-      ){
-          isCam = true;
+      ){ 
           camWindow = parseInt(windowContentIndex,10);
       }
     });
 
-    if(isCam ){  
+    // window상에 스트림 콘텐츠가 열려있는경우 어떤 윈도우를 닫아줄지 window index를 찾는 logic 
+    if(camWindow === undefined || camWindow === null)break
+        const nonCamWindow =  camWindow === 0 ? 1 : 0;
         if(Object.keys(window_info).length >=2){
-            const nonCamWindow =  camWindow === 0 ? 1 : 0;
+            if(!window_info[nonCamWindow]?.ratio){
+                return
+            }
             windows = {
               [nonCamWindow]: {
                 ratio: window_info[nonCamWindow].ratio,
@@ -187,27 +201,44 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
               }
             };
         } else {
+            if(!window_info[camWindow]?.ratio){
+                return
+            }
             windows = {
                 [camWindow] : {
-                    ratio: window_info[camWindow].ratio,
+                    ratio: window_info[camWindow]?.ratio,
                     space_content_id: null,
                   }
             }
         }
   
+    let newActiveWindow
+
+
+    if(hasControl && Object.keys(window_info).length >=2){
+        //분할화면 중 사용자가 컨트롤 권한이 있고 && cam이 active_window에 있다면 현재 window로 아니면 반대 window 
+        newActiveWindow = (space_option.rows[0]?.data?.active_window !== camWindow) ? nonCamWindow : camWindow
+        // newActiveWindow = camWindow
+    } else{
+        newActiveWindow = space_option.rows[0]?.data?.active_window
+    }
+        
+     
 
        const windowData = {
-        active_window: space_option.rows[0]?.data?.active_window,
+        active_window: newActiveWindow,
+        // active_window: space_option.rows[0]?.data?.active_window,
         windows,
       };
       await query.upsert_space_option(space_id, 'window_info', windowData);
       break;
-      }
+    //   }
   }
 
   const result = {
     active_window: space_option.rows[0]?.data?.active_window, 
-    target_window: camWindow !== undefined ? camWindow : space_option.rows[0]?.data?.active_window,
+    target_window: camWindow ,
+    // target_window: camWindow !== null ? camWindow : space_option.rows[0]?.data?.active_window,
     contents: content.rows,
     isCam
   };

@@ -92,7 +92,6 @@ const SignIn = props => {
 
     const handleSubmit = async event => {
         try {
-            // const ipAddress = await Axios.get('https://api.ipify.org');
             if (email && password) {
                 handleCheckEmail(email);
                 const formData = {

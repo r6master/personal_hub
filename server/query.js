@@ -294,7 +294,7 @@ const query = {
                     WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
                         SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
                         FROM groups AS GR
-                        WHERE GR.parent_id IS NULL
+                        ${attribute ? `WHERE GR.id = '${attribute}'` : ''}
                     
                         UNION ALL
                         
@@ -304,8 +304,7 @@ const query = {
                     )
                     SELECT * FROM nodes_cte AS PT
                 ) AS PT
-                    ON PT.id = SG.group_id
-                ${attribute ? `WHERE group_id = '${attribute}'` : ''}
+                    ON PT.id = SG.group_id               
             ) AS INNER_TABLE
             GROUP BY space_id
         ) AS PL
@@ -1948,67 +1947,46 @@ const query = {
     ),
   get_user_assigned_groups: (user_id) => {
     return pool.query(
-      `SELECT
-            id, name, parent_id, max(level)
-        FROM (
-            SELECT 
-                id, name, parent_id, max(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                    
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on d.parent_id = fd.id --case1. 조직도 아래의 모든 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
+    `  
+    SELECT id, name, parent_id, level, path
+    FROM (      
+    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+            FROM user_group AS UG
+            JOIN groups AS GR
+                ON GR.id = UG.group_id
+            WHERE UG.user_id = $1
             
-            UNION
+            UNION ALL
             
-            SELECT 
-                id, name, parent_id, min(depth) AS level
-            FROM (
-                WITH RECURSIVE find_group(id, name, parent_id, DEPTH) 
-                    as (
-                    --START_QUERY
-                    select id, name, parent_id, 1
-                    from groups
-                    where id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                    
-                    union
-                    
-                    --REPEAT_QUERY
-                    select d.id, d.name, d.parent_id, fd.DEPTH+1
-                    from find_group fd
-                    INNER JOIN groups d on fd.parent_id = d.id --case2. 조직도 모든 상위 부서 찾기 
-                    )
-                    --VIEW_QUERY
-                    select *
-                    from find_group
-            ) AS INNER_TABLE
-            GROUP BY id, name, parent_id
-        ) AS OUTER_TABLE
-        GROUP BY id, name, parent_id
-        ORDER BY name
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, (GR.name::TEXT || ' | ' || ND.path) 
+            FROM nodes_cte AS ND, groups AS GR
+            JOIN user_group AS SUG
+                ON SUG.group_id = GR.id
+            WHERE GR.parent_id = ND.id AND SUG.user_id = $1
+    )
+    SELECT * FROM nodes_cte AS PT
+    ) AS INNER_TABLE
+    
+    UNION
+    
+    SELECT id, name, parent_id, level, path
+    FROM (
+    WITH RECURSIVE nodes_cte(id, name, parent_id, level, path) AS (
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, GR.name::TEXT AS path
+            FROM user_group AS UG
+            JOIN groups AS GR
+                ON GR.id = UG.group_id
+            WHERE UG.user_id = $1
+            
+            UNION ALL
+            
+            SELECT GR.id, GR.name, GR.parent_id, GR.level, (GR.name::TEXT) AS path 
+            FROM nodes_cte AS ND, groups AS GR
+            WHERE ND.parent_id = GR.id
+    )
+    SELECT * FROM nodes_cte AS PT
+    ) AS INNER_TABLE    
     `,
       [user_id]
     );
@@ -2885,8 +2863,8 @@ const query = {
   },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
-      `
-    SELECT coalesce(sum(time_stay)/60, 0) AS current,
+    `
+    SELECT coalesce(sum(time), 0) AS current,
         (
             SELECT distinct PL.max_streaming 
             FROM plan_company AS PC
@@ -2895,14 +2873,16 @@ const query = {
             WHERE PC.company_id = $1
         ) AS max
     FROM (
-        SELECT SP.id AS space_id,
-            CASE WHEN SU.time_exit IS NULL THEN EXTRACT(EPOCH FROM($3 - SU.time_entry)) ELSE EXTRACT(EPOCH FROM(SU.time_exit - SU.time_entry)) END AS time_stay
-        FROM space_users AS SU
-        JOIN space AS SP
-            ON SP.id = SU.space_id
-        WHERE SP.company_id = $1
-            AND SU.time_entry >= $2 AND (SU.time_exit <= $3 OR (SU.time_exit IS NULL AND SU.time_entry <= $3))
-    ) AS INNER_TABLE
+    SELECT 
+        CASE WHEN SS.time_finish IS NULL 
+            THEN EXTRACT(EPOCH FROM (now() - SS.time_start))/60 
+            ELSE EXTRACT(EPOCH FROM (SS.time_finish - SS.time_start))/60 END AS time --AS min
+    FROM space AS SP
+    JOIN space_stream AS SS
+        ON SS.space_id = SP.id
+    WHERE SP.company_id = $1
+        AND SS.time_start >= $2 AND (SS.time_finish <= $3 OR SS.time_finish IS NULL)
+    ) AS INNER_TABLE;
       `,
       [company_id, start, end]
     ),
@@ -2950,22 +2930,25 @@ const query = {
   get_space_count_by_company: (company_id, startDate, lastDate) => {
     return pool.query(
       `
-        SELECT Count(*) AS total_count
-        FROM   space AS s
-        WHERE  s.company_id = $1
-               AND time_created between $2 and $3
+      SELECT count(DISTINCT(SP.id)) AS total_count
+      FROM space AS SP
+      JOIN space_users AS SU
+          ON SU.space_id = SP.id
+      WHERE SP.company_id =$1
+          AND SU.time_entry  BETWEEN $2 AND $3
           `,
       [company_id, startDate, lastDate]
     );
   },
-  get_space_user_count_by_company: (company_id, startDate, lastDate) => {
+  get_active_user_count_by_company: (company_id, startDate, lastDate) => {
     return pool.query(
       `
-      select count(su.user_id)
-      from "space" as s
-      inner join space_users as su
-      on s.id = su.space_id
-      where s.company_id=$1 AND s.time_created between $2 and $3
+      SELECT count(UL.id) AS count
+      FROM users AS US
+      JOIN user_log AS UL
+          ON UL.user_id = US.id
+      WHERE company_id = $1
+          AND UL.time_access BETWEEN $2 AND $3      
           `,
       [company_id, startDate, lastDate]
     );
@@ -2989,15 +2972,26 @@ const query = {
     );
   },
 
-  get_space_time_sum_svg_by_company: (company_id, startDate, lastDate) =>
+  get_space_time_sum_avg_by_company: (company_id, startDate, lastDate) =>
     pool.query(
-      `
-      SELECT TRUNC(SUM(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as sum,
-      TRUNC(Avg(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as avg
-      FROM   SPACE AS s
-      WHERE  s.company_id = $1
-            AND time_created between $2 and $3
-      GROUP BY s.company_id 
+    `
+    SELECT 
+        SUM(Extract(epoch FROM(time_exit - time_entry)):: NUMERIC / 60) AS sum,
+        AVG(Extract(epoch FROM(time_exit - time_entry)):: NUMERIC / 60) AS avg
+    FROM (
+        SELECT
+            time_entry,
+            CASE 
+                WHEN time_exit IS NOT NULL THEN time_exit
+                WHEN time_disconnect IS NOT NULL THEN time_disconnect
+                ELSE $3 END AS time_exit
+        FROM space_users AS SU
+        JOIN users AS US
+            ON US.id = SU.user_id
+        WHERE 
+            US.company_id = $1
+            AND SU.time_entry BETWEEN $2 AND $3
+    ) AS INNER_TABLE
         `,
       [company_id, startDate, lastDate]
     ),
@@ -3022,19 +3016,27 @@ const query = {
   get_space_daily_total_by_company_id: (company_id, startDate, lastDate) =>
     pool.query(
       `
-      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
-      FROM(
-      SELECT 
-        COUNT(*) as count,
-        to_char(time_created, 'DD') as day 
-            FROM   space AS s
-      WHERE  s.company_id = $1
-      AND time_created between $2 and $3
-      GROUP BY 
-        to_char(time_created, 'DD')) AS origin
-      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
-      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
-      ON cast(origin.day as integer) = dual.time_created
+    SELECT TOTAL_DATE.day, 
+        CASE WHEN MIDDLE_TABLE.count IS NOT NULL THEN MIDDLE_TABLE.count ELSE 0 END AS count
+    FROM (
+    SELECT MAX(day) AS day, COUNT(day)
+        FROM (      
+            SELECT
+                Extract(day FROM MAX(time_entry)) AS day
+            FROM space_users AS SU
+            JOIN users AS US
+                ON US.id = SU.user_id
+            WHERE 
+                US.company_id = $1
+                AND SU.time_entry BETWEEN $2 AND $3
+            GROUP BY SU.space_id
+        ) AS INNER_TABLE
+    GROUP BY day
+    ) AS MIDDLE_TABLE
+    RIGHT OUTER JOIN
+    (SELECT Extract(day FROM generate_series($2::date , $3::date, '1 day'::interval)::date) AS day) AS TOTAL_DATE
+        ON  MIDDLE_TABLE.day = TOTAL_DATE.day
+    ORDER BY TOTAL_DATE.day
       `,
       [company_id, startDate, lastDate]
     ),
@@ -3045,29 +3047,34 @@ const query = {
   ) => {
     return pool.query(
       `
-      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
-      FROM(
-      SELECT 
-        COUNT(*) as count,
-        to_char(time_created, 'DD') as day 
-            FROM   space AS s
-            INNER JOIN space_users as su
-            ON s.id = su.space_id
-      WHERE  s.company_id = $1
-      AND time_created between $2 and $3
-      GROUP BY 
-        to_char(time_created, 'DD')) AS origin
-      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
-      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
-      ON cast(origin.day as integer) = dual.time_created
+      SELECT TOTAL_DATE.day, 
+        CASE WHEN MIDDLE_TABLE.count IS NOT NULL THEN MIDDLE_TABLE.count ELSE 0 END AS count
+    FROM (
+    SELECT MAX(day) AS day, COUNT(day)
+        FROM (      
+            SELECT
+                Extract(day FROM time_entry) AS day
+            FROM space_users AS SU
+            JOIN users AS US
+                ON US.id = SU.user_id
+            WHERE 
+                US.company_id = $1
+                AND SU.time_entry between $2 and $3
+        ) AS INNER_TABLE
+    GROUP BY day
+    ) AS MIDDLE_TABLE
+    RIGHT OUTER JOIN
+    (SELECT Extract(day FROM generate_series($2::date , $3::date, '1 day'::interval)::date) AS day) AS TOTAL_DATE
+        ON  MIDDLE_TABLE.day = TOTAL_DATE.day
+    ORDER BY TOTAL_DATE.day
       `,
       [company_id, startDate, lastDate]
     );
   },
   get_storage_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_storage_usage($1)`, [user_id]),
-  get_streaming_usage_by_user: (user_id) =>
-    pool.query(`SELECT * FROM get_personal_streaming_usage($1)`, [user_id]),
+  get_streaming_usage_by_user: (user_id, startDate, lastDate) =>
+    pool.query(`SELECT * FROM get_personal_streaming_usage($1, $2, $3)`, [user_id, startDate, lastDate]),
   get_content_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_content_usage($1)`, [user_id]),
   get_space_count_by_user: (user_id, startDate, lastDate) => {
@@ -3078,24 +3085,29 @@ const query = {
              INNER JOIN space_users AS su
                      ON s.id = su.space_id
       WHERE  su.user_id = $1
-             AND su.is_owner = true
              AND time_created between $2 and $3
         `,
       [user_id, startDate, lastDate]
     );
   },
-  get_space_time_sum_svg_by_user: (user_id, startDate, lastDate) =>
+  get_space_time_sum_avg_by_user: (user_id, startDate, lastDate) =>
     pool.query(
-      `
-      SELECT TRUNC(SUM(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as sum,
-      TRUNC(Avg(Extract(epoch FROM( time_finish - time_created )) :: NUMERIC / 60)) as avg
-      FROM   SPACE AS s
-            inner join space_users AS su
-                    ON s.id = su.space_id
-      WHERE  su.user_id = $1
-            AND su.is_owner = TRUE
-            AND time_created between $2 and $3
-      GROUP  BY su.user_id 
+    `
+    SELECT 
+        SUM(Extract(epoch FROM(time_exit - time_entry)):: NUMERIC / 60) AS sum,
+        AVG(Extract(epoch FROM(time_exit - time_entry)):: NUMERIC / 60) AS avg
+    FROM (
+        SELECT
+            time_entry,
+            CASE 
+                WHEN time_exit IS NOT NULL THEN time_exit
+                WHEN time_disconnect IS NOT NULL THEN time_disconnect
+                ELSE $3 END AS time_exit
+        FROM space_users AS SU
+        WHERE 
+            SU.user_id = $1
+            AND SU.time_entry BETWEEN $2 AND $3
+    ) AS INNER_TABLE
         `,
       [user_id, startDate, lastDate]
     ),
@@ -3103,21 +3115,24 @@ const query = {
   get_space_daily_total_by_user: (user_id, startDate, lastDate) =>
     pool.query(
       `
-      SELECT coalesce(origin.count, 0) as count, dual.time_created as day
-      FROM(
-      SELECT 
-        COUNT(*) as count,
-        to_char(time_created, 'DD') as day 
-            FROM   space AS s
-                  INNER JOIN space_users AS su
-                          ON s.id = su.space_id
-      WHERE  su.user_id = $1
-      AND time_created between $2 and $3
-      GROUP BY 
-        to_char(time_created, 'DD')) AS origin
-      RIGHT OUTER JOIN (select Extract(day FROM time_created) as time_created
-      from (select generate_series($2::date , $3::date - '1 day' :: interval, '1 day'::interval)::date as time_created) as d) AS dual
-      ON cast(origin.day as integer) = dual.time_created
+    SELECT TOTAL_DATE.day, 
+        CASE WHEN MIDDLE_TABLE.count IS NOT NULL THEN MIDDLE_TABLE.count ELSE 0 END AS count
+    FROM (
+    SELECT MAX(day) AS day, COUNT(day)
+        FROM (      
+            SELECT
+                Extract(day FROM time_entry) AS day
+            FROM space_users AS SU
+            WHERE 
+                SU.user_id = $1
+                AND SU.time_entry between $2 and $3
+        ) AS INNER_TABLE
+    GROUP BY day
+    ) AS MIDDLE_TABLE
+    RIGHT OUTER JOIN
+    (SELECT Extract(day FROM generate_series($2::date , $3::date, '1 day'::interval)::date) AS day) AS TOTAL_DATE
+        ON  MIDDLE_TABLE.day = TOTAL_DATE.day
+    ORDER BY TOTAL_DATE.day
       `,
       [user_id, startDate, lastDate]
     ),
@@ -4163,6 +4178,29 @@ const query = {
       [space_id, user_id, resource_id, option]
     );
   },
+toggle_ar_on: (space_content_id, value) =>
+    pool.query(`UPDATE space_contents
+    SET option = jsonb_set(
+        option::jsonb, 
+        '{is_ar_on}', 
+        $2::jsonb, 
+        true)	
+    WHERE id = $1
+    RETURNING option->>'is_ar_on' as result;
+    `,
+    [space_content_id, value]),
+
+toggle_ar_show: (space_content_id, value) =>
+    pool.query(`UPDATE space_contents
+    SET option = jsonb_set(
+        option::jsonb, 
+        '{is_ar_show}', 
+        $2::jsonb, 
+        true)	
+    WHERE id = $1
+    RETURNING option->>'is_ar_show' as result
+    `,
+    [space_content_id, value]),
 
   add_space_ar_camera: (space_id, user_id, type, option) =>
     pool.query(
@@ -4927,12 +4965,20 @@ const query = {
   },
 
   insert_note_read: (notes, user_id) => {
+    let body ='';
+    for(let i=0; i <notes.length; i++){
+        const note = notes[i];
+        body += `('${note}', '${user_id}')`
+
+        if(i<notes.length-1) {
+            body += ',';
+        }
+    }
     return pool.query(
-      `INSERT INTO note_read (note_id, time_read, user_id)
-       SELECT id as note_id, now() as time_read, $1 as user_id
-       FROM note_item
-       where id in (${notes})`,
-      [user_id]
+    `INSERT INTO note_read (note_id, user_id)
+    VALUES ${body}
+    ON CONFLICT (note_id, user_id) DO NOTHING;
+    `
     );
   },
 

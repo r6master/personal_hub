@@ -1,41 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import '../../Style/Usage.css';
 import { BorderLinearRedProgress, BorderLinearBlueProgress } from '../../Style/UsageStyle';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { formatDiskSize } from '../../../../utils/numberFormatter';
+import { fetchPersonalUsageData } from '../../../../actions';
+import { formatDiskSizeFromMB, formatNumber, calculateRatioMaxed100 } from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
 import CustomDatePicker from './CustomDatePicker';
+import { extractYearMonth } from '../../../../utils/formatTime';
 
 const ProfileUsage = () => {
+    const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user.data);
-    const [personalData, setPersonalData] = React.useState();
+    const personalUsage = useSelector(state => state.personal_usage);
     const ref = React.useRef();
-    const [targetDate, setTargetDate] = useState(new Date());
+    const targetDate = React.useRef(null);
+
+    React.useEffect(() => {
+        targetDate.current = new Date();
+    }, []);
 
     React.useEffect(() => {
         renderChart();
-    }, [ref, personalData]);
+    }, [personalUsage]);
 
     React.useEffect(() => {
-        const date = new Date();
-        const startDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), 1, 0, 0, 0));
-        const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
+        if(!currentUser.id || !targetDate.current) return;
 
-        fetchPersonalUsageData(currentUser.id, startDate.toUTCString(), lastDate.toUTCString());
+        const {year, month} = extractYearMonth(targetDate.current);
+        dispatch(fetchPersonalUsageData(currentUser.id, year, month));
     }, [currentUser]);
-
-    const fetchPersonalUsageData = async (user_id, startDate, lastDate) => {
-        const request = await axios.get(
-            `/api/personal_usage?user_id=${user_id}&startDate=${startDate}&lastDate=${lastDate}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setPersonalData(result);
-        }
-    };
 
     const renderItemBox = ({ title, data, value, description }) => {
         if (title === 'Storage' || title === 'Streaming') {
@@ -75,21 +68,19 @@ const ProfileUsage = () => {
         let result = [];
         let data = [];
         if (
-            personalData &&
-            personalData.storage &&
-            personalData.storage.current &&
-            personalData.storage.max
+            personalUsage &&
+            personalUsage.storage &&
+            personalUsage.storage.current &&
+            personalUsage.storage.max
         ) {
             data.push({
                 title: 'Storage',
-                data: `${Math.round(
-                    (personalData.storage.current / personalData.storage.max) * 100,
-                )}%`,
-                value: (personalData.storage.current / personalData.storage.max) * 100,
-                description: `${formatDiskSize(
-                    personalData.storage.current,
+                data: `${calculateRatioMaxed100(personalUsage.storage.current, personalUsage.storage.max, 0)} %`,
+                value: calculateRatioMaxed100(personalUsage.storage.current, personalUsage.storage.max, 0),
+                description: `${formatDiskSizeFromMB(
+                    personalUsage.storage.current,
                     1,
-                )} of ${formatDiskSize(personalData.storage.max, 1)} used`,
+                )} of ${formatDiskSizeFromMB(personalUsage.storage.max, 1)} used`,
             });
         } else {
             data.push({
@@ -100,40 +91,40 @@ const ProfileUsage = () => {
             });
         }
         if (
-            personalData &&
-            personalData.streaming &&
-            personalData.streaming.current &&
-            personalData.streaming.max
+            personalUsage &&
+            personalUsage.streaming &&
+            personalUsage.streaming.current &&
+            personalUsage.streaming.max
         ) {
             data.push({
                 title: 'Streaming',
                 data: `${Math.round(
-                    personalData.streaming.current
-                )}min`,
-                value: (personalData.streaming.current / personalData.streaming.max) * 100,
-                description: `${personalData.streaming.max - personalData.streaming.current}min of ${personalData.streaming.max} min left`,
+                    personalUsage.streaming.current
+                )} min`,
+                value: calculateRatioMaxed100(personalUsage.streaming.current, personalUsage.streaming.max, 0),
+                description: `${formatNumber(personalUsage.streaming.current)} min of ${formatNumber(personalUsage.streaming.max)} min streamed`,
             });
         } else {
             data.push({
                 title: 'Streaming',
-                data: `0min`,
+                data: `0 min`,
                 value: 0,
-                description: `0min of 0min left`,
+                description: `0 min of 0 min left`,
             });
         }
         if (
-            personalData &&
-            personalData.content &&
-            personalData.content.current &&
-            personalData.content.max
+            personalUsage &&
+            personalUsage.content &&
+            personalUsage.content.current &&
+            personalUsage.content.max
         ) {
             data.push({
                 title: 'Content',
                 data: `${Math.round(
-                    personalData.content.current
+                    personalUsage.content.current
                 )}ea`,
-                value: (personalData.content.current / personalData.content.max) * 100,
-                description: `${personalData.content.current}ea of ${personalData.storage.max}ea used`,
+                value: calculateRatioMaxed100(personalUsage.content.current, personalUsage.content.max, 0),
+                description: `${formatNumber(personalUsage.content.current)} ea of ${formatNumber(personalUsage.content.max)} ea used`,
             });
         } else {
             data.push({
@@ -152,47 +143,47 @@ const ProfileUsage = () => {
     const renderMonthlyUsage = () => {
         let result = [];
         let data = [];
-        if (personalData && personalData.space && personalData.space.total_count) {
-            const n1 = Math.round(personalData.space.total_count);
+        if (personalUsage && personalUsage.space && personalUsage.space.total_count) {
+            const n1 = Math.round(personalUsage.space.total_count);
             const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 
             data.push({
-                title: 'Total created spaces',
+                title: 'Total spaces',
                 data: `${cn1}`,
             });
         } else {
             data.push({
-                title: 'Total created spaces',
+                title: 'Total spaces',
                 data: `0`,
             });
         }
 
-        if (personalData && personalData.space && personalData.space.sum) {
-            const n1 = Math.round(personalData.space.sum);
+        if (personalUsage && personalUsage.space && personalUsage.space.sum) {
+            const n1 = Math.round(personalUsage.space.sum);
             const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
             data.push({
-                title: 'Total Streaming',
-                data: `${cn1}min`,
+                title: 'Total Spaced Duration',
+                data: `${cn1} min`,
             });
         } else {
             data.push({
-                title: 'Total Streaming',
-                data: `0min`,
+                title: 'Total Spaced Duration',
+                data: `0 min`,
             });
         }
 
-        if (personalData && personalData.space && personalData.space.avg) {
-            const n1 = Math.round(personalData.space.avg);
+        if (personalUsage && personalUsage.space && personalUsage.space.avg) {
+            const n1 = Math.round(personalUsage.space.avg);
             const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 
             data.push({
                 title: 'Average duration/space',
-                data: `${cn1}min`,
+                data: `${cn1} min`,
             });
         } else {
             data.push({
                 title: 'Average duration/space',
-                data: `0min`,
+                data: `0 min`,
             });
         }
         let items = [];
@@ -211,8 +202,9 @@ const ProfileUsage = () => {
     };
 
     const renderChart = () => {
-        if (!personalData) return;
-        const data = [...personalData?.space?.daily_total];
+        //아직 데이터가 없으면 그래프를 그리지 않는다.
+        if (personalUsage.is_fetching !== false) return;
+        const data = [...personalUsage?.space?.daily_total];
         let chart = document.getElementById('spaceUsageGraph');
         if (chart) ref.current.removeChild(chart);
 
@@ -273,14 +265,9 @@ const ProfileUsage = () => {
     };
 
     const handleDateChange = async newValue => {
-        setTargetDate(newValue);
-        const startDate = new Date(
-            Date.UTC(newValue.getFullYear(), newValue.getMonth(), 1, 0, 0, 0),
-        );
-        const lastDate = new Date(
-            Date.UTC(newValue.getFullYear(), newValue.getMonth() + 1, 0, 23, 59, 59),
-        );
-        fetchPersonalUsageData(currentUser.id, startDate.toUTCString(), lastDate.toUTCString());
+        targetDate.current = newValue;
+        const {year, month} = extractYearMonth(targetDate.current);
+        dispatch(fetchPersonalUsageData(currentUser.id, year, month));
     };
 
     return (
@@ -295,7 +282,7 @@ const ProfileUsage = () => {
                     <div className="HeaderContainer">
                         <label className="Headings_H5 MainTitle">Monthly Usage</label>
                         <div>
-                            <CustomDatePicker onChange={handleDateChange} value={targetDate} />
+                            <CustomDatePicker onChange={handleDateChange} value={targetDate.current} />
                         </div>
                     </div>
                     <div className="SummaryContainer">

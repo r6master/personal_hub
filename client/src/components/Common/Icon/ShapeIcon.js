@@ -1,0 +1,53 @@
+import React from 'react';
+import * as ColorTypes from '../Style/ColorType';
+
+function ShapeIcon(props) {
+    const { color, size } = props;
+
+    //default data
+    let iconColor = ColorTypes.BLACK;
+    let iconSize = 24;
+
+    if (color) {
+        iconColor = color;
+    }
+
+    if (size) {
+        iconSize = size;
+    }
+    return (
+        <svg
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 20 20"
+            version="1.1"
+            xmlns="http://www.w3.org/2000/svg"
+            // xmlns:xlink="http://www.w3.org/1999/xlink"
+        >
+            <title>image / 38 - image, shapes, shape icon</title>
+            <g
+                id="Free-Icons"
+                stroke="none"
+                strokeWidth="1"
+                fill="none"
+                fillRule="evenodd"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <g
+                    transform="translate(-525.000000, -600.000000)"
+                    id="Group"
+                    stroke={iconColor}
+                    strokeWidth="2"
+                >
+                    <g transform="translate(523.000000, 598.000000)" id="Shape">
+                        <path d="M11,8 L18,8 C19.6568542,8 21,9.34314575 21,11 L21,18 C21,19.6568542 19.6568542,21 18,21 L11,21 C9.34314575,21 8,19.6568542 8,18 L8,11 C8,9.34314575 9.34314575,8 11,8 Z"></path>
+                        <path d="M14.8977454,7.89115917 C14.3775792,5.10718156 11.9348689,3 9,3 C5.6862915,3 3,5.6862915 3,9 C3,11.9667237 5.15317212,14.4305472 7.98204766,14.9140016"></path>
+                    </g>
+                </g>
+            </g>
+        </svg>
+    );
+}
+
+export default ShapeIcon;

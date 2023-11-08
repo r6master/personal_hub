@@ -2,17 +2,17 @@ import {
     FETCH_COMPANY_USAGE_REQUEST,
     FETCH_COMPANY_USAGE_SUCCESS,
     FETCH_COMPANY_USAGE_FAIL,
-    FETCH_COMPANY_USAGE_CHART_FAIL,
-    FETCH_COMPANY_USAGE_CHART_REQUEST,
-    FETCH_COMPANY_USAGE_CHART_SUCCESS,
     RESET_COMPANY_USAGE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    bar_type: {},
-    chart_type: {},
+    storage:{},
+    streaming: {},
+    content: {},
+    user: {},
+    space: {},
     error_msg: '',
-    is_fetching: false,
+    is_fetching: null,
 };
 
 const companyUsageReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -20,42 +20,28 @@ const companyUsageReducer = (state = INITIAL_STATE, { type, payload }) => {
         case FETCH_COMPANY_USAGE_REQUEST:
             return {
                 ...state,
-                is_fetching: payload,
+                is_fetching: true,
             };
         case FETCH_COMPANY_USAGE_SUCCESS:
             return {
                 ...state,
-                bar_type: payload.bar_type,
-                chart_type: payload.chart_type,
+                storage: payload.storage,
+                streaming: payload.streaming,
+                content: payload.content,
+                user: payload.user,
+                space: payload.space,
                 is_fetching: false,
                 error_msg: '',
             };
         case FETCH_COMPANY_USAGE_FAIL:
             return {
                 ...state,
-                bar_type: {},
-                chart_type: {},
-                is_fetching: false,
-                error_msg: payload,
-            };
-
-        case FETCH_COMPANY_USAGE_CHART_REQUEST:
-            return {
-                ...state,
-                is_fetching: payload,
-            };
-        case FETCH_COMPANY_USAGE_CHART_SUCCESS:
-            return {
-                ...state,
-                chart_type: payload,
-                is_fetching: false,
-                error_msg: '',
-            };
-        case FETCH_COMPANY_USAGE_CHART_FAIL:
-            return {
-                ...state,
-                chart_type: {},
-                is_fetching: false,
+                storage:{},
+                streaming: {},
+                content: {},
+                user: {},
+                space: {},
+                is_fetching: null,
                 error_msg: payload,
             };
         case RESET_COMPANY_USAGE:

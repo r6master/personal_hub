@@ -12,6 +12,8 @@ const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
 const apiFilter = require('../../utils/api_filter');
 
+const MIN_STREAMING_USRES = 2;
+
 /* export include requester */
 exports.exportBroadcastIncludeRequester = (
   space_id,
@@ -94,9 +96,13 @@ io.on('connection', async (socket) => {
           socket.id
         );
 
+        const countUsers = state.getSpaceUserCount(transaction.space_id);
+        logger.info(`space(${transaction.space_id}) current user count : ${countUsers}`);
+
         data = {
           controller: result.has_control ? transaction.sender_id : undefined,
           user: { [transaction.sender_id]: result.user },
+          is_streaming: countUsers >= MIN_STREAMING_USRES,
         };
       }
 
@@ -107,8 +113,10 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
+        const countUsers = state.getSpaceUserCount(transaction.space_id);
+        data = {is_streaming: countUsers >= MIN_STREAMING_USRES};
         logger.info(
-          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}, current user count : ${countUsers}`
         );
       }
 
@@ -119,8 +127,10 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
+        const countUsers = state.getSpaceUserCount(transaction.space_id);
+        data = {is_streaming: countUsers >= MIN_STREAMING_USRES};
         logger.info(
-          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}, current user count : ${countUsers}`
         );
       }
 
@@ -194,6 +204,16 @@ io.on('connection', async (socket) => {
         );
         let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
         data = { target_window: target_window, ...result };
+      }
+
+      if (transaction.event === commonTypes.AR_ON_OFF) {
+        const result = await spaceContentProcessor.spaceCamArOnOff(transaction.data);
+        data = { ...result };
+      }
+
+      if (transaction.event === commonTypes.AR_SHOW_HIDE) {
+        const result = await spaceContentProcessor.spaceCamArShowHide(transaction.data);
+        data = { ...result };
       }
 
       if (transaction.event === commonTypes.SCREEN_SHARE) {
@@ -424,7 +444,7 @@ io.on('connection', async (socket) => {
       socket.user_id
     );
 
-    if (results.contents.length > 0 && results.isCam) {
+    if (results?.contents?.length > 0 && results.isCam) {
       await Promise.all(
         results.contents.map((element) => {
           broadcastIncludeRequester(

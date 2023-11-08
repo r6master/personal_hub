@@ -32,7 +32,7 @@ const THUMBNAIL_HEIGHT = 360;
 const MAX_FILE_SIZE = 1024*1024*1024;   //1G
 
 const ContentUpdateModal = props => {
-    const { isOpen, onClose, onConfirm, setNotificationStatus, title, confirmButtonText, updateID } = props;
+    const { isOpen, onClose, onConfirm, setNotificationStatus, title, confirmButtonText, updateID,disableConfirmButton } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -1035,6 +1035,7 @@ const ContentUpdateModal = props => {
             <ButtonFrame
                 onClick={handleUpload}
                 text={confirmButtonText}
+                disabled={disableConfirmButton}
                 // width={'164px'}
                 // height={'48px'}
             />
@@ -1057,7 +1058,6 @@ const ContentUpdateModal = props => {
         <>
             <BaseFrameModal
                 title={title}
-                // confirmButtonText={confirmButtonText}
                 contents={renderUpdateModalContent}
                 isOpen={isOpen}
                 isRightClose={true}

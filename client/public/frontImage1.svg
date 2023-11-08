@@ -1,7 +1,7 @@
 <svg width="642" height="1024" viewBox="0 0 642 1024" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <rect width="642" height="1024" fill="white"/>
 <mask id="mask0_318_6808" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="642" height="1024">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M606 0H0V1024H606V610.127C622.249 594.388 639.145 578.084 640.5 577C642.5 575.4 642 573.667 641.5 573C640.667 571.5 638.7 567.8 637.5 565C636.3 562.2 635.333 561.833 635 562H606V0Z" fill="#C4C4C4"/>
+<path fill-rule="evenodd" clipRule="evenodd" d="M606 0H0V1024H606V610.127C622.249 594.388 639.145 578.084 640.5 577C642.5 575.4 642 573.667 641.5 573C640.667 571.5 638.7 567.8 637.5 565C636.3 562.2 635.333 561.833 635 562H606V0Z" fill="#C4C4C4"/>
 </mask>
 <g mask="url(#mask0_318_6808)">
 <rect x="-847" y="-134" width="1731" height="1168" fill="url(#pattern0)"/>

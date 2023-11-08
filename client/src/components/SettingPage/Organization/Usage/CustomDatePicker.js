@@ -85,7 +85,7 @@ const CustomDatePicker = props => {
 
     return (
         <div ref={ref}>
-            {CustomInput()}
+            {value ? CustomInput() : null}
             <DatePicker
                 open={isCalendarOpen}
                 popperPlacement="bottom-start"

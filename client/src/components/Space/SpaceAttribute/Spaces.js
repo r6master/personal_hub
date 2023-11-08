@@ -87,8 +87,6 @@ const Spaces = props => {
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
 
-        logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
-
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -191,8 +189,10 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        handleSearchSpaceList(searchParam, result);
-        setPageParam(result);
+        if (result.currentPage >= 0) {
+            handleSearchSpaceList(searchParam, result);
+            setPageParam(result);
+        }
     };
 
     const renderCard = () => {

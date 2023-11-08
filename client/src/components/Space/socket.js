@@ -27,7 +27,8 @@ import {
     swapWindow,
     removeWindow,
     removeWindowContent,
-    setScreenLoadingStatus
+    setScreenLoadingStatus,
+    toggleAR
 } from '../../actions';
 import * as types from './type';
 
@@ -41,14 +42,14 @@ let lastNavigationSentTime = 0;
 const SOCKET_PREVENT_INTERVAL = 50;
 
 export const subscribeHubSocket = (
+    spaceID,
     dispatch,
     handleOpenCloseSpaceMessage,
     isAccess,
     onSetChatData,
 ) => {
     sender_id = store.getState().current_user.data.id;
-    space_id = store.getState().space.info.id;
-
+    space_id = spaceID;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -78,6 +79,7 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         try {
             if (transaction.event === types.SPACE_JOIN) {
+                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -106,10 +108,12 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_EXIT) {
+                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
+                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming}`);
                 handleOpenCloseSpaceMessage();
             }
 
@@ -133,7 +137,7 @@ export const subscribeHubSocket = (
                 const currentUser = store.getState().current_user.data.id
 
                 if(transaction.event === types.CAM_OPEN){
-                    dispatch(setScreenLoadingStatus(true));
+                    dispatch(setScreenLoadingStatus('loading'));
                 }
                 dispatch(updateSpaceContent({ ...content }));
 
@@ -188,8 +192,10 @@ export const subscribeHubSocket = (
                 transaction.event === types.MARKUP_ADD &&
                 (transaction.data.type === types.PEN_TOOL ||
                     transaction.data.type === types.HIGHLIGHT_TOOL ||
+                    transaction.data.type === types.SHAPE_TOOL ||
                     transaction.data.type === types.TEXT_TOOL)
             ) {
+                console.log(transaction.data)
                 dispatch(updateSpaceContentMarkup(transaction.data));
             }
 
@@ -292,6 +298,13 @@ export const subscribeHubSocket = (
                 const windowInfo = transaction.data;
                 dispatch(removeWindow(windowInfo));
             }
+            
+            if (transaction.event === types.AR_ON_OFF) {
+                const {space_content_id, is_ar_on} = transaction.data
+                dispatch(toggleAR(space_content_id, is_ar_on));
+            }
+
+
         } catch (error) {
             console.error(error);
         }
@@ -315,6 +328,10 @@ export const subscribeHubSocket = (
 
 const socketSender = (isExceptSender, event, data, target_id) => {
     if (!socket) return;
+    if(!sender_id) {
+        console.log('failed to get sender_id, retrieve sender id again');
+        sender_id = store.getState().current_user.data.id;
+    }
     console.log(`send socket request (${Date.now()}) : ${event}`);
     socket.emit('zinno_event', {
         sender_id: sender_id,
@@ -332,7 +349,7 @@ export const socketDisconnect = () => {
 };
 
 const notifyJoinSpace = () => {
-    socketSender(true, types.SPACE_JOIN);
+    socketSender(false, types.SPACE_JOIN);
 };
 
 export const loggingServer = message => {
@@ -383,12 +400,13 @@ export const notifyOpenCam = (target_window, option) => {
 
 export const notifyCloseContent = (target_window, space_content_id) => {
     if (space_content_id) {
-        socketSender(false, types.CONTENT_CLOSE, { target_window: target_window ? target_window : 0, space_content_id });
+        target_window = parseInt(target_window, 10);
+        socketSender(false, types.CONTENT_CLOSE, { target_window, space_content_id });
     }
 };
 
 export const notifyActivateContent = (target_window, space_content_id) => {
-    if (space_content_id) {
+    if (space_content_id !== undefined) {
         target_window = parseInt(target_window, 10);
         socketSender(true, types.CONTENT_ACTIVATE, { target_window: target_window ? target_window : 0, space_content_id });
     }
@@ -478,6 +496,7 @@ export const notifyWindowActivate = active_window => {
 };
 
 export const notifyWindowSwap = (active_window, windows) => {
+    active_window = parseInt(active_window, 10);
     socketSender(false, types.WINDOW_SWAP, { active_window, windows });
 };
 

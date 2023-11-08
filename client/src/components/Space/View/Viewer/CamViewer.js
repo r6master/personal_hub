@@ -1,8 +1,14 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-import { isMobile } from 'react-device-detect';
-import { notifyActivateContent, notifyCloseContent, notifyOpenContent } from '../../socket';
+// import { isMobile } from 'react-device-detect';
+import {
+    notifyActivateContent,
+    notifyAddMarkup,
+    notifyClearMarkups,
+    notifyCloseContent,
+    notifyOpenContent,
+} from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
@@ -14,10 +20,12 @@ import {
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import PageLoading from '../../../Common/ETC/PageLoading';
-
+import ToolBar from '../ToolBar/ToolBar';
+import { v4 as uuid_v4 } from 'uuid';
 const CamViewer = props => {
     const {
         content,
+        isControl,
         isActivated,
         isQuickCapture,
         isNoteCapture,
@@ -31,62 +39,188 @@ const CamViewer = props => {
     const storeAgoraUser = useSelector(state => state.space.agora.users);
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const toolbar = useSelector(state => state.space.toolbar);
+    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
 
     const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
+    const localRatio = React.useRef();
+    const canvasRef = React.useRef();
+    const isControlRef = React.useRef();
+
+    const [videoTrack, setVideoTrack] = React.useState(null);
 
     React.useEffect(() => {
         return () => {
+            if (!storeAgoraUser) return;
             const agora = storeAgoraUser[content.open_by.id];
             if (agora && agora.videoTrack) {
-                dispatch(setIsCamera(false))
+
+                // presenter의 cam만 off
+                if(isControlRef.current){
+                    dispatch(setIsCamera(false));
+                }
+          
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
+            removeEvents();
+            canvasRef.current = null;
         };
     }, []);
 
     React.useEffect(() => {
+        isControlRef.current = isControl;
+    }, [isControl]);
+
+    // 분할 중 window가 resize됐을때
+    React.useEffect(() => {
         localWindowInfo.current = windowInfo;
     }, [windowInfo]);
 
+    //toolbar 변경이 일어났을때
+    React.useEffect(() => {
+        if (!canvasRef.current || !toolbar.type) return;
+        setToolEvent(toolbar, canvasRef);
+        return () => {
+            removeEvents();
+        };
+    }, [toolbar]);
+
+    
+    React.useEffect(() => {
+        window.addEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [ref.current?.clientWidth]);
+
+    React.useEffect(() => {
+        // if(windowInfo.contents.length === 1)return
+        handleResize();
+    }, [windowInfo?.ratio]);
+
+
+    React.useEffect(() => {
+        if(reArrangeStatus === 'completed'){
+            handleResize();
+        }
+    }, [reArrangeStatus]);
+
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
+    // markup을 위한 캔버스 생성
+    React.useEffect(() => {
+        if (canvasRef.current) return;
+        if (
+            videoTrack?._videoWidth &&
+            ref.current?.clientWidth &&
+            reArrangeStatus === 'completed'
+        ) {
+            localRatio.current = getRatio(
+                videoTrack._videoWidth,
+                videoTrack._videoHeight,
+                ref.current.clientWidth,
+                ref.current.clientHeight,
+            );
+
+            const canvas = document.createElement('canvas');
+            canvas.width = videoTrack?._videoWidth * localRatio.current;
+            canvas.height = videoTrack?._videoHeight * localRatio.current;
+            canvas.className = 'cam-canvas';
+       
+
+            ref.current.appendChild(canvas);
+            canvasRef.current = canvas;
+        }
+    }, [videoTrack?._videoWidth, ref.current?.clientWidth, reArrangeStatus]);
+    // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
+
+    const handleResize = () => {
+        if(ref.current?.clientWidth === 0)return
+        if (!canvasRef.current) return;
+         localRatio.current = getRatio(
+            videoTrack?._videoWidth,
+            videoTrack?._videoHeight,
+            ref.current?.clientWidth,
+            ref.current?.clientHeight,
+        );
+
+        const renderingSize = {
+            width: videoTrack?._videoWidth * localRatio.current,
+            height: videoTrack?._videoHeight * localRatio.current,
+        };
+
+        canvasRef.current.width = renderingSize.width;
+        canvasRef.current.height = renderingSize.height;
+    };
+
     React.useEffect(() => {
         try {
+            if(!storeAgoraUser[content.open_by.id]) return;
             const remoteTrack = storeAgoraUser[content.open_by.id];
-            const isMirror = content.info.type === 'screen_share' ? false : true;
+            let isMirror;
             if (remoteTrack && remoteTrack.videoTrack) {
-                document
-                    .getElementById(`${content.info.type}_${content.open_by.id}`)
-                    .replaceChildren();
+                setVideoTrack(remoteTrack.videoTrack);
+
+                if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
+                    isMirror = true;
+                }
+
                 remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: isMirror
                 });
-                dispatch(setScreenLoadingStatus(false));
+
+                if(space.status.is_screen_loading !== 'completed'){
+                    dispatch(setScreenLoadingStatus('completed'));
+                }
+
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
                         console.log('cam detected track-ended');
+
+                        // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
                         const windowContentIndex = findWindowContentIndex(
                             localWindowInfo.current.contents,
                             content.info.id,
                         );
 
-                        dispatch(setIsCamera(false))
+                        dispatch(setIsCamera(false));
 
-                        if (!isMobile) {
+                        // if (!isMobile) {
 
+                        // content가 CL에 있지만 윈도우에 없다면 
                             if (windowContentIndex === -1) {
                                 notifyCloseContent(null, content.info.id);
                             } else {
+                                
                                 notifyCloseContent(windowContentIndex, content.info.id);
 
-                                if(windowInfo.active_window !== windowContentIndex){
-                                    notifyActivateContent(windowContentIndex, null)
+                                // content가 있는 window와 active window가 다를 때
+                                if (windowInfo.active_window !== windowContentIndex) {
+                                    notifyActivateContent(windowContentIndex, null);
                                     dispatch(setSpaceActivatedContent(null, windowContentIndex));
                                 }
                             }
-                        }
+                        // }
                     });
                 }
             }
@@ -97,6 +231,7 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         try {
+            console.log(`HISTORY camviewer, ${history.action}`);
             return history.listen(location => {
                 if (history.action === 'PUSH' || history.action === 'POP') {
                     const agora = storeAgoraUser[content.open_by.id];
@@ -122,7 +257,7 @@ const CamViewer = props => {
                 ) {
                     let video = null;
 
-                    video = document.getElementById('video_' + agora.videoTrack._ID);
+                    video = document.getElementById('video_' + agora.videoTrack?._ID);
 
                     if (
                         content &&
@@ -171,7 +306,7 @@ const CamViewer = props => {
                                         setIsQuickCapture(false);
                                     }
                                 }
-        
+
                                 if (isNoteCapture) {
                                     dispatch(
                                         updateSpaceTempNote({
@@ -185,8 +320,6 @@ const CamViewer = props => {
                                 if (isQuickCapture) content = 'Quick Capture';
                                 if (isNoteCapture) content = 'Note';
                             }
-
-        
                         });
                     }
                 }
@@ -196,32 +329,82 @@ const CamViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
 
-    const getRatio = (width, height, viewWidth, viewHeight) => {
-        let ratio = 1;
+    const removeEvents = () => {
+        if (!canvasRef.current) return;
+        canvasRef.current.removeEventListener('click', handleAddShape);
+    };
 
-        let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
+    const setToolEvent = (tool, canvas) => {
+        try {
+            if (!isControl) return;
+            canvasRef.current.removeEventListener('click', handleAddShape);
+
+            if (tool.type === types.SHAPE_TOOL) {
+                canvasRef.current.addEventListener('click', handleAddShape);
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
+    };
 
-        let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
+    const handleAddShape = event => {
+        if(!isControl)return
 
-        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+        const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
+        const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
 
-        return ratio;
+        if (!newX || !newY) return;
+        if (toolbar.type !== types.SHAPE_TOOL) return;
+
+        let markup_data = {
+            space_content_id: content.info.id,
+            id: uuid_v4(),
+            type: types.SHAPE_TOOL,
+            attribute: {
+                shape: toolbar.option.shape,
+            },
+            data: {
+                x: newX,
+                y: newY,
+                page: null,
+            },
+        };
+        notifyAddMarkup(markup_data);
+    };
+
+    const handleReset = () => {
+        notifyClearMarkups({
+            space_content_id: content.info.id,
+            id: null,
+            type: types.CLEAN_TOOL,
+            attribute: null,
+            data: null,
+        });
     };
 
     return (
         <>
-            {space.status.is_screen_loading && <PageLoading />}
-            <div
-                className="CamViewer"
-                id={`${content.info.type}_${content.open_by.id}`}
-                ref={ref}
-            ></div>
+            {space.status.is_screen_loading === 'loading' && <PageLoading />}
+            <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref} >
+                {Object.keys(toolbar).length !== 0 &&
+                    isActivated &&
+                    !isNoteCapture &&
+                    !isQuickCapture &&
+                    isControl && (
+                        <div className="BottomFrame" >
+                            <ToolBar
+                                toolType={content.info.type}
+                                content={content}
+                                onReset={handleReset}
+                                // isArOn={true}
+                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                            />
+                        </div>
+                    )}
+
+            </div>
         </>
     );
 };

@@ -173,6 +173,17 @@ function validateJSON(input) {
   return result;
 }
 
+
+function validatePositiveNumber(value) {
+    let result = 0;
+  
+    if (value >= 0) {
+      result = value;
+    }
+  
+    return result;
+}
+
 function convertArrayForDBParam(originalArray, type) {
   //type: uuid, int, text....
   let result = null;
@@ -215,5 +226,6 @@ module.exports = {
   validateSortOrder,
   validateJSON,
   convertArrayForDBParam,
-  IsJsonString
+  IsJsonString,
+  validatePositiveNumber
 };

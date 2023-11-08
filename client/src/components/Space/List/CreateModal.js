@@ -5,7 +5,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { makePrivacyLevelItems } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
@@ -14,7 +14,6 @@ import { createTreeNodes } from '../../../utils/createTreeNodes';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
-    const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
         description: '',
@@ -32,7 +31,7 @@ const CreateModal = props => {
     const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
         
         //privacy_level 콤보 설정
@@ -43,7 +42,7 @@ const CreateModal = props => {
 
         setValues({
             ...values,
-            title: `SPACE ${(new Date()).toLocaleString()} by ${currentUser.first_name} ${currentUser.last_name}`,
+            title: `${currentUser.first_name} ${currentUser.last_name}'s space ${(new Date()).toLocaleString()}`,
             privacy_level: defaultLevel.type,
             description: '',
         });

@@ -38,8 +38,6 @@ const Notes = props => {
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user.data);
-    const spaceInfo = useSelector(state => state.space.info);
-    const userInfo = useSelector(state => state.space.attendees);
 
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
@@ -62,6 +60,7 @@ const Notes = props => {
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.is_read === false);
         if (newNoteList.length > 0) {
+            //FIXME: 사이드바 노트 읽기 버튼이랑 중간에 노트 입력됐을때 읽기처리랑 중복됨
             const notes = newNoteList.map(el => el.id);
             const request = await axios.put(
                 `/api/note_read`,
