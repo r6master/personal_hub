@@ -47,6 +47,7 @@ const Space = props => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const isCam = useSelector(state => state.space.local_device.is_camera);
 
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
@@ -59,7 +60,7 @@ const Space = props => {
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isScreenShare, setIsScreenShare] = React.useState(false);
-    const [isCam, setIsCam] = React.useState(false);
+    // const [isCam, setIsCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
@@ -558,15 +559,22 @@ const Space = props => {
     const handleStartScreenShare = async(isOpen) => {
         // 이미 화면 공유중이면 작동 x
         if(isScreenShare && isOpen === true)return
-        setIsScreenShare(isOpen);
+
 
         if(isOpen){
+            if(isCam){
+                // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
+                dispatch(setIsCamera(false))
+            }
+
             //화면공유창 열기
             const stream = await openScreen();
             setScreenStream(stream);
-            // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
-            dispatch(setIsCamera(false))
+ 
+        } else{
+            setScreenStream(null)
         }
+        setIsScreenShare(isOpen);
     };
 
     const openScreen = async () => {
