@@ -19,7 +19,7 @@ const { encodeAES, decodeAES } = require('../utils/cipher.js');
 const jwtOptions = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
   // algorithms: ['RS256'],
-  secretOrKey: serviceAccount.private_key,
+  secretOrKey: 'serviceAccount.private_key',
   passReqToCallback: true,
 };
 
@@ -30,7 +30,7 @@ const createAccessToken = async (email, moduleID) => {
         email,
         module_id: moduleID,
       },
-      serviceAccount.private_key,
+      'serviceAccount.private_key',
       {
         expiresIn: TOKEN_EXPIRETAION,
       }
@@ -50,7 +50,7 @@ const createRefreshToken = async (email, moduleID) => {
         email: email,
         module_id: moduleID,
       },
-      serviceAccount.private_key
+      'serviceAccount.private_key'
     );
 
     return token;

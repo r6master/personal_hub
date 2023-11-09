@@ -10,7 +10,7 @@ module.exports = app => {
     if (!token)
       return res.status(200).send({is_success:false, message: 'Error: No token was given' });
     try {
-      jwt.verify(token, serviceAccount.private_key, (err, decoded) => {
+      jwt.verify(token, 'serviceAccount.private_key', (err, decoded) => {
         if (err) {
           logger.error('Reset password link expired');
           return res.status(200).send(`
@@ -89,7 +89,7 @@ module.exports = app => {
 
     jwt.sign(
       { email, first_name, id },
-      serviceAccount.private_key,
+      'serviceAccount.private_key',
       { expiresIn: '1h' },
       async (err, token) => {
         if (err) return res.status(400).send(err);

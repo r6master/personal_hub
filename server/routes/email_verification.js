@@ -13,7 +13,7 @@ module.exports = app => {
         .send({ is_success: false, message: "Error: No token was given" });
     }
     try {
-      jwt.verify(token, serviceAccount.private_key, async (err, decoded) => {
+      jwt.verify(token, 'serviceAccount.private_key', async (err, decoded) => {
         if (err) {
           logger.info("Email verification link expired");
           return res.status(200).send(`
@@ -89,7 +89,7 @@ module.exports = app => {
         role_id,
         user_id: user_data.rows[0].id,
       },
-      serviceAccount.private_key,
+      'serviceAccount.private_key',
       { expiresIn: '1h' },
       async (err, token) => {
         if (err)
