@@ -167,16 +167,16 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
 
         //transform
         if (yAdjustment || yAdjustment === 0) {
-            canvas.style.transform = `translateY(${yAdjustment}px)`;
+            canvas.style.top = `${yAdjustment}px`;
+            // canvas.style.transform = `translateY(${yAdjustment}px)`;
 
             if (renderingSize.width > screenSize.width) {
                 canvas.style.left = '0px';
-
                 canvas.style.transform = canvas.style.transform + ' translateX(0%)';
             } else {
                 canvas.style.left = '50%';
-
-                canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
+                canvas.style.marginLeft = `-${canvas.clientWidth/2}px`
+                // canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
             if (isImage) {

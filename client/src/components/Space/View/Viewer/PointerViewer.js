@@ -11,15 +11,22 @@ const PointerViewer = ({ isSplitModeLocal ,screen1Width}) => {
     const windowInfo = useSelector(state => state.space.space_option.window_info.ratio);
     // const activeContent = useSelector(state => state.space.active_content);
     const canvasRef = React.useRef(null);
-    const pointersRef = React.useRef(null);
     const audienceOffset =React.useRef(null);
     const cursorRef = React.useRef(null)
+
+    // event handler에 최신 state정보를 주기 위해 ref사용(useState정보는 업데이트 x)
+    const pointersRef = React.useRef(null);
+    const contentTypeRef = React.useRef(null)
+    const activeContentIdRef = React.useRef(null)
     const CONTENT_TAB_HEIGHT = 42
     const RESIZE_PANEL_WIDTH = 16
+
+    const [contentType, setContentType] = React.useState(null)
+
     const handleScroll = React.useCallback(()=>{
 
         if(controllerId !== currentUserId){
-            const viewerElement = document.getElementById(`imageViewer_${activeContent}`)
+            const viewerElement = document.getElementById(`${contentTypeRef.current}Viewer_${activeContentIdRef.current}`)
             if(!pointersRef.current)return
            const userPointers = pointersRef.current
             const userIDs = Object.keys(userPointers);
@@ -71,20 +78,36 @@ const PointerViewer = ({ isSplitModeLocal ,screen1Width}) => {
     },[])
 
     React.useEffect(() => {
-      
             initCanvas();
-  
     }, []);
-    React.useEffect(() => {
-        if( document.getElementById(`imageViewer_${activeContent}`) && pointersRef.current){
-            document.getElementById(`imageViewer_${activeContent}`).addEventListener('scroll', handleScroll)
+
+    React.useEffect(()=> {
+        const activeContentType = contents.find(content => {
+            return content.space_content_id === activeContent
+        })
+
+        if(activeContentType){
+            activeContentIdRef.current = activeContent
+            contentTypeRef.current = activeContentType.info.type
+            setContentType(activeContentType.info.type)
         }
-    }, [handleScroll, pointersRef.current]);
+    },[activeContent])
+
+    React.useEffect(() => {
+        if(contentType && document.getElementById(`${contentType}Viewer_${activeContent}`) && pointersRef.current){
+            document.getElementById(`${contentType}Viewer_${activeContent}`).addEventListener('scroll', handleScroll)
+        }
+        return() => {
+            if(contentType){
+                document.getElementById(`${contentType}Viewer_${activeContent}`).removeEventListener('scroll', handleScroll)
+            }
+        }
+    }, [handleScroll, pointersRef.current ,contentType]);
 
 
     React.useEffect(()=>{
         renderPointer(pointers[activeContent]);
-    }, [pointers, activeContent]);
+    }, [pointers, activeContent, ]);
 
 
 
@@ -109,9 +132,9 @@ const PointerViewer = ({ isSplitModeLocal ,screen1Width}) => {
     const renderPointer = (userPointers) => {
         try {
             if (!userPointers) return;
+            const currentPdfPage = userPointers.page
             let splitScreenOffset = 0
-            const contentElement = document.getElementById(`image-${activeContent}`)
-            const viewerElement = document.getElementById(`imageViewer_${activeContent}`)
+      
 
             pointersRef.current = userPointers;
 
@@ -137,6 +160,10 @@ const PointerViewer = ({ isSplitModeLocal ,screen1Width}) => {
             for(let i=0; i<userIDs.length; i++) {
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
+                const currentPdfPage = pointerInfo.page; 
+                const contentElement = document.getElementById(`${contentType}-${activeContent}${currentPdfPage ? "-"+currentPdfPage : ''}`)
+                const viewerElement = document.getElementById(`${contentType}Viewer_${activeContent}`)
+
                 // 컨텐츠상 포인터 위치(조정 전)
                 let x = pointerInfo.coordinates[0] * contentElement.clientWidth
                 let y = pointerInfo.coordinates[1] * contentElement.clientHeight

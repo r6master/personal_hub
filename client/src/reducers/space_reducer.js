@@ -510,6 +510,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.info.id === payload.id);
             if (!contents[idx]) return state;
+            if(payload.current_page) contents[idx].current_page = payload.current_page
+            
             contents[idx] = {
                 ...contents[idx],
                 control: {

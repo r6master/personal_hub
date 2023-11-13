@@ -496,36 +496,36 @@ const WebRTC = props => {
                 });
             }
 
-            agoraEngine.current.on('connection-state-change', async curState => {
-                logger.debug(`Connection state changed ${curState}`, true);
-            });
-            agoraEngine.current.on('connection-lost', async e => {
-                logger.debug(`Connection lost ${e}`, true);
-            });
-            agoraEngine.current.on('connection-interrupted', async e => {
-                logger.debug(`Connection interrupted ${e}`, true);
-            });
-            agoraEngine.current.on('live-streaming-warning', async warning => {
-                logger.debug(`live-streaming-warning ${warning}`, true);
-            });
-            agoraEngine.current.on('live-streaming-error', async err => {
-                logger.debug(`Live streaming error ${err}`, true);
-            });
-            agoraEngine.current.on('content-inspect-error', async e => {
-                console.log('Content inspect error!!', e);
-            });
-            agoraEngine.current.on('exception', async e => {
-                logger.debug(`exception occured ${JSON.stringify(e)}`, true);
-            });
-            agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
-                logger.debug(`using proxy ${isUsingProxy}`, true);
-            });
-            agoraEngine.current.on('user-joined', async user => {
-                logger.debug(`user joined as ${user.uid}`, true);
-            });
-            agoraEngine.current.on('user-left', async user => {
-                logger.debug(`user left as ${user.uid}`, true);
-            });
+            // agoraEngine.current.on('connection-state-change', async curState => {
+            //     logger.debug(`Connection state changed ${curState}`, true);
+            // });
+            // agoraEngine.current.on('connection-lost', async e => {
+            //     logger.debug(`Connection lost ${e}`, true);
+            // });
+            // agoraEngine.current.on('connection-interrupted', async e => {
+            //     logger.debug(`Connection interrupted ${e}`, true);
+            // });
+            // agoraEngine.current.on('live-streaming-warning', async warning => {
+            //     logger.debug(`live-streaming-warning ${warning}`, true);
+            // });
+            // agoraEngine.current.on('live-streaming-error', async err => {
+            //     logger.debug(`Live streaming error ${err}`, true);
+            // });
+            // agoraEngine.current.on('content-inspect-error', async e => {
+            //     console.log('Content inspect error!!', e);
+            // });
+            // agoraEngine.current.on('exception', async e => {
+            //     logger.debug(`exception occured ${JSON.stringify(e)}`, true);
+            // });
+            // agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
+            //     logger.debug(`using proxy ${isUsingProxy}`, true);
+            // });
+            // agoraEngine.current.on('user-joined', async user => {
+            //     logger.debug(`user joined as ${user.uid}`, true);
+            // });
+            // agoraEngine.current.on('user-left', async user => {
+            //     logger.debug(`user left as ${user.uid}`, true);
+            // });
 
             agoraEngine.current.on('network-quality', quality => {
                 if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
