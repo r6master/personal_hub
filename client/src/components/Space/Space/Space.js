@@ -356,6 +356,7 @@ const Space = props => {
 
     const handleEndSpace = async () => {
         // 스페이스 종료 처리
+    
         const request = await axios.put(
             `/api/space_quit`,
             {
@@ -363,9 +364,10 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
-            nofityCloseSpace();
+              nofityCloseSpace();
+            history.push(mainMenus[0].url);
         }
 
         // handleClearSpace();
