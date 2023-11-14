@@ -1013,9 +1013,9 @@ div:has(.SpaceContainer) {
 
 .CamViewer .cam-canvas {
     position: absolute;
-    top: 50%;
+    /* top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%); */
     z-index: 1;
 }
 
@@ -2035,9 +2035,9 @@ button.PenSizeFrame:nth-last-child {
 
 .VideoViewer .Video .video-canvas {
     position: absolute;
-    top: 50%;
+    /* top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%); */
     z-index: 10;
 }
 
@@ -2064,11 +2064,11 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .video-canvas {
+/* .VideoViewer .video-canvas {
     position: absolute;
     left: 0;
     top: 0;
-}
+} */
 
 .VideoViewerContainer .BottomFrame {
     position: absolute;
