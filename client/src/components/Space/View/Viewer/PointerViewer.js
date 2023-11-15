@@ -8,8 +8,6 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const pointers = useSelector(state => state.pointer);
     const contents = useSelector(state => state.space.contents);
     const activeContentId = useSelector(state => state.space.active_content);
-    const windowInfo = useSelector(state => state.space.space_option.window_info.ratio);
-    // const activeContentId = useSelector(state => state.space.active_content);
     const canvasRef = React.useRef(null);
     const audienceOffset = React.useRef(null);
     const cursorRef = React.useRef(null);
@@ -24,16 +22,20 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
 
     const [contentType, setContentType] = React.useState(null);
 
+    React.useEffect(() => {
+        initCanvas();
+    }, []);
+
     const handleScroll = React.useCallback(() => {
         if (controllerId !== currentUserId) {
-            let viewerElement
+            let viewerElement;
 
-            if(contentTypeRef.current === 'camera' || contentTypeRef.current === 'screen_share'){
+            if (contentTypeRef.current === 'camera' || contentTypeRef.current === 'screen_share') {
                 // camViewer일때 element
                 viewerElement = document.getElementById(
                     `${contentTypeRef.current}_${contentOpenBy.current}`,
                 );
-            } else{
+            } else {
                 viewerElement = document.getElementById(
                     `${contentTypeRef.current}Viewer_${activeContentIdRef.current}`,
                 );
@@ -74,20 +76,23 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, []);
 
     React.useEffect(() => {
-        initCanvas();
-    }, []);
+        if (activeContentId === null && cursorRef.current) {
+            // active된 컨텐츠가 없으면 포인터 삭제
+            canvasRef.current.remove(cursorRef.current);
+        }
+    }, [activeContentId]);
 
     React.useEffect(() => {
-        let type 
+        let type;
         const currentContent = contents.find(content => {
             return content.space_content_id === activeContentId;
         });
 
         if (currentContent) {
-            contentOpenBy.current = currentContent.open_by.id
+            contentOpenBy.current = currentContent.open_by.id;
 
             // 컨텐츠 타입이 노트면 image뷰어를 선택하도록
-            type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type
+            type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type;
             activeContentIdRef.current = activeContentId;
 
             contentTypeRef.current = type;
@@ -96,21 +101,16 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, [activeContentId]);
 
     React.useEffect(() => {
+        const viewerElement = document.getElementById(`${contentType}Viewer_${activeContentId}`);
+
         if (contentType) {
-            // const type = contentType === 'note' ? 'image' : contentType;
-            if (document.getElementById(`${contentType}Viewer_${activeContentId}`) && pointersRef.current)
-                document
-                    .getElementById(`${contentType}Viewer_${activeContentId}`)
-                    .addEventListener('scroll', handleScroll);
+            if (viewerElement && pointersRef.current)
+                viewerElement.addEventListener('scroll', handleScroll);
         }
         return () => {
             if (contentType) {
-                // const type = contentType === 'note' ? 'image' : contentType;
-
-                if (!document.getElementById(`${contentType}Viewer_${activeContentId}`)) return;
-                document
-                    .getElementById(`${contentType}Viewer_${activeContentId}`)
-                    .removeEventListener('scroll', handleScroll);
+                if (!viewerElement) return;
+                viewerElement.removeEventListener('scroll', handleScroll);
             }
         };
     }, [handleScroll, pointersRef.current, contentType]);
@@ -128,72 +128,135 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
             skipTargetFind: true, // 마우스 이벤트를 무시합니다.
         });
         canvas.enableRetinaScaling = false;
-        canvas.backgroundColor = 'green';
-        // canvas.onScroll((e)=> {
-        //     if(controllerId !== currentUserId){
-
-        //     }
-        // })
         canvasRef.current = canvas;
+    };
+
+    function cursorAnimation(startX = 0, startY = 0, targetX, targetY, duration) {
+        if (!cursorRef.current) return;
+        let startTime;
+
+        function animate(currentTime) {
+            if (!startTime) {
+                startTime = currentTime;
+            }
+
+            let progress = (currentTime - startTime) / duration;
+            if (progress > 1) {
+                progress = 1;
+            }
+
+            const newPositionX = startX + (targetX - startX) * progress;
+            const newPositionY = startY + (targetY - startY) * progress;
+
+            cursorRef.current.set({ left: newPositionX, top: newPositionY });
+            canvasRef.current.renderAll();
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    const createCursor = (pointerColor, PointerName, coordinates) => {
+        const { x, y } = coordinates;
+
+        const pointer = new fabric.Path(
+            'M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',
+            {
+                fill: pointerColor,
+                stroke: pointerColor,
+                left: x,
+                top: y,
+            },
+        );
+
+        const nameText = new fabric.Text(PointerName, {
+            fontSize: 14,
+            fill: '#fff',
+            fontFamily: 'Inter',
+            top: y + 20,
+            left: x + 20,
+        });
+        // nameText.bringToFront()
+        const textBox = new fabric.Rect({
+            width: nameText.width + 15,
+            height: 20,
+            top: y + 20,
+            left: x + 20,
+            rx: 5,
+            ry: 5,
+            fill: pointerColor,
+        });
+
+        nameText.set({
+            left: textBox.left + (textBox.width - nameText.width) / 2,
+            // top: 20,
+        });
+
+        const group = new fabric.Group([pointer, textBox, nameText], {
+            selectable: false,
+            left: x,
+            top: y,
+        });
+
+        return group;
     };
 
     const renderPointer = userPointers => {
         try {
             if (!userPointers) return;
             let splitScreenOffset = 0;
-            // const type = contentType === 'note' ? 'image' : contentType;
             pointersRef.current = userPointers;
 
             if (isSplitModeLocal) {
                 splitScreenOffset = screen1Width + RESIZE_PANEL_WIDTH;
             }
-            // if(Math.abs(viewerElement.scrollHeight - viewerElement.clientHeight - viewerElement.scrollTop) > 1) {
-            //     syncRatioRef.current = {
-            //         presenterOffsetLeft : contents[0].control?.sync_ratio.left * contentElement.clientWidth,
-            //         presenterOffsetTop : contents[0].control?.sync_ratio.top * contentElement.clientHeight
-            //     }
-            // }
 
             const userIDs = Object.keys(userPointers);
             if (userIDs.length === 0) return;
 
-            //render pointer on canvas useing pointer state
+            //render pointer on canvas using pointer state
             const canvas = canvasRef.current;
             if (!canvas) return;
 
             canvas.clear();
 
             for (let i = 0; i < userIDs.length; i++) {
-                let pdfYAdjustment = null;
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
+                let pdfYAdjustment = null;
                 const currentPdfPage = pointerInfo.page;
                 const contentElement = document.getElementById(
-                    `${contentType}-${activeContentId}${currentPdfPage ? '-' + currentPdfPage : ''}`,
+                    `${contentType}-${activeContentId}${
+                        currentPdfPage ? '-' + currentPdfPage : ''
+                    }`,
                 );
-        
 
-                let viewerElement
-                if(contentTypeRef.current === 'camera' || contentTypeRef.current === 'screen_share'){
+                let viewerElement;
+                if (
+                    contentTypeRef.current === 'camera' ||
+                    contentTypeRef.current === 'screen_share'
+                ) {
                     // camViewer일때 element
                     viewerElement = document.getElementById(
                         `${contentTypeRef.current}_${contentOpenBy.current}`,
                     );
-                } else{
+                } else {
                     viewerElement = document.getElementById(
                         `${contentTypeRef.current}Viewer_${activeContentIdRef.current}`,
                     );
                 }
 
+                // 컨텐츠상 포인터 위치(조정 전)
+                let x = pointerInfo.coordinates[0] * contentElement.clientWidth;
+                let y = pointerInfo.coordinates[1] * contentElement.clientHeight;
 
                 if (contentTypeRef.current === 'pdf') {
                     // pdf페이지의 top정보 가져오기
                     pdfYAdjustment = parseInt(contentElement.style.top.split('px')[0], 10);
                 }
-
-                // 컨텐츠상 포인터 위치(조정 전)
-                let x = pointerInfo.coordinates[0] * contentElement.clientWidth;
-                let y = pointerInfo.coordinates[1] * contentElement.clientHeight;
 
                 if (viewerElement.scrollWidth === viewerElement.clientWidth) {
                     // x축 scroll이 없을 때
@@ -211,9 +274,8 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     y = y - viewerElement.scrollTop + CONTENT_TAB_HEIGHT + pdfYAdjustment;
                 }
 
-                // x = ((pointerInfo.coordinates[0] * contentElement.clientWidth) - (viewerElement.scrollLeft));
-                // y = ((pointerInfo.coordinates[1] * contentElement.clientHeight) - (viewerElement.scrollTop) + CONTENT_TAB_HEIGHT);
 
+                cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, 100);
                 audienceOffset.current = {
                     scrollLeft: viewerElement.scrollLeft,
                     scrollTop: viewerElement.scrollTop,
@@ -226,69 +288,18 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 );
 
                 if (!cursorRef.current) {
-                    // const pointer = new fabric.Circle({
-                    //     radius: 5,
-                    //     fill: 'black',
-                    //     left: x,
-                    //     top: y,
-                    //   });
-
-                    const cursorColor = pointerInfo.color;
+                    // 커서 생성
                     const userName = `${pointerInfo.first_name} ${pointerInfo.last_name}`;
+                    const customCursor = createCursor(pointerInfo.color, userName, { x, y });
 
-                    const pointer = new fabric.Path(
-                        'M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',
-                        {
-                            fill: cursorColor,
-                            stroke: cursorColor,
-                            left: x,
-                            top: y,
-                        },
-                    );
-
-                    //   const text = new fabric.Text(`${pointerInfo.first_name} ${pointerInfo.last_name}`, {
-                    //     left: x + 15,
-                    //     top: y + 20,
-                    //     fontSize: 14,
-                    //     fill: cursorColor,
-                    //   });
-
-                    const nameText = new fabric.Text(userName, {
-                        fontSize: 14,
-                        fill: '#fff',
-                        fontFamily: 'Inter',
-                        top: y + 20,
-                        left: x + 20,
-                    });
-                    // nameText.bringToFront()
-                    const textBox = new fabric.Rect({
-                        width: nameText.width + 15,
-                        height: 20,
-                        top: y + 20,
-                        left: x + 20,
-                        rx: 5,
-                        ry: 5,
-                        fill: cursorColor,
-                    });
-
-                    nameText.set({
-                        left: textBox.left + (textBox.width - nameText.width) / 2,
-                        // top: 20,
-                    });
-
-                    const group = new fabric.Group([pointer, textBox, nameText], {
-                        selectable: false,
-                        left: x,
-                        top: y,
-                    });
-                    cursorRef.current = group;
-                    canvas.add(group);
+                    cursorRef.current = customCursor;
+                    canvas.add(customCursor);
                 }
 
-                cursorRef.current.set({
-                    left: x,
-                    top: y,
-                });
+                // cursorRef.current.set({
+                //     left: x,
+                //     top: y,
+                // });
                 canvas.add(cursorRef.current);
             }
         } catch (error) {

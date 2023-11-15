@@ -51,7 +51,7 @@ import {
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import PointerViewer from './PointerViewer';
-import { debounce } from 'lodash';
+import { debounce ,throttle } from 'lodash';
 
 
 const ImageViewer = props => {
@@ -113,9 +113,13 @@ const ImageViewer = props => {
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
     const debouncedCanvasTranslate = debounce(()=> {
-        console.log('debounced')
+     
         updateLayout();
     },300)
+    const throttledHandlePointer = throttle((e)=>{
+  
+        handlePointer(e)
+    },100)
 
     React.useEffect(()=> {
         isActivatedRef.current = isActivated
@@ -634,7 +638,8 @@ const ImageViewer = props => {
                 tool.type === types.HAND_TOOL ? 2 : 0;
 
             //포인터
-            fCanvas.on('mouse:move', handlePointer);
+            fCanvas.on('mouse:move', throttledHandlePointer);
+            // fCanvas.on('mouse:move', handlePointer);
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';

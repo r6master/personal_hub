@@ -128,7 +128,6 @@ const CamViewer = props => {
     React.useEffect(() => {
         if (canvasRef.current) return;
         if (
-            // content.option?.width &&
             videoTrack?._videoWidth &&
             ref.current?.clientWidth &&
             reArrangeStatus === 'completed' 
@@ -158,11 +157,7 @@ const CamViewer = props => {
             canvasRef.current = canvas;
             canvasRef.current.addEventListener('mousemove', handlePointer);
         }
-        // return()=> {
-        //     if(canvasRef.current){
-        //         canvasRef.current.removeEventListener('mousemove', handlePointer);
-        //     }
-        // }
+
     }, [videoTrack, videoTrack?._videoWidth, ref.current?.clientWidth, reArrangeStatus]);
     // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
     const handleResize = () => {
@@ -171,8 +166,6 @@ const CamViewer = props => {
         let screenSize;
         
          localRatio.current = getRatio(
-            // videoTrack?._videoWidth,
-            // videoTrack?._videoHeight,
             videoSizeRef.current.width,
             videoSizeRef.current.height,
             ref.current?.clientWidth,
@@ -192,8 +185,6 @@ const CamViewer = props => {
             height: renderingViewer.clientHeight - 44,
         };
 
-        // canvasRef.current.width = renderingSize.width;
-        // canvasRef.current.height = renderingSize.height;
         updateCanvasTranslate(canvasRef.current, renderingSize, screenSize, null, true);
     };
 
@@ -214,11 +205,12 @@ const CamViewer = props => {
                 });
                 if(space.status.is_screen_loading !== 'completed'){
                     dispatch(setScreenLoadingStatus('completed'));
+
+                    //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
                     setTimeout(()=>{
                         setVideoTrack(remoteTrack.videoTrack);
-
                     },2000)
-                    // console.log('===',remoteTrack?.videoTrack,'===')
+
                 }
                 if (content.open_by.id === currentUserID) {
                     remoteTrack.videoTrack.on('track-ended', () => {
@@ -229,7 +221,6 @@ const CamViewer = props => {
                             content.info.id,
                         );
                         dispatch(setIsCamera(false));
-                        // if (!isMobile) {
                         // content가 CL에 있지만 윈도우에 없다면 
                             if (windowContentIndex === -1) {
                                 notifyCloseContent(null, content.info.id);
@@ -242,7 +233,6 @@ const CamViewer = props => {
                                     dispatch(setSpaceActivatedContent(null, windowContentIndex));
                                 }
                             }
-                        // }
                     });
                 }
             }
