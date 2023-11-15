@@ -144,6 +144,7 @@ const WebRTC = props => {
                     if(!isStreamingAvailable) {
                         console.log('streaming has not been available for 5mins, leave agora channel');
                         handleLeave();
+                        alert(`There is not enought people to stream, streaming content is closed`);
                     }
                 }, AUTO_QUIT_STREAMING_TIME);
             }
