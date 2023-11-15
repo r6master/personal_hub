@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { fabric } from 'fabric';
-
+import { debounce } from 'lodash';
 const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const controllerId = useSelector(state => state.space.controller);
     const currentUserId = useSelector(state => state.current_user.data.id);
@@ -22,8 +22,18 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
 
     const [contentType, setContentType] = React.useState(null);
 
+
     React.useEffect(() => {
         initCanvas();
+    }, []);
+    React.useEffect(() => {
+        if(document.getElementsByClassName('RenderingViewer')[0]){
+            window.addEventListener('resize',debouncedHandleResize)
+        }
+
+        return() =>{
+            window.removeEventListener('resize', debouncedHandleResize)
+        }
     }, []);
 
     const handleScroll = React.useCallback(() => {
@@ -130,6 +140,16 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         canvas.enableRetinaScaling = false;
         canvasRef.current = canvas;
     };
+
+    const handleResize = () => {
+        console.log('debounced')
+        if(canvasRef.current){
+            canvasRef.current.setWidth(document.getElementsByClassName('RenderingViewer')[0].clientWidth)
+            canvasRef.current.setHeight(document.getElementsByClassName('RenderingViewer')[0].clientHeight)
+            canvasRef.current.renderAll(canvasRef.current)
+           }
+    }
+    const debouncedHandleResize = debounce(handleResize,300)
 
     function cursorAnimation(startX = 0, startY = 0, targetX, targetY, duration) {
         if (!cursorRef.current) return;
@@ -314,7 +334,6 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 position: 'absolute',
                 top: '10px',
                 left: '10px',
-                border: '1px solid black',
                 pointerEvents: 'none',
             }}
         />
