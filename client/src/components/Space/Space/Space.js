@@ -7,7 +7,6 @@ import '../Style/Space.css';
 
 import {
     subscribeHubSocket,
-    unsubscribeHubSocket,
     nofityTakeControl,
     nofityExitSpace,
     nofityCloseSpace,
@@ -33,7 +32,6 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
-    setVideoSource,
     setAgoraConnectionStatus
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
@@ -59,17 +57,13 @@ const Space = props => {
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
-    // const [isScreenShare, setIsScreenShare] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
     const [isSendAudio, setIsSendAudio] = React.useState(false);
-    const [isSendVideo, setIsSendVideo] = React.useState(false);
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
-    const [screenStream, setScreenStream] = React.useState(null);
-  
-
+    
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -270,16 +264,6 @@ const Space = props => {
             });
         }
     };
-
-    // const handleDisconnect = e => {
-    //     e.preventDefault();
-    //     e.returnValue = '';
-        
-    //     console.log('unexpected space exit detected');
-    //     handleExitSpace();
-    // };
-
-
 
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
@@ -557,28 +541,6 @@ const Space = props => {
         }
     };
 
-    const handleStartScreenShare = async () => {
-        // // 이미 화면 공유중이면 작동 x
-        // if(isScreenShare && isOpen === true)return
-        // setIsScreenShare(isOpen);
-
-        // if(isOpen){
-        //     //화면공유창 열기
-        //     const stream = await openScreen();
-        //     dispatch(setVideoSource('screen_share'));
-        //     setIsSendVideo(stream);
-        // }
-    };
-
-    const openScreen = async () => {
-        try {
-            return await navigator.mediaDevices.getDisplayMedia({ video: true });
-        } catch (error) {
-            console.error('Error accessing screen:', error);
-            return null;
-        }
-    };
-
     return (
         <>
             {space && space_id && (
@@ -590,7 +552,6 @@ const Space = props => {
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
-                        // onStartScreenShare={handleStartScreenShare}
                         setNotificationStatus={setNotificationStatus}
                         isPlaySound={isPlaySound}
                         isSendAudio={isSendAudio}
@@ -650,9 +611,6 @@ const Space = props => {
                                 isPlaySound={isPlaySound}
                                 isSendAudio={isSendAudio}
                                 handleExit={handleMoveToLobby}
-                                // isSendVideo={isSendVideo}
-                                // isScreenShare={isScreenShare}
-                                // onStartScreenShare={handleStartScreenShare}
                             />
                         )}
                         {renderRightSideToolList()}

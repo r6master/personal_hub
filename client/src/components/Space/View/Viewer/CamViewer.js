@@ -3,22 +3,18 @@ import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 // import { isMobile } from 'react-device-detect';
 import {
-    notifyActivateContent,
     notifyAddMarkup,
     notifyClearMarkups,
-    notifyCloseContent,
     notifyOpenContent,
 } from '../../socket';
 import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
     updateSpaceTempNote,
-    setSpaceActivatedContent,
     setScreenLoadingStatus,
     setVideoSource,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
-import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
@@ -38,32 +34,19 @@ const CamViewer = props => {
     const dispatch = useDispatch();
     const webrtcSessions = useSelector(state => state.space.webrtc_sessions);
     const space = useSelector(state => state.space);
-    const videoSource = useSelector(state => state.space.local_device.video_source);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
 
-    const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
     const localRatio = React.useRef();
     const canvasRef = React.useRef();
     const isControlRef = React.useRef();
 
-    const [videoTrack, setVideoTrack] = React.useState(null);
-
     React.useEffect(() => {
         return () => {
             if (!webrtcSessions) return;
-            // const videoTrack = spaceUsers[content.open_by.id]?.agora?.video_track;
-            // if (videoTrack) {
-            //     // presenter의 cam만 off
-            //     if(isControlRef.current){
-            //         dispatch(setVideoSource(null));
-            //     }
-            //     videoTrack.stop();
-            //     videoTrack.close();
-            // }
 
             //로컬캠인 경우 비디오 트랙 제거
             if(content.open_by.id === currentUserID) {
@@ -135,6 +118,7 @@ const CamViewer = props => {
     // markup을 위한 캔버스 생성
     React.useEffect(() => {
         if (canvasRef.current) return;
+        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
         if (
             videoTrack?._videoWidth &&
             ref.current?.clientWidth &&
@@ -156,11 +140,21 @@ const CamViewer = props => {
             ref.current.appendChild(canvas);
             canvasRef.current = canvas;
         }
-    }, [videoTrack?._videoWidth, ref.current?.clientWidth, reArrangeStatus]);
-    // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
+    }, [ref.current?.clientWidth, reArrangeStatus]);
 
+    const getVideoTrack = (sessions, userID) => {
+        let track = sessions[userID]?.video_track;
+        if(track) {
+            return track;
+        } else {
+            return null
+        }
+    }
+    
     const handleResize = () => {
         if(ref.current?.clientWidth === 0)return
+        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+
         if (!canvasRef.current) return;
          localRatio.current = getRatio(
             videoTrack?._videoWidth,
@@ -188,7 +182,8 @@ const CamViewer = props => {
 
             for(let i=0; i<userIDs.length; i++){
                 //비디오 트랙이 있는지와 재생중인지 검사
-                let videoTrack = webrtcSessions[userIDs[i]]?.video_track;
+                let videoTrack = getVideoTrack(webrtcSessions, userIDs[i]);
+            
                 if(videoTrack) {
                     if(!videoTrack.isPlaying) {
                         let isMirror = false;
@@ -214,111 +209,10 @@ const CamViewer = props => {
                     }
                 }
             }
-
-/*
-            
-            const videoTrack = webrtcSessions[content.open_by.id]?.agora?.video_track;
-            if (videoTrack) {
-                let isMirror;
-                setVideoTrack(videoTrack);
-
-                if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
-                    isMirror = true;
-                }
-
-                videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
-                    fit: 'revert',
-                    mirror: isMirror
-                });
-
-                if(space.status.is_screen_loading !== 'completed'){
-                    dispatch(setScreenLoadingStatus('completed'));
-                }
-
-                if (content.open_by.id === currentUserID) {
-            
-                    // videoTrack.on('track-ended', () => {
-                    //     console.log('cam detected track-ended');
-
-                    //     // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
-                    //     const windowContentIndex = findWindowContentIndex(
-                    //         localWindowInfo.current.contents,
-                    //         content.info.id,
-                    //     );
-
-                    //     dispatch(setIsCamera(false));
-
-                    //     // if (!isMobile) {
-
-                    //     // content가 CL에 있지만 윈도우에 없다면 
-                    //         if (windowContentIndex === -1) {
-                    //             notifyCloseContent(null, content.info.id);
-                    //         } else {
-                                
-                    //             notifyCloseContent(windowContentIndex, content.info.id);
-
-                    //             // content가 있는 window와 active window가 다를 때
-                    //             if (windowInfo.active_window !== windowContentIndex) {
-                    //                 notifyActivateContent(windowContentIndex, null);
-                    //                 dispatch(setSpaceActivatedContent(null, windowContentIndex));
-                    //             }
-                    //         }
-                    //     // }
-                    // });
-                }
-            }
-            */
         } catch (e) {
             console.log(e);
         }
     }, [webrtcSessions]);
-
-    React.useEffect(() => {
-        // //내가 열은 캠 꺼졌을때 처리
-        // if(!videoSource) {
-        //     if (content.open_by.id === currentUserID) {
-        //         console.log('local cam disabled');
-        //         // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
-        //         const windowContentIndex = findWindowContentIndex(
-        //             localWindowInfo.current.contents,
-        //             content.info.id,
-        //         );
-
-        //         // content가 CL에 있지만 윈도우에 없다면 
-        //         if (windowContentIndex === -1) {
-        //             console.log('local cam detected windowContentIndex === -1');
-        //             notifyCloseContent(null, content.info.id);
-        //         } else {
-        //             notifyCloseContent(windowContentIndex, content.info.id);
-
-        //             // content가 있는 window와 active window가 다를 때
-        //             if (windowInfo.active_window !== windowContentIndex) {
-        //                 notifyActivateContent(windowContentIndex, null);
-        //                 dispatch(setSpaceActivatedContent(null, windowContentIndex));
-        //             }
-        //         }
-        //     // }
-
-        //     }
-        // }
-    }, [videoSource]);
-
-    React.useEffect(() => {
-        // try {
-        //     console.log(`HISTORY camviewer, ${history.action}`);
-        //     return history.listen(location => {
-        //         if (history.action === 'PUSH' || history.action === 'POP') {
-        //             const videoTrack = spaceUsers[content.open_by.id]?.agora?.video_track;
-        //             if (videoTrack) {
-        //                 videoTrack.close();
-        //                 videoTrack.stop();
-        //             }
-        //         }
-        //     });
-        // } catch (e) {
-        //     console.log(e);
-        // }
-    }, [history]);
 
     React.useEffect(() => {
         try {
@@ -425,6 +319,8 @@ const CamViewer = props => {
 
     const handleAddShape = event => {
         if(!isControl)return
+
+        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
         const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
         const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);

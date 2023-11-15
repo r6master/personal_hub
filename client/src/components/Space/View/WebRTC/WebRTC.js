@@ -1,7 +1,6 @@
 import * as React from 'react';
 import '../../Style/Spaces.css';
 import { useSelector, useDispatch } from 'react-redux';
-import * as types from '../../type';
 import AgoraRTC from 'agora-rtc-sdk-ng';
 import { decrypt } from '../../../../utils/cipher';
 import {
@@ -18,11 +17,12 @@ import {
     setVideoSource,
     removeSpaceContent
 } from '../../../../actions';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
-    const { currentUserID, isScreenShare, isSendAudio, isPlaySound, handleExit } =
+    const { currentUserID, isSendAudio, isPlaySound, handleExit } =
         props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -35,16 +35,12 @@ const WebRTC = props => {
     const videoSource = useSelector(state => state.space.local_device.video_source);
     const dispatch = useDispatch();
     const localTracks = React.useRef({
-        audioTrack: null,
-        videoTrack: null,
+        audio_track: null,
+        video_track: null,
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
-    const agoraUid = React.useRef();
-    const agoraUsers = React.useRef({});
-    const [userSessionInfo, setUserSessionInfo] = React.useState({});
-    const [trackHistory, setTrackHistory] = React.useState({});
-
+    
     const videoTrackConfig = {
         width: { ideal: 960, min: 640, max: 1280 },
         // Specify a value range and an ideal value
@@ -138,16 +134,19 @@ const WebRTC = props => {
                 fetchAgoraConnection();
             }
         } else {
-            //동참했던 유저들이 나가면 5분후 스트리밍 종료
-            console.log('no on left in the streaming channel, wait 5mins to decide leave agora channel');
-            
-            setTimeout(() => {
-                //여전히 스트리밍 참여자가 없는지 확인
-                if(!isStreamingAvailable) {
-                    console.log('streaming has not been available for 5mins, leave agora channel');
-                    handleLeave();
-                }
-            }, AUTO_QUIT_STREAMING_TIME);
+            //아고라 연결이 되어있고, 동참했던 유저들이 나가면서 스트리밍 불가 상태이면 5분후 스트리밍 종료
+            if(agoraEngine.current._appId) {
+                
+                console.log('no on left in the streaming channel, wait 5mins to decide leave agora channel');
+                            
+                setTimeout(() => {
+                    //여전히 스트리밍 참여자가 없는지 확인
+                    if(!isStreamingAvailable) {
+                        console.log('streaming has not been available for 5mins, leave agora channel');
+                        handleLeave();
+                    }
+                }, AUTO_QUIT_STREAMING_TIME);
+            }
         }
     }, [isStreamingAvailable]);
 
@@ -189,20 +188,19 @@ const WebRTC = props => {
     React.useEffect(() => {
         if(!isAgoraConnected) return;
         //사용자 오디오 소스 변경 적용
-        if (localTracks.current.audioTrack && selectedMicID) {
-            localTracks.current.audioTrack.setDevice(selectedMicID);
+        if (localTracks.current.audio_track && selectedMicID) {
+            localTracks.current.audio_track.setDevice(selectedMicID);
         }
     }, [selectedMicID, isAgoraConnected]);
 
     React.useEffect(() => {
-        if (!agoraUsers || !agoraUsers.current) return;
         //사운드 재생 핸들링
-        for (let key of Object.keys(agoraUsers.current)) {
-            if (!agoraUsers.current[key].audioTrack) continue;
+        for (let key of Object.keys(webRtcSessions)) {
+            if (!webRtcSessions[key].audio_track) continue;
             if (isPlaySound) {
-                agoraUsers.current[key].audioTrack.play();
+                webRtcSessions[key].audio_track.play();
             } else {
-                agoraUsers.current[key].audioTrack.stop();
+                webRtcSessions[key].audio_track.stop();
             }
         }
     }, [isPlaySound]);
@@ -215,186 +213,6 @@ const WebRTC = props => {
 
     }, [spaceUsers]);
 
-    React.useEffect(() => {
-        /*
-        const handleCamera = async () => {
-            if (!spaceAgoraUsers) return;
-            let videoLabel;
-            const uid = agoraUid.current;
-            if (isSendVideo) {
-                if (localTracks.current?.videoTrack) {
-                    localTracks.current.videoTrack.close();
-                    localTracks.current.videoTrack.stop();
-                    await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
-                }
-
-                const constraints = (window.constraints = {
-                    audio: true,
-                    video: { deviceId: selectedCamID },
-                });
-                // A method to request media stream object.
-                await navigator.mediaDevices
-                    .getUserMedia(constraints)
-                    .then(function (stream) {
-                        // Get all the available video tracks.
-                        const videoTracks = stream.getVideoTracks();
-
-                        videoLabel = videoTracks[0].label;
-                        console.log('Using video device: ' + videoTracks[0].label);
-                        // Create a custom video track.
-                        localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                            mediaStreamTrack: videoTracks[0],
-                            ...videoTrackConfig,
-                        });
-
-                        // // 처음 선택된 cam device label 정보 초기화
-                        // if (!selectedCamID) {
-                        //     dispatch(
-                        //         setSpaceSelectedDeviceID({
-                        //             deviceType: 'cam',
-                        //             data: { label: videoTracks[0].label },
-                        //         }),
-                        //     );
-                        // }
-                    })
-                    .catch(function (error) {
-                        console.log(error);
-                    });
-
-                await agoraEngine.current?.publish(localTracks.current.videoTrack);
-                setUserSessionInfo({
-                    [uid]: {
-                        videoTrack: localTracks.current.videoTrack,
-                        videoLabel: videoLabel,
-                    },
-                });
-
-                // 사용자가 이미 cam을 연 상태에서 다른 cam device를 선택하면
-                // videoTrack만 바꿔주고 openCam은 하지 않는다.
-                if (
-                    spaceAgoraUsers[currentUserID]?.videoTrack &&
-                    spaceAgoraUsers[currentUserID]?.videoLabel
-                )
-                    return;
-                if (!localTracks.current.videoTrack._originMediaStreamTrack) return;
-                notifyOpenCam(windowInfo.active_window, {
-                    width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .width,
-                    height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .height,
-                });
-            } else {
-                // cam이 꺼질때
-                if (spaceAgoraUsers[currentUserID]?.uid) {
-                    dispatch(
-                        updateSpaceUserWebRtcSession({
-                            [currentUserID]: {
-                                // ...agoraUser[storeAgoraUser[currentUserID].uid],
-                                videoTrack: null,
-                                videoLabel: null,
-                            },
-                        }),
-                    );
-                }
-            }
-        };
-
-        handleCamera();
-        */
-    }, [videoSource, selectedCamID]);
-
-    React.useEffect(() => {
-        console.log(`[isScreenShare, screenStream] : ${isScreenShare}`);
-        /*
-        async function fetchData() {
-            try {
-                if (isScreenShare && screenStream) {
-                    const uid = agoraUid.current;
-                    // FIXME:
-                    if (
-                        spaceAgoraUsers[currentUserID] &&
-                        spaceAgoraUsers[currentUserID]?.videoLabel
-                    ) {
-                        dispatch(
-                            updateSpaceUserWebRtcSession({
-                                [currentUserID]: {
-                                    videoTrack:
-                                        userSessionInfo[spaceAgoraUsers[currentUserID].uid].videoTrack,
-                                    videoLabel: null,
-                                },
-                            }),
-                        );
-                    }
-
-                    if (screenStream) {
-                        if (localTracks.current?.videoTrack) {
-                            localTracks.current.videoTrack.close();
-                            localTracks.current.videoTrack.stop();
-                            await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
-                        }
-                        var videoTracks = screenStream.getVideoTracks();
-                        localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                            mediaStreamTrack: videoTracks[0],
-                            ...videoTrackConfig,
-                        });
-                        await agoraEngine.current?.publish(localTracks.current.videoTrack);
-                        setUserSessionInfo({
-                            [uid]: { videoTrack: localTracks.current.videoTrack },
-                        });
-                        notifyOpenScreenShare(windowInfo.active_window, {
-                            width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                                .width,
-                            height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                                .height,
-                        });
-                    } else {
-                        onStartScreenShare(false);
-                    }
-                }
-                // }
-            } catch (e) {
-                console.log(e);
-            }
-        }
-        fetchData();
-        */
-    }, [isScreenShare]);
-
-    React.useEffect(() => {
-        console.log(`[space.contents] : ${space.contents}`);
-        // async function fetchVideoClosing() {
-        //     const contents = space.contents.filter(
-        //         element =>
-        //             element.info.type === types.SCREEN_SHARE_TOOL ||
-        //             element.info.type === types.AR_CAM_TOOL,
-        //     );
-        //     const localContent = contents.find(element => element.open_by.id === currentUserID);
-        //     if (!localContent) {
-        //         onStartScreenShare(false);
-        //         // onStopCam()
-        //         if (
-        //             localTracks.current &&
-        //             localTracks.current.videoTrack &&
-        //             spaceUsers[currentUserID]?.agora?.video_track
-        //         ) {
-        //             await agoraEngine.current.unpublish(localTracks.current.videoTrack);
-        //             localTracks.current.videoTrack.close();
-
-        //             dispatch(
-        //                 updateSpaceUserWebRtcSession({
-        //                     userID: currentUserID,
-        //                     videoTrack: null,
-        //                 })
-        //             )
-        //         }
-        //     }
-        // }
-        // if(space?.contents) {
-        //     fetchVideoClosing();
-        // }
-    }, [space.contents]);
-
-    //make a function that handles agora leave and stop streaming and release devices
     const handleLeave = () => {
         //로컬 트랙 정리
         handleVideoTrackStop();
@@ -402,12 +220,22 @@ const WebRTC = props => {
 
         dispatch(setVideoSource(null));
 
-        //아고라 정리
-        // if (userSessionInfo) {
-        //     for (let key of Object.keys(userSessionInfo)) {
-        //         if (userSessionInfo[key].audioTrack) userSessionInfo[key].audioTrack.stop();
-        //     }
-        // }
+        //만약에 로컬캠 컨텐트가 있다면 종료 처리
+        const myLocalCam = space.contents?.filter(content=>(content.info.type === 'camera' || content.info.type === 'screen_share') && content.open_by.id === currentUserID);
+
+        // 로컬캠 윈도우 정보 추출
+        if(myLocalCam.length > 0) {
+            const targetContentID = myLocalCam[0].space_content_id;
+            const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info,  targetContentID);
+            console.log('close cam content');
+            dispatch(
+                removeSpaceContent(
+                    windowContentIndex,
+                    targetContentID,
+                ),
+            );
+        }
+        
         agoraEngine.current.leave();
 
 
@@ -419,15 +247,14 @@ const WebRTC = props => {
 
     const handleVideoTrackStop = async () => {
         if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'video').length > 0) {
-            await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+            await agoraEngine.current.unpublish(localTracks.current.video_track);
             console.log('unsubscribe existing agora video track');
         }
 
-        if (localTracks.current.videoTrack) {
-            localTracks.current.videoTrack.stop();
-            localTracks.current.videoTrack.close();
+        if (localTracks.current.video_track) {
+            localTracks.current.video_track.stop();
+            localTracks.current.video_track.close();
 
-            // dispatch(setVideoSource(null));
             console.log('video track stopped');
         } else {
             console.log('video track requested to stop but it is not playing');
@@ -436,13 +263,13 @@ const WebRTC = props => {
 
     const handleAudioTrackStop = async () => {
         if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'audio').length > 0) {
-            await agoraEngine.current.unpublish(localTracks.current.audioTrack);
+            await agoraEngine.current.unpublish(localTracks.current.audio_track);
             console.log('unsubscribe existing agora audio track');
         }
 
-        if (localTracks.current.audioTrack) {
-            localTracks.current.audioTrack.stop();
-            localTracks.current.audioTrack.close();
+        if (localTracks.current.audio_track) {
+            localTracks.current.audio_track.stop();
+            localTracks.current.audio_track.close();
 
             console.log('audio track stopped');
         } else {
@@ -455,12 +282,12 @@ const WebRTC = props => {
         dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
         // When plugging in a device, switch to a device that is newly plugged in.
         if (changedDevice.state === 'ACTIVE') {
-            localTracks.current.audioTrack?.setDevice(changedDevice.device.deviceId);
+            localTracks.current.audio_track?.setDevice(changedDevice.device.deviceId);
             // Switch to an existing device when the current device is unplugged.
-        } else if (changedDevice.device.label === localTracks.current.audioTrack.getTrackLabel()) {
+        } else if (changedDevice.device.label === localTracks.current.audio_track.getTrackLabel()) {
             const oldMicrophones = await AgoraRTC.getMicrophones();
             oldMicrophones[0] &&
-                localTracks.current.audioTrack?.setDevice(oldMicrophones[0].deviceId);
+                localTracks.current.audio_track?.setDevice(oldMicrophones[0].deviceId);
         }
 
         logger.debug(`MicrophoneChanged to ${changedDevice.state}`, true);
@@ -471,21 +298,8 @@ const WebRTC = props => {
         if(changedDevice.state === 'INACTIVE') {
             handleExit();
 
-            // localTracks.current.audioTrack = null;
-            // localTracks.current.videoTrack = null;
-
-            // const localOpenCam = space.contents?.filter(content=>(content.info.type === 'cam' || content.info.type === 'screen_share') && content.open_by.id === currentUserID);
-            // if(localOpenCam.length > 0) {
-            //     localOpenCam.forEach(content => {
-            //         dispatch(
-            //             removeSpaceContent(
-            //                 windowInfo.target_window,
-            //                 content.space_content_id,
-            //             ),
-            //         );
-            //     })
-            // }
         } 
+        //FIXME: 카메라 소스 변경시 처리로직이 이부분인거 같은데 확인 요망
         // else if(changedDevice.state === 'ACTIVE') {
             // console.log(isSendAudio, videoSource);
         // }
@@ -514,11 +328,11 @@ const WebRTC = props => {
     const getAudioTrack = async () => {
         handleAudioTrackStop();
 
-        localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack(
+        localTracks.current.audio_track = await AgoraRTC.createMicrophoneAudioTrack(
             audioTrackConfig,
         );
 
-        return localTracks.current.audioTrack?._originMediaStreamTrack ? true : false;
+        return localTracks.current.audio_track?._originMediaStreamTrack ? true : false;
     };
 
     const getVideoTrack = async () => {
@@ -534,7 +348,7 @@ const WebRTC = props => {
 
                 console.log('Using video device: ' + videoTrack.label);
 
-                localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                localTracks.current.video_track = AgoraRTC.createCustomVideoTrack({
                     mediaStreamTrack: videoTrack,
                     ...videoTrackConfig,
                 });
@@ -545,7 +359,7 @@ const WebRTC = props => {
                     dispatch(setVideoSource(null));
                 });
 
-                return localTracks.current.videoTrack?._originMediaStreamTrack ? true : false;
+                return localTracks.current.video_track?._originMediaStreamTrack ? true : false;
             } catch (error) {
                 dispatch(setVideoSource(null));
                 console.log(error);
@@ -557,7 +371,7 @@ const WebRTC = props => {
                 const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
                 const videoTrack = stream.getVideoTracks()[0];
 
-                localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                localTracks.current.video_track = AgoraRTC.createCustomVideoTrack({
                     mediaStreamTrack: videoTrack,
                     ...videoTrackConfig,
                 });
@@ -568,7 +382,7 @@ const WebRTC = props => {
                     dispatch(setVideoSource(null));
                 });
 
-                return localTracks.current.videoTrack?._originMediaStreamTrack ? true : false;
+                return localTracks.current.video_track?._originMediaStreamTrack ? true : false;
             } catch (error) {
                 dispatch(setVideoSource(null));
                 console.log(error);
@@ -692,7 +506,6 @@ const WebRTC = props => {
                     );
 
                     user.audioTrack.play();
-                    
                 }
 
                 agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
@@ -749,8 +562,7 @@ const WebRTC = props => {
                     uid: agora,
                 },
             });
-            agoraUid.current = agora;
-
+            
             dispatch(setAgoraConnectionStatus(true));
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -762,26 +574,26 @@ const WebRTC = props => {
     const publishUnpublishAudioTrack = async (isEnable) => {
         try {
             if (isEnable) {
-                if (!localTracks.current.audioTrack || localTracks.current.audioTrack._isClosed) {
+                if (!localTracks.current.audio_track || localTracks.current.audio_track._isClosed) {
                     const result = await getAudioTrack();
 
                     if (!result) {
                         throw new Error('local audio track is not available');
                     }
                 }
-                await agoraEngine.current.publish(localTracks.current.audioTrack);
+                await agoraEngine.current.publish(localTracks.current.audio_track);
 
                 console.log('local audio track published');
 
                 dispatch(
                     updateSpaceUserWebRtcTrack({
                         userID: currentUserID,
-                        audioTrack: localTracks.current.audioTrack,
+                        audioTrack: localTracks.current.audio_track,
                     })
                 );
             } else {
-                if(localTracks.current.audioTrack) {
-                    await agoraEngine.current.unpublish(localTracks.current.audioTrack);
+                if(localTracks.current.audio_track) {
+                    await agoraEngine.current.unpublish(localTracks.current.audio_track);
                     
                     console.log('local audio track unpublished');
 
@@ -807,12 +619,12 @@ const WebRTC = props => {
                     throw new Error('local video track is not available');
                 }
                 
-                await agoraEngine.current.publish(localTracks.current.videoTrack);
+                await agoraEngine.current.publish(localTracks.current.video_track);
 
                 //사용자에게 알리기
-                const width = localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                const width = localTracks.current.video_track._originMediaStreamTrack.getSettings()
                 .width;
-                const height = localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                const height = localTracks.current.video_track._originMediaStreamTrack.getSettings()
                 .height;
 
                 console.log('local video track published');
@@ -826,12 +638,12 @@ const WebRTC = props => {
                 dispatch(
                     updateSpaceUserWebRtcTrack({
                         userID: currentUserID,
-                        videoTrack: localTracks.current.videoTrack,
+                        videoTrack: localTracks.current.video_track,
                     }),
                 );
             } else {
-                if(localTracks.current.videoTrack) {
-                    await agoraEngine.current?.unpublish(localTracks.current.videoTrack);
+                if(localTracks.current.video_track) {
+                    await agoraEngine.current?.unpublish(localTracks.current.video_track);
                     
                     console.log('local video track unpublished');
 

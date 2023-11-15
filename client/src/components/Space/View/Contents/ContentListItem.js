@@ -69,7 +69,7 @@ const ContentListItem = props => {
         let targetWindow  
 
         if (isControl) {
-            const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
+            const windowContentIndex = findWindowContentIndex(windowInfo.contents, content.info.id)
             
             if(windowContentIndex !== -1){
                 // active할 콘텐츠가 윈도우상에 열려있는 경우
@@ -101,7 +101,7 @@ const ContentListItem = props => {
     const handleContentClose = (content) => {
         const content_id = content.info.id;
         const contentType = content.info.type;
-        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id)
+        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
         let remainingContents = space.contents.filter(element => element.info.id !== content_id);
         const activateContent = remainingContents[remainingContents.length - 1];
         

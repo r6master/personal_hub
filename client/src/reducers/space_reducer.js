@@ -502,7 +502,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 }
                 
                 //캠 컨텐트가 로컬 캠이라면
-                if(closeingContent[0].info.type === 'camera' && state.agora.zinnospace_userid) {
+                if(closeingContent[0].info.type === 'camera' && closeingContent[0].open_by.id === state.agora.zinnospace_userid) {
                     return {
                         ...state,
                         contents: remainingContents,
