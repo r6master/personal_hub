@@ -174,7 +174,7 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         try {
-            if(!storeAgoraUser[content.open_by.id]) return;
+            if(storeAgoraUser && !storeAgoraUser[content.open_by.id]) return;
             const remoteTrack = storeAgoraUser[content.open_by.id];
             let isMirror;
             if (remoteTrack && remoteTrack.videoTrack) {

@@ -374,8 +374,12 @@ const WebRTC = props => {
             );
             const localContent = contents.find(element => element.open_by.id === currentUserID);
             if (!localContent) {
-                onStartScreenShare(false);
-                // onStopCam()
+               
+                // 화면공유 컨텐츠는 사라졌는데 stream이 남아있을 때 실행
+                if(screenStream){
+                    onStartScreenShare(false);
+                }
+    
                 if (
                     localTracks.current &&
                     localTracks.current.videoTrack &&

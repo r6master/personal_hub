@@ -567,6 +567,7 @@ const Space = props => {
             // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
             dispatch(setIsCamera(false))
         }
+        if(!isOpen&& screenStream)setScreenStream(null)
     };
 
     const openScreen = async () => {
