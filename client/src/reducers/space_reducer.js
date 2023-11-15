@@ -293,7 +293,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let device = state.local_device;
 
             switch (payload.deviceType) {
-                case 'cam':
+                case 'camera':
                     device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId;
                   break;
                 case 'mic':

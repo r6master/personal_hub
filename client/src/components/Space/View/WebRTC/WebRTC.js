@@ -187,12 +187,47 @@ const WebRTC = props => {
     }, [space.agora.agora_appid]);
 
     React.useEffect(() => {
-        if(!isAgoraConnected) return;
-        //사용자 오디오 소스 변경 적용
-        if (localTracks.current.audio_track && selectedMicID) {
-            localTracks.current.audio_track.setDevice(selectedMicID);
+        // if(!isAgoraConnected) return;
+        // //사용자 오디오 소스 변경 적용
+        // if (localTracks.current.audio_track && selectedMicID) {
+        //     localTracks.current.audio_track.setDevice(selectedMicID);
+        // }
+        async function fetchNewAudioTrack() {
+            await publishUnpublishAudioTrack(true);
+        };
+
+        if(!isAgoraConnected || !selectedCamID || !localTracks.current.audio_track) return;
+
+        // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
+        const selectedMic = space.local_device.mic.filter(mic=>mic.deviceId === selectedMicID);
+        if(selectedMic.length > 0) {
+            //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
+            if(selectedMic[0].label !== localTracks.current.audio_track._originMediaStreamTrack?.label) {
+                console.log('audio source changed');
+                //비디오 소스 변경 핸들링
+                fetchNewAudioTrack();
+            }
         }
     }, [selectedMicID, isAgoraConnected]);
+
+    React.useEffect(() => {
+        async function fetchNewVideoTrack() {
+            await publishUnpublishVideoTrack(true, true);
+        };
+
+        if(!isAgoraConnected || !selectedCamID || !localTracks.current.video_track) return;
+
+        // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
+        const selectedCam = space.local_device.cam.filter(cam=>cam.deviceId === selectedCamID);
+        if(selectedCam.length > 0) {
+            //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
+            if(selectedCam[0].label !== localTracks.current.video_track._originMediaStreamTrack?.label) {
+                console.log('video source changed');
+                //비디오 소스 변경 핸들링
+                fetchNewVideoTrack();
+            }
+        }
+    }, [selectedCamID, isAgoraConnected]);
 
     React.useEffect(() => {
         //사운드 재생 핸들링
@@ -298,26 +333,7 @@ const WebRTC = props => {
         //화면보호기 들어갔을때 처리
         if(changedDevice.state === 'INACTIVE') {
             handleExit();
-
         } 
-        //FIXME: 카메라 소스 변경시 처리로직이 이부분인거 같은데 확인 요망
-        // else if(changedDevice.state === 'ACTIVE') {
-            // console.log(isSendAudio, videoSource);
-        // }
-        // const devicesList = await getDevicesList('cam');
-        // dispatch(updateSpaceLocalDevice({ deviceType: 'cam', data: devicesList.camList }));
-
-        // if (!localTracks.current.videoTrack) return;
-        // // When plugging in a device, switch to a device that is newly plugged in.
-        // if (changedDevice.state === 'ACTIVE') {
-        //     localTracks.current.videoTrack?.setDevice(changedDevice.device.deviceId);
-        //     // Switch to an existing device when the current device is unplugged.
-        // } else if (changedDevice.device.label === localTracks.current.videoTrack.getTrackLabel()) {
-        //     const oldCameras = await AgoraRTC.getCameras();
-        //     oldCameras[0] && localTracks.current.videoTrack?.setDevice(oldCameras[0].deviceId);
-        // }
-
-        // logger.debug(`CameraChanged to ${changedDevice.state}`, true);
     };
 
     AgoraRTC.onPlaybackDeviceChanged = info => {
@@ -611,7 +627,7 @@ const WebRTC = props => {
         }
     }
 
-    const publishUnpublishVideoTrack = async (isEnable) => {
+    const publishUnpublishVideoTrack = async (isEnable, isChangeSource) => {
         try {
             if (isEnable) {
                 const result = await getVideoTrack();
@@ -630,10 +646,13 @@ const WebRTC = props => {
 
                 console.log('local video track published');
 
-                if(videoSource === 'camera') {
-                    notifyOpenCam(windowInfo.active_window, {width, height});
-                } else if(videoSource === 'screen_share') {
-                    notifyOpenScreenShare(windowInfo.active_window, {width, height});
+                //내부적으로 소스변경이라면 새로운 컨텐트 열지 않음
+                if(!isChangeSource) {
+                    if(videoSource === 'camera') {
+                        notifyOpenCam(windowInfo.active_window, {width, height});
+                    } else if(videoSource === 'screen_share') {
+                        notifyOpenScreenShare(windowInfo.active_window, {width, height});
+                    }
                 }
 
                 dispatch(

@@ -54,7 +54,7 @@ function InputSettingModal({ isOpen, onClose }) {
     const handleChangeCamSource = element => {
         dispatch(
             setSpaceSelectedDeviceID({
-                deviceType: 'cam',
+                deviceType: 'camera',
                 data: { deviceId: element.type, label: element.name },
             }),
         );
