@@ -91,9 +91,7 @@ export const subscribeHubSocket = (
             // 다른사람이 접속했을 때: 추가된 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOIN) {
                 dispatch(
-                    updateSpaceUserWebRtcID({
-                        ...transaction.data,
-                    }),
+                    updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
             }
 
@@ -101,9 +99,7 @@ export const subscribeHubSocket = (
             if (transaction.event === types.AGORA_JOINED) {
                 for (let key of Object.keys(transaction.data)) {
                     dispatch(
-                        updateSpaceUserWebRtcID({
-                            [key]: { uid: transaction.data[key].uid },
-                        }),
+                        updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
                 }
             }

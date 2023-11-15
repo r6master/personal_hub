@@ -759,7 +759,7 @@ export const changeUserProfileUrl =
             },
             await checkTokenExpire(),
         );
-        const { is_success, url, message } = request.data;
+        const { is_success, url } = request.data;
         if (is_success) {
             dispatch({
                 type: types.CHANGE_USER_PROFILE_URL,
@@ -2086,16 +2086,14 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceUserWebRtcID = agoraUser => ({
-    type: types.UPDATE_SPACE_USER_WEBRTC,
-    payload: agoraUser,
-    updateKey: 'uid'
+export const updateSpaceUserWebRtcTrack = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_TRACK,
+    payload: webRtcInfo,
 });
 
-export const updateSpaceUserWebRtcSession = agoraUser => ({
-    type: types.UPDATE_SPACE_USER_WEBRTC,
-    payload: agoraUser,
-    updateKey: 'session'
+export const updateSpaceUserWebRtcID = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_UID,
+    payload: webRtcInfo,
 });
 
 export const remoteSpaceAgoraUser = agora_uid => ({
@@ -2168,9 +2166,9 @@ export const removeWindowContent = (targetWindow) => ({
     payload: targetWindow,
 });
 
-export const setIsCamera = (isCamera) => ({
-    type: types.SET_IS_CAMERA,
-    payload: isCamera
+export const setVideoSource = (videoSource) => ({
+    type: types.SET_VIDEO_SOURCE,
+    payload: videoSource
 })
 
 export const toggleAR = (space_content_id, is_ar_on) => ({

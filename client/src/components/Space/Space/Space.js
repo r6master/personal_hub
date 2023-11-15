@@ -33,7 +33,7 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
-    setIsCamera,
+    setVideoSource,
     setAgoraConnectionStatus
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
@@ -48,7 +48,7 @@ const Space = props => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-
+    
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
@@ -59,7 +59,7 @@ const Space = props => {
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
-    const [isScreenShare, setIsScreenShare] = React.useState(false);
+    // const [isScreenShare, setIsScreenShare] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
@@ -112,12 +112,12 @@ const Space = props => {
     React.useEffect(() => {
         if (Object.keys(space.attendees).length === 0) return;
         //사용자 mute 처리
-        if (setIsSendAudio(space.attendees[currentUser.id]?.status?.mute)) {
-            console.log('host requested to mute');
-            setIsSendAudio(true);
-        }
+
+        const isMute = space.attendees[currentUser.id]?.status?.mute;
         
-    }, [space.attendees]);
+            console.log('host requested to mute: ' + isMute);
+            setIsSendAudio(!isMute);
+    }, [space.attendees[currentUser.id]?.status?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -557,18 +557,17 @@ const Space = props => {
         }
     };
 
-    const handleStartScreenShare = async(isOpen) => {
-        // 이미 화면 공유중이면 작동 x
-        if(isScreenShare && isOpen === true)return
-        setIsScreenShare(isOpen);
+    const handleStartScreenShare = async () => {
+        // // 이미 화면 공유중이면 작동 x
+        // if(isScreenShare && isOpen === true)return
+        // setIsScreenShare(isOpen);
 
-        if(isOpen){
-            //화면공유창 열기
-            const stream = await openScreen();
-            setScreenStream(stream);
-            // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
-            dispatch(setIsCamera(false))
-        }
+        // if(isOpen){
+        //     //화면공유창 열기
+        //     const stream = await openScreen();
+        //     dispatch(setVideoSource('screen_share'));
+        //     setIsSendVideo(stream);
+        // }
     };
 
     const openScreen = async () => {
@@ -591,7 +590,7 @@ const Space = props => {
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
-                        onStartScreenShare={handleStartScreenShare}
+                        // onStartScreenShare={handleStartScreenShare}
                         setNotificationStatus={setNotificationStatus}
                         isPlaySound={isPlaySound}
                         isSendAudio={isSendAudio}
@@ -604,7 +603,6 @@ const Space = props => {
                             isContentList={isContentList}
                             isVideoChapterOpen={isVideoChapterOpen}
                             isSplitView={isSplitView}
-                            onOpenScreenShare={handleStartScreenShare}
                             onClickOpenContentButton={handleOpenContentModalOpen}
                         />
                         <img
@@ -649,11 +647,12 @@ const Space = props => {
                         {space && space_id && (
                             <WebRTC
                                 currentUserID={currentUser.id}
-                                isScreenShare={isScreenShare}
-                                isSendAudio={isSendAudio}
                                 isPlaySound={isPlaySound}
-                                onStartScreenShare={handleStartScreenShare}
-                                screenStream={screenStream}
+                                isSendAudio={isSendAudio}
+                                handleExit={handleMoveToLobby}
+                                // isSendVideo={isSendVideo}
+                                // isScreenShare={isScreenShare}
+                                // onStartScreenShare={handleStartScreenShare}
                             />
                         )}
                         {renderRightSideToolList()}

@@ -34,7 +34,8 @@ import {
     RESET_SPACE_TEMP_NOTE,
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
-    UPDATE_SPACE_USER_WEBRTC,
+    UPDATE_SPACE_USER_WEBRTC_UID,
+    UPDATE_SPACE_USER_WEBRTC_TRACK,
     RESET_SPACE_USER_WEBRTC,
     SET_SOCKET_CONNECTION_STATUS,
     SET_AGORA_CONNECTION_STATUS,
@@ -46,7 +47,7 @@ import {
     WINDOW_CONTENT_REMOVE,
     SET_SCREEN_LOADING_STATUS,
     SET_SPACE_SELECTED_DEVICE_ID,
-    SET_IS_CAMERA,
+    SET_VIDEO_SOURCE,
     TOGGLE_AR,
     COMMAND_RESET,
     SET_STREAMING_AVAILABILITY,
@@ -75,14 +76,17 @@ const INITIAL_STATE = {
             //info:{id, first_name, last_name, email, profile_url}
             //time_entry,
             //module_name
-            //agora: {
-                //uid:int,
-                //session_info: {}
-            //}
         //}
     },
+    webrtc_sessions: {
+        //USER_ID: {
+            //uid:int,
+            //video_track: {}
+            //audio_track: {}
+        // }
+    },
     local_device: {
-        is_camera:false,
+        video_source: null, //캠영상인지 화면공유영상인지 구분 (camera || screen_share)
         selected_cam: null, //id
         selected_mic: null, //id
         mic: [
@@ -189,7 +193,8 @@ const INITIAL_STATE = {
     },
 };
 
-const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
+const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
+    console.log(`${type}: ${JSON.stringify(payload)}`);
     switch (type) {
         case SET_SCREEN_LOADING_STATUS: {
             return {
@@ -264,7 +269,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
             let device = state.local_device;
 
             switch (payload.deviceType) {
-                case 'cam':
+                case 'camera':
                     device.cam = payload.data;
                   break;
                 case 'mic':
@@ -309,17 +314,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
             };
         }
 
-        case SET_IS_CAMERA: {
+        case SET_VIDEO_SOURCE: {
             let device = state.local_device;
-            device.is_camera = payload;
+
+            if (payload) {
+                device.video_source = payload.toLocaleLowerCase();
+            } else {
+                device.video_source = null;
+            }
             
             return {
                 ...state,
-                local_device : device
+                local_device: device,
             };
         }
-
-        //make a ca
 
         case UPDATE_SPACE_USER: {
             let attendees = state.attendees;
@@ -348,56 +356,97 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
             };
         }
 
-        case UPDATE_SPACE_USER_WEBRTC: {
-            console.log('UPDATE_SPACE_USER_WEBRTC' + updateKey + JSON.stringify(payload));
+        case UPDATE_SPACE_USER_WEBRTC_TRACK: {
+            //payload = {userID, uid, audioTrack, videoTrack}
+            let userID = null;
+            if (!payload.user_id && payload.uid) {
+                //사용자 정보가 아고라 uid로 전달된 경우
+                const uid = payload.uid;
+                const attendeeIDs = Object.keys(state.webrtc_sessions);
+    
+                for (let i = 0; i < attendeeIDs.length; i++) {
+                    const tmpUserID = attendeeIDs[i];
+                    const agoraInfo = state.webrtc_sessions[tmpUserID];
+    
+                    if (agoraInfo.uid === uid) {
+                        userID = tmpUserID;
+                    }
+                }
+            } else {
+                userID = payload.userID;
+            }
 
-            const targetUID = Object.keys(payload)[0];
-            const targetAgoraInfo = Object.values(payload)[0];
+            if(!userID) return state;
 
-            //make a logic to update state.attendees[uid].webrtd.uid
-            let attendees = state.attendees;
+            console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}`);
+            let agoraInfos;
 
-            if(!attendees[targetUID]) return state;
+            if(payload.audioTrack || payload.audioTrack === null) {
+                agoraInfos = {
+                    ...state.webrtc_sessions,
+                    [userID]: {
+                        ...state.webrtc_sessions[userID],
+                        audio_track: payload.audioTrack ? payload.audioTrack : null
+                    }
+                };
+            }
+            if(payload.videoTrack || payload.videoTrack === null) {
+                agoraInfos = {
+                    ...state.webrtc_sessions,
+                    [userID]: {
+                        ...state.webrtc_sessions[userID],
+                        video_track: payload.videoTrack ? payload.videoTrack : null
+                    }
+                };
+            }
 
-            attendees = {
-                ...attendees,
-                [targetUID]: {
-                    ...attendees[targetUID],
-                    agora: {
-                        ...attendees[targetUID].agora,
-                        [updateKey]: targetAgoraInfo[updateKey],
-                    },
+            return {
+                ...state,
+                webrtc_sessions: agoraInfos,
+            };
+        }
+
+        case UPDATE_SPACE_USER_WEBRTC_UID: {
+            //payload = {user_id, uid}
+            const userID = payload.user_id;
+            const uid = payload.uid;
+
+            console.log(`UPDATE_SPACE_USER_WEBRTC_UID  ${userID}: ${payload.uid}`);
+
+            let agoraInfos = state.webrtc_sessions;
+
+            agoraInfos = {
+                ...agoraInfos,
+                [userID]: {
+                    ...agoraInfos[userID],
+                    uid: uid
                 },
             };
 
             return {
                 ...state,
-                attendees: attendees,
+                webrtc_sessions: agoraInfos,
             };
         }
-
+    
         case RESET_SPACE_USER_WEBRTC: {
             console.log('RESET_SPACE_USER_WEBRTC' + JSON.stringify(payload));
 
             const targetUID = Object.keys(payload)[0];
             
             //make a logic to update state.attendees[uid].webrtd.uid
-            let attendees = state.attendees;
+            let agoraInfos = state.webrtc_sessions;
 
-            if(!attendees[targetUID]) return state;
+            if(!agoraInfos[targetUID]) return state;
 
-            attendees = {
-                ...attendees,
-                [targetUID]: {
-                    ...attendees[targetUID],
-                    webrtc: {
-                    },
-                },
+            agoraInfos = {
+                ...agoraInfos,
+                [targetUID]: {},
             };
 
             return {
                 ...state,
-                attendees: attendees,
+                webrtc_sessions: agoraInfos,
             };
         }
 
@@ -421,44 +470,67 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
         }
 
         case REMOVE_SPACE_CONTENT: {
-            //console.log('STATE: REMOVE_SPACE_CONTENT');
-            //remove content
-            let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
-            let activateContent = null;
-            let windowInfo 
-            //check if the closing content is active content
-            if (remainingContents.length > 0) {
-                if (payload.space_content_id == state.active_content) {
-                    // activateContent = remainingContents[remainingContents.length - 1].info.id;
-                    activateContent = null;
-                } else {
-                    activateContent = state.active_content;
+            const closeingContent = state.contents.filter(element => element.info.id === payload.space_content_id);
+            if(closeingContent.length !== 0){
+                //console.log('STATE: REMOVE_SPACE_CONTENT');
+                //remove content
+                let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
+                let activateContent = null;
+                let windowInfo 
+                //check if the closing content is active content
+                if (remainingContents.length > 0) {
+                    if (payload.space_content_id == state.active_content) {
+                        // activateContent = remainingContents[remainingContents.length - 1].info.id;
+                        activateContent = null;
+                    } else {
+                        activateContent = state.active_content;
+                    }
                 }
-            }
 
-            if(payload.target_window !== null){
-                windowInfo = {
-                    ...state.space_option.window_info,
-                    contents : {...state.space_option.window_info.contents,
-                    [payload.target_window] : null
-                },
-                    target_window: payload.target_window,
+                if(payload.target_window !== null){
+                    windowInfo = {
+                        ...state.space_option.window_info,
+                        contents : {...state.space_option.window_info.contents,
+                        [payload.target_window] : null
+                    },
+                        target_window: payload.target_window,
+                    }
+                } else {
+                    windowInfo = {
+                        ...state.space_option.window_info,   
+                    }
+                }
+                
+                //캠 컨텐트가 로컬 캠이라면
+                if(closeingContent[0].info.type === 'camera' && state.agora.zinnospace_userid) {
+                    return {
+                        ...state,
+                        contents: remainingContents,
+                        active_content: activateContent,
+                        space_option: {
+                            ...state.space_option,
+                            window_info: windowInfo,
+                        },
+                        local_device: {
+                            ...state.local_device,
+                            video_source: null,
+                        },
+                    };
+                    
+                } else {
+                    return {
+                        ...state,
+                        contents: remainingContents,
+                        active_content: activateContent,
+                        space_option: {
+                            ...state.space_option,
+                            window_info: windowInfo,
+                        },
+                    };
                 }
             } else {
-                windowInfo = {
-                    ...state.space_option.window_info,   
-                }
+                return state;
             }
-
-            return {
-                ...state,
-                contents: remainingContents,
-                active_content: activateContent,
-                space_option: {
-                    ...state.space_option,
-                    window_info: windowInfo,
-                },
-            };
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
@@ -1122,9 +1194,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload, updateKey }) => {
                 contents: contents,
             };
         }
-
-
- 
 
         default:
             return state;

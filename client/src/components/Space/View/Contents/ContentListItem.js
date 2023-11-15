@@ -6,7 +6,7 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { notifyActivateContent, notifyCloseContent} from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
-import { setIsCamera, setSpaceActivatedContent } from '../../../../actions';
+import { setVideoSource, setSpaceActivatedContent } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { isMobile } from 'react-device-detect';
 
@@ -126,23 +126,19 @@ const ContentListItem = props => {
             windows[0]['space_content_id'] = space_content_id;
         }
         if(windowContentIndex === -1){
+            console.log('닫으려는 콘텐츠가 윈도우에 없는 경우')
+            // 닫으려는 콘텐츠가 윈도우에 없는 경우
             notifyCloseContent(null, content_id);
-            if(contentType === 'camera')dispatch(setIsCamera(false));
-
         } else {
+            console.log('닫으려는 콘텐츠가 윈도우상에 열려있는 경우')
             // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
             notifyCloseContent(windowContentIndex, content_id);
-            if(contentType === 'camera')dispatch(setIsCamera(false));
-            // if(windowInfo.active_window !== windowContentIndex){
-            //     notifyActivateContent(windowContentIndex, null)
-            //     dispatch(setSpaceActivatedContent(null, windowContentIndex));
-            // }
         }
-
-        
+        // if(contentType === 'camera') {
+        //     //닫으려는 콘텐츠가 카메라인 경우
+        //     dispatch(setVideoSource(null));
+        // }
     }
-
-    
 
     return (
         <>

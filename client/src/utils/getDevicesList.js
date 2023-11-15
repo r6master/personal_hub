@@ -7,7 +7,7 @@ export const getDevicesList = async (deviceType = 'all') => {
 
     await navigator.mediaDevices.enumerateDevices().then(function (devices) {
         devices.forEach(device => {
-            if (deviceType === 'cam' || deviceType === 'all') {
+            if (deviceType === 'camera' || deviceType === 'all') {
                 if (device.kind === 'videoinput') {
                     camDeviceList.push({ label: device.label, deviceId: device.deviceId });
                 }

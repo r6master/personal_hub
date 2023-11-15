@@ -15,7 +15,7 @@ import {
     updateSpaceTempNote,
     setSpaceActivatedContent,
     setScreenLoadingStatus,
-    setIsCamera,
+    setVideoSource,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
@@ -36,8 +36,9 @@ const CamViewer = props => {
         targetWindow,
     } = props;
     const dispatch = useDispatch();
-    const storeAgoraUser = useSelector(state => state.space.agora.users);
+    const webrtcSessions = useSelector(state => state.space.webrtc_sessions);
     const space = useSelector(state => state.space);
+    const videoSource = useSelector(state => state.space.local_device.video_source);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
@@ -53,18 +54,23 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         return () => {
-            if (!storeAgoraUser) return;
-            const agora = storeAgoraUser[content.open_by.id];
-            if (agora && agora.videoTrack) {
+            if (!webrtcSessions) return;
+            // const videoTrack = spaceUsers[content.open_by.id]?.agora?.video_track;
+            // if (videoTrack) {
+            //     // presenter의 cam만 off
+            //     if(isControlRef.current){
+            //         dispatch(setVideoSource(null));
+            //     }
+            //     videoTrack.stop();
+            //     videoTrack.close();
+            // }
 
-                // presenter의 cam만 off
-                if(isControlRef.current){
-                    dispatch(setIsCamera(false));
-                }
-          
-                agora.videoTrack.stop();
-                agora.videoTrack.close();
+            //로컬캠인 경우 비디오 트랙 제거
+            if(content.open_by.id === currentUserID) {
+                //local cam content closed set source null
+                dispatch(setVideoSource(null));
             }
+            
             removeEvents();
             canvasRef.current = null;
         };
@@ -174,17 +180,53 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         try {
-            if(!storeAgoraUser[content.open_by.id]) return;
-            const remoteTrack = storeAgoraUser[content.open_by.id];
-            let isMirror;
-            if (remoteTrack && remoteTrack.videoTrack) {
-                setVideoTrack(remoteTrack.videoTrack);
+            const userIDs = Object.keys(webrtcSessions);
+
+            if(userIDs.length === 0) return;
+            console.log('video track prepare to play')
+            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
+
+            for(let i=0; i<userIDs.length; i++){
+                //비디오 트랙이 있는지와 재생중인지 검사
+                let videoTrack = webrtcSessions[userIDs[i]]?.video_track;
+                if(videoTrack) {
+                    if(!videoTrack.isPlaying) {
+                        let isMirror = false;
+                        //반전 처리
+                        if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
+                            isMirror = true;
+                        }
+    
+                        //비디오 트랙 재생
+                        videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                            fit: 'revert',
+                            mirror: isMirror
+                        });
+
+
+                        if(space.status.is_screen_loading !== 'completed'){
+                            dispatch(setScreenLoadingStatus('completed'));
+                        }
+
+                        console.log('VIDEO TRACK : play started');
+                    } else {
+                        console.log('VIDEO TRACK : already playing, skip');
+                    }
+                }
+            }
+
+/*
+            
+            const videoTrack = webrtcSessions[content.open_by.id]?.agora?.video_track;
+            if (videoTrack) {
+                let isMirror;
+                setVideoTrack(videoTrack);
 
                 if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
                     isMirror = true;
                 }
 
-                remoteTrack.videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
                     mirror: isMirror
                 });
@@ -194,62 +236,94 @@ const CamViewer = props => {
                 }
 
                 if (content.open_by.id === currentUserID) {
-                    remoteTrack.videoTrack.on('track-ended', () => {
-                        console.log('cam detected track-ended');
+            
+                    // videoTrack.on('track-ended', () => {
+                    //     console.log('cam detected track-ended');
 
-                        // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
-                        const windowContentIndex = findWindowContentIndex(
-                            localWindowInfo.current.contents,
-                            content.info.id,
-                        );
+                    //     // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
+                    //     const windowContentIndex = findWindowContentIndex(
+                    //         localWindowInfo.current.contents,
+                    //         content.info.id,
+                    //     );
 
-                        dispatch(setIsCamera(false));
+                    //     dispatch(setIsCamera(false));
 
-                        // if (!isMobile) {
+                    //     // if (!isMobile) {
 
-                        // content가 CL에 있지만 윈도우에 없다면 
-                            if (windowContentIndex === -1) {
-                                notifyCloseContent(null, content.info.id);
-                            } else {
+                    //     // content가 CL에 있지만 윈도우에 없다면 
+                    //         if (windowContentIndex === -1) {
+                    //             notifyCloseContent(null, content.info.id);
+                    //         } else {
                                 
-                                notifyCloseContent(windowContentIndex, content.info.id);
+                    //             notifyCloseContent(windowContentIndex, content.info.id);
 
-                                // content가 있는 window와 active window가 다를 때
-                                if (windowInfo.active_window !== windowContentIndex) {
-                                    notifyActivateContent(windowContentIndex, null);
-                                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
-                                }
-                            }
-                        // }
-                    });
+                    //             // content가 있는 window와 active window가 다를 때
+                    //             if (windowInfo.active_window !== windowContentIndex) {
+                    //                 notifyActivateContent(windowContentIndex, null);
+                    //                 dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                    //             }
+                    //         }
+                    //     // }
+                    // });
                 }
             }
+            */
         } catch (e) {
             console.log(e);
         }
-    }, [storeAgoraUser]);
+    }, [webrtcSessions]);
 
     React.useEffect(() => {
-        try {
-            console.log(`HISTORY camviewer, ${history.action}`);
-            return history.listen(location => {
-                if (history.action === 'PUSH' || history.action === 'POP') {
-                    const agora = storeAgoraUser[content.open_by.id];
-                    if (agora && agora.videoTrack) {
-                        agora.videoTrack.close();
-                        agora.videoTrack.stop();
-                    }
-                }
-            });
-        } catch (e) {
-            console.log(e);
-        }
+        // //내가 열은 캠 꺼졌을때 처리
+        // if(!videoSource) {
+        //     if (content.open_by.id === currentUserID) {
+        //         console.log('local cam disabled');
+        //         // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
+        //         const windowContentIndex = findWindowContentIndex(
+        //             localWindowInfo.current.contents,
+        //             content.info.id,
+        //         );
+
+        //         // content가 CL에 있지만 윈도우에 없다면 
+        //         if (windowContentIndex === -1) {
+        //             console.log('local cam detected windowContentIndex === -1');
+        //             notifyCloseContent(null, content.info.id);
+        //         } else {
+        //             notifyCloseContent(windowContentIndex, content.info.id);
+
+        //             // content가 있는 window와 active window가 다를 때
+        //             if (windowInfo.active_window !== windowContentIndex) {
+        //                 notifyActivateContent(windowContentIndex, null);
+        //                 dispatch(setSpaceActivatedContent(null, windowContentIndex));
+        //             }
+        //         }
+        //     // }
+
+        //     }
+        // }
+    }, [videoSource]);
+
+    React.useEffect(() => {
+        // try {
+        //     console.log(`HISTORY camviewer, ${history.action}`);
+        //     return history.listen(location => {
+        //         if (history.action === 'PUSH' || history.action === 'POP') {
+        //             const videoTrack = spaceUsers[content.open_by.id]?.agora?.video_track;
+        //             if (videoTrack) {
+        //                 videoTrack.close();
+        //                 videoTrack.stop();
+        //             }
+        //         }
+        //     });
+        // } catch (e) {
+        //     console.log(e);
+        // }
     }, [history]);
 
     React.useEffect(() => {
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
-                const agora = storeAgoraUser[content.open_by.id];
+                const videoTrack = webrtcSessions[content.open_by.id]?.agora?.video_track;
                 if (
                     content &&
                     content.info.id === space.active_content &&
@@ -257,7 +331,7 @@ const CamViewer = props => {
                 ) {
                     let video = null;
 
-                    video = document.getElementById('video_' + agora.videoTrack?._ID);
+                    video = document.getElementById('video_' + videoTrack?._ID);
 
                     if (
                         content &&
