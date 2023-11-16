@@ -495,7 +495,7 @@ const WebRTC = props => {
             agoraEngine.current.on('network-quality', quality => {
                 if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
                     logger.debug(
-                        `bad network-quality(excellent *1<---->5* poor) up:${quality.uplinkNetworkQuality}-down${quality.downlinkNetworkQuality}`,
+                        `bad network-quality(excellent *1<---->5* poor) uplink status:${quality.uplinkNetworkQuality} - downlink status${quality.downlinkNetworkQuality}`,
                         true,
                     );
                 }
