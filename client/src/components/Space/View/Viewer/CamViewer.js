@@ -393,7 +393,7 @@ const CamViewer = props => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#ED5565',
+            color: '#0000FF',
             coordinates: [x, y],
         };
         //포인터 위치 전송

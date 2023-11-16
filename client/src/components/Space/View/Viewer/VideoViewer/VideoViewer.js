@@ -191,7 +191,13 @@ const VideoViewer = props => {
         if (isControl && isActivated && fabricObject.current) {
             fabricObject.current.on('mouse:move', handlePointer);
         }
-    }, [isActivated, fabricObject.current]);
+
+        return()=> {
+            if(fabricObject.current){
+                fabricObject.current.off('mouse:move')
+            }
+        }
+    }, [isActivated, fabricObject.current, isControl]);
 
     // initialize
     React.useEffect(() => {
@@ -598,7 +604,7 @@ const VideoViewer = props => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#ED5565',
+            color: '#0000FF',
             coordinates: [x, y],
         };
 
@@ -653,7 +659,7 @@ const VideoViewer = props => {
                                         className="VideoControlButton Play"
                                         onClick={e => {
                                             handleVideoPlay(false);
-                                            e.stopPropagation();
+                                            // e.stopPropagation();
                                         }}
                                     >
                                         <Play size={50} color="#FFFFFF" />
@@ -664,7 +670,7 @@ const VideoViewer = props => {
                                         className="VideoControlButton Pause"
                                         onClick={e => {
                                             handleVideoPlay(true);
-                                            e.stopPropagation();
+                                            // e.stopPropagation();
                                         }}
                                     >
                                         <PauseIcon size={50} color="#FFFFFF" />
