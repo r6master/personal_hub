@@ -42,11 +42,11 @@ const WebRTC = props => {
     const ref = React.useRef();
     
     const videoTrackConfig = {
-        width: { ideal: 960, min: 640, max: 1280 },
+        width: { ideal: 1280, min: 640, max: 1280 },
         // Specify a value range and an ideal value
-        height: { ideal: 540, min: 360, max: 720 },
-        frameRate: 20,
-        bitrateMin: 400,
+        height: { ideal: 720, min: 360, max: 720 },
+        frameRate: { max: 30, min: 5 },
+        bitrateMin: 800,
         bitrateMax: 3000,
         optimizationMode: 'detail',
     };
@@ -467,7 +467,6 @@ const WebRTC = props => {
                 //0: High-bitrate, high-resolution video stream.
                 //1: Low-bitrate, low-resolution video stream.
                 try {
-
                     const matchedUserID = Object.keys(webRtcSessions).find(user => user.uid === uid);
                     let userName = uid;
                     if(matchedUserID.length !==0) {
@@ -477,14 +476,16 @@ const WebRTC = props => {
                     console.log(`user's stream type changed ${userName} ${streamType === 0 ? 'low' : 'high'}`);
 
                     if (streamType === 0) {
-                        //high bitrate
-                        //set low video mode when target user's network is not good
-                        agoraEngine.current.setStreamFallbackOption(uid, 1);
-                    } else if (streamType === 1) {
-                        //low bitrate
-                        //set high video mode when target user's network is good
+                        //high bitrate 일때
+                        //고해상도만 구독
                         agoraEngine.current.setStreamFallbackOption(uid, 0);
-                    
+                    } else if (streamType === 1) {
+                        //low bitrate 일때
+                        if(videoSource === 'camera') {
+                            //캠만 저해상도 채널 구독, 화면공유는 저해상도 구독 안함
+                            agoraEngine.current.setStreamFallbackOption(uid, 1);
+                            console.log('subscribe low bitrate video track');
+                        }
                     }
                 } catch (error) {
                     console.log(error);
