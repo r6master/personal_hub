@@ -92,6 +92,7 @@ require('./server/routes/inapp_notification')(app);
 require('./server/routes/plan')(app);
 require('./server/routes/note')(app);
 require('./server/routes/test')(app);
+require('./server/routes/digital_expert')(app);
 require("./server/gateway/socket/socket_gateway");
 
 app.use((err, _req, res, _next) => {

@@ -194,7 +194,7 @@ const INITIAL_STATE = {
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
-    console.log(`${type}: ${JSON.stringify(payload)}`);
+    // console.log(`${type}: ${JSON.stringify(payload)}`);
     switch (type) {
         case SET_SCREEN_LOADING_STATUS: {
             return {
