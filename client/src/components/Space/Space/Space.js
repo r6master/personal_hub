@@ -23,7 +23,6 @@ import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import SideToolButton from '../View/SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
-
 import {
     resetSpace,
     resetSpaceActivatedContent,
