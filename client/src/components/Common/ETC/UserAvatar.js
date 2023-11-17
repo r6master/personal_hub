@@ -3,6 +3,8 @@ import * as React from 'react';
 import { randomColor } from '../../../utils/randomString';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
+import llmIcon from '../../Common/Icon/LLM.png';
+
 
 const UserAvatar = props => {
     const { user, size, color, isAvatarTooltip, isController } = props;
@@ -56,7 +58,7 @@ const UserAvatar = props => {
                         border: isController === true ? '3px solid #6FCD5F' : 'none'
                     }}>
                         <Avatar
-                            src={user.profile_url}
+                            src={user.profile_url === 'zinnia' ? llmIcon : user.profile_url}
                             sx={{
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,
