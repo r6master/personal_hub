@@ -10,10 +10,13 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
+import LLMIcon from '../../Common/Icon/LLM.svg';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
+import ExternalLink from './ExternalLink';
+import { set } from 'date-fns';
 
 let initParam = {
     searchParam: {
@@ -64,6 +67,7 @@ const Spaces = props => {
     const [isDetail, setIsDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [isOpenLLM, setIsOpenLLM] = useState(null);
 
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
@@ -92,6 +96,18 @@ const Spaces = props => {
         setIsRefresh(false);
         setKeyword('');
     }, [isRefresh]);
+
+    useEffect(() => {
+        // if(isOpenLLM === null) return;
+
+        // //display ExternalLink component when isOpenLLM is true, hide when isOpenLLM is false
+        // if(isOpenLLM){
+        //     ExternalLink
+        //     externalLink.style.display = 'block';
+        // } else {
+        //     externalLink.style.display = 'none';
+        // }
+    }, [isOpenLLM]);
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
@@ -236,6 +252,42 @@ const Spaces = props => {
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
+    //add a compoenent that opens external link, the component should be located at the bottom right corner of the screen
+    
+    const LLMButton = () => {
+        const llmStyle = {
+            position: 'fixed',
+            bottom: '20px',
+            right: '20px',
+            zIndex: '9999',
+            width: '48px',
+            height: '48px',
+            borderRadius: '50%',
+            border: '1px solid #d3d3d3',
+            backgroundImage: `url(${LLMIcon})`,
+            backgroundSize: 'contain',
+            backgroundColor: 'transparent',
+            boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.3)',
+            cursor: 'pointer',
+            display: isOpenLLM ? 'none' : 'block',
+        };
+
+        return (
+            <button
+                style={llmStyle}
+                onClick={handleLLMOpen}
+            ></button>
+        );
+    };
+
+    const handleLLMOpen = () => {
+        if(!isOpenLLM){
+            setIsOpenLLM(true);
+        } else {
+            setIsOpenLLM(false);
+        }
+    };
+
     return (
         <div className="SpacesMainLayout">
             <div className="SpacesPageLayout">
@@ -315,6 +367,13 @@ const Spaces = props => {
                     />
                 )}
             </div>
+            <LLMButton></LLMButton>
+            <ExternalLink 
+                src={'https://sdk.alli.ai/latest/popup.html?campaign_token=Dq0hvOVkOYQv6z4A8BJLbQSkf6gd6gL0I2yZdNBjMsGYadSBuG99IFQuBWlljouAjTiQghAPpuQC5XSNXaDKVTudSep%2B9t0uEDgh80ixwO9%2BTBK2mHzUcPiiCKoVcAnSL0zsv1VqvGKWBfbdQOJYIR-H0UnjQdl%2BCYOe7DlwN50%3D'} 
+                isDisplay={isOpenLLM}
+                setIsOpenLLM={setIsOpenLLM}
+                > 
+            </ExternalLink>
         </div>
     );
 };
