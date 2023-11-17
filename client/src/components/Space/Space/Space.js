@@ -353,8 +353,6 @@ const Space = props => {
         if (is_success) {
             nofityCloseSpace();
         }
-
-        // handleClearSpace();
     };
 
     const renderFollowButton = () => {

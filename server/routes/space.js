@@ -681,7 +681,7 @@ module.exports = (app) => {
         space_id,
         id,
         commonTypes.SPACE_CLOSE,
-        null
+        {is_streaming_available: false}
       );
 
       return res.status(201).send({

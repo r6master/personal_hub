@@ -94,18 +94,6 @@ function SpaceHeader({
     };
 
     const handleMicButtonClick = value => {
-        let attendees = space.attendees;
-        let user = {
-            [currentUser.data.id]: {
-                ...attendees[currentUser.data.id],
-                status: {
-                    ...attendees[currentUser.data.id].status,
-                    mute: value,
-                },
-            },
-        };
-        //FIXME: 각 유저의 오디오 상태는 arora에서 관리하도록 수정 필요
-        // dispatch(updateSpaceUser(user));
         onClickMicButton(value);
     };
 
