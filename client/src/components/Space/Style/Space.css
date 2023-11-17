@@ -1011,7 +1011,7 @@ div:has(.SpaceContainer) {
     position: relative;
 }
 
-.CamViewer .cam-canvas {
+.CamViewer .camera-canvas {
     position: absolute;
     /* top: 50%;
     left: 50%;

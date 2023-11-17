@@ -24,6 +24,8 @@ import PageLoading from '../../../Common/ETC/PageLoading';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
 import { updateCanvasTranslate } from '../../../../utils/coord_sync';
+import { fabric } from 'fabric';
+
 const CamViewer = props => {
     const {
         content,
@@ -48,7 +50,7 @@ const CamViewer = props => {
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
     const localRatio = React.useRef();
-    const canvasRef = React.useRef(null);
+    const fabricCanvasRef = React.useRef(null);
     const isControlRef = React.useRef();
     const videoSizeRef = React.useRef(null)
 
@@ -68,8 +70,9 @@ const CamViewer = props => {
                 agora.videoTrack.stop();
                 agora.videoTrack.close();
             }
+
             removeEvents();
-            canvasRef.current = null;
+            fabricCanvasRef.current = null;
         };
     }, []);
     React.useEffect(() => {
@@ -87,12 +90,12 @@ const CamViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!canvasRef.current || !toolbar.type) return;
-        setToolEvent(toolbar, canvasRef);
+        if (!fabricCanvasRef.current || !toolbar.type) return;
+        setToolEvent(toolbar, fabricCanvasRef);
         return () => {
             removeEvents();
         };
-    }, [toolbar, canvasRef.current]);
+    }, [toolbar, fabricCanvasRef.current]);
     
     React.useEffect(() => {
         window.addEventListener('resize', handleResize);
@@ -100,6 +103,7 @@ const CamViewer = props => {
             window.removeEventListener('resize', handleResize);
         };
     }, [ref.current?.clientWidth]);
+
     React.useEffect(() => {
         // if(windowInfo.contents.length === 1)return
         handleResize();
@@ -126,7 +130,7 @@ const CamViewer = props => {
     };
     // markup을 위한 캔버스 생성
     React.useEffect(() => {
-        if (canvasRef.current) return;
+        if (fabricCanvasRef.current) return;
         if (
             videoTrack?._videoWidth &&
             ref.current?.clientWidth &&
@@ -143,26 +147,48 @@ const CamViewer = props => {
                 ref.current.clientWidth,
                 ref.current.clientHeight,
             );
-            const canvas = document.createElement('canvas');
-            canvas.width = videoTrack?._videoWidth * localRatio.current;
-            canvas.height = videoTrack?._videoHeight * localRatio.current;
-            canvas.className = 'cam-canvas';
-            canvas.id = `${content.info.type}-${content.info.id}`
-            canvas.style.left = '50%';
-            canvas.style.marginLeft = `-${(videoTrack?._videoWidth * localRatio.current) / 2}px`;
-            canvas.style.top = '50%';
-            canvas.style.marginTop = `-${(videoTrack?._videoHeight * localRatio.current) / 2}px`;
 
-            ref.current.appendChild(canvas);
-            canvasRef.current = canvas;
-            canvasRef.current.addEventListener('mousemove', handlePointer);
+
+            let fabricContainer = document.createElement('div');
+            fabricContainer.className = `camera-canvas`;
+            fabricContainer.id = 'camera-' + content.info.id;
+            fabricContainer.style.position = 'absolute';
+            ref.current.appendChild(fabricContainer);
+
+
+            const originCanvas = document.createElement('canvas');
+            originCanvas.id = 'camera-' + content.info.id + '-canvas';
+            // originCanvas.width = videoTrack?._videoWidth * localRatio.current;
+            // originCanvas.height = videoTrack?._videoHeight * localRatio.current;
+            // originCanvas.className = 'cam-canvas';
+            // originCanvas.id = `${content.info.type}-${content.info.id}`
+            // originCanvas.style.left = '50%';
+            // originCanvas.style.marginLeft = `-${(videoTrack?._videoWidth * localRatio.current) / 2}px`;
+            // originCanvas.style.top = '50%';
+            // originCanvas.style.marginTop = `-${(videoTrack?._videoHeight * localRatio.current) / 2}px`;
+
+            // 영상 중앙정렬을 위한 코드
+            fabricContainer.style.left = '50%';
+            fabricContainer.style.marginLeft = `-${(videoTrack?._videoWidth * localRatio.current) / 2}px`;
+            
+            fabricContainer.appendChild(originCanvas)
+
+            const fabricCanvas = new fabric.Canvas(originCanvas.id, {
+                width: videoTrack?._videoWidth * localRatio.current,
+                height: videoTrack?._videoHeight * localRatio.current,
+            });
+
+            fabricCanvas.enableRetinaScaling = false;
+            fabricCanvas.selection = false;
+            fabricCanvas.on('mouse:move',handlePointer)
+            fabricCanvasRef.current = fabricCanvas
         }
 
     }, [videoTrack, videoTrack?._videoWidth, ref.current?.clientWidth, reArrangeStatus]);
     // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
     const handleResize = () => {
         if(ref.current?.clientWidth === 0)return
-        if (!canvasRef.current) return;
+        if (!fabricCanvasRef.current) return;
         let screenSize;
         
          localRatio.current = getRatio(
@@ -185,7 +211,7 @@ const CamViewer = props => {
             height: renderingViewer.clientHeight - 44,
         };
 
-        updateCanvasTranslate(canvasRef.current, renderingSize, screenSize, null, true);
+        updateCanvasTranslate(fabricCanvasRef.current, renderingSize, screenSize, null, true);
     };
 
     React.useEffect(() => {
@@ -334,16 +360,18 @@ const CamViewer = props => {
         }
     }, [isQuickCapture, isNoteCapture]);
     const removeEvents = () => {
-        if (!canvasRef.current) return;
-        canvasRef.current.removeEventListener('click', handleAddShape);
-        canvasRef.current.removeEventListener('mousemove', handlePointer);
+        if (!fabricCanvasRef.current) return;
+        fabricCanvasRef.current.off('mouse:down');
+        fabricCanvasRef.current.off('mousemove');
     };
+
     const setToolEvent = (tool, canvas) => {
         try {
             if (!isControl) return;
-            canvasRef.current.removeEventListener('click', handleAddShape);
+            fabricCanvasRef.current.off('mouse:down');
+
             if (tool.type === types.SHAPE_TOOL) {
-                canvasRef.current.addEventListener('click', handleAddShape);
+                fabricCanvasRef.current.on('mouse:down', handleAddShape);
             }
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -353,8 +381,8 @@ const CamViewer = props => {
     };
     const handleAddShape = event => {
         if(!isControl)return
-        const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
-        const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
+        const newX = event.absolutePointer.x / (videoTrack._videoWidth * localRatio.current);
+        const newY = event.absolutePointer.y / (videoTrack._videoHeight * localRatio.current);
         if (!newX || !newY) return;
         if (toolbar.type !== types.SHAPE_TOOL) return;
         let markup_data = {
@@ -382,10 +410,10 @@ const CamViewer = props => {
         });
     };
     const handlePointer = event => {
-        if (!event.target.offsetParent || !event.target.offsetParent.offsetParent) return;
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
-        let x = event.offsetX / ((videoTrack._videoWidth * localRatio.current));
-        let y = event.offsetY / (videoTrack._videoHeight * localRatio.current);
+        let x = event.absolutePointer.x / ((videoTrack._videoWidth * localRatio.current));
+        let y = event.absolutePointer.y / (videoTrack._videoHeight * localRatio.current);
         const space_content_id = content.info.id;
         if(x < 0)x = 0
         if(y < 0)y = 0
@@ -402,7 +430,7 @@ const CamViewer = props => {
     return (
         <>
             {space.status.is_screen_loading === 'loading' && <PageLoading />}
-            <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref} onClick={()=>console.log(videoTrack)}>
+            <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref} >
                 {Object.keys(toolbar).length !== 0 &&
                     isActivated &&
                     !isNoteCapture &&
