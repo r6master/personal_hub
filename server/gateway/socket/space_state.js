@@ -4,7 +4,9 @@ const OPERATION = {
     ADD: 'ADD',
     REMOVE: 'REMOVE',
     UPDATE: 'UPDATE'
-}
+};
+
+const MIN_STREAMING_USRES = 2;
 let spaces = {};
 /*
 spaces = {
@@ -201,12 +203,20 @@ exports.getSpaceState = (spaceID, key) => {
     }
 }
 
-exports.getSpaceUserCount = (spaceID) => {
+exports.checkStreamingAvailablity = (spaceID) => {
+    let is_streaming_available = false;
     try {
-        return Object.keys(spaces[spaceID].users).length;
+        const countUsers = Object.keys(spaces[spaceID].users).length;
+        logger.info(`space(${spaceID}) current user count : ${countUsers}`);
+
+        if(countUsers >= MIN_STREAMING_USRES) {
+            is_streaming_available = true;
+        }
+
+        return is_streaming_available;
     } catch (error){
         logger.error(error.message);
-        return 1;
+        return is_streaming_available;
     }
 }
 

@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import { setIsCamera, setSpaceLocalDevice, updateSpaceUser } from '../../../actions';
+import { setVideoSource, setSpaceSelectedDeviceID, updateSpaceUser } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
@@ -32,12 +32,11 @@ function SpaceHeader({
     onContentListOpen,
     onTakeControl,
     setNotificationStatus,
-    isSound,
-    isMute,
+    isPlaySound,
+    isSendAudio,
     isSplitView,
     isContentList,
     isEndSpace,
-    onStartScreenShare,
 }) {
     const dispatch = useDispatch();
 
@@ -95,17 +94,6 @@ function SpaceHeader({
     };
 
     const handleMicButtonClick = value => {
-        let attendees = space.attendees;
-        let user = {
-            [currentUser.data.id]: {
-                ...attendees[currentUser.data.id],
-                status: {
-                    ...attendees[currentUser.data.id].status,
-                    mute: value,
-                },
-            },
-        };
-        dispatch(updateSpaceUser(user));
         onClickMicButton(value);
     };
 
@@ -127,14 +115,14 @@ function SpaceHeader({
 
     const handleCamOpen = () => {
         closeTargetTypeContent('screen_share');
-        onStartScreenShare(false);
-        dispatch(setIsCamera(true));
+        
+        dispatch(setVideoSource('camera'));
     }
 
     const handleScreenShareOpen = () => {
         closeTargetTypeContent('camera');
-        // dispatch(setIsCamera(false));
-        onStartScreenShare(true)
+        
+        dispatch(setVideoSource('screen_share'));
     }
 
 
@@ -148,9 +136,11 @@ function SpaceHeader({
             const windowContentIndex = findWindowContentIndex(windowInfo.contents,targetContent.info.id);
 
             if(windowContentIndex === -1){
+                console.log('닫기 - 헤더1')
                 notifyCloseContent(null, targetContent.info.id);
     
             } else {
+                console.log('닫기 - 헤더2')
                 // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
                 notifyCloseContent(windowContentIndex, targetContent.info.id);
             }
@@ -397,17 +387,17 @@ function SpaceHeader({
                 <StyledToolTip title="Speaker" arrow>
                     <button
                         className={`SpaceSettingButton ${
-                            isSound ? '' : 'SpaceSettingButtonDisabled'
+                            isPlaySound ? '' : 'SpaceSettingButtonDisabled'
                         }`}
                         onClick={() => {
                             dispatch(
-                                setSpaceLocalDevice({ deviceType: 'speaker', data: !isSound }),
+                                setSpaceSelectedDeviceID({ deviceType: 'speaker', data: !isPlaySound }),
                             );
-                            onClickSpeakerButton(!isSound);
+                            onClickSpeakerButton(!isPlaySound);
                         }}
                     >
                         <span className={styles.SoundIcon}>
-                            {isSound ? (
+                            {isPlaySound ? (
                                 <Speaker2 color="#4c4c4c" size={24} />
                             ) : (
                                 <SpeakerDisabled color="#ea3423" size={24} />
@@ -418,16 +408,14 @@ function SpaceHeader({
                 <StyledToolTip title="Mic" arrow>
                     <button
                         className={`SpaceSettingButton ${
-                            isMute ? 'SpaceSettingButtonDisabled' : ''
+                            isSendAudio ? '' : 'SpaceSettingButtonDisabled'
                         }`}
-                        onClick={() => handleMicButtonClick(!isMute)}
+                        onClick={() => handleMicButtonClick(!isSendAudio)}
                     >
                         <span className={styles.SoundIcon}>
-                            {!isMute ? (
-                                <Microphone color="#4c4c4c" size={24} />
-                            ) : (
-                                <MicrophoneDisabled color="#ea3423" size={24} />
-                            )}
+                            {!isSendAudio ? 
+                                (<MicrophoneDisabled color="#ea3423" size={24} />) :
+                                (<Microphone color="#4c4c4c" size={24} />)}
                         </span>
                     </button>
                 </StyledToolTip>

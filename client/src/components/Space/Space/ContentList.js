@@ -8,7 +8,7 @@ import { isMobile } from 'react-device-detect';
 import Cam from '../../Common/Icon/Cam';
 import ContentListItem from '../View/Contents/ContentListItem';
 import { resetSpaceSelectedNote } from '../../../actions';
-function ContentList({isContentList, isVideoChapterOpen , onOpenScreenShare, onClickOpenContentButton, isSplitView}) {
+function ContentList({isContentList, isVideoChapterOpen, onClickOpenContentButton, isSplitView}) {
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
@@ -59,39 +59,6 @@ function ContentList({isContentList, isVideoChapterOpen , onOpenScreenShare, onC
             </button>
         </StyledToolTip>
     );
-
-    const camOpenButton = (
-        <StyledToolTip title={'Screen Share'} arrow>
-            <button
-                className={
-                    'OptionButton ' +
-                    (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
-                }
-                onClick={() => {
-                    requestPermissionSafari();
-                    onOpenScreenShare(true);
-                    dispatch(resetSpaceSelectedNote());
-                }}
-            >
-                {isMobile ? (
-                    <>
-                        <Cam size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Camera</label>
-                        ) : null}
-                    </>
-                ) : (
-                    <>
-                        <ScreenShare size={24} color={'#000000'} />
-                        {isContentList || isVideoChapterOpen ? (
-                            <label className="Caption1">Screen Share</label>
-                        ) : null}
-                    </>
-                )}
-            </button>
-        </StyledToolTip>
-    );
-
 
     return (
         <div

@@ -16,7 +16,7 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     removeSpaceNote,
-    updateSpaceAgoraUser,
+    updateSpaceUserWebRtcID,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
     addWindow,
@@ -26,7 +26,8 @@ import {
     removeWindow,
     removeWindowContent,
     setScreenLoadingStatus,
-    toggleAR
+    toggleAR,
+    setStreamingAvailibility
 } from '../../actions';
 import * as types from './type';
 
@@ -76,42 +77,45 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         try {
             if (transaction.event === types.SPACE_JOIN) {
-                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming_available}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
                 }
+                //사용자 정보 업데이트, 아고라는 임시아이디로 들어옴
                 dispatch(updateSpaceUser(users.user));
+                //스트리밍 가능한지 여부
+                dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }
 
-            // 다른사람이 접속했을 때: 추가된 유저 정보 가져오기
+            // 다른사람이 접속했을 때: 추가된 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOIN) {
                 dispatch(
-                    updateSpaceAgoraUser({
-                        ...transaction.data,
-                    }),
+                    updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
             }
 
-            // 내가 접속했을 때: 전체 스페이스의 유저정보 가져오기
+            // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOINED) {
                 for (let key of Object.keys(transaction.data)) {
                     dispatch(
-                        updateSpaceAgoraUser({
-                            [key]: { uid: transaction.data[key].uid },
-                        }),
+                        updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
                 }
             }
 
             if (transaction.event === types.SPACE_EXIT) {
-                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming_available}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
+                //스트리밍 가능한지 여부
+                dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming_available}`);
                 handleOpenCloseSpaceMessage();
+                //스트리밍 가능한지 여부
+                dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }
 
             if (transaction.event === types.CONTROL_TAKE) {
