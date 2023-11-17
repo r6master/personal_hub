@@ -17,7 +17,6 @@ module.exports = (app) => {
                 'Content-Type': 'application/json',
                 'API-KEY': API_KEY,
                 'OWN-USER-ID': id,
-                'Content-Type': 'application/json',
                 'USER-EMAIL': email
             };
 
