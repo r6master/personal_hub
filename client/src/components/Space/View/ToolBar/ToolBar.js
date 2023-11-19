@@ -32,6 +32,16 @@ const ToolBar = props => {
         let result = [];
 
         result.push(
+            <Tool
+                type={types.PEN_TOOL}
+                is2DMode={is2DMode}
+                isPenDraw={isPenDraw}
+                key={`${content.info.id} - ${types.PEN_TOOL}`}
+                isArOn={isArOn}
+            />,
+        );
+
+        result.push(
             <Tool type={types.SHAPE_TOOL} isArOn={isArOn} key={`${content.info.id} - ${types.SHAPE_TOOL}`} />,
         );
 

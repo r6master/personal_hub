@@ -373,6 +373,15 @@ const CamViewer = props => {
             if (tool.type === types.SHAPE_TOOL) {
                 fabricCanvasRef.current.on('mouse:down', handleAddShape);
             }
+
+            if (tool.type === types.PEN_TOOL) {
+                fabricCanvasRef.current.isDrawingMode = true;
+                fabricCanvasRef.current.freeDrawingBrush = new fabric.PencilBrush(fabricCanvasRef.current);
+                let brush = fabricCanvasRef.current.freeDrawingBrush;
+                brush.color = tool.option.color.colorCode;
+                brush.width = tool.option.weight * 4 + 5;
+            }
+
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -441,8 +450,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                // isArOn={true}
-                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                isArOn={true}
+                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}

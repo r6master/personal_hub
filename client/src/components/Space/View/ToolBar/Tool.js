@@ -677,6 +677,7 @@ const ToolBar = props => {
                 }
                 type={types.PEN_TOOL}
                 isActivate={toolbar.type === types.PEN_TOOL}
+                disabled={(isArOn !== undefined && !isArOn)}
             />
         </div>
     );
