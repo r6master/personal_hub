@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import { setVideoSource, setSpaceSelectedDeviceID, updateSpaceUser } from '../../../actions';
+import { setVideoSource, setSpaceSelectedDeviceID, updateSpaceUser, updateSpaceLocalDevice } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
@@ -23,6 +23,7 @@ import ExportReportModal from '../View/ExportReportModal';
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
+import { getDevicesList } from '../../../utils/getDevicesList';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -58,7 +59,14 @@ function SpaceHeader({
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
+    const [isDeviceGranted, setIsDeviceGranted] = React.useState({microphone:false,camera:false})
 
+    React.useEffect(()=> {
+        // cam, mic의 permission status 변경을 감지
+        handleDevicePermissionChange('camera')
+        handleDevicePermissionChange('mic')
+    },[])
+    
     React.useEffect(()=> {
         navigator.mediaDevices.enumerateDevices()
         .then(devices => {
@@ -147,6 +155,39 @@ function SpaceHeader({
         }
     }
 
+    const handleDevicePermissionChange = (deviceType) => {
+        navigator.permissions
+  .query({ name: deviceType === 'mic' ? 'microphone' : deviceType })
+  .then((permissionStatus) => {
+    permissionStatus.onchange =async () => {
+        //로컬 디바이스 목록 가져오기
+        const devicesList = await getDevicesList();
+        if(permissionStatus.state ==='granted'){
+            // camera 권한이 granted됐을 때 처리
+            dispatch(updateSpaceLocalDevice({ deviceType: deviceType, data: devicesList.camList }));
+            // dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
+            dispatch(
+                setSpaceSelectedDeviceID({
+                    deviceType: deviceType,
+                    data: {deviceId: devicesList.camList[0].deviceId}
+                }),
+            );
+            setIsDeviceGranted({...isDeviceGranted,[deviceType]:true});
+
+        } else {
+            // camera 권한이 denied됐을 때 처리
+            dispatch(updateSpaceLocalDevice({ deviceType: deviceType, data: [] }));
+            dispatch(
+                setSpaceSelectedDeviceID({
+                    deviceType: deviceType,
+                    data: {deviceId: null}
+                }),
+            );
+            setIsDeviceGranted({...isDeviceGranted,[deviceType]:false});
+        }
+    };
+  });
+    }
 
 
 /////////////////////
@@ -452,6 +493,7 @@ function SpaceHeader({
                 <InputSettingModal
                     isOpen={isInputSettingsOpen}
                     onClose={() => setIsInputSettingsOpen(false)}
+                    isDeviceGranted={isDeviceGranted}
                 />
             ) : null}
                         {isExportReportModal ? (

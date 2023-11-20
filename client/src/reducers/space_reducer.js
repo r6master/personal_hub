@@ -294,10 +294,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             switch (payload.deviceType) {
                 case 'camera':
-                    device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId;
+                    device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId;
                   break;
                 case 'mic':
-                    device.selected_mic = payload.data.deviceId ? payload.data.deviceId : device.selected_cam.deviceId
+                    device.selected_mic = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId
                   break;
                 case 'speaker':
                     device.speaker = payload.data;
