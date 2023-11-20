@@ -60,119 +60,6 @@ const CamViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        isControlRef.current = isControl;
-    }, [isControl]);
-
-    // 분할 중 window가 resize됐을때
-    React.useEffect(() => {
-        localWindowInfo.current = windowInfo;
-    }, [windowInfo]);
-
-    //toolbar 변경이 일어났을때
-    React.useEffect(() => {
-        if (!canvasRef.current || !toolbar.type) return;
-        setToolEvent(toolbar, canvasRef);
-        return () => {
-            removeEvents();
-        };
-    }, [toolbar]);
-
-    
-    React.useEffect(() => {
-        window.addEventListener('resize', handleResize);
-        return () => {
-            window.removeEventListener('resize', handleResize);
-        };
-    }, [ref.current?.clientWidth]);
-
-    React.useEffect(() => {
-        // if(windowInfo.contents.length === 1)return
-        handleResize();
-    }, [windowInfo?.ratio]);
-
-
-    React.useEffect(() => {
-        if(reArrangeStatus === 'completed'){
-            handleResize();
-        }
-    }, [reArrangeStatus]);
-
-    const getRatio = (width, height, viewWidth, viewHeight) => {
-        let ratio = 1;
-
-        let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
-        }
-
-        let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
-
-        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
-
-        return ratio;
-    };
-
-    // markup을 위한 캔버스 생성
-    React.useEffect(() => {
-        if (canvasRef.current) return;
-        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
-        if (
-            videoTrack?._videoWidth &&
-            ref.current?.clientWidth &&
-            reArrangeStatus === 'completed'
-        ) {
-            localRatio.current = getRatio(
-                videoTrack._videoWidth,
-                videoTrack._videoHeight,
-                ref.current.clientWidth,
-                ref.current.clientHeight,
-            );
-
-            const canvas = document.createElement('canvas');
-            canvas.width = videoTrack?._videoWidth * localRatio.current;
-            canvas.height = videoTrack?._videoHeight * localRatio.current;
-            canvas.className = 'cam-canvas';
-       
-
-            ref.current.appendChild(canvas);
-            canvasRef.current = canvas;
-        }
-    }, [ref.current?.clientWidth, reArrangeStatus]);
-
-    const getVideoTrack = (sessions, userID) => {
-        let track = sessions[userID]?.video_track;
-        if(track) {
-            return track;
-        } else {
-            return null
-        }
-    }
-    
-    const handleResize = () => {
-        if(ref.current?.clientWidth === 0)return
-        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
-
-        if (!canvasRef.current) return;
-         localRatio.current = getRatio(
-            videoTrack?._videoWidth,
-            videoTrack?._videoHeight,
-            ref.current?.clientWidth,
-            ref.current?.clientHeight,
-        );
-
-        const renderingSize = {
-            width: videoTrack?._videoWidth * localRatio.current,
-            height: videoTrack?._videoHeight * localRatio.current,
-        };
-
-        canvasRef.current.width = renderingSize.width;
-        canvasRef.current.height = renderingSize.height;
-    };
-
-    React.useEffect(() => {
         try {
             // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
             const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
@@ -201,48 +88,73 @@ const CamViewer = props => {
             } else {
                 console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
             }
-       
-            /*
-            const userIDs = Object.keys(webrtcSessions);
-
-            if(userIDs.length === 0) return;
-
-            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
-            for(let i=0; i<userIDs.length; i++){
-                //비디오 트랙이 있는지와 재생중인지 검사
-                let videoTrack = getVideoTrack(webrtcSessions, userIDs[i]);
-            
-                if(videoTrack) {
-                    console.log(`VIDEO TRACK : ${content.open_by.id}'s track prepare to play`);
-                    if(!videoTrack.isPlaying) {
-                        let isMirror = false;
-                        //반전 처리
-                        if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
-                            isMirror = true;
-                        }
-    
-                        //비디오 트랙 재생
-                        videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
-                            fit: 'revert',
-                            mirror: isMirror
-                        });
-
-
-                        if(space.status.is_screen_loading !== 'completed'){
-                            dispatch(setScreenLoadingStatus('completed'));
-                        }
-
-                        console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
-                    } else {
-                        console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
-                    }
-                }
-            }
-            */
         } catch (e) {
             console.log(e);
         }
     }, [webrtcSessions]);
+
+    React.useEffect(() => {
+        isControlRef.current = isControl;
+    }, [isControl]);
+
+    // 분할 중 window가 resize됐을때
+    React.useEffect(() => {
+        localWindowInfo.current = windowInfo;
+    }, [windowInfo]);
+
+    //toolbar 변경이 일어났을때
+    React.useEffect(() => {
+        if (!canvasRef.current || !toolbar.type) return;
+        setToolEvent(toolbar, canvasRef);
+        return () => {
+            removeEvents();
+        };
+    }, [toolbar]);
+    
+    React.useEffect(() => {
+        window.addEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [ref.current?.clientWidth]);
+
+    React.useEffect(() => {
+        // if(windowInfo.contents.length === 1)return
+        handleResize();
+    }, [windowInfo?.ratio]);
+
+    React.useEffect(() => {
+        if(reArrangeStatus === 'completed'){
+            handleResize();
+        }
+    }, [reArrangeStatus]);
+
+    // markup을 위한 캔버스 생성
+    React.useEffect(() => {
+        if (canvasRef.current) return;
+        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+        if (
+            videoTrack?._videoWidth &&
+            ref.current?.clientWidth &&
+            reArrangeStatus === 'completed'
+        ) {
+            localRatio.current = getRatio(
+                videoTrack._videoWidth,
+                videoTrack._videoHeight,
+                ref.current.clientWidth,
+                ref.current.clientHeight,
+            );
+
+            const canvas = document.createElement('canvas');
+            canvas.width = videoTrack?._videoWidth * localRatio.current;
+            canvas.height = videoTrack?._videoHeight * localRatio.current;
+            canvas.className = 'cam-canvas';
+       
+
+            ref.current.appendChild(canvas);
+            canvasRef.current = canvas;
+        }
+    }, [ref.current?.clientWidth, reArrangeStatus]);
 
     React.useEffect(() => {
         try {
@@ -326,6 +238,54 @@ const CamViewer = props => {
             console.log(e.message);
         }
     }, [isQuickCapture, isNoteCapture]);
+
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
+    const getVideoTrack = (sessions, userID) => {
+        let track = sessions[userID]?.video_track;
+        if(track) {
+            return track;
+        } else {
+            return null
+        }
+    }
+    
+    const handleResize = () => {
+        if(ref.current?.clientWidth === 0)return
+        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+
+        if (!canvasRef.current) return;
+         localRatio.current = getRatio(
+            videoTrack?._videoWidth,
+            videoTrack?._videoHeight,
+            ref.current?.clientWidth,
+            ref.current?.clientHeight,
+        );
+
+        const renderingSize = {
+            width: videoTrack?._videoWidth * localRatio.current,
+            height: videoTrack?._videoHeight * localRatio.current,
+        };
+
+        canvasRef.current.width = renderingSize.width;
+        canvasRef.current.height = renderingSize.height;
+    };
 
     const removeEvents = () => {
         if (!canvasRef.current) return;

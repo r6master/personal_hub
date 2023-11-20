@@ -63,6 +63,7 @@ const Space = props => {
     const [isSendAudio, setIsSendAudio] = React.useState(false);
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
+    const [screenShareTrack, setScreenShareTrack] = React.useState(null);
     
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -551,6 +552,7 @@ const Space = props => {
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
                         setNotificationStatus={setNotificationStatus}
+                        setScreenShareTrack={setScreenShareTrack}
                         isPlaySound={isPlaySound}
                         isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
@@ -609,6 +611,7 @@ const Space = props => {
                                 isPlaySound={isPlaySound}
                                 isSendAudio={isSendAudio}
                                 handleExit={handleMoveToLobby}
+                                screenShareTrack={screenShareTrack}
                             />
                         )}
                         {renderRightSideToolList()}
