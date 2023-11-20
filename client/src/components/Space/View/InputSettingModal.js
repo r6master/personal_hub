@@ -3,9 +3,10 @@ import BaseFrameModal from './SpaceModalFrame';
 import styles from '../Style/Space.module.css';
 import SelectBoxFrame from '../../Common/SelectBox/BaseFrameV2';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceSelectedDeviceID } from '../../../actions';
+import { setSpaceSelectedDeviceID, updateSpaceLocalDevice } from '../../../actions';
+import { getDevicesList } from '../../../utils/getDevicesList';
 
-function InputSettingModal({ isOpen, onClose }) {
+function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
     const dispatch = useDispatch();
 
     const localDevice = useSelector(state => state.space.local_device);
@@ -14,25 +15,55 @@ function InputSettingModal({ isOpen, onClose }) {
 
     const [camDevices, setCamDevices] = React.useState([]);
     const [micDevices, setMicDevices] = React.useState([]);
+    const [selectedCam, setSelectedCam] = React.useState('');
+    const [selectedMic, setSelectedMic] = React.useState('');
 
-    const selectedCam = React.useRef('unknown');
-    const selectedMic = React.useRef('unknown');
+    React.useEffect(()=> {
+        // camera permission status가 변경될 때 처리 로직
+        if(isDeviceGranted.camera){
+            const updateCamDevice = async() => {
+                const devicesList = await getDevicesList();
+                setSelectedCam(devicesList.camList[0].label);
+            }
+            updateCamDevice()
+        } else{
+            setSelectedCam('No camera found');
+        }
 
-    React.useEffect(() => {
-        if(!selectedCamID || !localDevice) return;
+    },[isDeviceGranted.camera])
+
+    React.useEffect(()=> {
+        // mic permission status가 변경될 때 처리 로직
+        if(isDeviceGranted.mic){
+            const updateMicDevice = async() => {
+                const devicesList = await getDevicesList();
+                setSelectedMic(devicesList.micList[0].label);
+            }
+            updateMicDevice()
+        } else{
+            setSelectedMic('No mic found');
+        }
+
+    },[isDeviceGranted.mic])
+
+    React.useEffect(() => {    
+        if(!selectedCamID || !localDevice)return setSelectedCam('No camera found') 
+  
         const camInfo = localDevice.cam.filter(cam => cam.deviceId === selectedCamID);
         if(camInfo.length === 0) return;
 
-        selectedCam.current = camInfo[0].label;
-    }, [localDevice, selectedCamID]);
+    setSelectedCam(camInfo[0].label);
+
+    }, [localDevice?.cam, selectedCamID]);
 
     React.useEffect(() => {
-        if(!selectedMicID || !localDevice) return;
+        if(!selectedMicID || !localDevice) return setSelectedMic('No mic found');
         const micInfo = localDevice.mic.filter(mic => mic.deviceId === selectedMicID);
         if(micInfo.length === 0) return;
 
-        selectedMic.current = micInfo[0].label;
-    }, [localDevice, selectedMicID]);
+        setSelectedMic(micInfo[0].label)
+
+    }, [localDevice?.mic, selectedMicID]);
 
     React.useEffect(() => {
         if (!localDevice) return;
@@ -74,7 +105,7 @@ function InputSettingModal({ isOpen, onClose }) {
                 <label>Camera </label>
                 <SelectBoxFrame
                     isHideAll={true}
-                    title={selectedCam.current}
+                    title={selectedCam}
                     item={camDevices}
                     width={'300'}
                     onChange={handleChangeCamSource}
@@ -84,7 +115,7 @@ function InputSettingModal({ isOpen, onClose }) {
                 <label>Microphone </label>
                 <SelectBoxFrame
                     isHideAll={true}
-                    title={selectedMic.current}
+                    title={selectedMic}
                     item={micDevices}
                     width={'300'}
                     onChange={handleChangeMicSource}
