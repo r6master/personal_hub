@@ -759,7 +759,7 @@ export const changeUserProfileUrl =
             },
             await checkTokenExpire(),
         );
-        const { is_success, url, message } = request.data;
+        const { is_success, url } = request.data;
         if (is_success) {
             dispatch({
                 type: types.CHANGE_USER_PROFILE_URL,
@@ -1903,6 +1903,11 @@ export const resetSpace = () => ({
     type: types.RESET_SPACE,
 });
 
+export const setStreamingAvailibility = (is_available) => ({
+    type: types.SET_STREAMING_AVAILABILITY,
+    payload: is_available,
+});
+
 export const updateSpaceUser = user => ({
     type: types.UPDATE_SPACE_USER,
     payload: user,
@@ -1912,8 +1917,8 @@ export const updateSpaceLocalDevice = value => ({
     type: types.UPDATE_SPACE_LOCAL_DEVICE,
     payload: value,
 });
-export const setSpaceLocalDevice = value => ({
-    type: types.SET_SPACE_LOCAL_DEVICE,
+export const setSpaceSelectedDeviceID = value => ({
+    type: types.SET_SPACE_SELECTED_DEVICE_ID,
     payload: value,
 });
 
@@ -2087,13 +2092,18 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceAgoraUser = agoraUser => ({
-    type: types.UPDATE_SPACE_AGORA_USER,
-    payload: agoraUser,
+export const updateSpaceUserWebRtcTrack = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_TRACK,
+    payload: webRtcInfo,
+});
+
+export const updateSpaceUserWebRtcID = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_UID,
+    payload: webRtcInfo,
 });
 
 export const remoteSpaceAgoraUser = agora_uid => ({
-    type: types.REMOVE_SPACE_AGORA_USER,
+    type: types.RESET_SPACE_USER_WEBRTC,
     payload: agora_uid,
 });
 
@@ -2115,9 +2125,9 @@ export const setSocketConnectionStatus = isSocektConnection => ({
     payload: isSocektConnection,
 });
 
-export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
+export const setAgoraConnectionStatus = isAgoraConnected => ({
     type: types.SET_AGORA_CONNECTION_STATUS,
-    payload: isAgoraConnectionStatus,
+    payload: isAgoraConnected,
 });
 
 export const addWindow = (target_window, active_window, windows) => ({
@@ -2162,9 +2172,9 @@ export const removeWindowContent = (targetWindow) => ({
     payload: targetWindow,
 });
 
-export const setIsCamera = (isCamera) => ({
-    type: types.SET_IS_CAMERA,
-    payload: isCamera
+export const setVideoSource = (videoSource) => ({
+    type: types.SET_VIDEO_SOURCE,
+    payload: videoSource
 })
 
 export const toggleAR = (space_content_id, is_ar_on) => ({

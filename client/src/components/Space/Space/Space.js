@@ -7,7 +7,6 @@ import '../Style/Space.css';
 
 import {
     subscribeHubSocket,
-    unsubscribeHubSocket,
     nofityTakeControl,
     nofityExitSpace,
     nofityCloseSpace,
@@ -32,8 +31,8 @@ import {
     updateSpaceNoteRead,
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
-    setSpaceLocalDevice,
-    setIsCamera,
+    setSpaceSelectedDeviceID,
+    setAgoraConnectionStatus
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -47,7 +46,7 @@ const Space = props => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-
+    
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
@@ -58,17 +57,13 @@ const Space = props => {
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
-    const [isScreenShare, setIsScreenShare] = React.useState(false);
-    const [isCam, setIsCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isMute, setIsMute] = React.useState(false);
-    const [isSound, setIsSound] = React.useState(true);
+    const [isSendAudio, setIsSendAudio] = React.useState(false);
+    const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
-    const [screenStream, setScreenStream] = React.useState(null);
-  
-
+    
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -85,7 +80,7 @@ const Space = props => {
         //스페이스 초기화 및 db에 입장 업데이트
         initSpaceInfo(space_id);
     
-        dispatch(setSpaceLocalDevice({ deviceType: 'speaker', data: true }));
+        dispatch(setSpaceSelectedDeviceID({ deviceType: 'speaker', data: true }));
 
         //비정상 종료시 핸들링 로직
         handleUnexpectedExitEvent();
@@ -111,12 +106,12 @@ const Space = props => {
     React.useEffect(() => {
         if (Object.keys(space.attendees).length === 0) return;
         //사용자 mute 처리
-        if (setIsMute(space.attendees[currentUser.id]?.status?.mute)) {
-            console.log('host requested to mute');
-            setIsMute(true);
-        }
+
+        const isMute = space.attendees[currentUser.id]?.status?.mute;
         
-    }, [space.attendees]);
+            console.log('host requested to mute: ' + isMute);
+            setIsSendAudio(!isMute);
+    }, [space.attendees[currentUser.id]?.status?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -270,16 +265,6 @@ const Space = props => {
         }
     };
 
-    // const handleDisconnect = e => {
-    //     e.preventDefault();
-    //     e.returnValue = '';
-        
-    //     console.log('unexpected space exit detected');
-    //     handleExitSpace();
-    // };
-
-
-
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
     };
@@ -349,6 +334,7 @@ const Space = props => {
             console.log('exited from space');
             // setIsComponentReset(true);
             nofityExitSpace(space_id, currentUser.id);
+            dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
         }
@@ -367,8 +353,6 @@ const Space = props => {
         if (is_success) {
             nofityCloseSpace();
         }
-
-        // handleClearSpace();
     };
 
     const renderFollowButton = () => {
@@ -555,44 +539,20 @@ const Space = props => {
         }
     };
 
-    const handleStartScreenShare = async(isOpen) => {
-        // 이미 화면 공유중이면 작동 x
-        if(isScreenShare && isOpen === true)return
-        setIsScreenShare(isOpen);
-
-        if(isOpen){
-            //화면공유창 열기
-            const stream = await openScreen();
-            setScreenStream(stream);
-            // screen share 기능이 시작되면 isCam off(확실히 하기 위해)
-            dispatch(setIsCamera(false))
-        }
-    };
-
-    const openScreen = async () => {
-        try {
-            return await navigator.mediaDevices.getDisplayMedia({ video: true });
-        } catch (error) {
-            console.error('Error accessing screen:', error);
-            return null;
-        }
-    };
-
     return (
         <>
             {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
-                        onClickSpeakerButton={setIsSound}
-                        onClickMicButton={setIsMute}
+                        onClickSpeakerButton={setIsPlaySound}
+                        onClickMicButton={setIsSendAudio}
                         onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
-                        onStartScreenShare={handleStartScreenShare}
                         setNotificationStatus={setNotificationStatus}
-                        isSound={isSound}
-                        isMute={isMute}
+                        isPlaySound={isPlaySound}
+                        isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
@@ -602,7 +562,6 @@ const Space = props => {
                             isContentList={isContentList}
                             isVideoChapterOpen={isVideoChapterOpen}
                             isSplitView={isSplitView}
-                            onOpenScreenShare={handleStartScreenShare}
                             onClickOpenContentButton={handleOpenContentModalOpen}
                         />
                         <img
@@ -647,11 +606,9 @@ const Space = props => {
                         {space && space_id && (
                             <WebRTC
                                 currentUserID={currentUser.id}
-                                isScreenShare={isScreenShare}
-                                isMute={isMute}
-                                isSound={isSound}
-                                onStartScreenShare={handleStartScreenShare}
-                                screenStream={screenStream}
+                                isPlaySound={isPlaySound}
+                                isSendAudio={isSendAudio}
+                                handleExit={handleMoveToLobby}
                             />
                         )}
                         {renderRightSideToolList()}

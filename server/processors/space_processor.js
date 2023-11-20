@@ -1,6 +1,7 @@
 const query = require('../query');
 const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
+const color = require('../utils/string_color');
 const logger = require('../utils/logger')('space_processor.js');
 
 const spaceJoin = async (space_id, user_id) => {
