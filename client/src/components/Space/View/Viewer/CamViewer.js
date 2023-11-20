@@ -174,17 +174,46 @@ const CamViewer = props => {
 
     React.useEffect(() => {
         try {
+            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
+            const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
+            if(!videoTrack) return;
+
+            console.log(`VIDEO TRACK : ${content.open_by.id}'s track prepare to play`);
+            if(!videoTrack.isPlaying) {
+                let isMirror = false;
+                //반전 처리
+                if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
+                    isMirror = true;
+                }
+
+                //비디오 트랙 재생
+                videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                    fit: 'revert',
+                    mirror: isMirror
+                });
+
+
+                if(space.status.is_screen_loading !== 'completed'){
+                    dispatch(setScreenLoadingStatus('completed'));
+                }
+
+                console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
+            } else {
+                console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
+            }
+       
+            /*
             const userIDs = Object.keys(webrtcSessions);
 
             if(userIDs.length === 0) return;
-            console.log('video track prepare to play')
-            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
 
+            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
             for(let i=0; i<userIDs.length; i++){
                 //비디오 트랙이 있는지와 재생중인지 검사
                 let videoTrack = getVideoTrack(webrtcSessions, userIDs[i]);
             
                 if(videoTrack) {
+                    console.log(`VIDEO TRACK : ${content.open_by.id}'s track prepare to play`);
                     if(!videoTrack.isPlaying) {
                         let isMirror = false;
                         //반전 처리
@@ -203,12 +232,13 @@ const CamViewer = props => {
                             dispatch(setScreenLoadingStatus('completed'));
                         }
 
-                        console.log('VIDEO TRACK : play started');
+                        console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
                     } else {
-                        console.log('VIDEO TRACK : already playing, skip');
+                        console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
                     }
                 }
             }
+            */
         } catch (e) {
             console.log(e);
         }

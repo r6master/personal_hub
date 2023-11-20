@@ -42,10 +42,10 @@ const WebRTC = props => {
     const ref = React.useRef();
     
     const videoTrackConfig = {
-        width: { ideal: 1280, min: 640, max: 1280 },
+        width: { ideal: 1280, min: 640, max: 1920 },
         // Specify a value range and an ideal value
-        height: { ideal: 720, min: 360, max: 720 },
-        frameRate: { max: 30, min: 5 },
+        height: { ideal: 720, min: 360, max: 1080 },
+        frameRate: { max: 30, min: 10 },
         bitrateMin: 800,
         bitrateMax: 3000,
         optimizationMode: 'detail',
