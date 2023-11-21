@@ -38,6 +38,7 @@ function SpaceHeader({
     isSplitView,
     isContentList,
     isEndSpace,
+    setScreenShareTrack
 }) {
     const dispatch = useDispatch();
 
@@ -60,6 +61,11 @@ function SpaceHeader({
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({microphone:false,camera:false})
+
+    const screenShareOption = {
+        audio: false, 
+        video: true
+    }
 
     React.useEffect(()=> {
         // cam, mic의 permission status 변경을 감지
@@ -124,15 +130,29 @@ function SpaceHeader({
     const handleCamOpen = () => {
         closeTargetTypeContent('screen_share');
         
+        setScreenShareTrack(null);
+
         dispatch(setVideoSource('camera'));
     }
 
-    const handleScreenShareOpen = () => {
+    const handleScreenShareOpen = async() => {
         closeTargetTypeContent('camera');
+
+        const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+        setScreenShareTrack(stream.getVideoTracks()[0]);
         
         dispatch(setVideoSource('screen_share'));
     }
 
+    const getScreenShareStream = async() => {
+        try {
+            const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+            return stream.getVideoTracks()[0];
+        } catch (error) {
+            console.log(error);
+            return null;    
+        }
+    }
 
     const closeTargetTypeContent = (targetType) => {
         const targetContent = contents.find(content => {

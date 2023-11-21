@@ -8,7 +8,7 @@ import {
     notifyOpenContent,
     notifyPointer,
 } from '../../socket';
-import { createBrowserHistory } from 'history';
+// import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
     updateSpaceTempNote,
@@ -43,7 +43,7 @@ const CamViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
-    const history = createBrowserHistory();
+    // const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
     const localRatio = React.useRef();
@@ -66,17 +66,46 @@ const CamViewer = props => {
         };
     }, []);
     React.useEffect(() => {
+        try {
+            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
+            const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
+            if(!videoTrack) return;
+
+            console.log(`VIDEO TRACK : ${content.open_by.id}'s track prepare to play`);
+            if(!videoTrack.isPlaying) {
+                let isMirror = false;
+                //반전 처리
+                if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
+                    isMirror = true;
+                }
+
+                //비디오 트랙 재생
+                videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
+                    fit: 'revert',
+                    mirror: isMirror
+                });
+
+
+                if(space.status.is_screen_loading !== 'completed'){
+                    dispatch(setScreenLoadingStatus('completed'));
+                }
+
+                console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
+            } else {
+                console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
+            }
+        } catch (e) {
+            console.log(e);
+        }
+    }, [webrtcSessions]);
+
+    React.useEffect(() => {
         isControlRef.current = isControl;
     }, [isControl]);
     // 분할 중 window가 resize됐을때
     React.useEffect(() => {
         localWindowInfo.current = windowInfo;
     }, [windowInfo]);
-    // React.useEffect(() => {
-    //     if(canvasRef.current){
-    //         canvasRef.current.addEventListener('mousemove', handlePointer);
-    //     }
-    // }, [canvasRef.current]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
@@ -151,14 +180,6 @@ const CamViewer = props => {
 
             const originCanvas = document.createElement('canvas');
             originCanvas.id = 'camera-' + content.info.id + '-canvas';
-            // originCanvas.width = videoTrack?._videoWidth * localRatio.current;
-            // originCanvas.height = videoTrack?._videoHeight * localRatio.current;
-            // originCanvas.className = 'cam-canvas';
-            // originCanvas.id = `${content.info.type}-${content.info.id}`
-            // originCanvas.style.left = '50%';
-            // originCanvas.style.marginLeft = `-${(videoTrack?._videoWidth * localRatio.current) / 2}px`;
-            // originCanvas.style.top = '50%';
-            // originCanvas.style.marginTop = `-${(videoTrack?._videoHeight * localRatio.current) / 2}px`;
 
             // 영상 중앙정렬을 위한 코드
             fabricContainer.style.left = '50%';
@@ -385,14 +406,13 @@ const CamViewer = props => {
         }
     };
     const handleAddShape = event => {
-        if(!isControl)return
-        // const newX = event.absolutePointer.x / (videoTrack._videoWidth * localRatio.current);
-        // const newY = event.absolutePointer.y / (videoTrack._videoHeight * localRatio.current);
+        if(!isControl || !videoTrackSize)return
 
-        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+        const {videoWidth, videoHeight} = videoTrackSize
+        // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
-        const newX = event.offsetX / (videoTrack._videoWidth * localRatio.current);
-        const newY = event.offsetY / (videoTrack._videoHeight * localRatio.current);
+        const newX = event.absolutePointer.x / (videoWidth * localRatio.current);
+        const newY = event.absolutePointer.y / (videoHeight * localRatio.current);
 
         if (!newX || !newY) return;
         if (toolbar.type !== types.SHAPE_TOOL) return;
@@ -454,8 +474,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                isArOn={true}
-                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                // isArOn={true}
+                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}

@@ -196,7 +196,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
             fontSize: 14,
             fill: '#fff',
             fontFamily: 'Inter',
-            top: y + 20,
+            top: y + 22,
             left: x + 20,
         });
         // nameText.bringToFront()
@@ -303,9 +303,9 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     y,
                 };
 
-                console.log(
-                    `POINTER: ${pointerInfo.coordinates[0]},${pointerInfo.coordinates[1]}->${x}, ${y}`,
-                );
+                // console.log(
+                //     `POINTER: ${pointerInfo.coordinates[0]},${pointerInfo.coordinates[1]}->${x}, ${y}`,
+                // );
 
                 if (!cursorRef.current) {
                     // 커서 생성

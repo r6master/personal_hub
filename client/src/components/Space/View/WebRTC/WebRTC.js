@@ -22,7 +22,7 @@ import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
-    const { currentUserID, isSendAudio, isPlaySound, handleExit } =
+    const { currentUserID, isSendAudio, isPlaySound, handleExit, screenShareTrack } =
         props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -42,10 +42,10 @@ const WebRTC = props => {
     const ref = React.useRef();
     
     const videoTrackConfig = {
-        width: { ideal: 1280, min: 640, max: 1280 },
+        width: { ideal: 1280, min: 640, max: 1920 },
         // Specify a value range and an ideal value
-        height: { ideal: 720, min: 360, max: 720 },
-        frameRate: { max: 30, min: 5 },
+        height: { ideal: 720, min: 360, max: 1080 },
+        frameRate: { max: 30, min: 10 },
         bitrateMin: 800,
         bitrateMax: 3000,
         optimizationMode: 'detail',
@@ -172,19 +172,36 @@ const WebRTC = props => {
             async function fetchVideoData() {
                 console.log(`videoSource updated : ${videoSource}`);
 
-                await publishUnpublishVideoTrack(videoSource ? true : false);
+                if(videoSource === 'camera') {
+                    await publishUnpublishVideoTrack(true);
+                } else if(videoSource === 'screen_share' && screenShareTrack) {
+                    //화면공유의 경우 사파리는 팝업창을 버튼 핸들러에서띄워야 하기때문에 별도로직으로 뺌
+                    if(localTracks.current.video_track !== screenShareTrack) {
+                        //기존에 화면공유 트랙이 존재하면 언퍼블리쉬
+                        await publishUnpublishVideoTrack(false);
+                        console.log('unpublish existing screen share track');
+                    }
+                    await publishUnpublishVideoTrack(true);
+                } else {
+                    await publishUnpublishVideoTrack(false);
+                }
             }
             fetchVideoData();
         } else {
-                console.log('agora is not connected yet');
+            console.log('agora is not connected yet');
             if(!isStreamingAvailable && videoSource) {
+                dispatch(setVideoSource(null));
                 alert('you are the only one in the space, can not streaming');
             }
         }
     }, [isAgoraConnected, videoSource]);
 
     React.useEffect(() => {
-    }, [space.agora.agora_appid]);
+        console.log(`screenShareStream updated : ${screenShareTrack}`);
+        if(!screenShareTrack) {
+            publishUnpublishVideoTrack(false);
+        }
+    }, [screenShareTrack]);
 
     React.useEffect(() => {
         // if(!isAgoraConnected) return;
@@ -385,15 +402,15 @@ const WebRTC = props => {
             }
         } else if (videoSource === 'screen_share') {
             try {
-                const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
-                const videoTrack = stream.getVideoTracks()[0];
-
+                if(!screenShareTrack) return;
+                
+                //화면공유는 헤더 버튼이벤트에서 트랙을 받아와 처리
                 localTracks.current.video_track = AgoraRTC.createCustomVideoTrack({
-                    mediaStreamTrack: videoTrack,
+                    mediaStreamTrack: screenShareTrack,
                     ...videoTrackConfig,
                 });
 
-                videoTrack.addEventListener('ended', () => {
+                screenShareTrack.addEventListener('ended', () => {
                     console.log('video track-end detected');
                     handleVideoTrackStop();
                     dispatch(setVideoSource(null));
@@ -469,7 +486,7 @@ const WebRTC = props => {
                 try {
                     const matchedUserID = Object.keys(webRtcSessions).find(user => user.uid === uid);
                     let userName = uid;
-                    if(matchedUserID.length !==0) {
+                    if(matchedUserID?.length !==0) {
                         userName = spaceUsers[matchedUserID].info.first_name + ' ' + spaceUsers[matchedUserID].info.last_name;
                     }
 

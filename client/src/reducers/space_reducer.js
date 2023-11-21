@@ -387,7 +387,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             if(!userID) return state;
 
-            console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}`);
             let agoraInfos;
 
             if(payload.audioTrack || payload.audioTrack === null) {
@@ -398,6 +397,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         audio_track: payload.audioTrack ? payload.audioTrack : null
                     }
                 };
+                console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}'s audio`);
             }
             if(payload.videoTrack || payload.videoTrack === null) {
                 agoraInfos = {
@@ -407,6 +407,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         video_track: payload.videoTrack ? payload.videoTrack : null
                     }
                 };
+                console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}'s video`);
             }
 
             return {
