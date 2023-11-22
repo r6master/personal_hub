@@ -352,9 +352,9 @@ const VideoViewer = props => {
         div.style.marginLeft = `-${(ref.current.videoWidth * ratio) / 2}px`;
 
         div.appendChild(originCanvas);
-        div.onclick = e => {
-            e.stopPropagation();
-        };
+        // div.onclick = e => {
+        //     e.stopPropagation();
+        // };
 
         videoCanvasRef.current = div;
 

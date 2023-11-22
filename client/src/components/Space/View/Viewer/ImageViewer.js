@@ -123,10 +123,14 @@ const ImageViewer = props => {
 
     React.useEffect(()=> {
         isActivatedRef.current = isActivated
+        if(isActivated){
+              updateLayout();
+        }
     },[isActivated])
 
     const updateLayout = () => {
         try {
+            if(!isActivatedRef.current)return
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
             let screenSize;
@@ -138,9 +142,10 @@ const ImageViewer = props => {
 
             const renderingViewer = document.querySelector(`.RenderingViewer`);
             const widthAdjustment = windowIndex === 0 ? 0 : 30;
+            // const windowRatio = windowIndex === -1 ? 1 : windowInfo.ratio[windowIndex] 
             screenSize = {
                 width:
-                    renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+                    renderingViewer.clientWidth * windowInfo.ratio[windowIndex]  - widthAdjustment,
                 height: renderingViewer.clientHeight - 44,
             };
 
@@ -148,23 +153,27 @@ const ImageViewer = props => {
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
 
-            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
-            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            const scrollDiv = document.getElementById(`scroll-${content.info.id}`)
+
+            scrollDiv.style.width = width + 'px';
+            scrollDiv.style.height = height + 'px';
             let transform = '';
             if (screenSize.width <= renderingSize.width) {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+                scrollDiv.style.left = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                transform += 'translateX(-50%) ';
+                scrollDiv.style.left = '50%';
+                scrollDiv.style.marginLeft = `-${scrollDiv.clientWidth/2}px`
+                // transform += 'translateX(-50%) ';
             }
             if (screenSize.height <= renderingSize.height) {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+                scrollDiv.style.top = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                transform += 'translateY(-50%)';
+                scrollDiv.style.top = '50%';
+                scrollDiv.style.marginTop = `-${scrollDiv.clientHeight/2}px`
+                // transform += 'translateY(-50%)';
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
+            scrollDiv.style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
@@ -554,8 +563,10 @@ const ImageViewer = props => {
                     canvas.setHeight(renderinsSize.height);
                     canvas.add(image);
 
+                    // 순서대로 캔바스의 위치, 사이즈, 스크롤div의 레이아웃 조정
                     updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
                     updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
+                    updateLayout()
 
                     canvas.on('object:added', handleAddedObject);
                     canvas.on('object:removed', handleRemoveObject);
@@ -824,13 +835,13 @@ const ImageViewer = props => {
             absolutePositioned: true,
         });
 
-        // fabricObject.current.renderAll();
+        fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
-        // dispatch(updateSpaceContentMarkup(markup_data));
+        dispatch(updateSpaceContentMarkup(markup_data));
         if (toolbar.type === types.TEXT_TOOL) return;
-        // notifyAddMarkup(markup_data);
-        // dispatch(addContentMarkUps(markup_data));
+        notifyAddMarkup(markup_data);
+        dispatch(addContentMarkUps(markup_data));
     };
 
     const searchObject = id => {
@@ -1219,128 +1230,128 @@ const ImageViewer = props => {
 
     /** remote object control */
     const addObject = (canvas, markup) => {
-        // let object = null;
-        // canvas.getObjects().forEach(function (o) {
-        //     if (o.id === markup.id) {
-        //         canvas.remove(o);
-        //     }
-        // });
+        let object = null;
+        canvas.getObjects().forEach(function (o) {
+            if (o.id === markup.id) {
+                canvas.remove(o);
+            }
+        });
 
-        // if (object === null) {
-        //     if (markup.type === types.WAND_TOOL) {
-        //         object = new fabric.Path(
-        //             coordinateToPathRatio(
-        //                 markup.data.points,
-        //                 originImage.current.width,
-        //                 originImage.current.height,
-        //             ),
-        //             {
-        //                 id: markup.id,
-        //                 type: markup.type,
-        //                 strokeWidth: 5,
-        //                 stroke: 'red',
-        //                 strokeLineCap: 'round',
-        //                 strokeLineJoin: 'round',
-        //                 fill: null,
-        //                 selectable: false,
-        //                 temporary: true,
-        //                 lockRotation: true,
-        //             },
-        //         );
-        //         object.animate('opacity', '0', {
-        //             duration: 1000,
-        //             onChange: canvas.renderAll.bind(canvas),
-        //             onComplete: function () {
-        //                 canvas.remove(object);
-        //             },
-        //         });
-        //     }
+        if (object === null) {
+            if (markup.type === types.WAND_TOOL) {
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.type,
+                        strokeWidth: 5,
+                        stroke: 'red',
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                        temporary: true,
+                        lockRotation: true,
+                    },
+                );
+                object.animate('opacity', '0', {
+                    duration: 1000,
+                    onChange: canvas.renderAll.bind(canvas),
+                    onComplete: function () {
+                        canvas.remove(object);
+                    },
+                });
+            }
 
-        //     if (markup.type === types.PEN_TOOL) {
-        //         object = new fabric.Path(
-        //             coordinateToPathRatio(
-        //                 markup.data.points,
-        //                 originImage.current.width,
-        //                 originImage.current.height,
-        //             ),
-        //             {
-        //                 id: markup.id,
-        //                 type: markup.type,
-        //                 strokeWidth: markup.attribute.weight * 4 + 5,
-        //                 stroke: colorTypeToColor(markup.attribute.color).colorCode,
-        //                 strokeLineCap: 'round',
-        //                 strokeLineJoin: 'round',
-        //                 fill: null,
-        //                 selectable: false,
-        //                 temporary: true,
-        //                 lockRotation: true,
-        //             },
-        //         );
-        //     }
+            if (markup.type === types.PEN_TOOL) {
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.type,
+                        strokeWidth: markup.attribute.weight * 4 + 5,
+                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                        temporary: true,
+                        lockRotation: true,
+                    },
+                );
+            }
 
-        //     if (markup.type === types.HIGHLIGHT_TOOL) {
-        //         object = new fabric.Path(
-        //             coordinateToPathRatio(
-        //                 markup.data.points,
-        //                 originImage.current.width,
-        //                 originImage.current.height,
-        //             ),
-        //             {
-        //                 id: markup.id,
-        //                 type: markup.type,
-        //                 strokeWidth: markup.attribute.weight * 4 + 15,
-        //                 stroke: colorTypeToColor(markup.attribute.color).colorACode,
-        //                 strokeLineCap: 'round',
-        //                 strokeLineJoin: 'round',
-        //                 fill: null,
-        //                 selectable: false,
-        //                 temporary: true,
-        //                 lockRotation: true,
-        //             },
-        //         );
-        //     }
+            if (markup.type === types.HIGHLIGHT_TOOL) {
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.type,
+                        strokeWidth: markup.attribute.weight * 4 + 15,
+                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                        temporary: true,
+                        lockRotation: true,
+                    },
+                );
+            }
 
-        //     if (markup.type === types.TEXT_TOOL) {
-        //         object = new fabric.Text(markup.data.text.join('\n'), {
-        //             id: markup.id,
-        //             type: markup.type,
-        //             fill: colorTypeToColor(markup.attribute.color)?.colorCode,
-        //             top: markup.data.y * originImage.current.height,
-        //             left: markup.data.x * originImage.current.width,
-        //             borderColor: '#ffffff',
-        //             textAlign: markup.attribute.align,
-        //             lockScalingFlip: true,
-        //             selectable: isControl,
-        //             fontFamily: 'Noto Sans',
-        //             temporary: true,
-        //             erasable: false,
-        //             lockRotation: true,
-        //         });
-        //         renderObjectConrol(object);
-        //     }
-        //     canvas.add(object);
-        // }
+            if (markup.type === types.TEXT_TOOL) {
+                object = new fabric.Text(markup.data.text.join('\n'), {
+                    id: markup.id,
+                    type: markup.type,
+                    fill: colorTypeToColor(markup.attribute.color)?.colorCode,
+                    top: markup.data.y * originImage.current.height,
+                    left: markup.data.x * originImage.current.width,
+                    borderColor: '#ffffff',
+                    textAlign: markup.attribute.align,
+                    lockScalingFlip: true,
+                    selectable: isControl,
+                    fontFamily: 'Noto Sans',
+                    temporary: true,
+                    erasable: false,
+                    lockRotation: true,
+                });
+                renderObjectConrol(object);
+            }
+            canvas.add(object);
+        }
 
-        // object.setCoords();
+        object.setCoords();
 
-        // object.set({
-        //     scaleX: !markup.data.pt ? 1 : markup.data.pt / 40,
-        // });
+        object.set({
+            scaleX: !markup.data.pt ? 1 : markup.data.pt / 40,
+        });
 
-        // object.set({
-        //     scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
-        // });
+        object.set({
+            scaleY: !markup.data.pt ? 1 : markup.data.pt / 40,
+        });
 
-        // if (isControl && toolbar.type === types.TEXT_TOOL) {
-        //     if (markup.type !== types.TEXT_TOOL) return;
-        //     object.set('selectable', true);
-        //     renderObjectConrol(object);
-        //     canvas.setActiveObject(object);
-        //     canvas.renderAll();
-        // } else {
-        //     canvas.renderAll();
-        // }
-        // canvas.discardActiveObject();
+        if (isControl && toolbar.type === types.TEXT_TOOL) {
+            if (markup.type !== types.TEXT_TOOL) return;
+            object.set('selectable', true);
+            renderObjectConrol(object);
+            canvas.setActiveObject(object);
+            canvas.renderAll();
+        } else {
+            canvas.renderAll();
+        }
+        canvas.discardActiveObject();
     };
 
     const removeObject = id => {
@@ -1569,24 +1580,25 @@ const ImageViewer = props => {
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
+            const scrollDiv =document.getElementById(`scroll-${content.info.id}`)
 
-            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
-            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            scrollDiv.style.width = width + 'px';
+            scrollDiv.style.height = height + 'px';
             let transform = '';
             if (screenSize.width <= renderingSize.width) {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+                scrollDiv.style.left = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                transform += 'translateX(-50%) ';
+                scrollDiv.style.left = '50%';
+                scrollDiv.style.marginLeft = `-${scrollDiv.clientWidth/2}px`
             }
             if (screenSize.height <= renderingSize.height) {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+                scrollDiv.style.top = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                transform += 'translateY(-50%)';
+                scrollDiv.style.top = '50%';
+                scrollDiv.style.marginTop = `-${scrollDiv.clientHeight/2}px`
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
+            scrollDiv.style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);

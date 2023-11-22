@@ -14,14 +14,18 @@ import {
     updateSpaceTempNote,
     setScreenLoadingStatus,
     setVideoSource,
+    updateSpaceContentMarkup,
+    addContentMarkUps,
+    resetSpaceToolBar,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { updateCanvasTranslate } from '../../../../utils/coord_sync';
+import { updateCanvasTranslate, updateFabricSize } from '../../../../utils/coord_sync';
 import { fabric } from 'fabric';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import { colorCodeToColor, pathToCoordinateRatio } from '../../../../utils/convertDrawValue';
 
 const CamViewer = props => {
     const {
@@ -54,7 +58,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         return () => {
             if (!webrtcSessions) return;
-
+            dispatch(resetSpaceToolBar())
             //로컬캠인 경우 비디오 트랙 제거
             if(content.open_by.id === currentUserID) {
                 //local cam content closed set source null
@@ -184,7 +188,8 @@ const CamViewer = props => {
             // 영상 중앙정렬을 위한 코드
             fabricContainer.style.left = '50%';
             fabricContainer.style.marginLeft = `-${(videoWidth * localRatio.current) / 2}px`;
-            
+            fabricContainer.style.top = '50%';
+            fabricContainer.style.marginTop = `-${(videoHeight * localRatio.current)/2}px`
             fabricContainer.appendChild(originCanvas)
 
             const fabricCanvas = new fabric.Canvas(originCanvas.id, {
@@ -199,7 +204,7 @@ const CamViewer = props => {
         }
 
     }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
-    // }, [videoTrack?._videoWidth, ref.current?.clientWidth]);
+
     const getVideoTrack = (sessions, userID) => {
         let track =sessions[userID]?.video_track;
                //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
@@ -210,7 +215,7 @@ const CamViewer = props => {
                         videoHeight: sessions[userID]?.video_track._videoHeight
                     })
                 }
-                // setVideoTrack(sessions[userID]?.video_track);
+
             },2000)
         
          
@@ -229,8 +234,8 @@ const CamViewer = props => {
         if(ref.current?.clientWidth === 0)return
         if (!fabricCanvasRef.current) return;
         let screenSize;
-        
-        const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+        let canvasDOM = document.getElementById(`${content.info.type}-${content.info.id}`);
+        // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
          localRatio.current = getRatio(
             videoSizeRef.current.width,
@@ -252,7 +257,8 @@ const CamViewer = props => {
             height: renderingViewer.clientHeight - 44,
         };
 
-        updateCanvasTranslate(fabricCanvasRef.current, renderingSize, screenSize, null, true);
+        updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
+        updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
     };
 
     React.useEffect(() => {
@@ -300,7 +306,7 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
-                const videoTrack = webrtcSessions[content.open_by.id]?.agora?.video_track;
+                const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
                 if (
                     content &&
                     content.info.id === space.active_content &&
@@ -380,6 +386,7 @@ const CamViewer = props => {
         if (!fabricCanvasRef.current) return;
         fabricCanvasRef.current.off('mouse:down');
         fabricCanvasRef.current.off('mousemove');
+        fabricCanvasRef.current.off('mouse:up');
     };
 
     const setToolEvent = (tool, canvas) => {
@@ -397,6 +404,8 @@ const CamViewer = props => {
                 let brush = fabricCanvasRef.current.freeDrawingBrush;
                 brush.color = tool.option.color.colorCode;
                 brush.width = tool.option.weight * 4 + 5;
+                fabricCanvasRef.current.on('mouse:up', e => fabricCanvasRef.current.remove(e.currentTarget) )
+                fabricCanvasRef.current.on('object:added', handleFreeDraw);
             }
 
         } catch (e) {
@@ -405,6 +414,7 @@ const CamViewer = props => {
             }
         }
     };
+
     const handleAddShape = event => {
         if(!isControl || !videoTrackSize)return
 
@@ -431,6 +441,7 @@ const CamViewer = props => {
         };
         notifyAddMarkup(markup_data);
     };
+    
     const handleReset = () => {
         notifyClearMarkups({
             space_content_id: content.info.id,
@@ -460,6 +471,41 @@ const CamViewer = props => {
         //포인터 위치 전송
         notifyPointer({ space_content_id, pointer: pointerInfo });
     };
+
+    const handleFreeDraw = (e) => {
+        let markup_data = eventConvertData(e);
+        dispatch(updateSpaceContentMarkup(markup_data));
+        notifyAddMarkup(markup_data);
+        dispatch(addContentMarkUps(markup_data));
+    
+    }
+
+    const eventConvertData = e => {
+        if (!colorCodeToColor(e.target.stroke) || !colorCodeToColor(e.target.stroke).type) return;
+
+        if(!videoTrackSize)return
+        const {videoWidth, videoHeight} = videoTrackSize
+        let result = null;
+   
+            result = {
+                space_content_id: content.info.id,
+                id: uuid_v4(),
+                type: toolbar.type,
+                attribute: {
+                    weight: (e.target.strokeWidth - 5) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
+                },
+                data: {
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        videoWidth,
+                        videoHeight,
+                    ),
+                },
+            };
+        
+        return result;
+    };
     return (
         <>
             {space.status.is_screen_loading === 'loading' && <PageLoading />}
@@ -468,6 +514,7 @@ const CamViewer = props => {
                     isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
+                    content.info.type === 'camera' &&
                     isControl && (
                         <div className="BottomFrame" >
                             <ToolBar

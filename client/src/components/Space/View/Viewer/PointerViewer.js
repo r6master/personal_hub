@@ -22,18 +22,17 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
 
     const [contentType, setContentType] = React.useState(null);
 
-
     React.useEffect(() => {
         initCanvas();
     }, []);
     React.useEffect(() => {
-        if(document.getElementsByClassName('RenderingViewer')[0]){
-            window.addEventListener('resize',debouncedHandleResize)
+        if (document.getElementsByClassName('RenderingViewer')[0]) {
+            window.addEventListener('resize', debouncedHandleResize);
         }
 
-        return() =>{
-            window.removeEventListener('resize', debouncedHandleResize)
-        }
+        return () => {
+            window.removeEventListener('resize', debouncedHandleResize);
+        };
     }, []);
 
     const handleScroll = React.useCallback(() => {
@@ -86,10 +85,10 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, []);
 
     React.useEffect(() => {
-        if (activeContentId === null && cursorRef.current) {
-            // active된 컨텐츠가 없으면 포인터 삭제
+        // if ((activeContentId === null) && cursorRef.current) {
+
             canvasRef.current.remove(cursorRef.current);
-        }
+        // }
     }, [activeContentId]);
 
     React.useEffect(() => {
@@ -142,14 +141,18 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     };
 
     const handleResize = () => {
-        console.log('debounced')
-        if(canvasRef.current){
-            canvasRef.current.setWidth(document.getElementsByClassName('RenderingViewer')[0].clientWidth)
-            canvasRef.current.setHeight(document.getElementsByClassName('RenderingViewer')[0].clientHeight)
-            canvasRef.current.renderAll(canvasRef.current)
-           }
-    }
-    const debouncedHandleResize = debounce(handleResize,300)
+        console.log('debounced');
+        if (canvasRef.current) {
+            canvasRef.current.setWidth(
+                document.getElementsByClassName('RenderingViewer')[0].clientWidth,
+            );
+            canvasRef.current.setHeight(
+                document.getElementsByClassName('RenderingViewer')[0].clientHeight,
+            );
+            canvasRef.current.renderAll(canvasRef.current);
+        }
+    };
+    const debouncedHandleResize = debounce(handleResize, 300);
 
     function cursorAnimation(startX = 0, startY = 0, targetX, targetY, duration) {
         if (!cursorRef.current) return;
@@ -246,10 +249,13 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
             for (let i = 0; i < userIDs.length; i++) {
                 const userID = userIDs[i];
                 const pointerInfo = userPointers[userID];
+                let xCoord = pointerInfo.coordinates[0]
+                let yCoord = pointerInfo.coordinates[1]
                 let pdfYAdjustment = null;
                 const currentPdfPage = pointerInfo.page;
+
                 const contentElement = document.getElementById(
-                    `${contentType}-${activeContentId}${
+                    `${contentType === 'screen_share' ? 'camera' : contentType}-${activeContentId}${
                         currentPdfPage ? '-' + currentPdfPage : ''
                     }`,
                 );
@@ -263,15 +269,20 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     viewerElement = document.getElementById(
                         `${contentTypeRef.current}_${contentOpenBy.current}`,
                     );
+                    
                 } else {
                     viewerElement = document.getElementById(
                         `${contentTypeRef.current}Viewer_${activeContentIdRef.current}`,
                     );
                 }
 
+                if(contentTypeRef.current === 'camera'){
+                    xCoord = 1- xCoord
+                }
+
                 // 컨텐츠상 포인터 위치(조정 전)
-                let x = pointerInfo.coordinates[0] * contentElement.clientWidth;
-                let y = pointerInfo.coordinates[1] * contentElement.clientHeight;
+                let x = xCoord * contentElement.clientWidth;
+                let y = yCoord * contentElement.clientHeight;
 
                 if (contentTypeRef.current === 'pdf') {
                     // pdf페이지의 top정보 가져오기

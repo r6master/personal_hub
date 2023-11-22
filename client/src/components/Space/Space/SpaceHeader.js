@@ -47,7 +47,8 @@ function SpaceHeader({
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-
+    const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
+    
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
@@ -136,6 +137,8 @@ function SpaceHeader({
     }
 
     const handleScreenShareOpen = async() => {
+        if(!isStreamingAvailable)return alert('you are the only one in the space, can not streaming')
+        // camera가 열려 있으면 close
         closeTargetTypeContent('camera');
 
         const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
@@ -144,15 +147,15 @@ function SpaceHeader({
         dispatch(setVideoSource('screen_share'));
     }
 
-    const getScreenShareStream = async() => {
-        try {
-            const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
-            return stream.getVideoTracks()[0];
-        } catch (error) {
-            console.log(error);
-            return null;    
-        }
-    }
+    // const getScreenShareStream = async() => {
+    //     try {
+    //         const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+    //         return stream.getVideoTracks()[0];
+    //     } catch (error) {
+    //         console.log(error);
+    //         return null;    
+    //     }
+    // }
 
     const closeTargetTypeContent = (targetType) => {
         const targetContent = contents.find(content => {
