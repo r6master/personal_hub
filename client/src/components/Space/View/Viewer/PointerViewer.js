@@ -306,7 +306,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 }
 
 
-                cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, 100);
+                cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, 300);
                 audienceOffset.current = {
                     scrollLeft: viewerElement.scrollLeft,
                     scrollTop: viewerElement.scrollTop,

@@ -42,6 +42,7 @@ const WebRTC = props => {
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
+    const disconnectTimerId = React.useRef(null)
     const videoTrackConfig = {
         width: { ideal: 1280, min: 640, max: 1920 },
         // Specify a value range and an ideal value
@@ -56,10 +57,10 @@ const WebRTC = props => {
         audio: true,
     };
 
-    const screenShareOption = {
-        audio: false,
-        video: true,
-    };
+    // const screenShareOption = {
+    //     audio: false,
+    //     video: true,
+    // };
 
     const audioTrackConfig = {
         AEC: true, // Enable acoustic echo cancellation, which is enabled by default.
@@ -67,7 +68,8 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //5분
+    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -133,6 +135,13 @@ const WebRTC = props => {
             if (!isAgoraConnected) {
                 fetchAgoraConnection();
             }
+
+            // 나갔던 유저가 다시 들어오면 기존의 setTimeout 제거
+            if(disconnectTimerId.current){
+                clearTimeout(disconnectTimerId.current)
+                disconnectTimerId.current = null;
+            }
+
         } else {
             //아고라 연결이 되어있고, 동참했던 유저들이 나가면서 스트리밍 불가 상태이면 5분후 스트리밍 종료
             if (agoraEngine.current._appId) {
@@ -140,7 +149,7 @@ const WebRTC = props => {
                     'no on left in the streaming channel, wait 5mins to decide leave agora channel',
                 );
 
-                setTimeout(() => {
+                disconnectTimerId.current = setTimeout(() => {
                     //여전히 스트리밍 참여자가 없는지 확인
                     if (!isStreamingAvailable) {
                         console.log(
@@ -148,7 +157,9 @@ const WebRTC = props => {
                         );
                         handleLeave();
                         alert(`There is not enough people to stream, streaming content is closed`);
+                        localTracks.current.video_track = null
                     }
+                // }, 5000);
                 }, AUTO_QUIT_STREAMING_TIME);
             }
         }
@@ -291,11 +302,25 @@ const WebRTC = props => {
         if (myLocalCam.length > 0) {
             const targetContentID = myLocalCam[0].space_content_id;
             const windowContentIndex = findWindowContentIndex(
-                space?.space_option?.window_info,
+                space?.space_option?.window_info.contents,
                 targetContentID,
             );
             console.log('close cam content');
-            dispatch(removeSpaceContent(windowContentIndex, targetContentID));
+            // dispatch(removeSpaceContent(windowContentIndex, targetContentID));
+   
+            // db업데이트용 socket 신호 보내기
+            if (windowContentIndex === -1) {
+                notifyCloseContent(null, targetContentID);
+
+            } else {
+                notifyCloseContent(windowContentIndex, targetContentID);
+
+                // content가 있는 window와 active window가 다를 때
+                if (windowInfo.active_window !== windowContentIndex) {
+                    notifyActivateContent(windowContentIndex, null);
+                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                }
+            }
         }
 
         agoraEngine.current.leave();

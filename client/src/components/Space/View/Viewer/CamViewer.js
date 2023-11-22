@@ -115,9 +115,9 @@ const CamViewer = props => {
     React.useEffect(() => {
         if (!fabricCanvasRef.current || !toolbar.type) return;
         setToolEvent(toolbar, fabricCanvasRef);
-        return () => {
-            removeEvents();
-        };
+        // return () => {
+        //     removeEvents();
+        // };
     }, [toolbar, fabricCanvasRef.current]);
     
     React.useEffect(() => {
@@ -186,21 +186,41 @@ const CamViewer = props => {
             originCanvas.id = 'camera-' + content.info.id + '-canvas';
 
             // 영상 중앙정렬을 위한 코드
-            fabricContainer.style.left = '50%';
-            fabricContainer.style.marginLeft = `-${(videoWidth * localRatio.current) / 2}px`;
-            fabricContainer.style.top = '50%';
-            fabricContainer.style.marginTop = `-${(videoHeight * localRatio.current)/2}px`
+            // fabricContainer.style.left = '50%';
+            // fabricContainer.style.marginLeft = `-${(videoWidth * localRatio.current) / 2}px`;
+            // fabricContainer.style.top = '50%';
+            // fabricContainer.style.marginTop = `-${(videoHeight * localRatio.current)/2}px`
             fabricContainer.appendChild(originCanvas)
 
-            const fabricCanvas = new fabric.Canvas(originCanvas.id, {
+            const renderingSize = {
                 width: videoWidth * localRatio.current,
                 height: videoHeight * localRatio.current,
+            };
+
+            
+            const fabricCanvas = new fabric.Canvas(originCanvas.id, {
+                width: renderingSize.width,
+                height: renderingSize.height,
             });
 
+            
             fabricCanvas.enableRetinaScaling = false;
             fabricCanvas.selection = false;
             fabricCanvas.on('mouse:move',handlePointer)
             fabricCanvasRef.current = fabricCanvas
+
+            // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+            // if (windowIndex < 0) return;
+            // const renderingViewer = document.querySelector(`.RenderingViewer`);
+            // const widthAdjustment = windowIndex === 0 ? 0 : 30;
+            // const screenSize = {
+            //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+            //     height: renderingViewer.clientHeight - 44,
+            // };
+            const screenSize = getScreenSize()
+
+            updateCanvasTranslate(fabricContainer, renderingSize, screenSize, null, true);
+            updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
         }
 
     }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
@@ -233,7 +253,7 @@ const CamViewer = props => {
     const handleResize = () => {
         if(ref.current?.clientWidth === 0)return
         if (!fabricCanvasRef.current) return;
-        let screenSize;
+        // let screenSize;
         let canvasDOM = document.getElementById(`${content.info.type}-${content.info.id}`);
         // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
@@ -248,14 +268,15 @@ const CamViewer = props => {
             height: videoSizeRef.current.height * localRatio.current,
         };
 
-        const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-        if (windowIndex < 0) return;
-        const renderingViewer = document.querySelector(`.RenderingViewer`);
-        const widthAdjustment = windowIndex === 0 ? 0 : 30;
-        screenSize = {
-            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-            height: renderingViewer.clientHeight - 44,
-        };
+        // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+        // if (windowIndex < 0) return;
+        // const renderingViewer = document.querySelector(`.RenderingViewer`);
+        // const widthAdjustment = windowIndex === 0 ? 0 : 30;
+        // screenSize = {
+        //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+        //     height: renderingViewer.clientHeight - 44,
+        // };
+        const screenSize = getScreenSize()
 
         updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
         updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
@@ -453,7 +474,7 @@ const CamViewer = props => {
     };
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        if(!videoTrackSize)return
+        if(!videoTrackSize || !isControl)return
         const {videoWidth, videoHeight} = videoTrackSize
         // if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
         let x = event.absolutePointer.x / ((videoWidth * localRatio.current));
@@ -506,6 +527,18 @@ const CamViewer = props => {
         
         return result;
     };
+
+    const getScreenSize = () =>{
+        const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+        if (windowIndex < 0) return;
+        const renderingViewer = document.querySelector(`.RenderingViewer`);
+        const widthAdjustment = windowIndex === 0 ? 0 : 30;
+        return {
+            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+            height: renderingViewer.clientHeight - 44,
+        };
+    }
+
     return (
         <>
             {space.status.is_screen_loading === 'loading' && <PageLoading />}

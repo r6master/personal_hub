@@ -119,7 +119,7 @@ const ImageViewer = props => {
     const throttledHandlePointer = throttle((e)=>{
   
         handlePointer(e)
-    },100)
+    },300)
 
     React.useEffect(()=> {
         isActivatedRef.current = isActivated
