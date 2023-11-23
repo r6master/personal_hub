@@ -572,7 +572,11 @@ const Space = props => {
 
     const openScreen = async () => {
         try {
-            return await navigator.mediaDevices.getDisplayMedia({ video: true });
+            return await navigator.mediaDevices.getDisplayMedia({ video: true }).catch(error=> {
+                if(error.name === 'NotAllowedError'){
+                    setIsScreenShare(false);
+                }
+            });
         } catch (error) {
             console.error('Error accessing screen:', error);
             return null;
