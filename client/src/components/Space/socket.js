@@ -76,7 +76,7 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         try {
             if (transaction.event === types.SPACE_JOIN) {
-                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone joined space, streaming availablity : ${transaction.data?.is_streaming}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -105,12 +105,12 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_EXIT) {
-                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone exited space, streaming availablity : ${transaction.data?.is_streaming}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming}`);
+                console.log(`someone closed space, streaming availablity : ${transaction.data?.is_streaming}`);
                 handleOpenCloseSpaceMessage();
             }
 

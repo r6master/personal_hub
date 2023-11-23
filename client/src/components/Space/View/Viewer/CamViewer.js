@@ -392,6 +392,7 @@ const CamViewer = props => {
                     isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
+                    content.info.type === 'camera' &&
                     isControl && (
                         <div className="BottomFrame" >
                             <ToolBar

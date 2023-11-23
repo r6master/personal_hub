@@ -41,11 +41,11 @@ const WebRTC = props => {
     const [trackHistory, setTrackHistory] = React.useState({});
 
     const videoTrackConfig = {
-        width: { ideal: 960, min: 640, max: 1280 },
+        width: { ideal: 1280, min: 640, max: 1280 },
         // Specify a value range and an ideal value
-        height: { ideal: 540, min: 360, max: 720 },
-        frameRate: 20,
-        bitrateMin: 400,
+        height: { ideal: 720, min: 360, max: 720 },
+        frameRate: {max:30, min: 5},
+        bitrateMin: 800,
         bitrateMax: 3000,
         optimizationMode: 'detail',
     };
