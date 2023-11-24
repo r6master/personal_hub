@@ -30,7 +30,7 @@ const WebRTC = props => {
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
     const spaceUsers = useSelector(state => state.space.attendees);
-    const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
+    const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
     const isAgoraConnected = useSelector(state => state.space.status.is_agora_connected);
     const selectedCamID = useSelector(state => state.space.local_device.selected_cam);
     const selectedMicID = useSelector(state => state.space.local_device.selected_mic);
@@ -336,6 +336,8 @@ const WebRTC = props => {
             agoraEngine.current.localTracks.filter(track => track.trackMediaType === 'video')
                 .length > 0
         ) {
+            localTracks.current.video_track?.stop()
+            localTracks.current.video_track.close();
             await agoraEngine.current.unpublish(localTracks.current.video_track);
             console.log('unsubscribe existing agora video track');
         }
@@ -706,9 +708,9 @@ const WebRTC = props => {
 
                 //사용자에게 알리기
                 const width =
-                    localTracks.current.video_track._originMediaStreamTrack.getSettings().width;
+                    localTracks.current.video_track._originMediaStreamTrack?.getSettings().width ;
                 const height =
-                    localTracks.current.video_track._originMediaStreamTrack.getSettings().height;
+                    localTracks.current.video_track._originMediaStreamTrack?.getSettings().height ;
 
                 console.log('local video track published');
 
@@ -741,7 +743,7 @@ const WebRTC = props => {
                     );
 
                     // 스트림 종료 후 컨텐츠가 남아 있을때 컨텐츠 종료
-                    if (myLocalCam) {
+                    if (myLocalCam.length !== 0) {
 
                         // 현재 윈도우 상에 content가 존재하는지 있다면 몇번 윈도우인지 확인
                         const windowContentIndex = findWindowContentIndex(

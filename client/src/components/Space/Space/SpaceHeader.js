@@ -137,14 +137,24 @@ function SpaceHeader({
     }
 
     const handleScreenShareOpen = async() => {
-        if(!isStreamingAvailable)return alert('you are the only one in the space, can not streaming')
-        // camera가 열려 있으면 close
-        closeTargetTypeContent('camera');
+     
+try{
+    if(!isStreamingAvailable)return alert('you are the only one in the space, can not streaming')
+    // camera가 열려 있으면 close
+    closeTargetTypeContent('camera');
 
-        const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+    const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+
         setScreenShareTrack(stream.getVideoTracks()[0]);
         
         dispatch(setVideoSource('screen_share'));
+}catch(error){
+    console.log(error)
+    if(error?.name ==='NotAllowedError'){
+        dispatch(setVideoSource('null'));
+    }
+}
+
     }
 
     // const getScreenShareStream = async() => {

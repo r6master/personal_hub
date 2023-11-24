@@ -247,7 +247,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case RESET_SPACE: {
-            console.log('RESET_SPACE')
+            console.log('RESET_SPACE', INITIAL_STATE)
+
+            //FIXME: space reset할때 local_device가 초기화 되지 않는 버그 대응. 원인을 찾아 근본적으로 해결 필요
+            INITIAL_STATE.local_device = {
+                video_source: null, 
+                selected_cam: null, 
+                selected_mic: null, 
+                mic: [], 
+                cam: [], 
+                speaker: true
+            }
             return INITIAL_STATE;
         }
 

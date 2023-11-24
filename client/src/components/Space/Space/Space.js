@@ -32,7 +32,8 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
-    setAgoraConnectionStatus
+    setAgoraConnectionStatus,
+    setVideoSource
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -338,6 +339,7 @@ const Space = props => {
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
+       
         }
     };
 

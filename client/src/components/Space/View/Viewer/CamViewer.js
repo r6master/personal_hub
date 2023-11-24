@@ -17,6 +17,7 @@ import {
     updateSpaceContentMarkup,
     addContentMarkUps,
     resetSpaceToolBar,
+    updateSpaceUserWebRtcTrack,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import PageLoading from '../../../Common/ETC/PageLoading';
@@ -47,6 +48,7 @@ const CamViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
+    const videoSource = useSelector(state => state.space.local_device.video_source);
     // const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
@@ -59,11 +61,26 @@ const CamViewer = props => {
         return () => {
             if (!webrtcSessions) return;
             dispatch(resetSpaceToolBar())
+
             //로컬캠인 경우 비디오 트랙 제거
-            if(content.open_by.id === currentUserID) {
+            // if(content.open_by.id === currentUserID ) {
                 //local cam content closed set source null
-                dispatch(setVideoSource(null));
-            }
+                // dispatch(setVideoSource(null));
+                const videoTrack = webrtcSessions[content.open_by.id]?.video_track
+                if(videoTrack){
+                    // 스트림 컨텐츠 무한 로딩 방지를 위한 처리
+                    videoTrack.stop()
+                }
+                if(webrtcSessions[currentUserID]?.uid){
+                    dispatch(
+                        updateSpaceUserWebRtcTrack({
+                            uid: webrtcSessions[currentUserID].uid,
+                            videoTrack: null,
+                        }),
+                    );
+                }
+
+            // }
             
             removeEvents();
             fabricCanvasRef.current = null;
@@ -71,11 +88,12 @@ const CamViewer = props => {
     }, []);
     React.useEffect(() => {
         try {
+            if(!webrtcSessions)return
             // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
             const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
             if(!videoTrack) return;
 
-            console.log(`VIDEO TRACK : ${content.open_by.id}'s track prepare to play`);
+            console.log(`VIDEO TRACK(${content.info.type}) : ${content.open_by.id}'s track prepare to play`);
             if(!videoTrack.isPlaying) {
                 let isMirror = false;
                 //반전 처리
@@ -96,7 +114,8 @@ const CamViewer = props => {
 
                 console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
             } else {
-                console.log(`VIDEO TRACK : ${content.open_by.id}'s track already playing, skip`);
+
+                console.log(`VIDEO TRACK (${content.info.type}) : ${content.open_by.id}'s track already playing, skip`);
             }
         } catch (e) {
             console.log(e);
@@ -151,12 +170,14 @@ const CamViewer = props => {
         ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
         return ratio;
     };
+
     // markup을 위한 캔버스 생성
     React.useEffect(() => {
         if (fabricCanvasRef.current) return;
+        getVideoTrack(webrtcSessions, content.open_by.id);
         if(!videoTrackSize)return
         const {videoWidth, videoHeight} = videoTrackSize
-        // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
+        
         if (
             // videoTrack?._videoWidth &&
             ref.current?.clientWidth &&
@@ -247,9 +268,6 @@ const CamViewer = props => {
     }
 
 
-
-
-    
     const handleResize = () => {
         if(ref.current?.clientWidth === 0)return
         if (!fabricCanvasRef.current) return;
@@ -268,14 +286,6 @@ const CamViewer = props => {
             height: videoSizeRef.current.height * localRatio.current,
         };
 
-        // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-        // if (windowIndex < 0) return;
-        // const renderingViewer = document.querySelector(`.RenderingViewer`);
-        // const widthAdjustment = windowIndex === 0 ? 0 : 30;
-        // screenSize = {
-        //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-        //     height: renderingViewer.clientHeight - 44,
-        // };
         const screenSize = getScreenSize()
 
         updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
@@ -283,48 +293,7 @@ const CamViewer = props => {
     };
 
     React.useEffect(() => {
-        try {
-            const userIDs = Object.keys(webrtcSessions);
-
-            if(userIDs.length === 0) return;
-            console.log('video track prepare to play')
-            // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
-
-            for(let i=0; i<userIDs.length; i++){
-                //비디오 트랙이 있는지와 재생중인지 검사
-                let videoTrack = getVideoTrack(webrtcSessions, userIDs[i]);
-            
-                if(videoTrack) {
-                    if(!videoTrack.isPlaying) {
-                        let isMirror = false;
-                        //반전 처리
-                        if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
-                            isMirror = true;
-                        }
-    
-                        //비디오 트랙 재생
-                        videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
-                            fit: 'revert',
-                            mirror: isMirror
-                        });
-
-
-                        if(space.status.is_screen_loading !== 'completed'){
-                            dispatch(setScreenLoadingStatus('completed'));
-                        }
-
-                        console.log('VIDEO TRACK : play started');
-                    } else {
-                        console.log('VIDEO TRACK : already playing, skip');
-                    }
-                }
-            }
-        } catch (e) {
-            console.log(e);
-        }
-    }, [webrtcSessions]);
-
-    React.useEffect(() => {
+        // 퀵캡쳐 & 노트 캡쳐 로직
         try {
             if (isActivated && (isQuickCapture || isNoteCapture)) {
                 const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
