@@ -144,16 +144,6 @@ function SpaceHeader({
         dispatch(setVideoSource('screen_share'));
     }
 
-    const getScreenShareStream = async() => {
-        try {
-            const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
-            return stream.getVideoTracks()[0];
-        } catch (error) {
-            console.log(error);
-            return null;    
-        }
-    }
-
     const closeTargetTypeContent = (targetType) => {
         const targetContent = contents.find(content => {
             return content.info.type === targetType && content.open_by.id === currentUser.data.id

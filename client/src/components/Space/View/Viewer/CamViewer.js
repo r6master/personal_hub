@@ -1,13 +1,11 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-// import { isMobile } from 'react-device-detect';
 import {
     notifyAddMarkup,
     notifyClearMarkups,
     notifyOpenContent,
 } from '../../socket';
-import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
     updateSpaceTempNote,
@@ -18,6 +16,7 @@ import { captureUploader } from '../../../../utils/uploader';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
+
 const CamViewer = props => {
     const {
         content,
