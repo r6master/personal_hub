@@ -8,6 +8,7 @@ import {
     notifyOpenCam,
     notifyAgoraJoin,
     notifyAgoraLeft,
+    notifyCloseContent
 } from '../../socket';
 import {
     setSpaceSelectedDeviceID,
@@ -42,9 +43,9 @@ const WebRTC = props => {
     const ref = React.useRef();
     
     const videoTrackConfig = {
-        width: { ideal: 1280, min: 640, max: 1920 },
+        width: { max: 1920, min: 960 },
         // Specify a value range and an ideal value
-        height: { ideal: 720, min: 360, max: 1080 },
+        height: { max: 1080, min: 720 },
         frameRate: { max: 30, min: 10 },
         bitrateMin: 800,
         bitrateMax: 3000,
@@ -53,11 +54,6 @@ const WebRTC = props => {
 
     const camOption = {
         audio: true,
-    }
-
-    const screenShareOption = {
-        audio: false, 
-        video: true
     }
 
     const audioTrackConfig = {
@@ -184,6 +180,7 @@ const WebRTC = props => {
                     await publishUnpublishVideoTrack(true);
                 } else {
                     await publishUnpublishVideoTrack(false);
+                    closeStreamingContent();
                 }
             }
             fetchVideoData();
@@ -266,13 +263,7 @@ const WebRTC = props => {
 
     }, [spaceUsers]);
 
-    const handleLeave = () => {
-        //로컬 트랙 정리
-        handleVideoTrackStop();
-        handleAudioTrackStop();
-
-        dispatch(setVideoSource(null));
-
+    const closeStreamingContent = () => {
         //만약에 로컬캠 컨텐트가 있다면 종료 처리
         const myLocalCam = space.contents?.filter(content=>(content.info.type === 'camera' || content.info.type === 'screen_share') && content.open_by.id === currentUserID);
 
@@ -281,16 +272,32 @@ const WebRTC = props => {
             const targetContentID = myLocalCam[0].space_content_id;
             const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info,  targetContentID);
             console.log('close cam content');
+
+            //상태 업데이트
             dispatch(
                 removeSpaceContent(
                     windowContentIndex,
                     targetContentID,
                 ),
             );
-        }
-        
-        agoraEngine.current.leave();
 
+            //소켓전송
+            notifyCloseContent(windowContentIndex, targetContentID);
+        }       
+    }
+
+    const handleLeave = () => {
+        //로컬 트랙 정리
+        publishUnpublishVideoTrack(false);
+        publishUnpublishAudioTrack(false);
+    
+        //비디오 소스 null 처리
+        dispatch(setVideoSource(null));
+
+        //컨텐트 종료
+        closeStreamingContent();
+
+        agoraEngine.current.leave();
 
         dispatch(setAgoraConnectionStatus(false));
 
@@ -301,7 +308,7 @@ const WebRTC = props => {
     const handleVideoTrackStop = async () => {
         if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'video').length > 0) {
             await agoraEngine.current.unpublish(localTracks.current.video_track);
-            console.log('unsubscribe existing agora video track');
+            console.log('unpublished existing agora video track');
         }
 
         if (localTracks.current.video_track) {
@@ -317,7 +324,7 @@ const WebRTC = props => {
     const handleAudioTrackStop = async () => {
         if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'audio').length > 0) {
             await agoraEngine.current.unpublish(localTracks.current.audio_track);
-            console.log('unsubscribe existing agora audio track');
+            console.log('unpublished existing agora audio track');
         }
 
         if (localTracks.current.audio_track) {
@@ -433,8 +440,8 @@ const WebRTC = props => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
-            // Enable dual-stream mode.
-            agoraEngine.current.enableDualStream();
+            // pc에서는 dualmode 해제 Enable dual-stream mode.
+            // agoraEngine.current.enableDualStream();
 
             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
                 console.log('turning on proxy');
@@ -628,9 +635,7 @@ const WebRTC = props => {
                 );
             } else {
                 if(localTracks.current.audio_track) {
-                    await agoraEngine.current.unpublish(localTracks.current.audio_track);
-                    
-                    console.log('local audio track unpublished');
+                    await handleAudioTrackStop();
 
                     dispatch(
                         updateSpaceUserWebRtcTrack({
@@ -681,9 +686,7 @@ const WebRTC = props => {
                 );
             } else {
                 if(localTracks.current.video_track) {
-                    await agoraEngine.current?.unpublish(localTracks.current.video_track);
-                    
-                    console.log('local video track unpublished');
+                    await handleVideoTrackStop();
 
                     // cam이 꺼질때
                     dispatch(
