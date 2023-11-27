@@ -172,7 +172,8 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
 
             if (renderingSize.width > screenSize.width) {
                 canvas.style.left = '0px';
-                canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                canvas.style.marginLeft = ""
+                // canvas.style.transform = canvas.style.transform + ' translateX(0%)';
             } else {
                 canvas.style.left = '50%';
                 canvas.style.marginLeft = `-${canvas.clientWidth/2}px`

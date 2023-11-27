@@ -377,13 +377,16 @@ const CamViewer = props => {
         fabricCanvasRef.current.off('mouse:down');
         fabricCanvasRef.current.off('mousemove');
         fabricCanvasRef.current.off('mouse:up');
+        fabricCanvasRef.current.off('object:added');
+  
+        fabricCanvasRef.current.isDrawingMode = false;
     };
 
     const setToolEvent = (tool, canvas) => {
         try {
             if (!isControl) return;
-            fabricCanvasRef.current.off('mouse:down');
-
+            // fabricCanvasRef.current.off('mouse:down');
+            removeEvents()
             if (tool.type === types.SHAPE_TOOL) {
                 fabricCanvasRef.current.on('mouse:down', handleAddShape);
             }
@@ -523,8 +526,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                // isArOn={true}
-                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                isArOn={true}
+                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}

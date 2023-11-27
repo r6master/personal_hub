@@ -1450,8 +1450,9 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
-        if (targetZoom == localZoom.current) return;
+        if (targetZoom === localZoom.current) return;
         if(targetZoom > 4)targetZoom = 4
+        if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;

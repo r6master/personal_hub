@@ -2165,9 +2165,10 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = (targetZoom, isFit) => {
-        if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
+        if (targetZoom === localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
-
+            if(targetZoom > 4)targetZoom = 4
+            if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;

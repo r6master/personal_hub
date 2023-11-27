@@ -68,8 +68,8 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //5분
-    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    // const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //10초 (테스트용)
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
