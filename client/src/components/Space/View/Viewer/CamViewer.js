@@ -1,14 +1,12 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-// import { isMobile } from 'react-device-detect';
 import {
     notifyAddMarkup,
     notifyClearMarkups,
     notifyOpenContent,
     notifyPointer,
 } from '../../socket';
-// import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
     updateSpaceTempNote,
