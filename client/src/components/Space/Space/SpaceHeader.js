@@ -24,6 +24,7 @@ import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
+import Crown from '../../Common/Icon/Crown';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -268,6 +269,99 @@ try{
     };
 
     const renderAvatar = space => {
+        //test dummy 
+        // space['attendees'] = {
+        //     '1384ee40-0910-4f98-95c9-75e9dd278a2e': {
+        //       info: {
+        //         id: '1384ee40-0910-4f98-95c9-75e9dd278a2e',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech1',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     },
+        //     '1384ee40-0910-4f98-95c9-75e9dd278a2z': {
+        //       info: {
+        //         id: '1384ee40-0910-4f98-95c9-75e9dd278a2z',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech2',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     },
+        //     '1384e40-0910-4f98-95c9-75e9dd278a2e': {
+        //       info: {
+        //         id: '1384e40-0910-4f98-95c9-75e9dd278a2e',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech3',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     },
+        //     '1384ee40-0910-4f98-95s9-75e9dd278a2e': {
+        //       info: {
+        //         id: '1384ee40-0910-4f98-95s9-75e9dd278a2e',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech4',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     },
+        //     '1384ea40-0910-4f98-95c9-75e9dd278a2e': {
+        //       info: {
+        //         id: '1384ea40-0910-4f98-95c9-75e9dd278a2e',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech5',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     },
+        //     '1384ve40-0910-4f98-95c9-75e9dd278a2e': {
+        //       info: {
+        //         id: '1384ve40-0910-4f98-95c9-75e9dd278a2e',
+        //         first_name: 'admin',
+        //         last_name: 'zinnotech6',
+        //         email: 'admin@zinnotech.com',
+        //         profile_url: null
+        //       },
+        //       time_entry: '2023-11-27T05:03:54.834Z',
+        //       module_name: 'web',
+        //       agora: {
+        //         uid: 1
+        //       },
+        //       border_color: 'DA4453'
+        //     }
+        // }
         if (Object.keys(space.attendees).length === 0) return;
 
         try {
@@ -275,7 +369,10 @@ try{
 
             if (space && Object.keys(space.attendees).indexOf(space.controller) >= 0) {
                 result.push(
-                    <div key={space.controller} className="Avatar">
+                    <div key={space.controller} className="Avatar" style={{position:'relative'}}>
+                        <div className={styles.ControllerCrown}>
+                            <Crown/>
+                        </div>
                         <UserAvatar
                             user={{
                                 first_name: space.attendees[space.controller].info.first_name,
@@ -283,7 +380,8 @@ try{
                                 profile_url: space.attendees[space.controller].info.profile_url,
                             }}
                             size={50}
-                            isController={true}
+                            // isController={true}
+                            borderColor={space.attendees[space.controller].border_color}
                         />
                     </div>,
                 );
@@ -292,7 +390,7 @@ try{
             let ncUser = [];
             for (let key in space.attendees) {
                 if (key !== space.controller) {
-                    ncUser.push({ ...space.attendees[key].info, id: key });
+                    ncUser.push({ ...space.attendees[key].info, id: key, border_color:space.attendees[key].border_color });
                 }
             }
 
@@ -303,6 +401,7 @@ try{
             ));
 
             for (let i = 0; i < ncUser.length; i++) {
+                // 최대 표시 인원 초과 사용자 카운트 표시 
                 if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].id}>
@@ -326,6 +425,7 @@ try{
                             profile_url: ncUser[i].profile_url,
                         }}
                         size={50}
+                        borderColor={ncUser[i].border_color}
                     />
                 );
 

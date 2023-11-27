@@ -477,6 +477,12 @@ const WebRTC = props => {
             // Enable dual-stream mode.
             agoraEngine.current.enableDualStream();
 
+            // active speaker 확인
+            agoraEngine.current.enableAudioVolumeIndicator()
+            agoraEngine.current.on('volume-indicator', volume => {
+                console.log(volume,'=====--======')
+            })
+
             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
                 console.log('turning on proxy');
                 agoraEngine.current.startProxyServer(3);
