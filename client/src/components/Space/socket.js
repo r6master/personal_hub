@@ -329,7 +329,9 @@ const socketSender = (isExceptSender, event, data, target_id) => {
         console.log('failed to get sender_id, retrieve sender id again');
         sender_id = store.getState().current_user.data.id;
     }
-    console.log(`send socket request (${Date.now()}) : ${event}`);
+    if(event !== 'pointer') {
+        console.log(`send socket request (${Date.now()}) : ${event}`);
+    }
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,

@@ -197,7 +197,7 @@ const spaceCamOpen = async (space_id, user_id, data) => {
             space_id,
             user_id,
             "camera",
-            option
+            option ? option : '{}' // option이 없으면 '{}'로 넣어줌
         );
 
         await query.upsert_content_history(
@@ -242,7 +242,7 @@ const spaceScreenShare = async (space_id, user_id, data) => {
             space_id,
             user_id,
             "screen_share",
-            option
+            option ? option : '{}' // option이 없으면 '{}'로 넣어줌
         );
 
         await query.upsert_content_history(

@@ -44,6 +44,8 @@ const responseRequester = (socket_id, space_id, sender_id, event, data) => {
 };
 
 const transactionLogger = (transaction) => {
+    if (transaction.event === 'pointer') return;
+    
     let sender = 'unknown';
     let event = 'unknown';
     let spaceID = 'unknown';
