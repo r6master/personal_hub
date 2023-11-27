@@ -284,9 +284,9 @@ const WebRTC = props => {
         console.log(JSON.stringify(spaceUsers));
     }, [spaceUsers]);
 
-    const handleLeave = () => {
+    const handleLeave =async () => {
         //로컬 트랙 정리
-        handleVideoTrackStop();
+       await handleVideoTrackStop();
         handleAudioTrackStop();
 
         dispatch(setVideoSource(null));
@@ -336,8 +336,8 @@ const WebRTC = props => {
             agoraEngine.current.localTracks.filter(track => track.trackMediaType === 'video')
                 .length > 0
         ) {
-            localTracks.current.video_track?.stop()
-            localTracks.current.video_track.close();
+            // localTracks.current.video_track?.stop()
+            // localTracks.current.video_track.close();
             await agoraEngine.current.unpublish(localTracks.current.video_track);
             console.log('unsubscribe existing agora video track');
         }
@@ -411,7 +411,7 @@ const WebRTC = props => {
     };
 
     const getVideoTrack = async () => {
-        handleVideoTrackStop();
+       await handleVideoTrackStop();
 
         if (videoSource === 'camera') {
             try {
@@ -428,9 +428,9 @@ const WebRTC = props => {
                     ...videoTrackConfig,
                 });
 
-                videoTrack.addEventListener('ended', () => {
+                videoTrack.addEventListener('ended',async () => {
                     console.log('video track-end dected');
-                    handleVideoTrackStop();
+                   await handleVideoTrackStop();
                     dispatch(setVideoSource(null));
                 });
 
@@ -451,9 +451,9 @@ const WebRTC = props => {
                     ...videoTrackConfig,
                 });
 
-                screenShareTrack.addEventListener('ended', () => {
+                screenShareTrack.addEventListener('ended',async () => {
                     console.log('video track-end detected');
-                    handleVideoTrackStop();
+                    await handleVideoTrackStop();
                     dispatch(setVideoSource(null));
                 });
 
