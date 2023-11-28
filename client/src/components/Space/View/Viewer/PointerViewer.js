@@ -36,6 +36,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, []);
 
     const handleScroll = React.useCallback(() => {
+        if(!audienceOffset.current)return
         if (controllerId !== currentUserId) {
             let viewerElement;
 
@@ -276,9 +277,6 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     );
                 }
 
-                if(contentTypeRef.current === 'camera'){
-                    xCoord = 1- xCoord
-                }
 
                 // 컨텐츠상 포인터 위치(조정 전)
                 let x = xCoord * contentElement.clientWidth;

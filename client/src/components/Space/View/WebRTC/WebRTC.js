@@ -8,7 +8,8 @@ import {
     notifyOpenCam,
     notifyAgoraJoin,
     notifyAgoraLeft,
-    notifyCloseContent
+    notifyCloseContent,
+    notifyActivateContent
 } from '../../socket';
 import {
     setSpaceSelectedDeviceID,
@@ -62,8 +63,8 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    // const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //10초 (테스트용)
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //10초 (테스트용)
+    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -290,19 +291,33 @@ const WebRTC = props => {
         // 로컬캠 윈도우 정보 추출
         if (myLocalCam.length > 0) {
             const targetContentID = myLocalCam[0].space_content_id;
-            const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info,  targetContentID);
+            const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info.contents,  targetContentID);
             console.log('close cam content');
 
-            //상태 업데이트
-            dispatch(
-                removeSpaceContent(
-                    windowContentIndex,
-                    targetContentID,
-                ),
-            );
+            if (windowContentIndex === -1) {
+                notifyCloseContent(null, targetContentID);
 
-            //소켓전송
-            notifyCloseContent(windowContentIndex, targetContentID);
+            } else {
+                notifyCloseContent(windowContentIndex, targetContentID);
+
+                // content가 있는 window와 active window가 다를 때
+                if (windowInfo.active_window !== windowContentIndex) {
+                    notifyActivateContent(windowContentIndex, null);
+                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                }
+            }
+
+
+            //부장님's close streaming content logic 상태 업데이트
+            // dispatch(
+            //     removeSpaceContent(
+            //         windowContentIndex,
+            //         targetContentID,
+            //     ),
+            // );
+
+            // //소켓전송
+            // notifyCloseContent(windowContentIndex, targetContentID);
 
 
 
@@ -331,7 +346,7 @@ const WebRTC = props => {
         }
  
         }       
-    }
+    
 
     const handleLeave = () => {
         //로컬 트랙 정리
