@@ -339,13 +339,14 @@ module.exports = (app) => {
             profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
+            border_color: colorCode
           },
           time_entry: element.time_entry,
           module_name: element.module_name,
           agora: {
             uid: parseInt(element.uid),
           },
-          border_color: colorCode
+          
         };
       }
 

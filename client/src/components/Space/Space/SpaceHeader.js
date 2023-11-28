@@ -44,12 +44,15 @@ function SpaceHeader({
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
+    const spaceAttendees = useSelector(state => state.space.attendees)
+    const spaceController = useSelector(state => state.space.controller)
     const contents = useSelector(state => state.space.contents)
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
-    
+    const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
+
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
@@ -110,6 +113,11 @@ function SpaceHeader({
     };
 
     const handleMicButtonClick = value => {
+        if(!value){
+            // mic disabled되면 active speaker 효과 제거  
+            document.getElementById(`${webRtcSessions[currentUser.data.id].uid}`).className = ''
+            
+        }
         onClickMicButton(value);
     };
 
@@ -268,129 +276,37 @@ try{
         return result;
     };
 
-    const renderAvatar = space => {
-        //test dummy 
-        // space['attendees'] = {
-        //     '1384ee40-0910-4f98-95c9-75e9dd278a2e': {
-        //       info: {
-        //         id: '1384ee40-0910-4f98-95c9-75e9dd278a2e',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech1',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     },
-        //     '1384ee40-0910-4f98-95c9-75e9dd278a2z': {
-        //       info: {
-        //         id: '1384ee40-0910-4f98-95c9-75e9dd278a2z',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech2',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     },
-        //     '1384e40-0910-4f98-95c9-75e9dd278a2e': {
-        //       info: {
-        //         id: '1384e40-0910-4f98-95c9-75e9dd278a2e',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech3',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     },
-        //     '1384ee40-0910-4f98-95s9-75e9dd278a2e': {
-        //       info: {
-        //         id: '1384ee40-0910-4f98-95s9-75e9dd278a2e',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech4',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     },
-        //     '1384ea40-0910-4f98-95c9-75e9dd278a2e': {
-        //       info: {
-        //         id: '1384ea40-0910-4f98-95c9-75e9dd278a2e',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech5',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     },
-        //     '1384ve40-0910-4f98-95c9-75e9dd278a2e': {
-        //       info: {
-        //         id: '1384ve40-0910-4f98-95c9-75e9dd278a2e',
-        //         first_name: 'admin',
-        //         last_name: 'zinnotech6',
-        //         email: 'admin@zinnotech.com',
-        //         profile_url: null
-        //       },
-        //       time_entry: '2023-11-27T05:03:54.834Z',
-        //       module_name: 'web',
-        //       agora: {
-        //         uid: 1
-        //       },
-        //       border_color: 'DA4453'
-        //     }
-        // }
-        if (Object.keys(space.attendees).length === 0) return;
+    // 아바타 렌더링 최적화
+    const attendeeAvatars = React.useMemo(()=> {
+        if (Object.keys(spaceAttendees).length === 0) return;
 
         try {
             const result = [];
-
-            if (space && Object.keys(space.attendees).indexOf(space.controller) >= 0) {
+             
+            if (spaceAttendees && Object.keys(spaceAttendees).indexOf(spaceController) >= 0) {
                 result.push(
-                    <div key={space.controller} className="Avatar" style={{position:'relative'}}>
+                    <div key={spaceController} className="Avatar" id={webRtcSessions[spaceController]?.uid} style={{position:'relative' , borderRadius:'50%'}}>
                         <div className={styles.ControllerCrown}>
                             <Crown/>
                         </div>
                         <UserAvatar
                             user={{
-                                first_name: space.attendees[space.controller].info.first_name,
-                                last_name: space.attendees[space.controller].info.last_name,
-                                profile_url: space.attendees[space.controller].info.profile_url,
+                                first_name: spaceAttendees[spaceController].info.first_name,
+                                last_name: spaceAttendees[spaceController].info.last_name,
+                                profile_url: spaceAttendees[spaceController].info.profile_url,
                             }}
-                            size={50}
+                            size={48}
                             // isController={true}
-                            borderColor={space.attendees[space.controller].border_color}
+                            borderColor={spaceAttendees[spaceController].info.border_color}
                         />
                     </div>,
                 );
             }
 
             let ncUser = [];
-            for (let key in space.attendees) {
-                if (key !== space.controller) {
-                    ncUser.push({ ...space.attendees[key].info, id: key, border_color:space.attendees[key].border_color });
+            for (let key in spaceAttendees) {
+                if (key !== spaceController) {
+                    ncUser.push({ ...spaceAttendees[key].info, id: key });
                 }
             }
 
@@ -424,13 +340,13 @@ try{
                             last_name: ncUser[i].last_name,
                             profile_url: ncUser[i].profile_url,
                         }}
-                        size={50}
+                        size={48}
                         borderColor={ncUser[i].border_color}
                     />
                 );
 
                 tempAvatar = (
-                    <div key={ncUser[i].id} className="Avatar">
+                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id].uid} style={{ borderRadius:'50%'}}>
                         {tempAvatar}
                     </div>
                 );
@@ -443,7 +359,7 @@ try{
                 console.log('[ERROR] ' + e.message);
             }
         }
-    };
+    },[spaceAttendees, spaceController, webRtcSessions])
 
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
@@ -548,7 +464,8 @@ try{
             </div>
 
             <div className={styles.Attendees}>
-                <div className={styles.AvatarList}>{space && renderAvatar(space)}</div>
+                <div className={styles.AvatarList}>{space && attendeeAvatars}</div>
+                {/* <div className={styles.AvatarList}>{space && renderAvatar(space)}</div> */}
                 <button
                         className={styles.SpaceButton}
                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}

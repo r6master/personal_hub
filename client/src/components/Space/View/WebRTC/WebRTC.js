@@ -479,8 +479,21 @@ const WebRTC = props => {
 
             // active speaker 확인
             agoraEngine.current.enableAudioVolumeIndicator()
-            agoraEngine.current.on('volume-indicator', volume => {
-                console.log(volume,'=====--======')
+            agoraEngine.current.on('volume-indicator', volumes => {
+                volumes.forEach((volume)=> {
+                    if(!document.getElementById(`${volume.uid}`))return
+
+                    const speakerBadge = document.getElementById(`${volume.uid}`)
+                    if(volume.level > 30){
+                        speakerBadge.className = 'ActiveVolume';
+    
+                    } else {
+                        speakerBadge.className = 'InactiveVolume'
+     
+                    }
+                })
+
+
             })
 
             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
@@ -565,14 +578,14 @@ const WebRTC = props => {
                 }
             });
 
-            agoraEngine.current.on('network-quality', quality => {
-                if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
-                    logger.debug(
-                        `bad network-quality(excellent *1<---->5* poor) uplink status:${quality.uplinkNetworkQuality} - downlink status${quality.downlinkNetworkQuality}`,
-                        true,
-                    );
-                }
-            });
+            // agoraEngine.current.on('network-quality', quality => {
+            //     if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
+            //         logger.debug(
+            //             `bad network-quality(excellent *1<---->5* poor) uplink status:${quality.uplinkNetworkQuality} - downlink status${quality.downlinkNetworkQuality}`,
+            //             true,
+            //         );
+            //     }
+            // });
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 logger.debug(`other user(${user}) published ${mediaType}, subscibe it`);

@@ -41,7 +41,7 @@ const UserAvatar = props => {
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
                             // border: isController === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
-                            border: `4px solid #${borderColor}`
+                            border: `2px solid #${borderColor}`
                         }}
                     >
                         <span className={`AvatarText ${fontSizeName}`}>
@@ -65,7 +65,7 @@ const UserAvatar = props => {
                             sx={{
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,
-                                border: `4px solid #${borderColor}`
+                                border: `2px solid #${borderColor}`
                             }}
                         >
                             <div style={{
