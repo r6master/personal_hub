@@ -10,6 +10,7 @@ import {
     notifyAddMarkup,
     notifyClearMarkups,
     notifyOpenContent,
+    notifyPointer,
 } from '../../socket';
 import {
     removeContentMarkUps,
@@ -80,6 +81,7 @@ const PDFViewer = props => {
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const command = useSelector(state => state.space.command);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const currentUser = useSelector(state => state.current_user);
 
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -110,6 +112,7 @@ const PDFViewer = props => {
     const localZoom = React.useRef(1.0);
     const localPan = React.useRef({});
     const localRatio = React.useRef({});
+    const isActivatedRef = React.useRef();
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };
 
@@ -137,6 +140,10 @@ const PDFViewer = props => {
             clearIntervals();
         };
     }, [content?.info.id]);
+
+    React.useEffect(()=> {
+        isActivatedRef.current = isActivated
+    },[isActivated])
 
     React.useEffect(() => {
         // side menu가 열릴때 isSendPan = false 방지
@@ -628,12 +635,12 @@ const PDFViewer = props => {
                 //find unnessary DOM
                 const targetDOMID = `pdfViewer_${content.info.id}`;
                 const currentDOM = document.getElementById(targetDOMID).children;
-                const desiredDOM = currentWindow.map(page => `page-${content.info.id}-${page}`);
+                const desiredDOM = currentWindow.map(page => `pdf-${content.info.id}-${page}`);
 
                 for (let i = 0; i < currentDOM.length; i++) {
                     let domID = currentDOM[i].id;
                     //find page DOM
-                    if (domID.indexOf('page-') == 0) {
+                    if (domID.indexOf('pdf-') == 0) {
                         if (desiredDOM.indexOf(domID) == -1) {
                             await removeDOM(domID);
                             console.log(`dom garbage collected ${domID}`);
@@ -736,10 +743,11 @@ const PDFViewer = props => {
 
             let canvas = new fabric.Canvas(object.id, {
                 width: screenSize.width,
+                id: num
             });
             //to prevent ipad white screen
             canvas.enableRetinaScaling = false;
-
+            console.log(canvas)
             await fabric.Image.fromURL(
                 url,
                 function (image, isError) {
@@ -761,7 +769,7 @@ const PDFViewer = props => {
                         updateFabricSize(canvas, renderSize, zoomRatio);
 
                         updateCanvasTranslate(
-                            document.getElementById('page-' + content.info.id + '-' + num),
+                            document.getElementById('pdf-' + content.info.id + '-' + num),
                             renderSize,
                             screenSize,
                             yAdjustment,
@@ -1034,7 +1042,7 @@ const PDFViewer = props => {
             .then(async function (pageObject) {
                 var viewport = pageObject.getViewport({ scale: 2 });
                 const canvas = document.createElement('canvas');
-                canvas.id = 'page-' + content.info.id + '-' + targetPage + '-canvas';
+                canvas.id = 'pdf-' + content.info.id + '-' + targetPage + '-canvas';
                 canvas.dataset.page= targetPage;
                 const ctx = canvas.getContext('2d');
                 canvas.height = viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
@@ -1052,12 +1060,17 @@ const PDFViewer = props => {
                 await renderTask.promise.then(async function () {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
-                    div.id = 'page-' + content.info.id + '-' + targetPage;
-                    div.style.transform = `translateY(${
+                    div.id = 'pdf-' + content.info.id + '-' + targetPage;
+                    div.style.top = `${
                         (targetPage - 1) *
                         originImages.current[targetPage].height *
                         localZoom.current
-                    }px)`;
+                    }px`;
+                    // div.style.transform = `translateY(${
+                    //     (targetPage - 1) *
+                    //     originImages.current[targetPage].height *
+                    //     localZoom.current
+                    // }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
@@ -1148,7 +1161,7 @@ const PDFViewer = props => {
             });
 
         //delete DOM
-        await removeDOM('page-' + content.info.id + '-' + page)
+        await removeDOM('pdf-' + content.info.id + '-' + page)
             .then(() => {
                 isRemoved = true;
             })
@@ -1226,6 +1239,9 @@ const PDFViewer = props => {
 
             if (isControl) {
                 eventOff(fCanvas);
+
+                fCanvas.on('mouse:move', handlePointer);
+
 
                 if (tool.type !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
@@ -1382,7 +1398,7 @@ const PDFViewer = props => {
         let page = Number(
             e.target.canvas
                 .getElement()
-                .id.replace('page-' + content.info.id + '-')
+                .id.replace('pdf-' + content.info.id + '-')
                 .replace(/[^0-9]/g, ''),
         );
         e.target.set({
@@ -1407,7 +1423,7 @@ const PDFViewer = props => {
         let result = null;
         let page = e.target.canvas
             .getElement()
-            .id.replace('page-' + content.info.id + '-')
+            .id.replace('pdf-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
         if (e.target.type === types.PEN_TOOL) {
             result = {
@@ -1456,7 +1472,7 @@ const PDFViewer = props => {
         let page = Number(
             e.target.canvas
                 .getElement()
-                .id.replace('page-' + content.info.id + '-')
+                .id.replace('pdf-' + content.info.id + '-')
                 .replace(/[^0-9]/g, ''),
         );
         let target = e.target;
@@ -1528,7 +1544,7 @@ const PDFViewer = props => {
             let page = Number(
                 target.canvas
                     .getElement()
-                    .id.replace('page-' + content.info.id + '-')
+                    .id.replace('pdf-' + content.info.id + '-')
                     .replace(/[^0-9]/g, ''),
             );
             if (target.text !== '' && target.text !== null) {
@@ -1871,6 +1887,7 @@ const PDFViewer = props => {
                     y: scrollTopRatio,
                 },
                 sync_ratio: coordSyncRatio.current,
+                current_page: pageInfo.current.currentPage
             },
         };
 
@@ -1880,6 +1897,7 @@ const PDFViewer = props => {
                 control_data.space_content_id,
                 control_data.data.point_ratio,
                 control_data.data.sync_ratio,
+                control_data.data.current_page,
             ),
         );
     };
@@ -2100,7 +2118,7 @@ const PDFViewer = props => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         isDrag = true;
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.info.id + '-')
+            .replace('pdf-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -2117,7 +2135,7 @@ const PDFViewer = props => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!isDrag) return;
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.info.id + '-')
+            .replace('pdf-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -2135,7 +2153,7 @@ const PDFViewer = props => {
         isDrag = false;
 
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.info.id + '-')
+            .replace('pdf-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -2147,9 +2165,10 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = (targetZoom, isFit) => {
-        if (targetZoom == localZoom.current || !originImages.current[pageInfo.current.currentPage])
+        if (targetZoom === localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
-
+            if(targetZoom > 4)targetZoom = 4
+            if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;
@@ -2266,7 +2285,7 @@ const PDFViewer = props => {
             try {
                 const pageNum = Number(
                     canvasDOM[value].id
-                        .replace('page-' + content.info.id + '-')
+                        .replace('pdf-' + content.info.id + '-')
                         .replace(/[^0-9]/g, ''),
                 );
 
@@ -2406,6 +2425,29 @@ const PDFViewer = props => {
             attribute: null,
             data: null,
         });
+    };
+
+    const handlePointer = event => {
+        // console.log(event.e)
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        const targetPage = parseInt(event.e.target.offsetParent.children[0].dataset.page,10)
+
+        if(!isActivatedRef.current || !targetPage)return
+        const x = event.absolutePointer.x / originImages.current[targetPage].width;
+        const y = event.absolutePointer.y / originImages.current[targetPage].height;
+        const space_content_id = content.info.id;
+
+        const pointerInfo = {
+            user_id: currentUser.data.id,
+            first_name: currentUser.data.first_name,
+            last_name: currentUser.data.last_name,
+            page: targetPage,
+            color: '#0000FF',
+            coordinates: [x, y]
+        }
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer:pointerInfo});
     };
 
     return (

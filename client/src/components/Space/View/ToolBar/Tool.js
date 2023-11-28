@@ -102,7 +102,7 @@ const ToolBar = props => {
             return;
         }
 
-        // if (prop === types.SHAPE_TOOL) setIsOptionTool(!isOptionTool);
+        if (prop === types.SHAPE_TOOL) setIsOptionTool(!isOptionTool);
 
         // setIsOptionTool(false);
         if (prop === types.WAND_TOOL || prop === types.HAND_TOOL || prop === types.CURSOR_TOOL) {
@@ -677,6 +677,7 @@ const ToolBar = props => {
                 }
                 type={types.PEN_TOOL}
                 isActivate={toolbar.type === types.PEN_TOOL}
+                disabled={(isArOn !== undefined && !isArOn)}
             />
         </div>
     );

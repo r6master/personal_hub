@@ -24,6 +24,7 @@ import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
+import PointerViewer from './PointerViewer';
 
 const RenderingViewer = props => {
     const {
@@ -134,9 +135,6 @@ const RenderingViewer = props => {
         applySplitStatusChange();
     }, [windowInfo.contents]);
 
-
-
-
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
         const updatedWindowCount = Object.keys(windowInfo.ratio).length;
@@ -157,7 +155,6 @@ const RenderingViewer = props => {
         // applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
     }, [windowInfo.ratio]);
 
-
     React.useEffect(() => {
         if (currentUser.id === space.controller) {
             setIsControl(true);
@@ -165,6 +162,10 @@ const RenderingViewer = props => {
             setIsControl(false);
         }
     }, [space && space.controller]);
+
+    React.useEffect(() => {
+        if (space.contents.points) console.log(JSON.stringify(space.contents.points));
+    }, [space.contents]);
 
     const handleClickWindow = content => {
         const contentId = content?.info?.id ? content.info.id : null;
@@ -385,6 +386,7 @@ const RenderingViewer = props => {
         if (!space.contents) return;
         
         const result = [];
+    
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
@@ -417,6 +419,7 @@ const RenderingViewer = props => {
                             {renderTabTitle(space.contents[i])}
                             <ImageViewer
                                 content={space.contents[i]}
+                                pointers={space.contents[i].pointers ? space.contents[i].pointers : {}}
                                 isControl={space.controller === currentUser.id}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
@@ -938,7 +941,6 @@ const RenderingViewer = props => {
             className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
             ref={renderingViewerRef}
         >
-        
             {/* {(space.contents.length === 0 || ? ( */}
             {(space.contents && windowInfo) ? (
                 <>
@@ -950,7 +952,6 @@ const RenderingViewer = props => {
                      <img alt="temp-screen" className={space.active_content === null ? "EmptyScreen ContentOn" : "EmptyScreen ContentOff"} src="/icon/EmptySpace.png" />
                     {renderContents()}
                 </div>
-
                 <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
                     <div
                         id="Screen1"
@@ -1026,13 +1027,12 @@ const RenderingViewer = props => {
                         </div>
                     </div>
                 </div>
-            
+                {!isControl ? <div id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                    <PointerViewer screen1Width={screen1Ref.current?.clientWidth} isSplitModeLocal={isSplitModeLocal && windowInfo.active_window === 1}/>
+                </div> : null}
             </>
             ) : (
                 <img  alt="temp-screen" className="EmptyScreen" src="/icon/EmptySpace.png" />
-
-
-               
             )}
         </div>
     );

@@ -9,6 +9,8 @@ import {
     setSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPan,
+    updateContentPointer,
+    updateSpaceContentPointer,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
@@ -36,7 +38,8 @@ let sender_id = '';
 let space_id = '';
 let is_rest_mode = false;
 
-let navigationTimer = null;
+let lastPointerSentTime = 0;
+let lastNavigationSentTime = 0;
 const SOCKET_PREVENT_INTERVAL = 50;
 
 export const subscribeHubSocket = (
@@ -183,6 +186,10 @@ export const subscribeHubSocket = (
                 const target_window = transaction.data?.target_window;
 
                 dispatch(setSpaceActivatedContent(space_content_id, target_window));
+            }
+
+            if (transaction.event === types.POINTER){
+                dispatch(updateSpaceContentPointer(transaction.data));
             }
 
             if (
@@ -417,6 +424,24 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
     }
 };
 
+export const notifyPointer = data => {
+    const currentTime = Date.now();
+
+    if (currentTime - lastPointerSentTime > SOCKET_PREVENT_INTERVAL) {
+        socketSender(true, types.POINTER, { ...data });
+        lastPointerSentTime = Date.now();
+    }
+};
+
+export const notifyUpdateNavigation = data => {
+    const currentTime = Date.now();
+
+    if (currentTime - lastNavigationSentTime > SOCKET_PREVENT_INTERVAL) {
+        socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+        lastNavigationSentTime = Date.now();
+    }
+};
+
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });
 };
@@ -427,18 +452,6 @@ export const notifyRemoveMarkup = data => {
 
 export const notifyClearMarkups = data => {
     socketSender(true, types.MARKUP_REMOVE_ALL, { ...data });
-};
-
-export const notifyUpdateNavigation = data => {
-    //기존에 요청된 내용이 있다면 취소
-    if (navigationTimer) {
-        console.log('prevent too many requests');
-        clearTimeout(navigationTimer);
-    }
-    // 소켓 요청사항 전송: 인터벌 0.05초
-    navigationTimer = setTimeout(() => {
-        socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-    }, SOCKET_PREVENT_INTERVAL);
 };
 
 export const notifyNote = data => {
@@ -469,6 +482,7 @@ export const notifyAgoraLeft = data => {
 };
 
 export const notifyWindowAdd = (target_window, active_window, windows) => {
+    target_window = parseInt(target_window, 10);
     socketSender(false, types.WINDOW_ADD, { target_window: target_window ? target_window : 0, active_window, windows });
 };
 

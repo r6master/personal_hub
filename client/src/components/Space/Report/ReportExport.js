@@ -11,7 +11,7 @@ import {
 } from '@react-pdf/renderer';
 import ErrorBoundary from '../../ErrorBoundary';
 import { convertTimestampToLocalString } from '../../../utils/formatTime';
-
+import * as types from '../type';
 import { ReportButton } from '../Style/Space.module.css';
 import ReactPdfIcon from './ReactPdfIcon';
 
@@ -184,6 +184,7 @@ const MyDynamicDocument = ({
                         </View>
                     ) : null}
                 </View>
+                {/* Contents 목록 */}
                 {exportOptions.contents ? (
                     <View>
                         <Text style={styles.subTitle}>Contents</Text>
@@ -191,7 +192,7 @@ const MyDynamicDocument = ({
                             {contents.map(content => (
                                 <View key={content.info.id} style={[styles.flexRow, styles.textMinor]}>
                                     <ReactPdfIcon contentType={content.info.type} />
-                                    <Text >{content.info.title}</Text>
+                                    <Text >{types.CONTENT_TITLE(content)}</Text>
                                 </View>
                             ))}
                         </View>

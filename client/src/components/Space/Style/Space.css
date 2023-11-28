@@ -1011,11 +1011,11 @@ div:has(.SpaceContainer) {
     position: relative;
 }
 
-.CamViewer .cam-canvas {
+.CamViewer .camera-canvas {
     position: absolute;
-    top: 50%;
+    /* top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%); */
     z-index: 1;
 }
 
@@ -1973,6 +1973,15 @@ button.PenSizeFrame:nth-last-child {
     z-index: 100;
 }
 
+.PointerViewer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.0); /* 배경 색상 및 투명도 설정 */
+}
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
@@ -2026,10 +2035,10 @@ button.PenSizeFrame:nth-last-child {
 
 .VideoViewer .Video .video-canvas {
     position: absolute;
-    top: 50%;
+    /* top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
+    transform: translate(-50%, -50%); */
+    z-index: 1;
 }
 
 .VideoViewer .Video video {
@@ -2055,11 +2064,11 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .video-canvas {
+/* .VideoViewer .video-canvas {
     position: absolute;
     left: 0;
     top: 0;
-}
+} */
 
 .VideoViewerContainer .BottomFrame {
     position: absolute;
@@ -3843,4 +3852,8 @@ height: 28px;
 .AudioIcon {
     width: 12px;
     height: 12px;
+}
+
+.PointerViewer{
+    z-index: 1;
 }

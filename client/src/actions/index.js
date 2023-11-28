@@ -1977,12 +1977,13 @@ export const setSpaceContentControlPage = (contentID, page) => ({
     },
 });
 
-export const setSpaceContentControlPan = (contentID, pan, syncRatio) => ({
+export const setSpaceContentControlPan = (contentID, pan, syncRatio, currentPage) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_PAN,
     payload: {
         id: contentID,
         pan: pan,
         sync_ratio: syncRatio,
+        current_page: currentPage
     },
 });
 
@@ -1992,6 +1993,11 @@ export const setSpaceContentControlZoom = (contentID, zoom) => ({
         id: contentID,
         zoom: zoom,
     },
+});
+
+export const updateSpaceContentPointer = data => ({
+    type: types.UPDATE_CONTENT_POINTER,
+    payload: data,
 });
 
 export const updateSpaceContentMarkup = markup => ({

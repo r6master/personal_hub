@@ -110,6 +110,7 @@ export const BROADCAST = 'BROADCAST';
 export const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
 
 export const MARKUP_ADD = 'markup_add';
+export const POINTER = 'pointer';
 export const MARKUP_UPDATE = 'markup_update';
 export const MARKUP_LINE = 'markup_line';
 export const MARKUP_TEXT = 'markup_text';

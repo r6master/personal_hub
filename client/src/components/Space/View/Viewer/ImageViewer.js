@@ -11,6 +11,7 @@ import {
     notifyClearMarkups,
     notifyUpdateNavigation,
     notifyOpenContent,
+    notifyPointer
 } from '../../socket';
 import {
     addContentMarkUps,
@@ -49,6 +50,9 @@ import {
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import PointerViewer from './PointerViewer';
+import { debounce ,throttle } from 'lodash';
+
 
 const ImageViewer = props => {
     const {
@@ -63,23 +67,26 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         isChat,
-        targetWindow
+        targetWindow,
+        pointers
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
-    const activeContentId = useSelector(state=> state.space.active_content)
+    // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const currentUser = useSelector(state => state.current_user);
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
     const originImage = React.useRef();
+    const isActivatedRef = React.useRef();
 
     const isScroll = React.useRef(true);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -101,7 +108,81 @@ const ImageViewer = props => {
     const coordSyncRatio = React.useRef({});
     const [zoomDisplay, setZoomDisplay] = React.useState(0);
 
+    const [pointerPositions, setPointerPositions] = React.useState({});
+
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
+
+    const debouncedCanvasTranslate = debounce(()=> {
+     
+        updateLayout();
+    },300)
+    const throttledHandlePointer = throttle((e)=>{
+  
+        handlePointer(e)
+    },300)
+
+    React.useEffect(()=> {
+        isActivatedRef.current = isActivated
+        if(isActivated){
+              updateLayout();
+        }
+    },[isActivated])
+
+    const updateLayout = () => {
+        try {
+            if(!isActivatedRef.current)return
+            console.log(`content resize: ${content.info.title}`);
+            let canvasDOM = document.getElementById('image-' + content.info.id);
+            let screenSize;
+            // if (imageRef.current.clientWidth && imageRef.current.clientHeight) {
+
+
+            const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+            if (windowIndex < 0) return;
+
+            const renderingViewer = document.querySelector(`.RenderingViewer`);
+            const widthAdjustment = windowIndex === 0 ? 0 : 30;
+            // const windowRatio = windowIndex === -1 ? 1 : windowInfo.ratio[windowIndex] 
+            screenSize = {
+                width:
+                    renderingViewer.clientWidth * windowInfo.ratio[windowIndex]  - widthAdjustment,
+                height: renderingViewer.clientHeight - 44,
+            };
+
+            const width = originImage.current.width * localZoom.current;
+            const height = originImage.current.height * localZoom.current;
+            const renderingSize = { height, width };
+
+            const scrollDiv = document.getElementById(`scroll-${content.info.id}`)
+
+            scrollDiv.style.width = width + 'px';
+            scrollDiv.style.height = height + 'px';
+            let transform = '';
+            if (screenSize.width <= renderingSize.width) {
+                scrollDiv.style.left = '0px';
+            } else {
+                scrollDiv.style.left = '50%';
+                scrollDiv.style.marginLeft = `-${scrollDiv.clientWidth/2}px`
+                // transform += 'translateX(-50%) ';
+            }
+            if (screenSize.height <= renderingSize.height) {
+                scrollDiv.style.top = '0px';
+            } else {
+                scrollDiv.style.top = '50%';
+                scrollDiv.style.marginTop = `-${scrollDiv.clientHeight/2}px`
+                // transform += 'translateY(-50%)';
+            }
+
+            scrollDiv.style.transform = transform;
+
+            //update fabric size and translate
+            updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
+
+        } catch (error) {
+            console.log(error.message);
+        }
+    };
+
 
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
@@ -112,6 +193,14 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, [content?.info.id]);
+
+    React.useEffect(() => {
+       window.addEventListener('resize',debouncedCanvasTranslate)
+
+       return()=> {
+        window.removeEventListener('resize',debouncedCanvasTranslate)
+       }
+    }, []);
 
     React.useEffect(() => {
         isEventControl.current = isControl;
@@ -278,6 +367,12 @@ const ImageViewer = props => {
         setToolEvent(toolbar, fabricObject.current);
     }, [toolbar]);
 
+    React.useEffect(() => {
+        if (!fabricObject.current || !originImage.current) return;
+
+        drawPointer(pointers);
+    }, [pointers]);
+
     //markup 변경이 일어났을때
     React.useEffect(() => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
@@ -416,6 +511,10 @@ const ImageViewer = props => {
                     image.set('erasable', false);
                     image.set('temporary', false);
 
+                    //element에 original size dataset 추가 
+                    div.dataset.originalWidth = image.width;
+                    div.dataset.originalHeight = image.height;
+
                     //calcuate zoom ratio
                     let screenSize;
                     if (imageRef.current?.clientWidth && imageRef.current?.clientHeight) {
@@ -464,8 +563,10 @@ const ImageViewer = props => {
                     canvas.setHeight(renderinsSize.height);
                     canvas.add(image);
 
+                    // 순서대로 캔바스의 위치, 사이즈, 스크롤div의 레이아웃 조정
                     updateCanvasTranslate(div, renderinsSize, screenSize, null, true);
                     updateFabricSize(fabricObject.current, renderinsSize, localZoom.current);
+                    updateLayout()
 
                     canvas.on('object:added', handleAddedObject);
                     canvas.on('object:removed', handleRemoveObject);
@@ -546,6 +647,10 @@ const ImageViewer = props => {
 
             document.getElementById(`scroll-${content.info.id}`).style.zIndex =
                 tool.type === types.HAND_TOOL ? 2 : 0;
+
+            //포인터
+            fCanvas.on('mouse:move', throttledHandlePointer);
+            // fCanvas.on('mouse:move', handlePointer);
 
             if (tool.type === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -895,6 +1000,31 @@ const ImageViewer = props => {
         return result;
     };
 
+    const drawPointer = (pointers) => {
+        // 커서 렌더링 로직
+        for(let i=0; i<Object.keys(pointers).length; i++) {
+            const userID = Object.keys(pointers)[i];
+            const pointer = pointers[userID];
+
+            //포인터 위치 변동 감지
+            if(!pointerPositions[userID]) {
+                //신규 포인터 드로잉
+
+                //포인터 위치 저장
+                setPointerPositions({[userID]: pointers});
+            } else {
+                const oldPosition = JSON.stringify(pointerPositions[userID].coordinates);
+                const newPosition = JSON.stringify(pointer.coordinates);
+                if(oldPosition !== newPosition) {
+                    // 위치변동 -> 포인터 이동
+                }
+            }
+        }
+
+        // 커서를 렌더링하려면 캔버스를 다시 렌더링
+        fabricObject.current.renderAll();
+    }
+
     /**laser fade out 기능 개발중*/
     const drawLaserStart = (x, y) => {
         lastPoint.current = [];
@@ -983,13 +1113,32 @@ const ImageViewer = props => {
         startLaserBufferSender(content.info.id, types.POINTING_TOOL);
     };
 
+    const handlePointer = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        if(!isActivatedRef.current)return
+        const x = event.absolutePointer.x / originImage.current.width;
+        const y = event.absolutePointer.y / originImage.current.height;
+        const space_content_id = content.info.id;
+
+        const pointerInfo = {
+            user_id: currentUser.data.id,
+            first_name: currentUser.data.first_name,
+            last_name: currentUser.data.last_name,
+            color: '#0000FF',
+            coordinates: [x, y]
+        }
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer:pointerInfo});
+    };
+
     const handleLaser = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!isDrag) return;
 
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
-
+        
         renderingManager({ data: [x, y] });
 
         setLaserBufferData([x, y]);
@@ -1301,8 +1450,9 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
-        if (targetZoom == localZoom.current) return;
+        if (targetZoom === localZoom.current) return;
         if(targetZoom > 4)targetZoom = 4
+        if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;
@@ -1431,24 +1581,25 @@ const ImageViewer = props => {
             const width = originImage.current.width * localZoom.current;
             const height = originImage.current.height * localZoom.current;
             const renderingSize = { height, width };
+            const scrollDiv =document.getElementById(`scroll-${content.info.id}`)
 
-            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
-            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
+            scrollDiv.style.width = width + 'px';
+            scrollDiv.style.height = height + 'px';
             let transform = '';
             if (screenSize.width <= renderingSize.width) {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+                scrollDiv.style.left = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
-                transform += 'translateX(-50%) ';
+                scrollDiv.style.left = '50%';
+                scrollDiv.style.marginLeft = `-${scrollDiv.clientWidth/2}px`
             }
             if (screenSize.height <= renderingSize.height) {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
+                scrollDiv.style.top = '0px';
             } else {
-                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
-                transform += 'translateY(-50%)';
+                scrollDiv.style.top = '50%';
+                scrollDiv.style.marginTop = `-${scrollDiv.clientHeight/2}px`
             }
 
-            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
+            scrollDiv.style.transform = transform;
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
@@ -1625,8 +1776,12 @@ const ImageViewer = props => {
                                     />
                                 </div>
                             )}
+                                       {/* <div id='my-pointer' className='PointerViewer' style={{ pointerEvents: 'none' }}>
+                    <PointerViewer viewerElement={imageRef.current} contentId={content.info.id}/>
+                </div> */}
                     </div>
                     {isLoading && <PageLoading />}
+         
                 </>
             )}
         </>

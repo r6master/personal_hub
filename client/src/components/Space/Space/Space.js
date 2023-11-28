@@ -32,7 +32,8 @@ import {
     setSpaceActivatedContent,
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
-    setAgoraConnectionStatus
+    setAgoraConnectionStatus,
+    setVideoSource
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -338,6 +339,7 @@ const Space = props => {
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
+       
         }
     };
 
@@ -372,6 +374,7 @@ const Space = props => {
             result.push(
                 <SideToolButton
                     key={`${content.info.id}-follow_icon`}
+                    title="Follow"
                     onClick={() => {
                         dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
                     }}
@@ -395,6 +398,7 @@ const Space = props => {
             result.push(
                 <SideToolButton
                     key={`${content.info.id}-chapter_icon`}
+                    title="Video Chapter"
                     onClick={e => {
                         handleChapterFrameOpen();
                         e.stopPropagation();

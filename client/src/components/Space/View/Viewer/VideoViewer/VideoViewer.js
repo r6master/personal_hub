@@ -8,35 +8,19 @@ import NextIcon from '../../../../Common/Icon/Next';
 import ChapterViewer from './ChapterViewer';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import { fabric } from 'fabric';
-import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../../Common/ETC/PageLoading';
 import FailedOpenContent from '../../../../Common/ETC/FailedOpenContent';
 import PauseIcon from '../../../../Common/Icon/Pause';
-import {
-    coordinateToPathRatio,
-    pathToCoordinateRatio,
-    colorCodeToColor,
-    colorTypeToColor,
-} from '../../../../../utils/convertDrawValue';
-import {
-    notifyAddMarkup,
-    notifyRemoveMarkup,
-    notifyClearMarkups,
-    notifyUpdateNavigation,
-    notifyOpenContent,
-} from '../../../socket';
-import {
-    addContentMarkUps,
-    resetContentMarkUps,
-    removeContentMarkUps,
-    updateSpaceTempNote,
-    setSpaceContentControlTimeline,
-} from '../../../../../actions';
+
+import { notifyUpdateNavigation, notifyOpenContent, notifyPointer } from '../../../socket';
+import { updateSpaceTempNote, setSpaceContentControlTimeline } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import Replay10Button from '../../../../Common/Button/Replay10';
 import Forward10Button from '../../../../Common/Button/Forward10';
 import { captureUploader } from '../../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../../utils/getWindowInfo';
+import { updateCanvasTranslate, updateFabricSize } from '../../../../../utils/coord_sync';
+import { debounce } from 'lodash';
 
 const VideoViewer = props => {
     const {
@@ -55,8 +39,7 @@ const VideoViewer = props => {
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
-    const toolbar = useSelector(state => state.space.toolbar);
-    const contentMarkups = useSelector(state => state.content_markups);
+    const currentUser = useSelector(state => state.current_user);
     const space = useSelector(state => state.space.info);
     const activeContent = useSelector(state => state.space.active_content);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -69,21 +52,26 @@ const VideoViewer = props => {
     const [isLoading, setIsLoading] = React.useState(false);
     const [isFailed, setIsFailed] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
-    const [screen, setScreen] = React.useState({
-        width: 0,
-        height: 0,
-    });
+
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
     const [isZeroChapterDisplay, setIsZeroChapterDisplay] = React.useState(false);
     const localControl = React.useRef(0);
+    const videoSize = React.useRef(null);
+    const videoCanvasRef = React.useRef(null);
 
     React.useEffect(() => {
         setTimeLine({
             currentTime: 0,
-            totalTime: null
+            totalTime: null,
         });
     }, []);
+
+    React.useEffect(() => {
+        if (videoSize.current?.width) {
+            initFabric();
+        }
+    }, [content?.info.id, videoSize.current?.width]);
 
     React.useEffect(() => {
         if (activeChapter === null && content.sub_contents)
@@ -103,14 +91,26 @@ const VideoViewer = props => {
     };
 
     const handleResize = () => {
-        setScreen({
-            width:
-                document.getElementById('video-' + content.info.id) &&
-                document.getElementById('video-' + content.info.id).clientWidth,
-            height:
-                document.getElementById('video-' + content.info.id) &&
-                document.getElementById('video-' + content.info.id).clientHeight,
-        });
+        let screenSize;
+        if(!ref.current?.videoWidth || !ref.current?.videoHeight)return
+        const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
+
+        const renderingSize = {
+            width: ref.current.videoWidth * ratio,
+            height: ref.current.videoHeight * ratio,
+        };
+
+        const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
+        if (windowIndex < 0) return;
+        const renderingViewer = document.querySelector(`.RenderingViewer`);
+        const widthAdjustment = windowIndex === 0 ? 0 : 30;
+        screenSize = {
+            width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
+            height: renderingViewer.clientHeight - 44,
+        };
+
+        updateFabricSize(fabricObject.current, renderingSize, ratio);
+        updateCanvasTranslate(videoCanvasRef.current, renderingSize, screenSize, null, true);
     };
 
     const handleAddSource = () => {
@@ -125,7 +125,7 @@ const VideoViewer = props => {
         source.addEventListener('error', () => {
             console.log('video open error');
             setIsFailed(true);
-        })
+        });
 
         element.appendChild(source);
         element.load();
@@ -177,17 +177,31 @@ const VideoViewer = props => {
     }, [windowInfo.contents]);
 
     React.useEffect(() => {
-        if(!isActivated) {
+        debouncedHandleResize();
+    }, [windowInfo.ratio]);
+
+    React.useEffect(() => {
+        if (!isActivated) {
             //재생중인 영상 멈춤
-            if(isPlay) {
+            if (isPlay) {
                 setIsPlay(false);
             }
         }
-    }, [isActivated]);
+
+        if (isControl && isActivated && fabricObject.current) {
+            fabricObject.current.on('mouse:move', handlePointer);
+        }
+
+        return()=> {
+            if(fabricObject.current){
+                fabricObject.current.off('mouse:move')
+            }
+        }
+    }, [isActivated, fabricObject.current, isControl]);
 
     // initialize
     React.useEffect(() => {
-        if(isFailed) return;
+        if (isFailed) return;
 
         handleSourceManagement();
 
@@ -195,10 +209,10 @@ const VideoViewer = props => {
         if (!isControl) return;
         if (activeContent !== content.info.id) {
             setIsControlIcon(false);
-            if (document.getElementById('video-' + content.info.id)) {
-                fabricObject.current = null;
-                document.getElementById('video-' + content.info.id).remove();
-            }
+            // if (document.getElementById('video-' + content.info.id)) {
+            //     fabricObject.current = null;
+            //     document.getElementById('video-' + content.info.id).remove();
+            // }
             const element = document.getElementById('VideoViewer_' + content.info.id);
             let isPlaying =
                 element.currentTime > 0 &&
@@ -215,37 +229,15 @@ const VideoViewer = props => {
         }
     }, [activeContent]);
 
-    //markup 변경이 일어났을때
-    React.useEffect(() => {
-        if (isControl || !fabricObject.current) return;
-        fabricObject.current.off('object:added');
-        fabricObject.current.off('object:removed');
-        if (content.markups.length === 0) {
-            cleanObject();
-        } else {
-            const markups = fabricObject.current
-                .getObjects()
-                .filter(element => element.temporary === true);
-
-            for (let markup of markups) {
-                let data = content.markups.find(element => element.id === markup.id);
-                if (!data) {
-                    removeObject(markup.id);
-                }
-            }
-
-            for (let markup of content.markups) {
-                addObject(fabricObject.current, markup);
-            }
-        }
-        fabricObject.current.on('object:added', handleAddedObject);
-        fabricObject.current.on('object:removed', handleRemoveObject);
-    }, [content.markups]);
+    const debouncedHandleResize = debounce(() => {
+        console.log('debounced');
+        handleResize();
+    }, 300);
 
     React.useEffect(() => {
-        window.addEventListener('resize', handleResize);
+        window.addEventListener('resize', debouncedHandleResize);
         return () => {
-            window.removeEventListener('resize', handleResize);
+            window.removeEventListener('resize', debouncedHandleResize);
         };
     }, [ref.current]);
 
@@ -264,11 +256,6 @@ const VideoViewer = props => {
         if (!isPlay) {
             const videoEl = document.getElementById('VideoViewer_' + content.info.id);
             videoEl.pause();
-        } else {
-            if (document.getElementById('video-' + content.info.id)) {
-                document.getElementById('video-' + content.info.id).remove();
-                handleReset();
-            }
         }
     }, [isPlay]);
 
@@ -294,234 +281,36 @@ const VideoViewer = props => {
                     blob,
                 };
 
-                    try {
-                        if (isQuickCapture) {
-                            const result = await captureUploader(info, file, {
-                                data: notificationStatus,
-                                set: setNotificationStatus,
-                            });
-                            if (result.success) {
-                                notifyOpenContent(windowInfo.active_window, result.contentId);
-                                setIsQuickCapture(false);
-                            }
+                try {
+                    if (isQuickCapture) {
+                        const result = await captureUploader(info, file, {
+                            data: notificationStatus,
+                            set: setNotificationStatus,
+                        });
+                        if (result.success) {
+                            notifyOpenContent(windowInfo.active_window, result.contentId);
+                            setIsQuickCapture(false);
                         }
-
-                        if (isNoteCapture) {
-                            dispatch(
-                                updateSpaceTempNote({
-                                    contentId: content.info.id,
-                                    // imageContentId: result.imageContentId,
-                                    // file: blob,
-                                    file: blob,
-                                }),
-                            );
-                        }
-                    } catch (error) {
-                        let content = '';
-                        if (isQuickCapture) content = 'Quick Capture';
-                        if (isNoteCapture) content = 'Note';
                     }
+
+                    if (isNoteCapture) {
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.info.id,
+                                // imageContentId: result.imageContentId,
+                                // file: blob,
+                                file: blob,
+                            }),
+                        );
+                    }
+                } catch (error) {
+                    let content = '';
+                    if (isQuickCapture) content = 'Quick Capture';
+                    if (isNoteCapture) content = 'Note';
+                }
             });
         }
     }, [isQuickCapture, isNoteCapture]);
-
-    //toolbar option이 변경되었을때 tool option 설정
-    const setToolEventHandler = (tool, fCanvas) => {
-        try {
-            eventOff(fCanvas);
-            fCanvas.on('object:added', handleAddedObject);
-            fCanvas.on('object:removed', handleRemoveObject);
-
-            if (tool.type === types.PEN_TOOL) {
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
-                let brush = fCanvas.freeDrawingBrush;
-                brush.color = tool.option.color.colorCode;
-                brush.width = tool.option.weight * 4 + 5;
-            }
-
-            if (tool.type === types.HIGHLIGHT_TOOL) {
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
-                let brush = fCanvas.freeDrawingBrush;
-                brush.color = tool.option.color.colorACode;
-                brush.width = tool.option.weight * 4 + 15;
-            }
-
-            if (tool.type === types.ERASER_TOOL) {
-                fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
-                fCanvas.freeDrawingBrush.width = 5;
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush.globalCompositeOperation = 'destination-out';
-                fCanvas.on('erasing:end', ({ targets, drawables }) => {
-                    let removeMarkupIds = [];
-                    for (const obj of targets) {
-                        fCanvas.remove(obj);
-                        removeMarkupIds.push(obj.id);
-                    }
-                    dispatch(removeContentMarkUps(removeMarkupIds));
-                });
-            }
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-        }
-    };
-
-    const eventOff = () => {
-        fabricObject.current.defaultCursor = 'default';
-        fabricObject.current.off('mouse:up');
-        fabricObject.current.off('mouse:down');
-        fabricObject.current.off('mouse:move');
-        fabricObject.current.off('erasing:end');
-        fabricObject.current.off('object:added');
-        fabricObject.current.off('object:removed');
-        fabricObject.current.requestRenderAll();
-        fabricObject.current.isDrawingMode = false;
-        fabricObject.current.selection = false;
-        fabricObject.current.getObjects().forEach(function (o) {
-            o.set({
-                defaultCursor: 'default',
-                selectable: false,
-            });
-        });
-    };
-
-    //object 등록 event
-    const handleAddedObject = e => {
-        e.target.set({
-            id: uuid_v4(),
-            type: toolbar.type,
-            selectable: false,
-            selectionLineWidth: 3,
-            defaultCursor: 'default',
-            absolutePositioned: true,
-        });
-
-        fabricObject.current.renderAll();
-
-        let markup_data = eventConvertData(e);
-        notifyAddMarkup(markup_data);
-        dispatch(addContentMarkUps(markup_data));
-    };
-
-    const eventConvertData = e => {
-        let result = null;
-        if (e.target.type === types.PEN_TOOL) {
-            result = {
-                space_content_id: content.info.id,
-                id: e.target.id,
-                type: toolbar.type,
-                attribute: {
-                    weight: (e.target.strokeWidth - 5) / 4,
-                    color: colorCodeToColor(e.target.stroke).type,
-                },
-                data: {
-                    points: pathToCoordinateRatio(
-                        e.target.path,
-                        fabricObject.current.getWidth(),
-                        fabricObject.current.getHeight(),
-                    ),
-                },
-            };
-        }
-        if (e.target.type === types.HIGHLIGHT_TOOL) {
-            result = {
-                space_content_id: content.info.id,
-                id: e.target.id,
-                type: toolbar.type,
-                attribute: {
-                    weight: (e.target.strokeWidth - 15) / 4,
-                    color: colorCodeToColor(e.target.stroke).type,
-                },
-                data: {
-                    points: pathToCoordinateRatio(
-                        e.target.path,
-                        fabricObject.current.getWidth(),
-                        fabricObject.current.getHeight(),
-                    ),
-                },
-            };
-        }
-        return result;
-    };
-    /** remote object control */
-
-    const addObject = (canvas, markup) => {
-        let object = null;
-        canvas.getObjects().forEach(function (o) {
-            if (o.id === markup.id) {
-                canvas.remove(o);
-            }
-        });
-
-        if (object === null) {
-            if (markup.type === types.PEN_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        canvas.getWidth(),
-                        canvas.getHeight(),
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.type,
-                        strokeWidth: markup.attribute.weight * 4 + 5,
-                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                    },
-                );
-            }
-
-            if (markup.type === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        canvas.getWidth(),
-                        canvas.getHeight(),
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.type,
-                        strokeWidth: markup.attribute.weight * 4 + 15,
-                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                    },
-                );
-            }
-
-            canvas.add(object);
-        }
-
-        object.setCoords();
-
-        object.set({
-            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        object.set({
-            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        canvas.renderAll();
-    };
-
-    const removeObject = id => {
-        fabricObject.current.getObjects().forEach(function (o) {
-            if (o.id === id) {
-                fabricObject.current.remove(o);
-                fabricObject.current.renderAll();
-            }
-        });
-    };
-    /** remote object control */
 
     const getRatio = (width, height) => {
         let ratio = 1;
@@ -557,9 +346,21 @@ const VideoViewer = props => {
         videoViewerRef.current.appendChild(div);
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'video-' + content.info.id + '-canvas';
+
+        // 영상 중앙정렬을 위한 코드
+        div.style.left = '50%';
+        div.style.marginLeft = `-${(ref.current.videoWidth * ratio) / 2}px`;
+
         div.appendChild(originCanvas);
-        div.onclick = e => {
-            e.stopPropagation();
+        // div.onclick = e => {
+        //     e.stopPropagation();
+        // };
+
+        videoCanvasRef.current = div;
+
+        const renderingSize = {
+            width: ref.current.videoWidth * ratio,
+            height: ref.current.videoHeight * ratio,
         };
 
         const canvas = new fabric.Canvas(originCanvas.id, {
@@ -570,41 +371,16 @@ const VideoViewer = props => {
         canvas.enableRetinaScaling = false;
         fabricObject.current = canvas;
 
-        if (isControl) {
-            canvas.on('object:added', handleAddedObject);
-            canvas.on('object:removed', handleRemoveObject);
-            canvas.renderAll();
-            setToolEventHandler(
-                {
-                    type: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_BLUE,
-                    },
-                },
-                canvas,
-            );
-        }
-
-        syncMarkups(canvas);
-    };
-
-    const syncMarkups = canvas => {
-        canvas.off('object:added');
-        canvas.off('object:removed');
-        dispatch(resetContentMarkUps());
-        if (content.markups && content.markups.length !== 0) {
-            for (let element of content.markups) {
-                dispatch(addContentMarkUps(element));
-                addObject(canvas, element);
-            }
-        }
-        dispatch(ActionCreators.clearHistory());
-        canvas.on('object:added', handleAddedObject);
-        canvas.on('object:removed', handleRemoveObject);
+        updateFabricSize(fabricObject.current, renderingSize, ratio);
     };
 
     const initVideo = () => {
+        if (ref.current.videoHeight !== 0) {
+            videoSize.current = {
+                height: ref.current.videoHeight,
+                width: ref.current.videoWidth,
+            };
+        }
         const element = document.getElementById('VideoViewer_' + content.info.id);
 
         if (element) {
@@ -619,86 +395,6 @@ const VideoViewer = props => {
             });
         }
     };
-
-    /** undo, redo, clean */
-    const cleanObject = () => {
-        try {
-            fabricObject.current.getObjects().forEach(function (o) {
-                if (o.temporary === false) return;
-                fabricObject.current.remove(o);
-            });
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-        }
-    };
-
-    const objectCompareProcess = (sourceArray, targetArray) => {
-        fabricObject.current.off('object:added');
-        fabricObject.current.off('object:removed');
-        fabricObject.current.discardActiveObject();
-        if (
-            (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
-            sourceArray.length < targetArray.length
-        ) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                notifyAddMarkup(element);
-                addObject(fabricObject.current, element);
-            }
-        } else if (sourceArray.length > targetArray.length) {
-            const removeArray = sourceArray.filter(x => !targetArray.includes(x));
-            for (let element of removeArray) {
-                notifyRemoveMarkup({
-                    ...element,
-                    type: types.ERASER_TOOL,
-                });
-                removeObject(element.id);
-            }
-        } else if (sourceArray.length === targetArray.length) {
-            for (let element of targetArray) {
-                let event = types.MARKUP_LINE;
-                if (element.type === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                notifyAddMarkup(element);
-                addObject(fabricObject.current, element);
-            }
-        }
-        fabricObject.current.on('object:added', handleAddedObject);
-        fabricObject.current.on('object:removed', handleRemoveObject);
-        fabricObject.current.renderAll();
-    };
-
-    const handleUndo = () => {
-        dispatch(ActionCreators.undo());
-        const PresentMarkups = contentMarkups.present.content_markups;
-        const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
-        objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
-        fabricObject.current.discardActiveObject();
-    };
-
-    const handleRedo = () => {
-        dispatch(ActionCreators.redo());
-        const PresentMarkups = contentMarkups.present.content_markups;
-        const FutureMarkups = contentMarkups.future[0].content_markups;
-        objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
-        fabricObject.current.discardActiveObject();
-    };
-
-    const handleReset = () => {
-        cleanObject();
-        notifyClearMarkups({
-            space_content_id: content.info.id,
-            id: null,
-            type: types.CLEAN_TOOL,
-            attribute: null,
-            data: null,
-        });
-        dispatch(resetContentMarkUps());
-        dispatch(ActionCreators.clearHistory());
-    };
-    /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
         if (!chapters) return;
@@ -756,18 +452,6 @@ const VideoViewer = props => {
                 currentTime: element.currentTime,
             });
         }
-    };
-
-    const handleRemoveObject = e => {
-        let markup_data = null;
-        markup_data = {
-            space_content_id: content.info.id,
-            id: e.target.id,
-            type: types.ERASER_TOOL,
-            attribute: null,
-            data: null,
-        };
-        notifyRemoveMarkup(markup_data);
     };
 
     const handleVideoPlay = isPlay => {
@@ -908,179 +592,209 @@ const VideoViewer = props => {
         observedVideoElement.currentTime = changeTime;
     };
 
+    const handlePointer = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
+        if (!ref.current?.videoWidth || !ref.current?.videoHeight) return;
+
+        const x = event.absolutePointer.x / ref.current?.videoWidth;
+        const y = event.absolutePointer.y / ref.current?.videoHeight;
+        const space_content_id = content.info.id;
+
+        const pointerInfo = {
+            user_id: currentUser.data.id,
+            first_name: currentUser.data.first_name,
+            last_name: currentUser.data.last_name,
+            color: '#0000FF',
+            coordinates: [x, y],
+        };
+
+        //포인터 위치 전송
+        notifyPointer({ space_content_id, pointer: pointerInfo });
+    };
+
     return (
-        <div className="VideoViewerContainer">
-            {isFailed ? (<FailedOpenContent />) : (
-            <div
-                className="VideoViewerContainer"
-                onMouseEnter={() => setIsTimeDisplay(true)}
-                onMouseLeave={() => setIsTimeDisplay(false)}
-            >
-                {ref &&
-                    ref.current &&
-                    isChapterOpen &&
-                    content &&
-                    content.sub_contents &&
-                    activeContent == content.info.id && (
-                        <ChapterViewer
-                            chapterInfo={content?.sub_contents}
-                            isControl={isControl}
-                            onChangeTime={handleChangeTime}
-                            onClose={onClickChapterButton}
-                            time={ref.current.currentTime.toFixed(5)}
-                            total={timeLine.totalTime}
-                            handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
-                            isChapterOpen={isChapterOpen}
-                            setActiveChapter={setActiveChapter}
-                            activeChapter={activeChapter}
-                        />
-                    )}
-                <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
-                    <div className="VideoViewer">
-                        <div
-                            className="Video"
-                            ref={videoViewerRef}
-                            onClick={e => {
-                                handleVideoPlay(!isPlay);
-                            }}
-                        >
-                            {!isQuickCapture && isControl && isPlay && isControlIcon && (
-                                <button
-                                    className="VideoControlButton Play"
-                                    onClick={e => {
-                                        handleVideoPlay(false);
-                                        e.stopPropagation();
-                                    }}
-                                >
-                                    <Play size={50} color="#FFFFFF" />
-                                </button>
-                            )}
-                            {!isQuickCapture && isControl && !isPlay && isControlIcon && (
-                                <button
-                                    className="VideoControlButton Pause"
-                                    onClick={e => {
-                                        handleVideoPlay(true);
-                                        e.stopPropagation();
-                                    }}
-                                >
-                                    <PauseIcon size={50} color="#FFFFFF" />
-                                </button>
-                            )}
-                            <video
-                                id={'VideoViewer_' + content.info.id}
-                                crossOrigin="anonymous"
-                                ref={ref}
-                                onTimeUpdate={addTimeUpdate}
-                                onLoadedData={initVideo}
-                                onEnded={handleEnded}
-                                onPause={sendControlDataOnPause}
-                                playsInline
-                            ></video>
-                        </div>
-                        {isTimeDisplay === true || !isPlay ? (
-                            <div className="ButtonText3 TimeLine">
-                                {timeLine.currentTime === 0 ? (
-                                    <div className="current">00:00</div>
-                                ) : (
-                                    <div className="current">
-                                        {handleTimeToIsoString(timeLine.currentTime)}
-                                    </div>
-                                )}
-                                <div>/</div>
-                                {timeLine.totalTime ? (
-                                    <div className="duration">
-                                        {handleTimeToIsoString(timeLine.totalTime)}
-                                    </div>
-                                ) : <div className="duration">Calculating</div>}
-                            </div>
-                        ) : null}
-                        {isTimeDisplay === true || !isPlay ? (
-                            <VideoSiderBar
+        // <div className="VideoViewerContainer">
+        <>
+            {isFailed ? (
+                <FailedOpenContent />
+            ) : (
+                <div
+                    className="VideoViewerContainer"
+                    id={`videoViewer_${content.info.id}`}
+                    onMouseEnter={() => setIsTimeDisplay(true)}
+                    onMouseLeave={() => setIsTimeDisplay(false)}
+                >
+                    {ref &&
+                        ref.current &&
+                        isChapterOpen &&
+                        content &&
+                        content.sub_contents &&
+                        activeContent == content.info.id && (
+                            <ChapterViewer
+                                chapterInfo={content?.sub_contents}
                                 isControl={isControl}
-                                isThumb={true}
-                                onPlayChange={handlePlayChange}
-                                value={videoSidebarValue()}
-                                onClick={e => {
-                                    e.stopPropagation();
-                                }}
+                                onChangeTime={handleChangeTime}
+                                onClose={onClickChapterButton}
+                                time={ref.current.currentTime.toFixed(5)}
+                                total={timeLine.totalTime}
+                                handleVideoChapterNotificationOpen={
+                                    handleVideoChapterNotificationOpen
+                                }
+                                isChapterOpen={isChapterOpen}
+                                setActiveChapter={setActiveChapter}
+                                activeChapter={activeChapter}
                             />
-                        ) : null}
-                    </div>
-                    <div className="BottomFrame">
-                        {content.sub_contents && content.sub_contents.length > 0 && (
-                            <>
-                                {isControl === true && (
+                        )}
+                    <div className="VideoViewerBox" id={'VideoViewerBox_' + content.info.id}>
+                        <div className="VideoViewer">
+                            <div
+                                className="Video"
+                                ref={videoViewerRef}
+                                onClick={e => {
+                                    handleVideoPlay(!isPlay);
+                                }}
+                            >
+                                {!isQuickCapture && isControl && isPlay && isControlIcon && (
                                     <button
-                                        className="Button"
+                                        className="VideoControlButton Play"
                                         onClick={e => {
-                                            handlePreviousChapter();
-                                            e.stopPropagation();
+                                            handleVideoPlay(false);
+                                            // e.stopPropagation();
                                         }}
-                                        disabled={
-                                            (activeChapter &&
-                                                activeChapter.id === content.sub_contents[0]?.id) ||
-                                            isZeroChapterDisplay
-                                        }
                                     >
-                                        <PreviousIcon size={32} color="#FFFFFF" />
-                                        <label className="ButtonText3">Previous</label>
+                                        <Play size={50} color="#FFFFFF" />
                                     </button>
                                 )}
-                            </>
-                        )}
-                        {isControl === true && (
-                            <Replay10Button
-                                size={32}
-                                iconColor="#FFFFFF"
-                                onClick={e => {
-                                    handleFastBackward();
-                                    e.stopPropagation();
-                                }}
-                            />
-                        )}
-                        {content.sub_contents && content.sub_contents.length > 0 && (
-                            <label className="Body1 ChapterTitle">
-                                {activeChapter && activeChapter.title}
-                            </label>
-                        )}
-                        {isControl === true && (
-                            <Forward10Button
-                                size={32}
-                                iconColor="#FFFFFF"
-                                onClick={e => {
-                                    handleFastForward();
-                                    e.stopPropagation();
-                                }}
-                            />
-                        )}
-                        {content.sub_contents && content.sub_contents.length > 0 && (
-                            <>
-                                {isControl === true && (
+                                {!isQuickCapture && isControl && !isPlay && isControlIcon && (
                                     <button
-                                        className="Button"
+                                        className="VideoControlButton Pause"
                                         onClick={e => {
-                                            handleNextChapter();
-                                            e.stopPropagation();
+                                            handleVideoPlay(true);
+                                            // e.stopPropagation();
                                         }}
-                                        disabled={
-                                            activeChapter &&
-                                            activeChapter.id ===
-                                                content.sub_contents[content.sub_contents.length - 1]
-                                                    ?.id
-                                        }
                                     >
-                                        <NextIcon size={32} color="#FFFFFF" />
-                                        <label className="ButtonText3">Next</label>
+                                        <PauseIcon size={50} color="#FFFFFF" />
                                     </button>
                                 )}
-                            </>
-                        )}
+                                <video
+                                    id={'VideoViewer_' + content.info.id}
+                                    crossOrigin="anonymous"
+                                    ref={ref}
+                                    onTimeUpdate={addTimeUpdate}
+                                    onLoadedData={initVideo}
+                                    onEnded={handleEnded}
+                                    onPause={sendControlDataOnPause}
+                                    playsInline
+                                ></video>
+                            </div>
+                            {isTimeDisplay === true || !isPlay ? (
+                                <div className="ButtonText3 TimeLine">
+                                    {timeLine.currentTime === 0 ? (
+                                        <div className="current">00:00</div>
+                                    ) : (
+                                        <div className="current">
+                                            {handleTimeToIsoString(timeLine.currentTime)}
+                                        </div>
+                                    )}
+                                    <div>/</div>
+                                    {timeLine.totalTime ? (
+                                        <div className="duration">
+                                            {handleTimeToIsoString(timeLine.totalTime)}
+                                        </div>
+                                    ) : (
+                                        <div className="duration">Calculating</div>
+                                    )}
+                                </div>
+                            ) : null}
+                            {isTimeDisplay === true || !isPlay ? (
+                                <VideoSiderBar
+                                    isControl={isControl}
+                                    isThumb={true}
+                                    onPlayChange={handlePlayChange}
+                                    value={videoSidebarValue()}
+                                    onClick={e => {
+                                        e.stopPropagation();
+                                    }}
+                                />
+                            ) : null}
+                        </div>
+                        <div className="BottomFrame">
+                            {content.sub_contents && content.sub_contents.length > 0 && (
+                                <>
+                                    {isControl === true && (
+                                        <button
+                                            className="Button"
+                                            onClick={e => {
+                                                handlePreviousChapter();
+                                                e.stopPropagation();
+                                            }}
+                                            disabled={
+                                                (activeChapter &&
+                                                    activeChapter.id ===
+                                                        content.sub_contents[0]?.id) ||
+                                                isZeroChapterDisplay
+                                            }
+                                        >
+                                            <PreviousIcon size={32} color="#FFFFFF" />
+                                            <label className="ButtonText3">Previous</label>
+                                        </button>
+                                    )}
+                                </>
+                            )}
+                            {isControl === true && (
+                                <Replay10Button
+                                    size={32}
+                                    iconColor="#FFFFFF"
+                                    onClick={e => {
+                                        handleFastBackward();
+                                        e.stopPropagation();
+                                    }}
+                                />
+                            )}
+                            {content.sub_contents && content.sub_contents.length > 0 && (
+                                <label className="Body1 ChapterTitle">
+                                    {activeChapter && activeChapter.title}
+                                </label>
+                            )}
+                            {isControl === true && (
+                                <Forward10Button
+                                    size={32}
+                                    iconColor="#FFFFFF"
+                                    onClick={e => {
+                                        handleFastForward();
+                                        e.stopPropagation();
+                                    }}
+                                />
+                            )}
+                            {content.sub_contents && content.sub_contents.length > 0 && (
+                                <>
+                                    {isControl === true && (
+                                        <button
+                                            className="Button"
+                                            onClick={e => {
+                                                handleNextChapter();
+                                                e.stopPropagation();
+                                            }}
+                                            disabled={
+                                                activeChapter &&
+                                                activeChapter.id ===
+                                                    content.sub_contents[
+                                                        content.sub_contents.length - 1
+                                                    ]?.id
+                                            }
+                                        >
+                                            <NextIcon size={32} color="#FFFFFF" />
+                                            <label className="ButtonText3">Next</label>
+                                        </button>
+                                    )}
+                                </>
+                            )}
+                        </div>
                     </div>
+                    {isLoading && <PageLoading />}
                 </div>
-                {isLoading && <PageLoading />}
-            </div>
             )}
-        </div>
+        </>
     );
 };
 

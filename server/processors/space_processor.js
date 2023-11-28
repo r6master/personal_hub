@@ -1,6 +1,7 @@
 const query = require('../query');
 const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
+const color = require('../utils/string_color');
 const logger = require('../utils/logger')('space_processor.js');
 
 const spaceJoin = async (space_id, user_id) => {
@@ -14,6 +15,9 @@ const spaceJoin = async (space_id, user_id) => {
       uidList.rows.find((element) => element.user_id === user_id).uid
     );
 
+    const enterOrder = await query.get_space_user_enter_order(space_id, user_id);
+    const colorCode = color.extractColorFromOrder(enterOrder.rows[0].enter_order);
+
     let user = {
       info: {
         id: space_user.rows[0].user_id,
@@ -23,6 +27,7 @@ const spaceJoin = async (space_id, user_id) => {
         profile_url: await storage.convertResourceAddress(
           space_user.rows[0].profile_url
         ),
+        border_color: colorCode
       },
       agora: {
         uid: uid,

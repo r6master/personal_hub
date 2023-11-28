@@ -8,7 +8,8 @@ import {
     notifyOpenCam,
     notifyAgoraJoin,
     notifyAgoraLeft,
-    notifyCloseContent
+    notifyCloseContent,
+    notifyActivateContent
 } from '../../socket';
 import {
     setSpaceSelectedDeviceID,
@@ -16,20 +17,20 @@ import {
     updateSpaceLocalDevice,
     setAgoraConnectionStatus,
     setVideoSource,
-    removeSpaceContent
+    removeSpaceContent,
+    setSpaceActivatedContent,
 } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
-    const { currentUserID, isSendAudio, isPlaySound, handleExit, screenShareTrack } =
-        props;
+    const { currentUserID, isSendAudio, isPlaySound, handleExit, screenShareTrack } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
     const spaceUsers = useSelector(state => state.space.attendees);
-    const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
+    const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
     const isAgoraConnected = useSelector(state => state.space.status.is_agora_connected);
     const selectedCamID = useSelector(state => state.space.local_device.selected_cam);
     const selectedMicID = useSelector(state => state.space.local_device.selected_mic);
@@ -41,7 +42,7 @@ const WebRTC = props => {
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
-    
+    const disconnectTimerId = React.useRef(null)
     const videoTrackConfig = {
         width: { max: 1920, min: 960 },
         // Specify a value range and an ideal value
@@ -54,7 +55,7 @@ const WebRTC = props => {
 
     const camOption = {
         audio: true,
-    }
+    };
 
     const audioTrackConfig = {
         AEC: true, // Enable acoustic echo cancellation, which is enabled by default.
@@ -62,7 +63,8 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //10초 (테스트용)
+    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -81,21 +83,20 @@ const WebRTC = props => {
                 dispatch(
                     setSpaceSelectedDeviceID({
                         deviceType: 'mic',
-                        data: {deviceId: devicesList.micList[0].deviceId}
+                        data: {deviceId: devicesList.micList[0].deviceId },
                     }),
                 );
             }
 
             //cam mic 선택 초기화
-            if(devicesList.camList.length > 0) {
+            if (devicesList.camList.length > 0) {
                 dispatch(
                     setSpaceSelectedDeviceID({
                         deviceType: 'camera',
-                        data: {deviceId: devicesList.camList[0].deviceId}
+                        data: { deviceId: devicesList.camList[0].deviceId },
                     }),
                 );
             }
-
         }
 
         fetchInitData();
@@ -104,21 +105,21 @@ const WebRTC = props => {
             handleLeave();
 
             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
-                if(agoraEngine.current) {
+                if (agoraEngine.current) {
                     console.log('turning off proxy server');
                     agoraEngine.current.stopProxyServer();
                 }
             }
         };
-    }, []);    
+    }, []);
 
     React.useEffect(() => {
         //적응적 스트리밍 연결
         console.log(`STERAMING AVAILABLITY STATUS ${isStreamingAvailable}`);
 
-        if(isStreamingAvailable) {
+        if (isStreamingAvailable) {
             //스트리밍 연결
-            if(!space.agora.agora_appid) return;
+            if (!space.agora.agora_appid) return;
 
             async function fetchAgoraConnection() {
                 //아고라 스트리밍 연결
@@ -126,22 +127,34 @@ const WebRTC = props => {
                 await joinWebRtcChannel();
             }
 
-            if(!isAgoraConnected) {
+            if (!isAgoraConnected) {
                 fetchAgoraConnection();
             }
+
+            // 나갔던 유저가 다시 들어오면 기존의 setTimeout 제거
+            if(disconnectTimerId.current){
+                clearTimeout(disconnectTimerId.current)
+                disconnectTimerId.current = null;
+            }
+
         } else {
             //아고라 연결이 되어있고, 동참했던 유저들이 나가면서 스트리밍 불가 상태이면 5분후 스트리밍 종료
-            if(agoraEngine.current._appId) {
-                
-                console.log('no on left in the streaming channel, wait 5mins to decide leave agora channel');
-                            
-                setTimeout(() => {
+            if (agoraEngine.current._appId) {
+                console.log(
+                    'no on left in the streaming channel, wait 5mins to decide leave agora channel',
+                );
+
+                disconnectTimerId.current = setTimeout(() => {
                     //여전히 스트리밍 참여자가 없는지 확인
-                    if(!isStreamingAvailable) {
-                        console.log('streaming has not been available for 5mins, leave agora channel');
+                    if (!isStreamingAvailable) {
+                        console.log(
+                            'streaming has not been available for 5mins, leave agora channel',
+                        );
                         handleLeave();
-                        alert(`There is not enought people to stream, streaming content is closed`);
+                        alert(`There is not enough people to stream, streaming content is closed`);
+                        localTracks.current.video_track = null
                     }
+                // }, 5000);
                 }, AUTO_QUIT_STREAMING_TIME);
             }
         }
@@ -158,7 +171,6 @@ const WebRTC = props => {
         } else {
             console.log('agora is not connected yet');
         }
-
     }, [isAgoraConnected, isSendAudio]);
 
     React.useEffect(() => {
@@ -168,11 +180,11 @@ const WebRTC = props => {
             async function fetchVideoData() {
                 console.log(`videoSource updated : ${videoSource}`);
 
-                if(videoSource === 'camera') {
+                if (videoSource === 'camera') {
                     await publishUnpublishVideoTrack(true);
-                } else if(videoSource === 'screen_share' && screenShareTrack) {
+                } else if (videoSource === 'screen_share' && screenShareTrack) {
                     //화면공유의 경우 사파리는 팝업창을 버튼 핸들러에서띄워야 하기때문에 별도로직으로 뺌
-                    if(localTracks.current.video_track !== screenShareTrack) {
+                    if (localTracks.current.video_track !== screenShareTrack) {
                         //기존에 화면공유 트랙이 존재하면 언퍼블리쉬
                         await publishUnpublishVideoTrack(false);
                         console.log('unpublish existing screen share track');
@@ -186,7 +198,7 @@ const WebRTC = props => {
             fetchVideoData();
         } else {
             console.log('agora is not connected yet');
-            if(!isStreamingAvailable && videoSource) {
+            if (!isStreamingAvailable && videoSource) {
                 dispatch(setVideoSource(null));
                 alert('you are the only one in the space, can not streaming');
             }
@@ -195,7 +207,7 @@ const WebRTC = props => {
 
     React.useEffect(() => {
         console.log(`screenShareStream updated : ${screenShareTrack}`);
-        if(!screenShareTrack) {
+        if (!screenShareTrack) {
             publishUnpublishVideoTrack(false);
         }
     }, [screenShareTrack]);
@@ -208,15 +220,18 @@ const WebRTC = props => {
         // }
         async function fetchNewAudioTrack() {
             await publishUnpublishAudioTrack(true);
-        };
+        }
 
-        if(!isAgoraConnected || !selectedCamID || !localTracks.current.audio_track) return;
+        if (!isAgoraConnected || !selectedCamID || !localTracks.current.audio_track) return;
 
         // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
-        const selectedMic = space.local_device.mic.filter(mic=>mic.deviceId === selectedMicID);
-        if(selectedMic.length > 0) {
+        const selectedMic = space.local_device.mic.filter(mic => mic.deviceId === selectedMicID);
+        if (selectedMic.length > 0) {
             //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
-            if(selectedMic[0].label !== localTracks.current.audio_track._originMediaStreamTrack?.label) {
+            if (
+                selectedMic[0].label !==
+                localTracks.current.audio_track._originMediaStreamTrack?.label
+            ) {
                 console.log('audio source changed');
                 //비디오 소스 변경 핸들링
                 fetchNewAudioTrack();
@@ -227,15 +242,18 @@ const WebRTC = props => {
     React.useEffect(() => {
         async function fetchNewVideoTrack() {
             await publishUnpublishVideoTrack(true, true);
-        };
+        }
 
-        if(!isAgoraConnected || !selectedCamID || !localTracks.current.video_track) return;
+        if (!isAgoraConnected || !selectedCamID || !localTracks.current.video_track) return;
 
         // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
-        const selectedCam = space.local_device.cam.filter(cam=>cam.deviceId === selectedCamID);
-        if(selectedCam.length > 0) {
+        const selectedCam = space.local_device.cam.filter(cam => cam.deviceId === selectedCamID);
+        if (selectedCam.length > 0) {
             //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
-            if(selectedCam[0].label !== localTracks.current.video_track._originMediaStreamTrack?.label) {
+            if (
+                selectedCam[0].label !==
+                localTracks.current.video_track._originMediaStreamTrack?.label
+            ) {
                 console.log('video source changed');
                 //비디오 소스 변경 핸들링
                 fetchNewVideoTrack();
@@ -256,35 +274,79 @@ const WebRTC = props => {
     }, [isPlaySound]);
 
     React.useEffect(() => {
-       //아고라 사용자 퍼블리쉬 됐을때 재생 요청, 언퍼블리 됐을때 멈춤은 아고라 핸들러에서 처리
-       if(Object.keys(spaceUsers).length === 0) return;
+        //아고라 사용자 퍼블리쉬 됐을때 재생 요청, 언퍼블리 됐을때 멈춤은 아고라 핸들러에서 처리
+        if (Object.keys(spaceUsers).length === 0) return;
 
-       console.log(JSON.stringify(spaceUsers));
-
+        console.log(JSON.stringify(spaceUsers));
     }, [spaceUsers]);
 
     const closeStreamingContent = () => {
         //만약에 로컬캠 컨텐트가 있다면 종료 처리
-        const myLocalCam = space.contents?.filter(content=>(content.info.type === 'camera' || content.info.type === 'screen_share') && content.open_by.id === currentUserID);
+        const myLocalCam = space.contents?.filter(
+            content =>
+                (content.info.type === 'camera' || content.info.type === 'screen_share') &&
+                content.open_by.id === currentUserID,
+        );
 
         // 로컬캠 윈도우 정보 추출
-        if(myLocalCam.length > 0) {
+        if (myLocalCam.length > 0) {
             const targetContentID = myLocalCam[0].space_content_id;
-            const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info,  targetContentID);
+            const windowContentIndex = findWindowContentIndex(space?.space_option?.window_info.contents,  targetContentID);
             console.log('close cam content');
 
-            //상태 업데이트
-            dispatch(
-                removeSpaceContent(
-                    windowContentIndex,
-                    targetContentID,
-                ),
-            );
+            if (windowContentIndex === -1) {
+                notifyCloseContent(null, targetContentID);
 
-            //소켓전송
-            notifyCloseContent(windowContentIndex, targetContentID);
+            } else {
+                notifyCloseContent(windowContentIndex, targetContentID);
+
+                // content가 있는 window와 active window가 다를 때
+                if (windowInfo.active_window !== windowContentIndex) {
+                    notifyActivateContent(windowContentIndex, null);
+                    dispatch(setSpaceActivatedContent(null, windowContentIndex));
+                }
+            }
+
+
+            //부장님's close streaming content logic 상태 업데이트
+            // dispatch(
+            //     removeSpaceContent(
+            //         windowContentIndex,
+            //         targetContentID,
+            //     ),
+            // );
+
+            // //소켓전송
+            // notifyCloseContent(windowContentIndex, targetContentID);
+
+
+
+            // JJ's close streaming content logic(현재 내용 정상 작동하면 삭제) 
+            // const targetContentID = myLocalCam[0].space_content_id;
+            // const windowContentIndex = findWindowContentIndex(
+            //     space?.space_option?.window_info.contents,
+            //     targetContentID,
+            // );
+            // console.log('close cam content');
+            // // dispatch(removeSpaceContent(windowContentIndex, targetContentID));
+   
+            // // db업데이트용 socket 신호 보내기
+            // if (windowContentIndex === -1) {
+            //     notifyCloseContent(null, targetContentID);
+
+            // } else {
+            //     notifyCloseContent(windowContentIndex, targetContentID);
+
+            //     // content가 있는 window와 active window가 다를 때
+            //     if (windowInfo.active_window !== windowContentIndex) {
+            //         notifyActivateContent(windowContentIndex, null);
+            //         dispatch(setSpaceActivatedContent(null, windowContentIndex));
+            //     }
+            // }
+        }
+ 
         }       
-    }
+    
 
     const handleLeave = () => {
         //로컬 트랙 정리
@@ -306,7 +368,12 @@ const WebRTC = props => {
     };
 
     const handleVideoTrackStop = async () => {
-        if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'video').length > 0) {
+        if (
+            agoraEngine.current.localTracks.filter(track => track.trackMediaType === 'video')
+                .length > 0
+        ) {
+            // localTracks.current.video_track?.stop()
+            // localTracks.current.video_track.close();
             await agoraEngine.current.unpublish(localTracks.current.video_track);
             console.log('unpublished existing agora video track');
         }
@@ -319,10 +386,13 @@ const WebRTC = props => {
         } else {
             console.log('video track requested to stop but it is not playing');
         }
-    }
+    };
 
     const handleAudioTrackStop = async () => {
-        if(agoraEngine.current.localTracks.filter(track=>track.trackMediaType === 'audio').length > 0) {
+        if (
+            agoraEngine.current.localTracks.filter(track => track.trackMediaType === 'audio')
+                .length > 0
+        ) {
             await agoraEngine.current.unpublish(localTracks.current.audio_track);
             console.log('unpublished existing agora audio track');
         }
@@ -335,7 +405,7 @@ const WebRTC = props => {
         } else {
             console.log('audio track requested to stop but it is not playing');
         }
-    }
+    };
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
         const devicesList = await getDevicesList('mic');
@@ -353,11 +423,11 @@ const WebRTC = props => {
         logger.debug(`MicrophoneChanged to ${changedDevice.state}`, true);
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
-        console.log(`camera state changed ${changedDevice.state}`)
+        console.log(`camera state changed ${changedDevice.state}`);
         //화면보호기 들어갔을때 처리
-        if(changedDevice.state === 'INACTIVE') {
+        if (changedDevice.state === 'INACTIVE') {
             handleExit();
-        } 
+        }
     };
 
     AgoraRTC.onPlaybackDeviceChanged = info => {
@@ -377,7 +447,7 @@ const WebRTC = props => {
     };
 
     const getVideoTrack = async () => {
-        handleVideoTrackStop();
+       await handleVideoTrackStop();
 
         if (videoSource === 'camera') {
             try {
@@ -394,9 +464,9 @@ const WebRTC = props => {
                     ...videoTrackConfig,
                 });
 
-                videoTrack.addEventListener('ended', () => {
+                videoTrack.addEventListener('ended',async () => {
                     console.log('video track-end dected');
-                    handleVideoTrackStop();
+                   await handleVideoTrackStop();
                     dispatch(setVideoSource(null));
                 });
 
@@ -409,17 +479,17 @@ const WebRTC = props => {
             }
         } else if (videoSource === 'screen_share') {
             try {
-                if(!screenShareTrack) return;
-                
+                if (!screenShareTrack) return;
+
                 //화면공유는 헤더 버튼이벤트에서 트랙을 받아와 처리
                 localTracks.current.video_track = AgoraRTC.createCustomVideoTrack({
                     mediaStreamTrack: screenShareTrack,
                     ...videoTrackConfig,
                 });
 
-                screenShareTrack.addEventListener('ended', () => {
+                screenShareTrack.addEventListener('ended',async () => {
                     console.log('video track-end detected');
-                    handleVideoTrackStop();
+                    await handleVideoTrackStop();
                     dispatch(setVideoSource(null));
                 });
 
@@ -455,49 +525,58 @@ const WebRTC = props => {
                 });
             }
 
-            agoraEngine.current.on('connection-state-change', async curState => {
-                logger.debug(`Connection state changed ${curState}`, true);
-            });
-            agoraEngine.current.on('connection-lost', async e => {
-                logger.debug(`Connection lost ${e}`, true);
-            });
-            agoraEngine.current.on('connection-interrupted', async e => {
-                logger.debug(`Connection interrupted ${e}`, true);
-            });
-            agoraEngine.current.on('live-streaming-warning', async warning => {
-                logger.debug(`live-streaming-warning ${warning}`, true);
-            });
-            agoraEngine.current.on('live-streaming-error', async err => {
-                logger.debug(`Live streaming error ${err}`, true);
-            });
-            agoraEngine.current.on('content-inspect-error', async e => {
-                console.log('Content inspect error!!', e);
-            });
-            agoraEngine.current.on('exception', async e => {
-                logger.debug(`exception occured ${JSON.stringify(e)}`, true);
-            });
-            agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
-                logger.debug(`using proxy ${isUsingProxy}`, true);
-            });
-            agoraEngine.current.on('user-joined', async user => {
-                logger.debug(`user joined as ${user.uid}`, true);
-            });
-            agoraEngine.current.on('user-left', async user => {
-                logger.debug(`user left as ${user.uid}`, true);
-            });
+            // agoraEngine.current.on('connection-state-change', async curState => {
+            //     logger.debug(`Connection state changed ${curState}`, true);
+            // });
+            // agoraEngine.current.on('connection-lost', async e => {
+            //     logger.debug(`Connection lost ${e}`, true);
+            // });
+            // agoraEngine.current.on('connection-interrupted', async e => {
+            //     logger.debug(`Connection interrupted ${e}`, true);
+            // });
+            // agoraEngine.current.on('live-streaming-warning', async warning => {
+            //     logger.debug(`live-streaming-warning ${warning}`, true);
+            // });
+            // agoraEngine.current.on('live-streaming-error', async err => {
+            //     logger.debug(`Live streaming error ${err}`, true);
+            // });
+            // agoraEngine.current.on('content-inspect-error', async e => {
+            //     console.log('Content inspect error!!', e);
+            // });
+            // agoraEngine.current.on('exception', async e => {
+            //     logger.debug(`exception occured ${JSON.stringify(e)}`, true);
+            // });
+            // agoraEngine.current.on('is-using-cloud-proxy', async isUsingProxy => {
+            //     logger.debug(`using proxy ${isUsingProxy}`, true);
+            // });
+            // agoraEngine.current.on('user-joined', async user => {
+            //     logger.debug(`user joined as ${user.uid}`, true);
+            // });
+            // agoraEngine.current.on('user-left', async user => {
+            //     logger.debug(`user left as ${user.uid}`, true);
+            // });
 
             agoraEngine.current.on('stream-type-changed', (uid, streamType) => {
                 //특정 유저의 스트리밍 속도가 변화됨
                 //0: High-bitrate, high-resolution video stream.
                 //1: Low-bitrate, low-resolution video stream.
                 try {
-                    const matchedUserID = Object.keys(webRtcSessions).find(user => user.uid === uid);
+                    const matchedUserID = Object.keys(webRtcSessions).find(
+                        user => user.uid === uid,
+                    );
                     let userName = uid;
-                    if(matchedUserID?.length !==0) {
-                        userName = spaceUsers[matchedUserID].info.first_name + ' ' + spaceUsers[matchedUserID].info.last_name;
+                    if (matchedUserID?.length !== 0) {
+                        userName =
+                            spaceUsers[matchedUserID].info.first_name +
+                            ' ' +
+                            spaceUsers[matchedUserID].info.last_name;
                     }
 
-                    console.log(`user's stream type changed ${userName} ${streamType === 0 ? 'low' : 'high'}`);
+                    console.log(
+                        `user's stream type changed ${userName} ${
+                            streamType === 0 ? 'low' : 'high'
+                        }`,
+                    );
 
                     if (streamType === 0) {
                         //high bitrate 일때
@@ -505,7 +584,7 @@ const WebRTC = props => {
                         agoraEngine.current.setStreamFallbackOption(uid, 0);
                     } else if (streamType === 1) {
                         //low bitrate 일때
-                        if(videoSource === 'camera') {
+                        if (videoSource === 'camera') {
                             //캠만 저해상도 채널 구독, 화면공유는 저해상도 구독 안함
                             agoraEngine.current.setStreamFallbackOption(uid, 1);
                             console.log('subscribe low bitrate video track');
@@ -533,8 +612,8 @@ const WebRTC = props => {
                     dispatch(
                         updateSpaceUserWebRtcTrack({
                             uid: user.uid,
-                            videoTrack: user.videoTrack
-                        })
+                            videoTrack: user.videoTrack,
+                        }),
                     );
                 }
 
@@ -543,8 +622,8 @@ const WebRTC = props => {
                     dispatch(
                         updateSpaceUserWebRtcTrack({
                             uid: user.uid,
-                            audioTrack: user.audioTrack
-                        })
+                            audioTrack: user.audioTrack,
+                        }),
                     );
 
                     user.audioTrack.play();
@@ -557,12 +636,12 @@ const WebRTC = props => {
                         if (user.audioTrack) {
                             await agoraEngine.current.unsubscribe(user, mediaType);
                         }
-                        
+
                         dispatch(
                             updateSpaceUserWebRtcTrack({
-                                uid: user.uid, 
-                                audioTrack: null
-                            })
+                                uid: user.uid,
+                                audioTrack: null,
+                            }),
                         );
                     }
 
@@ -573,9 +652,9 @@ const WebRTC = props => {
 
                         dispatch(
                             updateSpaceUserWebRtcTrack({
-                                uid: user.uid, 
-                                videoTrack: null
-                            })
+                                uid: user.uid,
+                                videoTrack: null,
+                            }),
                         );
                     }
                 });
@@ -604,7 +683,7 @@ const WebRTC = props => {
                     uid: agora,
                 },
             });
-            
+
             dispatch(setAgoraConnectionStatus(true));
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -613,7 +692,7 @@ const WebRTC = props => {
         }
     };
 
-    const publishUnpublishAudioTrack = async (isEnable) => {
+    const publishUnpublishAudioTrack = async isEnable => {
         try {
             if (isEnable) {
                 if (!localTracks.current.audio_track || localTracks.current.audio_track._isClosed) {
@@ -631,7 +710,7 @@ const WebRTC = props => {
                     updateSpaceUserWebRtcTrack({
                         userID: currentUserID,
                         audioTrack: localTracks.current.audio_track,
-                    })
+                    }),
                 );
             } else {
                 if(localTracks.current.audio_track) {
@@ -641,14 +720,14 @@ const WebRTC = props => {
                         updateSpaceUserWebRtcTrack({
                             userID: currentUserID,
                             audioTrack: null,
-                        })
+                        }),
                     );
                 }
             }
         } catch (error) {
             console.log(`track handing error ${error.message}`);
         }
-    }
+    };
 
     const publishUnpublishVideoTrack = async (isEnable, isChangeSource) => {
         try {
@@ -658,23 +737,23 @@ const WebRTC = props => {
                 if (!result) {
                     throw new Error('local video track is not available');
                 }
-                
+
                 await agoraEngine.current.publish(localTracks.current.video_track);
 
                 //사용자에게 알리기
-                const width = localTracks.current.video_track._originMediaStreamTrack.getSettings()
-                .width;
-                const height = localTracks.current.video_track._originMediaStreamTrack.getSettings()
-                .height;
+                const width =
+                    localTracks.current.video_track._originMediaStreamTrack?.getSettings().width ;
+                const height =
+                    localTracks.current.video_track._originMediaStreamTrack?.getSettings().height ;
 
                 console.log('local video track published');
 
                 //내부적으로 소스변경이라면 새로운 컨텐트 열지 않음
-                if(!isChangeSource) {
-                    if(videoSource === 'camera') {
-                        notifyOpenCam(windowInfo.active_window, {width, height});
-                    } else if(videoSource === 'screen_share') {
-                        notifyOpenScreenShare(windowInfo.active_window, {width, height});
+                if (!isChangeSource) {
+                    if (videoSource === 'camera') {
+                        notifyOpenCam(windowInfo.active_window, { width, height });
+                    } else if (videoSource === 'screen_share') {
+                        notifyOpenScreenShare(windowInfo.active_window, { width, height });
                     }
                 }
 
@@ -695,14 +774,12 @@ const WebRTC = props => {
                             videoTrack: null,
                         }),
                     );
-                    
                 }
             }
         } catch (error) {
             console.log(`track handing error ${error.message}`);
         }
-    }
-
+    };
 
     return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
