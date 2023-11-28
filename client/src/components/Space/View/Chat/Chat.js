@@ -51,7 +51,7 @@ const Chat = props => {
             const { is_success, result } = request.data;
             if (is_success) {
                 try {
-                    deMessage = JSON.parse(result).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
+                    deMessage = JSON.parse(result.text).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
                     time = Date.now();
                     onSetChatData({
                         message: deMessage,
