@@ -115,7 +115,7 @@ function SpaceHeader({
     const handleMicButtonClick = value => {
         if(!value){
             // mic disabled되면 active speaker 효과 제거  
-            document.getElementById(`${webRtcSessions[currentUser.data.id].uid}`).className = ''
+            document.getElementById(`${webRtcSessions[currentUser.data.id]?.uid}`).className = ''
             
         }
         onClickMicButton(value);
@@ -346,7 +346,7 @@ try{
                 );
 
                 tempAvatar = (
-                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id].uid} style={{ borderRadius:'50%'}}>
+                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id]?.uid} style={{ borderRadius:'50%'}}>
                         {tempAvatar}
                     </div>
                 );

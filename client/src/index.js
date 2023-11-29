@@ -14,7 +14,6 @@ const composeEnhancer =
             trace: true, 
             traceLimit: 25,
             maxAge: 30,
-            actionsBlacklist:['UPDATE_SPACE_USER_WEBRTC_UID', 'SET_REARRANGE_STATUS']
          })) ||
     compose;
 

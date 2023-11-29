@@ -449,8 +449,8 @@ const CamViewer = props => {
         if(!videoTrackSize || !isControl)return
         const {videoWidth, videoHeight} = videoTrackSize
         // if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
-        let x = event.absolutePointer.x / ((videoWidth * localRatio.current));
-        let y = event.absolutePointer.y / (videoHeight * localRatio.current);
+        let x = event.absolutePointer.x / ((videoWidth));
+        let y = event.absolutePointer.y / (videoHeight);
         const space_content_id = content.info.id;
         if(x < 0)x = 0
         if(y < 0)y = 0
