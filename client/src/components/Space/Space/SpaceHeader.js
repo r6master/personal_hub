@@ -24,6 +24,7 @@ import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
+import Crown from '../../Common/Icon/Crown';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -43,12 +44,15 @@ function SpaceHeader({
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
+    const spaceAttendees = useSelector(state => state.space.attendees)
+    const spaceController = useSelector(state => state.space.controller)
     const contents = useSelector(state => state.space.contents)
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
-    
+    const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
+
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
@@ -109,6 +113,11 @@ function SpaceHeader({
     };
 
     const handleMicButtonClick = value => {
+        if(!value){
+            // mic disabled되면 active speaker 효과 제거  
+            document.getElementById(`${webRtcSessions[currentUser.data.id]?.uid}`).className = ''
+            
+        }
         onClickMicButton(value);
     };
 
@@ -257,32 +266,37 @@ try{
         return result;
     };
 
-    const renderAvatar = space => {
-        if (Object.keys(space.attendees).length === 0) return;
+    // 아바타 렌더링 최적화
+    const attendeeAvatars = React.useMemo(()=> {
+        if (Object.keys(spaceAttendees).length === 0) return;
 
         try {
             const result = [];
-
-            if (space && Object.keys(space.attendees).indexOf(space.controller) >= 0) {
+             
+            if (spaceAttendees && Object.keys(spaceAttendees).indexOf(spaceController) >= 0) {
                 result.push(
-                    <div key={space.controller} className="Avatar">
+                    <div key={spaceController} className="Avatar" id={webRtcSessions[spaceController]?.uid} style={{position:'relative' , borderRadius:'50%'}}>
+                        <div className={styles.ControllerCrown}>
+                            <Crown/>
+                        </div>
                         <UserAvatar
                             user={{
-                                first_name: space.attendees[space.controller].info.first_name,
-                                last_name: space.attendees[space.controller].info.last_name,
-                                profile_url: space.attendees[space.controller].info.profile_url,
+                                first_name: spaceAttendees[spaceController].info.first_name,
+                                last_name: spaceAttendees[spaceController].info.last_name,
+                                profile_url: spaceAttendees[spaceController].info.profile_url,
                             }}
-                            size={50}
-                            isController={true}
+                            size={48}
+                            // isController={true}
+                            borderColor={spaceAttendees[spaceController].info.border_color}
                         />
                     </div>,
                 );
             }
 
             let ncUser = [];
-            for (let key in space.attendees) {
-                if (key !== space.controller) {
-                    ncUser.push({ ...space.attendees[key].info, id: key });
+            for (let key in spaceAttendees) {
+                if (key !== spaceController) {
+                    ncUser.push({ ...spaceAttendees[key].info, id: key });
                 }
             }
 
@@ -293,6 +307,7 @@ try{
             ));
 
             for (let i = 0; i < ncUser.length; i++) {
+                // 최대 표시 인원 초과 사용자 카운트 표시 
                 if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].id}>
@@ -315,12 +330,13 @@ try{
                             last_name: ncUser[i].last_name,
                             profile_url: ncUser[i].profile_url,
                         }}
-                        size={50}
+                        size={48}
+                        borderColor={ncUser[i].border_color}
                     />
                 );
 
                 tempAvatar = (
-                    <div key={ncUser[i].id} className="Avatar">
+                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id]?.uid} style={{ borderRadius:'50%'}}>
                         {tempAvatar}
                     </div>
                 );
@@ -333,7 +349,7 @@ try{
                 console.log('[ERROR] ' + e.message);
             }
         }
-    };
+    },[spaceAttendees, spaceController, webRtcSessions])
 
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
@@ -438,7 +454,8 @@ try{
             </div>
 
             <div className={styles.Attendees}>
-                <div className={styles.AvatarList}>{space && renderAvatar(space)}</div>
+                <div className={styles.AvatarList}>{space && attendeeAvatars}</div>
+                {/* <div className={styles.AvatarList}>{space && renderAvatar(space)}</div> */}
                 <button
                         className={styles.SpaceButton}
                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}

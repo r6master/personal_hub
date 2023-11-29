@@ -9,7 +9,6 @@ import {
     setSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPan,
-    updateContentPointer,
     updateSpaceContentPointer,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
@@ -40,7 +39,7 @@ let is_rest_mode = false;
 
 let lastPointerSentTime = 0;
 let lastNavigationSentTime = 0;
-const SOCKET_PREVENT_INTERVAL = 50;
+const SOCKET_PREVENT_INTERVAL = 200;
 
 export const subscribeHubSocket = (
     spaceID,
@@ -80,7 +79,7 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         try {
             if (transaction.event === types.SPACE_JOIN) {
-                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming_available}`);
+                console.log(`someone joined space, streaming availability : ${transaction.data.is_streaming_available}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -108,14 +107,14 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_EXIT) {
-                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming_available}`);
+                console.log(`someone exited space, streaming availability : ${transaction.data.is_streaming_available}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming_available}`);
+                console.log(`someone closed space, streaming availability : ${transaction.data.is_streaming_available}`);
                 handleOpenCloseSpaceMessage();
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
@@ -199,7 +198,7 @@ export const subscribeHubSocket = (
                     transaction.data.type === types.SHAPE_TOOL ||
                     transaction.data.type === types.TEXT_TOOL)
             ) {
-                console.log(transaction.data)
+
                 dispatch(updateSpaceContentMarkup(transaction.data));
             }
 

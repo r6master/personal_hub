@@ -324,28 +324,29 @@ module.exports = (app) => {
       let presenter = null;
       let attendees = {};
       for (let i=0; i<users.rowCount; i++) {
-        const element = users.rows[i];
-        if (element.has_control) {
-          presenter = element.user_id;
+        const user = users.rows[i];
+        if (user.has_control) {
+          presenter = user.user_id;
         }
 
-        const colorCode = color.extractColorFromOrder(i);
-        attendees[element.user_id] = {
+        const colorCode = color.extractColorFromOrder(user.uid-1);
+        attendees[user.user_id] = {
           info: {
-            id: element.user_id,
-            first_name: element.first_name,
-            last_name: element.last_name,
-            email: element.email,
+            id: user.user_id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            email: user.email,
             profile_url: await storage.convertResourceAddress(
-              element.profile_url
+              user.profile_url
             ),
+            border_color: colorCode
           },
-          time_entry: element.time_entry,
-          module_name: element.module_name,
+          time_entry: user.time_entry,
+          module_name: user.module_name,
           agora: {
-            uid: parseInt(element.uid),
+            uid: parseInt(user.uid),
           },
-          border_color: colorCode
+          
         };
       }
 

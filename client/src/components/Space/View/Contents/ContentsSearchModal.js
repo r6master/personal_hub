@@ -49,12 +49,11 @@ const ContentsSearchModal = props => {
         }
     };
 
-    const handleUserSelect = user => {
-        setSelectedUser(user);
-    };
+    // const handleUserSelect = user => {
+    //     setSelectedUser(user);
+    // };
 
     const handleOpenContent = async resource_id => {
-        console.log(resource_id)
         notifyOpenContent(windowInfo.active_window, resource_id);
         onClose();
     };

@@ -7,7 +7,8 @@ import llmIcon from '../../Common/Icon/LLM.png';
 
 
 const UserAvatar = props => {
-    const { user, size, color, isAvatarTooltip, isController } = props;
+    // const { user, size, color, isAvatarTooltip, isController } = props;
+    const { user, size, color, isAvatarTooltip, borderColor } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
     const [fontSizeName, setFontSizeName] = React.useState('NormalAvatarText');
@@ -39,7 +40,8 @@ const UserAvatar = props => {
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
-                            border: isController === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
+                            // border: isController === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
+                            border: `2px solid #${borderColor}`
                         }}
                     >
                         <span className={`AvatarText ${fontSizeName}`}>
@@ -55,13 +57,15 @@ const UserAvatar = props => {
                         backgroundColor: '#ffffff',
                         borderRadius: '50%',
                         tabindex: '-1',
-                        border: isController === true ? '3px solid #6FCD5F' : 'none'
+                        // border: isController === true ? '3px solid #6FCD5F' : 'none'
+                        // border: `4px solid #${borderColor}`
                     }}>
                         <Avatar
                             src={user.profile_url === 'zinnia' ? llmIcon : user.profile_url}
                             sx={{
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,
+                                border: `2px solid #${borderColor}`
                             }}
                         >
                             <div style={{

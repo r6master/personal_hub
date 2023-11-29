@@ -79,7 +79,6 @@ const ExportReportModal = ({ isOpen, onClose }) => {
     };
 
     const handleNoteCheck = event => {
-        console.log(exportOptions)
         setCheckedNotes({
             ...checkedNotes,
             [event.target.value]: event.target.checked,
@@ -93,9 +92,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
         });
     };
 
-    const handleReportExport = () => {
-        console.log('ssss');
-    };
+
 
     const handleAllSelect = () => {
         let tempCheckedNotes 
@@ -135,7 +132,6 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 </div>
                 <ul className={styles.NoteList}>
                     {notes?.map(note => {
-                        console.log(note.id)
                         return (
                             <li key={note.id}>
                                 <FormControlLabel
@@ -166,7 +162,7 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 userInfo={userInfo}
                 creator={currentUser}
                 exportingNotes={exportingNotes}
-                onReportExport={handleReportExport}
+                // onReportExport={handleReportExport}
             />
         // </button>
     );

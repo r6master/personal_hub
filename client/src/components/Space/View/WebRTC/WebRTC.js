@@ -17,7 +17,7 @@ import {
     updateSpaceLocalDevice,
     setAgoraConnectionStatus,
     setVideoSource,
-    removeSpaceContent,
+    // removeSpaceContent,
     setSpaceActivatedContent,
 } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
@@ -43,6 +43,7 @@ const WebRTC = props => {
     const agoraEngine = React.useRef();
     const ref = React.useRef();
     const disconnectTimerId = React.useRef(null)
+    const otherUsersMicStatus = React.useRef(null) //event handler 내에서 다른 유저들의 mic active여부를 확인
     const videoTrackConfig = {
         width: { max: 1920, min: 960 },
         // Specify a value range and an ideal value
@@ -513,6 +514,25 @@ const WebRTC = props => {
             // pc에서는 dualmode 해제 Enable dual-stream mode.
             // agoraEngine.current.enableDualStream();
 
+            // active speaker 확인
+            agoraEngine.current.enableAudioVolumeIndicator()
+            agoraEngine.current.on('volume-indicator', volumes => {
+                volumes.forEach((volume)=> {
+                    if(!document.getElementById(`${volume.uid}`))return
+
+                    const speakerBadge = document.getElementById(`${volume.uid}`)
+                    if(volume.level > 30){
+                        speakerBadge.className = 'ActiveVolume';
+    
+                    } else {
+                        speakerBadge.className = 'InactiveVolume'
+     
+                    }
+                })
+
+
+            })
+
             if (process.env.REACT_APP_AGORA_CLOUD_PROXY === 'cloudProxy') {
                 console.log('turning on proxy');
                 agoraEngine.current.startProxyServer(3);
@@ -552,9 +572,10 @@ const WebRTC = props => {
             // agoraEngine.current.on('user-joined', async user => {
             //     logger.debug(`user joined as ${user.uid}`, true);
             // });
-            // agoraEngine.current.on('user-left', async user => {
-            //     logger.debug(`user left as ${user.uid}`, true);
-            // });
+            agoraEngine.current.on('user-left', async user => {
+               delete otherUsersMicStatus.current[user.uid]
+               logger.debug(`user left as ${user.uid}`, true);
+            });
 
             agoraEngine.current.on('stream-type-changed', (uid, streamType) => {
                 //특정 유저의 스트리밍 속도가 변화됨
@@ -595,14 +616,14 @@ const WebRTC = props => {
                 }
             });
 
-            agoraEngine.current.on('network-quality', quality => {
-                if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
-                    logger.debug(
-                        `bad network-quality(excellent *1<---->5* poor) uplink status:${quality.uplinkNetworkQuality} - downlink status${quality.downlinkNetworkQuality}`,
-                        true,
-                    );
-                }
-            });
+            // agoraEngine.current.on('network-quality', quality => {
+            //     if (quality.uplinkNetworkQuality > 2 || quality.downlinkNetworkQuality > 2) {
+            //         logger.debug(
+            //             `bad network-quality(excellent *1<---->5* poor) uplink status:${quality.uplinkNetworkQuality} - downlink status${quality.downlinkNetworkQuality}`,
+            //             true,
+            //         );
+            //     }
+            // });
 
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 logger.debug(`other user(${user}) published ${mediaType}, subscibe it`);
@@ -625,7 +646,10 @@ const WebRTC = props => {
                             audioTrack: user.audioTrack,
                         }),
                     );
-
+                    otherUsersMicStatus.current = {
+                        ...otherUsersMicStatus.current,
+                        [user.uid]: true
+                    }
                     user.audioTrack.play();
                 }
 
@@ -633,8 +657,19 @@ const WebRTC = props => {
                     logger.debug(`user(${user.uid}) unpublished ${mediaType} success`, true);
 
                     if (mediaType === 'audio') {
+                        // audioTrack 중지 신호 중복 방지
+                        if(!otherUsersMicStatus.current[user.uid])return
+
                         if (user.audioTrack) {
                             await agoraEngine.current.unsubscribe(user, mediaType);
+                        }
+
+                        if(document.getElementById(`${user.uid}`)){
+                            document.getElementById(`${user.uid}`).className = 'InactiveVolume'
+                        }
+                        otherUsersMicStatus.current = {
+                            ...otherUsersMicStatus.current,
+                            [user.uid]: false
                         }
 
                         dispatch(
