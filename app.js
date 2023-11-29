@@ -39,6 +39,10 @@ app.use(bodyParser.urlencoded({
 	extended: true
 }));
 app.use(express.static(keys.path_resource));
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, user-email');
+    next();
+});
 app.use('/api/login', apiLimiter);
 app.use(
     morgan(':method :url STATUS: :status', {

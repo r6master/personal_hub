@@ -19,7 +19,12 @@ export const encrypt = val => {
 
 //복호화
 export const decrypt = (encrypted) => {
-    let bytes = CryptoJS.AES.decrypt(encrypted, secretKey);
-    let decrypted = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-    return decrypted;
+    try {
+        let bytes = CryptoJS.AES.decrypt(encrypted, secretKey);
+        let decrypted = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+        return decrypted;
+    } catch (error) {
+        console.log(error);
+        return null;
+    }
 };
