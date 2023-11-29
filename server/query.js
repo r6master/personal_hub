@@ -236,7 +236,7 @@ const query = {
       SELECT enter_order
       FROM (
           SELECT
-              ROW_NUMBER () OVER (ORDER BY time_entry) AS enter_order,
+              ROW_NUMBER () OVER (ORDER BY space_users.seq) AS enter_order,
               user_id
           FROM space_users
           WHERE space_id = $1

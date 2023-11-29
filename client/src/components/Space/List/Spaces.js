@@ -345,7 +345,7 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                {privacy_level && privacy_level.length > 0 && (
+                {current_user?.data && privacy_level && privacy_level.length > 0 && (
                     <CreateModal
                         isOpen={isCreateSpace}
                         onCreate={handleCreateSpaceClick}
