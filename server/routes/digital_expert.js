@@ -3,6 +3,7 @@ const apiFilter = require('../utils/api_filter');
 const path = require('path');
 const audio = require('../utils/audio_process');
 const form = require('../utils/formData');
+const { encodeAES } = require('../utils/cipher');
 const axios = require('axios');
 const logger = require('../utils/logger')('digital_expert.js');
 
@@ -46,6 +47,30 @@ async function requestDigitalExpert(userInfo, query) {
 }
 
 module.exports = (app) => {
+    app.get('/api/digital_expert_key', AUTHENTICATE, async (req, res) => {
+        try {
+            //FIXME: 사용자가 digital expert사용가능한지 체크
+
+            //사용가능하다면 api key 암호화
+            const encryptedKey = encodeAES(API_KEY);
+
+            //암호화된 api key 전송
+            res.status(200).send({
+                is_success: true,
+                result : {
+                    key: encryptedKey
+                },
+                message: null,
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
     app.post('/api/digital_expert', AUTHENTICATE, async (req, res) => {
         try {
             const query = req.body.query;
