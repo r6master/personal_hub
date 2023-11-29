@@ -27,6 +27,9 @@ const Chat = props => {
     };
 
     const handleSendMessage = async(event) => {
+        let time;
+        let deMessage;
+
         try {
             //parse chatText and send to server if there is "@zinnia" prefix
             if (chatText === '' || chatText === null) return;
@@ -35,9 +38,9 @@ const Chat = props => {
                 const query = chatText.replace(dePrefix, '');
                 console.log(`request query to digital expert: ${query}`);
 
-                let time = Date.now();
+                time = Date.now();
                 //임시 메시지 출력
-                let deMessage = 'zinnia is creating answers...';
+                deMessage = 'zinnia is creating answers...';
                 onSetChatData({
                     message: deMessage,
                     time,
@@ -101,7 +104,7 @@ const Chat = props => {
                 }
             } else {
                 //다른 사람에게 보내기
-                const time = Date.now();
+                time = Date.now();
                 onSetChatData({
                     message: chatText,
                     time,
@@ -115,7 +118,17 @@ const Chat = props => {
                 setChatText('');
             }
         } catch(error) {
-            console.log(error);
+            console.log(error.message);
+            time = Date.now();
+            onSetChatData({
+                message: error.message,
+                time,
+                sender: {
+                    first_name: 'Zinnia',
+                    last_name: 'Expert',
+                    profile_url: 'zinnia',
+                },
+            });
         }
     };
 
