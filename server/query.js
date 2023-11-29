@@ -209,19 +209,23 @@ const query = {
 
   get_space_users: (space_id) =>
     pool.query(
-      `
-      SELECT
-          SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name, ROW_NUMBER() OVER (ORDER BY SU.seq) as uid
-      FROM space_users AS SU
-      JOIN users AS US
-          ON US.id = SU.user_id
-      INNER JOIN feature AS F
-          ON SU.module_id = F.id
-      WHERE space_id = $1
-      AND  su.time_entry IS NOT NULL
-        AND ((su.time_exit IS NULL AND su.time_disconnect IS NULL)
-        OR su.time_entry > su.time_exit)
-      ORDER BY SU.time_entry;
+    `
+    SELECT * FROM (
+        SELECT
+            SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, 
+            SU.time_entry, SU.time_exit, SU.time_disconnect,
+            F.name AS module_name, ROW_NUMBER() OVER (ORDER BY SU.seq) as uid
+        FROM space_users AS SU
+        JOIN users AS US
+            ON US.id = SU.user_id
+        INNER JOIN feature AS F
+            ON SU.module_id = F.id
+        WHERE space_id = $1
+    ) AS INNER_TABLE
+    WHERE INNER_TABLE.time_entry IS NOT NULL
+        AND ((INNER_TABLE.time_exit IS NULL AND INNER_TABLE.time_disconnect IS NULL)
+        OR INNER_TABLE.time_entry > INNER_TABLE.time_exit)
+        ORDER BY INNER_TABLE.time_entry;
     `,
       [space_id]
     ),

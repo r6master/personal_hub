@@ -27,6 +27,7 @@ import { updateCanvasTranslate, updateFabricSize } from '../../../../utils/coord
 import { fabric } from 'fabric';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { colorCodeToColor, pathToCoordinateRatio } from '../../../../utils/convertDrawValue';
+import { debounce } from 'lodash';
 
 const CamViewer = props => {
     const {
@@ -58,29 +59,34 @@ const CamViewer = props => {
     const videoSizeRef = React.useRef(null)
     const [videoTrackSize, setVideoTrackSize] = React.useState(null);
     React.useEffect(() => {
+        
+
         return () => {
             if (!webrtcSessions) return;
             dispatch(resetSpaceToolBar())
 
             //로컬캠인 경우 비디오 트랙 제거
-            // if(content.open_by.id === currentUserID ) {
-                //local cam content closed set source null
-                // dispatch(setVideoSource(null));
-                const videoTrack = webrtcSessions[content.open_by.id]?.video_track
-                if(videoTrack){
-                    // 스트림 컨텐츠 무한 로딩 방지를 위한 처리
-                    videoTrack.stop()
-                }
-                if(webrtcSessions[currentUserID]?.uid){
-                    dispatch(
-                        updateSpaceUserWebRtcTrack({
-                            uid: webrtcSessions[currentUserID].uid,
-                            videoTrack: null,
-                        }),
-                    );
-                }
+            if(content.open_by.id === currentUserID ) {
+                // local cam content closed set source null
+                dispatch(setVideoSource(null));
+        }
 
-            // }
+        //DELETE: 현재 상태로 정상 작동하면 삭제 
+                // const videoTrack = webrtcSessions[content.open_by.id]?.video_track
+                // if(videoTrack){
+                //     // 스트림 컨텐츠 무한 로딩 방지를 위한 처리
+                //     videoTrack.stop()
+                // }
+                // if(webrtcSessions[currentUserID]?.uid){
+                //     dispatch(
+                //         updateSpaceUserWebRtcTrack({
+                //             uid: webrtcSessions[currentUserID].uid,
+                //             videoTrack: null,
+                //         }),
+                //     );
+                // }
+
+   
             
             removeEvents();
             fabricCanvasRef.current = null;
@@ -89,8 +95,20 @@ const CamViewer = props => {
     React.useEffect(() => {
         try {
             if(!webrtcSessions)return
+            // getVideoTrack(webrtcSessions, content.open_by.id);
             // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
             const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
+
+            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
+            setTimeout(()=>{
+                if(videoTrack){
+                    setVideoTrackSize({
+                        videoWidth: videoTrack._videoWidth,
+                        videoHeight: videoTrack._videoHeight
+                    })
+                }
+
+            },2000)
             if(!videoTrack) return;
 
             console.log(`VIDEO TRACK(${content.info.type}) : ${content.open_by.id}'s track prepare to play`);
@@ -133,16 +151,16 @@ const CamViewer = props => {
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
         if (!fabricCanvasRef.current || !toolbar.type) return;
-        setToolEvent(toolbar, fabricCanvasRef);
+        setToolEvent(toolbar);
         // return () => {
         //     removeEvents();
         // };
     }, [toolbar, fabricCanvasRef.current]);
     
     React.useEffect(() => {
-        window.addEventListener('resize', handleResize);
+        window.addEventListener('resize', debouncedHandleResize);
         return () => {
-            window.removeEventListener('resize', handleResize);
+            window.removeEventListener('resize', debouncedHandleResize);
         };
     }, [ref.current?.clientWidth]);
 
@@ -156,6 +174,11 @@ const CamViewer = props => {
             handleResize();
         }
     }, [reArrangeStatus]);
+
+    const debouncedHandleResize = debounce(() => {
+        console.log('debounced');
+        handleResize();
+    }, 300);
 
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
@@ -174,7 +197,7 @@ const CamViewer = props => {
     // markup을 위한 캔버스 생성
     React.useEffect(() => {
         if (fabricCanvasRef.current) return;
-        getVideoTrack(webrtcSessions, content.open_by.id);
+        // getVideoTrack(webrtcSessions, content.open_by.id);
         if(!videoTrackSize)return
         const {videoWidth, videoHeight} = videoTrackSize
         
@@ -223,12 +246,12 @@ const CamViewer = props => {
                 width: renderingSize.width,
                 height: renderingSize.height,
             });
+            fabricCanvasRef.current = fabricCanvas
 
             
-            fabricCanvas.enableRetinaScaling = false;
-            fabricCanvas.selection = false;
-            fabricCanvas.on('mouse:move',handlePointer)
-            fabricCanvasRef.current = fabricCanvas
+            fabricCanvasRef.current.enableRetinaScaling = false;
+            fabricCanvasRef.current.selection = false;
+            fabricCanvasRef.current.on('mouse:move',handlePointer)
 
             // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
             // if (windowIndex < 0) return;
@@ -244,28 +267,29 @@ const CamViewer = props => {
             updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
         }
 
-    }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
+    }, [ videoTrackSize, ref.current?.clientWidth, reArrangeStatus]);
+    // }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
 
-    const getVideoTrack = (sessions, userID) => {
-        let track =sessions[userID]?.video_track;
-               //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
-               setTimeout(()=>{
-                if(sessions[userID]?.video_track?._videoWidth){
-                    setVideoTrackSize({
-                        videoWidth: sessions[userID]?.video_track._videoWidth,
-                        videoHeight: sessions[userID]?.video_track._videoHeight
-                    })
-                }
+    // const getVideoTrack = (sessions, userID) => {
+    //     let track =sessions[userID]?.video_track;
+    //            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
+    //            setTimeout(()=>{
+    //             if(sessions[userID]?.video_track?._videoWidth){
+    //                 setVideoTrackSize({
+    //                     videoWidth: sessions[userID]?.video_track._videoWidth,
+    //                     videoHeight: sessions[userID]?.video_track._videoHeight
+    //                 })
+    //             }
 
-            },2000)
+    //         },2000)
         
          
-        if(track) {
-            return track;
-        } else {
-            return null
-        }
-    }
+    //     if(track) {
+    //         return track;
+    //     } else {
+    //         return null
+    //     }
+    // }
 
 
     const handleResize = () => {
@@ -382,7 +406,7 @@ const CamViewer = props => {
         fabricCanvasRef.current.isDrawingMode = false;
     };
 
-    const setToolEvent = (tool, canvas) => {
+    const setToolEvent = (tool) => {
         try {
             if (!isControl) return;
             // fabricCanvasRef.current.off('mouse:down');
@@ -446,14 +470,21 @@ const CamViewer = props => {
     };
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        if(!videoTrackSize || !isControl)return
+        if(!videoTrackSize || !isControlRef.current)return
         const {videoWidth, videoHeight} = videoTrackSize
         // if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
-        let x = event.absolutePointer.x / ((videoWidth));
-        let y = event.absolutePointer.y / (videoHeight);
+        let x = event.absolutePointer.x / (videoWidth );
+        let y = event.absolutePointer.y / (videoHeight );
+
         const space_content_id = content.info.id;
         if(x < 0)x = 0
         if(y < 0)y = 0
+
+        //cam의 미러 모드 대응위한 x축 반전
+        if(content.info.type === 'camera'){
+            x = 1 - x
+        }
+
         const pointerInfo = {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
@@ -526,8 +557,8 @@ const CamViewer = props => {
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
-                                isArOn={true}
-                                // isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                // isArOn={true}
+                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
                             />
                         </div>
                     )}
