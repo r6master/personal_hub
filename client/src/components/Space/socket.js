@@ -198,7 +198,7 @@ export const subscribeHubSocket = (
                     transaction.data.type === types.SHAPE_TOOL ||
                     transaction.data.type === types.TEXT_TOOL)
             ) {
-                console.log(transaction.data)
+
                 dispatch(updateSpaceContentMarkup(transaction.data));
             }
 
