@@ -2,6 +2,8 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { fabric } from 'fabric';
 import { debounce } from 'lodash';
+import * as types from '../../type';
+
 const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const controllerId = useSelector(state => state.space.controller);
     const currentUserId = useSelector(state => state.current_user.data.id);
@@ -19,6 +21,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const activeContentIdRef = React.useRef(null);
     const CONTENT_TAB_HEIGHT = 42;
     const RESIZE_PANEL_WIDTH = 16;
+    const ANIMATION_INTERVAL = types.SOCKET_PREVENT_INTERVAL * 0.9;
 
     const [contentType, setContentType] = React.useState(null);
 
@@ -304,7 +307,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 }
 
 
-                cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, 300);
+                cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, ANIMATION_INTERVAL);
                 audienceOffset.current = {
                     scrollLeft: viewerElement.scrollLeft,
                     scrollTop: viewerElement.scrollTop,

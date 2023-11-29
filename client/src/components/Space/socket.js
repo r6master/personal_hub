@@ -39,7 +39,6 @@ let is_rest_mode = false;
 
 let lastPointerSentTime = 0;
 let lastNavigationSentTime = 0;
-const SOCKET_PREVENT_INTERVAL = 200;
 
 export const subscribeHubSocket = (
     spaceID,
@@ -426,7 +425,7 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
 export const notifyPointer = data => {
     const currentTime = Date.now();
 
-    if (currentTime - lastPointerSentTime > SOCKET_PREVENT_INTERVAL) {
+    if (currentTime - lastPointerSentTime > types.SOCKET_PREVENT_INTERVAL) {
         socketSender(true, types.POINTER, { ...data });
         lastPointerSentTime = Date.now();
     }
@@ -435,7 +434,7 @@ export const notifyPointer = data => {
 export const notifyUpdateNavigation = data => {
     const currentTime = Date.now();
 
-    if (currentTime - lastNavigationSentTime > SOCKET_PREVENT_INTERVAL) {
+    if (currentTime - lastNavigationSentTime > types.SOCKET_PREVENT_INTERVAL) {
         socketSender(true, types.CONTENT_NAVIGATION, { ...data });
         lastNavigationSentTime = Date.now();
     }
