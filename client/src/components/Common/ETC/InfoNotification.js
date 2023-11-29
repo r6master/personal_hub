@@ -15,7 +15,7 @@ const InfoNotification = props => {
         failText,
     } = props;
 
-    const [isHide, setIsHide] = React.useState(false);
+    // const [isHide, setIsHide] = React.useState(false);
     const [success, setSuccess] = React.useState(null);
     const [progress, setProgress] = React.useState(null);
     const [isOpenNotification, setIsOpenNotification] = React.useState(false);
@@ -41,9 +41,9 @@ const InfoNotification = props => {
     }
 
     const handleClose = () => {
-        if (isOpenNotification) {
-            setIsHide(true);
-        }
+        // if (isOpenNotification) {
+        //     setIsHide(true);
+        // }
         if (progressValue === null || progressValue === undefined) onOpen(false);
         else {
             onOpen({
@@ -58,11 +58,11 @@ const InfoNotification = props => {
         initNotification();
     };
 
-    React.useEffect(() => {
-        if (isOpen === false && text) {
-            setIsHide(true);
-        }
-    }, []);
+    // React.useEffect(() => {
+    //     if (isOpen === false && text) {
+    //         setIsHide(true);
+    //     }
+    // }, []);
 
     React.useEffect(() => {
         if (isOpenNotification !== isOpen) {
