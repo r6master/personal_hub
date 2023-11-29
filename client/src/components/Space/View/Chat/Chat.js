@@ -99,39 +99,6 @@ const Chat = props => {
                         },
                     });
                 }
-                
-                // const request = await axios.post('/api/digital_expert', {query}, await checkTokenExpire());
-
-                // const { is_success, result } = request.data;
-                // if (is_success) {
-                //     try {
-                //         deMessage = JSON.parse(result.text).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
-                //         time = Date.now();
-                //         onSetChatData({
-                //             message: deMessage,
-                //             time,
-                //             sender: {
-                //                 first_name: 'Zinnia',
-                //                 last_name: 'Expert',
-                //                 profile_url: 'zinnia',
-                //             },
-                //         });
-                //     } catch(error) {
-                //         console.log(error);
-                //     }
-                // } else {
-                //     deMessage = 'failed to generate answer';
-                //     time = Date.now();
-                //     onSetChatData({
-                //         message: deMessage,
-                //         time,
-                //         sender: {
-                //             first_name: 'Zinnia',
-                //             last_name: 'Expert',
-                //             profile_url: 'zinnia',
-                //         },
-                //     });
-                // }
             } else {
                 //다른 사람에게 보내기
                 const time = Date.now();
