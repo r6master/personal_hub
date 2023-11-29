@@ -21,7 +21,8 @@ const ToolBar = props => {
         onReset,
         onPlay,
         activeObject,
-        isZoomPlusDisable
+        isZoomPlusDisable,
+        isArOn
     } = props;
 
     const toolBarRef = React.useRef();
@@ -29,16 +30,6 @@ const ToolBar = props => {
 
     const renderRemoteCam = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
-
-        result.push(
-            <Tool
-                toolType={toolType}
-                type={types.HAND_TOOL}
-                key={`${content.info.id} - ${types.HAND_TOOL}`}
-            />,
-        );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
 
         result.push(
             <Tool
@@ -46,66 +37,33 @@ const ToolBar = props => {
                 is2DMode={is2DMode}
                 isPenDraw={isPenDraw}
                 key={`${content.info.id} - ${types.PEN_TOOL}`}
+                isArOn={isArOn}
             />,
         );
 
-        if (content.module_name === 'zinnoGLASS') {
-            result.push(
-                <Tool type={types.STAMP_TOOL} key={`${content.info.id} - ${types.STAMP_TOOL}`} />,
-            );
-        } else {
-            result.push(
-                <Tool
-                    type={types.HIGHLIGHT_TOOL}
-                    key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
-                />,
-            );
-        }
-
-        result.push(<Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />);
-
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>);
         result.push(
-            <Tool
-                type={types.ZOOM_TOOL}
-                toolType={toolType}
-                zoom={zoom}
-                onZoom={onZoom}
-                key={`${content.info.id} - ${types.ZOOM_TOOL}`}
-            />,
+            <Tool type={types.SHAPE_TOOL} isArOn={isArOn} key={`${content.info.id} - ${types.SHAPE_TOOL}`} />,
         );
 
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>);
-        result.push(
-            <Tool
-                type={types.UNDO_TOOL}
-                toolType={toolType}
-                onUndo={onUndo}
-                is2DMode={is2DMode}
-                key={`${content.info.id} - ${types.UNDO_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool
-                type={types.REDO_TOOL}
-                onRedo={onRedo}
-                toolType={toolType}
-                is2DMode={is2DMode}
-                key={`${content.info.id} - ${types.REDO_TOOL}`}
-            />,
-        );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>);
         result.push(
             <Tool
                 toolType={toolType}
-                type={types.CLEAN_TOOL}
+                type={types.AR_CLEAN_TOOL}
                 onReset={onReset}
-                markupLength={content && content.markups && content.markups.length}
+                markupLength={content?.markups && content.markups.length ? content.markups.length : 0 }
                 is2DMode={is2DMode}
-                key={`${content.info.id} - ${types.CLEAN_TOOL}`}
+                key={`${content.info.id} - ${types.AR_CLEAN_TOOL}`}
+                isArOn={isArOn}
             />,
         );
 
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
+        );
+
+        result.push(
+            <Tool isArOn={isArOn} type={types.AR_TOGGLE} key={`${content.info.id} - ${types.AR_TOGGLE}`} />,
+        );
         return result;
     };
 
@@ -119,7 +77,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
+        result.push(
+            <Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />,
+        );
         result.push(
             <Tool
                 type={types.PEN_TOOL}
@@ -129,9 +89,14 @@ const ToolBar = props => {
             />,
         );
         result.push(
-            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`} />,
+            <Tool
+                type={types.HIGHLIGHT_TOOL}
+                key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
+            />,
         );
-        result.push(<Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />);
+        result.push(
+            <Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />,
+        );
         result.push(
             <Tool
                 type={types.TEXT_TOOL}
@@ -139,7 +104,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.TEXT_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
+        );
         result.push(
             <Tool
                 type={types.ZOOM_TOOL}
@@ -150,7 +117,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.ZOOM_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>,
+        );
         result.push(
             <Tool
                 type={types.UNDO_TOOL}
@@ -167,7 +136,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.REDO_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>,
+        );
         result.push(
             <Tool
                 toolType={toolType}
@@ -189,7 +160,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.HAND_TOOL}`}
             />,
         );
-        result.push(<Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />);
+        result.push(
+            <Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />,
+        );
         result.push(
             <Tool
                 type={types.PEN_TOOL}
@@ -199,9 +172,14 @@ const ToolBar = props => {
             />,
         );
         result.push(
-            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`} />,
+            <Tool
+                type={types.HIGHLIGHT_TOOL}
+                key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
+            />,
         );
-        result.push(<Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />);
+        result.push(
+            <Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />,
+        );
         result.push(
             <Tool
                 type={types.TEXT_TOOL}
@@ -209,7 +187,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.TEXT_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
+        );
         result.push(
             <Tool
                 type={types.PAGE_TOOL}
@@ -220,7 +200,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.PAGE_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>,
+        );
         result.push(
             <Tool
                 type={types.ZOOM_TOOL}
@@ -231,7 +213,9 @@ const ToolBar = props => {
                 isZoomPlusDisable={isZoomPlusDisable}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>,
+        );
         result.push(
             <Tool
                 type={types.UNDO_TOOL}
@@ -248,7 +232,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.REDO_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_5`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_5`}></div>,
+        );
         result.push(
             <Tool
                 key={`${content.info.id} - ${types.CLEAN_TOOL}`}
@@ -281,10 +267,17 @@ const ToolBar = props => {
             />,
         );
         result.push(
-            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`} />,
+            <Tool
+                type={types.HIGHLIGHT_TOOL}
+                key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
+            />,
         );
-        result.push(<Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />);
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>);
+        result.push(
+            <Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />,
+        );
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_1`}></div>,
+        );
         result.push(
             <Tool
                 type={types.UNDO_TOOL}
@@ -301,7 +294,9 @@ const ToolBar = props => {
                 key={`${content.info.id} - ${types.REDO_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>);
+        result.push(
+            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
+        );
         result.push(
             <Tool
                 toolType={toolType}
@@ -319,7 +314,11 @@ const ToolBar = props => {
         if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
             result = renderRemoteCam();
         }
-        if (toolType === types.IMAGE_TOOL || toolType === types.QUICK_CAPTURE_TOOL) {
+        if (
+            toolType === types.IMAGE_TOOL ||
+            toolType === types.QUICK_CAPTURE_TOOL ||
+            toolType === types.QUICK_NOTE_TOOL
+        ) {
             result = renderImage();
         }
         if (toolType === types.PDF_TOOL) {
@@ -333,8 +332,7 @@ const ToolBar = props => {
 
     return (
         <>
-            {content &&
-            notes?.selected_note?.id ? null : (
+            {content && notes?.selected_note?.id ? null : (
                 <div
                     className="ToolBarContainer"
                     ref={toolBarRef}

@@ -23,10 +23,13 @@
  const USER_SPACE_CLOSE = 'user_space_close';
 
  const CONTENT_OPEN = 'content_open';
+ const CONTENTS_OPEN = 'contents_open';
  const CONTENT_OPENED = 'content_opened';
  const USER_CONTENT_OPEN = 'user_content_open';
 
  const CAM_OPEN = 'cam_open';
+ const AR_ON_OFF = 'ar_on_off';
+ const AR_SHOW_HIDE = 'ar_show_hide';
  const CAM_OPENED = 'cam_opened';
  const USER_CAM_OPEN = 'user_cam_open';
 
@@ -47,6 +50,8 @@
  const USER_CONTROL_TAKE = 'user_control_take';
 
  const MARKUP_ADD = 'markup_add';
+ const POINTER = 'pointer';
+ 
  const MARKUP_REMOVE = 'markup_remove';
  const MARKUP_REMOVE_ALL = 'markup_remove_all';
  const POINTING_TOOL = 'pointing';
@@ -62,15 +67,21 @@
  const USER_INVITED = 'user_invited';
 
  const NOTE_ADD = 'note_add';
+ const NOTE_ADD_V2 = 'note_add_v2';
  const NOTE_THREAD_ADD = 'note_thread_add';
  const NOTE_EDIT = 'note_edit';
  const NOTE_DELETE = 'note_delete';
  const NOTE_MENTION = 'note_mention';
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
+ 
+ const AGORA_LEFT='agora_left';
 
- const SPLIT_SCREEN_UPDATE='split_screen_update';
- const SPLIT_SCREEN_REMOVE='split_screen_remove';
+const WINDOW_ADD = 'window_add';
+const WINDOW_RESIZE = 'window_resize';
+const WINDOW_REMOVE = 'window_remove';
+const WINDOW_ACTIVATE = 'window_activate';
+const WINDOW_SWAP = 'window_swap';
 
  module.exports = {
      REQUEST,
@@ -85,9 +96,12 @@
      SPACE_JOINED,
      USER_SPACE_JOIN,
      CONTENT_OPEN,
+     CONTENTS_OPEN,
      CONTENT_OPENED,
      USER_CONTENT_OPEN,
      CAM_OPEN,
+     AR_ON_OFF,
+     AR_SHOW_HIDE,
      CAM_OPENED,
      USER_CAM_OPEN,
      CONTENT_ACTIVATE,
@@ -97,6 +111,7 @@
      CONTROL_TAKEN,
      USER_CONTROL_TAKE,
      MARKUP_ADD,
+     POINTER,
      ZOOM,
      PAN,
      PLAY,
@@ -118,6 +133,7 @@
      USER_INVITE,
      USER_INVITED,
      NOTE_ADD,
+     NOTE_ADD_V2,
      NOTE_EDIT,
      NOTE_THREAD_ADD,
      BROADCAST_SIMPLE,
@@ -127,8 +143,12 @@
      SCREEN_SHOT,
      CHAT,
      CONTENT_NAVIGATION,
-     SPLIT_SCREEN_UPDATE,
-     SPLIT_SCREEN_REMOVE,
      NOTE_DELETE,
-     NOTE_MENTION
+     NOTE_MENTION,
+     AGORA_LEFT,
+     WINDOW_ADD,
+     WINDOW_RESIZE,
+     WINDOW_REMOVE,
+     WINDOW_ACTIVATE,
+     WINDOW_SWAP
  };

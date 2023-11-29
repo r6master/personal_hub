@@ -11,14 +11,24 @@ const Plan = props => {
     const plans = useSelector(state => state.plans.plans);
     const [planList, setPlanList] = React.useState([]);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
+        const fetchPlan = async () => {
+            try {
+                const response = await axios.get('/api/plans');
+                dispatch(setPlans(response.data));
+            } catch (error) {
+                console.error(error);
+                // handle error here
+            }
+        };
+
         fetchPlan();
+
         return () => {
             dispatch(resetPlans());
         };
     }, []);
-
-    React.useEffect(async () => {
+    React.useEffect(() => {
         if (plans && plans.length > 0) {
             setPlanList(
                 plans.map(element => {
@@ -30,14 +40,6 @@ const Plan = props => {
             );
         }
     }, [plans]);
-
-    const fetchPlan = async () => {
-        const request = await axios.get(`/api/plans`, await checkTokenExpire());
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch(setPlans(result));
-        }
-    };
 
     const handleClick = (optionType, value) => {
         onClick(optionType, value);

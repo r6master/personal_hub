@@ -6,14 +6,14 @@ import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { notifyOpenContent, notifyOpenRequestContent } from '../../socket';
+import ButtonFrame from '../../../Content/List/ButtonFrame';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
-    const dispatch = useDispatch();
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState(null);
     const [selectContent, setSelectContent] = React.useState(null);
-    const currentUserID = useSelector(state => state.current_user.data.id);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     React.useEffect(() => {
         setSelectedUser(null);
@@ -49,12 +49,12 @@ const ContentsSearchModal = props => {
         }
     };
 
-    const handleUserSelect = user => {
-        setSelectedUser(user);
-    };
+    // const handleUserSelect = user => {
+    //     setSelectedUser(user);
+    // };
 
     const handleOpenContent = async resource_id => {
-        notifyOpenContent(resource_id);
+        notifyOpenContent(windowInfo.active_window, resource_id);
         onClose();
     };
 
@@ -83,15 +83,23 @@ const ContentsSearchModal = props => {
                     onDoubleClick={handleDoubleClick}
                 />
             }
+
             action={
                 <div className="ContentsSearchButton">
-                    <button
+                    <ButtonFrame
+                         disabled={selectContent === null || selectContent.type === types.MODEL_TOOL}
+                         onClick={() => handleOpenContent(selectContent.id)}
+                         text={'Open'}
+                         width={'166px'}
+                         height={'43px'}
+                    />
+                    {/* <button
                         className="OpenButton ButtonText"
                         disabled={selectContent === null || selectContent.type === types.MODEL_TOOL}
                         onClick={() => handleOpenContent(selectContent.id)}
                     >
                         Open
-                    </button>
+                    </button> */}
                 </div>
             }
             width={'705px'}

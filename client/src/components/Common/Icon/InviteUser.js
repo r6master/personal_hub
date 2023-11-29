@@ -31,9 +31,9 @@ function InviteUser(props) {
             <path
                 d="M32 34V32C32 29.7909 30.2091 28 28 28H20C17.7909 28 16 29.7909 16 32V34M32 21V27M29 24L35 24M28 20C28 22.2091 26.2091 24 24 24C21.7909 24 20 22.2091 20 20C20 17.7909 21.7909 16 24 16C26.2091 16 28 17.7909 28 20Z"
                 stroke="white"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

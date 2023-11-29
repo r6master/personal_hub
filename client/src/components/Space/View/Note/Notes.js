@@ -5,6 +5,7 @@ import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
 import EditNote from './EditNote';
+import ReportExport from '../../Report/ReportExport';
 import { useSelector, useDispatch } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import CheckCircle from '../../../Common/Icon/CheckCircle';
@@ -30,16 +31,18 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 
 const Notes = props => {
-    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus } = props;
+    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
     const dispatch = useDispatch();
-    const [isAddMode, setIsAddMode] = React.useState(false);
-    const [isEditMode, setIsEditMode] = React.useState(false);
+    const beforeHistoryNote = React.useRef({});
+
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
-    const [isImgError, setIsImgError] = React.useState(false);
     const currentUser = useSelector(state => state.current_user.data);
+
+    const [isAddMode, setIsAddMode] = React.useState(false);
+    const [isEditMode, setIsEditMode] = React.useState(false);
+    const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
-    const beforeHistoryNote = React.useRef({});
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
@@ -50,9 +53,14 @@ const Notes = props => {
     const [isSend, setIsSend] = React.useState(true);
     const replyScrollRef = React.useRef(null);
 
+
+
+
+
     React.useEffect(async () => {
         const newNoteList = notes?.data?.filter(el => el.is_read === false);
         if (newNoteList.length > 0) {
+            //FIXME: 사이드바 노트 읽기 버튼이랑 중간에 노트 입력됐을때 읽기처리랑 중복됨
             const notes = newNoteList.map(el => el.id);
             const request = await axios.put(
                 `/api/note_read`,
@@ -72,6 +80,16 @@ const Notes = props => {
             }
         }
     }, [notes?.data]);
+
+    const isDisabled = () => {
+        const contentType = contents.find(element => element.info.id === space.active_content)?.info.type;
+        const isBundleContent = contentType === 'bundle' ? true : false
+
+        if(isBundleContent || !isControl || isSplitView){
+            return true
+        }
+        return false
+    }
 
     const handleNoteDeleteClick = note => {
         setNoteOptionStatus({ deleteModalOpen: true, note: note });
@@ -136,12 +154,12 @@ const Notes = props => {
 
     const renderMoreOption = (note, isThread) => {
         let isEditPossible =
-            currentUser.id === note.create_by.id ||
-            currentUser.is_system_admin ? true : false;
+            currentUser.id === note.create_by.id 
+        //     || currentUser.is_system_admin ? true : false;
 
-        if(!isEditPossible && currentUser.is_company_admin){
-            isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
-        }
+        // if(!isEditPossible && currentUser.is_company_admin){
+        //     isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
+        // }
 
         let result = [];
         if (isThread === true) {
@@ -214,6 +232,7 @@ const Notes = props => {
         let result = [];
         result = notes.data.map(note => {
             const { fullDateTime } = getLocalTime(note.time_created);
+  
             return (
                 <div key={note.id} className="Note">
                     <div className="Info">
@@ -251,7 +270,7 @@ const Notes = props => {
                         onClick={() => handleThumbnailClick(note)}
                     >
                         <img
-                            src={note.url}
+                            src={note.thumbnail_url ? note.thumbnail_url : note.url}
                             onError={e => {
                                 e.onError = null;
                                 setIsImgError(true);
@@ -269,6 +288,9 @@ const Notes = props => {
                     <div className="NoteDescription" onClick={() => handleThreadOpen(note)}>
                         {renderMentionDisplay(note.description)}
                     </div>
+                    {note.audio_url ? <div className='AudioControl'>
+                        <audio src={note.audio_url} controls></audio>
+                    </div> : null}
                     {note.thread && note.thread.count > 0 ? (
                         <div
                             className="ThreadReplyContainer"
@@ -490,7 +512,7 @@ const Notes = props => {
                     <>{renderNoteThread(notes.selected_note)}</>
                 ) : (
                     <>
-                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.url ? (
+                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.file ? (
                             <AddNote
                                 setisNoteCapture={setisNoteCapture}
                                 setIsAddMode={setIsAddMode}
@@ -512,17 +534,17 @@ const Notes = props => {
                                 ) : (
                                     <>
                                         <div className="Header">
-                                            {isControl ? (
+                                            {
                                                 <button
                                                     className="AddButton ButtonText3"
                                                     onClick={handleAddNote}
+                                                    // disabled={true}
+                                                    style={isDisabled() ? { pointerEvents:  'none' } : null}
                                                 >
-                                                    <PlusIcon size={24} color="#3E7BFA" />
-                                                    <label>Add note</label>
+                                                    <PlusIcon size={24}  color={isDisabled() ? "#B4B4B4" : "#3E7BFA"} />
+                                                    <label  style={{color: isDisabled() ? "#B4B4B4" : "#3E7BFA"}}>Add note</label>
                                                 </button>
-                                            ) : (
-                                                <div></div>
-                                            )}
+                                             }
                                             <CrossButton
                                                 onClick={handleCloseNotes}
                                                 size={24}
@@ -538,6 +560,7 @@ const Notes = props => {
                         )}
                     </>
                 )}
+
             </div>
             <MessageBox
                 title="Delete"

@@ -14,22 +14,19 @@ const TermsOfService = props => {
             <Typography>Last updated: Nov. 25, 2020</Typography>
             <Typography>
                 Please read these Terms of Service ("Terms", "Terms of Service") carefully before
-                using the “zinnoSuite” application (the "Service") operated by Zinnotech ("us",
+                using the “zinnoSPACE” application (the "Service") operated by Zinnotech ("us",
                 "we", or “our").
             </Typography>
             <Typography variant="h5" style={{ margin: '1rem 0' }}>
-                zinnoSuite Product Family
+                zinnoSPACE Product Family
             </Typography>
             <Typography>
-                The zinnoSuite product family includes the following zinnotech owned and operated
+                The zinnoSPACE product family includes the following zinnotech owned and operated
                 products, including the web apps and mobile apps that may be associated with each
                 product.
             </Typography>
             <ul>
-                <li>zinnoSPACE : user, group, guide and check list management system</li>
-                <li>zinnoStudio : ARC(Augmented Reality) create tool</li>
-                <li>zinnoViewer : ARC view and presentation tool</li>
-                <li>Intellian : check list and job report tool</li>
+                <li>zinnoSPACE : user, group, content and space management system</li>
             </ul>
             <Typography>
                 Your access to and use of the Service is conditioned on your acceptance of and
@@ -52,10 +49,10 @@ const TermsOfService = props => {
                 You are responsible for any activity that occurs through your account and you agree
                 you will not sell, transfer, license or assign your account, followers, username, or
                 any account rights. With the exception of people or businesses that are expressly
-                authorized to create accounts on behalf of their employers or clients, zinnoSuite
+                authorized to create accounts on behalf of their employers or clients, zinnoSPACE
                 prohibits the creation of and you agree that you will not create an account for
                 anyone other than yourself. You also represent that all information you provide or
-                provided to zinnoSuite upon registration and at all other times will be true,
+                provided to zinnoSPACE upon registration and at all other times will be true,
                 accurate, current and complete and you agree to update your information as necessary
                 to maintain its truth and accuracy.
             </Typography>
@@ -64,7 +61,7 @@ const TermsOfService = props => {
             </Typography>
             <Typography>
                 You agree that you will not solicit, collect or use the login credentials of other
-                zinnoSuite users.
+                zinnoSPACE users.
             </Typography>
             <Typography>
                 You are responsible for keeping your password secret and secure.
@@ -101,21 +98,21 @@ const TermsOfService = props => {
             <Typography>
                 You must not change, modify, adapt or alter the Service or change, modify or alter
                 another website so as to falsely imply that it is associated with the Service or
-                zinnoSuite.
+                zinnoSPACE.
             </Typography>
             <Typography>
                 You must not create or submit unwanted email, comments, likes or other forms of
-                commercial or harassing communications (a/k/a "spam") to any zinnoSuite users.
+                commercial or harassing communications (a/k/a "spam") to any zinnoSPACE users.
             </Typography>
             <Typography>
                 You must not use domain names or web URLs in your username without prior written
-                consent from zinnoSuite.
+                consent from zinnoSPACE.
             </Typography>
             <Typography>
                 You must not interfere or disrupt the Service or servers or networks connected to
                 the Service, including by transmitting any worms, viruses, spyware, malware or any
                 other code of a destructive or disruptive nature. You may not inject content or code
-                or otherwise alter or interfere with the way any zinnoSuite page is rendered or
+                or otherwise alter or interfere with the way any zinnoSPACE page is rendered or
                 displayed in a user's browser or device.
             </Typography>
             <Typography>
@@ -126,7 +123,7 @@ const TermsOfService = props => {
             <Typography>
                 You must not attempt to restrict another user from using or enjoying the Service and
                 you must not encourage or facilitate violations of these Terms of Use or any other
-                zinnoSuite terms.
+                zinnoSPACE terms.
             </Typography>
             <Typography variant="h5" style={{ margin: '1rem 0' }}>
                 6. Accounts
@@ -148,8 +145,8 @@ const TermsOfService = props => {
                 7. Copyrights
             </Typography>
             <Typography>
-                zinnoSuite does not claim ownership of any Content that you post on or through the
-                Service. Instead, you hereby grant to zinnoSuite a non-exclusive, fully paid and
+                zinnoSPACE does not claim ownership of any Content that you post on or through the
+                Service. Instead, you hereby grant to zinnoSPACE a non-exclusive, fully paid and
                 royalty-free, transferable, sub-licensable, worldwide license to use the Content
                 that you post on or through the Service, subject to the Service's Privacy Policy.
                 You can choose who can view your Content and activities, including your photos, as
@@ -324,14 +321,14 @@ const TermsOfService = props => {
                 do not agree to the new terms, please stop using the Service.
             </Typography>
             <Typography>
-                Violation of these Terms of Use may, in zinnoSuite's sole discretion, result in
-                termination of your zinnoSuite account.
+                Violation of these Terms of Use may, in zinnoSPACE's sole discretion, result in
+                termination of your zinnoSPACE account.
             </Typography>
             <Typography>
-                You understand and agree that zinnoSuite cannot and will not be responsible for the
+                You understand and agree that zinnoSPACE cannot and will not be responsible for the
                 Content posted on the Service and you use the Service at your own risk. If you
                 violate the letter or spirit of these Terms of Use, or otherwise create risk or
-                possible legal exposure for zinnoSuite, we can stop providing all or part of the
+                possible legal exposure for zinnoSPACE, we can stop providing all or part of the
                 Service to you.
             </Typography>
             <Typography variant="h5" style={{ margin: '1rem 0' }}>

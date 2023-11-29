@@ -16,6 +16,7 @@ import {
     SET_SPACE_CONTENT_CONTROL_PAGE,
     SET_SPACE_CONTENT_CONTROL_PAN,
     SET_SPACE_CONTENT_CONTROL_ZOOM,
+    UPDATE_SPACE_CONTENT_POINTER,
     UPDATE_SPACE_CONTENT_MARKUP,
     REMOVE_SPACE_CONTENT_MARKUP,
     SET_CONTENT_MARK_UP_LASER,
@@ -23,9 +24,6 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
-    UPDATE_SPACE_SPLIT_SCREEN_RATIO,
-    UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
-    REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     SET_SPACE_NOTES,
     UPDATE_SPACE_NOTE,
@@ -37,16 +35,31 @@ import {
     RESET_SPACE_TEMP_NOTE,
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
-    UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER,
+    UPDATE_SPACE_USER_WEBRTC_UID,
+    UPDATE_SPACE_USER_WEBRTC_TRACK,
+    RESET_SPACE_USER_WEBRTC,
     SET_SOCKET_CONNECTION_STATUS,
     SET_AGORA_CONNECTION_STATUS,
+    WINDOW_ADD,
+    WINDOW_RESIZE,
+    WINDOW_SWAP,
+    WINDOW_ACTIVATE,
+    WINDOW_REMOVE,
+    WINDOW_CONTENT_REMOVE,
+    SET_SCREEN_LOADING_STATUS,
+    SET_SPACE_SELECTED_DEVICE_ID,
+    SET_VIDEO_SOURCE,
+    TOGGLE_AR,
+    COMMAND_RESET,
+    SET_STREAMING_AVAILABILITY,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     status: {
-        is_socket_connection: false,
-        is_agora_connection: false,
+        is_screen_loading: null,
+        is_socket_connected: false,
+        is_agora_connected: null, //null:webrtc init 안됨, false: webrtc 연결안됨, true: webrtc 연결됨
+        is_streaming_available: false,
     },
     info: {
         id: null, //uuid
@@ -59,12 +72,33 @@ const INITIAL_STATE = {
     host: null,
     controller: null,
     active_content: null,
-    attendees: {},
+    attendees: {
+        //USER_ID: {
+            //info:{id, first_name, last_name, email, profile_url}
+            //time_entry,
+            //module_name
+        //}
+    },
+    webrtc_sessions: {
+        //USER_ID: {
+            //uid:int,
+            //video_track: {}
+            //audio_track: {}
+        // }
+    },
     local_device: {
-        mic: {}, // object
-        cam: {}, // object
+        video_source: null, //캠영상인지 화면공유영상인지 구분 (camera || screen_share)
+        selected_cam: null, //id
+        selected_mic: null, //id
+        mic: [
+            // {deviceId,label:''}
+        ], // array
+        cam: [
+            // {deviceId,label:''}
+        ], // array
         speaker: true, // bool
     },
+    command: null,  //store latest socket event name
     contents: [
         // {
         //     space_content_id: uuid, //space_content table에 등록된 고유 id
@@ -82,7 +116,7 @@ const INITIAL_STATE = {
         //         //content에 따라 상이
         //         width: integer,
         //         height: integer,
-        //         is_ar: bool
+        //         is_ar_on: bool
         //     }
         //     sub_contents:[],
         //     open_by: {
@@ -124,6 +158,14 @@ const INITIAL_STATE = {
         //             },
         //         },
         //     ],
+        //     pointers: {
+        //          USER_ID: {
+        //              first_name,
+        //              last_name,
+        //              color,
+        //              coordinates:[x,y]
+        //          }
+        //     ]
         // }
     ],
     rearrange_status: null,
@@ -132,12 +174,21 @@ const INITIAL_STATE = {
         selected_note: {},
         data: [],
     },
-    space_option: {},
+    space_option: {
+        window_info: {
+            // target_window: int,
+            // active_window: int,
+            // windows:{
+            //     [WINDOW_INDEX]:{ratio:float}
+            // }
+        },
+    },
     agora: {
-        // agora_channel_name: text,
-        // agora_appid: text,
-        // uid: 0,
-        // token: text
+        //agora_appid
+        //agora_channel_name
+        //token
+        //uid
+        //zinnospace_userid
     },
     toolbar: {
         type: null, //text
@@ -152,13 +203,24 @@ const INITIAL_STATE = {
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
+    // console.log(`${type}: ${JSON.stringify(payload)}`);
     switch (type) {
+        case SET_SCREEN_LOADING_STATUS: {
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_screen_loading: payload,
+                },
+            };
+        }
+
         case SET_SOCKET_CONNECTION_STATUS: {
             return {
                 ...state,
                 status: {
                     ...state.status,
-                    is_socket_connection: payload,
+                    is_socket_connected: payload,
                 },
             };
         }
@@ -168,7 +230,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 status: {
                     ...state.status,
-                    is_agora_connection: payload,
+                    is_agora_connected: payload,
                 },
             };
         }
@@ -184,8 +246,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case RESET_SPACE:
+        case RESET_SPACE: {
+            console.log('RESET_SPACE', INITIAL_STATE)
+
+            //FIXME: space reset할때 local_device가 초기화 되지 않는 버그 대응. 원인을 찾아 근본적으로 해결 필요
+            INITIAL_STATE.local_device = {
+                video_source: null, 
+                selected_cam: null, 
+                selected_mic: null, 
+                mic: [], 
+                cam: [], 
+                speaker: true
+            }
             return INITIAL_STATE;
+        }
+
+        case SET_STREAMING_AVAILABILITY: {
+            //set state that state.status.is_streaming_available according to payload
+
+            if(payload !== null) {
+                return {
+                    ...state,
+                    status: {
+                        ...state.status,
+                        is_streaming_available: payload,
+                    },
+                };
+            } else {
+                return state;
+            }
+        }
 
         case SET_SPACE_CONTROLLER: {
             return {
@@ -196,7 +286,62 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_LOCAL_DEVICE: {
             let device = state.local_device;
-            device.speaker = payload;
+
+            switch (payload.deviceType) {
+                case 'camera':
+                    device.cam = payload.data;
+                  break;
+                case 'mic':
+                    device.mic = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
+              
+            // device.speaker = payload.data;
+            return {
+                ...state,
+                local_device: device,
+            };
+        }
+
+        case SET_SPACE_SELECTED_DEVICE_ID: {
+            let device = state.local_device;
+
+            switch (payload.deviceType) {
+                case 'camera':
+                    device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId;
+                  break;
+                case 'mic':
+                    device.selected_mic = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId
+                  break;
+                case 'speaker':
+                    device.speaker = payload.data;
+                  break;
+                default:
+                    return {
+                        ...state,
+                        local_device: device,
+                    };
+              }
+            return {
+                ...state,
+                local_device: device,
+            };
+        }
+
+        case SET_VIDEO_SOURCE: {
+            let device = state.local_device;
+
+            if (payload) {
+                device.video_source = payload.toLocaleLowerCase();
+            } else {
+                device.video_source = null;
+            }
+            
             return {
                 ...state,
                 local_device: device,
@@ -230,55 +375,231 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
+        case UPDATE_SPACE_USER_WEBRTC_TRACK: {
+            //payload = {userID, uid, audioTrack, videoTrack}
+            let userID = null;
+            if (!payload.user_id && payload.uid) {
+                //사용자 정보가 아고라 uid로 전달된 경우
+                const uid = payload.uid;
+                const attendeeIDs = Object.keys(state.webrtc_sessions);
+    
+                for (let i = 0; i < attendeeIDs.length; i++) {
+                    const tmpUserID = attendeeIDs[i];
+                    const agoraInfo = state.webrtc_sessions[tmpUserID];
+    
+                    if (agoraInfo.uid === uid) {
+                        userID = tmpUserID;
+                    }
+                }
+            } else {
+                userID = payload.userID;
+            }
+
+            if(!userID) return state;
+
+            let agoraInfos;
+
+            if(payload.audioTrack || payload.audioTrack === null) {
+                agoraInfos = {
+                    ...state.webrtc_sessions,
+                    [userID]: {
+                        ...state.webrtc_sessions[userID],
+                        audio_track: payload.audioTrack ? payload.audioTrack : null
+                    }
+                };
+                console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}'s audio`);
+            }
+            if(payload.videoTrack || payload.videoTrack === null) {
+                agoraInfos = {
+                    ...state.webrtc_sessions,
+                    [userID]: {
+                        ...state.webrtc_sessions[userID],
+                        video_track: payload.videoTrack ? payload.videoTrack : null
+                    }
+                };
+                console.log(`UPDATE_SPACE_USER_WEBRTC_TRACK ${userID}'s video`);
+            }
+
+            return {
+                ...state,
+                webrtc_sessions: agoraInfos,
+            };
+        }
+
+        case UPDATE_SPACE_USER_WEBRTC_UID: {
+            //payload = {user_id, uid}
+            const userID = payload.user_id;
+            const uid = payload.uid;
+
+            console.log(`UPDATE_SPACE_USER_WEBRTC_UID  ${userID}: ${payload.uid}`);
+
+            let agoraInfos = state.webrtc_sessions;
+
+            agoraInfos = {
+                ...agoraInfos,
+                [userID]: {
+                    ...agoraInfos[userID],
+                    uid: uid
+                },
+            };
+
+            return {
+                ...state,
+                webrtc_sessions: agoraInfos,
+            };
+        }
+    
+        case RESET_SPACE_USER_WEBRTC: {
+            console.log('RESET_SPACE_USER_WEBRTC' + JSON.stringify(payload));
+
+            const targetUID = Object.keys(payload)[0];
+            
+            //make a logic to update state.attendees[uid].webrtd.uid
+            let agoraInfos = state.webrtc_sessions;
+
+            if(!agoraInfos[targetUID]) return state;
+
+            agoraInfos = {
+                ...agoraInfos,
+                [targetUID]: {},
+            };
+
+            return {
+                ...state,
+                webrtc_sessions: agoraInfos,
+            };
+        }
+
         case UPDATE_SPACE_CONTENT: {
             let contents = state.contents ? state.contents : [];
-            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
-            if (isNew === -1) {
-                contents.push({ ...payload, is_follow: true });
-                return {
-                    ...state,
-                    contents: contents,
-                    active_content: payload.info.id,
-                };
-            } else {
-                contents[isNew] = {
-                    ...contents[isNew],
-                    ...payload,
-                };
-                return {
-                    ...state,
-                    contents: contents,
-                    active_content: contents[isNew].info.id,
-                };
-            }
+
+                if(payload.target_window === 0 || payload.target_window === 1){
+                    delete payload['target_window']
+                }
+
+            contents = [...contents, payload]
+
+        // update_space_content는 open된 content의 정보만 contents에 추가해주는 역할 
+            return {
+                ...state,
+                contents: contents,
+                space_option: {
+                    ...state.space_option,
+                },
+            };
         }
 
         case REMOVE_SPACE_CONTENT: {
-            //remove content
-            let remainingContents = state.contents.filter(element => element.info.id !== payload);
-            let activateContent = null;
-
-            //check if the closing content is active content
-            if (remainingContents.length > 0) {
-                if (payload == state.active_content) {
-                    activateContent = remainingContents[remainingContents.length - 1].info.id;
-                } else {
-                    activateContent = state.active_content;
+            const closeingContent = state.contents.filter(element => element.info.id === payload.space_content_id);
+            if(closeingContent.length !== 0){
+                //console.log('STATE: REMOVE_SPACE_CONTENT');
+                //remove content
+                let remainingContents = state.contents.filter(element => element.info.id !== payload.space_content_id);
+                let activateContent = null;
+                let windowInfo 
+                //check if the closing content is active content
+                if (remainingContents.length > 0) {
+                    if (payload.space_content_id == state.active_content) {
+                        // activateContent = remainingContents[remainingContents.length - 1].info.id;
+                        activateContent = null;
+                    } else {
+                        activateContent = state.active_content;
+                    }
                 }
-            }
 
-            return {
-                ...state,
-                contents: remainingContents,
-                active_content: activateContent,
-            };
+                if(payload.target_window !== null){
+                    windowInfo = {
+                        ...state.space_option.window_info,
+                        contents : {...state.space_option.window_info.contents,
+                        [payload.target_window] : null
+                    },
+                        target_window: payload.target_window,
+                    }
+                } else {
+                    windowInfo = {
+                        ...state.space_option.window_info,   
+                    }
+                }
+                
+                //캠 컨텐트가 로컬 캠이라면
+                if(closeingContent[0].info.type === 'camera' && closeingContent[0].open_by.id === state.agora.zinnospace_userid) {
+                    return {
+                        ...state,
+                        contents: remainingContents,
+                        active_content: activateContent,
+                        space_option: {
+                            ...state.space_option,
+                            window_info: windowInfo,
+                        },
+                        local_device: {
+                            ...state.local_device,
+                            video_source: null,
+                        },
+                    };
+                    
+                } else {
+                    return {
+                        ...state,
+                        contents: remainingContents,
+                        active_content: activateContent,
+                        space_option: {
+                            ...state.space_option,
+                            window_info: windowInfo,
+                        },
+                    };
+                }
+            } else {
+                return state;
+            }
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
-            return {
-                ...state,
-                active_content: payload?.info.id,
-            };
+            //console.log('STATE: SET_SPACE_ACTIVATED_CONTENT');
+            let targetWindow 
+            let windowContents = state.space_option.window_info?.contents;
+         if(windowContents){
+             targetWindow = Object.keys(windowContents).findIndex(windowContent => windowContents[windowContent]  === payload?.space_content_id);
+         }
+
+            if(targetWindow === -1 && payload.target_window === undefined) {
+                targetWindow = state.space_option.window_info.active_window
+            } else if (payload.target_window || payload.target_window === 0) {
+                targetWindow = payload?.target_window
+            }
+             
+                return {
+                    ...state,
+                    active_content: payload?.space_content_id,
+                    space_option: {
+                        ...state.space_option,
+                        window_info: {
+                            ...state.space_option.window_info,
+                            target_window: targetWindow,
+                            active_window: targetWindow,
+                            contents: {
+                                ...state.space_option.window_info?.contents,
+                                [targetWindow]: payload?.space_content_id,
+                            },
+                        },
+                    },
+                };
+            
+
+
+            // return {
+            //     ...state,
+            //     active_content: payload?.info.id,
+            //     space_option: {
+            //         ...state.space_option,
+            //         window_info: {
+            //             ...state.space_option.window_info,
+            //             target_window: targetWindow,
+            //             active_window: targetWindow,
+            //             // target_window: payload.target_window,
+            //             // active_window: payload.target_window,
+            //         },
+            //     },
+            // };
         }
 
         case RESET_SPACE_ACTIVATED_CONTENT: {
@@ -289,7 +610,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_REARRANGE_STATUS: {
-            console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
+            //console.log(`REARRANGE: ${payload}->${state.rearrange_status}`);
             let rearrange_status = payload;
             return {
                 ...state,
@@ -301,6 +622,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 rearrange_status: INITIAL_STATE.rearrange_status,
+            };
+        }
+
+        case COMMAND_RESET: {
+            return {
+                ...state,
+                command: null,
             };
         }
 
@@ -337,6 +665,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.info.id === payload.id);
             if (!contents[idx]) return state;
+            if(payload.current_page) contents[idx].current_page = payload.current_page
+            
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -406,6 +736,90 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: contents,
             };
+        }
+
+        case UPDATE_SPACE_CONTENT_POINTER: {
+            if (!payload || !payload.space_content_id) return state;
+
+            // 컨텐트 존재 유무 확인
+            const contentIndex = state.contents.findIndex(element => element.info.id === payload.space_content_id);
+            if(contentIndex < 0) return state;
+
+            //보낸유저 정보
+            const userID = payload.pointer.user_id;
+            const contentID = payload.space_content_id;
+            let updatedContents;
+            
+            // contents 배열 내에서 특정 content의 user_id 키의 pointer 정보 업데이트
+            updatedContents = state.contents.map((content) => {
+                if (content.info.id === contentID) {
+                    if(content.pointers) {
+                        //포인터들이 있음
+                        return {
+                            ...content,
+                            pointers: {
+                            ...content.pointers,
+                            [userID]: {
+                                ...content.pointers[userID],
+                                coordinates: payload.pointer.coordinates, // coordinates 업데이트
+                            },
+                            },
+                        };
+                    } else {
+                        //아직 포인터가 없음
+                        return {
+                            ...content,
+                            pointers: {
+                                [userID]: {...payload.pointer},
+                            },
+                        };
+                    }
+
+                }
+                return content;
+            });
+
+            // 새로운 state 구조 생성
+            return {
+                ...state,
+                contents: updatedContents,
+            };
+
+            // if(pointerIndex >= 0) {
+            //     // 기존 포인터 존재
+            //     const updatedContents = state.contents.map((content) => ({
+            //         ...content,
+            //         pointers: content.pointers.map((pointer) => {
+            //         // pointer의 user_id로 업데이트할 users를 찾음
+            //         if (pointer.user_id === userID) {
+            //             return {
+            //             ...pointer,
+            //             coordinates: payload.pointer.coordinates, // coordinates 업데이트
+            //             };
+            //         }
+            //         return pointer;
+            //         }),
+            //     }));
+                
+            //     // 새로운 state 구조 생성
+            //     return {
+            //         ...state,
+            //         contents: updatedContents,
+            //     };
+            // } else {
+            //     // 기존 포인터 없음
+            //     // contents 배열 내에서 새로운 pointer 정보 추가
+            //     const updatedContents = state.contents.map((content) => ({
+            //         ...content,
+            //         pointers: [...content.pointers, payload.pointer], // 새로운 pointer 정보 추가
+            //     }));
+                
+            //     // 새로운 state 구조 생성
+            //     return {
+            //         ...state,
+            //         contents: updatedContents,
+            //     };
+            // }
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
@@ -684,7 +1098,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     temp_data: {
                         ...content,
                         contentId: payload.imageContentId,
-                        url: payload.url,
+                        file: payload.file,
                     },
                     UPDATE_SPACE_NOTE_READ,
                 },
@@ -701,74 +1115,189 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case UPDATE_SPACE_AGORA_USER: {
-            let users = state.agora.users ? state.agora.users : {};
-            let key = Object.keys(payload)[0];
-            for (let key of Object.keys(users)) {
-                if (users[key] === payload[key]) {
-                    delete users[key];
+        case WINDOW_ADD: {
+            //console.log('STATE: WINDOW_ADD')
+            let contents = state.space_option.window_info.contents;
+            let ratio = state.space_option.window_info.ratio;
+
+            for (let key of Object.keys(payload.windows)) {
+                if (payload.windows[key].space_content_id)
+                    contents = {
+                        ...contents,
+                        [key]: payload.windows[key].space_content_id,
+                    };
+
+                if (payload.windows[key].ratio)
+                    ratio = {
+                        ...ratio,
+                        [key]: payload.windows[key].ratio,
+                    };
+            }
+
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        target_window: payload.target_window,
+                        active_window: payload.active_window,
+                        contents: contents,
+                        ratio: ratio,
+                    },
+                },
+            };
+        }
+
+        case WINDOW_RESIZE: {
+            //console.log('STATE: WINDOW_RESIZE')
+            let ratio = state.space_option.window_info.ratio;
+            // let width = state.space_option.window_info.width;
+            // let height = state.space_option.window_info.height;
+
+            for (let i of Object.keys(payload.windows)) {
+                ratio = {
+                    ...ratio,
+                    [i]: payload.windows[i].ratio,
+                };
+                // width = {
+                //     ...width,
+                //     [i]: payload.windows[i].width,
+                // };
+                // height = {
+                //     ...height,
+                //     [i]: payload.windows[i].height,
+                // };
+            }
+
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        ratio,
+                        // width,
+                        // height
+                    },
+                },
+            };
+        }
+
+        case WINDOW_CONTENT_REMOVE: {
+            //console.log('STATE: WINDOW_CONTENT_REMOVE')
+            let contents = state.space_option.window_info.contents;
+            contents = {
+                ...contents,
+                [payload]: null,
+            };
+
+            return {
+                ...state,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        // active_window: payload,
+                        contents: contents,
+                    },
+                    
+                },
+            };
+        }
+
+        case WINDOW_SWAP: {
+            //console.log('STATE: WINDOW_SWAP')
+            
+            let contents = {}
+            let ratio
+            for (let i of Object.keys(payload.windows)) {
+                contents = {
+                    ...contents,
+                    [i]: payload.windows[i].space_content_id,
+                };
+
+                ratio = {
+                    ...ratio,
+                    [i] : payload.windows[i].ratio
                 }
             }
-            users = {
-                ...users,
-                [key]: {
-                    ...users[key],
-                    ...payload[key],
-                },
-            };
 
             return {
                 ...state,
-                agora: {
-                    ...state.agora,
-                    users: users,
+                command: type,
+                space_option: {
+                    window_info: {
+                        ...state.space_option.window_info,
+                        active_window: payload.active_window,
+                        contents: contents,
+                        ratio 
+                    },
+                    
                 },
             };
         }
 
-        case REMOVE_SPACE_AGORA_USER: {
-            let users = state.agora.users;
-            delete users[payload];
-
-            return {
-                ...state,
-                agora: {
-                    ...state.agora,
-                    users: users,
-                },
-            };
-        }
-
-        case UPDATE_SPACE_SPLIT_SCREEN_RATIO: {
+        case WINDOW_ACTIVATE: {
+            //console.log('STATE: WINDOW_ACTIVATE')
             return {
                 ...state,
                 space_option: {
-                    split_screen: {
-                        ...state.space_option.split_screen,
-                        ratio: payload,
+                    window_info: {
+                        ...state.space_option.window_info,
+                        target_window: payload.index,
+                        active_window: payload.index,
                     },
                 },
             };
         }
 
-        case UPDATE_SPACE_SPLIT_SCREEN_CONTENT: {
+        case WINDOW_REMOVE: {
+            //console.log('STATE: WINDOW_REMOVE')
+            let contents = state.space_option.window_info.contents
+            const remainingWindowIndex = payload.target_window === 1 ? 0 : 1
+
+            let spaceContentId 
+
+            if(contents[remainingWindowIndex] === null && contents[payload.target_window] === null){
+                spaceContentId = null
+            } else if(contents[remainingWindowIndex] === null && contents[payload.target_window] !== null){
+                spaceContentId = contents[payload.target_window]
+            } else {
+                spaceContentId = contents[remainingWindowIndex]
+            }
+
+            contents = {
+                [0]:  spaceContentId
+            }
+
             return {
                 ...state,
                 space_option: {
-                    split_screen: {
-                        ...state.space_option.split_screen,
-                        content: payload,
+                    window_info: {
+                        target_window: payload.target_window,
+                        active_window: payload.active_window,
+                        contents: contents,
+                        ratio:{[0]: payload.windows[0].ratio},
                     },
                 },
             };
         }
 
-        case REMOVE_SPACE_SPLIT_SCREEN: {
-            let split_option = state.space_option;
-            delete split_option['split_screen'];
+
+        case TOGGLE_AR: {
+            const {space_content_id, is_ar_on} = payload
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.info.id === space_content_id);
+
+            
+            contents[idx] = {
+                ...contents[idx],
+                option:{
+                    ...contents[idx].option,
+                    is_ar_on}
+            };
+
             return {
                 ...state,
-                space_option: split_option,
+                contents: contents,
             };
         }
 

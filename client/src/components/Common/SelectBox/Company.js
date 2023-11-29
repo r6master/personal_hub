@@ -7,7 +7,7 @@ const CompanySelectBox = props => {
     const companies = useSelector(state => state.companies.companies);
     const [companyList, setCompanyList] = React.useState([]);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         const list = companies.map(element => {
             return { type: element.id, name: element.name };
         });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -11,13 +11,10 @@ import * as types from '../type';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
-import { subscribeHubSocket, unsubscribeHubSocket, nofityCloseSpace } from '../socket';
 
 function LobbyTable(props) {
     const { spaces, onRowClick, selectedRow, onOpenSpace, onRefresh, pageParam, handleChangePage } =
         props;
-
-    const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user);
     const columns = types.CUSTOM_COLUMNS;
     const spaceList = spaces;
@@ -51,7 +48,6 @@ function LobbyTable(props) {
         );
         const { is_success } = request.data;
         if (is_success) {
-            subscribeHubSocket(dispatch, null, false);
             onRefresh();
         }
         setIsDeleteModalOpen(false);
@@ -118,22 +114,15 @@ function LobbyTable(props) {
                     />
                 );
             case 'attribute':
-                let parent = [];
-                let child = [];
-                if(!space.attributes) return;
-                for (let attribute of space.attributes) {
-                    parent.push(attribute.split('|')[0]);
-                    if(attribute.split('|')[1])
-                    child.push(attribute.split('|')[1]);
-                }
-
+                let attributesString = space.attributes ? space.attributes.join(', ') : '';
+                
                 return (
                     <div className="SpaceAttribute isOverFlow">
-                        <div className="Customer TextEllipsis Body_16pt">{parent[0]}</div>
-                        <div className="Separator Body_14pt">|</div>
-                        <div className="Machine TextEllipsis Body_16pt">{child.join(',')}</div>
+                        <div className="Customer TextEllipsis Body_16pt">{attributesString}</div>
                     </div>
                 );
+            default:
+                return (<></>);
         }
     };
 

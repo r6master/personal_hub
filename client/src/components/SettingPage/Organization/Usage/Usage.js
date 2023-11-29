@@ -1,89 +1,84 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import '../../Style/Usage.css';
 import { BorderLinearRedProgress, BorderLinearBlueProgress } from '../../Style/UsageStyle';
 import axios from 'axios';
+import { fetchCompanyUsageData } from '../../../../actions';
 import { checkTokenExpire } from '../../../../utils/auth';
-import numberFormatter from '../../../../utils/numberFormatter';
+import { formatDiskSizeFromMB, formatNumber, calculateRatioMaxed100, calculateRatio } from '../../../../utils/numberFormatter';
 import Chart from 'chart.js/auto';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { setCompanies, resetCompanyUsageData } from '../../../../actions';
+import { setCompanies, resetCompanyUsageData, resetCompanies } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
+import CustomDatePicker from './CustomDatePicker';
+import { extractYearMonth } from '../../../../utils/formatTime';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user.data);
     const companies = useSelector(state => state.companies.companies);
-    const [companyData, setCompanyData] = React.useState();
-    const [companyId, setCompanyId] = useState('');
+    const [companyID, setCompanyID] = useState(null);
+    const companyUsage = useSelector(state => state.company_usage);
     const ref = React.useRef();
-    const [targetDate, setTargetDate] = useState(new Date());
+    const targetDate = React.useRef(null);
+    // const [companyUsage, setCompanyData] = React.useState();
+    
+    React.useEffect(() => {
+        targetDate.current = new Date();
 
-    useEffect(() => {
-        return () => dispatch(resetCompanyUsageData());
-    }, []);
-
-    const handleSelect = element => {
-        setCompanyId(element.id);
-        const startDate = new Date(
-            Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), 1, 0, 0, 0),
-        );
-        const lastDate = new Date(
-            Date.UTC(targetDate.getFullYear(), targetDate.getMonth() + 1, 0, 23, 59, 59),
-        );
-        fetchUsageData(element.id, null, startDate.toUTCString(), lastDate.toUTCString());
-    };
-
-    React.useEffect(async () => {
-        if (!companies || companies.length === 0) {
-            fetchCompanies();
-            return;
-        }
-        const date = new Date();
-        const startDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), 1, 0, 0, 0));
-        const lastDate = new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59));
-        if (companies.length > 0) {
-            if (currentUser.is_system_admin) {
-                fetchUsageData(
-                    companies[0].id,
-                    null,
-                    startDate.toUTCString(),
-                    lastDate.toUTCString(),
-                );
-                setCompanyId(companies[0].id);
+        if(currentUser) {
+            if(currentUser.is_system_admin) {
+                //전체 회사 목록 불러오기
+                fetchCompanies();
             } else {
-                fetchUsageData(
-                    currentUser.company_id,
-                    null,
-                    startDate.toUTCString(),
-                    lastDate.toUTCString(),
-                );
-                setCompanyId(currentUser.company_id);
+                //현재 사용자의 회사 ID로 사용량 데이터 불러오기
+                setCompanyID(currentUser.company_id);
             }
         }
+        
+        return () => {
+            dispatch(resetCompanyUsageData());
+            dispatch(resetCompanies());
+        };
+    }, []);
+
+    React.useEffect(() => {
+        if (!companies || companies.length === 0) {
+            return;
+        }
+        setCompanyID(companies[0].id);
     }, [companies]);
+
+
+    React.useEffect(() => {
+        renderChart();
+    }, [companyUsage]);
+
+    React.useEffect(() => {
+        if(!companyID) return;
+
+        const {year, month} = extractYearMonth(targetDate.current);
+        dispatch(fetchCompanyUsageData(companyID, year, month));
+    }, [companyID]);
+
+    const handleCompanySelect = element => {
+        setCompanyID(element.id);
+
+        const {year, month} = extractYearMonth(targetDate.current);
+        dispatch(fetchCompanyUsageData(companyID, year, month));
+    };
+
+    const handleDateChange = async newValue => {
+        targetDate.current = newValue;
+
+        const {year, month} = extractYearMonth(targetDate.current);
+        dispatch(fetchCompanyUsageData(companyID, year, month));
+    };
 
     const fetchCompanies = async () => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setCompanies(result.companies));
-        }
-    };
-
-    React.useEffect(() => {
-        renderChart();
-    }, [ref, companyData]);
-
-    const fetchUsageData = async (company_id, user_id, startDate, lastDate) => {
-        const request = await axios.get(
-            `/api/company_usage?company_id=${company_id}&user_id=${user_id}&startDate=${startDate}&lastDate=${lastDate}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setCompanyData(result);
         }
     };
 
@@ -125,89 +120,93 @@ const CompanyUsage = () => {
         let result = [];
         let data = [];
         if (
-            companyData &&
-            companyData.storage &&
-            companyData.storage.current &&
-            companyData.storage.max
+            companyUsage &&
+            companyUsage.storage &&
+            companyUsage.storage.current &&
+            companyUsage.storage.max
         ) {
             data.push({
                 title: 'Storage',
-                data: `${Math.round(
-                    (companyData.storage.current / companyData.storage.max) * 100,
-                )}%`,
-                value: (companyData.storage.current / companyData.storage.max) * 100,
-                description: `${numberFormatter(
-                    companyData.storage.current,
+                data: `${calculateRatioMaxed100(companyUsage.storage.current, companyUsage.storage.max, 0)} %`,
+                value: calculateRatioMaxed100(companyUsage.storage.current, companyUsage.storage.max, 0),
+                description: `${formatDiskSizeFromMB(
+                    companyUsage.storage.current,
                     1,
-                )} of ${numberFormatter(companyData.storage.max, 1)} used`,
+                )} out of ${formatDiskSizeFromMB(companyUsage.storage.max, 1)} used`,
             });
         } else {
             data.push({
                 title: 'Storage',
-                data: `0%`,
+                data: `0 %`,
                 value: 0,
-                description: `0 of 0 used`,
+                description: `0 out of 0 used`,
             });
         }
         if (
-            companyData &&
-            companyData.streaming &&
-            companyData.streaming.current &&
-            companyData.streaming.max
+            companyUsage &&
+            companyUsage.streaming &&
+            companyUsage.streaming.current &&
+            companyUsage.streaming.max
         ) {
             data.push({
                 title: 'Streaming',
-                data: `${Math.round(companyData.streaming.current)}min`,
-                value: (companyData.streaming.current / companyData.streaming.max) * 100,
-                description: `${companyData.streaming.max - companyData.streaming.current}min of ${
-                    companyData.streaming.max
-                } min left`,
+                data: `${formatNumber(companyUsage.streaming.current)} min`,
+                value: calculateRatioMaxed100(companyUsage.streaming.current, companyUsage.streaming.max, 0),
+                description: `${formatNumber(
+                    companyUsage.streaming.current,
+                )} min out of ${formatNumber(companyUsage.streaming.max)} min streamed`,
             });
         } else {
             data.push({
                 title: 'Streaming',
-                data: `0min`,
+                data: `0 min`,
                 value: 0,
-                description: `0min of 0min left`,
+                description: `0 min out of 0 min streamed`,
             });
         }
         if (
-            companyData &&
-            companyData.content &&
-            companyData.content.current &&
-            companyData.content.max
+            companyUsage &&
+            companyUsage.content &&
+            companyUsage.content.current &&
+            companyUsage.content.max
         ) {
             data.push({
                 title: 'Content',
-                data: `${Math.round(companyData.content.current)}ea`,
-                value: (companyData.content.current / companyData.content.max) * 100,
-                description: `${companyData.content.current}ea of ${companyData.storage.max}ea used`,
+                data: `${formatNumber(companyUsage.content.current)} ea`,
+                value: calculateRatioMaxed100(companyUsage.content.current, companyUsage.content.max, 0),
+                description: `${formatNumber(companyUsage.content.current)} ea out of ${formatNumber(
+                    companyUsage.content.max,
+                )} ea used`,
             });
         } else {
             data.push({
                 title: 'Content',
-                data: `0ea`,
+                data: `0 ea`,
                 value: 0,
-                description: `0ea of 0 ea`,
+                description: `0ea out of 0 ea`,
             });
         }
-        if (companyData && companyData.user && companyData.user.current && companyData.user.max) {
+        if (companyUsage && companyUsage.user && companyUsage.user.current && companyUsage.user.max) {
             data.push({
                 title: 'User',
-                data: `${Math.round(companyData.user.current)}ea`,
-                value: (companyData.user.current / companyData.user.max) * 100,
-                description: `${companyData.user.current}ea of ${companyData.user.max}ea used`,
+                data: `${formatNumber(companyUsage.user.current)} users`,
+                value: calculateRatioMaxed100(companyUsage.user.current, companyUsage.user.max, 0),
+                description: `${formatNumber(companyUsage.user.current)}out of ${formatNumber(
+                    companyUsage.user.max,
+                )} used`,
             });
         } else {
             data.push({
                 title: 'User',
-                data: `0ea`,
+                data: `0 user`,
                 value: 0,
-                description: `0ea of 0 ea`,
+                description: `0 out of 0`,
             });
         }
         for (let item of data) {
-            result.push(<>{renderItemBox(item)}</>);
+            result.push(
+                <div key={`${currentUser.company_id} ${item.title}`}>{renderItemBox(item)}</div>,
+            );
         }
         return result;
     };
@@ -215,73 +214,58 @@ const CompanyUsage = () => {
     const renderMonthlyUsage = () => {
         let result = [];
         let data = [];
-        if (companyData && companyData.space && companyData.space.total_count) {
-            const n1 = Math.round(companyData.space.total_count);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
+        if (companyUsage && companyUsage.space && companyUsage.space.total_count) {
             data.push({
-                title: 'Total created spaces',
-                data: `${cn1}`,
+                title: 'Total spaces',
+                data: `${formatNumber(companyUsage.space.total_count)}`,
             });
         } else {
             data.push({
-                title: 'Total created spaces',
+                title: 'Total spaces',
                 data: `0`,
             });
         }
 
-        if (companyData && companyData.space && companyData.space.total_users_count) {
-            const n1 = Math.round(companyData.space.total_users_count);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
+        if (companyUsage && companyUsage.space && companyUsage.space.total_users_count) {
             data.push({
-                title: 'Total Users',
-                data: `${cn1}`,
+                title: 'Cumulative Active Users',
+                data: `${formatNumber(companyUsage.space.total_users_count)}`,
             });
         } else {
             data.push({
-                title: 'Total Users',
+                title: 'Cumulative Active Users',
                 data: `0`,
             });
         }
 
-        if (companyData && companyData.space && companyData.space.sum) {
-            const n1 = Math.round(companyData.space.sum);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
+        if (companyUsage && companyUsage.space && companyUsage.space.sum) {
             data.push({
-                title: 'Total Streaming',
-                data: `${cn1}min`,
+                title: 'Total Spaced Duration',
+                data: `${formatNumber(companyUsage.space.sum)} min`,
             });
         } else {
             data.push({
-                title: 'Total Streaming',
-                data: `0min`,
+                title: 'Total Spaced Duration',
+                data: `0 min`,
             });
         }
 
-        if (companyData && companyData.space && companyData.space.avg) {
-            const n1 = Math.round(companyData.space.avg);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
+        if (companyUsage && companyUsage.space && companyUsage.space.avg) {
             data.push({
                 title: 'Average duration/space',
-                data: `${cn1}min`,
+                data: `${formatNumber(companyUsage.space.avg)} min`,
             });
         } else {
             data.push({
                 title: 'Average duration/space',
-                data: `0min`,
+                data: `0 min`,
             });
         }
 
-        if (companyData && companyData.space && companyData.space.day_users_count_avg) {
-            const n1 = Math.round(companyData.space.day_users_count_avg);
-            const cn1 = n1.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-
+        if (companyUsage && companyUsage.space && companyUsage.space.total_users_count) {
             data.push({
                 title: 'Average user/day',
-                data: `${cn1}`,
+                data: `${calculateRatio(companyUsage.space.total_users_count, companyUsage.space.daily_total.length, 1, true)}`,
             });
         } else {
             data.push({
@@ -297,14 +281,14 @@ const CompanyUsage = () => {
         }
 
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-1row`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
             </div>,
         );
         result.push(
-            <div className="BoxContainer">
+            <div className="BoxContainer" key={`${currentUser.company_id}-2row`}>
                 {items[3]}
                 {items[4]}
             </div>,
@@ -314,9 +298,10 @@ const CompanyUsage = () => {
     };
 
     const renderChart = () => {
-        if (!companyData) return;
-        const space_data = [...companyData?.space?.daily_total];
-        const user_data = [...companyData?.space?.daily_users_total];
+        //아직 데이터가 없으면 그래프를 그리지 않는다.
+        if (companyUsage.is_fetching !== false) return;
+        const space_data = [...companyUsage?.space?.daily_total];
+        const user_data = [...companyUsage?.space?.daily_users_total];
         let chart = document.getElementById('spaceUsageGraph');
         if (chart) ref.current.removeChild(chart);
 
@@ -390,43 +375,31 @@ const CompanyUsage = () => {
         });
     };
 
-    const handleDateChange = async newValue => {
-        setTargetDate(newValue);
-        const startDate = new Date(
-            Date.UTC(newValue.getFullYear(), newValue.getMonth(), 1, 0, 0, 0),
-        );
-        const lastDate = new Date(
-            Date.UTC(newValue.getFullYear(), newValue.getMonth() + 1, 0, 23, 59, 59),
-        );
-        fetchUsageData(companyId, null, startDate.toUTCString(), lastDate.toUTCString());
-    };
-
     return (
         <div className="UsageContainer">
-            <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
             <div className="Content">
-                <label className="Headings_H2 MainTitle">Company Usage</label>
+                <div className="HeaderContainer">
+                    <label className="Headings_H2 MainTitle">Company Usage</label>
+                    <CompanyFilterDropdown onChange={handleCompanySelect} defaultValue={companyID} />
+                </div>
                 <div className="CurrentUsage">
                     <label className="Headings_H5 MainTitle">Current Usage</label>
-                    <div className="Content">{renderCurrentUsage()}</div>
+                    <div className="Content ContentList">{renderCurrentUsage()}</div>
                 </div>
                 <div className="MonthlyUsage">
-                    <label className="Headings_H5 MainTitle">Monthly Usage</label>
-                    <div>
-                        <DatePicker
-                            selected={targetDate}
-                            onChange={date => handleDateChange(date)}
-                            dateFormat="MM/yyyy"
-                            showMonthYearPicker
-                        />
+                    <div className="HeaderContainer">
+                        <label className="Headings_H5 MainTitle">Monthly Usage</label>
+                        <div>
+                            <CustomDatePicker onChange={handleDateChange} value={targetDate.current} />
+                        </div>
                     </div>
                     <div className="SummaryContainer">
                         <label className="Headings_H6 SubTitle">Summary</label>
-                        <div className="Content">{renderMonthlyUsage()}</div>
+                        <div className="Content ContentList">{renderMonthlyUsage()}</div>
                     </div>
                     <div className="SpaceUsageGraph">
                         <label className="Headings_H6 SubTitle">Space Usage Graph</label>
-                        <div className="Content" ref={ref}></div>
+                        <div className="Content ContentList" ref={ref}></div>
                     </div>
                 </div>
             </div>

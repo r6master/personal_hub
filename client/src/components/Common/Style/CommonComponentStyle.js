@@ -1,5 +1,6 @@
 import * as ColorTypes from './ColorType';
-import { createTheme, experimental_sx as sx, styled } from '@mui/material/styles';
+import { createTheme, styled } from '@mui/material/styles';
+// import { createTheme, experimental_sx as sx, styled } from '@mui/material/styles';
 import React from 'react';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
@@ -84,6 +85,8 @@ export const whiteContainButtonStyle = {
 
 export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
+        width: '50px',
+        height: '50px',
         background: BGColor,
         color: iconColor,
         padding: '4px',
@@ -142,18 +145,18 @@ export const FilterButtonStyle = {
     padding: '0rem',
 };
 
-export const baseButtonTheme = createTheme({
-    components: {
-        MuiButton: {
-            styleOverrides: {
-                startIcon: sx({
-                    mr: 0.5,
-                    ml: '-2px',
-                }),
-            },
-        },
-    },
-});
+// export const baseButtonTheme = createTheme({
+//     components: {
+//         MuiButton: {
+//             styleOverrides: {
+//                 startIcon: sx({
+//                     mr: 0.5,
+//                     ml: '-2px',
+//                 }),
+//             },
+//         },
+//     },
+// });
 
 export const crossButtonStyle = {
     width: '50%',
@@ -292,7 +295,7 @@ export const BaseCardStyle = isActive => [
 ];
 
 export const StyledToolTip = styled(({ className, ...props }) => (
-    <Tooltip {...props} arrow classes={{ popper: className }} />
+    <Tooltip {...props} arrow classes={{ popper: className }} disableFocusListener disableTouchListener/>
 ))(() => ({
     [`& .${tooltipClasses.arrow}`]: {
         color: '#2D3E60',

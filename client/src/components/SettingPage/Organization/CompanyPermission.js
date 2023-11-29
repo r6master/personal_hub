@@ -10,6 +10,8 @@ import {
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
+    setCompanies,
+    resetCompanies
 } from '../../../actions';
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
@@ -45,14 +47,30 @@ class CompanyPermission extends Component {
 
     async componentDidMount() {
         const { company_id } = this.props.current_user.data;
-        this.props.fetchPermissions(company_id);
-        this.props.fetchRolePermissions(company_id);
+        if (company_id) {
+            this.props.fetchPermissions(company_id);
+            this.props.fetchRolePermissions(company_id);
+            if(this.props.current_user.data.is_system_admin) {
+                this.fetchCompanies();
+            }
+        }
     }
 
     componentWillUnmount() {
         this.props.resetPermissions();
         this.props.resetRolePermissions();
+        if(this.props.current_user.data.is_system_admin) {
+            this.props.resetCompanies();
+        }
     }
+
+    fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            this.props.setCompanies(result.companies);
+        }
+    };
 
     handleCompanySelect(element) {
         this.setState({ isChanged: false, selectedCompanyId: element.id });
@@ -137,9 +155,27 @@ class CompanyPermission extends Component {
 
     async handlePermissionSave() {
         this.setState({ isSaving: true });
+        //각 feature에 맞는 company feature 맵핑
+        let convertedRolePermission = [];
+        for(let i=0; i<this.props.role_permissions.data.length; i++) {
+            // let rolePermission = {...role_permissions.data[i]};
+            const adjustedPermission = this.props.role_permissions.data[i].permissions.map(data=>{
+                //feature id에 맞는 company_feature_id 찾기
+                const matchedFeature = this.props.permissions.data.filter(permission=>permission.id === data.id);
+
+                if(matchedFeature.length > 0) {
+                    return {...data, company_feature_id:matchedFeature[0].company_feature_id};
+                } else {
+                    return null;
+                }
+            });
+
+            convertedRolePermission.push({...this.props.role_permissions.data[i], permissions: adjustedPermission});
+        }
+
         const request = await axios.post(
             '/api/role_permission',
-            this.props.role_permissions.data,
+            convertedRolePermission,
             await checkTokenExpire(),
         );
         const { is_success } = request.data;
@@ -331,4 +367,6 @@ export default connect(mapStateToProps, {
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
+    setCompanies,
+    resetCompanies
 })(CompanyPermission);

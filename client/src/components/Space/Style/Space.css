@@ -1,3 +1,8 @@
+div:has(.SpaceContainer) {
+    height: 100%;
+    margin-top: 0;
+}
+
 /*Space Main Style*/
 .SpaceContainer {
     display: flex;
@@ -5,6 +10,7 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
+    position: relative;
 }
 
 #ContentsButton {
@@ -54,6 +60,23 @@
     width: 100%;
     height: 100%;
 }
+
+
+
+/* Space Header */
+.ActiveVolume {
+	/* background: black;
+	border-radius: 50%;
+	margin: 10px;
+	box-shadow: 0 0 0 0 rgba(0, 0, 0, 1);
+	transform: scale(1); */
+	animation: fadeIn 1.5s forwards;
+}
+
+.InactiveVolume {
+    animation: fadeOut 1.5s forwards;
+}
+/* End Space Header */
 
 /* RenderingViewer */
 .RenderingViewer {
@@ -158,6 +181,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    z-index: 1;
     width: 100%;
     min-height: 44px;
     background: #2D3E60;
@@ -172,6 +196,8 @@
     justify-content: center;
     padding-top: 4px;
     cursor: pointer;
+    width: min-content;
+    align-self: center;
 }
 
 .RenderingViewer .ContentTab .ContentTabButton .MeatBall {
@@ -216,12 +242,14 @@
 
 .RenderingViewer .SelectionScreen {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
     height: 100%;
     position: relative;
     background-color: black;
+
 }
 
 .RenderingViewer .SelectionScreen span {
@@ -237,6 +265,12 @@
     position: absolute;
     z-index: 0;
 
+}
+
+.EmptyText {
+    display: flex;
+    align-items: center;
+    height: 100%;
 }
 
 /* End RenderingViewer */
@@ -357,7 +391,14 @@
     touch-action: none;
     justify-content: space-between;
     gap: 40px;
+
+    /* 임시조치 */
+    /* overflow-x: auto; */
 }
+
+.TopBarContainer::-webkit-scrollbar{
+    display: none;
+  }
 
 .TopBarContainer .LeftContainer {
     display: flex;
@@ -481,7 +522,7 @@
     color: #4c4c4c;
 }
 
-.TopBarContainer .RightContainer .SoundContainer {
+.TopBarContainer .RightContainer .SettingContainer {
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
@@ -491,11 +532,37 @@
     margin-right: 40px;
 }
 
-.TopBarContainer .RightContainer .SoundContainer .SoundIcon {
+.TopBarContainer .RightContainer .SettingContainer .SoundIcon {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px 12px;
+}
+
+.SpaceSettingButton{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    background-color: #e6e6e6
+}
+
+.SpaceSettingButtonDisabled{
+    background-color: #F7D1D9;
+}
+
+.SpaceSettingButton:hover{
+    background-color: #CCCBCB;
+}
+
+.SpaceSettingButtonDisabled:hover{
+    background-color: #FFB8C7;
 }
 
 .TopBarContainer .RightContainer .ExitContainer {
@@ -508,7 +575,7 @@
         margin-right: 24px;
     }
 
-    .TopBarContainer .RightContainer .SoundContainer {
+    .TopBarContainer .RightContainer .SettingContainer {
         margin-right: 24px;
     }
 
@@ -555,6 +622,36 @@
     }
 }
 
+@keyframes fadeIn {
+	0% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7);
+	}
+
+
+
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.3);
+	}
+
+}
+@keyframes fadeOut {
+	0% {
+        transform: scale(1);
+		box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.3);
+	
+	}
+
+
+
+	100% {
+        transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+	}
+
+}
+
 .ContentsContainer .ContentLeftOptionContainer {
     display: flex;
     flex-direction: column;
@@ -588,6 +685,14 @@
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.ContentsContainer .ContainerOff .OnList {
+    animation: slideUp 300ms ease-in-out forwards;
+}
+
+.ContentsContainer .ContainerOff .OffList {
+    animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
 .ContentsContainer .ContentLeftOptionContainer .OffList {
@@ -950,6 +1055,30 @@
     display: flex;
     width: 100%;
     height: 100%;
+    position: relative;
+}
+
+.CamViewer .camera-canvas {
+    position: absolute;
+    /* top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); */
+    z-index: 1;
+}
+
+.CamViewer .MuiFormControlLabel-label{
+    font-size: 12px !important;
+}
+
+.CamViewer .BottomFrame{
+    position: fixed;
+    left: 50%;
+    bottom: 50px;
+    z-index: 100;
+}
+
+.CamViewer .ToggleToolBar{
+    width: 123px;
 }
 
 /*End Space WebRTC Style*/
@@ -1305,7 +1434,11 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
-@media (max-height: 900px) {
+@media (max-height: 1000px) {
+    .SpaceModalFrame {
+        max-height: 90vh;
+    }
+
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
     }
@@ -1327,7 +1460,42 @@ button.PenSizeFrame:nth-last-child {
     .SpaceModalFrame .SpaceModalContent {
         max-height: 547px;
     }
+}
 
+@media (max-height: 550px) {
+    .SpaceModalFrame {
+        .SpaceContentsSearchContainer {
+            max-height : 350px;
+        }
+        .SpaceModalHeader {
+            padding: 24px 0;
+        }
+
+        .SpaceContentsSearchContainer {
+            .ContentList {
+                padding-top: 12px;
+            }
+
+            .ContentsSearchOption {
+                padding: 12px 0 0;
+            }
+    
+            .ContentBox {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        .SpaceModalContent {
+            .SearchedUserListBox {
+                max-height: 120px;
+            }
+            .InviteModalFrame .SearchedUserListSpace {
+                height: 120px;
+            }
+        }
+
+    }
 }
 
 /* invisible scrollbar */
@@ -1385,6 +1553,12 @@ button.PenSizeFrame:nth-last-child {
     pointer-events: none;
 }
 
+@media(max-height: 550px) {
+    .SpaceModalAction .ContentsSearchButton {
+        margin-bottom: 0;
+        height: 60px;
+    }
+}
 /*End Contents Search Style*/
 
 /*Content Search Box Style*/
@@ -1846,6 +2020,15 @@ button.PenSizeFrame:nth-last-child {
     z-index: 100;
 }
 
+.PointerViewer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.0); /* 배경 색상 및 투명도 설정 */
+}
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
@@ -1899,10 +2082,10 @@ button.PenSizeFrame:nth-last-child {
 
 .VideoViewer .Video .video-canvas {
     position: absolute;
-    top: 50%;
+    /* top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
+    transform: translate(-50%, -50%); */
+    z-index: 1;
 }
 
 .VideoViewer .Video video {
@@ -1928,11 +2111,11 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .video-canvas {
+/* .VideoViewer .video-canvas {
     position: absolute;
     left: 0;
     top: 0;
-}
+} */
 
 .VideoViewerContainer .BottomFrame {
     position: absolute;
@@ -1941,18 +2124,13 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 64px;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
     padding: 16px 24px;
     background-color: #000000;
 }
 
 .VideoViewerContainer .BottomFrame .ChapterTitle {
-    position: absolute;
     color: #FFFFFF;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
 }
 
 .VideoViewerContainer .BottomFrame .Button {
@@ -2109,6 +2287,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .VideoViewerContainer .ChaptersLayout {
+    position: absolute;
     display: flex;
     width: 320px;
     height: 100%;
@@ -2349,7 +2528,7 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 32px 0;
+    padding: 16px 0px 32px 0px;
     /* padding-top: 32px;
     padding-left: 20px;
     padding-right: 20px;
@@ -2390,6 +2569,7 @@ button.PenSizeFrame:nth-last-child {
     height: auto;
     justify-content: flex-end;
     align-items: center;
+    margin: 10px 5px 10px 5px;
 }
 
 .SpaceModalTitle label {
@@ -3514,6 +3694,35 @@ button.PenSizeFrame:nth-last-child {
     z-index: 5;
 }
 
+.Notes .AudioControl{
+width: 100%;
+}
+.Notes .AudioControl audio{
+width: 100%;
+height: 28px;
+}
+
+.Notes .RecorderContainer{
+    display:flex;
+    align-items: center;
+    padding: 0 8px;
+}
+.Notes .RecorderContainer audio{
+    height: 28px;
+}
+
+.Notes .RecorderContainer button{
+    background: none;
+    border: unset;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.Notes audio::-webkit-media-controls-panel{
+    background-color: white;
+}
 /*End Notes Style*/
 
 
@@ -3571,6 +3780,16 @@ button.PenSizeFrame:nth-last-child {
     box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
     border-radius: 8px;
     animation: slideDown 300ms ease-in-out forwards;
+    overflow-y : auto;
+    max-height: 240px;
+}
+
+.SearchedUserListBox::-webkit-scrollbar {
+    display: none;
+}
+
+.SearchedUserListSpace {
+    height: 240px;
 }
 
 .SearchedUser {
@@ -3598,13 +3817,15 @@ button.PenSizeFrame:nth-last-child {
 
 .InvitingUser {
     align-items: center;
-    justify-content: space-between;
-    border: 1px solid #E6E6E6;
+    border: 1px solid #E4E4EB;
     border-radius: 4px;
     padding: 4px 8px;
     min-width: 90px;
     display: flex;
+    gap: 4px;
+    white-space: nowrap;
     justify-content: space-between;
+    color: #28293D;
 }
 
 .InviteModalAction {
@@ -3661,7 +3882,6 @@ button.PenSizeFrame:nth-last-child {
 
 .SplitViewer .deactivatedSplitPane .ContentTab {
     opacity: 0.7;
-    ;
 }
 
 
@@ -3674,4 +3894,13 @@ button.PenSizeFrame:nth-last-child {
 #SplitScreenRight {
     height: 100%;
     transition: all .5s ease-in-out
+}
+
+.AudioIcon {
+    width: 12px;
+    height: 12px;
+}
+
+.PointerViewer{
+    z-index: 1;
 }

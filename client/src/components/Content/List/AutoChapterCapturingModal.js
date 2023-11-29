@@ -3,7 +3,7 @@ import BaseFrameModal from './ModalFrame';
 import CircleLoader from '../../Common/ETC/CircleLoader';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import DownloadIcon from '../../Common/Icon/Download';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 
@@ -54,7 +54,7 @@ const AutoChapterCapturingModal = props => {
                     <div className="FileBox">
                         <ContentIcon type={'video'} size={24} />
                         <label className="Body1 Title">{file.name}</label>
-                        <label className="Size Caption1">{numberFormatter(file.size)}</label>
+                        <label className="Size Caption1">{formatDiskSize(file.size)}</label>
                     </div>
                     <div className="LoaderBox">
                         <div className="Spinner">

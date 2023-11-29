@@ -9,7 +9,7 @@ import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
 import * as types from '../type';
-import { useSelector } from 'react-redux';
+import ButtonFrame from './ButtonFrame';
 
 function ContentsSearch(props) {
     const { isAddContentMode, onDoubleClick, privacyLevelItemList } = props;
@@ -32,11 +32,11 @@ function ContentsSearch(props) {
         limit: 12,
     });
 
-    useEffect(() => {
-        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
+    React.useEffect(() => {
+        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle' && element.type !== 'note'));
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         setQuery({
             type: null,
             keyword: null,
@@ -51,7 +51,7 @@ function ContentsSearch(props) {
         setContents([]);
     }, [isAddContentMode]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         let observer;
         let options = {
             root: null,
@@ -71,14 +71,14 @@ function ContentsSearch(props) {
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
-            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}&is_bundle_recipe=true`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const contentList = result.contents.filter(element => element.type !== 'bundle');
+        
         if (is_success) {
             setContents(prev => {
-                let li = contentList.filter(content => !prev.some(el => el.id === content.id));
+                let li = result.contents.filter(content => !prev.some(el => el.id === content.id));
                 return [...prev, ...li];
             });
         }
@@ -96,7 +96,6 @@ function ContentsSearch(props) {
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
         if (e.key === 'Enter') {
             setContents([]);
             setQuery({
@@ -220,17 +219,22 @@ function ContentsSearch(props) {
                 <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
                     <>
                         {renderCardList()}
-                        <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
+                        <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
                     </>
                 </div>
                 <div className="ActionFrame">
-                    <button
+                    <ButtonFrame
+                        text={'Add Content'}
+                        disabled={content !== null ? false : true}
+                        onClick={() => onDoubleClick(content)}
+                    />
+                    {/* <button
                         disabled={content !== null ? false : true}
                         className="AddContentButton"
                         onClick={() => onDoubleClick(content)}
                     >
                         <span className="ButtonText3">Add Content</span>
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </>

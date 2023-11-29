@@ -4,7 +4,7 @@ import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import TopMenu from './TopMenu';
 import MessageBox from './Common/Modal/MessageBox';
 import * as types from './LandingPage/types';
-import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
+// import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import queryString from 'query-string';
 import {
     fetchCurrentUserData,
@@ -16,17 +16,18 @@ import { CheckStorageAllowance } from '../utils/auth';
 import axios from 'axios';
 
 // 컴포넌트 import
+const ErrorBoundary = import('./ErrorBoundary');
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
 const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage'));
 const GroupManagement = React.lazy(() =>
-    import('./SettingPage/Organization/GroupManagement/GroupManagement'),
+    import('./SettingPage/Organization/GroupManagement/GroupManagementV2'),
 );
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
-const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
+const PersonalUsage = React.lazy(() => import('./SettingPage/Organization/Usage/PersonalUsage'));
 const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
@@ -36,7 +37,7 @@ const ProductManagement = React.lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
-const Space = React.lazy(() => import('./Space/View/Space'));
+const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
 
 // Custom Page 컴포넌트 import
@@ -290,7 +291,7 @@ const App = () => {
                             <Route
                                 path="/profile/usage"
                                 render={props => (
-                                    <ProfileUsage
+                                    <PersonalUsage
                                         setIsRefresh={setIsRefresh}
                                         isRefresh={isRefresh}
                                     />

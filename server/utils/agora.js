@@ -29,7 +29,7 @@ async function issueToken(channelName, userID) {
       role,
       privilegeExpiredTs
     );
-    logger.info('Token with integer number Uid: ' + token);
+    logger.info(`agora token generated for user ${userID}`);
 
     let tokenInfo = {
       agora_channel_name: channelName,

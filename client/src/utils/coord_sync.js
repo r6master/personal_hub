@@ -11,11 +11,11 @@ export const calculatePresenterCoordSync = (screenSize, renderSize, pan) => {
 
     try {
         //calculate pan ratio top
-        if (renderSize.width != 0) {
+        if (renderSize.width !== 0) {
             areaOfInterestRatioLeft = pan.left / renderSize.width;
             areaOfInterestRatioWidth = screenSize.width / renderSize.width;
         }
-        if (renderSize.height != 0) {
+        if (renderSize.height !== 0) {
             areaOfInterestRatioTop = pan.top / renderSize.height;
             areaOfInterestRatioHeight = screenSize.height / renderSize.height;
         }
@@ -51,30 +51,15 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
     }
 
     try {
-        let allowanceHorizontal, allowanceVertical;
         let renderSizeWidth, renderSizeHeight;
         let areaOfInterestTop, areaOfInterestLeft;
         let areaOfInterestCenterTop, areaOfInterestCenterLeft;
 
-        //calculate zoom allowance for each axis
 
-        zoomRatio = screenSize.width / contentSize.width / syncRatio.width;
-        // const FitRatio = calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
-        // zoomRatio = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
+      //가로핏, 세로핏에 따른 줌배율 계산
+      const fitRatio =  calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
+      zoomRatio = fitRatio / syncRatio.width;
 
-        // const contentRect = {width: contentSize.width * FitRatio, height: contentSize.height * FitRatio}
-        // const syncRect = {width: contentRect.width * syncRatio.width, height: contentRect.height * syncRatio.height}
-        // const clientRatio = screenSize.height / screenSize.width;
-        // const syncRectRatio = syncRect.height / syncRect.width;
-
-        // const widthZoom = screenSize.width / contentSize.width * FitRatio / syncRatio.width;
-        // const heightZoom = screenSize.height / contentSize.height * FitRatio / syncRatio.height;
-
-        // if(clientRatio >= syncRectRatio) zoomRatio = widthZoom;
-        // if(clientRatio < syncRectRatio) zoomRatio = heightZoom;
-
-
-        
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
@@ -121,7 +106,7 @@ export const calculateAreaOfInterestAdjustment = (screenSize, pan, oldZoom, newZ
         top: 0,
         left: 0,
     };
-    if (oldZoom != 0) {
+    if (oldZoom !== 0) {
         const newAreaOfInterestCenter = {
             top: areaOfInterestCenter.top * (newZoom / oldZoom),
             left: areaOfInterestCenter.left * (newZoom / oldZoom),
@@ -156,6 +141,12 @@ export const getTargetScreenSize = dom => {
         }
 
         size = {};
+
+        if(width === 0 || height ===0){
+            width = document.body.clientWidth;
+            height = document.body.clientHeight;
+        }
+        
         size.width = width;
         size.height = height;
     } catch (error) {
@@ -176,41 +167,43 @@ export const updateCanvasTranslate = (canvas, renderingSize, screenSize, yAdjust
 
         //transform
         if (yAdjustment || yAdjustment === 0) {
-            canvas.style.transform = `translateY(${yAdjustment}px)`;
+            canvas.style.top = `${yAdjustment}px`;
+            // canvas.style.transform = `translateY(${yAdjustment}px)`;
 
             if (renderingSize.width > screenSize.width) {
                 canvas.style.left = '0px';
-
-                canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                canvas.style.marginLeft = ""
+                // canvas.style.transform = canvas.style.transform + ' translateX(0%)';
             } else {
                 canvas.style.left = '50%';
-
-                canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
+                canvas.style.marginLeft = `-${canvas.clientWidth/2}px`
+                // canvas.style.transform = canvas.style.transform + ' translateX(-50%)';
             }
         } else {
             if (isImage) {
-                let transform = '';
-
+     
                 if (renderingSize.width > screenSize.width) {
                     canvas.style.left = '0px';
-
-                    canvas.style.transform = canvas.style.transform + ' translateX(0%)';
+                    canvas.style.marginLeft = ""
+ 
                 } else {
                     canvas.style.left = '50%';
 
-                    transform += 'translateX(-50%)';
+                    canvas.style.marginLeft = `-${canvas.clientWidth/2}px`
+    
                 }
 
                 if (renderingSize.height > screenSize.height) {
                     canvas.style.top = '0px';
-
-                    canvas.style.transform = canvas.style.transform + ' translateY(0%)';
+                    canvas.style.marginTop = ""
+ 
                 } else {
                     canvas.style.top = '50%';
 
-                    transform += 'translateY(-50%)';
+                    canvas.style.marginTop = `-${canvas.clientHeight/2}px`
+
                 }
-                canvas.style.transform = transform;
+         
             } else {
                 canvas.style.left = '0px';
                 canvas.style.transform = 'translateX(0%)';
@@ -256,6 +249,7 @@ export const calculateScrollArea = (maxWidth, totalHeight, zoomRatio) => {
 
 export const setScrollPosition = (targetDOM, targetPosition) => {
     try {
+        console.log(`setting scroll position ${JSON.stringify(targetPosition)}`);
         if (
             targetPosition.top <= targetDOM.scrollHeight &&
             targetPosition.left <= targetDOM.scrollWidth
@@ -292,11 +286,11 @@ export const calculateFitRatio = (mode, screenSize, contentSize) => {
     let zoomRatio = 1.0;
 
     try {
-        if(mode == types.FIT_WIDTH) {
+        if(mode === types.FIT_WIDTH) {
             zoomRatio = screenSize.width / contentSize.width;
-        } else if(mode == types.FIT_HEIGHT) {
+        } else if(mode === types.FIT_HEIGHT) {
             zoomRatio = screenSize.height / contentSize.height;
-        } else if(mode == types.FIT_SIZE) {
+        } else if(mode === types.FIT_SIZE) {
             let widthRatio = screenSize.width / contentSize.width;
             let heightRatio = screenSize.height / contentSize.height;
 

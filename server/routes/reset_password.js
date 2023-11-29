@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 const notification = require("../utils/notification");
-const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('reset_password.js');
 const query = require('../query');
 
@@ -10,7 +9,7 @@ module.exports = app => {
     if (!token)
       return res.status(200).send({is_success:false, message: 'Error: No token was given' });
     try {
-      jwt.verify(token, serviceAccount.private_key, (err, decoded) => {
+      jwt.verify(token, process.env.TOKEN_KEY, (err, decoded) => {
         if (err) {
           logger.error('Reset password link expired');
           return res.status(200).send(`
@@ -89,7 +88,7 @@ module.exports = app => {
 
     jwt.sign(
       { email, first_name, id },
-      serviceAccount.private_key,
+      process.env.TOKEN_KEY,
       { expiresIn: '1h' },
       async (err, token) => {
         if (err) return res.status(400).send(err);

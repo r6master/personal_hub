@@ -18,6 +18,7 @@ const BaseFrame = props => {
         isDisabled,
         action,
         confirmButtonText,
+        isRightClose
     } = props;
     const handleClose = () => {};
     let [isModalHeader, setIsModalHeader] = React.useState(true);
@@ -58,16 +59,22 @@ const BaseFrame = props => {
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="ModalConfirmButton">
-                            <Button
-                                sx={confirmButtonStyle}
-                                variant="text"
-                                onClick={onConfirm}
-                                disabled={isDisabled}
-                            >
-                                {confirmButtonText}
-                            </Button>
-                        </div>
+                        {isRightClose ? (
+                            <div className="SpaceModalClose">
+                                <CrossButton onClick={onClick} size="24" />
+                            </div>
+                        ) : (
+                            <div className="ModalConfirmButton">
+                                <Button
+                                    sx={confirmButtonStyle}
+                                    variant="text"
+                                    onClick={onConfirm}
+                                    disabled={isDisabled}
+                                >
+                                    {confirmButtonText}
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 )}
                 <div className="ModalContentV2">{contents}</div>

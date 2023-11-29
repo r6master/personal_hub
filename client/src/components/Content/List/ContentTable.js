@@ -9,7 +9,7 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
@@ -20,7 +20,7 @@ import axios from 'axios';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen } =
+    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen, setContentUpdateStatus } =
         props;
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
@@ -30,7 +30,6 @@ const ContentTable = props => {
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-    const [isRenameModalOpen, setIsRenameModalOpen] = React.useState(false);
     const [newTitle, setNewTitle] = React.useState('');
     const [notification, setNotification] = React.useState({
         open: false,
@@ -64,21 +63,6 @@ const ContentTable = props => {
         dispatch(setContentsPage(value));
     };
 
-    const handleRenameClick = content => {
-        setIsRenameModalOpen(true);
-        setSelectedContent(content);
-        setNewTitle(content.title);
-    };
-
-    const handleRenameClose = () => {
-        setIsRenameModalOpen(false);
-    };
-
-    const handleChangeTitle = e => {
-        let value = e.target.value;
-        setNewTitle(value);
-    };
-
     const handleNotificationOpen = value => {
         setNotification({ ...notification, open: value });
     };
@@ -95,7 +79,7 @@ const ContentTable = props => {
                 sub_resource,
                 title: newTitle,
                 description,
-                privacy_level,
+                privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
                 version,
                 thumbnail: thumbnailBlob,
                 is_edit_thumbnail: false,
@@ -128,35 +112,7 @@ const ContentTable = props => {
             setNotification({ open: true, success: false, text: 'Name Change Failed!' });
             setNewTitle(selectedContent.title);
         }
-        handleRenameClose();
     };
-
-    const renderRenameContent = (
-        <div className="RenameContent">
-            <span className="Body2">Name</span>
-            <input
-                className="InputText"
-                value={newTitle}
-                onChange={e => handleChangeTitle(e)}
-                autoFocus
-                onFocus={e => {
-                    const lastDot = e.target.value.lastIndexOf('.');
-                    e.target.setSelectionRange(0, lastDot);
-                }}
-            />
-        </div>
-    );
-
-    const renderRenameAction = (
-        <div className="RenameAction">
-            <button className="CancelBtn ButtonText4" onClick={handleRenameClose}>
-                Cancel
-            </button>
-            <button className="SaveBtn ButtonText3" onClick={handleSaveTitle}>
-                Save
-            </button>
-        </div>
-    );
 
     const handleDeleteClick = content => {
         setIsDeleteModalOpen(true);
@@ -205,8 +161,14 @@ const ContentTable = props => {
                 content.creator_id === currentUser.data.id)
         ) {
             result.push({
-                title: <span className="Body1">Rename</span>,
-                onClick: () => handleRenameClick(content),
+                title: <span className="Body1">Update</span>,
+                onClick: () => {
+                    if (content.type == 'bundle') {
+                        setContentUpdateStatus({isBundleOpen: true, contentID : content.id});
+                    } else {
+                        setContentUpdateStatus({isOpen: true, contentID : content.id});
+                    }
+                },
             })
             result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
@@ -224,9 +186,9 @@ const ContentTable = props => {
                         <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={24} />
                         </div>
-                        <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
+                        <p className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
                             {content.title}
-                        </span>
+                        </p>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>
@@ -254,16 +216,16 @@ const ContentTable = props => {
             case 'time_created':
                 return (
                     <div className="CreatedTime isOverFlow">
-                        <span className="TextEllipsis Body1">
+                        <p className="TextEllipsis Body1">
                             {getLocalTime(content.time_created).daysAgo}
-                        </span>
+                        </p>
                     </div>
                 );
             case 'size':
-                let size = numberFormatter(content['size'], 1);
+                let size = formatDiskSize(content['size'], 1);
                 return (
-                    <div className="ContentSize">
-                        <span className="Body1">{size != '0 B' ? size : '-'}</span>
+                    <div className="ContentSize isOverFlow">
+                        <p className="TextEllipsis Body1">{content['size'] ? size : '-'}</p>
                     </div>
                 );
 
@@ -296,20 +258,6 @@ const ContentTable = props => {
                 onCancel={handleDeleteModalClose}
                 onConfirm={() => handleDeleteContent(selectedContent)}
                 confirmButtonText="Delete"
-            />
-            <ModalFrame
-                isOpen={isRenameModalOpen}
-                title="Rename"
-                contents={renderRenameContent}
-                isClose={false}
-                isRightClose={false}
-                onClick={handleRenameClose}
-                onConfirm={null}
-                isHeader={true}
-                action={renderRenameAction}
-                confirmButtonText={''}
-                width={'648px'}
-                isHeightLimit={false}
             />
             <InfoNotification
                 text={notification.text}

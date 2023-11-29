@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 5000;
 const app = express();
 const path = require('path');
 const keys = require('./config/keys');
-const logger = require('./server/utils/logger')();
+const logger = require('./server/utils/logger')('app.js');
 const bodyParser = require("body-parser");
 
 //get environment from .env
@@ -39,6 +39,10 @@ app.use(bodyParser.urlencoded({
 	extended: true
 }));
 app.use(express.static(keys.path_resource));
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, user-email');
+    next();
+});
 app.use('/api/login', apiLimiter);
 app.use(
     morgan(':method :url STATUS: :status', {
@@ -92,6 +96,7 @@ require('./server/routes/inapp_notification')(app);
 require('./server/routes/plan')(app);
 require('./server/routes/note')(app);
 require('./server/routes/test')(app);
+require('./server/routes/digital_expert')(app);
 require("./server/gateway/socket/socket_gateway");
 
 app.use((err, _req, res, _next) => {

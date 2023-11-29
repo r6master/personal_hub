@@ -35,7 +35,7 @@ function ContentsSearch(props) {
     useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
+            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
@@ -56,7 +56,7 @@ function ContentsSearch(props) {
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
-            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}&isExceptNote=${true}`,
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
@@ -192,7 +192,7 @@ function ContentsSearch(props) {
                     <div className="LeftItem">
                         <BaseSelectBox
                             title="Type"
-                            item={types.CONTENT_TYPE.filter(element=>element.type !== 'note')}
+                            item={types.CONTENT_TYPE}
                             onChange={handleChangeTypeOption}
                         />
                         <BaseSelectBox
@@ -208,7 +208,7 @@ function ContentsSearch(props) {
                 <div className={isTableView ? 'ContentList Table' : 'ContentList Card'}>
                     <>
                         {renderCardList()}
-                        <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
+                        <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
                     </>
                 </div>
             </div>
@@ -216,4 +216,4 @@ function ContentsSearch(props) {
     );
 }
 
-export default ContentsSearch;
+export default React.memo(ContentsSearch);

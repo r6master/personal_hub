@@ -11,7 +11,7 @@ module.exports = app => {
                 '/api/**',
                 '/ar/**',
                 '/etc/**',
-                '/image/**',
+                '/image/**',git,
                 '/quick_capture/**',
                 '/model/**',
                 '/pdf/**',

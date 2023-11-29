@@ -10,10 +10,12 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
+import LLMIcon from '../../Common/Icon/LLM.svg';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
+import ExternalLink from './ExternalLink';
 
 let initParam = {
     searchParam: {
@@ -64,19 +66,11 @@ const Spaces = props => {
     const [isDetail, setIsDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [isOpenLLM, setIsOpenLLM] = useState(null);
+    const deUrl = 'https://sdk.alli.ai/latest/popup.html?campaign_token=Dq0hvOVkOYQv6z4A8BJLbQSkf6gd6gL0I2yZdNBjMsGYadSBuG99IFQuBWlljouAjTiQghAPpuQC5XSNXaDKVTudSep%2B9t0uEDgh80ixwO9%2BTBK2mHzUcPiiCKoVcAnSL0zsv1VqvGKWBfbdQOJYIR-H0UnjQdl%2BCYOe7DlwN50%3D';
 
     useEffect(() => {
-        if (document.body.clientHeight <= 820) {
-            initParam = {
-                ...initParam,
-                pageParam: {
-                    ...initParam.pageParam,
-                    limit: 7,
-                },
-            };
-        }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        dispatch(fetchPrivacyLevelData());
         return () => {
             handleChangePage(0);
             setKeyword('');
@@ -85,14 +79,13 @@ const Spaces = props => {
 
     useEffect(() => {
         let tempObject = [];
+        //스페이스 필터에서 사용할 privacy level(모든 레벨)
         privacy_level.map(element => {
-            if (element.level !== 'GROUP') {
-                tempObject.push({
-                    type: element.id,
-                    name: element.level.toLowerCase(),
-                    description: element.description,
-                });
-            }
+            tempObject.push({
+                type: element.id,
+                name: element.level.toLowerCase(),
+                description: element.description,
+            });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
@@ -114,7 +107,14 @@ const Spaces = props => {
     };
 
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
-        let spacesData = await fetchList(paramSearch, paramPage);
+        let pageOption = paramPage;
+        if (document.body.clientHeight <= 820) {
+            pageOption = {
+                ...paramPage,
+                limit: 7,
+            }
+        }
+        let spacesData = await fetchList(paramSearch, pageOption);
         const { is_success, result, message } = spacesData;
         if (is_success) {
             const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
@@ -208,7 +208,8 @@ const Spaces = props => {
         setSelectedRow('');
     };
 
-    const handleOpenCreateSpaceClick = () => {
+    const handleOpenCreateSpaceClick = async () => {
+        await dispatch(await fetchCurrentUserData());
         setIsCreateSpace(true);
     };
 
@@ -237,6 +238,40 @@ const Spaces = props => {
             privacy_level: element.name ? element.name.toUpperCase() : null,
         };
         handleSearchSpaceList(searchOption, initParam.pageParam);
+    };
+
+    const LLMButton = () => {
+        const llmStyle = {
+            position: 'fixed',
+            bottom: '20px',
+            right: '20px',
+            zIndex: '9999',
+            width: '48px',
+            height: '48px',
+            borderRadius: '50%',
+            border: '1px solid #d3d3d3',
+            backgroundImage: `url(${LLMIcon})`,
+            backgroundSize: 'contain',
+            backgroundColor: 'transparent',
+            boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.3)',
+            cursor: 'pointer',
+            display: isOpenLLM ? 'none' : 'block',
+        };
+
+        return (
+            <button
+                style={llmStyle}
+                onClick={handleLLMOpen}
+            ></button>
+        );
+    };
+
+    const handleLLMOpen = () => {
+        if(!isOpenLLM){
+            setIsOpenLLM(true);
+        } else {
+            setIsOpenLLM(false);
+        }
     };
 
     return (
@@ -310,15 +345,21 @@ const Spaces = props => {
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                {privacy_level && privacy_level.length > 0 && (
+                {current_user?.data && privacy_level && privacy_level.length > 0 && (
                     <CreateModal
-                        privacy_level={privacy_level}
                         isOpen={isCreateSpace}
                         onCreate={handleCreateSpaceClick}
                         onClose={handleCloseCreateSpaceClick}
                     />
                 )}
             </div>
+            <LLMButton></LLMButton>
+            <ExternalLink 
+                src={deUrl} 
+                isDisplay={isOpenLLM}
+                setIsOpenLLM={setIsOpenLLM}
+                > 
+            </ExternalLink>
         </div>
     );
 };

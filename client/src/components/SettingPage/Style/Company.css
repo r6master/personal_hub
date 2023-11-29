@@ -212,6 +212,7 @@
     margin: 8px 0;
     border: 1px solid #ccc;
 }
+
 /*End Company Base css*/
 
 /*Add Company Modal*/
@@ -286,7 +287,7 @@
     display: flex;
     width: 100%;
     gap: 1rem;
-    padding: 0.5rem 1rem;
+    padding: 48px;
 }
 
 .previewContainer{
@@ -326,4 +327,11 @@
 
 }
 
+.SettingGroup {
+    margin-bottom: 1.5rem;
+}
+
+.SettingSubTitle {
+    font-weight: 500;
+}
 /* End Company Logo Editor */

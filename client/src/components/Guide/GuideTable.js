@@ -6,7 +6,7 @@ import { Tooltip } from '@material-ui/core';
 import { Avatar, Button, Card, Col, Empty, Select } from 'antd';
 import Loader from '../Loader';
 import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
-import numberFormatter from '../../utils/numberFormatter';
+import { formatNumber } from '../../utils/numberFormatter';
 import styles from './Style/Guide.module.css';
 
 const { Option } = Select;
@@ -39,7 +39,7 @@ class GuideTable extends Component {
             cellStyle: {
                 ...this.columnStyle,
                 textOverflow: 'ellipsis',
-                minWidth: 400,
+                minWidth: 300,
                 maxWidth: 400,
             },
         },
@@ -75,7 +75,7 @@ class GuideTable extends Component {
         },
         {
             title: 'DOWNLOAD',
-            render: ({ download_count }) => <span>{numberFormatter(download_count, 1)}</span>,
+            render: ({ download_count }) => <span>{formatNumber(download_count, 1)}</span>,
             headerStyle: { textAlign: 'center' },
             cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
             searchable: false,

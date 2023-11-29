@@ -3,16 +3,17 @@ import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { makePrivacyLevelItems } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
+import { createTreeNodes } from '../../../utils/createTreeNodes';
 
 const CreateModal = props => {
-    const { isOpen, onCreate, onClose, privacy_level } = props;
+    const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
-    const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
         description: '',
@@ -25,113 +26,34 @@ const CreateModal = props => {
         message: null,
         type: null,
     });
-    const [privacyLevelCombo, setPrivacyLevelCombo] = React.useState([]);
-    const [comboValue, setComboValue] = React.useState();
-
+    const [privacyLevels, setPrivacyLevels] = React.useState([]);
+    const [defaultPrivacyLevel, setDefaultPrivacyLevel] = React.useState();
+    const [checkedGroupID, setCheckedGroupID] = React.useState([]);
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
-    React.useEffect(async () => {
-        if (currentUser && currentUser.space_privacy_levels.length > 0) {
-            let privateLevel = currentUser.space_privacy_levels.find(
-                element => element.privacy_level.toUpperCase() === 'PRIVATE',
-            );
-            let result = [];
-            for (let element of currentUser.space_privacy_levels) {
-                result.push({
-                    type: element.id,
-                    name: element.privacy_level.toLowerCase(),
-                    description: element.description,
-                });
-            }
-            setPrivacyLevelCombo(result);
-            setComboValue({
-                type: privateLevel.id,
-                name: privateLevel.privacy_level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            setValues({
-                ...values,
-                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-                privacy_level: privateLevel.id,
-                description: '',
-            });
-        } else {
-            let privateLevel = privacy_level.find(
-                element => element.level.toUpperCase() === 'PRIVATE',
-            );
-            let publicLevel = privacy_level.find(
-                element => element.level.toUpperCase() === 'PUBLIC',
-            );
-            let result = [];
-            result.push({
-                type: privateLevel.id,
-                name: privateLevel.level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            result.push({
-                type: publicLevel.id,
-                name: publicLevel.level.toLowerCase(),
-                description: publicLevel.description,
-            });
+    React.useEffect(() => {
+        const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+        
+        //privacy_level 콤보 설정
+        setPrivacyLevels(levels);
 
-            setPrivacyLevelCombo(result);
-            setComboValue({
-                type: privateLevel.id,
-                name: privateLevel.level.toLowerCase(),
-                description: privateLevel.description,
-            });
-            setValues({
-                ...values,
-                title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
-                privacy_level: privateLevel.id,
-                description: '',
-            });
-        }
+        //디폴트 privacy_level 설정
+        setDefaultPrivacyLevel(defaultLevel);
 
+        setValues({
+            ...values,
+            title: `${currentUser.first_name} ${currentUser.last_name}'s space ${(new Date()).toLocaleString()}`,
+            privacy_level: defaultLevel.type,
+            description: '',
+        });
+
+        //그룹 트리 
         if (currentUser && currentUser.assigned_groups.length > 0) {
-            let result = await getGroupData(currentUser.company_id);
+            let result = createTreeNodes(currentUser.assigned_groups, null);
             setGroupsTreeData(result);
         }
     }, [isOpen]);
-
-    const getGroupData = async id => {
-        const request = await axios.get(`/api/groups?company_id=${id}`, await checkTokenExpire());
-        const { is_success, groups } = request.data;
-        if (is_success) {
-            let result = [];
-            for (let element of currentUser.assigned_groups) {
-                result = [...result, ...groups.filter(item => item.id === element.id)];
-                let parent = groups.find(item => item.id === element.parent_id);
-                if (!parent) continue;
-                for (let i = parent.level; i >= 1; i--) {
-                    let findData = result.find(item => item.id === parent.id);
-                    if (!findData) {
-                        result = [...result, parent];
-                    }
-                    parent = groups.find(item => item.id === parent.parent_id);
-                }
-            }
-
-            return createTreeNodes(result, null);
-        }
-    };
-
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-        for (let element of parentGroup) {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        }
-        return result;
-    };
+    
 
     const handleClose = () => {
         onClose();
@@ -213,7 +135,7 @@ const CreateModal = props => {
             });
             return;
         }
-        setComboValue(element);
+        setDefaultPrivacyLevel(element);
         setValues({
             ...values,
             privacy_level: element.type,
@@ -230,6 +152,7 @@ const CreateModal = props => {
             ...values,
             groups: result,
         });
+        setCheckedGroupID(result)
     };
 
     const customPrivacyLevelSetting = () => {
@@ -239,25 +162,24 @@ const CreateModal = props => {
                 <div className="ComboFrame">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={privacyLevelCombo}
+                        item={privacyLevels}
                         onChange={handleChangePrivacyOption}
-                        value={comboValue ? comboValue.type : undefined}
+                        value={defaultPrivacyLevel}
+                        isHideAll={true}
                     />
                 </div>
                 <label className="Stylized_Caption1 Description">
-                    {comboValue && comboValue.description}
+                    {defaultPrivacyLevel && defaultPrivacyLevel.description}
                 </label>
-                {comboValue && comboValue.name && comboValue.name.toUpperCase() === 'GROUP' && (
+                {defaultPrivacyLevel && defaultPrivacyLevel.name && defaultPrivacyLevel.name.toUpperCase() === 'GROUP' && (
                     <>
                         <label className="Body_16pt Title">Access Setting</label>
-                        <label className="Stylized_Caption1 Description">
-                            Only the One machine per customer.
-                        </label>
                         <div className="TreeConatiner">
                             <TreeCheckBox
                                 data={groupsTreeData}
                                 onChange={handleChangeSelectTreeItem}
                                 isCheckSiblingMode={true}
+                                checkedGroup={checkedGroupID}
                             />
                         </div>
                         <label className="Stylized_Caption2 Description">

@@ -5,14 +5,20 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const logger = require('../../utils/logger')('socket_gateway.js');
+const clientLogger = require('../../utils/clientLogger')('socket_gateway.js');
 const commonTypes = require('../../common_types');
 const state = require('./space_state');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
-const { v4: uuidv4 } = require('uuid');
+const apiFilter = require('../../utils/api_filter');
 
 /* export include requester */
-exports.exportBroadcastIncludeRequester = (space_id, sender_id, event, data) => {
+exports.exportBroadcastIncludeRequester = (
+  space_id,
+  sender_id,
+  event,
+  data
+) => {
   io.in(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
@@ -37,6 +43,27 @@ const responseRequester = (socket_id, space_id, sender_id, event, data) => {
   io.in(socket_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
+const transactionLogger = (transaction) => {
+    if (transaction.event === 'pointer') return;
+    
+    let sender = 'unknown';
+    let event = 'unknown';
+    let spaceID = 'unknown';
+    if (transaction.sender_id) {
+        sender = transaction.sender_id;
+    }
+
+    if(transaction.event) {
+        event = transaction.event;
+    }
+
+    if(transaction.space_id) {
+        spaceID = transaction.space_id;
+    }
+
+    logger.info(`space(${spaceID}): user(${sender}) request for ${transaction.event}`)
+}
+
 io.attach(httpServer, {
   path: '/socket.io',
   pingInterval: 10000,
@@ -49,6 +76,8 @@ io.on('connection', async (socket) => {
   socket.on('zinno_event', async (transaction) => {
     try {
       let data = null;
+      transactionLogger(transaction);
+
       if (transaction.event === commonTypes.SPACE_JOIN) {
         let result = await spaceProcessor.spaceJoin(
           transaction.space_id,
@@ -67,9 +96,12 @@ io.on('connection', async (socket) => {
           socket.id
         );
 
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        
         data = {
           controller: result.has_control ? transaction.sender_id : undefined,
           user: { [transaction.sender_id]: result.user },
+          is_streaming_available
         };
       }
 
@@ -80,6 +112,8 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        data = {is_streaming_available};
         logger.info(
           `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
@@ -92,6 +126,8 @@ io.on('connection', async (socket) => {
           state.setUserState('REMOVE', socket.space_id, socket.user_id);
         }
 
+        const is_streaming_available = state.checkStreamingAvailablity(transaction.space_id);
+        data = {is_streaming_available};
         logger.info(
           `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
         );
@@ -123,12 +159,40 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.CONTENT_OPEN) {
+        // contents_open이 아니면 spaceContentProcessor.spaceContentOpen에서window_info 업데이트하지 않음
+        const isContentsOpen = false
+
         const result = await spaceContentProcessor.spaceContentOpen(
           transaction.space_id,
           transaction.sender_id,
-          transaction.data
+          transaction.data,
+          isContentsOpen
         );
-        data = result;
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
+      }
+
+      if (transaction.event === commonTypes.CONTENTS_OPEN) {
+        let contents = [];
+        const lastContentIndex = transaction.data.contents.length - 1
+        for (let i=0; i<transaction.data.contents.length; i++) {
+            // contents의 마지막 content인지 확인. true면 spaceContentProcessor.spaceContentOpen에서 window_info 업데이트
+            const isLastContent = lastContentIndex === i ? true : false
+
+            const targetContent = transaction.data.contents[i];
+            const data = {content_id: targetContent.content_id, option: targetContent.option, target_window: transaction.data.target_window};
+            const result = await spaceContentProcessor.spaceContentOpen(
+                transaction.space_id,
+                transaction.sender_id,
+                data,
+                isLastContent
+            );
+
+            contents.push(result);
+        }
+
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, contents };
       }
 
       if (transaction.event === commonTypes.CAM_OPEN) {
@@ -137,7 +201,18 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
+      }
+
+      if (transaction.event === commonTypes.AR_ON_OFF) {
+        const result = await spaceContentProcessor.spaceCamArOnOff(transaction.data);
+        data = { ...result };
+      }
+
+      if (transaction.event === commonTypes.AR_SHOW_HIDE) {
+        const result = await spaceContentProcessor.spaceCamArShowHide(transaction.data);
+        data = { ...result };
       }
 
       if (transaction.event === commonTypes.SCREEN_SHARE) {
@@ -146,23 +221,28 @@ io.on('connection', async (socket) => {
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_CLOSE) {
         const result = await spaceContentProcessor.spaceContentClose(
+          transaction.space_id,
           transaction.sender_id,
           transaction.data
         );
-        data = result;
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
         const result = await spaceContentProcessor.spaceContentActivate(
+            transaction.space_id,
           transaction.data
         );
 
-        data = result;
+        let target_window = apiFilter.validateDefaultValueFilter(transaction.data.target_window, null);
+        data = { target_window: target_window, ...result };
       }
 
       if (transaction.event === commonTypes.CONTENT_REQUEST) {
@@ -172,6 +252,10 @@ io.on('connection', async (socket) => {
       if (transaction.event === commonTypes.MARKUP_ADD) {
         if (transaction.data.type !== commonTypes.POINTING_TOOL)
           await spaceContentProcessor.spaceContentAddMarkup(transaction.data);
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.POINTER) {
         data = transaction.data;
       }
 
@@ -192,23 +276,21 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
-      if (transaction.event === commonTypes.SPLIT_SCREEN_UPDATE) {
-        const result = await spaceProcessor.updateSpaceSplitScreen(
-          transaction.space_id,
-          transaction.data.split_screen
+
+
+
+      if (transaction.event === commonTypes.NOTE_ADD) {
+        const result = await spaceContentProcessor.spaceNoteAdd(
+          transaction.data
         );
 
         data = result;
       }
 
-      if (transaction.event === commonTypes.SPLIT_SCREEN_REMOVE) {
-        await spaceProcessor.removeSpaceSplitScreen(transaction.space_id);
-        data = null;
-      }
-
-      if (transaction.event === commonTypes.NOTE_ADD) {
-        const result = await spaceContentProcessor.spaceNoteAdd(
-          transaction.data
+      if (transaction.event === commonTypes.NOTE_ADD_V2) {
+        const result = await spaceContentProcessor.spaceNoteAddV2(
+          transaction.data,
+          transaction.sender_id
         );
 
         data = result;
@@ -240,6 +322,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.AGORA_JOIN) {
+        logger.info(`user(${transaction.sender_id})'s agora uid : ${transaction.data[transaction.sender_id].uid}`);
         state.setUserState(
           'ADD',
           transaction.space_id,
@@ -262,6 +345,58 @@ io.on('connection', async (socket) => {
           commonTypes.AGORA_JOINED,
           users
         );
+      }
+
+      if (transaction.event === commonTypes.AGORA_LEFT) {
+        state.setUserState(
+          'REMOVE',
+          transaction.space_id,
+          transaction.sender_id,
+          'agora_uid'
+        );
+
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.WINDOW_ADD) {
+        spaceProcessor.addSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.WINDOW_RESIZE) {
+        spaceProcessor.resizeSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (
+        transaction.event === commonTypes.WINDOW_ACTIVATE
+      ) {
+        spaceProcessor.activateSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (
+        transaction.event === commonTypes.WINDOW_SWAP
+      ) {
+        spaceProcessor.swapSpaceWindowInfo(
+          transaction.space_id,
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.WINDOW_REMOVE) {
+        spaceProcessor.removeSpaceWindowInfo(transaction.space_id, transaction.data);
+        data = transaction.data;
       }
 
       if (transaction.target_id) {
@@ -308,14 +443,14 @@ io.on('connection', async (socket) => {
       socket.user_id
     );
 
-    if (results.contents.length > 0) {
+    if (results?.contents?.length > 0 && results.isCam) {
       await Promise.all(
         results.contents.map((element) => {
           broadcastIncludeRequester(
             socket.space_id,
             socket.user_id,
             commonTypes.CONTENT_CLOSE,
-            { space_content_id: element.space_content_id }
+            { space_content_id: element.space_content_id, target_window : results.target_window }
           );
         })
       );
@@ -326,10 +461,18 @@ io.on('connection', async (socket) => {
       state.setUserState('REMOVE', socket.space_id, socket.user_id);
     }
     if (socket.space_id) {
-        socket.leave(socket.space_id)
-      }
+      socket.leave(socket.space_id);
+    }
     socket.user_id = null;
     socket.space_id = null;
+  });
+
+  socket.on('zinno_client_log', async (log) => {
+    try {
+      clientLogger.debug(`${log.space_id} by ${log.sender_id}> ${log.message}`);
+    } catch (error) {
+      clientLogger.error(error.message);
+    }
   });
 });
 

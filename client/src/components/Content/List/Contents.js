@@ -1,7 +1,6 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-// import Refresh from '../../Common/Icon/Refresh';
-import CreateBundleContentModal from './CreateBundleContentModal';
+import BundleContentUpdateModal from './BundleContentUpdateModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
@@ -15,14 +14,15 @@ import {
     setContentsPage,
     setUsers,
     fetchGroupData,
+    fetchCurrentUserData,
 } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
-import ContentUploadModal from './ContentUploadModal';
-import { checkTokenExpire } from '../../../utils/auth';
+import ContentUpdateModal from './ContentUpdateModal';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import axios from 'axios';
 
 const initParam = {
@@ -41,14 +41,8 @@ const initParam = {
 const Contents = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
-    // const [isRefreshing, setIsRefreshing] = React.useState(false);
-    // const abortControllerRef = React.useRef();
-
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const privacy_level_filter = useSelector(state => state.privacy_level.privacy_level);
     const contents = useSelector(state => state.contents);
-    const groupPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    );
     const current_user = useSelector(state => state.current_user);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
@@ -57,8 +51,10 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, isBundleOpen : false, contentID: null});
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
+    const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
     const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -68,15 +64,11 @@ const Contents = props => {
         text: '',
         progress: 0,
     });
-    // const controller = new AbortController();
 
     React.useEffect(() => {
         return () => {
             dispatch(resetContents());
             dispatch(setContentsPage(0));
-            // if (abortControllerRef.current) {
-            //     abortControllerRef.current.cancel();
-            // }
         };
     }, []);
 
@@ -111,7 +103,8 @@ const Contents = props => {
 
     React.useEffect(() => {
         let tempObject = [];
-        privacy_level.map(element => {
+        //컨텐트 필터에서 사용할 privacy level(모든 레벨)
+        privacy_level_filter.map(element => {
             tempObject.push({
                 type: element.id,
                 name: element.level.toLowerCase(),
@@ -119,7 +112,7 @@ const Contents = props => {
             });
         });
         setPrivacyLevel(tempObject);
-    }, [privacy_level]);
+    }, [privacy_level_filter]);
 
     const getPrivacyLevelUUID = level => {
         return privacyLevel.find(el => el.name === level).type;
@@ -201,142 +194,30 @@ const Contents = props => {
     };
 
     const onUploadBundle = async values => {
-        const request = await axios.post(
-            '/api/bundle_resource',
-            {
-                ...values,
-                sub_resource: values.sub_contents,
-                privacy_level: values.privacy_level.type,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        setIsCreateBundleModal(!isCreateBundleModal);
-        if (is_success) {
-            setNotificationStatus({
-                success: true,
-                open: true,
-                text: 'Uploaded!',
-            });
-            if (contents.page.currentPage === 0) onSearchContents();
-            else dispatch(setContentsPage(0));
-        } else {
-            setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
-        }
-    };
-
-    const onUploadContent = async values => {
         try {
-            let axiosConfig = await checkTokenExpire();
-            if (values.privacy_level === groupPrivacyLevel && values.groups.length === 0) {
-                setNotificationStatus({
-                    open: true,
-                    success: false,
-                    text: 'You must select at least one group for this resource',
-                });
-                return;
-            }
-
-            const DBrequest = await axios.post(
-                '/api/resource',
+            const request = await axios.post(
+                '/api/bundle_resource',
                 {
-                    company_id: values.company_id,
-                    description: values.description,
-                    privacy_level: values.privacy_level,
-                    size: values.size,
-                    title: values.title,
-                    type: values.type,
-                    updator_id: values.updator_id,
-                    chapters: values.chapters,
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
                 },
                 await checkTokenExpire(),
             );
-
-            const { is_success, result } = DBrequest.data;
-            if (!is_success) {
+            const { is_success } = request.data;
+            setIsCreateBundleModal(!isCreateBundleModal);
+            if (is_success) {
                 setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Resource could not be added',
-                    success: false,
-                });
-                return;
-            }
-            setIsContentUploadModal(!isContentUploadModal);
-            setIsDetailDrawerOpen(false);
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                text: 'Uploading',
-                success: null,
-            });
-
-            let formData = new FormData();
-            formData.append('file', values.blob);
-            formData.append('thumbnailFile', values.thumbnail_file);
-            formData.append('id', result);
-            formData.append('type', values.type);
-
-            if (axiosConfig) {
-                let timestamp = null;
-                // abortControllerRef.current = axios.CancelToken.source();
-
-                // axiosConfig.cancelToken = abortControllerRef.current.token;
-                // axiosConfig.signal = controller.signal;
-                axiosConfig.onUploadProgress = progressEvent => {
-                    timestamp = !timestamp ? Date.now() : timestamp;
-                    const timeElapsed = Date.now() - timestamp;
-                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
-                    setEstimatedTime(
-                        ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
-                    );
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-                    setNotificationStatus({
-                        success: undefined,
-                        open: true,
-                        text: 'Uploading',
-                        progress: value,
-                    });
-                };
-            }
-
-            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
-
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Resource could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
                     success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
+                    open: true,
+                    text: 'Uploaded!',
                 });
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
             }
-            if (values.privacy_level === groupPrivacyLevel.id) {
-                await axios.post(
-                    '/api/resource_group_info',
-                    {
-                        resource_id: result,
-                        groups: values.groups,
-                    },
-                    await checkTokenExpire(),
-                );
-            }
-            dispatch(resetContent());
-
-            // handleResourceItemClick(null, { id: result });
-            setSelectedRow('');
+            setIsUploadDisabled(false);
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
@@ -346,6 +227,263 @@ const Contents = props => {
             });
         }
     };
+
+    const onUpdateBundle = async values => {
+        try {
+            const request = await axios.put(
+                '/api/bundle_resource',
+                {
+                    ...values,
+                    sub_resource: values.sub_contents,
+                    privacy_level: values.privacy_level.type,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, message } = request.data;
+            if (is_success) {
+                setNotificationStatus({
+                    success: true,
+                    open: true,
+                    text: 'Updated!',
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            } else {
+                setNotificationStatus({ open: true, success: false, text: 'Update failed' });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false});
+            setIsDetailDrawerOpen(false);
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
+
+    // 업로드 완료되었는데 progress 가 100%가 아니라면 나머지 채우기
+    const uploadComplete = async (uploadValue) => {
+        let value = uploadValue;
+        return new Promise((resolve) => {
+            const intervalID = setInterval(() => {
+                setNotificationStatus({
+                    success: undefined,
+                    open: true,
+                    text: 'Uploading',
+                    progress: value + 1,
+                });
+                value = value + 1;
+                if (value === 100) {
+                    clearInterval(intervalID);
+                    resolve(value);
+                }
+            }, 50);
+        })
+    }
+
+    const onUploadContent = async values => {
+        try {
+            //토큰 만료 검사 및 request 헤더 구성
+            let requestHeader = await checkTokenExpire();
+
+            let uploadValue, timer;
+
+            // 업로드 프로그래스 구성
+            if(requestHeader) {
+                let timestamp = null;
+                requestHeader.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = Number((progressEvent.loaded / (timeElapsed / 1000)).toFixed(2));
+                    setEstimatedTime(
+                        ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
+                    );
+                    let processValue = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Processing',
+                        progress: processValue,
+                    });
+
+                    // api 서버로 formData 전송 완료한 이후 storage 에 업로드하는 동안 progress bar 표시
+                    progressEvent.currentTarget.onloadend = (e) => {
+                        // 파일 사이즈가 100MB 이하인 경우엔 바로 99% 출력
+                        if (progressEvent.total <= 1024 * 1024 * 100) {
+                            uploadValue = 99;
+                            setNotificationStatus({
+                                success: undefined,
+                                open: true,
+                                text: 'Uploading',
+                                progress: 99,
+                            });
+                        } else {
+                            uploadValue = 1;
+                            // 시간 간격 = 파일 사이즈 / 업로드 스피드(api 서버에 formData 전송하는 스피드라서 오차 존재 - uploadComplete 함수로 보정)
+                            let range = Number((progressEvent.total / uploadSpeed).toFixed(2));
+                            let interval = Math.ceil(range);
+                            // 100% 를 interval 로 나누면 총 몇 구간 나오는지 알 수 있음
+                            let count = range > 0 ? Math.round(100 / interval) : 0;
+                            // 필요 시간 간격 = 총 구간 수 / 시간 간격 (default : 200 ms) 
+                            let time = range > 1 ? (Math.ceil(count / interval)) * 1000 : 200;
+                            // processing -> uploading 창 출력 변경
+                            setNotificationStatus({
+                                success: undefined,
+                                open: true,
+                                text: 'Uploading',
+                                progress: 0,
+                            });
+                            // 기본적으론 위에서 구한 속도(time) 간격으로 반복하지만, 간격이 최대 3초를 넘어가지 않도록 함.
+                            timer = setInterval(() => {
+                                if (uploadValue < 99) {
+                                    uploadValue = uploadValue + 1;
+                                    setNotificationStatus({
+                                        success: undefined,
+                                        open: true,
+                                        text: 'Uploading',
+                                        progress: uploadValue,
+                                    });
+                                }
+                            }, Math.min(time, interval * 1000, 3000));
+                        }
+                    }
+                };
+            }
+
+            // 폼데이터 구성
+            let formData = new FormData();
+
+            //파일 파트
+            formData.append('file', values.blob);
+            formData.append('thumbnail_file', values.thumbnail_file);
+
+            //필드 파트
+            formData.append('title', values.title);
+            formData.append('description', values.description);
+            formData.append('size', values.size);
+            formData.append('type', values.type);
+            formData.append('chapters', values.chapters);
+            formData.append('privacy_level', values.privacy_level);
+            formData.append('groups', values.groups);
+            
+            //업로드 요청
+            const result = await axios.post('/api/resource', formData, requestHeader);
+            const {is_success, message} = result.data;
+            // 업로드 완료되었으므로 interval 삭제
+            if (timer) {
+                clearInterval(timer);
+            }
+
+            if (is_success) {
+                // storage 업로드 progress 값을 api 서버로의 전송 속도 기준으로 계산하여 발생한 오차 보정 함수
+                await uploadComplete(uploadValue).then(value => {
+                    if (value === 100) {
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            text: 'Uploaded!',
+                            progress: 100,
+                        });
+                    }
+                });
+                //페이지 리로드
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: false,
+                    text: message,
+                });
+            }
+            
+            //기타 처리
+            setIsContentUploadModal(!isContentUploadModal);
+            setIsDetailDrawerOpen(false);
+
+            dispatch(resetContent());
+            setIsUploadDisabled(false);
+            setSelectedRow('');
+        } catch (error) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${error.message}`,
+            });
+        }
+    };
+
+    const onUpdateContent = async values => {
+        try {
+            let formData = new FormData();
+
+            //파일 파트
+            formData.append('thumbnail_file', values.thumbnail_file);
+
+            //필드 파트
+            formData.append('id', values.id);
+            formData.append('type', values.type);
+            formData.append('title', values.title);
+            formData.append('description', values.description);
+            formData.append('chapters', values.chapters);
+            formData.append('privacy_level', values.privacy_level);
+            formData.append('is_edit_thumbnail', values.is_edit_thumbnail);
+            formData.append('is_edit_chapters', values.is_edit_chapters);
+            formData.append('groups', values.groups);
+
+            const request = await axios.put('/api/resource', formData,
+            await checkTokenExpire());
+
+            const { is_success, result, message } = request.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Resource could not be updated',
+                    success: false,
+                });
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(message);
+                }
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Updated!',
+                    success: true,
+                });
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
+
+                dispatch(resetContent());
+                setSelectedRow('');
+            }
+            setIsUploadDisabled(false);
+            setContentUpdateStatus({...contentUpdateStatus, isOpen: false});
+            setIsDetailDrawerOpen(false);
+
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    }
 
     // redux 의 bundle 컨텐츠에는 sub_resource 들이 없음
     const handleContentItemClick = async data => {
@@ -358,6 +496,7 @@ const Contents = props => {
             let { is_success, result } = request.data;
             if (is_success) {
                 item = result;
+                attributes = result.attributes;
             }
         } else {
             const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
@@ -391,9 +530,10 @@ const Contents = props => {
         );
     };
 
-    const handleContentUploadClick = e => {
-        setIsUploadOption(!isUploadOption);
+    const handleContentUploadClick = async (e) => {
         setAnchorEl(e.currentTarget);
+        await dispatch(await fetchCurrentUserData());
+        setIsUploadOption(!isUploadOption);
     };
 
     const handleContentUploadClose = () => {
@@ -435,6 +575,7 @@ const Contents = props => {
                         variant="contained"
                         className="ContentUploadBtn"
                         onClick={e => handleContentUploadClick(e)}
+                        disabled={isUploadDisabled}
                     >
                         <div className="UploadPlusBtn">
                             <ThickPlus color="#fff" size="16" />
@@ -486,24 +627,47 @@ const Contents = props => {
                     onSearchContents={onSearchContents}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
                     isDetailDrawerOpen={isDetailDrawerOpen}
+                    setContentUpdateStatus={setContentUpdateStatus}
                 />
                 {isContentUploadModal ? (
-                    <ContentUploadModal
+                    <ContentUpdateModal
                         isOpen={isContentUploadModal}
-                        onClose={() => setIsContentUploadModal(false)}
-                        onUploadContent={onUploadContent}
+                        onClose={() => {setIsContentUploadModal(false); setIsUploadDisabled(false);}}
+                        onConfirm={(values) => {onUploadContent(values); setIsUploadDisabled(true)}}
                         privacyLevelItemList={privacyLevel}
                         setNotificationStatus={setNotificationStatus}
+                        title="Upload Content"
+                        confirmButtonText="Upload"
+                        disableConfirmButton={isUploadDisabled}
                     />
                 ) : null}
-               <CreateBundleContentModal
+                {contentUpdateStatus.isOpen ? (
+                    <ContentUpdateModal 
+                        isOpen={contentUpdateStatus.isOpen}
+                        onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isOpen: false}); setIsUploadDisabled(false);}}
+                        onConfirm={(values) => {onUpdateContent(values); setIsUploadDisabled(true)}}
+                        privacyLevelItemList={privacyLevel}
+                        setNotificationStatus={setNotificationStatus}
+                        title="Update Content"
+                        confirmButtonText="Update"
+                        updateID={contentUpdateStatus.contentID}
+                        disableConfirmButton={isUploadDisabled}
+                    />
+                ) : null}
+                <BundleContentUpdateModal
                     isOpen={isCreateBundleModal}
-                    onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    privacyLevelItemList={privacyLevel.filter((item)=> {
-                        return item.name !== "group"
-                    })}
-                    onUploadBundle={onUploadBundle}
+                    onClose={() => {setIsCreateBundleModal(!isCreateBundleModal); setIsUploadDisabled(false);}}
+                    privacyLevelItemList={privacyLevel}
+                    onConfirm={(values) => {onUploadBundle(values); setIsUploadDisabled(true)}}
                 />
+                {contentUpdateStatus.isBundleOpen ? (
+                        <BundleContentUpdateModal
+                            isOpen={contentUpdateStatus.isBundleOpen}
+                            onClose={() => {setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false}); setIsUploadDisabled(false);}}
+                            onConfirm={(values) => {onUpdateBundle(values); setIsUploadDisabled(true)}}
+                            updateID={contentUpdateStatus.contentID}
+                    />
+                ) : null}
             </div>
             {contents.content && isDetailDrawerOpen !== null ? (
                 <div

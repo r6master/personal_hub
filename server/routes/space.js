@@ -8,6 +8,7 @@ const keys = require('../../config/keys');
 const url = require('url');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
+const color = require('../utils/string_color');
 const agora = require('../utils/agora');
 const {
   exportBroadcastIncludeRequester,
@@ -44,6 +45,8 @@ module.exports = (app) => {
       privacy_level = apiFilter.validateFilter(privacy_level);
       sort_key = apiFilter.validateSortKey('content', sort_key);
       sort_order = apiFilter.validateSortOrder(sort_order);
+      page = apiFilter.validatePositiveNumber(page);
+      limit = apiFilter.validatePositiveNumber(limit);
 
       //1. get space list
       total_count = await query.get_space_count({
@@ -274,7 +277,7 @@ module.exports = (app) => {
       const { id, module_id } = req.user;
       const { space_id } = req.body;
 
-      console.log('socket space join');
+      logger.info('socket space join');
 
       // 1. log user entry
       await query.insert_user_space(
@@ -304,6 +307,7 @@ module.exports = (app) => {
           description: space.rows[0].description,
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
+          time_created: space.rows[0].time_created,
           space_group: groups
         },
         host: space.rows[0].user_id,
@@ -319,25 +323,30 @@ module.exports = (app) => {
 
       let presenter = null;
       let attendees = {};
-      for (let element of users.rows) {
-        if (element.has_control) {
-          presenter = element.user_id;
+      for (let i=0; i<users.rowCount; i++) {
+        const user = users.rows[i];
+        if (user.has_control) {
+          presenter = user.user_id;
         }
-        attendees[element.user_id] = {
+
+        const colorCode = color.extractColorFromOrder(user.uid-1);
+        attendees[user.user_id] = {
           info: {
-            id: element.user_id,
-            first_name: element.first_name,
-            last_name: element.last_name,
-            email: element.email,
+            id: user.user_id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            email: user.email,
             profile_url: await storage.convertResourceAddress(
-              element.profile_url
+              user.profile_url
             ),
+            border_color: colorCode
           },
-          time_entry: element.time_entry,
-          module_name: element.module_name,
+          time_entry: user.time_entry,
+          module_name: user.module_name,
           agora: {
-            uid: parseInt(element.uid),
+            uid: parseInt(user.uid),
           },
+          
         };
       }
 
@@ -388,7 +397,9 @@ module.exports = (app) => {
               element.title && element.title.split('.').length > 0
                 ? element.title.split('.').pop()
                 : null,
+            time_last_use: element.time_last_use,
           },
+          option: element.option,
           open_by: {
             id: element.user_id,
             first_name: element.first_name,
@@ -418,26 +429,32 @@ module.exports = (app) => {
 
         if (element.type === 'bundle') {
           const bundle = await query.get_bundle_content(element.resource_id);
-          let resources = [];
-          const resource_list = await query.get_sub_resource_list(
-            element.resource_id
-          );
-
-          for (let data of resource_list.rows) {
-            resources.push({
-              id: data.id,
-              name: data.name,
-              type: data.type,
-              description: data.description,
-              info: {
-                size: data.size,
-              },
-            });
+          if(bundle.rowCount > 0) {
+            let resources = [];
+            const resource_list = await query.get_sub_resource_list(
+              element.resource_id
+            );
+  
+            for (let data of resource_list.rows) {
+              resources.push({
+                id: data.id,
+                name: data.name,
+                type: data.type,
+                description: data.description,
+                info: {
+                  size: data.size,
+                },
+              });
+            }
+  
+            content.info.title = bundle.rows[0].title;
+            content.info.description = bundle.rows[0].description;
+            content.sub_contents = resources;
+          } else {
+            //failed to find original bundle content
+            content = null;
           }
 
-          content.info.title = bundle.rows[0].title;
-          content.info.description = bundle.rows[0].description;
-          content.sub_contents = resources;
         } else if (element.type === 'video') {
           let chapters = [];
           const chapter = await query.get_video_chapter_list(
@@ -466,11 +483,25 @@ module.exports = (app) => {
             content.sub_contents = chapters;
           }
         }
-        contentsResult.push(content);
+        if(content) {
+            contentsResult.push(content);
+        }
       }
       if (contentsResult.length > 0) {
-        result.active_content =
-          contentsResult[contentsResult.length - 1].info.id;
+        let lastestContent = contentsResult?.reduce((prev, curr) => {
+            // 이전것과 비교해 더 큰 것을 리턴
+            return new Date(prev.info.time_last_use).getTime() <=
+              new Date(curr.info.time_last_use).getTime()
+              ? curr
+              : prev;
+          });
+          if(space_option.rows[0].data.windows){
+            const activeWindow = space_option.rows[0].data.active_window 
+            const contentID = space_option.rows[0].data.windows[activeWindow].space_content_id;
+            result.active_content = contentID ? contentID : lastestContent.info.id;
+          } else{
+              result.active_content = lastestContent.info.id;
+          }
       }
       result.contents = contentsResult;
 
@@ -508,9 +539,11 @@ module.exports = (app) => {
           time_updated: element.time_updated,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           thumbnail_url: await storage.convertResourceAddress(
             element.thumbnail_url
           ),
+          audio_url: await storage.convertResourceAddress(element.audio_url),
           type: element.type,
           create_by: {
             id: element.creator_id,
@@ -553,7 +586,7 @@ module.exports = (app) => {
 
   app.post('/api/space_invite_user', AUTHENTICATE, async (req, res) => {
     try {
-      const { id } = req.user;
+      const { id, first_name, last_name } = req.user;
 
       //space 정보
       let { space_id, users } = req.body;
@@ -578,7 +611,7 @@ module.exports = (app) => {
             'web',
             space.rows[0].title,
             space.rows[0].description ? space.rows[0].description : '',
-            `${space.rows[0].first_name} ${space.rows[0].last_name}`
+            `${first_name} ${last_name}`
           )
           .then(() => {
             success_count++;
@@ -654,7 +687,7 @@ module.exports = (app) => {
         space_id,
         id,
         commonTypes.SPACE_CLOSE,
-        null
+        {is_streaming_available: false}
       );
 
       return res.status(201).send({

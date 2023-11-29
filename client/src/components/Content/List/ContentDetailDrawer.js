@@ -5,7 +5,7 @@ import { TextareaAutosize } from '@mui/material';
 import { setContentData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
-import numberFormatter from '../../../utils/numberFormatter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 
 import Cross from '../../Common/Button/Cross';
 import CrossBold from '../../Common/Button/CrossBold';
@@ -344,7 +344,7 @@ function ContentDetailDrawer(props) {
                     </div>
                     {accessList && accessList.length > 0 && (
                         <>
-                            <span className="Body1">Accessible User</span>
+                            <span className="Body1">Privacy Level</span>
                             <div className="AccessUserList">
                                 {/* <div className='AccessUserItem'>
                                     {renderUserInfo(currentUser.data)}
@@ -380,7 +380,7 @@ function ContentDetailDrawer(props) {
                                     <BaseSelectBox
                                         title={'Privacy level'}
                                         item={privacyLevelItem}
-                                        value={privacyLevel.id ? privacyLevel.id : null}
+                                        value={privacyLevelItem ? privacyLevelItem.find(el => el.type == privacyLevel.id) : null}
                                         onChange={handleChangePrivacyLevel}
                                     />
                                     {privacyLevel.description ? (
@@ -396,15 +396,6 @@ function ContentDetailDrawer(props) {
             </div>
         </div>
     );
-
-    const handleChangeInput = e => {
-        setIsEditing(true);
-        let val = e.target.value;
-        if (val.length > 150) {
-            val = val.slice(0, 150);
-        }
-        setDescriptionData(val);
-    };
 
     const handleSave = async ({ changeType, successText, failText }) => {
         if (content.type === 'bundle') {
@@ -474,17 +465,6 @@ function ContentDetailDrawer(props) {
         }
     };
 
-    const handleFocusEvent = e => {
-        let desc = e.target.value;
-        if (isEditing === true && desc !== content.description) {
-            handleSave({
-                changeType: 'description',
-                successText: 'Description updated!',
-                failText: 'Description update Failed!',
-            });
-        }
-    };
-
     const renderBundleList = content => (
         <div className="BundleFileListItem">
             <ContentIcon type={content.type} size={24} />
@@ -493,20 +473,24 @@ function ContentDetailDrawer(props) {
     );
 
     const renderAttributes = () => {
-        let parent = [];
-        let child = [];
-        let result = []
-        for (let attribute of content.attributes) {
-            if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
-                result.push(<div>{parent[0]} | {child.join(',')}</div>);
-                parent = [];
-                child = [];
-            }
-            parent.push(attribute.split('|')[0]);
-            if(attribute.split('|')[1])
-            child.push(attribute.split('|')[1]);
-        }
-        result.push(<div>{parent[0]} | {child.join(',')}</div>);
+        // let parent = [];
+        // let child = [];
+        // let result = [];
+        // for (let attribute of content.attributes) {
+        //     if(parent.length !== 0 && parent.find(element=>element !== attribute.split('|')[0])){
+        //         result.push(<div key={attribute}>{parent[0]} | {child.join(',')}</div>);
+        //         parent = [];
+        //         child = [];
+        //     }
+        //     parent.push(attribute.split('|')[0]);
+        //     if(attribute.split('|')[1])
+        //     child.push(attribute.split('|')[1]);
+        // }
+        // result.push(<div key={content.id}>{parent[0]} | {child.join(',')}</div>);
+        //FIXME: 레벨3 안나와서 일렬로 나오도록 임시수정
+        let result = content.attributes.map(d=>{return d+'\n'}).toString();
+        //newline 제거
+        result = result.substring(0, result.length-1);
 
         return (
             <div>
@@ -530,7 +514,7 @@ function ContentDetailDrawer(props) {
                         <div className="ContentThumbnail">{renderThumbnail()}</div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
-                                Accessible user
+                            Privacy Level
                             </div>
                             <div
                                 style={{
@@ -609,7 +593,7 @@ function ContentDetailDrawer(props) {
                                         <span className="Body_14pt">
                                             {content.type === 'bundle'
                                                 ? 'N/A'
-                                                : numberFormatter(content.size, 1)}
+                                                : formatDiskSize(content.size, 1)}
                                         </span>
                                         <span className="Body_14pt">
                                             {getLocalTime(content.time_created).fullDate}
@@ -623,7 +607,7 @@ function ContentDetailDrawer(props) {
                                 </div>
                                 {content.attributes ? (
                                     <>
-                                        <div className="Body_14pt FileDetailTitle">Attribute</div>
+                                        <div className="Body_14pt FileDetailTitle">Groups</div>
                                         <div className="Body_14pt FileAttribute">
                                             {renderAttributes()}
                                         </div>
@@ -639,18 +623,8 @@ function ContentDetailDrawer(props) {
                                     maxLength={150}
                                     minRows={1}
                                     value={descriptionData ? descriptionData : ''}
-                                    onChange={handleChangeInput}
-                                    placeholder={isEditPossible ? 'Add description...' : ''}
-                                    onBlur={handleFocusEvent}
-                                    disabled={isEditPossible ? false : true}
+                                    disabled={true}
                                 />
-                                {isEditPossible ? (
-                                    <span className="Caption1 WordCount">{`${
-                                        descriptionData ? descriptionData.length : 0
-                                    } / 150`}</span>
-                                ) : (
-                                    ''
-                                )}
                             </div>
                         </div>
                     </div>

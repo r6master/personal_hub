@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '0.9.91';
+const version = '3.7.0';
 const note = `
-As of 05302023
+As of 11292023
 
 Enhancements / Features
--TTA cert log added
+-R3.7
 `
 export const getVersion = () => {
     return version;

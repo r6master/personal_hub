@@ -3,6 +3,7 @@ import axios from 'axios';
 import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
+import { createTreeNodes } from '../utils/createTreeNodes';
 
 export const fetchContents =
     (
@@ -19,6 +20,12 @@ export const fetchContents =
     ) =>
     async dispatch => {
         const { headers } = await checkTokenExpire();
+        let searchLimit = limit;
+        if (document.body.clientHeight <= 820) {
+            searchLimit = 7;
+        } else {
+            searchLimit = 9;
+        }
         const request = await axios.get(`/api/contents`, {
             params: {
                 type: type,
@@ -30,7 +37,7 @@ export const fetchContents =
                 sort_key: sort_key,
                 sort_order: sort_order,
                 page: page,
-                limit: limit,
+                limit: searchLimit,
             },
             headers,
         });
@@ -598,7 +605,7 @@ export const resetCompanyModules = () => ({
 export const fetchUserGroup = group_id => async dispatch => {
     dispatch({ type: types.FETCH_USER_GROUP_REQUEST, payload: true });
     const request = await axios.get(
-        `/api/user_group?group_id=${group_id}`,
+        `/api/group_assign_users?group_id=${group_id}`,
         await checkTokenExpire(),
     );
     const { is_success, users, message } = request.data;
@@ -748,10 +755,11 @@ export const changeUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
-        const { is_success, url, message } = request.data;
+        const { is_success, url } = request.data;
         if (is_success) {
             dispatch({
                 type: types.CHANGE_USER_PROFILE_URL,
@@ -773,6 +781,7 @@ export const deleteUserProfileUrl =
                 last_name: currentUser.last_name,
                 title: currentUser.title,
                 telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang
             },
             await checkTokenExpire(),
         );
@@ -1068,21 +1077,6 @@ export const changeTaskAttachTitle = ({ taskSequence, stepSequence, uid, title }
     },
 });
 
-export const fetchPersonalUsageChartData = (user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_REQUEST, payload: true });
-
-    const request = await axios.get(
-        `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
-        await checkTokenExpire(),
-    );
-    const { is_success, chart_type, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_SUCCESS, payload: chart_type });
-    } else {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_FAIL, payload: message });
-    }
-};
-
 export const fetchPersonalUsageData = (user_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload: true });
 
@@ -1090,40 +1084,24 @@ export const fetchPersonalUsageData = (user_id, year, month) => async dispatch =
         `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
         await checkTokenExpire(),
     );
-    const { is_success, bar_type, chart_type, message } = request.data;
+    const { is_success, result, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload: result });
     } else {
         dispatch({ type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message });
     }
 };
-
-export const fetchCompanyUsageChartData = (company_id, user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_REQUEST, payload: true });
-
-    const request = await axios.get(
-        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
-        await checkTokenExpire(),
-    );
-    //returned data from Usage API
-    const { is_success, chart_type, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_SUCCESS, payload: chart_type });
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_FAIL, payload: message });
-    }
-};
-export const fetchCompanyUsageData = (company_id, user_id, year, month) => async dispatch => {
+export const fetchCompanyUsageData = (company_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_USAGE_REQUEST, payload: true });
 
     const request = await axios.get(
-        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        `/api/company_usage?company_id=${company_id}&year=${year}&month=${month}`,
         await checkTokenExpire(),
     );
     //returned data from Usage API
-    const { is_success, bar_type, chart_type, message } = request.data;
+    const { is_success, result, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+        dispatch({ type: types.FETCH_COMPANY_USAGE_SUCCESS, payload: result });
     } else {
         dispatch({ type: types.FETCH_COMPANY_USAGE_FAIL, payload: message });
     }
@@ -1291,25 +1269,10 @@ export const resetRelatedArc = () => ({
     type: types.RESET_RELATED_ARC,
 });
 
+
+
+
 export const fetchGroupData = id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
 
     dispatch({
         type: types.FETCH_GROUP_DATA_REQUEST,
@@ -1399,6 +1362,9 @@ export const resetGroupUserData = data => ({
 
 export const resetSelectedGroupUserItem = () => ({
     type: types.RESET_SELECTED_GROUP_USER_ITEM,
+});
+export const resetSelectedGroupUserData = () => ({
+    type: types.RESET_SELECTED_GROUP_USER_DATA,
 });
 
 export const fetchGroupGuideData = id => async dispatch => {
@@ -1584,24 +1550,6 @@ export const resetGroupSelectKey = () => ({
 });
 
 export const fetchProductData = company_id => async dispatch => {
-    const createTreeNodes = (data, parent_id) => {
-        if (data == null) {
-            return;
-        }
-
-        let parentGroup = data.filter(element => element.parent_id === parent_id);
-        let result = [];
-
-        parentGroup.forEach(element => {
-            result.push({
-                title: element.name,
-                key: element.id,
-                children: createTreeNodes(data, element.id),
-            });
-        });
-
-        return result;
-    };
     dispatch({
         type: types.FETCH_PRODUCT_DATA_REQUEST,
         payload: { fetching: true },
@@ -1920,8 +1868,9 @@ export const updateCompany = company => ({
     payload: company,
 });
 
-export const setCompany = () => ({
+export const setCompany = (company) => ({
     type: types.SET_COMPANY,
+    payload: company,
 });
 
 export const resetCompany = company => ({
@@ -1954,6 +1903,11 @@ export const resetSpace = () => ({
     type: types.RESET_SPACE,
 });
 
+export const setStreamingAvailibility = (is_available) => ({
+    type: types.SET_STREAMING_AVAILABILITY,
+    payload: is_available,
+});
+
 export const updateSpaceUser = user => ({
     type: types.UPDATE_SPACE_USER,
     payload: user,
@@ -1961,6 +1915,10 @@ export const updateSpaceUser = user => ({
 
 export const updateSpaceLocalDevice = value => ({
     type: types.UPDATE_SPACE_LOCAL_DEVICE,
+    payload: value,
+});
+export const setSpaceSelectedDeviceID = value => ({
+    type: types.SET_SPACE_SELECTED_DEVICE_ID,
     payload: value,
 });
 
@@ -1979,14 +1937,14 @@ export const updateSpaceContent = content => ({
     payload: content,
 });
 
-export const removeSpaceContent = space_content_id => ({
+export const removeSpaceContent = (target_window, space_content_id) => ({
     type: types.REMOVE_SPACE_CONTENT,
-    payload: space_content_id,
+    payload: { target_window, space_content_id },
 });
 
-export const setSpaceActivatedContent = content => ({
+export const setSpaceActivatedContent = (space_content_id, target_window) => ({
     type: types.SET_SPACE_ACTIVATED_CONTENT,
-    payload: content,
+    payload: {space_content_id,target_window},
 });
 
 export const resetSpaceActivatedContent = () => ({
@@ -2019,12 +1977,13 @@ export const setSpaceContentControlPage = (contentID, page) => ({
     },
 });
 
-export const setSpaceContentControlPan = (contentID, pan, syncRatio) => ({
+export const setSpaceContentControlPan = (contentID, pan, syncRatio, currentPage) => ({
     type: types.SET_SPACE_CONTENT_CONTROL_PAN,
     payload: {
         id: contentID,
         pan: pan,
         sync_ratio: syncRatio,
+        current_page: currentPage
     },
 });
 
@@ -2034,6 +1993,11 @@ export const setSpaceContentControlZoom = (contentID, zoom) => ({
         id: contentID,
         zoom: zoom,
     },
+});
+
+export const updateSpaceContentPointer = data => ({
+    type: types.UPDATE_CONTENT_POINTER,
+    payload: data,
 });
 
 export const updateSpaceContentMarkup = markup => ({
@@ -2088,6 +2052,7 @@ export const updateSpaceNote = note => ({
     payload: note,
 });
 
+
 export const removeSpaceNote = id => ({
     type: types.REMOVE_SPACE_NOTE,
     payload: id,
@@ -2127,27 +2092,18 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
-export const updateSpaceSplitScreenRatio = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_RATIO,
-    payload: content,
+export const updateSpaceUserWebRtcTrack = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_TRACK,
+    payload: webRtcInfo,
 });
 
-export const updateSpaceSplitScreenContent = content => ({
-    type: types.UPDATE_SPACE_SPLIT_SCREEN_CONTENT,
-    payload: content,
-});
-
-export const removeSpaceSplitScreen = () => ({
-    type: types.REMOVE_SPACE_SPLIT_SCREEN,
-});
-
-export const updateSpaceAgoraUser = agoraUser => ({
-    type: types.UPDATE_SPACE_AGORA_USER,
-    payload: agoraUser,
+export const updateSpaceUserWebRtcID = (webRtcInfo) => ({
+    type: types.UPDATE_SPACE_USER_WEBRTC_UID,
+    payload: webRtcInfo,
 });
 
 export const remoteSpaceAgoraUser = agora_uid => ({
-    type: types.REMOVE_SPACE_AGORA_USER,
+    type: types.RESET_SPACE_USER_WEBRTC,
     payload: agora_uid,
 });
 
@@ -2159,12 +2115,73 @@ export const setSpaceContentIsFollow = (id, is_follow) => ({
     },
 });
 
+export const setScreenLoadingStatus = isScreenLoading => ({
+    type: types.SET_SCREEN_LOADING_STATUS,
+    payload: isScreenLoading,
+});
+
 export const setSocketConnectionStatus = isSocektConnection => ({
     type: types.SET_SOCKET_CONNECTION_STATUS,
     payload: isSocektConnection,
 });
 
-export const setAgoraConnectionStatus = isAgoraConnectionStatus => ({
+export const setAgoraConnectionStatus = isAgoraConnected => ({
     type: types.SET_AGORA_CONNECTION_STATUS,
-    payload: isAgoraConnectionStatus,
+    payload: isAgoraConnected,
+});
+
+export const addWindow = (target_window, active_window, windows) => ({
+    type: types.WINDOW_ADD,
+    payload: {
+        target_window,
+        active_window,
+        windows,
+    },
+});
+
+export const resizeWindow = windows => ({
+    type: types.WINDOW_RESIZE,
+    payload: {
+        ...windows,
+    },
+});
+
+export const swapWindow = (windows) => ({
+    type: types.WINDOW_SWAP,
+    payload: {
+        ...windows
+    },
+});
+
+export const activateWindow = index => ({
+    type: types.WINDOW_ACTIVATE,
+    payload: {
+        index,
+    },
+});
+
+export const removeWindow = (windowInfo) => ({
+    type: types.WINDOW_REMOVE,
+    payload: {
+        ...windowInfo
+    },
+});
+
+export const removeWindowContent = (targetWindow) => ({
+    type: types.WINDOW_CONTENT_REMOVE,
+    payload: targetWindow,
+});
+
+export const setVideoSource = (videoSource) => ({
+    type: types.SET_VIDEO_SOURCE,
+    payload: videoSource
+})
+
+export const toggleAR = (space_content_id, is_ar_on) => ({
+    type: types.TOGGLE_AR,
+    payload: {space_content_id, is_ar_on}
+})
+
+export const resetCommand = () => ({
+    type: types.COMMAND_RESET,
 });

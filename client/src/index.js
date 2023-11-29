@@ -8,19 +8,20 @@ import App from './components/App';
 import 'antd/dist/antd.css';
 import './index.css';
 
-// 구글 크롬 redux devtool 사용가능
-// https://chrome.google.com/webstore/detail/redux-devtools/lmhkpmbekcpmknklioeibfkpmmfibljd?hl=en
-const composeEnhancer = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
+const composeEnhancer =
+    (window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ &&
+        window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__({ 
+            trace: true, 
+            traceLimit: 25,
+            maxAge: 30,
+         })) ||
+    compose;
 
-export const store = createStore(
-  rootReducer,
-  {},
-  composeEnhancer(applyMiddleware(reduxThunk))
-);
+export const store = createStore(rootReducer, {}, composeEnhancer(applyMiddleware(reduxThunk)));
 
 ReactDOM.render(
-  <Provider store={store}>
-    <App />
-  </Provider>,
-  document.getElementById('root')
+    <Provider store={store}>
+        <App />
+    </Provider>,
+    document.getElementById('root'),
 );

@@ -3,17 +3,21 @@ import '../../Style/Space.css';
 import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyOpenContent } from '../../socket';
+import { notifyOpenContent, notifyOpenContents } from '../../socket';
+import { useDispatch } from 'react-redux';
 
 const BundleViewer = props => {
-    const { content, spaceID, isControl } = props;
+    const { content, isControl, targetWindow } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 
-    const handleOpenContent = contents => {
-        contents.map(async element => {
-            notifyOpenContent(element);
-        });
+    const handleOpenContent = contentIDs => {
+        const contents = contentIDs.map(contentID=>{
+            return {content_id: contentID, option: null}
+        })
+        
+        //번들용 멀티 컨텐트 오픈 요청
+        notifyOpenContents(targetWindow, contents);
     };
 
     return (
@@ -70,7 +74,7 @@ const BundleViewer = props => {
                                                     <div
                                                         className="InfoBox"
                                                         onDoubleClick={() => {
-                                                            notifyOpenContent(element.id);
+                                                            notifyOpenContent(targetWindow, element.id);
                                                         }}
                                                     >
                                                         <label className="Body1 Name">

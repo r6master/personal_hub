@@ -3,22 +3,22 @@ export const CONTENT_TYPE = [
     { type: 'model', name: '3D' },
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
-    { type: 'note', name: 'Note'},
     { type: 'bundle', name: 'Bundle' },
+    { type: 'note', name: 'Note' },
 ];
 
 export const COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 400,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
-        minWidth: 120,
+        minWidth: 100,
         width: '10%',
         align: 'left',
     },
@@ -56,14 +56,14 @@ export const DETAIL_OPEN_COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 200,
+        minWidth: 80,
         width: '25%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
-        minWidth: 80,
+        minWidth: 65,
         width: '10%',
         align: 'left',
     },
@@ -77,14 +77,14 @@ export const DETAIL_OPEN_COLUMN_LIST = [
     {
         id: 'time_created',
         label: 'Uploaded at',
-        minWidth: 90,
+        minWidth: 85,
         width: '10%',
         align: 'left',
     },
     {
         id: 'size',
         label: 'Size',
-        minWidth: 76,
+        minWidth: 50,
         width: '10%',
         align: 'left',
     },

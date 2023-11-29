@@ -4,7 +4,9 @@ const OPERATION = {
     ADD: 'ADD',
     REMOVE: 'REMOVE',
     UPDATE: 'UPDATE'
-}
+};
+
+const MIN_STREAMING_USRES = 2;
 let spaces = {};
 /*
 spaces = {
@@ -25,7 +27,13 @@ spaces = {
             control: {},
             markups:[{ }]
         ],
-        notes: [{id, ...}]
+        notes: [{id, ...}],
+        windows: {
+            INDEX: {
+                space_content_id: uuid,
+                ratio: float
+            }
+        }
     }
 }
 */
@@ -129,6 +137,30 @@ exports.setContentState = (operation, spaceID, value) => {
     }
 }
 
+
+exports.setWindowState = (operation, spaceID, value) => {
+    try {
+        switch (operation) {
+            case OPERATION.ADD:
+                const primitiveWindow = {
+                    space_content_id: null,
+                    ratio: 0.5
+                }
+                spaces[spaceID].windows.push(primitiveWindow);
+                break;
+            case OPERATION.UPDATE:
+                let currentWindow = spaces[spaceID].windows;
+                    
+                    break;
+            case OPERATION.REMOVE:
+                delete spaces[spaceID].windows[value];
+                break;
+        }
+    } catch (error){
+        logger.error(error.message);
+    }
+}
+
 exports.setControlState = (operation, spaceID, value) => {
     try {
     } catch (error){
@@ -168,6 +200,23 @@ exports.getSpaceState = (spaceID, key) => {
     } catch (error){
         logger.error(error.message);
         return null;
+    }
+}
+
+exports.checkStreamingAvailablity = (spaceID) => {
+    let is_streaming_available = false;
+    try {
+        const countUsers = Object.keys(spaces[spaceID].users).length;
+        logger.info(`space(${spaceID}) current user count : ${countUsers}`);
+
+        if(countUsers >= MIN_STREAMING_USRES) {
+            is_streaming_available = true;
+        }
+
+        return is_streaming_available;
+    } catch (error){
+        logger.error(error.message);
+        return is_streaming_available;
     }
 }
 

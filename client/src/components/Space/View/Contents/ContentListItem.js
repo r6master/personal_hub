@@ -3,15 +3,19 @@ import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { notifyActivateContent } from '../../socket';
+import { notifyActivateContent, notifyCloseContent} from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
-import { setSpaceActivatedContent } from '../../../../actions';
+import { setVideoSource, setSpaceActivatedContent } from '../../../../actions';
+import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
+import { isMobile } from 'react-device-detect';
 
 const ContentListItem = props => {
-    const { content, onClick, isControl } = props;
+    const { content, isControl } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
+    const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+
     const [title, setTitle] = React.useState('');
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
@@ -19,6 +23,7 @@ const ContentListItem = props => {
     const [anchorEl, setAnchorEl] = React.useState(null);
     const open = Boolean(anchorEl);
 
+    
     const handleCloseModalOpen = event => {
         event.preventDefault();
         setAnchorEl(event.currentTarget);
@@ -29,8 +34,10 @@ const ContentListItem = props => {
 
     React.useEffect(() => {
         if (content.isActivated) {
-            dispatch(setSpaceActivatedContent(content));
+            dispatch(setSpaceActivatedContent(content.info.id));
         }
+
+   
     }, []);
 
     React.useEffect(() => {
@@ -52,26 +59,86 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if (open) return;
         if (content.info.id === space.active_content) {
-            if (isIOS) {
+            if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
             }
             setIsActivate(!isActivate);
         }
+
+        if(content.info.id  === space.active_content)return
+        let targetWindow  
+
         if (isControl) {
-            notifyActivateContent(content.info.id);
+            const windowContentIndex = findWindowContentIndex(windowInfo.contents, content.info.id)
+            
+            if(windowContentIndex !== -1){
+                // active할 콘텐츠가 윈도우상에 열려있는 경우
+                targetWindow = parseInt(windowContentIndex,10)
+                notifyActivateContent(windowContentIndex, content.info.id)
+            } else{
+                
+                targetWindow = parseInt(windowInfo.active_window,10)
+                notifyActivateContent(targetWindow, content.info.id)
+            }
+          
         }
-        dispatch(setSpaceActivatedContent(content));
+            dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
     };
+
+    
 
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 
     const renderThumbnail = (
         <div className="ContentIconBox">
             <ContentIcon type={content.info.type} size={24} />
         </div>
     );
+
+    const handleContentClose = (content) => {
+        const content_id = content.info.id;
+        const contentType = content.info.type;
+        const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
+        let remainingContents = space.contents.filter(element => element.info.id !== content_id);
+        const activateContent = remainingContents[remainingContents.length - 1];
+        
+        let windows = {
+            [0]: {
+                ratio: 1,
+            },
+        };
+    
+        let space_content_id = null;
+
+        // 콘텐트 종료후 activate되야 할 space_content_id
+        for (let key of Object.keys(windowInfo.contents)) {
+            if (windowInfo.contents[key] !== content_id && Object.keys(windowInfo.contents).length >= 2) {
+                space_content_id = windowInfo.contents[key];
+            } else{
+                space_content_id = activateContent?.info.id ? activateContent.info.id : null
+            }
+        }
+
+        if(space_content_id){
+            windows[0]['space_content_id'] = space_content_id;
+        }
+        if(windowContentIndex === -1){
+            console.log('닫으려는 콘텐츠가 윈도우에 없는 경우')
+            // 닫으려는 콘텐츠가 윈도우에 없는 경우
+            notifyCloseContent(null, content_id);
+        } else {
+            console.log('닫으려는 콘텐츠가 윈도우상에 열려있는 경우')
+            // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
+            notifyCloseContent(windowContentIndex, content_id);
+        }
+        // if(contentType === 'camera') {
+        //     //닫으려는 콘텐츠가 카메라인 경우
+        //     dispatch(setVideoSource(null));
+        // }
+    }
 
     return (
         <>
@@ -132,7 +199,9 @@ const ContentListItem = props => {
                                     className="Body1 CloseButton"
                                     onClick={e => {
                                         e.stopPropagation();
-                                        onClick(content.info.id);
+                                        // onClick(content.info.id);
+                                 
+                                        handleContentClose(content)
                                     }}
                                 >
                                     Close

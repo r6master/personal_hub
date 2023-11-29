@@ -12,7 +12,7 @@ import {
     resetGuideList,
     setUsers,
 } from '../../actions';
-import numberFormatter from '../../utils/numberFormatter';
+import { formatNumber } from '../../utils/numberFormatter';
 import ARCCard from './ARCCard';
 import MenuIcon from './MenuIcon';
 import styles from './ARCList.module.css';
@@ -63,21 +63,21 @@ const columns = [
     },
     {
         title: 'DOWNLOADS',
-        render: ({ download_count }) => <span>{numberFormatter(download_count, 1)}</span>,
+        render: ({ download_count }) => <span>{formatNumber(download_count, 1)}</span>,
         headerStyle: { textAlign: 'center' },
         cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
         searchable: false,
     },
     {
         title: 'LIKES',
-        render: ({ like_count }) => <span>{numberFormatter(like_count, 1)}</span>,
+        render: ({ like_count }) => <span>{formatNumber(like_count, 1)}</span>,
         headerStyle: { textAlign: 'center' },
         cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
         searchable: false,
     },
     {
         title: 'COMMENTS',
-        render: ({ comment_count }) => <span>{numberFormatter(comment_count, 1)}</span>,
+        render: ({ comment_count }) => <span>{formatNumber(comment_count, 1)}</span>,
         headerStyle: { textAlign: 'center' },
         cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
         searchable: false,

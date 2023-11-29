@@ -2,8 +2,6 @@ const multer = require('multer');
 const query = require('../query');
 const storage = require("../utils/storage");
 
-// Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
-// 기본으로 1MB 파일 사이즈 limit
 const upload = multer({
     storage
 }).array('files');

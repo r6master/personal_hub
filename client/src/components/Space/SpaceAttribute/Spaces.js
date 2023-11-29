@@ -4,7 +4,6 @@ import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from '../List/CreateModal';
-import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
@@ -14,7 +13,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 import * as logger from '../../../utils/logger';
 
 let initParam = {
@@ -87,8 +86,6 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-
-        logger.tta(`TC4 ${current_user.data.id} accessed zinnoSPACE`);
 
         return () => {
             handleChangePage(0);
@@ -192,8 +189,10 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        handleSearchSpaceList(searchParam, result);
-        setPageParam(result);
+        if (result.currentPage >= 0) {
+            handleSearchSpaceList(searchParam, result);
+            setPageParam(result);
+        }
     };
 
     const renderCard = () => {
@@ -226,6 +225,7 @@ const Spaces = props => {
 
     const handleOpenCreateSpaceClick = () => {
         setIsCreateSpace(true);
+        dispatch(fetchCurrentUserData());
     };
 
     const handleCreateSpaceClick = () => {

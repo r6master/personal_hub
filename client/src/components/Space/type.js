@@ -23,10 +23,14 @@ export const HIGHLIGHT_TOOL = 'highlighter';
 export const ERASER_TOOL = 'eraser';
 export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
+export const LINE_TOOL = 'line';
+export const SHAPE_TOOL = 'shape';
+export const AR_TOGGLE = 'ar_toggle';
 export const ZOOM_TOOL = 'zoom';
 export const PAN_TOOL = 'pan';
 export const PAGED_PAN_TOOL = 'paged_pan';
 export const CLEAN_TOOL = 'clean';
+export const AR_CLEAN_TOOL = 'ar_clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
@@ -49,8 +53,8 @@ export const ALIGN_LEFT = 'left';
 export const ALIGN_CENTER = 'center';
 export const ALIGN_RIGHT = 'right';
 
-export const MARK_UP_ARROW_DOWN = 'arrowDown';
-export const MARK_UP_ARROW_UP = 'arrowUp';
+export const MARK_UP_ARROW_DOWN = 'arrow_down';
+export const MARK_UP_ARROW_UP = 'arrow_up';
 export const MARK_UP_CAUTION = 'caution';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
@@ -106,6 +110,7 @@ export const BROADCAST = 'BROADCAST';
 export const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
 
 export const MARKUP_ADD = 'markup_add';
+export const POINTER = 'pointer';
 export const MARKUP_UPDATE = 'markup_update';
 export const MARKUP_LINE = 'markup_line';
 export const MARKUP_TEXT = 'markup_text';
@@ -131,14 +136,18 @@ export const USER_SPACE_JOIN = 'user_space_join';
 export const AGORA_UID = 'agora_uid';
 export const AGORA_JOIN = 'agora_join';
 export const AGORA_JOINED = 'agora_joined';
+export const AGORA_LEFT = 'agora_left';
 
 export const CONTENT_OPEN = 'content_open';
+export const CONTENTS_OPEN = 'contents_open';
 export const CONTENT_OPENED = 'content_opened';
 export const USER_CONTENT_OPEN = 'user_content_open';
 
 export const CAM_OPEN = 'cam_open';
 export const CAM_OPENED = 'cam_opened';
 export const USER_CAM_OPEN = 'user_cam_open';
+export const AR_ON_OFF = 'ar_on_off';
+
 
 export const CONTENT_ACTIVATE = 'content_activate';
 export const CONTENT_ACTIVATED = 'content_activated';
@@ -163,6 +172,7 @@ export const USER_INVITE = 'user_invite';
 export const USER_INVITED = 'user_invited';
 
 export const NOTE_ADD = 'note_add';
+export const NOTE_ADD_V2 = 'note_add_v2';
 export const NOTE_ADDED = 'note_added';
 export const USER_NOTE_ADD = 'user_note_add';
 export const NOTE_EDIT = 'note_edit';
@@ -188,6 +198,13 @@ export const FIT_SIZE = 'fit_size';
 export const FIT_WIDTH = 'fit_width';
 export const FIT_HEIGHT = 'fit_height';
 
+export const WINDOW_ADD = 'window_add';
+export const WINDOW_RESIZE = 'window_resize';
+export const WINDOW_REMOVE = 'window_remove';
+export const WINDOW_ACTIVATE = 'window_activate';
+export const WINDOW_SWAP = 'window_swap';
+
+
 // SplitViewer
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
@@ -211,7 +228,7 @@ export const COLUMNS = [
     {
         id: 'title',
         label: 'Title',
-        minWidth: 400,
+        minWidth: 200,
         width: '60%',
         align: 'left',
     },

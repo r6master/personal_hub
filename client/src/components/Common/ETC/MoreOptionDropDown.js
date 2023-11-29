@@ -4,7 +4,7 @@ import MoreOption from '../Button/MoreOption';
 import OptionDropDown from './OptionDropDown';
 
 const MoreOptionDropDown = props => {
-    const { onMoreOptionClick, childNodes, width, margin } = props;
+    const { onMoreOptionClick, childNodes, width, margin, disableButtonRipple } = props;
     const [anchorEl, setAnchorEl] = useState(null);
     const [isMoreOptions, setIsMoreOptions] = useState(false);
     let modalWidth = '172px';
@@ -26,7 +26,7 @@ const MoreOptionDropDown = props => {
 
     return (
         <div className="MoreOption" onClick={e => e.stopPropagation()}>
-            <MoreOption isOpenOptions={isMoreOptions} onClick={e => handleOptionsClick(e)} />
+            <MoreOption isOpenOptions={isMoreOptions} onClick={e => handleOptionsClick(e)} disableButtonRipple={disableButtonRipple}/>
             <OptionDropDown
                 isMoreOptions={isMoreOptions}
                 closeMoreOptions={handleOptionsClose}
