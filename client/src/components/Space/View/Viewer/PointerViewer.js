@@ -259,7 +259,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 const currentPdfPage = pointerInfo.page;
 
                 const contentElement = document.getElementById(
-                    `${contentType === 'screen_share' ? 'camera' : contentType}-${activeContentId}${
+                    `${contentType}-${activeContentId}${
                         currentPdfPage ? '-' + currentPdfPage : ''
                     }`,
                 );

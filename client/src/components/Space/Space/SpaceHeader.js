@@ -25,6 +25,7 @@ import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
 import Crown from '../../Common/Icon/Crown';
+import Mute from '../../Common/Icon/Mute';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -113,7 +114,7 @@ function SpaceHeader({
     };
 
     const handleMicButtonClick = value => {
-        if(!value){
+        if(!value && Object.keys(webRtcSessions).length !== 0){
             // mic disabled되면 active speaker 효과 제거  
             document.getElementById(`${webRtcSessions[currentUser.data.id]?.uid}`).className = ''
             
@@ -289,6 +290,9 @@ try{
                             // isController={true}
                             borderColor={spaceAttendees[spaceController].info.border_color}
                         />
+                        <div id={`${webRtcSessions[spaceController]?.uid}-mute`} className={'MuteIconDisabled'}>
+                         <Mute /> 
+                        </div> 
                     </div>,
                 );
             }
@@ -336,8 +340,11 @@ try{
                 );
 
                 tempAvatar = (
-                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id]?.uid} style={{ borderRadius:'50%'}}>
+                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id]?.uid} style={{    position: 'relative', borderRadius:'50%'}}>
                         {tempAvatar}
+                        <div id={`${webRtcSessions[ncUser[i]?.id]?.uid}-mute`} className={'MuteIconDisabled'}>
+                         <Mute /> 
+                        </div> 
                     </div>
                 );
 
