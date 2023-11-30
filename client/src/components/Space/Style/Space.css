@@ -76,6 +76,16 @@ div:has(.SpaceContainer) {
 .InactiveVolume {
     animation: fadeOut 1.5s forwards;
 }
+
+.MuteIconDisabled{
+    display: none;
+}
+
+.MuteIcon{
+    position: absolute;
+    right: -7px;
+    bottom: -10px;
+}
 /* End Space Header */
 
 /* RenderingViewer */

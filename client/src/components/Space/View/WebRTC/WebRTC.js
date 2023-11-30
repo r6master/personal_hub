@@ -281,6 +281,29 @@ const WebRTC = props => {
         console.log(JSON.stringify(spaceUsers));
     }, [spaceUsers]);
 
+    const handleMuteIcon = (uid, isVisible) => {
+        const muteIconElement = document.getElementById(`${uid}-mute`)
+        if(muteIconElement){
+            if(isVisible){
+                muteIconElement.className = 'MuteIcon'
+            } else{
+                muteIconElement.className = 'MuteIconDisabled'
+            }
+        }
+    }
+
+    const handleActiveVolume = (uid, isActivated) => {
+        const spaceAvatarElement = document.getElementById(`${uid}`)
+        if(spaceAvatarElement){
+            if(isActivated){
+                spaceAvatarElement.className = 'ActiveVolume'
+            } else {
+                spaceAvatarElement.className = 'InactiveVolume'
+            }
+            
+        }
+    }
+
     const closeStreamingContent = () => {
         //만약에 로컬캠 컨텐트가 있다면 종료 처리
         const myLocalCam = space.contents?.filter(
@@ -519,13 +542,11 @@ const WebRTC = props => {
             agoraEngine.current.on('volume-indicator', volumes => {
                 volumes.forEach((volume)=> {
                     if(!document.getElementById(`${volume.uid}`))return
-
-                    const speakerBadge = document.getElementById(`${volume.uid}`)
                     if(volume.level > 30){
-                        speakerBadge.className = 'ActiveVolume';
+                        handleActiveVolume(volume.uid, true)
     
                     } else {
-                        speakerBadge.className = 'InactiveVolume'
+                        handleActiveVolume(volume.uid, false)
      
                     }
                 })
@@ -650,6 +671,10 @@ const WebRTC = props => {
                         ...otherUsersMicStatus.current,
                         [user.uid]: true
                     }
+
+                    handleMuteIcon(user.uid, false)
+      
+
                     user.audioTrack.play();
                 }
 
@@ -664,13 +689,16 @@ const WebRTC = props => {
                             await agoraEngine.current.unsubscribe(user, mediaType);
                         }
 
-                        if(document.getElementById(`${user.uid}`)){
-                            document.getElementById(`${user.uid}`).className = 'InactiveVolume'
-                        }
+                        
+                        handleActiveVolume(user.uid, false)
+                        handleMuteIcon(user.uid, true);
+
                         otherUsersMicStatus.current = {
                             ...otherUsersMicStatus.current,
                             [user.uid]: false
                         }
+
+                        
 
                         dispatch(
                             updateSpaceUserWebRtcTrack({
@@ -740,7 +768,8 @@ const WebRTC = props => {
                 await agoraEngine.current.publish(localTracks.current.audio_track);
 
                 console.log('local audio track published');
-
+                handleMuteIcon(webRtcSessions[currentUserID]?.uid, false);
+      
                 dispatch(
                     updateSpaceUserWebRtcTrack({
                         userID: currentUserID,
@@ -750,7 +779,7 @@ const WebRTC = props => {
             } else {
                 if(localTracks.current.audio_track) {
                     await handleAudioTrackStop();
-
+                    handleMuteIcon(webRtcSessions[currentUserID]?.uid, true);
                     dispatch(
                         updateSpaceUserWebRtcTrack({
                             userID: currentUserID,

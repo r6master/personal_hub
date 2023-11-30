@@ -183,13 +183,13 @@ const CamViewer = props => {
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
         let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
-        }
+        // if (height * ratio > viewHeight) {
+        //     widthRatio = viewHeight / height;
+        // }
         let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
+        // if (width * ratio > viewWidth) {
+        //     heightRatio = viewWidth / width;
+        // }
         ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
         return ratio;
     };
@@ -220,14 +220,15 @@ const CamViewer = props => {
 
 
             let fabricContainer = document.createElement('div');
-            fabricContainer.className = `camera-canvas`;
-            fabricContainer.id = 'camera-' + content.info.id;
+            fabricContainer.className = `${content.info.type}-canvas`;
+            fabricContainer.id = `${content.info.type}-${content.info.id}`;
             fabricContainer.style.position = 'absolute';
             ref.current.appendChild(fabricContainer);
 
 
             const originCanvas = document.createElement('canvas');
-            originCanvas.id = 'camera-' + content.info.id + '-canvas';
+            originCanvas.id = `${content.info.type}-${content.info.id}-canvas`;
+       
 
             // 영상 중앙정렬을 위한 코드
             // fabricContainer.style.left = '50%';
