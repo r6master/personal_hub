@@ -31,6 +31,7 @@ import {
     setStreamingAvailibility
 } from '../../actions';
 import * as types from './type';
+import { throttle,debounce } from 'lodash';
 
 let socket = null;
 let sender_id = '';
@@ -422,23 +423,25 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
     }
 };
 
-export const notifyPointer = data => {
-    const currentTime = Date.now();
-
-    if (currentTime - lastPointerSentTime > types.SOCKET_PREVENT_INTERVAL) {
+export const notifyPointer = throttle((data)=> {
         socketSender(true, types.POINTER, { ...data });
-        lastPointerSentTime = Date.now();
-    }
-};
+},types.SOCKET_PREVENT_INTERVAL)
 
-export const notifyUpdateNavigation = data => {
-    const currentTime = Date.now();
 
-    if (currentTime - lastNavigationSentTime > types.SOCKET_PREVENT_INTERVAL) {
-        socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-        lastNavigationSentTime = Date.now();
-    }
-};
+export const notifyUpdateNavigation = throttle((data)=> {
+    console.log('throttled')
+    socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+
+},types.SOCKET_PREVENT_INTERVAL)
+
+// export const notifyUpdateNavigation = data => {
+//     const currentTime = Date.now();
+
+//     if (currentTime - lastNavigationSentTime > types.SOCKET_PREVENT_INTERVAL) {
+//         socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+//         lastNavigationSentTime = Date.now();
+//     }
+// };
 
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });
