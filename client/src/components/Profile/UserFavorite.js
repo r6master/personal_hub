@@ -80,7 +80,7 @@ const UserFavorite = () => {
 
     const fetchUsers = async (paramSearch, paramPage) => {
         const request = await axios.get(
-            `/api/profile_favorite_users?keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
+            `/api/favorite_users?keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
@@ -99,7 +99,7 @@ const UserFavorite = () => {
 
     const fetchAssignableList = async searchParam => {
         const request = await axios.get(
-            `/api/profile_assignable_favorite_users?keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
+            `/api/favorite_users_assignable?keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
             await checkTokenExpire(),
         );
         return request.data;
@@ -143,7 +143,7 @@ const UserFavorite = () => {
 
     const renderMoreOption = user => {
         const handleRemoveUser = async user => {
-            const request = await axios.delete('/api/profile_favorite_user', {
+            const request = await axios.delete('/api/favorite_user', {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { target_id: user.id },
             });
@@ -200,7 +200,7 @@ const UserFavorite = () => {
             handleNotificationOpen('Please enter user id.', 'error');
         } else {
             const request = await axios.post(
-                '/api/profile_favorite_user',
+                '/api/favorite_user',
                 { target_id: user_id },
                 await checkTokenExpire(),
             );

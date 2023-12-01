@@ -84,7 +84,7 @@ const Space = props => {
     
         dispatch(setSpaceSelectedDeviceID({ deviceType: 'speaker', data: true }));
 
-        //비정상 종료시 핸들링 로직
+        //비정상 종료시 핸들링 로직: 스페이스 핸들링용
         handleUnexpectedExitEvent();
         return () => {
             handleExitSpace();
@@ -322,7 +322,6 @@ const Space = props => {
 
     const handleExitSpace = async () => {
         console.log(`user exiting from space ${space_id}`);
-        nofityExitSpace(space_id, currentUser.id);
         //데이터 상에서 유저 나감 처리
         const request = await axios.put(
             `/api/space_exit`,

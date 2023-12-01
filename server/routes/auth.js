@@ -324,7 +324,7 @@ module.exports = (app) => {
 
     app.put("/api/logout", async (req, res) => {
         try {
-            const { email } = req.body;
+            const { email, id } = req.body;
 
             // remove refresh token
             await query.set_refresh_token(email, null);
@@ -333,6 +333,19 @@ module.exports = (app) => {
 
             logger.info(`${email} logout`);
 
+            //로그아웃 액티비티 기록
+            const path = `${req.method ?? ''} ${req.path ?? ''}`;
+            if(id) {
+                //로그 기록
+                query.log_user_activity(id, path);
+            } else if(email) {
+                //email만 전달 된 경우 로그 기록
+                const user = await query.get_user_by_value("email", email);
+                if(user.rowCount > 0) {
+                    query.log_user_activity(user.rows[0].id, path);
+                }
+            }
+            
             return res.status(200).send({
                 is_success: true,
                 message: "You have successfully logged out",
@@ -379,6 +392,21 @@ module.exports = (app) => {
                 result: {
                     token,
                 },
+            });
+        } catch (e) {
+            logger.error(e);
+            return res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
+    app.put("/api/user_activity_out", AUTHENTICATE, async (req, res) => {
+        try {
+            logger.info(`${req.user.id} activity requested`);
+            return res.status(200).send({
+                is_success: true,
             });
         } catch (e) {
             logger.error(e);
