@@ -115,11 +115,11 @@ module.exports = (app) => {
     app.put("/api/login_v2", AUTHENTICATE_LOCAL, async (req, res) => {
         const { id, email, company_id, is_system_admin, is_company_admin } =
             req.user;
-        let { module_name, ip_address, mac_address, device_token } = req.body;
+        let { module_name, ip_address, mac_address, device_id } = req.body;
 
         try {
             //filter
-            device_token = apiFilter.validateFilter(device_token);
+            device_id = apiFilter.validateFilter(device_id);
             if (!module_name) {
                 return res.status(200).send({
                     is_success: false,
@@ -149,20 +149,7 @@ module.exports = (app) => {
 
             // LOGGING STAGE
             //0. register refresh token
-            await query.set_refresh_token(id, refreshToken);
-
-            //1. register device token
-            if (device_token) {
-                //save token
-                const result = await query.save_device_token(
-                    id,
-                    module_id,
-                    device_token
-                );
-                if (result.rowCount > 0) {
-                    logger.info(`token updated (UID:${id})`);
-                }
-            }
+            await query.set_device_token(id, moduleID, device_id ? device_id : id, 'refresh', refreshToken);
 
             //2. Save log info to db
             await query.create_user_log({
@@ -227,10 +214,10 @@ module.exports = (app) => {
         try {
             const { id, email } = req.user;
 
-            let { module_name, ip_address, mac_address, device_token } =
+            let { module_name, ip_address, mac_address, device_id } =
                 req.query;
 
-            device_token = apiFilter.validateFilter(device_token);
+            device_id = apiFilter.validateFilter(device_id);
 
             //AUTHORIZATION STAGE
             //1. check module
@@ -248,20 +235,7 @@ module.exports = (app) => {
 
             // LOGGING STAGE
             //0. register refresh token
-            await query.set_refresh_token(id, refreshToken);
-
-            //1. register device token
-            if (device_token) {
-                //save token
-                const result = await query.save_device_token(
-                    id,
-                    module_id,
-                    device_token
-                );
-                if (result.rowCount > 0) {
-                    logger.info(`token updated (UID:${id})`);
-                }
-            }
+            await query.set_device_token(id, moduleID, device_id ? device_id : id, 'refresh', refreshToken);
 
             //2. Save log info to db
             await query.create_user_log({
@@ -325,10 +299,6 @@ module.exports = (app) => {
     app.put("/api/logout", async (req, res) => {
         try {
             const { email, id } = req.body;
-
-            // remove refresh token
-            await query.set_refresh_token(email, null);
-            logger.info(`refresh token removed : ${email}`);
             req.logout();
 
             logger.info(`${email} logout`);
@@ -374,7 +344,7 @@ module.exports = (app) => {
         }
     });
 
-    app.put("/api/refresh_token", AUTHENTICATE, async (req, res) => {
+    app.post("/api/refresh_token", AUTHENTICATE, async (req, res) => {
         try {
             const email = req.user.email;
             const module_id = req.user.module_id;
@@ -392,6 +362,28 @@ module.exports = (app) => {
                 result: {
                     token,
                 },
+            });
+        } catch (e) {
+            logger.error(e);
+            return res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
+    app.post("/api/device_token", AUTHENTICATE, async (req, res) => {
+        try {
+            const { id } = req.user;
+            const { module_id, device_id, token_type, token } = req.body;
+
+            await query.set_device_token(id, module_id, device_id ? device_id : id, token_type, token);
+
+            logger.info(`${req.uesr.id} ${token_type} token updated`);
+
+            return res.status(200).send({
+                is_success: true,
+                message: null,
             });
         } catch (e) {
             logger.error(e);

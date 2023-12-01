@@ -18,7 +18,7 @@ const query = {
         ),
     get_user_by_value: (key, value) =>
         pool.query(
-            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, refresh_token, transcript_lang
+            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, transcript_lang
       FROM users 
       WHERE ${key} = $1`,
             [value]
@@ -102,14 +102,43 @@ const query = {
             [user_id, group_ids]
         ),
 
-    set_refresh_token: (email, token) =>
+    set_device_token: (user_id, module_id, device_id, token_type, token) =>
         pool.query(
             `
-    UPDATE users
-    SET refresh_token = ${token ? `'${token}'` : "null"}
-    WHERE email = $1
-    `,
-            [email]
+            INSERT INTO user_device (user_id, module_id, device_id, token_type, token)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (user_id, module_id, device_id)
+            DO UPDATE SET
+            token = $5;
+        `,[user_id, module_id, device_id, token_type, token]
+        ),
+    reset_device_token: (user_id) =>
+        pool.query(
+            `
+            DELETE FROM user_device
+            WHERE user_id = $1;
+        `,[user_id]
+        ),
+    get_refresh_token: (user_id, module_id, device_id) =>
+        pool.query(
+            `
+            SELECT token
+            FROM user_device
+            WHERE user_id = $1
+                AND module_id = $2 
+                AND token_type = 'refresh'
+                ${device_id ? `AND device_id = ${device_id}`: ''}
+        `,[user_id, module_id]
+        ),
+    save_device_token: (user_id, module_id, token) =>
+        pool.query(
+            `
+            INSERT INTO user_device (user_id, module_id, token)
+            VALUES ($1, $2, $3)
+            ON CONFLICT ON CONSTRAINT user_device_pkey DO UPDATE SET time_token = now()
+            RETURNING user_id;
+            `,
+            [user_id, module_id, token]
         ),
     get_company_by_value: (key, value) =>
         pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
@@ -3354,16 +3383,6 @@ const query = {
       WHERE US.company_id = $1
       `,
             [company_id]
-        ),
-    save_device_token: (user_id, module_id, token) =>
-        pool.query(
-            `
-            INSERT INTO user_device (user_id, module_id, token)
-            VALUES ($1, $2, $3)
-            ON CONFLICT ON CONSTRAINT user_device_pkey DO UPDATE SET time_token = now()
-            RETURNING user_id;
-            `,
-            [user_id, module_id, token]
         ),
     get_guide_by_id: (id) =>
         pool.query("SELECT id FROM guide WHERE id = $1", [id]),
