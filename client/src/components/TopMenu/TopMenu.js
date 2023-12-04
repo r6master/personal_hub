@@ -76,6 +76,18 @@ const TopMenu = props => {
     }, []);
 
     React.useEffect(() => {
+        // 테스트용 더미
+        if(mainMenus.length === 3){
+            mainMenus.push({'feature_id':1111,
+                            'parent_id':1000,
+                            'type':"MAIN_MENU",
+                            'feature_name':"Partners",
+                            'description':null,
+                            'url':"/partners",
+                            'icon_name':null,
+                            'level':1
+                            })
+        }
         const currentMenu = mainMenus.find(element => {
             return location.pathname === element.url;
         });
@@ -456,7 +468,10 @@ const TopMenu = props => {
                             )}
                         </button>
                         <div className="MenuContainer">
-                            {mainMenus.map(element => {
+                            {
+                            
+                    
+                            mainMenus.map(element => {
                                 let active = activateMenu === element.feature_id;
                                 return (
                                     <button

@@ -201,7 +201,7 @@ const UserFavorite = () => {
         } else {
             const request = await axios.post(
                 '/api/favorite_user',
-                { target_id: user_id },
+                { user_id: user_id },
                 await checkTokenExpire(),
             );
             const { is_success, message } = request.data;

@@ -39,6 +39,7 @@ const ProductManagement = React.lazy(() =>
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
 const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
+const Partners = React.lazy(()=> import('./Partners/Partners'))
 
 // Custom Page 컴포넌트 import
 const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
@@ -180,6 +181,15 @@ const App = () => {
                                 path="/space_attribute/lobby"
                                 render={props => (
                                     <AttributeSpaces
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
+                            />
+                            <Route
+                                path="/partners"
+                                render={props => (
+                                    <Partners
                                         setIsRefresh={setIsRefresh}
                                         isRefresh={isRefresh}
                                     />
