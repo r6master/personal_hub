@@ -8,6 +8,7 @@ import UserAvatar from '../../../../Common/ETC/UserAvatar';
 import GroupManagementButton from '../GroupManagementButton';
 import Cross from '../../../../Common/Button/Cross';
 import { handleGroupData } from '../utils';
+import UserInfoBox from '../../../../Common/ETC/UserInfoBox';
 
 function AddMemberModal(props) {
     const { isModalOpen, onClose } = props;
@@ -102,23 +103,8 @@ function AddMemberModal(props) {
                 key={member.id}
                 onClick={() => handleMemberClick(member)}
             >
-                <div className="SearchedUserAvatar">
-                    <UserAvatar
-                        user={{
-                            first_name: member.first_name,
-                            last_name: member.last_name,
-                            profile_url: member.profile_url,
-                        }}
-                     
-                    />
-                </div>
-                <div className={styles.SearchedMemberIdentifier}>
-                    <span
-                        className="Body1"
-                        style={{ color: 'black' }}
-                    >{`${member.first_name} ${member.last_name}`}</span>
-                    <span className="Caption1">{member.email}</span>
-                </div>
+        
+                <UserInfoBox user={member}/>
                 {removeButton ? (
                     <div className={styles.RemoveButton}>
                         <Cross onClick={()=>removeMember(member.id)}/>

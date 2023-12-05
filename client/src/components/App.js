@@ -39,7 +39,7 @@ const ProductManagement = React.lazy(() =>
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
 const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
-const Partners = React.lazy(()=> import('./Partners/Partners'))
+const Favorite = React.lazy(()=> import('./Favorite/Favorite'))
 
 // Custom Page 컴포넌트 import
 const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
@@ -187,9 +187,9 @@ const App = () => {
                                 )}
                             />
                             <Route
-                                path="/partners"
+                                path="/favorite/partners"
                                 render={props => (
-                                    <Partners
+                                    <Favorite
                                         setIsRefresh={setIsRefresh}
                                         isRefresh={isRefresh}
                                     />
