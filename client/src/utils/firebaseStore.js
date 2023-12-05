@@ -1,7 +1,23 @@
 //src/service/repository.js
 import { fireStore } from './firebase';
-import { collection, doc, setDoc, getDoc, addDoc, deleteDoc, updateDoc, deleteField, getDocs } from "firebase/firestore";
+import { collection, doc, setDoc, getDoc, query, where, addDoc, deleteDoc, updateDoc, deleteField, getDocs } from "firebase/firestore";
 
+export async function getInappNotifications(userID) {
+    const notiRef = collection(fireStore, `users/${userID}/notifications`);
+    let notifications = null;
+    
+    // Create a query against the collection.
+    const q = query(notiRef, where("time_read", "==", null));
+
+    const querySnapshot = await getDocs(q);
+    querySnapshot.forEach((doc) => {
+      // doc.data() is never undefined for query doc snapshots
+      console.log(doc.id, " => ", doc.data());
+      notifications = doc.data();
+    });
+
+    return notifications;
+}
 
 export async function storeApiAddress(email, address) {
     try {

@@ -258,9 +258,6 @@ const TopMenu = props => {
         setRefreshToken('');
         window.location.href = '/';
         await axios.put('/api/logout', {id:current_user.id, email: current_user.email});
-
-        //set null time status
-        await firebase.setLoginStatus(current_user.email);
     };
 
     const renderMyMenu = feature_id => {

@@ -4,6 +4,7 @@ import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
 import { createTreeNodes } from '../utils/createTreeNodes';
+import { getInappNotifications } from '../utils/firebaseStore';
 
 export const fetchContents =
     (
@@ -973,20 +974,31 @@ export const resetIsGuideRemoved = () => ({
     type: types.RESET_IS_GUIDE_REMOVED,
 });
 
-export const fetchNotificationsFromFirebase = is_display_read => async dispatch => {
-    const request = await axios.get(
-        `/api/inapp_notis?is_display_read=${is_display_read}`,
-        await checkTokenExpire(),
-    );
-    const { is_success, result } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
-            payload: {
-                data: result.notifications,
-            },
-        });
-    }
+export const fetchNotificationsFromFirebase = (user_id, is_display_read) => async dispatch => {
+    const request = await fetchNotificationsFromFirebase(user_id);
+
+    console.log(request);
+    dispatch({
+        type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+        payload: {
+            data: request,
+        },
+    });
+
+
+    // const request = await axios.get(
+    //     `/api/inapp_notis?is_display_read=${is_display_read}`,
+    //     await checkTokenExpire(),
+    // );
+    // const { is_success, result } = request.data;
+    // if (is_success) {
+    //     dispatch({
+    //         type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+    //         payload: {
+    //             data: result.notifications,
+    //         },
+    //     });
+    // }
 };
 
 export const updateNotifications =
@@ -1091,6 +1103,7 @@ export const fetchPersonalUsageData = (user_id, year, month) => async dispatch =
         dispatch({ type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message });
     }
 };
+
 export const fetchCompanyUsageData = (company_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_USAGE_REQUEST, payload: true });
 

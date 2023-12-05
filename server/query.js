@@ -130,6 +130,16 @@ const query = {
                 ${device_id ? `AND device_id = ${device_id}`: ''}
         `,[user_id, module_id]
         ),
+    get_push_token: (user_id) =>
+        pool.query(
+            `
+            SELECT DISTINCT ON (token) 
+                user_id, token
+            FROM user_device
+            WHERE user_id = $1 AND token_type = 'push'
+            ORDER BY token, time DESC
+        `,[user_id]
+        ),
     save_device_token: (user_id, module_id, token) =>
         pool.query(
             `
@@ -140,6 +150,7 @@ const query = {
             `,
             [user_id, module_id, token]
         ),
+    
     get_company_by_value: (key, value) =>
         pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
 
@@ -2021,16 +2032,6 @@ const query = {
     get_user_info: (id) =>
         pool.query(
             `SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`,
-            [id]
-        ),
-    get_user_token: (id) =>
-        pool.query(
-            `
-            SELECT DISTINCT(token)
-            FROM user_device
-            WHERE user_id = $1
-                AND EXTRACT(epoch FROM now()-time_token) < (3600 * 24) * 60 -- LESS THAN 60 days
-        `,
             [id]
         ),
     get_user_assigned_groups: (user_id) => {

@@ -83,8 +83,6 @@ const App = () => {
                 window.location.pathname !== '/findpassword'
             ) {
                 dispatch(fetchCurrentUserData());
-                //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-                dispatch(fetchNotificationsFromFirebase(true));
                 dispatch(fetchPrivacyLevelData());
                 const request = await axios.get(
                     `/api/company_landing_page_path?url=${window.location.hostname}`,
@@ -103,6 +101,11 @@ const App = () => {
         //비정상 종료시 핸들링 로직: 사용자 상태 핸들링용
         handleUnexpectedExitEvent();
     }, []);
+
+    React.useEffect(() => {
+        if(!current_user?.data) return;
+        dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
+    }, [current_user]);
 
     const handleDisconnect = async(e) => {
         await axios.put('/api/user_activity_out', null, await checkTokenExpire());
