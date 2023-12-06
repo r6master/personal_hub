@@ -4678,19 +4678,21 @@ const query = {
 
     get_profile_favorite_users_count: (id, keyword) =>
         pool.query(
-            `SELECT count(target_user_id) AS total_count
+            `SELECT count(INNER_TABLE.id) AS total_count
             FROM
             (
-                SELECT target_user_id
-                FROM user_favorite
-                WHERE user_id = $1
+                SELECT US.id
+                FROM user_favorite AS UF
+                JOIN users AS US
+                    ON US.id = UF.user_id
+                WHERE UF.user_id = $1
             ${
                 keyword
                     ? `AND
                     (
-                    LOWER(us.first_name) like LOWER('%${keyword}%') OR
-                    LOWER(us.last_name) like LOWER('%${keyword}%') OR
-                    LOWER(us.email) like LOWER('%${keyword}%')
+                    LOWER(US.first_name) like LOWER('%${keyword}%') OR
+                    LOWER(US.last_name) like LOWER('%${keyword}%') OR
+                    LOWER(US.email) like LOWER('%${keyword}%')
                     )`
                     : ""
             }
@@ -4707,71 +4709,74 @@ const query = {
         keyword
     ) =>
         pool.query(
-            `     
-            SELECT DISTINCT ON (INNER_TABLE.user_id)
-            INNER_TABLE.time, US.id, US.first_name, US.last_name, US.profile_url, US.email, US.department,
-            CASE 
-                WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out' OR INNER_TABLE.time IS NULL THEN 0
-                WHEN INNER_TABLE.path = 'space' THEN 1
-                ELSE 2 END AS availability,
-            CASE 
-                WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out'  OR INNER_TABLE.time IS NULL THEN 'Not Available'
-                WHEN INNER_TABLE.path = 'space' THEN 'In Space'
-                ELSE 'Available' END AS availability_desc
+            `
+            SELECT * 
             FROM (
-            --	기본목록
-            SELECT 
-                target_user_id AS user_id, null AS time, null AS path
-            FROM user_favorite
-            WHERE user_id = $1
+                SELECT DISTINCT ON (INNER_TABLE.user_id)
+                INNER_TABLE.time, US.id, US.first_name, US.last_name, US.profile_url, US.email, US.department,
+                CASE 
+                    WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out' OR INNER_TABLE.time IS NULL THEN 0
+                    WHEN INNER_TABLE.path = 'space' THEN 1
+                    ELSE 2 END AS availability,
+                CASE 
+                    WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out'  OR INNER_TABLE.time IS NULL THEN 'Not Available'
+                    WHEN INNER_TABLE.path = 'space' THEN 'In Space'
+                    ELSE 'Available' END AS availability_desc
+                FROM (
+                --  기본목록
+                SELECT 
+                    target_user_id AS user_id, null AS time, null AS path
+                FROM user_favorite
+                WHERE user_id = $1
 
-            UNION ALL
-                
-            SELECT user_id, time, path
-            FROM (
-                --API를 통한 마지막 활동	
-                SELECT DISTINCT ON (UA.user_id)
-                    UA.user_id, UA.time, UA.path
-                FROM user_favorite AS UF
-                LEFT OUTER JOIN user_activity AS UA
-                    ON UA.user_id = UF.target_user_id
-                WHERE UF.user_id = $1
-                ORDER BY UA.user_id, UA.time DESC
-            ) AS AA
-                
-            UNION ALL
+                UNION ALL
+                    
+                SELECT user_id, time, path
+                FROM (
+                    --API를 통한 마지막 활동    
+                    SELECT DISTINCT ON (UA.user_id)
+                        UA.user_id, UA.time, UA.path
+                    FROM user_favorite AS UF
+                    LEFT OUTER JOIN user_activity AS UA
+                        ON UA.user_id = UF.target_user_id
+                    WHERE UF.user_id = $1
+                    ORDER BY UA.user_id, UA.time DESC
+                ) AS AA
+                    
+                UNION ALL
 
-            SELECT user_id, time, path
-            FROM (
-                --스페이스 마지막 머문시간
-                SELECT DISTINCT ON (SU.user_id)
-                    SU.user_id, SU.time_entry AS time, 'space' AS path
-                FROM user_favorite AS UF
-                JOIN space_users AS SU
-                    ON SU.user_id = UF.target_user_id
-                WHERE UF.user_id = $1 AND
-                    ((SU.time_exit IS NULL AND SU.time_disconnect IS NULL) OR
-                    (SU.time_entry > SU.time_exit AND SU.time_entry > SU.time_disconnect))
-                ORDER BY SU.user_id, SU.time_entry DESC
-            ) AS SA
-            ) AS INNER_TABLE
-            JOIN users AS US
-            ON US.id = INNER_TABLE.user_id
+                SELECT user_id, time, path
+                FROM (
+                    --스페이스 마지막 머문시간
+                    SELECT DISTINCT ON (SU.user_id)
+                        SU.user_id, SU.time_entry AS time, 'space' AS path
+                    FROM user_favorite AS UF
+                    JOIN space_users AS SU
+                        ON SU.user_id = UF.target_user_id
+                    WHERE UF.user_id = $1 AND
+                        ((SU.time_exit IS NULL AND SU.time_disconnect IS NULL) OR
+                        (SU.time_entry > SU.time_exit AND SU.time_entry > SU.time_disconnect))
+                    ORDER BY SU.user_id, SU.time_entry DESC
+                ) AS SA
+                ) AS INNER_TABLE
+                JOIN users AS US
+                ON US.id = INNER_TABLE.user_id
+                ORDER BY INNER_TABLE.user_id, INNER_TABLE.time DESC
+            ) AS MIDDLE_TABLE
             WHERE 1=1
             ${
                 keyword
                     ? `AND
-                  (
+                (
                     LOWER(first_name) like LOWER('%${keyword}%') OR
                     LOWER(last_name) like LOWER('%${keyword}%') OR
                     LOWER(email) like LOWER('%${keyword}%')
-                  )`
+                )`
                     : ""
             }
             ${sort_key ? `ORDER BY ${sort_key}` : ""}
             ${sort_key && sort_order ? sort_order : ""}
             ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-            ORDER BY INNER_TABLE.user_id, INNER_TABLE.time DESC
         `,[id]
         ),
 

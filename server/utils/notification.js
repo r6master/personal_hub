@@ -91,6 +91,7 @@ async function sendSpaceInvitation(
                 first_name: user.sender.first_name,
                 last_name: user.sender.last_name,
                 profile_url: user.sender.profile_url,
+                space_id: spaceID,
                 url: `${config.server_address}/api/space_join_qr?qr=${encryptedSpaceAddress}&module_name=${module_name}`,
             };
 

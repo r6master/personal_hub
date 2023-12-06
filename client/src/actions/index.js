@@ -975,7 +975,7 @@ export const resetIsGuideRemoved = () => ({
 });
 
 export const fetchNotificationsFromFirebase = (user_id, is_display_read) => async dispatch => {
-    const request = await fetchNotificationsFromFirebase(user_id);
+    const request = await getInappNotifications(user_id);
 
     console.log(request);
     dispatch({
@@ -984,21 +984,6 @@ export const fetchNotificationsFromFirebase = (user_id, is_display_read) => asyn
             data: request,
         },
     });
-
-
-    // const request = await axios.get(
-    //     `/api/inapp_notis?is_display_read=${is_display_read}`,
-    //     await checkTokenExpire(),
-    // );
-    // const { is_success, result } = request.data;
-    // if (is_success) {
-    //     dispatch({
-    //         type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
-    //         payload: {
-    //             data: result.notifications,
-    //         },
-    //     });
-    // }
 };
 
 export const updateNotifications =

@@ -51,7 +51,7 @@ const WebRTC = props => {
         frameRate: { max: 30, min: 10 },
         bitrateMin: 800,
         bitrateMax: 3000,
-        optimizationMode: 'detail',
+        optimizationMode: 'detail'
     };
 
     const camOption = {
