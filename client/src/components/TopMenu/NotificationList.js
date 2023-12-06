@@ -1,14 +1,33 @@
-import React, {useEffect} from 'react';
-import { useDispatch } from 'react-redux';
-import { updateNotifications } from '../../actions';
+import * as React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateNotificationOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { useHistory } from 'react-router-dom';
 
 const NotificationList = props => {
-    const {isRemain, notifications } = props;
+    const { userID } = props;
     const dispatch = useDispatch();
     const history = useHistory();
+    const notifications = useSelector(state => state.notifications.data);
+
+    const isRemain = React.useRef(false);
+
+    React.useEffect(() => {
+        dispatch(fetchNotificationsFromFirebase(userID));
+    }, []);
+
+    React.useEffect(() => {
+        if(!notifications) return;
+        const unRead = notifications.filter(notification => !notification.time_read);
+
+        if(unRead.length > 0) {
+            isRemain.current = true;
+        } else {
+            isRemain.current = false;
+        }
+
+    }, [notifications]);
 
     const renderTime = time_created => {
         const { daysAgo, fullDate } = getLocalTime(time_created);
@@ -54,12 +73,12 @@ const NotificationList = props => {
                         <div className="NotificationInfoTop">
                             <div className="NotificationTitle">{notificationInfo.title}</div>
                             <div className="NotificationTime">
-                                {time_read === null ? <div className="DotBadge" onClick={() => handleRead(notificationInfo)}></div> : null}
+                                <div className={`DotBadge ${notificationInfo.time_read ? 'Read' : 'Unread'}`}  onClick={() => handleRead(notificationInfo)}></div>
                                 {renderTime(time_created)}
                             </div>
                         </div>
                         <div className="NotificationInfoBottom">
-                            {`from ${first_name} ${last_name})`}
+                            {`from ${first_name} ${last_name}`}
                         </div>
                         <div className="NotificationDetail">{notificationInfo.desc}</div>
                     </div>
@@ -72,11 +91,13 @@ const NotificationList = props => {
     };
 
     const handleReadAll = () => {
-        dispatch(updateNotifications({is_read_all: true}));
+        const timeRead = Date.now();
+        dispatch(updateNotificationOnFirebase(userID, null, timeRead));
     };
 
     const handleRead = (notification) => {
-        dispatch(updateNotifications({is_read: true, notification_id: notification.id }));
+        const timeRead = notification.time_read ? null : Date.now();
+        dispatch(updateNotificationOnFirebase(userID, notification.id, timeRead));
     }
 
     const handleJoin = spaceID => {
@@ -92,7 +113,7 @@ const NotificationList = props => {
         <div className="NotificationMenu">
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
-                { isRemain === true ?
+                { isRemain.current === true ?
                     <span className="ReadAllBtn ButtonText4" onClick={handleReadAll}>
                         Mark all as read
                     </span>
@@ -100,7 +121,7 @@ const NotificationList = props => {
                 }
             </div>
             <div className='NotificationMenuBody'>
-                {notifications.length > 0
+                {notifications?.length > 0
                     ? notifications.map(notification => {
                         return renderNotificationItem(notification);
                     })

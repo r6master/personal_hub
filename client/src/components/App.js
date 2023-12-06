@@ -13,6 +13,7 @@ import {
     resetPrivacyLevel,
 } from '../actions';
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
+import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
 
 // 컴포넌트 import
@@ -52,6 +53,8 @@ const App = () => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
+
+    const unsubscribeNoti = React.useRef(null);
 
     React.useEffect(() => {
         async function fetchData() {
@@ -94,6 +97,10 @@ const App = () => {
             }
             return () => {
                 dispatch(resetPrivacyLevel());
+                if(unsubscribeNoti.current) {
+                    //노트 구독해제
+                    unsubscribeNoti.current();
+                }
             };
         }
         fetchData();
@@ -104,7 +111,9 @@ const App = () => {
 
     React.useEffect(() => {
         if(!current_user?.data) return;
-        dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
+        // dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
+        //노트 모니터링 개시
+        unsubscribeNoti.current = subscribeNotification(current_user.data.id);
     }, [current_user]);
 
     const handleDisconnect = async(e) => {

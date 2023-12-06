@@ -176,6 +176,9 @@
 .NotificationTime {
     display: flex;
 }
+.NotificationInfoBottom {
+    color: #7F7F7F;
+}
 
 .NotificationDetail {
     font-weight:normal;
@@ -193,16 +196,18 @@
     align-self: center;
     width: 1rem;
     height: 1rem;
-}
-
-.DotBadge:after {
-    content: "";
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #3E7BFA;
-    ;
     display: inline-block;
+}
+
+.DotBadge.Unread {
+    background: #3E7BFA;
+}
+
+.DotBadge.Read {
+    background: #7F7F7F;
 }
 
 /* .NotificationDescription {

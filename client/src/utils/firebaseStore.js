@@ -1,4 +1,3 @@
-//src/service/repository.js
 import { fireStore } from './firebase';
 import {
     collection,
@@ -12,21 +11,81 @@ import {
     updateDoc,
     deleteField,
     getDocs,
+    onSnapshot
 } from 'firebase/firestore';
+import { useDispatch } from 'react-redux';
+import { setUreadNotifiactions } from '../actions/index';
 
-export async function getInappNotifications(userID) {
+export function subscribeNotification(userID) {
     const notiRef = collection(fireStore, `users/${userID}/notifications`);
-    let notifications = [];
-
-    // Create a query against the collection.
+    
+    // onSnapshot을 사용하여 실시간 업데이트 감지
     const q = query(notiRef, where('time_read', '==', null));
-
-    const querySnapshot = await getDocs(q);
-    querySnapshot.forEach(doc => {
-        notifications.push(doc.data());
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+            if(change.type === 'added') {
+                //안읽은 노티 발생
+            }
+            console.log(change.type)
+        })
     });
 
-    return notifications;
+    // 구독 해제용 함수 반환
+    return unsubscribe;
+}
+
+export async function getInappNotifications(userID) {
+    try {
+        const notiRef = collection(fireStore, `users/${userID}/notifications`);
+        let notifications = [];
+
+        // Create a query against the collection.
+        const q = query(notiRef, where('time_read', '==', null));
+
+        const querySnapshot = await getDocs(q);
+        querySnapshot.forEach(doc => {
+            notifications.push({ ...doc.data(), id: doc.id });
+        });
+
+        return notifications;
+    } catch (error) {
+        console.error(error.message);
+        return [];
+    }
+}
+
+export async function setInappNotificationRead(userID, targetID, timeRead) {
+    try {
+        if (targetID) {
+            //단일 타겟
+            const notiRef = doc(fireStore, `users/${userID}/notifications/${targetID}`);
+
+            // Set the "capital" field of the city 'DC'
+            updateDoc(notiRef, { time_read: timeRead })
+                .then(() => {})
+                .catch(error => {
+                    console.error('Error updating document:', error);
+                });
+        } else {
+            //전체 타겟 - 전체 타겟은 read all만 가능
+            if (timeRead) {
+                const notiRef = collection(fireStore, `users/${userID}/notifications`);
+                const q = query(notiRef, where('time_read', '==', null));
+
+                const querySnapshot = await getDocs(q);
+                querySnapshot.forEach(document => {
+                    const ref = doc(fireStore, `users/${userID}/notifications/${document.id}`);
+                    updateDoc(ref, { time_read: timeRead })
+                        .then(() => {})
+                        .catch(error => {
+                            console.error('Error updating document:', error);
+                        });
+                });
+            }
+        }
+    } catch (error) {
+        console.error(error.message);
+    }
 }
 
 export async function storeApiAddress(email, address) {

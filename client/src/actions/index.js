@@ -4,7 +4,7 @@ import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
 import { createTreeNodes } from '../utils/createTreeNodes';
-import { getInappNotifications } from '../utils/firebaseStore';
+import { getInappNotifications, setInappNotificationRead } from '../utils/firebaseStore';
 
 export const fetchContents =
     (
@@ -974,10 +974,9 @@ export const resetIsGuideRemoved = () => ({
     type: types.RESET_IS_GUIDE_REMOVED,
 });
 
-export const fetchNotificationsFromFirebase = (user_id, is_display_read) => async dispatch => {
+export const fetchNotificationsFromFirebase = (user_id) => async dispatch => {
     const request = await getInappNotifications(user_id);
 
-    console.log(request);
     dispatch({
         type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
         payload: {
@@ -986,26 +985,23 @@ export const fetchNotificationsFromFirebase = (user_id, is_display_read) => asyn
     });
 };
 
-export const updateNotifications =
-    ({ notification_id, is_read, is_read_all }) =>
-    async dispatch => {
-        const request = await axios.put(
-            '/api/inapp_noti',
-            { noti_id: notification_id, is_read, is_read_all },
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.UPDATE_NOTIFICATIONS,
-                payload: {
-                    id: notification_id,
-                    time_read: result.time_read,
-                    is_read_all: is_read_all,
-                },
-            });
-        }
-    };
+export const updateNotificationOnFirebase = (userID, targetID, timeRead) => async dispatch => {
+    await setInappNotificationRead(userID, targetID, timeRead);
+
+    dispatch({
+        type: types.UPDATE_NOTIFICATIONS,
+        payload: {
+            id: targetID,
+            time_read: timeRead
+        },
+    });
+};
+
+export const setUreadNotifiactions = isRemainUnread => ({
+    type: types.SET_UNREAD_NOTIFICATIONS,
+    payload: isRemainUnread,
+});
+
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,

@@ -13,7 +13,7 @@ import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
-import { extractMenuByID, setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
+import { setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
@@ -22,7 +22,6 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
-import * as firebase from '../../utils/firebaseStore';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
@@ -64,8 +63,7 @@ const TopMenu = props => {
         isNotificationMenu: false,
         isMyMenu: false,
     });
-    const [isRemain, setIsRemain] = React.useState(false);
-    const notifications = useSelector(state => state.notifications.data);
+
     const [isQROpen, setIsQROpen] = React.useState(false);
     const [qr, setQr] = React.useState(null);
 
@@ -83,15 +81,6 @@ const TopMenu = props => {
             setActivateMenu(currentMenu.feature_id);
         } else setActivateMenu(null);
     }, [location.pathname]);
-
-    React.useEffect(() => {
-        const unread = notifications.filter(notification => notification.time_read === null);
-        if (unread.length > 0) {
-            setIsRemain(true);
-        } else {
-            setIsRemain(false);
-        }
-    }, [notifications]);
 
     React.useEffect(() => {
         if (current_user) {
@@ -132,7 +121,6 @@ const TopMenu = props => {
     };
 
     const handleClick = (event, feature_id) => {
-        console.log(event.currentTarget)
         setAnchorEl(event.currentTarget);
         handleTooltipStatus(false, feature_id);
         switch (feature_id) {
@@ -142,6 +130,8 @@ const TopMenu = props => {
                 return setOpenMenu({ ...openMenu, isNotificationMenu: true });
             case commonTypes.MENU_PROFILE:
                 return setOpenMenu({ ...openMenu, isMyMenu: true });
+            default:
+                break;
         }
     };
 
@@ -153,6 +143,8 @@ const TopMenu = props => {
                 return setOpenTooltip({ ...openTooltip, notification: value });
             case commonTypes.MENU_PROFILE:
                 return setOpenTooltip({ ...openTooltip, profile: value });
+            default:
+                break;
         }
     };
 
@@ -180,10 +172,10 @@ const TopMenu = props => {
             case 'space':
                 if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
                 else return <SpaceInactive size={16} color={'#2D3E60'} />;
-                break;
             case 'content':
                 if (active) return <ContentActive size={16} color={'#2D3E60'} />;
                 else return <ContentInactive size={16} color={'#2D3E60'} />;
+            default:
                 break;
         }
     };
@@ -210,7 +202,7 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                     >
-                        <NotificationIcon isRemain={isRemain} />
+                        <NotificationIcon />
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -232,7 +224,7 @@ const TopMenu = props => {
                     open={openMenu.isNotificationMenu}
                     onClose={handleClose}
                 >
-                    <NotificationList isRemain={isRemain} notifications={notifications} />
+                    <NotificationList userID={current_user.id} />
                 </Menu>
             </React.Fragment>
         );
