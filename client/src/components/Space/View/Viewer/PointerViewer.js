@@ -281,6 +281,12 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 }
 
 
+            //web 사용자 자신의 카메라일 때만 x축 반전
+                if(contentTypeRef.current === 'camera' && contentOpenBy.current === currentUserId ){
+                    xCoord = 1 - xCoord
+                }
+
+
                 // 컨텐츠상 포인터 위치(조정 전)
                 let x = xCoord * contentElement.clientWidth;
                 let y = yCoord * contentElement.clientHeight;
@@ -306,6 +312,8 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     y = y - viewerElement.scrollTop + CONTENT_TAB_HEIGHT + pdfYAdjustment;
                 }
 
+
+          
 
                 cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, ANIMATION_INTERVAL);
                 audienceOffset.current = {

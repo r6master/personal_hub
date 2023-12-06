@@ -4783,8 +4783,11 @@ const query = {
     insert_profile_favorite_user: (id, target_id) =>
         pool.query(
             `INSERT INTO user_favorite (user_id,target_user_id)
-            VALUES ($1,$2)
+            SELECT $1 ,unnest($2::uuid[])
             returning user_id, target_user_id`,
+            // `INSERT INTO user_favorite (user_id,target_user_id)
+            // VALUES ($1,$2)
+            // returning user_id, target_user_id`,
             [id, target_id]
         ),
 

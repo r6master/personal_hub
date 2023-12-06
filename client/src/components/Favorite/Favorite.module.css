@@ -12,11 +12,24 @@
     display:flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 16px;
+}
+
+.HeaderBottom{
+    display: flex;
+    justify-content: space-between;
+ 
 }
 
 .InviteCallButton{
-    width: 45px;
+    width: 40px;
     display: flex;
+    cursor: pointer;
+}
+
+.InviteCallButton:hover{
+    background: rgba(0,0,0,.1);
+    border-radius: 8px;
 }
 
 /* Add user Modal */
@@ -64,6 +77,11 @@
     z-index: 10;
 }
 
+.SearchedUserRow {
+    display:flex;
+    margin-bottom:8px;
+}
+
 .SelectResultBox{
     overflow-y: auto;
     height: 84%;
@@ -73,6 +91,9 @@
 .RemoveButton{
     margin-left: auto;
     align-self: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
 }
 
 .AddGroupAction {

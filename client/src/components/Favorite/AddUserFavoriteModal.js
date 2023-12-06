@@ -3,8 +3,9 @@ import BaseModalFrame from '../Common/Modal/BaseModalFrame';
 import styles from './Favorite.module.css'
 import axios from 'axios';
 import { checkTokenExpire } from '../../utils/auth';
-import Cross from '../Common/Icon/Cross';
+
 import UserInfoBox from '../Common/ETC/UserInfoBox';
+import Cross from '../Common/Button/Cross';
 
 function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
     const MAX_SEARCH_LIMIT = 5;
@@ -45,17 +46,25 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
         setKeyword('');
     };
 
+    const removeUser = (userId) => {
+        setSelectedUsers(prevState => {
+          return  prevState.filter((user)=>{
+                return  user.id !== userId
+            })
+        })
+    }
+
     const renderUserInfo = (user, removeButton) => {
         return (
             <div
-                className={styles.SearchedUser}
+                className={styles.SearchedUserRow}
                 key={user.id}
                 onClick={() => handleUserClick(user)}
             >
                 <UserInfoBox user={user}/>
                 {removeButton ? (
                     <div className={styles.RemoveButton}>
-                        {/* <Cross onClick={()=>removeUser(user.id)}/> */}
+                        <Cross onClick={()=>removeUser(user.id)}/>
                     </div>
                 ) : null}
             </div>
@@ -140,7 +149,7 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
             action={addGroupAction}
             width={500}
             height={500}
-            // onClose={handleModalClose}
+            onClose={onClose}
         />
     );
 }

@@ -56,12 +56,12 @@ module.exports = (app) => {
             const { user_id } = req.body;
 
             // FIXME: 반복문 없이 한 번에 처리할 수 있도록 수정
-            user_id.forEach(async(userId)=> {
+            // user_id.forEach(async(userId)=> {
                 const users = await query.insert_profile_favorite_user(
                     id,
-                    userId
+                    user_id
                 );
-            })
+            // })
             // const users = await query.insert_profile_favorite_user(
             //     id,
             //     user_id

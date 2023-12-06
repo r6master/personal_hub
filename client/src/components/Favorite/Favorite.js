@@ -2,10 +2,11 @@ import { Button } from '@mui/material';
 import React from 'react';
 import ThickPlus from '../Common/Icon/ThickPlus';
 import BaseSelectBox from '../Common/SelectBox/BaseFrameV2';
-import styles from './Favorite.module.css'
-import { FAVORITE_FILTER_OPTIONS } from './constants';
-import PartnersTable from './PartnersTable';
+import styles from './Favorite.module.css';
+import FavoriteTable from './FavoriteTable';
 import AddUserFavoriteModal from './AddUserFavoriteModal';
+import * as constants from './constants';
+import SearchBox from '../Common/ETC/SearchBox';
 // import constants
 const spaceCreateBtnStyle = {
     display: 'flex',
@@ -21,45 +22,45 @@ const spaceCreateBtnStyle = {
     paddingBottom: '0.75rem',
 };
 
-const initParam = {
-    searchParam: {
-        keyword: null,
-        sort_key: 'first_name',
-        sort_order: 'DESC',
-    },
-    pageParam: {
-        limit: 9,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    }
-};
-
 function Favorite(props) {
-    const { setIsRefresh, isRefresh } = props;
+    const { isRefresh } = props;
 
-    const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
-    const [pageParam, setPageParam] = React.useState(initParam.pageParam);
-    const [isModalOpen, setIsModalOpen] = React.useState(false)
-    const [isRefreshList, setIsRefreshList] = React.useState(false)
+    // const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
+    const [searchKeyword, setSearchKeyword] = React.useState('');
+    const [isModalOpen, setIsModalOpen] = React.useState(false);
+    const [isReloadList, setIsReloadList] = React.useState(false);
+    const [availability, setAvailability] = React.useState();
 
-    const handleModalOpen = (isOpen) => {
-        setIsModalOpen(isOpen)
-    }
+    const handleModalOpen = isOpen => {
+        setIsModalOpen(isOpen);
+    };
 
-    const handleRefreshList = refreshList => {
-        setIsRefreshList(refreshList)
-    }
+    const handleReloadList = refreshList => {
+        setIsReloadList(refreshList);
+    };
+
+    const handleFilterOptionChange = option => {
+        setAvailability(option.value);
+    };
+
+    const handleSearchKeyword = value => {
+        setSearchKeyword(value);
+        setIsReloadList(true);
+    };
+
+    const handleChangeKeyword = value => {
+        setSearchKeyword(value);
+    };
 
     return (
         <main className={styles.FavoriteContainer}>
             <header className="FavoriteHeader">
                 <div className={styles.HeaderTop}>
-                <label className="LargeTitle Title">Space</label>
-            <Button
+                    <label className="LargeTitle Title" style={{color:'color: #000000'}}>Partners</label>
+                    <Button
                         variant="contained"
                         disableElevation
-                        onClick={()=>handleModalOpen(true)}
+                        onClick={() => handleModalOpen(true)}
                         sx={spaceCreateBtnStyle}
                     >
                         <div className="CreatePlusBtn">
@@ -68,29 +69,42 @@ function Favorite(props) {
                         <div className="ButtonText1 CreateText">ADD</div>
                     </Button>
                 </div>
-                <div className="HeaderBottom">
-                <BaseSelectBox
+                <div className={styles.HeaderBottom}>
+                    <BaseSelectBox
                         title="Show All"
-                        item={FAVORITE_FILTER_OPTIONS}
+                        item={constants.FAVORITE_FILTER_OPTIONS}
                         isRefresh={isRefresh}
                         isHideAll={true}
-                        // onChange={handleChangePrivacyOption}
+                        onChange={handleFilterOptionChange}
+                    />
+                    <SearchBox
+                        height="3rem"
+                        width="20.75rem"
+                        searchType="Search User"
+                        onKeyPress={handleSearchKeyword}
+                        keyword={searchKeyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        // onDetailSearchCancel={handleDetailSearchCancel}
+                        // onResetKeyword={handleResetKeyword}
                     />
                 </div>
-
             </header>
-            <div className="PartnersTable">
-                <PartnersTable
-                    pageParam={pageParam}
-                    searchParam={searchParam}
-                    isRefreshList={isRefreshList}
-                    onRefresh={handleRefreshList}
+            <div className="PartnersTable" style={{ width: '90%', margin: '0 auto' }}>
+                <FavoriteTable
+                    isReloadList={isReloadList}
+                    onReload={handleReloadList}
+                    availability={availability}
+                    searchKeyword={searchKeyword}
                 />
             </div>
 
-            { isModalOpen && <AddUserFavoriteModal isModalOpen={isModalOpen} onClose={()=>handleModalOpen(false)} onAddUser={handleRefreshList}/>
-
-}
+            {isModalOpen && (
+                <AddUserFavoriteModal
+                    isModalOpen={isModalOpen}
+                    onClose={() => handleModalOpen(false)}
+                    onAddUser={handleReloadList}
+                />
+            )}
         </main>
     );
 }
