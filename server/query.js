@@ -4715,17 +4715,17 @@ const query = {
                     SELECT DISTINCT ON (INNER_TABLE.user_id)
                     INNER_TABLE.time, US.id, US.first_name, US.last_name, US.profile_url, US.email, US.department,
                     CASE 
-                        WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out' OR INNER_TABLE.time IS NULL THEN 0
+                        WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out' OR INNER_TABLE.path IS NULL THEN 0
                         WHEN INNER_TABLE.path = 'space' THEN 1
                         ELSE 2 END AS availability,
                     CASE 
-                        WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out'  OR INNER_TABLE.time IS NULL THEN 'Not Available'
+                        WHEN INNER_TABLE.path = 'PUT /api/logout' OR INNER_TABLE.path = 'PUT /api/user_activity_out'  OR INNER_TABLE.path IS NULL THEN 'Not Available'
                         WHEN INNER_TABLE.path = 'space' THEN 'In Space'
                         ELSE 'Available' END AS availability_desc
                     FROM (
                     --  기본목록
                     SELECT 
-                        target_user_id AS user_id, null AS time, null AS path
+                        target_user_id AS user_id, MAKE_DATE(1999, 1, 1)::timestamptz AS time, null AS path
                     FROM user_favorite
                     WHERE user_id = $1
     
@@ -4737,7 +4737,7 @@ const query = {
                         SELECT DISTINCT ON (UA.user_id)
                             UA.user_id, UA.time, UA.path
                         FROM user_favorite AS UF
-                        LEFT OUTER JOIN user_activity AS UA
+                        JOIN user_activity AS UA
                             ON UA.user_id = UF.target_user_id
                         WHERE UF.user_id = $1
                         ORDER BY UA.user_id, UA.time DESC
