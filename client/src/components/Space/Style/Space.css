@@ -946,6 +946,11 @@ div:has(.SpaceContainer) {
     overflow-y: auto;
     padding: 24px 0;
 }
+.SpaceChat .SpaceChatContainer .MyMessage{
+    display: flex;
+    justify-content: flex-end;
+}
+
 
 .ChatBoxOtherText {
     max-width: 15.5rem;

@@ -190,6 +190,8 @@ const WebRTC = props => {
                         await publishUnpublishVideoTrack(false);
                         console.log('unpublish existing screen share track');
                     }
+         
+                    ;
                     await publishUnpublishVideoTrack(true);
                 } else {
                     await publishUnpublishVideoTrack(false);
@@ -542,6 +544,7 @@ const WebRTC = props => {
             agoraEngine.current.on('volume-indicator', volumes => {
                 volumes.forEach((volume)=> {
                     if(!document.getElementById(`${volume.uid}`))return
+                    
                     if(volume.level > 30){
                         handleActiveVolume(volume.uid, true)
     
@@ -803,7 +806,7 @@ const WebRTC = props => {
                 }
 
                 await agoraEngine.current.publish(localTracks.current.video_track);
-
+                localTracks.current.video_track.on('transceiver-updated', (e)=> console.log(e))
                 //사용자에게 알리기
                 const width =
                     localTracks.current.video_track._originMediaStreamTrack?.getSettings().width ;
@@ -825,8 +828,12 @@ const WebRTC = props => {
                     updateSpaceUserWebRtcTrack({
                         userID: currentUserID,
                         videoTrack: localTracks.current.video_track,
-                    }),
+                    }),  
                 );
+
+                setInterval(() =>{ 
+                    console.log(agoraEngine.current.getRemoteVideoStats())
+                }, 3100);
             } else {
                 if(localTracks.current.video_track) {
                     await handleVideoTrackStop();

@@ -104,9 +104,16 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         if (currentContent) {
             contentOpenBy.current = currentContent.open_by.id;
 
-            // 컨텐츠 타입이 노트면 image뷰어를 선택하도록
-            type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type;
+            // type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type;
             activeContentIdRef.current = activeContentId;
+            
+            // 컨텐츠 타입이 노트||퀵캡쳐면 image뷰어를 선택하도록
+            if(currentContent.info.type === 'note' || currentContent.info.type === 'quick_capture'){
+                type = 'image'
+            } else {
+                type = currentContent.info.type
+            }
+
 
             contentTypeRef.current = type;
             setContentType(type);
