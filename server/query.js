@@ -4662,8 +4662,9 @@ const query = {
                 US.id NOT IN (
                     SELECT target_user_id 
                     FROM user_favorite
-                    WHERE user_id = $1) AND
-                US.company_id = $2 AND (
+                    WHERE user_id = $1) AND 
+                US.company_id = $2 AND 
+                US.id != $1 AND (
                 LOWER(first_name) like LOWER('%${keyword}%') OR
                 LOWER(last_name) like LOWER('%${keyword}%') OR
                 LOWER(email) like LOWER('%${keyword}%') OR

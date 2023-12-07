@@ -11,6 +11,7 @@ import * as constants from './constants';
 import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import Notification from '../Common/ETC/Notification';
+import RequestConfirmModal from './RequestConfirmModal';
 
 const initParam = {
     searchParam: {
@@ -32,6 +33,8 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
 
     const [userList, setUserList] = React.useState(null);
     const [pageParam, setPageParam] = React.useState(initParam.pageParam);
+    const [isModalOpen, setIsModalOpen] = React.useState(false)
+    const [requestee, setRequestee] = React.useState()
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -108,6 +111,16 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
         fetchFavoriteUsers(initParam.searchParam, result);
         setPageParam(result);
     };
+
+    const handleRequestModalOpen = (user) => {
+        setIsModalOpen(true)
+        setRequestee({userName:`${user.first_name} ${user.last_name}`, email:user.email, userId:user.id})
+    }
+
+    const handleRequestModalClose = () => {
+        setIsModalOpen(false)
+        setRequestee(null)
+    }
 
     const handleRequestCall = async invitingUserId => {
         const request = await axios.post(
@@ -204,7 +217,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
                 return (
                     <div
                         className={styles.InviteCallButton}
-                        onClick={() => handleRequestCall(user.id)}
+                        onClick={()=>handleRequestModalOpen(user)}
                     >
                         <VideoCall />
                     </div>
@@ -238,19 +251,18 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
                 renderContent={renderFavoriteTableContent}
             />
 
-            {/* {notification.open && <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />} */}
-
 <Notification
                 visible={notification.open}
                 type={notification.type}
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+        <RequestConfirmModal
+            isModalOpen={isModalOpen}
+            requestee={requestee}
+            onRequest={handleRequestCall}
+            onClose={handleRequestModalClose}
+        />
         </>
     );
 }

@@ -132,14 +132,11 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
     const addGroupAction =  
             (<div className={styles.AddGroupAction}>
         <span className='SmallTitle'>{`${selectedUsers.length} users`}</span>
-        <div className={styles.AddGroupButton} onClick={handleAddUsers} style={{backgroundColor:'#3e7bfa'}}>
+        <div className={styles.FavoriteModalButton} onClick={handleAddUsers} style={{backgroundColor:'#3e7bfa'}}>
             <span>{'Add'}</span>
         </div>
     </div>)
 
-    // const addUserFavoriteContent = React.useMemo(()=>{
-
-    // },[keyword])
 
     return (
         <BaseModalFrame 

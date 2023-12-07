@@ -18,8 +18,8 @@ const spaceCreateBtnStyle = {
     textTransform: 'none',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: '0.75rem',
-    paddingBottom: '0.75rem',
+    paddingTop: '1.25rem',
+    paddingBottom: '1.25rem',
 };
 
 function Favorite(props) {
@@ -56,14 +56,14 @@ function Favorite(props) {
         <main className={styles.FavoriteContainer}>
             <header className="FavoriteHeader">
                 <div className={styles.HeaderTop}>
-                    <label className="LargeTitle Title" style={{color:'color: #000000'}}>Partners</label>
+                    <label className="LargeTitle Title" style={{color:'#000000'}}>Partners</label>
                     <Button
                         variant="contained"
                         disableElevation
                         onClick={() => handleModalOpen(true)}
                         sx={spaceCreateBtnStyle}
                     >
-                        <div className="CreatePlusBtn">
+                        <div className={styles.AddButton}>
                             <ThickPlus color="#fff" size="12" />
                         </div>
                         <div className="ButtonText1 CreateText">ADD</div>

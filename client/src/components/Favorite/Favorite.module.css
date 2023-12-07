@@ -21,6 +21,10 @@
  
 }
 
+.AddButton{
+    margin-right:8px
+}
+
 .InviteCallButton{
     width: 40px;
     display: flex;
@@ -103,7 +107,13 @@
     align-items: center;
 }
 
-.AddGroupButton {
+.FavoriteModalAction{
+    display: flex;
+    justify-content:flex-end;
+    width: 100%;
+}
+
+.FavoriteModalButton {
     width: fit-content;
     align-self: end;
     /* background-color: #3e7bfa; */
