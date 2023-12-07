@@ -12,7 +12,7 @@ import {
     fetchPrivacyLevelData,
     resetPrivacyLevel,
 } from '../actions';
-import { CheckStorageAllowance } from '../utils/auth';
+import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
 import axios from 'axios';
 
 // 컴포넌트 import
@@ -39,6 +39,7 @@ const ProductManagement = React.lazy(() =>
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
 const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
+const Favorite = React.lazy(()=> import('./Favorite/Favorite'))
 
 // Custom Page 컴포넌트 import
 const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
@@ -53,50 +54,70 @@ const App = () => {
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
-    React.useEffect(async () => {
-        let check = CheckStorageAllowance();
-        if (check) {
-            // allowed
-            setIsWarningOpen(false);
-        } else {
-            setIsWarningOpen(true);
-            if (!check) {
-                // Disabled
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('storage disabled');
-                }
-                return;
+    React.useEffect(() => {
+        async function fetchData() {
+            let check = CheckStorageAllowance();
+            if (check) {
+                // allowed
+                setIsWarningOpen(false);
             } else {
-                // quota exceeded
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log(check);
+                setIsWarningOpen(true);
+                if (!check) {
+                    // Disabled
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log('storage disabled');
+                    }
+                    return;
+                } else {
+                    // quota exceeded
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(check);
+                    }
+                    return;
                 }
-                return;
             }
-        }
-        if (
-            window.location.pathname !== '/resetpassword' &&
-            window.location.pathname !== '/policy' &&
-            window.location.pathname !== '/signup' &&
-            window.location.pathname !== '/signin' &&
-            window.location.pathname !== '/findpassword'
-        ) {
-            dispatch(fetchCurrentUserData());
-            //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-            dispatch(fetchNotificationsFromFirebase(true));
-            dispatch(fetchPrivacyLevelData());
-            const request = await axios.get(
-                `/api/company_landing_page_path?url=${window.location.hostname}`,
-            );
-            const { is_success, result } = request.data;
-            if (is_success) {
-                setLandingPath(result);
+            if (
+                window.location.pathname !== '/resetpassword' &&
+                window.location.pathname !== '/policy' &&
+                window.location.pathname !== '/signup' &&
+                window.location.pathname !== '/signin' &&
+                window.location.pathname !== '/findpassword'
+            ) {
+                dispatch(fetchCurrentUserData());
+                //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
+                dispatch(fetchNotificationsFromFirebase(true));
+                dispatch(fetchPrivacyLevelData());
+                const request = await axios.get(
+                    `/api/company_landing_page_path?url=${window.location.hostname}`,
+                );
+                const { is_success, result } = request.data;
+                if (is_success) {
+                    setLandingPath(result);
+                }
             }
+            return () => {
+                dispatch(resetPrivacyLevel());
+            };
         }
-        return () => {
-            dispatch(resetPrivacyLevel());
-        };
+        fetchData();
+
+        //비정상 종료시 핸들링 로직: 사용자 상태 핸들링용
+        handleUnexpectedExitEvent();
     }, []);
+
+    const handleDisconnect = async(e) => {
+        await axios.put('/api/user_activity_out', null, await checkTokenExpire());
+    };
+
+    const handleUnexpectedExitEvent = () => {
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
+        };
+    };
 
     return (
         <BrowserRouter>
@@ -136,9 +157,15 @@ const App = () => {
                                         );
                                         // url 없을시 랜딩페이지로 이동
                                     } else {
-                                        if(landingPath){
-                                            const CustomLanding = React.lazy(() => import(`${landingPath}`));
-                                            return <CustomLanding status={types.PAGE_TYPE.landingPage} />;
+                                        if (landingPath) {
+                                            const CustomLanding = React.lazy(() =>
+                                                import(`${landingPath}`),
+                                            );
+                                            return (
+                                                <CustomLanding
+                                                    status={types.PAGE_TYPE.landingPage}
+                                                />
+                                            );
                                         }
                                         return <Start status={types.PAGE_TYPE.landingPage} />;
                                     }
@@ -154,6 +181,15 @@ const App = () => {
                                 path="/space_attribute/lobby"
                                 render={props => (
                                     <AttributeSpaces
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
+                            />
+                            <Route
+                                path="/favorite/partners"
+                                render={props => (
+                                    <Favorite
                                         setIsRefresh={setIsRefresh}
                                         isRefresh={isRefresh}
                                     />
@@ -298,7 +334,7 @@ const App = () => {
                                 )}
                             />
                             '
-                            <Route
+                            {/* <Route
                                 path="/profile/favorite"
                                 render={props => (
                                     <UserFavorite
@@ -306,7 +342,7 @@ const App = () => {
                                         isRefresh={isRefresh}
                                     />
                                 )}
-                            />
+                            /> */}
                             <Route
                                 exact
                                 path="/policy"

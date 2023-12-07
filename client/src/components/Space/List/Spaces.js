@@ -72,7 +72,7 @@ const Spaces = props => {
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
-            handleChangePage(0);
+            // handleChangePage(0);
             setKeyword('');
         };
     }, []);

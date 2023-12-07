@@ -492,10 +492,8 @@ const CamViewer = props => {
         if(x < 0)x = 0
         if(y < 0)y = 0
 
-        //cam의 미러 모드 대응위한 x축 반전
-        if(content.info.type === 'camera'){
-            x = 1 - x
-        }
+      
+
 
         const pointerInfo = {
             user_id: currentUser.data.id,
