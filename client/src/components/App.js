@@ -334,7 +334,7 @@ const App = () => {
                                 )}
                             />
                             '
-                            <Route
+                            {/* <Route
                                 path="/profile/favorite"
                                 render={props => (
                                     <UserFavorite
@@ -342,7 +342,7 @@ const App = () => {
                                         isRefresh={isRefresh}
                                     />
                                 )}
-                            />
+                            /> */}
                             <Route
                                 exact
                                 path="/policy"
