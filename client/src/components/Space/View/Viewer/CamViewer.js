@@ -45,11 +45,12 @@ const CamViewer = props => {
     const dispatch = useDispatch();
     const webrtcSessions = useSelector(state => state.space.webrtc_sessions);
     const space = useSelector(state => state.space);
+    const spaceAttendees = useSelector(state=>state.space.attendees)
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
-    const videoSource = useSelector(state => state.space.local_device.video_source);
+    // const videoSource = useSelector(state => state.space.local_device.video_source);
     // const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
@@ -262,14 +263,6 @@ const CamViewer = props => {
             fabricCanvasRef.current.selection = false;
             fabricCanvasRef.current.on('mouse:move',handlePointer)
 
-            // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-            // if (windowIndex < 0) return;
-            // const renderingViewer = document.querySelector(`.RenderingViewer`);
-            // const widthAdjustment = windowIndex === 0 ? 0 : 30;
-            // const screenSize = {
-            //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-            //     height: renderingViewer.clientHeight - 44,
-            // };
             const screenSize = getScreenSize()
 
             updateCanvasTranslate(fabricContainer, renderingSize, screenSize, null, true);
@@ -483,6 +476,7 @@ const CamViewer = props => {
 
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if(!videoTrackSize || !isControlRef.current)return
+        const pointerColor = spaceAttendees[currentUserID].info.border_color
         const {videoWidth, videoHeight} = videoTrackSize
         // if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
         let x = event.absolutePointer.x / (videoWidth );
@@ -499,7 +493,7 @@ const CamViewer = props => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#0000FF',
+            color: `#${pointerColor}`,
             coordinates: [x, y],
         };
         //포인터 위치 전송
