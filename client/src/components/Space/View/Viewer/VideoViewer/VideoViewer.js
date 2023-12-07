@@ -41,6 +41,7 @@ const VideoViewer = props => {
     const videoViewerRef = React.useRef(null);
     const currentUser = useSelector(state => state.current_user);
     const space = useSelector(state => state.space.info);
+    const spaceAttendees = useSelector(state=>state.space.attendees)
     const activeContent = useSelector(state => state.space.active_content);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const [timeLine, setTimeLine] = React.useState({
@@ -595,7 +596,7 @@ const VideoViewer = props => {
     const handlePointer = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!ref.current?.videoWidth || !ref.current?.videoHeight) return;
-
+        const pointerColor = spaceAttendees[currentUserID].info.border_color
         const x = event.absolutePointer.x / ref.current?.videoWidth;
         const y = event.absolutePointer.y / ref.current?.videoHeight;
         const space_content_id = content.info.id;
@@ -604,7 +605,7 @@ const VideoViewer = props => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#0000FF',
+            color: `#${pointerColor}`,
             coordinates: [x, y],
         };
 
