@@ -10,24 +10,18 @@ const NotificationList = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const notifications = useSelector(state => state.notifications.data);
-
-    const isRemain = React.useRef(false);
+    const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
 
     React.useEffect(() => {
         dispatch(fetchNotificationsFromFirebase(userID));
     }, []);
 
     React.useEffect(() => {
-        if(!notifications) return;
-        const unRead = notifications.filter(notification => !notification.time_read);
-
-        if(unRead.length > 0) {
-            isRemain.current = true;
-        } else {
-            isRemain.current = false;
+        //만약에 읽지않은 노티가 있는데 노티 리스트가 비어있으면 다시 불러온다.
+        if (unreadNotis === true && (!notifications || notifications?.length === 0)) {
+            dispatch(fetchNotificationsFromFirebase(userID));
         }
-
-    }, [notifications]);
+    }, [unreadNotis]);
 
     const renderTime = time_created => {
         const { daysAgo, fullDate } = getLocalTime(time_created);
@@ -113,7 +107,7 @@ const NotificationList = props => {
         <div className="NotificationMenu">
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
-                { isRemain.current === true ?
+                { unreadNotis === true ?
                     <span className="ReadAllBtn ButtonText4" onClick={handleReadAll}>
                         Mark all as read
                     </span>

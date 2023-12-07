@@ -11,6 +11,7 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
+    setUreadNotifiactions
 } from '../actions';
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
 import { subscribeNotification } from '../utils/firebaseStore';
@@ -113,8 +114,15 @@ const App = () => {
         if(!current_user?.data) return;
         // dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
         //노트 모니터링 개시
-        unsubscribeNoti.current = subscribeNotification(current_user.data.id);
+        unsubscribeNoti.current = subscribeNotification(current_user.data.id, onUnreadNoti);
     }, [current_user]);
+
+    const onUnreadNoti = (unread) => {
+        if(unread) {
+            //상태 업데이트
+            dispatch(setUreadNotifiactions(true));
+        }
+    }
 
     const handleDisconnect = async(e) => {
         await axios.put('/api/user_activity_out', null, await checkTokenExpire());

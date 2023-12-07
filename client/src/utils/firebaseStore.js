@@ -13,21 +13,21 @@ import {
     getDocs,
     onSnapshot
 } from 'firebase/firestore';
-import { useDispatch } from 'react-redux';
-import { setUreadNotifiactions } from '../actions/index';
 
-export function subscribeNotification(userID) {
+export function subscribeNotification(userID, callback) {
     const notiRef = collection(fireStore, `users/${userID}/notifications`);
     
     // onSnapshot을 사용하여 실시간 업데이트 감지
     const q = query(notiRef, where('time_read', '==', null));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        snapshot.docChanges().forEach((change) => {
-            if(change.type === 'added') {
+        const updatedSnapshots= snapshot.docChanges();
+        for(let i = 0; i < updatedSnapshots.length; i++) {
+            if(updatedSnapshots[i].type === 'added') {
                 //안읽은 노티 발생
+                callback(true);
+                break;
             }
-            console.log(change.type)
-        })
+        }
     });
 
     // 구독 해제용 함수 반환

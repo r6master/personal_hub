@@ -57,6 +57,7 @@ const TopMenu = props => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
+    const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
 
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
@@ -202,7 +203,7 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                     >
-                        <NotificationIcon />
+                        <NotificationIcon unreadNotis={unreadNotis} />
                     </div>
                 </StyledToolTip>
                 <Menu
