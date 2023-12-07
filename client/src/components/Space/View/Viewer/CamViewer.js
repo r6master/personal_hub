@@ -59,8 +59,6 @@ const CamViewer = props => {
     const videoSizeRef = React.useRef(null)
     const [videoTrackSize, setVideoTrackSize] = React.useState(null);
     React.useEffect(() => {
-        
-
         return () => {
             if (!webrtcSessions) return;
             dispatch(resetSpaceToolBar())
@@ -92,6 +90,16 @@ const CamViewer = props => {
             fabricCanvasRef.current = null;
         };
     }, []);
+
+    // React.useEffect(()=> {
+    //     if(ref.current?.children){
+    //         console.log(ref.current.children[0].children[0])
+    //         console.log(document.querySelector('#screen_share_1384ee40-0910-4f98-95c9-75e9dd278a2e video')?.videoWidth)
+    //     }
+
+    // },[webrtcSessions, ref.current.children[0] && ref.current.children[0].children[0]])
+
+
     React.useEffect(() => {
         try {
             if(!webrtcSessions)return
@@ -470,6 +478,9 @@ const CamViewer = props => {
         });
     };
     const handlePointer = event => {
+        // FIXME : 화면공유 사이즈 변경 문제 해결 될때 까지는 화면 공유에서는 포인터 사용x 
+        if(content.info.type === 'screen_share')return
+
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if(!videoTrackSize || !isControlRef.current)return
         const {videoWidth, videoHeight} = videoTrackSize
@@ -481,10 +492,8 @@ const CamViewer = props => {
         if(x < 0)x = 0
         if(y < 0)y = 0
 
-        //cam의 미러 모드 대응위한 x축 반전
-        if(content.info.type === 'camera'){
-            x = 1 - x
-        }
+      
+
 
         const pointerInfo = {
             user_id: currentUser.data.id,

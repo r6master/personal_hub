@@ -104,9 +104,16 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         if (currentContent) {
             contentOpenBy.current = currentContent.open_by.id;
 
-            // 컨텐츠 타입이 노트면 image뷰어를 선택하도록
-            type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type;
+            // type = currentContent.info.type === 'note' ? 'image' : currentContent.info.type;
             activeContentIdRef.current = activeContentId;
+            
+            // 컨텐츠 타입이 노트||퀵캡쳐면 image뷰어를 선택하도록
+            if(currentContent.info.type === 'note' || currentContent.info.type === 'quick_capture'){
+                type = 'image'
+            } else {
+                type = currentContent.info.type
+            }
+
 
             contentTypeRef.current = type;
             setContentType(type);
@@ -281,6 +288,12 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                 }
 
 
+            //web 사용자 자신의 카메라일 때만 x축 반전
+                if(contentTypeRef.current === 'camera' && contentOpenBy.current === currentUserId ){
+                    xCoord = 1 - xCoord
+                }
+
+
                 // 컨텐츠상 포인터 위치(조정 전)
                 let x = xCoord * contentElement.clientWidth;
                 let y = yCoord * contentElement.clientHeight;
@@ -306,6 +319,8 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     y = y - viewerElement.scrollTop + CONTENT_TAB_HEIGHT + pdfYAdjustment;
                 }
 
+
+          
 
                 cursorAnimation(audienceOffset.current?.x, audienceOffset.current?.y, x, y, ANIMATION_INTERVAL);
                 audienceOffset.current = {

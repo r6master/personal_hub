@@ -137,6 +137,8 @@ function LobbyTable(props) {
                         </div>
                     </div>
                 )
+                default: 
+                console.log('')
         }
     };
 

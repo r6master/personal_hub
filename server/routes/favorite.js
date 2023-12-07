@@ -11,7 +11,7 @@ module.exports = (app) => {
 
         try {
             keyword = apiFilter.validateFilter(keyword, false);
-            sort_order = apiFilter.validateSortKey("user", sort_order);
+            sort_order = apiFilter.validateSortOrder(sort_order);
             sort_key = apiFilter.validateSortKey("user", sort_key);
             page = apiFilter.validateDefaultValueFilter(page, 0);
             limit = apiFilter.validateDefaultValueFilter(limit, 10);
@@ -55,10 +55,17 @@ module.exports = (app) => {
             const { id } = req.user;
             const { user_id } = req.body;
 
-            const users = await query.insert_profile_favorite_user(
-                id,
-                user_id
-            );
+            // FIXME: 반복문 없이 한 번에 처리할 수 있도록 수정
+            // user_id.forEach(async(userId)=> {
+                const users = await query.insert_profile_favorite_user(
+                    id,
+                    user_id
+                );
+            // })
+            // const users = await query.insert_profile_favorite_user(
+            //     id,
+            //     user_id
+            // );
 
             return res.status(201).send({
                 is_success: true,

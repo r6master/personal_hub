@@ -41,6 +41,7 @@ const ProductManagement = React.lazy(() =>
 const Spaces = React.lazy(() => import('./Space/List/Spaces'));
 const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
+const Favorite = React.lazy(()=> import('./Favorite/Favorite'))
 
 // Custom Page 컴포넌트 import
 const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
@@ -206,6 +207,15 @@ const App = () => {
                                 )}
                             />
                             <Route
+                                path="/favorite/partners"
+                                render={props => (
+                                    <Favorite
+                                        setIsRefresh={setIsRefresh}
+                                        isRefresh={isRefresh}
+                                    />
+                                )}
+                            />
+                            <Route
                                 path="/resource/list"
                                 render={props => (
                                     <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
@@ -344,7 +354,7 @@ const App = () => {
                                 )}
                             />
                             '
-                            <Route
+                            {/* <Route
                                 path="/profile/favorite"
                                 render={props => (
                                     <UserFavorite
@@ -352,7 +362,7 @@ const App = () => {
                                         isRefresh={isRefresh}
                                     />
                                 )}
-                            />
+                            /> */}
                             <Route
                                 exact
                                 path="/policy"

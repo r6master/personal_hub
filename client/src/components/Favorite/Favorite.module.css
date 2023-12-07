@@ -1,0 +1,126 @@
+.FavoriteContainer{
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    padding: 2rem 5.25rem 2.75rem;
+    flex-direction: column;
+}
+
+.HeaderTop{
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.HeaderBottom{
+    display: flex;
+    justify-content: space-between;
+ 
+}
+
+.AddButton{
+    margin-right:8px
+}
+
+.InviteCallButton{
+    width: 40px;
+    display: flex;
+    cursor: pointer;
+}
+
+.InviteCallButton:hover{
+    background: rgba(0,0,0,.1);
+    border-radius: 8px;
+}
+
+/* Add user Modal */
+.UserModal{
+    height: 100%;
+}
+
+.UserSearchInput {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    grid-gap: 16px;
+    gap: 16px;
+ 
+}
+
+.MessageBar{
+    background: rgb(253, 231, 233);
+    min-height: 32px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    margin-top: 16px;
+}
+
+.SearchResultBox {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: white;
+    /* top: 112%; */
+    left: 0;
+    width: 100%;
+    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
+    border-radius: 8px;
+    animation: slideDown 300ms ease-in-out forwards;
+    overflow-y: auto;
+    max-height: 240px;
+    z-index: 10;
+}
+
+.SearchedUserRow {
+    display:flex;
+    margin-bottom:8px;
+}
+
+.SelectResultBox{
+    overflow-y: auto;
+    height: 84%;
+    margin-top: 16px;
+}
+
+.RemoveButton{
+    margin-left: auto;
+    align-self: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+}
+
+.AddGroupAction {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
+}
+
+.FavoriteModalAction{
+    display: flex;
+    justify-content:flex-end;
+    width: 100%;
+}
+
+.FavoriteModalButton {
+    width: fit-content;
+    align-self: end;
+    /* background-color: #3e7bfa; */
+    color: white;
+    padding: 10px 16px;
+    text-align: center;
+    border-radius: 20px;
+    cursor: pointer;
+    min-width: 100px;
+  }
