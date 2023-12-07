@@ -11,8 +11,10 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
+    setUreadNotifiactions
 } from '../actions';
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
+import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
 
 // 컴포넌트 import
@@ -54,6 +56,8 @@ const App = () => {
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
 
+    const unsubscribeNoti = React.useRef(null);
+
     React.useEffect(() => {
         async function fetchData() {
             let check = CheckStorageAllowance();
@@ -84,8 +88,6 @@ const App = () => {
                 window.location.pathname !== '/findpassword'
             ) {
                 dispatch(fetchCurrentUserData());
-                //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-                dispatch(fetchNotificationsFromFirebase(true));
                 dispatch(fetchPrivacyLevelData());
                 const request = await axios.get(
                     `/api/company_landing_page_path?url=${window.location.hostname}`,
@@ -97,6 +99,10 @@ const App = () => {
             }
             return () => {
                 dispatch(resetPrivacyLevel());
+                if(unsubscribeNoti.current) {
+                    //노트 구독해제
+                    unsubscribeNoti.current();
+                }
             };
         }
         fetchData();
@@ -104,6 +110,20 @@ const App = () => {
         //비정상 종료시 핸들링 로직: 사용자 상태 핸들링용
         handleUnexpectedExitEvent();
     }, []);
+
+    React.useEffect(() => {
+        if(!current_user?.data) return;
+        // dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
+        //노트 모니터링 개시
+        unsubscribeNoti.current = subscribeNotification(current_user.data.id, onUnreadNoti);
+    }, [current_user]);
+
+    const onUnreadNoti = (unread) => {
+        if(unread) {
+            //상태 업데이트
+            dispatch(setUreadNotifiactions(true));
+        }
+    }
 
     const handleDisconnect = async(e) => {
         await axios.put('/api/user_activity_out', null, await checkTokenExpire());

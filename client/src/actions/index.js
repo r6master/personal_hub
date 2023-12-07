@@ -4,6 +4,7 @@ import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
 import { createTreeNodes } from '../utils/createTreeNodes';
+import { getInappNotifications, setInappNotificationRead } from '../utils/firebaseStore';
 
 export const fetchContents =
     (
@@ -973,42 +974,34 @@ export const resetIsGuideRemoved = () => ({
     type: types.RESET_IS_GUIDE_REMOVED,
 });
 
-export const fetchNotificationsFromFirebase = is_display_read => async dispatch => {
-    const request = await axios.get(
-        `/api/inapp_notis?is_display_read=${is_display_read}`,
-        await checkTokenExpire(),
-    );
-    const { is_success, result } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
-            payload: {
-                data: result.notifications,
-            },
-        });
-    }
+export const fetchNotificationsFromFirebase = (user_id) => async dispatch => {
+    const request = await getInappNotifications(user_id);
+
+    dispatch({
+        type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+        payload: {
+            data: request,
+        },
+    });
 };
 
-export const updateNotifications =
-    ({ notification_id, is_read, is_read_all }) =>
-    async dispatch => {
-        const request = await axios.put(
-            '/api/inapp_noti',
-            { noti_id: notification_id, is_read, is_read_all },
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.UPDATE_NOTIFICATIONS,
-                payload: {
-                    id: notification_id,
-                    time_read: result.time_read,
-                    is_read_all: is_read_all,
-                },
-            });
-        }
-    };
+export const updateNotificationOnFirebase = (userID, targetID, timeRead) => async dispatch => {
+    await setInappNotificationRead(userID, targetID, timeRead);
+
+    dispatch({
+        type: types.UPDATE_NOTIFICATIONS,
+        payload: {
+            id: targetID,
+            time_read: timeRead
+        },
+    });
+};
+
+export const setUreadNotifiactions = isRemainUnread => ({
+    type: types.SET_UNREAD_NOTIFICATIONS,
+    payload: isRemainUnread,
+});
+
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
@@ -1091,6 +1084,7 @@ export const fetchPersonalUsageData = (user_id, year, month) => async dispatch =
         dispatch({ type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message });
     }
 };
+
 export const fetchCompanyUsageData = (company_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_USAGE_REQUEST, payload: true });
 

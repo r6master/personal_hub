@@ -109,9 +109,6 @@ const SignIn = props => {
                     setRefreshToken(refresh_token);
                     setMenu(feature_list);
 
-                    //set login status
-                    await firebase.setLoginStatus(formData.email, true);
-
                     if (process.env.REACT_APP_START_TYPE === 'development') {
                         console.log('token saved from signin.js');
                     }

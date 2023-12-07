@@ -1,138 +1,155 @@
-const config = require('../../config/keys');
-const query = require('../query');
-const email = require('../utils/email_transporter');
-const firebase = require('../utils/firebase_transporter');
+const config = require("../../config/keys");
+const query = require("../query");
+const email = require("../utils/email_transporter");
+const firebase = require("../utils/firebase_transporter");
 
-const logger = require('./logger')('/utils/notification.js');
+const logger = require("./logger")("/utils/notification.js");
 
-const defaultEmailAddress = process.env.MAIL_USER || 'noreply@zinnospace.com';
+const defaultEmailAddress = process.env.MAIL_USER || "noreply@zinnospace.com";
 
 async function sendPush(notification) {
-  await firebase.sendPush(notification);
+    await firebase.sendPush(notification);
 }
 
 async function sendInApp(receiverID, notification) {
-  await firebase.addData(['users', receiverID, 'notification'], notification);
+    await firebase.addData(["users", receiverID, "notifications"], notification);
 }
 
 async function sendEmail(notification) {
-  try {
-    await email.sendMail(notification);
-  } catch (e) {
-    logger.error(e.message);
-  }
+    try {
+        await email.sendMail(notification);
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function getSenderReceiverInfo(senderID, receiverID) {
-  const senderResult = await query.get_user_info(senderID);
-  const receiverResult = await query.get_user_info(receiverID);
+    const senderResult = await query.get_user_info(senderID);
+    const receiverResult = await query.get_user_info(receiverID);
 
-  if (senderResult.rows.length > 0 && receiverResult.rows.length) {
-    return {
-      sender: senderResult.rows[0],
-      receiver: receiverResult.rows[0],
-    };
-  } else {
-    return null;
-  }
+    if (senderResult.rows.length > 0 && receiverResult.rows.length) {
+        return {
+            sender: senderResult.rows[0],
+            receiver: receiverResult.rows[0],
+        };
+    } else {
+        return null;
+    }
 }
 
 async function sendSpaceInvitation(
-  senderID,
-  receiverID,
-  spaceAddress,
-  module_name,
-  title,
-  description,
-  creator
+    senderID,
+    receiverID,
+    encryptedSpaceAddress,
+    spaceID,
+    module_name,
+    title,
+    description,
+    creator
 ) {
-  const subject = 'zinnoSPACE Space invitation';
+    const subject = "zinnoSPACE Space invitation";
 
-  try {
-    const user = await getSenderReceiverInfo(senderID, receiverID);
+    try {
+        const user = await getSenderReceiverInfo(senderID, receiverID);
 
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      if (user) {
-        const emailNoti = {
-          subject,
-          from: defaultEmailAddress,
-          to: user.receiver.email,
-          html: `
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            if (user) {
+                const emailNoti = {
+                    subject,
+                    from: defaultEmailAddress,
+                    to: user.receiver.email,
+                    html: `
                     <p>${user.sender.first_name} ${user.sender.last_name} sent an invitation.</p>
                     <p>Press this button to move to that space.</p>	
-                    <a href='${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}' style='text-decoration: none;'>
+                    <a href='${config.server_address}/api/space_join_qr?qr=${encryptedSpaceAddress}&module_name=${module_name}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
                     <p>Space Title: ${title}</p>
                     <p>Space Description: ${description}</p>
                     <p>Thank you</p>
                     `,
-        };
+                };
 
-        await sendEmail(emailNoti);
-      } else {
-        throw new Error('can not find user info');
-      }
+                await sendEmail(emailNoti);
+            } else {
+                throw new Error("can not find user info");
+            }
+        }
+
+        // send inapp
+        if (config.notification_inapp) {
+            //requisites : user id
+
+            const inappNoti = {
+                title: subject,
+                desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                time_created: Date.now(),
+                time_read: null,
+                sender_id: senderID,
+                first_name: user.sender.first_name,
+                last_name: user.sender.last_name,
+                profile_url: user.sender.profile_url,
+                space_id: spaceID,
+                url: `${config.server_address}/api/space_join_qr?qr=${encryptedSpaceAddress}&module_name=${module_name}`,
+            };
+
+            await sendInApp(receiverID, inappNoti);
+        }
+
+        //send push
+        if (config.notification_push) {
+            //requisites : device token
+            //get user's device token
+            let tokenResult = await query.get_push_token(receiverID);
+            if(tokenResult.rowCount > 0) {
+                const tokens = tokenResult.rows.map(row=>row.token);
+
+                const message = {
+                    data: {
+                        space_id: spaceID
+                    },
+                    android: {
+                        notification: {
+                            title: subject,
+                            body: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                        },
+                    },
+                    apns: {
+                        payload: {
+                            aps: {
+                                contentAvailable: true,
+                                alert: {
+                                    title: subject,
+                                    body: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                                },
+                            },
+                        },
+                    },
+                    tokens,
+                };
+
+                const pushResult = await sendPush(message);
+            }
+        }
+    } catch (e) {
+        logger.error(e.message);
     }
-
-    // send inapp
-    if (config.notification_inapp) {
-      //requisites : user id
-
-      const inappNoti = {
-        title: subject,
-        desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`,
-        time_created: Date.now(),
-        time_read: null,
-        senderID,
-        first_name: user.sender.first_name,
-        last_name: user.sender.last_name,
-        profile_url: user.sender.profile_url,
-        url: `${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}`,
-      };
-
-      await sendInApp(receiverID, inappNoti);
-    }
-
-    //send push
-    if (config.notification_push) {
-      //requisites : device token
-      //get user's device token
-      let tokenResult = await query.get_user_token(receiverID);
-
-      for (let i = 0; i < tokenResult.rowCount; i++) {
-        const token = tokenResult.rows[i].token;
-
-        const message = {
-          notification: {
-            title: subject,
-            body: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`,
-          },
-          token,
-        };
-
-        const pushResult = await sendPush(message);
-      }
-    }
-  } catch (e) {
-    logger.error(e.message);
-  }
 }
 
 async function sendHUBInvitation(senderCompanyName, receiverEmail) {
-  const subject = 'zinnoSPACE invitation';
+    const subject = "zinnoSPACE invitation";
 
-  try {
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      const emailNoti = {
-        subject,
-        from: defaultEmailAddress,
-        to: receiverEmail,
-        html: `
+    try {
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            const emailNoti = {
+                subject,
+                from: defaultEmailAddress,
+                to: receiverEmail,
+                html: `
                     <p>${senderCompanyName} sent you an invitation to join zinnoSPACE.</p>
                     <p>Click the link below to create your account and get started.</p>
                     <a href='${config.server_address}' style='text-decoration: none; color: white'>
@@ -144,28 +161,28 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail) {
                     <p>Thank you,</p>
                     <p>Your zinnoSPACE team.</p>
                 `,
-      };
-      await sendEmail(emailNoti);
-    }
+            };
+            await sendEmail(emailNoti);
+        }
 
-    // hub invitation can not send inapp or push notifications
-  } catch (e) {
-    logger.error(e.message);
-  }
+        // hub invitation can not send inapp or push notifications
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function sendEmailVerification(receiverEmail, token) {
-  const subject = 'Please verify your email for zinnoSPACE';
+    const subject = "Please verify your email for zinnoSPACE";
 
-  try {
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      const emailNoti = {
-        subject,
-        from: defaultEmailAddress,
-        to: receiverEmail,
-        html: `
+    try {
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            const emailNoti = {
+                subject,
+                from: defaultEmailAddress,
+                to: receiverEmail,
+                html: `
                     <p>We've received a request to verify your email account.</p>
                     <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
                     <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>
@@ -177,28 +194,28 @@ async function sendEmailVerification(receiverEmail, token) {
                     <p>Thank you,</p>
                     <p>Your zinnoSPACE team</p>
                 `,
-      };
-      await sendEmail(emailNoti);
-    }
+            };
+            await sendEmail(emailNoti);
+        }
 
-    // email verification can not send inapp or push notifications
-  } catch (e) {
-    logger.error(e.message);
-  }
+        // email verification can not send inapp or push notifications
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function sendPasswordReset(receiverEmail, token) {
-  const subject = 'Please verify your email for zinnoSPACE';
+    const subject = "Please verify your email for zinnoSPACE";
 
-  try {
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      const emailNoti = {
-        subject,
-        from: defaultEmailAddress,
-        to: receiverEmail,
-        html: `
+    try {
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            const emailNoti = {
+                subject,
+                from: defaultEmailAddress,
+                to: receiverEmail,
+                html: `
                     <p>We've received a request to reset your password.</p>
                     <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
                     <a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
@@ -208,59 +225,59 @@ async function sendPasswordReset(receiverEmail, token) {
                     <p>Thank you,</p>
                     <p>Your zinnoSPACE team.</p>
                 `,
-      };
-      await sendEmail(emailNoti);
-    }
+            };
+            await sendEmail(emailNoti);
+        }
 
-    // PasswordReset can not send inapp or push notifications
-  } catch (e) {
-    logger.error(e.message);
-  }
+        // PasswordReset can not send inapp or push notifications
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function sendSpaceNoteMention(senderID, receiverID, title) {
-  const subject = 'zinnoSPACE note mention';
+    const subject = "zinnoSPACE note mention";
 
-  try {
-    const user = await getSenderReceiverInfo(senderID, receiverID);
+    try {
+        const user = await getSenderReceiverInfo(senderID, receiverID);
 
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      if (user) {
-        const emailNoti = {
-          subject,
-          from: defaultEmailAddress,
-          to: user.receiver.email,
-          html: `
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            if (user) {
+                const emailNoti = {
+                    subject,
+                    from: defaultEmailAddress,
+                    to: user.receiver.email,
+                    html: `
                     <p>${user.sender.first_name} ${user.sender.last_name} sent an mention.</p>	
                     <p>Space Title: ${title}</p>
                     <p>Thank you</p>
                     `,
-        };
+                };
 
-        await sendEmail(emailNoti);
-      } else {
-        throw new Error('can not find user info');
-      }
+                await sendEmail(emailNoti);
+            } else {
+                throw new Error("can not find user info");
+            }
+        }
+    } catch (e) {
+        logger.error(e.message);
     }
-  } catch (e) {
-    logger.error(e.message);
-  }
 }
 
 async function sendSpaceCompanyInvite(email, company_id, company_name, sender) {
-  const subject = 'zinnoSPACE invitation';
+    const subject = "zinnoSPACE invitation";
 
-  try {
-    // send email
-    if (config.notification_email) {
-      //requisites : email address
-      const emailNoti = {
-        subject,
-        from: defaultEmailAddress,
-        to: email,
-        html: `<table center style="border: 1px solid black; color: #000;">
+    try {
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            const emailNoti = {
+                subject,
+                from: defaultEmailAddress,
+                to: email,
+                html: `<table center style="border: 1px solid black; color: #000;">
                 <tbody>
                     <tr>
                         <td center>
@@ -292,28 +309,28 @@ async function sendSpaceCompanyInvite(email, company_id, company_name, sender) {
                     </tr>
                 </tbody>
             </table>`,
-      };
-      await sendEmail(emailNoti);
-    }
+            };
+            await sendEmail(emailNoti);
+        }
 
-    // hub invitation can not send inapp or push notifications
-  } catch (e) {
-    logger.error(e.message);
-  }
+        // hub invitation can not send inapp or push notifications
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function sendZinnoSpaceInvite(email, company_name, sender) {
-    const subject = 'zinnoSPACE invitation';
+    const subject = "zinnoSPACE invitation";
 
     try {
-      // send email
-    if (config.notification_email) {
-        //requisites : email address
-        const emailNoti = {
-        subject,
-        from: defaultEmailAddress,
-        to: email,
-        html: `<table center style="border: 1px solid black; color: #000;">
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            const emailNoti = {
+                subject,
+                from: defaultEmailAddress,
+                to: email,
+                html: `<table center style="border: 1px solid black; color: #000;">
                 <tbody>
                     <tr>
                         <td center>
@@ -339,15 +356,15 @@ async function sendZinnoSpaceInvite(email, company_name, sender) {
                     </tr>
                 </tbody>
             </table>`,
-        };
-        await sendEmail(emailNoti);
-      }
-  
-      // hub invitation can not send inapp or push notifications
+            };
+            await sendEmail(emailNoti);
+        }
+
+        // hub invitation can not send inapp or push notifications
     } catch (e) {
-      logger.error(e.message);
+        logger.error(e.message);
     }
-  }
+}
 
 function composeHubInvitation(sender) {}
 
@@ -356,11 +373,11 @@ function composeEmailVerification(token) {}
 function composePasswordReset(token) {}
 
 module.exports = {
-  sendHUBInvitation,
-  sendSpaceInvitation,
-  sendEmailVerification,
-  sendPasswordReset,
-  sendSpaceNoteMention,
-  sendSpaceCompanyInvite,
-  sendZinnoSpaceInvite
+    sendHUBInvitation,
+    sendSpaceInvitation,
+    sendEmailVerification,
+    sendPasswordReset,
+    sendSpaceNoteMention,
+    sendSpaceCompanyInvite,
+    sendZinnoSpaceInvite,
 };

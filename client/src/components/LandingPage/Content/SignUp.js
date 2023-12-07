@@ -197,8 +197,6 @@ const SignUp = props => {
         const { is_success } = request.data;
 
         if (is_success) {
-            await firebase.storeApiAddress(formData.email, window.location.hostname);
-
             setIsNextDisabled(true);
 
             if (company_id) {
