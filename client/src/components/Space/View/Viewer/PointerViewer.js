@@ -8,6 +8,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const pointers = useSelector(state => state.pointer);
     const contents = useSelector(state => state.space.contents);
     const activeContentId = useSelector(state => state.space.active_content);
+    const isMirrorMode = useSelector(state => state.space.local_device.is_mirror_mode);
     const canvasRef = React.useRef(null);
     const audienceOffset = React.useRef(null);
     const cursorRef = React.useRef(null);
@@ -277,6 +278,11 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
                     );
                 }
 
+
+                if(contentTypeRef.current === 'camera' && contentOpenBy.current === currentUserId && isMirrorMode){
+                //web 사용자 자신의 카메라일 때만 x축 반전
+                xCoord = 1 - xCoord
+            }
 
                 // 컨텐츠상 포인터 위치(조정 전)
                 let x = xCoord * contentElement.clientWidth;

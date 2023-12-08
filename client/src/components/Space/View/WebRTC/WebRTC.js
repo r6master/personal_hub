@@ -19,6 +19,7 @@ import {
     setVideoSource,
     // removeSpaceContent,
     setSpaceActivatedContent,
+    setIsMirrorMode,
 } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import * as logger from '../../../../utils/logger';
@@ -801,7 +802,7 @@ const WebRTC = props => {
             } else {
                 if(localTracks.current.video_track) {
                     await handleVideoTrackStop();
-
+                    dispatch(setIsMirrorMode(false))
                     // cam이 꺼질때
                     dispatch(
                         updateSpaceUserWebRtcTrack({

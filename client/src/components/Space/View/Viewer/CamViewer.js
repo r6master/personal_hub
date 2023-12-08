@@ -18,6 +18,7 @@ import {
     addContentMarkUps,
     resetSpaceToolBar,
     updateSpaceUserWebRtcTrack,
+    setIsMirrorMode,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import PageLoading from '../../../Common/ETC/PageLoading';
@@ -49,7 +50,8 @@ const CamViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
-    const videoSource = useSelector(state => state.space.local_device.video_source);
+    const isMirrorMode = useSelector(state => state.space.local_device?.is_mirror_mode)
+    // const videoSource = useSelector(state => state.space.local_device.video_source);
     // const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
@@ -57,7 +59,10 @@ const CamViewer = props => {
     const fabricCanvasRef = React.useRef(null);
     const isControlRef = React.useRef();
     const videoSizeRef = React.useRef(null)
+    const videoElementRef = React.useRef(null)
+ 
     const [videoTrackSize, setVideoTrackSize] = React.useState(null);
+  
     React.useEffect(() => {
         
 
@@ -92,6 +97,7 @@ const CamViewer = props => {
             fabricCanvasRef.current = null;
         };
     }, []);
+
     React.useEffect(() => {
         try {
             if(!webrtcSessions)return
@@ -117,6 +123,7 @@ const CamViewer = props => {
                 //반전 처리
                 if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
                     isMirror = true;
+                    dispatch(setIsMirrorMode(true))
                 }
 
                 //비디오 트랙 재생
@@ -139,6 +146,25 @@ const CamViewer = props => {
             console.log(e);
         }
     }, [webrtcSessions]);
+
+    React.useEffect(()=> {
+        if(webrtcSessions){
+            const videoTrack = webrtcSessions[content.open_by.id]?.video_track
+            videoElementRef.current = document.getElementById('video_' + videoTrack?._ID);
+        }
+    },[content.open_by.id, webrtcSessions])
+
+    React.useEffect(()=> {
+        if(videoElementRef.current ){
+        
+            if(!isMirrorMode){
+                videoElementRef.current.style.transform =  ''
+            } 
+            if(isMirrorMode){
+                videoElementRef.current.style.transform = 'rotateY(180deg)'
+            }
+        }
+    },[ videoElementRef.current && videoElementRef.current?.style.transform, isMirrorMode])
 
     React.useEffect(() => {
         isControlRef.current = isControl;
@@ -293,6 +319,7 @@ const CamViewer = props => {
 
 
     const handleResize = () => {
+
         if(ref.current?.clientWidth === 0)return
         if (!fabricCanvasRef.current) return;
         // let screenSize;
@@ -481,7 +508,8 @@ const CamViewer = props => {
         if(y < 0)y = 0
 
         //cam의 미러 모드 대응위한 x축 반전
-        if(content.info.type === 'camera'){
+        if(content.info.type === 'camera' && content.open_by.id === currentUserID && isMirrorMode ){
+            //내가 오픈한 cam이 미러모드 일때 반전 신호를 보냄
             x = 1 - x
         }
 
@@ -562,6 +590,8 @@ const CamViewer = props => {
                             />
                         </div>
                     )}
+                    {/* <div ref={isMirrorModeRef}></div> */}
+     
             </div>
         </>
     );

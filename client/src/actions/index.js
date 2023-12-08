@@ -1921,6 +1921,10 @@ export const setSpaceSelectedDeviceID = value => ({
     type: types.SET_SPACE_SELECTED_DEVICE_ID,
     payload: value,
 });
+export const setIsMirrorMode = value => ({
+    type: types.IS_MIRROR_MODE,
+    payload: value,
+});
 
 export const removeSpaceUser = user_id => ({
     type: types.REMOVE_SPACE_USER,
