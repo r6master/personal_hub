@@ -329,11 +329,10 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
+        nofityExitSpace(space_id, currentUser.id);
         const { is_success } = request.data;
         if (is_success) {
             console.log('exited from space');
-            // setIsComponentReset(true);
-            nofityExitSpace(space_id, currentUser.id);
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());

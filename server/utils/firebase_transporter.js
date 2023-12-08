@@ -2,6 +2,7 @@
 
 const admin = require("firebase-admin");
 const { google } = require("googleapis");
+const config = require("../../config/keys");
 const serviceAccount = require("../../config/zinnospace-firebase-adminsdk.json");
 const logger = require("./logger")("/utils/firebase_transporter.js");
 
