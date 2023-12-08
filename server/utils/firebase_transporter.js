@@ -2,7 +2,8 @@
 
 const admin = require("firebase-admin");
 const { google } = require("googleapis");
-const serviceAccount = require("../../config/zinnospace-firebase-adminsdk.json");
+const config = require("../../config/keys");
+const serviceAccount = require(`../../config/${config.FIREBASE_ADMIN}`);
 const logger = require("./logger")("/utils/firebase_transporter.js");
 
 const firebaseKeys = {
@@ -48,15 +49,6 @@ function sendPush(message) {
                 logger.error(e.message);
                 reject(e);
             });
-        // admin.messaging().send(message)
-        // .then((response)=>{
-        //     logger.info(`push sent successfuly`);
-        //     resolve(response);
-        // })
-        // .catch((e)=>{
-        //     logger.error(e.message);
-        //     reject(e);
-        // })
     });
 }
 

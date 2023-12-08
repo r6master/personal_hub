@@ -85,11 +85,9 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
         const { is_success, result } = request.data;
 
         if (is_success) {
-            console.log(result);
+            // console.log(result);
             const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
             const currentPage = parseInt(result.page);
-
-            // if (currentPage > totalPage - 1) handleChangePage(totalPage - 1);
 
             setPageParam({
                 limit: parseInt(result.limit),

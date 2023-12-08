@@ -30,7 +30,6 @@ const GroupManagement = React.lazy(() =>
 const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
 const PersonalUsage = React.lazy(() => import('./SettingPage/Organization/Usage/PersonalUsage'));
-const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
 const UserManagement = React.lazy(() => import('./SettingPage/User/UserManagement'));
@@ -354,15 +353,6 @@ const App = () => {
                                 )}
                             />
                             '
-                            {/* <Route
-                                path="/profile/favorite"
-                                render={props => (
-                                    <UserFavorite
-                                        setIsRefresh={setIsRefresh}
-                                        isRefresh={isRefresh}
-                                    />
-                                )}
-                            /> */}
                             <Route
                                 exact
                                 path="/policy"

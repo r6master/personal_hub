@@ -986,15 +986,26 @@ export const fetchNotificationsFromFirebase = (user_id) => async dispatch => {
 };
 
 export const updateNotificationOnFirebase = (userID, targetID, timeRead) => async dispatch => {
-    await setInappNotificationRead(userID, targetID, timeRead);
-
     dispatch({
-        type: types.UPDATE_NOTIFICATIONS,
+        type: types.UPDATE_NOTIFICATION,
         payload: {
             id: targetID,
             time_read: timeRead
         },
     });
+
+    await setInappNotificationRead(userID, targetID, timeRead);
+};
+
+export const updateAllNotificationsOnFirebase = (userID, timeRead) => async dispatch => {
+    dispatch({
+        type: types.UPDATE_NOTIFICATIONS,
+        payload: {
+            time_read: timeRead
+        },
+    });
+
+    await setInappNotificationRead(userID, null, timeRead);
 };
 
 export const setUreadNotifiactions = isRemainUnread => ({
@@ -2084,6 +2095,22 @@ export const setSpaceSelectedNote = contentId => ({
 
 export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
+});
+
+export const updateSpaceUserMute = (userID, isMute) => ({
+    type: types.UPDATE_SPACE_USER_MUTE,
+    payload: {
+        user_id: userID, 
+        mute: isMute
+    }
+});
+
+export const updateSpaceUserVolume = (userID, volume) => ({
+    type: types.UPDATE_SPACE_USER_VOLUME,
+    payload: {
+        user_id: userID, 
+        volume
+    }
 });
 
 export const updateSpaceUserWebRtcTrack = (webRtcInfo) => ({

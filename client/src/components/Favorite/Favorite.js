@@ -84,8 +84,6 @@ function Favorite(props) {
                         onKeyPress={handleSearchKeyword}
                         keyword={searchKeyword}
                         onChangeKeyword={handleChangeKeyword}
-                        // onDetailSearchCancel={handleDetailSearchCancel}
-                        // onResetKeyword={handleResetKeyword}
                     />
                 </div>
             </header>
