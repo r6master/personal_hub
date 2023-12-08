@@ -396,7 +396,7 @@ module.exports = (app) => {
 
     app.put("/api/user_activity_out", AUTHENTICATE, async (req, res) => {
         try {
-            logger.info(`${req.user.id} activity requested`);
+            logger.info(`${req.user.id} user_activity_out detected`);
             return res.status(200).send({
                 is_success: true,
             });

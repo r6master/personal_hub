@@ -47,7 +47,8 @@ async function sendSpaceInvitation(
     description,
     creator
 ) {
-    const subject = "Space invitation";
+    const notiSubject = 'Space invitation';
+    const notiDesc = `You are invited to ${title}`
 
     try {
         const user = await getSenderReceiverInfo(senderID, receiverID);
@@ -57,17 +58,17 @@ async function sendSpaceInvitation(
             //requisites : email address
             if (user) {
                 const emailNoti = {
-                    subject,
+                    subject: notiSubject,
                     from: defaultEmailAddress,
                     to: user.receiver.email,
                     html: `
-                    <p>${user.sender.first_name} ${user.sender.last_name} sent an invitation.</p>
-                    <p>Press this button to move to that space.</p>	
+                    <p>${user.sender.first_name} ${user.sender.last_name} invited you a space.</p>
+                    <p>Press this button to move to join the space.</p>	
                     <a href='${config.server_address}/api/space_join_qr?qr=${encryptedSpaceAddress}&module_name=${module_name}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
-                    <p>Space Title: ${title}</p>
-                    <p>Space Description: ${description}</p>
+                    <p>Title: ${title}</p>
+                    <p>Description: ${description}</p>
                     <p>Thank you</p>
                     `,
                 };
@@ -83,8 +84,8 @@ async function sendSpaceInvitation(
             //requisites : user id
 
             const inappNoti = {
-                title: subject,
-                desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                title: notiSubject,
+                desc: notiDesc,
                 time_created: Date.now(),
                 time_read: null,
                 sender_id: senderID,
@@ -108,12 +109,15 @@ async function sendSpaceInvitation(
 
                 const message = {
                     data: {
-                        space_id: spaceID
+                        space_id: spaceID,
+                        first_name: user.sender.first_name,
+                        last_name: user.sender.last_name,
+                        profile_url: user.sender.profile_url ? user.sender.profile_url : '',
                     },
                     android: {
                         notification: {
-                            title: subject,
-                            body: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                            title: notiSubject,
+                            body: notiDesc,
                         },
                     },
                     apns: {
@@ -121,8 +125,8 @@ async function sendSpaceInvitation(
                             aps: {
                                 contentAvailable: true,
                                 alert: {
-                                    title: subject,
-                                    body: `${user.sender.first_name} ${user.sender.last_name} invited you a space`,
+                                    title: notiSubject,
+                                    body: notiDesc,
                                 },
                             },
                         },

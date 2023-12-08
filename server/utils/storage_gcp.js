@@ -1,7 +1,7 @@
 const { Storage } = require('@google-cloud/storage');
 const config = require("../../config/keys");
 const path = require('path');
-const cloudKey = require('../../config/cloudStorageAdmin.json');
+const cloudKey = require(`../../config/${config.CLOUD_STORAGE_ADMIN}`);
 
 const logger = require('./logger')('storage_gcp.js');
 

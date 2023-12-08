@@ -647,7 +647,7 @@ module.exports = (app) => {
                 await notification
                     .sendSpaceInvitation(
                         id,
-                        user.id,
+                        user,
                         encodeURIComponent(encrypted),
                         space_id,
                         "web",
@@ -662,7 +662,7 @@ module.exports = (app) => {
                     });
 
                 //2-9. save history
-                await query.invite_user_space(space_id, user.id);
+                await query.invite_user_space(space_id, user);
             }
 
             return res.status(201).send({
