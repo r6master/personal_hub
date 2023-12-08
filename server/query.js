@@ -40,11 +40,12 @@ const query = {
     title,
     telephone,
     profile_url,
-    transcript_lang
+    transcript_lang,
+    department
   ) =>
     pool.query(
-      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7 WHERE id = $1',
-      [id, first_name, last_name, title, telephone, profile_url, transcript_lang]
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7, department = $8 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, profile_url, transcript_lang, department]
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),

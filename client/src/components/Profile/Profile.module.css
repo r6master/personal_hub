@@ -11,6 +11,24 @@
     height: 80px;
   }
 
+.ProfileInfoItem input {
+    border: none;
+    width: 100%;
+    background: inherit;
+    display: flex;
+    align-items: center;
+}
+
+.ProfileHeader{
+    display: flex;
+}
+
+.EmailInfoBox{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 32px;
+}
 
 .PasswordInputBox {
     display: flex;

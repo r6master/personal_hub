@@ -17,6 +17,7 @@ module.exports = (app) => {
         first_name,
         last_name,
         title,
+        department,
         telephone,
         transcript_lang
       } = req.body;
@@ -59,7 +60,8 @@ module.exports = (app) => {
         title,
         telephone,
         new_profile_url,
-        transcript_lang
+        transcript_lang,
+        department,
       );
       logger.info(`Profile updated: ${id}`);
       return res.status(201).send({

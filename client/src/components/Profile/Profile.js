@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { Badge, Button } from '@mui/material';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import PasswordEye from '../Common/Button/PasswordEye';
+// import PasswordEye from '../Common/Button/PasswordEye';
 import EditBadge from '../Common/Button/EditBadge';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import Picture from '../Common/Icon/Picture';
@@ -13,40 +13,56 @@ import InfoNotification from '../Common/ETC/InfoNotification';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2';
 import * as firebase from '../../utils/firebaseStore';
 import { fetchCurrentUserData, changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
-
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
-import './Style/Profile.css';
 import { languageList } from '../../constants/dropDownMenuItem';
 import ProfileInfoItem from './ProfileComponents/ProfileInfoItem';
 import PasswordModal from './ProfileComponents/PasswordModal';
-
+import styles from './Profile.module.css'
+import './Style/Profile.css';
 const Profile = props => {
     const dispatch = useDispatch();
     const fileRef = React.useRef(null);
     const current_user = useSelector(state => state.current_user.data);
     const transcriptLang = useSelector(state => state.current_user.data.transcript_lang);
 
-    const [isShowPassword, setIsShowPassword] = React.useState(false);
-    const [isSaveActivate, setIsSaveActivate] = React.useState(false);
-    const [password, setPassword] = React.useState('');
-    const [newPassword, setNewPassword] = React.useState('');
-    const [passwordError, setPasswordError] = React.useState('');
+    const [isSaveActivate, setIsSaveActivate] = React.useState(true);
+    const [selectedLanguage, setSelectedLanguage] = React.useState('');
+    const [profileData, setProfileData] = React.useState({
+        first_name: null,
+        last_name: null,
+        title: null,
+        department: null,
+        telephone: null,
+    });
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isEditDropOpen, setIsEditDropOpen] = React.useState(false);
-    const [isPasswordModalOpen, setIsPasswordModalOpen] = React.useState(false)
+    const [isPasswordModalOpen, setIsPasswordModalOpen] = React.useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const [notification, setNotification] = React.useState({
         isOpen: false,
         isSuccess: false,
         message: '',
     });
-    const [selectedLanguage, setSelectedLanguage] = React.useState('');
 
-    React.useEffect(async () => {
+
+    React.useEffect( () => {
         //get the latest user profile then store it to redux
-        await dispatch(await fetchCurrentUserData());
+         dispatch( fetchCurrentUserData());
     }, []);
+
+    React.useEffect(() => {
+        if (current_user) {
+            setProfileData({
+                first_name: current_user.first_name,
+                last_name: current_user.last_name,
+                title: current_user.title,
+                department: current_user.department,
+                telephone: current_user.telephone,
+            });
+            // setSelectedLanguage({languageCode: current_user.transcript_lang})
+        }
+    }, [current_user]);
 
     React.useEffect(() => {
         if (transcriptLang) {
@@ -60,22 +76,6 @@ const Profile = props => {
     }, [transcriptLang]);
 
     React.useEffect(() => {
-        if (password.length > 0 && newPassword.length > 7) {
-            setIsSaveActivate(true);
-        } else {
-            setIsSaveActivate(false);
-        }
-
-        if (
-            password.length == 0 &&
-            newPassword.length === 0 &&
-            transcriptLang !== selectedLanguage.languageCode
-        ) {
-            setIsSaveActivate(true);
-        }
-    }, [password, newPassword]);
-
-    React.useEffect(() => {
         if (transcriptLang !== selectedLanguage.languageCode) {
             setIsSaveActivate(true);
         } else {
@@ -83,16 +83,13 @@ const Profile = props => {
         }
     }, [selectedLanguage]);
 
+ 
     const saveBtnStyle = {
         borderRadius: '21px',
         padding: '12px 24px',
         textTransform: 'none',
         backgroundColor: '#3E7BFA',
         boxShadow: 'none',
-    };
-
-    const handleEyeClick = () => {
-        setIsShowPassword(!isShowPassword);
     };
 
     const handleBadgeClick = e => {
@@ -126,11 +123,11 @@ const Profile = props => {
     };
 
     const handleOpenPasswordModal = () => {
-        setIsPasswordModalOpen(true)
-    }
+        setIsPasswordModalOpen(true);
+    };
     const handleClosePasswordModal = () => {
-        setIsPasswordModalOpen(false)
-    }
+        setIsPasswordModalOpen(false);
+    };
 
     const renderEditOptions = () => {
         let result = [];
@@ -159,31 +156,32 @@ const Profile = props => {
 
     const handleSaveClick = async () => {
         // transcript language가 변경됐다면
-        if (transcriptLang !== selectedLanguage.languageCode) {
-            const request = await axios.put(
-                '/api/profile',
-                {
-                    id: current_user.id,
-                    profile_url: current_user.profile_url,
-                    first_name: current_user.first_name,
-                    last_name: current_user.last_name,
-                    title: current_user.title,
-                    telephone: current_user.telephone,
-                    transcript_lang: selectedLanguage.languageCode,
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success, message } = request.data;
 
-            if (is_success) {
-                setNotification({
-                    isOpen: true,
-                    isSuccess: true,
-                    message: 'Changed transcript language successfully',
-                });
-            } else {
-                console.error(message);
-            }
+        const request = await axios.put(
+            '/api/profile',
+            {
+                id: current_user.id,
+                profile_url: current_user.profile_url,
+                first_name: profileData.first_name,
+                last_name: profileData.last_name,
+                title: profileData.title,
+                telephone: profileData.telephone,
+                department: profileData.department,
+                transcript_lang: selectedLanguage.languageCode,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, message } = request.data;
+
+        if (is_success) {
+            setNotification({
+                isOpen: true,
+                isSuccess: true,
+                message: 'Profile updated successfully',
+            });
+            setIsSaveActivate(false)
+        } else {
+            console.error(message);
         }
     };
 
@@ -213,35 +211,38 @@ const Profile = props => {
         }
     };
 
-    const handlePasswordChange = (e, type) => {
-        let value = e.target.value;
-        switch (type) {
-            case 'current':
-                setPassword(value);
-                return;
-            case 'new':
-                setNewPassword(value);
-                return;
-            default:
-                return;
-        }
-    };
-
-    const handleEnterPress = e => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-        }
-    };
-
     const handleLanguageSelect = language => {
         setSelectedLanguage(language);
     };
 
+    const handleChangeProfileInput = (event, dataType) => {
+       
+        const value = event.target.value;
+
+        setProfileData({
+            ...profileData,
+            [dataType]: value,
+        });
+        setIsSaveActivate(true)
+    };
+
     const renderLeftContent = (
         <div className="ProfileInfoBox">
-            <ProfileInfoItem labelText={'First Name'} infoData={current_user.first_name} />
-            <ProfileInfoItem labelText={'Department'} infoData={current_user.department} />
-            <ProfileInfoItem labelText={'Phone'} infoData={current_user.telephone} />
+            <ProfileInfoItem
+                labelText={'First Name'}
+                infoData={profileData.first_name}
+                onChange={e => handleChangeProfileInput(e, 'first_name')}
+            />
+            <ProfileInfoItem
+                labelText={'Department'}
+                infoData={profileData.department}
+                onChange={e => handleChangeProfileInput(e, 'department')}
+            />
+            <ProfileInfoItem
+                labelText={'Phone'}
+                infoData={profileData.telephone}
+                onChange={e => handleChangeProfileInput(e, 'telephone')}
+            />
             <div className="TranscriptSelectBox">
                 <label className="ButtonText4">Transcript Language</label>
                 <div className="InputText">
@@ -260,8 +261,16 @@ const Profile = props => {
 
     const renderRightContent = (
         <div className="ProfileInfoBox">
-            <ProfileInfoItem labelText={'Last Name'} infoData={current_user.last_name} />
-            <ProfileInfoItem labelText={'Title'} infoData={current_user.title} />
+            <ProfileInfoItem
+                labelText={'Last Name'}
+                infoData={profileData.last_name}
+                onChange={e => handleChangeProfileInput(e, 'last_name')}
+            />
+            <ProfileInfoItem
+                labelText={'Title'}
+                infoData={profileData.title}
+                onChange={e => handleChangeProfileInput(e, 'title')}
+            />
         </div>
     );
 
@@ -272,9 +281,10 @@ const Profile = props => {
             </div>
             <div className="ProfilePageLayout">
                 <div className="ProfileContent">
-                <div className="AccountDeleteBtn ButtonText3" onClick={handleDeleteClick}>
-                            Delete Account
-                        </div>
+                    <div className="AccountDeleteBtn ButtonText3" onClick={handleDeleteClick}>
+                        Delete Account
+                    </div>
+                    <div className={styles.ProfileHeader}>
                     <div className="ProfileAvatar">
                         <Badge
                             overlap="circular"
@@ -291,6 +301,13 @@ const Profile = props => {
                             <UserAvatar user={current_user} size={150} isAvatarTooltip={false} />
                         </Badge>
                     </div>
+                    <div className={styles.EmailInfoBox}>
+                        <label className='SmallTitle' >Email</label>
+                        <span className='InputText'>{current_user.email}</span>
+                    </div>
+
+                    </div>
+
                     <div className="ProfileInfo">
                         {renderLeftContent}
                         {renderRightContent}
@@ -317,7 +334,6 @@ const Profile = props => {
                         <div className="LogOutBtn ButtonText3" onClick={handleLogout}>
                             Log out
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -351,7 +367,11 @@ const Profile = props => {
                 text={notification.message}
                 isSuccess={notification.isSuccess}
             />
-            <PasswordModal isModalOpen={isPasswordModalOpen} onClose={handleClosePasswordModal} setNotification={setNotification}/>
+            <PasswordModal
+                isModalOpen={isPasswordModalOpen}
+                onClose={handleClosePasswordModal}
+                setNotification={setNotification}
+            />
         </div>
     );
 };
