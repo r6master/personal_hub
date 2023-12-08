@@ -22,7 +22,7 @@ function RequestConfirmModal({isModalOpen, requestee, onRequest, onClose }) {
                 <span>{'Cancel'}</span>
             </div>
             <div className={styles.FavoriteModalButton} onClick={handleRequest} style={{backgroundColor:'#3e7bfa', marginLeft:'8px'}}>
-                <span>{'Add'}</span>
+                <span>{'Request'}</span>
             </div>
             </div>
         )

@@ -1,4 +1,4 @@
-import { FETCH_NOTIFICATIONS_FROM_FIREBASE, UPDATE_NOTIFICATIONS, SET_UNREAD_NOTIFICATIONS } from '../actions/types';
+import { FETCH_NOTIFICATIONS_FROM_FIREBASE, UPDATE_NOTIFICATION, UPDATE_NOTIFICATIONS, SET_UNREAD_NOTIFICATIONS } from '../actions/types';
 
 const INITIAL_STATE = {
     is_remain_unread: false,
@@ -27,37 +27,22 @@ const notificationsReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             return {...state, data: payload.data, is_remain_unread };
         }
+        case UPDATE_NOTIFICATION : {
+            const { id } = payload;
+
+            const notifications = state.data.filter(element => element.id !== id);
+
+            let is_remain_unread = checkRemainUnreadNoti(notifications);
+
+            //update state with is_remain_unread and notification
+            return {...state, data: notifications, is_remain_unread };
+
+        }
         case UPDATE_NOTIFICATIONS: {
-            const { id, time_read } = payload;
-            let notifications = state.data;
-            if(notifications?.length > 0) {
-                if(id) {
-                    //특정 노트 처리
-                    //update state.notifications with matched id
-                    const idx = notifications.findIndex(element => element.id === id);
-                    notifications[idx] = {
-                        ...notifications[idx],
-                        time_read: time_read,
-                    };
-                } else {
-                    //모든 노트 처리
-                    //update all state.notifications
-                    for (let i = 0; i < notifications.length; i++) {
-                        if (notifications[i].time_read === null) {
-                            notifications[i] = {
-                                ...notifications[i],
-                                time_read: time_read,
-                            };
-                        }
-                    }
-                }
-    
-                let is_remain_unread = checkRemainUnreadNoti(notifications);
-            
-                return {...state, data: payload.data, is_remain_unread };
-            } else {
-                return state;
-            }
+            let is_remain_unread = false;
+
+            //update state with is_remain_unread and notification
+            return {...state, data: [], is_remain_unread };
         }
         case SET_UNREAD_NOTIFICATIONS: {
             return {

@@ -33,7 +33,7 @@ import {
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
     setAgoraConnectionStatus,
-    setVideoSource
+    updateSpaceUserMute,
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -61,7 +61,7 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isSendAudio, setIsSendAudio] = React.useState(false);
+    const [isSendAudio, setIsSendAudio] = React.useState(true);
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [screenShareTrack, setScreenShareTrack] = React.useState(null);
@@ -109,11 +109,10 @@ const Space = props => {
         if (Object.keys(space.attendees).length === 0) return;
         //사용자 mute 처리
 
-        const isMute = space.attendees[currentUser.id]?.status?.mute;
-        
-            console.log('host requested to mute: ' + isMute);
-            setIsSendAudio(!isMute);
-    }, [space.attendees[currentUser.id]?.status?.mute]);
+        const isMute = space.attendees_status[currentUser.id]?.mute;
+        console.log('host requested to mute: ' + isMute);
+        setIsSendAudio(!isMute);
+    }, [space.attendees_status[currentUser.id]?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -543,13 +542,19 @@ const Space = props => {
         }
     };
 
+    const setMuteState = (isMute) => {
+        //내 세션정보 가져오기
+        dispatch(updateSpaceUserMute(currentUser.id, isMute));
+        setIsSendAudio(isMute);
+    }
+
     return (
         <>
             {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
                         onClickSpeakerButton={setIsPlaySound}
-                        onClickMicButton={setIsSendAudio}
+                        onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
@@ -557,7 +562,7 @@ const Space = props => {
                         setNotificationStatus={setNotificationStatus}
                         setScreenShareTrack={setScreenShareTrack}
                         isPlaySound={isPlaySound}
-                        isSendAudio={isSendAudio}
+                        // isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}

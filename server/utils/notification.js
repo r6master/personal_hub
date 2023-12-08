@@ -47,7 +47,7 @@ async function sendSpaceInvitation(
     description,
     creator
 ) {
-    const subject = "zinnoSPACE Space invitation";
+    const subject = "Space invitation";
 
     try {
         const user = await getSenderReceiverInfo(senderID, receiverID);

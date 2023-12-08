@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { updateNotificationOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
+import { updateNotificationOnFirebase, updateAllNotificationsOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { useHistory } from 'react-router-dom';
 
 const NotificationList = props => {
-    const { userID } = props;
+    const { userID, handleClickedJoin } = props;
     const dispatch = useDispatch();
     const history = useHistory();
     const notifications = useSelector(state => state.notifications.data);
@@ -15,6 +15,10 @@ const NotificationList = props => {
     React.useEffect(() => {
         dispatch(fetchNotificationsFromFirebase(userID));
     }, []);
+
+    React.useEffect(() => {
+        console.log('notifications', notifications);
+    }, [notifications]);
 
     React.useEffect(() => {
         //만약에 읽지않은 노티가 있는데 노티 리스트가 비어있으면 다시 불러온다.
@@ -78,7 +82,7 @@ const NotificationList = props => {
                     </div>
                 </div>
                 <div className="NotificationAction">
-                    <button onClick={() => handleJoin(notificationInfo.space_id)}>Join</button>
+                    <button onClick={() => handleJoin(notificationInfo)}>Join</button>
                 </div>
             </div>
         );
@@ -86,7 +90,7 @@ const NotificationList = props => {
 
     const handleReadAll = () => {
         const timeRead = Date.now();
-        dispatch(updateNotificationOnFirebase(userID, null, timeRead));
+        dispatch(updateAllNotificationsOnFirebase(userID, timeRead));
     };
 
     const handleRead = (notification) => {
@@ -94,13 +98,23 @@ const NotificationList = props => {
         dispatch(updateNotificationOnFirebase(userID, notification.id, timeRead));
     }
 
-    const handleJoin = spaceID => {
-        console.log('join space');
+    const handleJoin = (notification) => {
+        //열려있는 notification menu를 handleClickJoin을 이용해서 닫는다.
+        const spaceID = notification.space_id;
+        if(spaceID) {
+            handleClickedJoin(spaceID);
 
-        history.push({
-            pathname: `/space/view`,
-            search: `?space_id=${spaceID}`,
-        });
+            //읽음 처리
+            const timeRead = notification.time_read ? null : Date.now();
+            dispatch(updateNotificationOnFirebase(userID, notification.id, timeRead));
+    
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${spaceID}`,
+            });
+        } else {
+            alert('Sorry, This space is not exist.');
+        }
     }
 
     return (

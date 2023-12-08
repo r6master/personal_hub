@@ -22,6 +22,7 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { is } from 'date-fns/locale';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
@@ -75,18 +76,6 @@ const TopMenu = props => {
     }, []);
 
     React.useEffect(() => {
-        // // 테스트용 더미
-        // if(mainMenus.length === 3){
-        //     mainMenus.push({'feature_id':1111,
-        //                     'parent_id':1000,
-        //                     'type':"MAIN_MENU",
-        //                     'feature_name':"Favorite",
-        //                     'description':null,
-        //                     'url':"/partners",
-        //                     'icon_name':null,
-        //                     'level':1
-        //                     })
-        // }
         const currentMenu = mainMenus.find(element => {
             return location.pathname === element.url;
         });
@@ -237,11 +226,18 @@ const TopMenu = props => {
                     open={openMenu.isNotificationMenu}
                     onClose={handleClose}
                 >
-                    <NotificationList userID={current_user.id} />
+                    <NotificationList userID={current_user.id} handleClickedJoin={handleClickedJoin} />
                 </Menu>
             </React.Fragment>
         );
     };
+
+    const handleClickedJoin = (spaceID) => {
+        if(spaceID) {
+            console.log(`user directly joined space : ${spaceID}`);
+            setOpenMenu({ ...openMenu, isNotificationMenu: false });
+        }
+    }
 
     const handleProfileClick = () => {
         handleClose();
