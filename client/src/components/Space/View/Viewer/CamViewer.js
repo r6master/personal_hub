@@ -155,9 +155,9 @@ const CamViewer = props => {
     },[content.open_by.id, webrtcSessions])
 
     React.useEffect(()=> {
-        if(videoElementRef.current ){
+        if(videoElementRef.current && content.info.type === 'camera' && content.open_by.id === currentUserID){
         
-            if(!isMirrorMode){
+            if(isMirrorMode === false){
                 videoElementRef.current.style.transform =  ''
             } 
             if(isMirrorMode){
