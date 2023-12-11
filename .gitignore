@@ -13,7 +13,8 @@
 /audioMemos
 /config/prod.js
 /config/dev.js
-zinnoemv-441fd23641f6.json
+/config/*.json
+/client/src/*.json
 
 # misc
 .DS_Store

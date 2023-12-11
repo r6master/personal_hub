@@ -1,14 +1,12 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-// import { isMobile } from 'react-device-detect';
 import {
     notifyAddMarkup,
     notifyClearMarkups,
     notifyOpenContent,
     notifyPointer,
 } from '../../socket';
-// import { createBrowserHistory } from 'history';
 import * as types from '../../type';
 import {
     updateSpaceTempNote,
@@ -17,7 +15,6 @@ import {
     updateSpaceContentMarkup,
     addContentMarkUps,
     resetSpaceToolBar,
-    updateSpaceUserWebRtcTrack,
 } from '../../../../actions';
 import { captureUploader } from '../../../../utils/uploader';
 import PageLoading from '../../../Common/ETC/PageLoading';
@@ -45,103 +42,78 @@ const CamViewer = props => {
     const dispatch = useDispatch();
     const webrtcSessions = useSelector(state => state.space.webrtc_sessions);
     const space = useSelector(state => state.space);
+    const spaceAttendees = useSelector(state => state.space.attendees);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
-    const videoSource = useSelector(state => state.space.local_device.video_source);
+    // const videoSource = useSelector(state => state.space.local_device.video_source);
     // const history = createBrowserHistory();
     const ref = React.useRef();
     const localWindowInfo = React.useRef();
     const localRatio = React.useRef();
     const fabricCanvasRef = React.useRef(null);
     const isControlRef = React.useRef();
-    const videoSizeRef = React.useRef(null)
+    const videoSizeRef = React.useRef(null);
     const [videoTrackSize, setVideoTrackSize] = React.useState(null);
     React.useEffect(() => {
         return () => {
             if (!webrtcSessions) return;
-            dispatch(resetSpaceToolBar())
+            dispatch(resetSpaceToolBar());
 
             //로컬캠인 경우 비디오 트랙 제거
-            if(content.open_by.id === currentUserID ) {
+            if (content.open_by.id === currentUserID) {
                 // local cam content closed set source null
                 dispatch(setVideoSource(null));
-        }
-
-        //DELETE: 현재 상태로 정상 작동하면 삭제 
-                // const videoTrack = webrtcSessions[content.open_by.id]?.video_track
-                // if(videoTrack){
-                //     // 스트림 컨텐츠 무한 로딩 방지를 위한 처리
-                //     videoTrack.stop()
-                // }
-                // if(webrtcSessions[currentUserID]?.uid){
-                //     dispatch(
-                //         updateSpaceUserWebRtcTrack({
-                //             uid: webrtcSessions[currentUserID].uid,
-                //             videoTrack: null,
-                //         }),
-                //     );
-                // }
-
-   
-            
+            }
             removeEvents();
             fabricCanvasRef.current = null;
         };
     }, []);
 
-    // React.useEffect(()=> {
-    //     if(ref.current?.children){
-    //         console.log(ref.current.children[0].children[0])
-    //         console.log(document.querySelector('#screen_share_1384ee40-0910-4f98-95c9-75e9dd278a2e video')?.videoWidth)
-    //     }
-
-    // },[webrtcSessions, ref.current.children[0] && ref.current.children[0].children[0]])
-
-
     React.useEffect(() => {
         try {
-            if(!webrtcSessions)return
+            if (!webrtcSessions) return;
             // getVideoTrack(webrtcSessions, content.open_by.id);
             // 참가한 사용자중에서 비디오 트랙이 들어왔는데 아직 재생이 안된 유저 재생 처리
             const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
 
-            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
-            setTimeout(()=>{
-                if(videoTrack){
+            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay
+            setTimeout(() => {
+                if (videoTrack) {
                     setVideoTrackSize({
                         videoWidth: videoTrack._videoWidth,
-                        videoHeight: videoTrack._videoHeight
-                    })
+                        videoHeight: videoTrack._videoHeight,
+                    });
                 }
+            }, 2000);
+            if (!videoTrack) return;
 
-            },2000)
-            if(!videoTrack) return;
-
-            console.log(`VIDEO TRACK(${content.info.type}) : ${content.open_by.id}'s track prepare to play`);
-            if(!videoTrack.isPlaying) {
+            console.log(
+                `VIDEO TRACK(${content.info.type}) : ${content.open_by.id}'s track prepare to play`,
+            );
+            if (!videoTrack.isPlaying) {
                 let isMirror = false;
                 //반전 처리
-                if(content.info.type !== 'screen_share' && content.open_by.id === currentUserID){
+                if (content.info.type !== 'screen_share' && content.open_by.id === currentUserID) {
                     isMirror = true;
                 }
 
                 //비디오 트랙 재생
                 videoTrack.play(`${content.info.type}_${content.open_by.id}`, {
                     fit: 'revert',
-                    mirror: isMirror
+                    mirror: isMirror,
                 });
 
-
-                if(space.status.is_screen_loading !== 'completed'){
+                if (space.status.is_screen_loading !== 'completed') {
                     dispatch(setScreenLoadingStatus('completed'));
                 }
 
                 console.log(`VIDEO TRACK : ${content.open_by.id}'s track start playing`);
             } else {
-
-                console.log(`VIDEO TRACK (${content.info.type}) : ${content.open_by.id}'s track already playing, skip`);
+                console.log(
+                    `VIDEO TRACK (${content.info.type}) : ${content.open_by.id}'s track already playing, skip`,
+                );
             }
         } catch (e) {
             console.log(e);
@@ -164,7 +136,7 @@ const CamViewer = props => {
         //     removeEvents();
         // };
     }, [toolbar, fabricCanvasRef.current]);
-    
+
     React.useEffect(() => {
         window.addEventListener('resize', debouncedHandleResize);
         return () => {
@@ -178,7 +150,7 @@ const CamViewer = props => {
     }, [windowInfo?.ratio]);
 
     React.useEffect(() => {
-        if(reArrangeStatus === 'completed'){
+        if (reArrangeStatus === 'completed') {
             handleResize();
         }
     }, [reArrangeStatus]);
@@ -206,18 +178,18 @@ const CamViewer = props => {
     React.useEffect(() => {
         if (fabricCanvasRef.current) return;
         // getVideoTrack(webrtcSessions, content.open_by.id);
-        if(!videoTrackSize)return
-        const {videoWidth, videoHeight} = videoTrackSize
-        
+        if (!videoTrackSize) return;
+        const { videoWidth, videoHeight } = videoTrackSize;
+
         if (
             // videoTrack?._videoWidth &&
             ref.current?.clientWidth &&
-            reArrangeStatus === 'completed' 
+            reArrangeStatus === 'completed'
         ) {
             videoSizeRef.current = {
-                height:  videoHeight,
-                width:videoWidth
-            }
+                height: videoHeight,
+                width: videoWidth,
+            };
 
             localRatio.current = getRatio(
                 videoWidth,
@@ -226,62 +198,48 @@ const CamViewer = props => {
                 ref.current.clientHeight,
             );
 
-
             let fabricContainer = document.createElement('div');
             fabricContainer.className = `${content.info.type}-canvas`;
             fabricContainer.id = `${content.info.type}-${content.info.id}`;
             fabricContainer.style.position = 'absolute';
             ref.current.appendChild(fabricContainer);
 
-
             const originCanvas = document.createElement('canvas');
             originCanvas.id = `${content.info.type}-${content.info.id}-canvas`;
-       
 
             // 영상 중앙정렬을 위한 코드
             // fabricContainer.style.left = '50%';
             // fabricContainer.style.marginLeft = `-${(videoWidth * localRatio.current) / 2}px`;
             // fabricContainer.style.top = '50%';
             // fabricContainer.style.marginTop = `-${(videoHeight * localRatio.current)/2}px`
-            fabricContainer.appendChild(originCanvas)
+            fabricContainer.appendChild(originCanvas);
 
             const renderingSize = {
                 width: videoWidth * localRatio.current,
                 height: videoHeight * localRatio.current,
             };
 
-            
             const fabricCanvas = new fabric.Canvas(originCanvas.id, {
                 width: renderingSize.width,
                 height: renderingSize.height,
             });
-            fabricCanvasRef.current = fabricCanvas
+            fabricCanvasRef.current = fabricCanvas;
 
-            
             fabricCanvasRef.current.enableRetinaScaling = false;
             fabricCanvasRef.current.selection = false;
-            fabricCanvasRef.current.on('mouse:move',handlePointer)
+            fabricCanvasRef.current.on('mouse:move', handlePointer);
 
-            // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-            // if (windowIndex < 0) return;
-            // const renderingViewer = document.querySelector(`.RenderingViewer`);
-            // const widthAdjustment = windowIndex === 0 ? 0 : 30;
-            // const screenSize = {
-            //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-            //     height: renderingViewer.clientHeight - 44,
-            // };
-            const screenSize = getScreenSize()
+            const screenSize = getScreenSize();
 
             updateCanvasTranslate(fabricContainer, renderingSize, screenSize, null, true);
             updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
         }
-
-    }, [ videoTrackSize, ref.current?.clientWidth, reArrangeStatus]);
+    }, [videoTrackSize, ref.current?.clientWidth, reArrangeStatus]);
     // }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
 
     // const getVideoTrack = (sessions, userID) => {
     //     let track =sessions[userID]?.video_track;
-    //            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay 
+    //            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay
     //            setTimeout(()=>{
     //             if(sessions[userID]?.video_track?._videoWidth){
     //                 setVideoTrackSize({
@@ -291,8 +249,7 @@ const CamViewer = props => {
     //             }
 
     //         },2000)
-        
-         
+
     //     if(track) {
     //         return track;
     //     } else {
@@ -300,15 +257,14 @@ const CamViewer = props => {
     //     }
     // }
 
-
     const handleResize = () => {
-        if(ref.current?.clientWidth === 0)return
+        if (ref.current?.clientWidth === 0) return;
         if (!fabricCanvasRef.current) return;
         // let screenSize;
         let canvasDOM = document.getElementById(`${content.info.type}-${content.info.id}`);
         // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
-         localRatio.current = getRatio(
+        localRatio.current = getRatio(
             videoSizeRef.current.width,
             videoSizeRef.current.height,
             ref.current?.clientWidth,
@@ -319,7 +275,7 @@ const CamViewer = props => {
             height: videoSizeRef.current.height * localRatio.current,
         };
 
-        const screenSize = getScreenSize()
+        const screenSize = getScreenSize();
 
         updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
         updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
@@ -411,29 +367,32 @@ const CamViewer = props => {
         fabricCanvasRef.current.off('mousemove');
         fabricCanvasRef.current.off('mouse:up');
         fabricCanvasRef.current.off('object:added');
-  
+
         fabricCanvasRef.current.isDrawingMode = false;
     };
 
-    const setToolEvent = (tool) => {
+    const setToolEvent = tool => {
         try {
             if (!isControl) return;
             // fabricCanvasRef.current.off('mouse:down');
-            removeEvents()
+            removeEvents();
             if (tool.type === types.SHAPE_TOOL) {
                 fabricCanvasRef.current.on('mouse:down', handleAddShape);
             }
 
             if (tool.type === types.PEN_TOOL) {
                 fabricCanvasRef.current.isDrawingMode = true;
-                fabricCanvasRef.current.freeDrawingBrush = new fabric.PencilBrush(fabricCanvasRef.current);
+                fabricCanvasRef.current.freeDrawingBrush = new fabric.PencilBrush(
+                    fabricCanvasRef.current,
+                );
                 let brush = fabricCanvasRef.current.freeDrawingBrush;
                 brush.color = tool.option.color.colorCode;
                 brush.width = tool.option.weight * 4 + 5;
-                fabricCanvasRef.current.on('mouse:up', e => fabricCanvasRef.current.remove(e.currentTarget) )
+                fabricCanvasRef.current.on('mouse:up', e =>
+                    fabricCanvasRef.current.remove(e.currentTarget),
+                );
                 fabricCanvasRef.current.on('object:added', handleFreeDraw);
             }
-
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -442,9 +401,9 @@ const CamViewer = props => {
     };
 
     const handleAddShape = event => {
-        if(!isControl || !videoTrackSize)return
+        if (!isControl || !videoTrackSize) return;
 
-        const {videoWidth, videoHeight} = videoTrackSize
+        const { videoWidth, videoHeight } = videoTrackSize;
         // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
         const newX = event.absolutePointer.x / (videoWidth * localRatio.current);
@@ -467,7 +426,7 @@ const CamViewer = props => {
         };
         notifyAddMarkup(markup_data);
     };
-    
+
     const handleReset = () => {
         notifyClearMarkups({
             space_content_id: content.info.id,
@@ -478,72 +437,63 @@ const CamViewer = props => {
         });
     };
     const handlePointer = event => {
-        // FIXME : 화면공유 사이즈 변경 문제 해결 될때 까지는 화면 공유에서는 포인터 사용x 
-        if(content.info.type === 'screen_share')return
+        // FIXME : 화면공유 사이즈 변경 문제 해결 될때 까지는 화면 공유에서는 포인터 사용x
+        if (content.info.type === 'screen_share') return;
 
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
-        if(!videoTrackSize || !isControlRef.current)return
-        const {videoWidth, videoHeight} = videoTrackSize
+        if (!videoTrackSize || !isControlRef.current) return;
+        const pointerColor = spaceAttendees[currentUserID].info.border_color;
+        const { videoWidth, videoHeight } = videoTrackSize;
         // if (!videoTrack?._videoWidth || !videoTrack?._videoHeight) return;
-        let x = event.absolutePointer.x / (videoWidth );
-        let y = event.absolutePointer.y / (videoHeight );
+        let x = event.absolutePointer.x / videoWidth;
+        let y = event.absolutePointer.y / videoHeight;
 
         const space_content_id = content.info.id;
-        if(x < 0)x = 0
-        if(y < 0)y = 0
-
-        //cam의 미러 모드 대응위한 x축 반전
-        if(content.info.type === 'camera'){
-            x = 1 - x
-        }
+        if (x < 0) x = 0;
+        if (y < 0) y = 0;
 
         const pointerInfo = {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#0000FF',
+            color: `#${pointerColor}`,
             coordinates: [x, y],
         };
         //포인터 위치 전송
         notifyPointer({ space_content_id, pointer: pointerInfo });
     };
 
-    const handleFreeDraw = (e) => {
+    const handleFreeDraw = e => {
         let markup_data = eventConvertData(e);
         dispatch(updateSpaceContentMarkup(markup_data));
         notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
-    
-    }
+    };
 
     const eventConvertData = e => {
         if (!colorCodeToColor(e.target.stroke) || !colorCodeToColor(e.target.stroke).type) return;
 
-        if(!videoTrackSize)return
-        const {videoWidth, videoHeight} = videoTrackSize
+        if (!videoTrackSize) return;
+        const { videoWidth, videoHeight } = videoTrackSize;
         let result = null;
-   
-            result = {
-                space_content_id: content.info.id,
-                id: uuid_v4(),
-                type: toolbar.type,
-                attribute: {
-                    weight: (e.target.strokeWidth - 5) / 4,
-                    color: colorCodeToColor(e.target.stroke).type,
-                },
-                data: {
-                    points: pathToCoordinateRatio(
-                        e.target.path,
-                        videoWidth,
-                        videoHeight,
-                    ),
-                },
-            };
-        
+
+        result = {
+            space_content_id: content.info.id,
+            id: uuid_v4(),
+            type: toolbar.type,
+            attribute: {
+                weight: (e.target.strokeWidth - 5) / 4,
+                color: colorCodeToColor(e.target.stroke).type,
+            },
+            data: {
+                points: pathToCoordinateRatio(e.target.path, videoWidth, videoHeight),
+            },
+        };
+
         return result;
     };
 
-    const getScreenSize = () =>{
+    const getScreenSize = () => {
         const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
         if (windowIndex < 0) return;
         const renderingViewer = document.querySelector(`.RenderingViewer`);
@@ -552,25 +502,27 @@ const CamViewer = props => {
             width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
             height: renderingViewer.clientHeight - 44,
         };
-    }
+    };
 
     return (
         <>
             {space.status.is_screen_loading === 'loading' && <PageLoading />}
-            <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref} >
+            <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref}>
                 {Object.keys(toolbar).length !== 0 &&
                     isActivated &&
                     !isNoteCapture &&
                     !isQuickCapture &&
                     content.info.type === 'camera' &&
                     isControl && (
-                        <div className="BottomFrame" >
+                        <div className="BottomFrame">
                             <ToolBar
                                 toolType={content.info.type}
                                 content={content}
                                 onReset={handleReset}
                                 // isArOn={true}
-                                isArOn={content?.option?.is_ar_on ? content?.option?.is_ar_on : false}
+                                isArOn={
+                                    content?.option?.is_ar_on ? content?.option?.is_ar_on : false
+                                }
                             />
                         </div>
                     )}

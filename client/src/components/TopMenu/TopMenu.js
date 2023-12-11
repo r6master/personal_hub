@@ -13,7 +13,7 @@ import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
-import { extractMenuByID, setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
+import { setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
@@ -22,7 +22,7 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
-import * as firebase from '../../utils/firebaseStore';
+import { is } from 'date-fns/locale';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
@@ -58,14 +58,14 @@ const TopMenu = props => {
     const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
     const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
+    const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
 
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
         isNotificationMenu: false,
         isMyMenu: false,
     });
-    const [isRemain, setIsRemain] = React.useState(false);
-    const notifications = useSelector(state => state.notifications.data);
+
     const [isQROpen, setIsQROpen] = React.useState(false);
     const [qr, setQr] = React.useState(null);
 
@@ -83,15 +83,6 @@ const TopMenu = props => {
             setActivateMenu(currentMenu.feature_id);
         } else setActivateMenu(null);
     }, [location.pathname]);
-
-    React.useEffect(() => {
-        const unread = notifications.filter(notification => notification.time_read === null);
-        if (unread.length > 0) {
-            setIsRemain(true);
-        } else {
-            setIsRemain(false);
-        }
-    }, [notifications]);
 
     React.useEffect(() => {
         if (current_user) {
@@ -132,7 +123,6 @@ const TopMenu = props => {
     };
 
     const handleClick = (event, feature_id) => {
-        console.log(event.currentTarget)
         setAnchorEl(event.currentTarget);
         handleTooltipStatus(false, feature_id);
         switch (feature_id) {
@@ -142,6 +132,8 @@ const TopMenu = props => {
                 return setOpenMenu({ ...openMenu, isNotificationMenu: true });
             case commonTypes.MENU_PROFILE:
                 return setOpenMenu({ ...openMenu, isMyMenu: true });
+            default:
+                break;
         }
     };
 
@@ -153,6 +145,8 @@ const TopMenu = props => {
                 return setOpenTooltip({ ...openTooltip, notification: value });
             case commonTypes.MENU_PROFILE:
                 return setOpenTooltip({ ...openTooltip, profile: value });
+            default:
+                break;
         }
     };
 
@@ -180,10 +174,10 @@ const TopMenu = props => {
             case 'space':
                 if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
                 else return <SpaceInactive size={16} color={'#2D3E60'} />;
-                break;
             case 'content':
                 if (active) return <ContentActive size={16} color={'#2D3E60'} />;
                 else return <ContentInactive size={16} color={'#2D3E60'} />;
+            default:
                 break;
         }
     };
@@ -210,7 +204,7 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                     >
-                        <NotificationIcon isRemain={isRemain} />
+                        <NotificationIcon unreadNotis={unreadNotis} />
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -232,11 +226,18 @@ const TopMenu = props => {
                     open={openMenu.isNotificationMenu}
                     onClose={handleClose}
                 >
-                    <NotificationList isRemain={isRemain} notifications={notifications} />
+                    <NotificationList userID={current_user.id} handleClickedJoin={handleClickedJoin} />
                 </Menu>
             </React.Fragment>
         );
     };
+
+    const handleClickedJoin = (spaceID) => {
+        if(spaceID) {
+            console.log(`user directly joined space : ${spaceID}`);
+            setOpenMenu({ ...openMenu, isNotificationMenu: false });
+        }
+    }
 
     const handleProfileClick = () => {
         handleClose();
@@ -257,10 +258,7 @@ const TopMenu = props => {
         setToken('');
         setRefreshToken('');
         window.location.href = '/';
-        await axios.put('/api/logout', {email: current_user.email});
-
-        //set null time status
-        await firebase.setLoginStatus(current_user.email);
+        await axios.put('/api/logout', {id:current_user.id, email: current_user.email});
     };
 
     const renderMyMenu = feature_id => {
@@ -456,7 +454,10 @@ const TopMenu = props => {
                             )}
                         </button>
                         <div className="MenuContainer">
-                            {mainMenus.map(element => {
+                            {
+                            
+                    
+                            mainMenus.map(element => {
                                 let active = activateMenu === element.feature_id;
                                 return (
                                     <button

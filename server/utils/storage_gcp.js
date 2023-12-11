@@ -1,16 +1,15 @@
-const {
-    Storage
-} = require('@google-cloud/storage');
-const {
-    exceptions
-} = require('winston');
+const { Storage } = require('@google-cloud/storage');
 const config = require("../../config/keys");
 const path = require('path');
+const cloudKey = require(`../../config/${config.CLOUD_STORAGE_ADMIN}`);
 
 const logger = require('./logger')('storage_gcp.js');
 
 // Instantiate a storage client
-const storage = new Storage();
+const storage = new Storage({
+    credentials: cloudKey
+});
+
 const bucket_name = config.GCLOUD_STORAGE_BUCKET;
 const speech = require('@google-cloud/speech');
 

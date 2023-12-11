@@ -230,14 +230,31 @@ function AUTHENTICATE(request, response, next) {
             failureRedirect: "/",
         },
         async (error, user, info) => {
-            if (error || !user) {
-                logger.error(error ? error.message : info.message);
+            if (error) {
+                logger.error(error.message);
                 return next({
                     statusCode: 200,
-                    message: error ? error.message : info.message,
+                    message: error.message,
                 });
             }
+            if (!user) {
+                logger.info(`user accecced ${info.message} ${request.path}`);
+                return next({
+                    statusCode: 200,
+                    message: info.message,
+                });
+            }
+
             request.user = user;
+
+            try {
+                //사용자 액티비티 로그 기록
+                const path = `${request.method ?? ''} ${request.path ?? ''}`;
+                query.log_user_activity(user.id, path);
+            } catch (error) {
+                logger.error(error.message);
+            }
+            
             return next();
         }
     )(request, response, next);

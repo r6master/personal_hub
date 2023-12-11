@@ -17,6 +17,7 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     removeSpaceNote,
+    initAttendeeStatus,
     updateSpaceUserWebRtcID,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
@@ -92,17 +93,24 @@ export const subscribeHubSocket = (
 
             // 다른사람이 접속했을 때: 추가된 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOIN) {
+                //uid 업데이트
                 dispatch(
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
+                //기본 mute설정
+                dispatch(initAttendeeStatus(transaction.sender_id, true));
             }
 
             // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOINED) {
                 for (let key of Object.keys(transaction.data)) {
+                    //uid 업데이트
                     dispatch(
                         updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
+
+                    //기본 mute설정
+                    dispatch(initAttendeeStatus(key, key === sender_id ? null: true));
                 }
             }
 

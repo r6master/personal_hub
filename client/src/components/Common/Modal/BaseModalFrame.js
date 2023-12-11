@@ -4,7 +4,6 @@ import styles from '../Style/Common.module.css'
 import Cross from '../Button/Cross';
 // Latest Base modal frame (23/12/05)
 // version after BaseFrameV2
-
 function BaseModalFrame({
     title,
     icon,

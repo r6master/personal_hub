@@ -76,6 +76,7 @@ const PDFViewer = props => {
 
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
+    const spaceAttendees = useSelector(state=>state.space.attendees)
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
@@ -2431,7 +2432,7 @@ const PDFViewer = props => {
         // console.log(event.e)
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         const targetPage = parseInt(event.e.target.offsetParent.children[0].dataset.page,10)
-
+        const pointerColor = spaceAttendees[currentUserID].info.border_color
         if(!isActivatedRef.current || !targetPage)return
         const x = event.absolutePointer.x / originImages.current[targetPage].width;
         const y = event.absolutePointer.y / originImages.current[targetPage].height;
@@ -2442,7 +2443,7 @@ const PDFViewer = props => {
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
             page: targetPage,
-            color: '#0000FF',
+            color: `#${pointerColor}`,
             coordinates: [x, y]
         }
 
