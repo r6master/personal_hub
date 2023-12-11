@@ -235,34 +235,12 @@ const CamViewer = props => {
             updateFabricSize(fabricCanvasRef.current, renderingSize, localRatio.current);
         }
     }, [videoTrackSize, ref.current?.clientWidth, reArrangeStatus]);
-    // }, [ videoTrackSize?.videoWidth, ref.current?.clientWidth, reArrangeStatus]);
-
-    // const getVideoTrack = (sessions, userID) => {
-    //     let track =sessions[userID]?.video_track;
-    //            //비동기적으로 들어오는 videoWidth, videoHeight정보를 받아오기위한 delay
-    //            setTimeout(()=>{
-    //             if(sessions[userID]?.video_track?._videoWidth){
-    //                 setVideoTrackSize({
-    //                     videoWidth: sessions[userID]?.video_track._videoWidth,
-    //                     videoHeight: sessions[userID]?.video_track._videoHeight
-    //                 })
-    //             }
-
-    //         },2000)
-
-    //     if(track) {
-    //         return track;
-    //     } else {
-    //         return null
-    //     }
-    // }
 
     const handleResize = () => {
         if (ref.current?.clientWidth === 0) return;
         if (!fabricCanvasRef.current) return;
         // let screenSize;
         let canvasDOM = document.getElementById(`${content.info.type}-${content.info.id}`);
-        // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
         localRatio.current = getRatio(
             videoSizeRef.current.width,
@@ -404,10 +382,9 @@ const CamViewer = props => {
         if (!isControl || !videoTrackSize) return;
 
         const { videoWidth, videoHeight } = videoTrackSize;
-        // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
-        const newX = event.absolutePointer.x / (videoWidth * localRatio.current);
-        const newY = event.absolutePointer.y / (videoHeight * localRatio.current);
+        const newX = event.absolutePointer.x / (videoWidth);
+        const newY = event.absolutePointer.y / (videoHeight);
 
         if (!newX || !newY) return;
         if (toolbar.type !== types.SHAPE_TOOL) return;
