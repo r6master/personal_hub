@@ -2097,6 +2097,14 @@ export const resetSpaceSelectedNote = () => ({
     type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
+export const initAttendeeStatus = (userID, isMute) => ({
+    type: types.INIT_SPACE_ATTENDEE_STATUS,
+    payload: {
+        user_id: userID, 
+        mute: isMute
+    }
+});
+
 export const updateSpaceUserMute = (userID, isMute) => ({
     type: types.UPDATE_SPACE_USER_MUTE,
     payload: {

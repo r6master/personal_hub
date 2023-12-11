@@ -1,6 +1,6 @@
 import { Avatar } from '@mui/material';
 import * as React from 'react';
-import { randomColor } from '../../../utils/randomString';
+import { extractColorFromName } from '../../../utils/randomString';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 import llmIcon from '../../Common/Icon/LLM.png';
@@ -40,7 +40,7 @@ const UserAvatar = props => {
                                 boxSizing: 'border-box',
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,
-                                bgcolor: randomColor(user.first_name + user.last_name),
+                                bgcolor: extractColorFromName(user.first_name, user.last_name),
                                 border: `2px solid #${borderColor}`,
                             }}
                         >
@@ -72,7 +72,7 @@ const UserAvatar = props => {
                             <div style={{
                                 width: '100%',
                                 height: '100%',
-                                backgroundColor: randomColor(user.first_name + user.last_name),
+                                backgroundColor: extractColorFromName(user.first_name, user.last_name),
                             }}>
                                 <span className={`AvatarText ${fontSizeName}`}>
                                     {user.first_name[0].toUpperCase()}
