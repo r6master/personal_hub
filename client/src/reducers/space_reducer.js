@@ -37,6 +37,7 @@ import {
     RESET_SPACE_SELECTED_NOTE,
     UPDATE_SPACE_USER_WEBRTC_UID,
     UPDATE_SPACE_USER_MUTE,
+    INIT_SPACE_ATTENDEE_STATUS,
     UPDATE_SPACE_USER_VOLUME,
     UPDATE_SPACE_USER_WEBRTC_TRACK,
     RESET_SPACE_USER_WEBRTC,
@@ -381,6 +382,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 attendees: attendees,
+            };
+        }
+
+        case INIT_SPACE_ATTENDEE_STATUS: {
+            const { user_id, mute } = payload;
+            //init state.attendees_status[USER_ID] using key from payload
+            let attendees_status = state.attendees_status;
+
+            attendees_status = {
+                ...attendees_status,
+                [user_id]: {
+                    mute,
+                    play_sound: true,
+                    mic_volume: 0,
+                },
+            };
+
+            return {
+                ...state,
+                attendees_status: attendees_status,
             };
         }
         case UPDATE_SPACE_USER_MUTE: {
