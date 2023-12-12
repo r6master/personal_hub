@@ -1,3 +1,64 @@
+/* profile info item */
+.ProfileInfoItem {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px 16px;
+    gap: 24px;
+    border-bottom: 1px solid #E6E6E6;
+    width: 540px;
+    height: 80px;
+  }
+
+.ProfileInfoItem input {
+    border: none;
+    width: 100%;
+    background: inherit;
+    display: flex;
+    align-items: center;
+}
+
+.ProfileHeader{
+    display: flex;
+}
+
+.EmailInfoBox{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 32px;
+}
+
+.PasswordInputBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px 16px;
+    /* gap: 8px; */
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    margin-bottom: 8px;
+    /* height: 80px; */
+}
+.PasswordInputBox input{
+    border: none;
+    width: 100%;
+    background: inherit;
+    display: flex;
+    align-items: center;
+}
+
+.PasswordInputBox input:focus {
+    outline: none;
+  }
+
+.PasswordModalAction{
+    display: flex;
+    gap: 8px;
+}
+
 .Input {
   width: 20em;
 }

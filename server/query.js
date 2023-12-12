@@ -10,15 +10,15 @@ const pool = new Pool({
 
 const query = {
     log_user_activity: (userID, path) =>
-        pool.query(
-        `
-        INSERT INTO user_activity(user_id, path)
-        VALUES ($1, $2);`,
-        [userID, path]
-        ),
-    get_user_by_value: (key, value) =>
-        pool.query(
-            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, transcript_lang
+    pool.query(
+    `
+    INSERT INTO user_activity(user_id, path)
+    VALUES ($1, $2);`,
+    [userID, path]
+    ),
+  get_user_by_value: (key, value) =>
+    pool.query(
+      `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned, refresh_token, transcript_lang, department
       FROM users 
       WHERE ${key} = $1`,
             [value]
@@ -37,49 +37,39 @@ const query = {
         ) VALUES ($1, $2, $3, $4 ${
             company_id ? `,'` + company_id + `'` : ""
         }) RETURNING *`,
-            [email, password, first_name, last_name]
-        );
-    },
-    update_user_info: (
-        id,
-        first_name,
-        last_name,
-        title,
-        telephone,
-        profile_url,
-        transcript_lang
-    ) =>
-        pool.query(
-            "UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7 WHERE id = $1",
-            [
-                id,
-                first_name,
-                last_name,
-                title,
-                telephone,
-                profile_url,
-                transcript_lang,
-            ]
-        ),
-    update_user_password: (password, id) =>
-        pool.query("UPDATE users SET password = $1 WHERE id = $2", [
-            password,
-            id,
-        ]),
-    delete_user_account: (id) =>
-        pool.query("delete from users WHERE id = $1", [id]),
-    assign_users_to_group: (user_ids, group_id) =>
-        pool.query(
-            `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
-            [user_ids, group_id]
-        ),
-    assign_groups_to_user: (user_id, group_ids) =>
-        pool.query(
-            `INSERT INTO user_group (user_id, group_id) SELECT $1, unnest($2::uuid[]) RETURNING id`,
-            [user_id, group_ids]
-        ),
-    remove_user_group_by_id: (id) =>
-        pool.query("DELETE FROM user_group WHERE id = $1", [id]),
+      [email, password, first_name, last_name]
+    );
+  },
+  update_user_info: (
+    id,
+    first_name,
+    last_name,
+    title,
+    telephone,
+    profile_url,
+    transcript_lang,
+    department
+  ) =>
+    pool.query(
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7, department = $8 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, profile_url, transcript_lang, department]
+    ),
+  update_user_password: (password, id) =>
+    pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
+  delete_user_account: (id) =>
+    pool.query('delete from users WHERE id = $1', [id]),
+  assign_users_to_group: (user_ids, group_id) =>
+     pool.query(
+      `INSERT INTO user_group (user_id, group_id) SELECT unnest($1::uuid[]),$2 RETURNING *`,
+      [user_ids, group_id]
+    ),
+   assign_groups_to_user: (user_id, group_ids) =>
+    pool.query(
+     `INSERT INTO user_group (user_id, group_id) SELECT $1, unnest($2::uuid[]) RETURNING id`,
+     [user_id, group_ids]
+   ),
+  remove_user_group_by_id: (id) =>
+    pool.query('DELETE FROM user_group WHERE id = $1', [id]),
 
     remove_user_from_user_group_by_user_id: (user_id) =>
         pool.query("DELETE FROM user_group WHERE user_id = $1", [user_id]),
