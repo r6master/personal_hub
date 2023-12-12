@@ -16,6 +16,8 @@ import {
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
+import ChevronRight from '../../Common/Icon/ChevronRight';
+import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 
 const tableStyle = { boxShadow: 'none' };
 const tableOptions = {
@@ -327,6 +329,9 @@ class CompanyPermission extends Component {
                         <CompanyFilterDropdown onChange={this.handleCompanySelect} />
                     </div>
                     <MaterialTable
+                    icons={{
+                        DetailPanel: ()=> <ChevronRight/>
+                    }}
                         columns={
                             this.props.permissions.data.length > 0
                                 ? this.getTableColumns()

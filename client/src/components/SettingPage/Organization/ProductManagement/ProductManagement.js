@@ -107,7 +107,7 @@ const ProductManagement = () => {
             const Data = await dispatch(fetchProductData(company_id));
             const data = Data.payload;
 
-            if (data[0]?.children.length === 0) {
+            if (data[0]?.children?.length === 0) {
                 handleTableData(null);
             } else {
                 handleTableData(data[0].children[0].key);
