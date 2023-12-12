@@ -1121,7 +1121,7 @@ const ImageViewer = props => {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: `#${pointerColor}`,
+            color: `${pointerColor}`,
             coordinates: [x, y]
         }
 

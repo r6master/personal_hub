@@ -2443,7 +2443,7 @@ const PDFViewer = props => {
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
             page: targetPage,
-            color: `#${pointerColor}`,
+            color: `${pointerColor}`,
             coordinates: [x, y]
         }
 

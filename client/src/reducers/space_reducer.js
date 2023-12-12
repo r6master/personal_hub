@@ -55,6 +55,7 @@ import {
     TOGGLE_AR,
     COMMAND_RESET,
     SET_STREAMING_AVAILABILITY,
+    IS_MIRROR_MODE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -1324,6 +1325,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: contents,
             };
+        }
+
+        case IS_MIRROR_MODE: {
+            let device = state.local_device;
+
+            if(payload){
+                device['is_mirror_mode'] = payload
+            } else {
+                return
+            }
+
+            return {
+                ...state,
+                local_device:device
+            }
         }
 
         default:
