@@ -2214,3 +2214,8 @@ export const toggleAR = (space_content_id, is_ar_on) => ({
 export const resetCommand = () => ({
     type: types.COMMAND_RESET,
 });
+
+export const setIsMirrorMode = value => ({
+    type: types.IS_MIRROR_MODE,
+    payload: value,
+});

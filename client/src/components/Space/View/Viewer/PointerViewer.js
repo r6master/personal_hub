@@ -11,6 +11,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     const contents = useSelector(state => state.space.contents);
     const activeContentId = useSelector(state => state.space.active_content);
     const canvasRef = React.useRef(null);
+    const isMirrorMode = useSelector(state => state.space.local_device.is_mirror_mode);
     const audienceOffset = React.useRef(null);
     const cursorRef = React.useRef(null);
     const contentOpenBy = React.useRef(null);
@@ -199,8 +200,8 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         const pointer = new fabric.Path(
             'M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z',
             {
-                fill: pointerColor,
-                stroke: pointerColor,
+                fill: `#${pointerColor}`,
+                stroke: `#${pointerColor}`,
                 left: x,
                 top: y,
             },
@@ -221,7 +222,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
             left: x + 20,
             rx: 5,
             ry: 5,
-            fill: pointerColor,
+            fill: `#${pointerColor}`,
         });
 
         nameText.set({
@@ -289,9 +290,10 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
 
 
             //web 사용자 자신의 카메라일 때만 x축 반전
-                if(contentTypeRef.current === 'camera' && contentOpenBy.current === currentUserId ){
-                    xCoord = 1 - xCoord
-                }
+            if(contentTypeRef.current === 'camera' && contentOpenBy.current === currentUserId && isMirrorMode){
+                //web 사용자 자신의 카메라일 때만 x축 반전
+                xCoord = 1 - xCoord
+            }
 
 
                 // 컨텐츠상 포인터 위치(조정 전)
