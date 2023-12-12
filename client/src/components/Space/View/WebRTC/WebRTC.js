@@ -441,7 +441,8 @@ const WebRTC = props => {
         console.log(`camera state changed ${changedDevice.state}`);
         //화면보호기 들어갔을때 처리
         if (changedDevice.state === 'INACTIVE') {
-            handleExit();
+            // handleExit();
+            closeStreamingContent()
         }
     };
 
