@@ -19,6 +19,12 @@ import {
 } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Company.module.css';
+import Plus from '../../Common/Icon/Plus';
+import MoreVert from '@mui/icons-material/MoreVert';
+import FirstPageIcon from '@mui/icons-material/FirstPage';
+import LastPageIcon from '@mui/icons-material/LastPage';
+import ChevronRight from '../../Common/Icon/ChevronRight';
+import ChevronLeft from '../../Common/Icon/ChevronLeft';
 
 const tableStyles = {
     table: { marginBottom: '1em', boxShadow: 'none' },
@@ -324,7 +330,7 @@ class CompanyRole extends Component {
     renderActions() {
         return [
             {
-                icon: 'add',
+                icon: ()=> <Plus/>,
                 iconProps: { style: { color: '#1890ff' } },
                 tooltip: 'Add Role',
                 isFreeAction: true,
@@ -336,7 +342,7 @@ class CompanyRole extends Component {
                     rowData.name !== 'Company Admin'
                 ) {
                     return {
-                        icon: 'more_vert',
+                        icon: ()=> <MoreVert/>,
                         iconProps: { color: 'action' },
                         tooltip: 'More',
                         onClick: (e, data) => this.handleMenuOpen(e, data),
@@ -366,6 +372,12 @@ class CompanyRole extends Component {
                         options={this.getTableOptions()}
                         onRowClick={this.handleRowClick}
                         style={tableStyles.table}
+                        icons={{
+                            FirstPage:() => <FirstPageIcon/> ,
+    LastPage: ()=> <LastPageIcon/>,
+    NextPage: ()=> <ChevronRight/>,
+    PreviousPage: ()=> <ChevronLeft/>,
+                        }}
                     />
                     <Button
                         type="primary"
