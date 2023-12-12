@@ -406,8 +406,8 @@ const CamViewer = props => {
         const { videoWidth, videoHeight } = videoTrackSize;
         // const videoTrack = getVideoTrack(webrtcSessions, content.open_by.id);
 
-        const newX = event.absolutePointer.x / (videoWidth * localRatio.current);
-        const newY = event.absolutePointer.y / (videoHeight * localRatio.current);
+        const newX = event.absolutePointer.x / (videoWidth);
+        const newY = event.absolutePointer.y / (videoHeight);
 
         if (!newX || !newY) return;
         if (toolbar.type !== types.SHAPE_TOOL) return;
