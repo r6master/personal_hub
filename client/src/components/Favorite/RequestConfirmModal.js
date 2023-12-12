@@ -4,7 +4,7 @@ import styles from './Favorite.module.css'
 function RequestConfirmModal({isModalOpen, requestee, onRequest, onClose }) {
 
     const handleRequest = () => {
-        onRequest(requestee.id)
+        onRequest(requestee.userId)
     }
 
     const modalContent =
