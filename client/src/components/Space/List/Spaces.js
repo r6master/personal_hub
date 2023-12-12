@@ -67,7 +67,7 @@ const Spaces = props => {
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [isOpenLLM, setIsOpenLLM] = useState(null);
-    const deUrl = 'https://sdk.alli.ai/latest/popup.html?campaign_token=Dq0hvOVkOYQv6z4A8BJLbQSkf6gd6gL0I2yZdNBjMsGYadSBuG99IFQuBWlljouAjTiQghAPpuQC5XSNXaDKVTudSep%2B9t0uEDgh80ixwO9%2BTBK2mHzUcPiiCKoVcAnSL0zsv1VqvGKWBfbdQOJYIR-H0UnjQdl%2BCYOe7DlwN50%3D';
+    // const deUrl = 'https://sdk.alli.ai/latest/popup.html?campaign_token=Dq0hvOVkOYQv6z4A8BJLbQSkf6gd6gL0I2yZdNBjMsGYadSBuG99IFQuBWlljouAjTiQghAPpuQC5XSNXaDKVTudSep%2B9t0uEDgh80ixwO9%2BTBK2mHzUcPiiCKoVcAnSL0zsv1VqvGKWBfbdQOJYIR-H0UnjQdl%2BCYOe7DlwN50%3D';
 
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
@@ -273,6 +273,12 @@ const Spaces = props => {
             setIsOpenLLM(false);
         }
     };
+
+    const getDigitalExpertInfo = () => {
+        if(!current_user.digital_expert?.is_available) return null;
+
+        
+    }
 
     return (
         <div className="SpacesMainLayout">
