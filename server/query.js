@@ -3813,36 +3813,29 @@ const query = {
         `,
             [user_id, is_company_admin]
         ),
-    get_invite_user_list_by_company: (company_id, email, space_id) => {
-        let strEmail = "";
-        if (email !== "null") {
-            strEmail =
-                " and( lower(split_part(US.email,'@',1)) LIKE lower('%" +
-                email +
-                "%')" +
-                " or lower(US.first_name) LIKE lower('%" +
-                email +
-                "%')" +
-                " or lower(US.last_name) LIKE lower('%" +
-                email +
-                "%'))";
-        }
-        return pool.query(
-            `
-        SELECT
-        US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
+    get_space_users_invitable: (user_id, company_id, space_id, limit, keyword) =>
+        pool.query(`
+        SELECT 
+            US.id, US.email, US.first_name, US.last_name, US.department, US.profile_url
         FROM users AS US
-        WHERE US.company_id = $1` +
-                strEmail +
-                `${
-                    space_id
-                        ? `AND US.id NOT IN (SELECT user_id FROM space_users WHERE space_id = $2 AND time_exit IS NULL AND time_entry IS NOT NULL)`
-                        : ""
-                }` +
-                `ORDER BY LOWER(US.first_name) ASC`,
-            [company_id, space_id]
-        );
-    },
+        WHERE 
+            US.id NOT IN (
+                SELECT user_id FROM space_users
+                WHERE space_id = $3
+            ) AND
+            US.company_id = $2 AND 
+            US.id != $1 AND (
+                LOWER(first_name) like LOWER('%${keyword}%') OR
+                LOWER(last_name) like LOWER('%${keyword}%') OR
+                LOWER(email) like LOWER('%${keyword}%') OR
+                LOWER(department) like LOWER('%${keyword}%')
+            ) OR
+            email = '${keyword}'
+        ORDER BY LOWER(US.first_name) ASC
+        LIMIT $4;
+        `,
+        [user_id, company_id, space_id, limit]
+    ),
     get_invite_user_list_by_email: (email, space_id) =>
         pool.query(
             `

@@ -73,16 +73,8 @@ function UserInviteModal(props) {
     const fetchUsers = async searchOption => {
         if (searchOption.keyword === '') return setSearchedUserList([]);
 
-        // const request = await axios.get(
-        //     `/api/company_user?company_id=${searchOption.company_id}&status=${
-        //         searchOption.status.type
-        //     }&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${
-        //         searchOption.sort_order
-        //     }&page=${0}&limit=${5}&space_id=${spaceID}`,
-        //     await checkTokenExpire(),
-        // );
         const request = await axios.get(
-            `/api/assign_user_company_users?company_id=${currentUser.company_id}&email=${searchOption.keyword}&space_id=${spaceID}`,
+            `/api/space_invitable_users?space_id=${spaceID}&keyword=${searchOption.keyword}`,
             await checkTokenExpire(),
         );
 
