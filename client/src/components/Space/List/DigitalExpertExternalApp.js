@@ -6,7 +6,7 @@ const compareProps = (prev, next) => {
         && prev.isDisplay === next.isDisplay)
 } 
 
-const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
+const DigitalExpertExternalApp = ({ src, isDisplay, setIsOpenLLM }) => {
     console.log('ExternalLink src', src);
     return (
         <div style={{ 
@@ -28,4 +28,4 @@ const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
     );
 };
 
-export default React.memo(ExternalLink,compareProps);
+export default React.memo(DigitalExpertExternalApp,compareProps);

@@ -1,6 +1,7 @@
 const {
     getAccessiblePrivacyLevel,
     getAccessibleFeature,
+    getDigitalExpertInfo
 } = require("./authorization");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -143,8 +144,12 @@ const getUserInformation = async (email, moduleID) => {
         );
 
         let featureList = null;
+        let digitalExpert = null;
+        
         if (moduleID) {
             featureList = await getAccessibleFeature(moduleID, user.rows[0].id);
+
+            digitalExpert = await getDigitalExpertInfo(user.rows[0].company_id, featureList);
         }
 
         if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
@@ -170,6 +175,7 @@ const getUserInformation = async (email, moduleID) => {
             space_privacy_levels,
             content_privacy_levels,
             feature_list: featureList,
+            digital_expert: digitalExpert
         };
     } catch (error) {
         logger.error(error.message);

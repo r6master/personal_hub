@@ -9,8 +9,6 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import { decrypt } from '../../../../utils/cipher';
 import axios from 'axios';
 
-const url = 'https://backend.alli.ai/webapi/generative_answer';
-
 const Chat = props => {
     const { spaceChat, onChatClose, onSetChatData } = props;
     const [chatText, setChatText] = React.useState('');
@@ -54,13 +52,13 @@ const Chat = props => {
                 });
                 setChatText('');
                 setIsAnswering(true);
-                //DE api key 요청
-                const keyRequest = await axios.get('/api/digital_expert_key', await checkTokenExpire());
-                const { is_success, result } = keyRequest.data;
+                //DE api key & address 요청
+                const deRequest = await axios.get('/api/digital_expert_info', await checkTokenExpire());
+                const { is_success, result } = deRequest.data;
 
                 if (is_success) {
                     //api key 복호화
-                    const key = decrypt(result.key);
+                    const key = decrypt(result.api_key);
                     
                     //api key로 digital expert에게 요청
                     //헤더 구성
@@ -75,7 +73,7 @@ const Chat = props => {
                         query,
                     };
 
-                    const response = await axios.post(url, data, { headers });
+                    const response = await axios.post(result.api_address, data, { headers });
 
                     console.log(`received digital expert response`);
 
