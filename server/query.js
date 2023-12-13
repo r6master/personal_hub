@@ -5429,6 +5429,17 @@ const query = {
             [url]
         );
     },
+
+    get_digital_expert_info: (company_id) => {
+        return pool.query(
+        `
+            SELECT app_address, api_address, api_key
+            FROM digital_expert
+            WHERE company_id = $1;
+        `,
+            [company_id]
+        );
+    },
 };
 
 module.exports = query;

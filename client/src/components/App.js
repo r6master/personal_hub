@@ -8,7 +8,6 @@ import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import {
     fetchCurrentUserData,
-    fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
     setUreadNotifiactions
@@ -51,9 +50,9 @@ const App = () => {
     const [landingPath, setLandingPath] = React.useState('');
     const [isWarningOpen, setIsWarningOpen] = React.useState(false);
     const current_user = useSelector(state => state.current_user);
-    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
-    const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
-    const subMenus = useSelector(state => state.current_user.data.menu?.sub_menus);
+    const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
+    const sideMenus = useSelector(state => state.current_user.data?.menu?.side_menus);
+    const subMenus = useSelector(state => state.current_user.data?.menu?.sub_menus);
 
     const unsubscribeNoti = React.useRef(null);
 
