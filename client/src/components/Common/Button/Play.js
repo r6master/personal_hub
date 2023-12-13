@@ -1,11 +1,8 @@
 import * as React from 'react';
 import Pause from '../Icon/Pause';
-import Resume from '../Icon/Resume';
 import { IconButton } from '@mui/material';
 import { PlayButtonStyle } from '../Style/CommonComponentStyle';
 import VideoPlay from '../Icon/VideoPlay';
-// import Microphone from '../Icon/Microphone';
-// import * as ColorTypes from '../Style/ColorType';
 
 const Play = props => {
     const { onClick, isPlay, backgroundColor, iconColor } = props;

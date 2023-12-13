@@ -748,7 +748,7 @@ const PDFViewer = props => {
             });
             //to prevent ipad white screen
             canvas.enableRetinaScaling = false;
-            console.log(canvas)
+
             await fabric.Image.fromURL(
                 url,
                 function (image, isError) {

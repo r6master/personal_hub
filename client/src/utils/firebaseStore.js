@@ -6,10 +6,7 @@ import {
     getDoc,
     query,
     where,
-    addDoc,
-    deleteDoc,
     updateDoc,
-    deleteField,
     getDocs,
     onSnapshot
 } from 'firebase/firestore';

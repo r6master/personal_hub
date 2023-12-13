@@ -155,8 +155,8 @@ export const subscribeHubSocket = (
                 const target_window = transaction.data.target_window;
                 if(controller === currentUser){
                     notifyActivateContent(target_window ? target_window : 0, content.info.id);
+                    dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
                 }
-                dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
             }
 
             if (transaction.event === types.CONTENTS_OPEN) {

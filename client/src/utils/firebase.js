@@ -1,8 +1,8 @@
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
-import { getDatabase, ref, set, child, get, onValue } from "firebase/database";
-import { getFirestore, collection, addDoc } from "firebase/firestore";
+import { getDatabase } from "firebase/database";
+import { getFirestore } from "firebase/firestore";
 
 let firebaseConfig;
 if (process.env.NODE_ENV === 'production') {

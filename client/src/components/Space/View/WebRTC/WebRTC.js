@@ -67,7 +67,8 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //5분
+    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -174,6 +175,9 @@ const WebRTC = props => {
                             'streaming has not been available for 5mins, leave agora channel',
                         );
                         handleLeave();
+
+                        // stream content가 없다면 메시지를 띄우지 않는다
+                        if(!localTracks.current.video_track)return
                         alert(`There is not enough people to stream, streaming content is closed`);
                         localTracks.current.video_track = null;
                     }
@@ -439,6 +443,9 @@ const WebRTC = props => {
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
         console.log(`camera state changed ${changedDevice.state}`);
+        const devicesList = await getDevicesList('camera');
+        dispatch(updateSpaceLocalDevice({ deviceType: 'camera', data: devicesList.camList }));
+
         //화면보호기 들어갔을때 처리
         if (changedDevice.state === 'INACTIVE') {
             // handleExit();

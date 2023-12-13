@@ -1,7 +1,6 @@
 import * as React from 'react';
 import Pagination from './Pagination';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
-import { id } from 'date-fns/locale';
 
 const TableLayout = props => {
     const {

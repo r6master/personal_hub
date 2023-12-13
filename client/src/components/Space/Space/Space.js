@@ -617,7 +617,7 @@ const Space = props => {
                                 currentUserID={currentUser.id}
                                 isPlaySound={isPlaySound}
                                 isSendAudio={isSendAudio}
-                                handleExit={handleMoveToLobby}
+                                // handleExit={handleMoveToLobby}
                                 screenShareTrack={screenShareTrack}
                             />
                         )}
