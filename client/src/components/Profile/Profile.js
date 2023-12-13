@@ -327,11 +327,6 @@ const Profile = props => {
                             <span className="ButtonText1">Save</span>
                         </Button>
                     </div>
-                    <div className="ProfileDeleteContainer">
-                        <div className="LogOutBtn ButtonText3" onClick={handleLogout}>
-                            Log out
-                        </div>
-                    </div>
                 </div>
             </div>
             <OptionDropDown
