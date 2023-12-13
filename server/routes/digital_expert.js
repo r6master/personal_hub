@@ -1,5 +1,5 @@
 const { AUTHENTICATE } = require('../services/authentication');
-const apiFilter = require('../utils/api_filter');
+const query = require("../query");
 const path = require('path');
 const audio = require('../utils/audio_process');
 const form = require('../utils/formData');
@@ -9,33 +9,33 @@ const { exceptions } = require('winston');
 const logger = require('../utils/logger')('digital_expert.js');
 
 const MAX_FILE_SIZE = 1024 * 1024 * 10; //10mb
-const MIN_QUERY_LENGTH = 5;
+const MIN_QUERY_LENGTH = 2;
 
-async function requestDigitalExpert(userInfo, query) {
+async function requestDigitalExpert(userInfo, question) {
     try {
-        if (!query || query.length < MIN_QUERY_LENGTH) {
+        if (!question || question.length < MIN_QUERY_LENGTH) {
             throw new Error('Not enough text message');
         }
 
         const { id, email, company_id } = userInfo;
 
         const digitalExpertResult = await query.get_digital_expert_info(company_id);
-        const url = digitalExpertResult.rows[0].url;
-        const API_KEY = decodeAES(digitalExpertResult.rows[0].key);
+        const url = digitalExpertResult.rows[0].api_address;
+        const api_key = digitalExpertResult.rows[0].api_key;
         
         //헤더 구성
         const headers = {
             'Content-Type': 'application/json',
-            'API-KEY': API_KEY,
+            'API-KEY': api_key,
             'OWN-USER-ID': id,
             'USER-EMAIL': email
         };
 
         const data = {
-            query,
+            query: question,
         };
 
-        logger.info(`digital expert requested: ${query}`);
+        logger.info(`digital expert requested: ${question}`);
 
         //digital expert 요청
         const response = await axios.post(url, data, { headers });
