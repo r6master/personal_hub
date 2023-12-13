@@ -22,7 +22,6 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { is } from 'date-fns/locale';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',

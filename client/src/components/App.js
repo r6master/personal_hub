@@ -8,7 +8,6 @@ import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import {
     fetchCurrentUserData,
-    fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
     setUreadNotifiactions
@@ -18,7 +17,7 @@ import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
 
 // 컴포넌트 import
-const ErrorBoundary = import('./ErrorBoundary');
+// const ErrorBoundary = import('./ErrorBoundary');
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));

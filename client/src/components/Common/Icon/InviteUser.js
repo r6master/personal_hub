@@ -1,15 +1,15 @@
 import React from 'react';
 
 function InviteUser(props) {
-    const { color, size } = props;
+    const {  size } = props;
 
     //default data
-    let iconColor = '#3E7BFA';
+    // let iconColor = '#3E7BFA';
     let iconSize = 48;
 
-    if (color) {
-        iconColor = color;
-    }
+    // if (color) {
+    //     iconColor = color;
+    // }
 
     if (size) {
         iconSize = size;

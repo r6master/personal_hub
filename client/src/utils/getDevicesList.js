@@ -1,7 +1,7 @@
 // parameter가 "all"이면 cam과 mic정보를 둘 다 
 // "cam"이면 camList만, "mic"면 micList만 반환한다.
 export const getDevicesList = async (deviceType = 'all') => {
-    let deviceList;
+
     const camDeviceList = [];
     const micDeviceList = [];
 

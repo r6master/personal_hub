@@ -443,6 +443,9 @@ const WebRTC = props => {
     };
     AgoraRTC.onCameraChanged = async changedDevice => {
         console.log(`camera state changed ${changedDevice.state}`);
+        const devicesList = await getDevicesList('camera');
+        dispatch(updateSpaceLocalDevice({ deviceType: 'camera', data: devicesList.camList }));
+
         //화면보호기 들어갔을때 처리
         if (changedDevice.state === 'INACTIVE') {
             // handleExit();
