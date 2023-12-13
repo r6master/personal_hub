@@ -33,8 +33,8 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
 
     const [userList, setUserList] = React.useState(null);
     const [pageParam, setPageParam] = React.useState(initParam.pageParam);
-    const [isModalOpen, setIsModalOpen] = React.useState(false)
-    const [requestee, setRequestee] = React.useState()
+    const [isModalOpen, setIsModalOpen] = React.useState(false);
+    const [requestee, setRequestee] = React.useState();
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -55,7 +55,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
     }, [privacyLevel]);
 
     React.useEffect(() => {
-        //새로운 키워드가 입력됐을때 & 즐겨찾기 목록이 갱신됐을 때 즐겨찾기 목록을 새로 불러온다 
+        //새로운 키워드가 입력됐을때 & 즐겨찾기 목록이 갱신됐을 때 즐겨찾기 목록을 새로 불러온다
         if (isReloadList) {
             fetchFavoriteUsers();
             onReload(false);
@@ -72,7 +72,6 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
             });
         }
     }, [availability]);
-
 
     const fetchFavoriteUsers = async (
         searchOption = initParam.searchParam,
@@ -110,15 +109,19 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
         setPageParam(result);
     };
 
-    const handleRequestModalOpen = (user) => {
-        setIsModalOpen(true)
-        setRequestee({userName:`${user.first_name} ${user.last_name}`, email:user.email, userId:user.id})
-    }
+    const handleRequestModalOpen = user => {
+        setIsModalOpen(true);
+        setRequestee({
+            userName: `${user.first_name} ${user.last_name}`,
+            email: user.email,
+            userId: user.id,
+        });
+    };
 
     const handleRequestModalClose = () => {
-        setIsModalOpen(false)
-        setRequestee(null)
-    }
+        setIsModalOpen(false);
+        setRequestee(null);
+    };
 
     const handleRequestCall = async invitingUserId => {
         const request = await axios.post(
@@ -215,7 +218,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
                 return (
                     <div
                         className={styles.InviteCallButton}
-                        onClick={()=>handleRequestModalOpen(user)}
+                        onClick={() => handleRequestModalOpen(user)}
                     >
                         <VideoCall />
                     </div>
@@ -241,26 +244,24 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
         <>
             <TableLayout
                 columns={TABLE_COLUMNS}
-                // selectedRow={selectedUser}
-                // onRowClick={handleRowClick}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}
                 dataSet={userList}
                 renderContent={renderFavoriteTableContent}
             />
 
-<Notification
+            <Notification
                 visible={notification.open}
                 type={notification.type}
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
-        <RequestConfirmModal
-            isModalOpen={isModalOpen}
-            requestee={requestee}
-            onRequest={handleRequestCall}
-            onClose={handleRequestModalClose}
-        />
+            <RequestConfirmModal
+                isModalOpen={isModalOpen}
+                requestee={requestee}
+                onRequest={handleRequestCall}
+                onClose={handleRequestModalClose}
+            />
         </>
     );
 }

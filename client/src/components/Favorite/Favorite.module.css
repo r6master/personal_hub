@@ -27,6 +27,7 @@
 
 .InviteCallButton{
     width: 32px;
+    height: 32px;
     display: flex;
     cursor: pointer;
 }
