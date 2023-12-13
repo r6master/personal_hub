@@ -12,7 +12,7 @@ import {
     nofityCloseSpace,
     notifyActivateContent,
 } from '../socket';
-import Chat from '../View/Chat/Chat';
+import Chat from '../Report/Chat/Chat';
 import Notes from '../View/Note';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import WebRTC from '../View/WebRTC/WebRTC';

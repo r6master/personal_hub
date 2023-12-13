@@ -5,7 +5,6 @@ import '../../Style/Space.css';
 import SendButton from '../../../Common/Button/Send';
 import ChatBox from './ChatBox';
 import CrossButton from '../../../Common/Button/Cross';
-import { checkTokenExpire } from '../../../../utils/auth';
 import { decrypt } from '../../../../utils/cipher';
 import axios from 'axios';
 
@@ -17,6 +16,11 @@ const Chat = props => {
     const scrollRef = React.useRef();
     const dePrefix = '@zinnia';
     const zinniaAnsweringMessage = 'zinnia is creating answers...'
+    const zinniaInfo = {
+        first_name: 'Zinnia',
+        last_name: 'Expert',
+        profile_url: 'zinnia',
+    };
 
     React.useEffect(() => {
         scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -31,15 +35,14 @@ const Chat = props => {
             //parse chatText and send to server if there is "@zinnia" prefix
             if (chatText === '' || chatText === null) return;
 
-            if (chatText.startsWith(dePrefix)) {
-                const query = chatText.replace(dePrefix, 'To Zinnia. ');
+            if (current_user.digital_expert.is_available && chatText.startsWith(dePrefix)) {
+                const query = chatText.replace(dePrefix, '(to digital expert)');
                 console.log(`request query to digital expert: ${query}`);
 
                 let time = Date.now();
                 //임시 메시지 출력
                 let deMessage ;
-  
-                
+
                 onSetChatData({
                     message: query,
                     time,
@@ -50,59 +53,72 @@ const Chat = props => {
                         id: current_user.id
                     },
                 });
+
+                deMessage = 'Let me prepare the answer for you...';
+                time = Date.now();
+
+                onSetChatData({
+                    message: deMessage,
+                    time,
+                    sender: zinniaInfo,
+                });
+  
                 setChatText('');
                 setIsAnswering(true);
-                //DE api key & address 요청
-                const deRequest = await axios.get('/api/digital_expert_info', await checkTokenExpire());
-                const { is_success, result } = deRequest.data;
 
-                if (is_success) {
-                    //api key 복호화
-                    const key = decrypt(result.api_key);
-                    
-                    //api key로 digital expert에게 요청
-                    //헤더 구성
-                    const headers = {
-                        'Content-Type': 'application/json',
-                        'API-KEY': key,
-                        'OWN-USER-ID': current_user.id,
-                        // 'USER-EMAIL': current_user.email
-                    };
+                //api key 복호화
+                const api_key = decrypt(current_user.digital_expert.api_key);
+                
+                //api key로 digital expert에게 요청
+                //헤더 구성
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'API-KEY': api_key,
+                    'OWN-USER-ID': current_user.id,
+                    // 'USER-EMAIL': current_user.email
+                };
 
-                    const data = {
-                        query,
-                    };
+                const data = {
+                    query,
+                };
 
-                    const response = await axios.post(result.api_address, data, { headers });
+                const response = await axios.post(current_user.digital_expert.api_address, data, { headers });
 
-                    console.log(`received digital expert response`);
+                console.log(`received digital expert response`);
+                const answer = JSON.parse(response.data.answer);
+                // make a logic to create a text from answer={blocks:[], entityMap:[]} and if there is entityMap corresponding to block then add hyper link
 
-                    deMessage = JSON.parse(response.data.answer).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
-                    time = Date.now();
-                    onSetChatData({
-                        message: deMessage,
-                        time,
-                        sender: {
-                            first_name: 'Zinnia',
-                            last_name: 'Expert',
-                            profile_url: 'zinnia',
-                        },
-                    });
-                    setIsAnswering(false);
+                const textAnswers = answer.blocks.map((block, index) => {
+                    if(block.text.length > 0) {
+                        return block.text;
+                    } else {
+                        return null;
+                    }
+                });
+
+                let links = [];
+                Object.keys(answer.entityMap).forEach((key) => {
+                    if (answer.entityMap[key].type === 'LINK' && answer.entityMap[key].data?.url?.length > 0) {
+                        links.push(answer.entityMap[key].data.url);
+                    }
+                });
+
+                
+                if(textAnswers.length === 0) {
+                    deMessage = 'Sorry, I could not find the answer for your question';
                 } else {
-                    deMessage = 'failed to retrieve api key, please ask administrator';
-                    time = Date.now();
-                    onSetChatData({
-                        message: deMessage,
-                        time,
-                        sender: {
-                            first_name: 'Zinnia',
-                            last_name: 'Expert',
-                            profile_url: 'zinnia',
-                        },
-                    });
-                    setIsAnswering(false);
+                    deMessage = textAnswers.filter(item => item !== null).join("\n");
                 }
+
+                // deMessage = JSON.parse(response.data.answer).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
+                time = Date.now();
+                onSetChatData({
+                    message: deMessage,
+                    links,
+                    time,
+                    sender: zinniaInfo,
+                });
+                setIsAnswering(false);
             } else {
                 //다른 사람에게 보내기
                 const time = Date.now();
@@ -139,10 +155,10 @@ const Chat = props => {
                 <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
             </div>
             <div className="SpaceChatContainer" ref={scrollRef}>
-                    {spaceChat?.messages.map(element => {
+                    {spaceChat?.messages.map((element, index) => {
                         return (
-                            <div key={`${current_user.id} ${element.time}`} className={element.sender.id === current_user.id ? 'MyMessage' : null}>
-                                <ChatBox messageInfo={element} />
+                            <div key={`${current_user.id} ${index}`} className={element.sender.id === current_user.id ? 'MyMessage' : null}>
+                                <ChatBox key={`${current_user.id} ${index}`} messageInfo={element} />
                             </div>
                         );
                     })}

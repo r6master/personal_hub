@@ -1,10 +1,10 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '3.6.11';
+const version = '3.8.0';
 const note = `
-As of 11022023
+As of 12132023
 
 Enhancements / Features
--그룹 버그 픽스
+-digital expert 추가
 `
 export const getVersion = () => {
     return version;
