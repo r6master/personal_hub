@@ -1,5 +1,11 @@
 import React from 'react';
 
+// 렌더링 최적화
+const compareProps = (prev, next) => {
+    return(prev.src === next.src 
+        && prev.isDisplay === next.isDisplay)
+} 
+
 const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
     console.log('ExternalLink src', src);
     return (
@@ -22,4 +28,4 @@ const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
     );
 };
 
-export default ExternalLink;
+export default React.memo(ExternalLink,compareProps);
