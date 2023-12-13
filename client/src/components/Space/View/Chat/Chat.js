@@ -58,7 +58,7 @@ const Chat = props => {
 
                 if (is_success) {
                     //api key 복호화
-                    const key = decrypt(result.key);
+                    const key = decrypt(result.api_key);
                     
                     //api key로 digital expert에게 요청
                     //헤더 구성
@@ -73,7 +73,7 @@ const Chat = props => {
                         query,
                     };
 
-                    const response = await axios.post(result.url, data, { headers });
+                    const response = await axios.post(result.api_address, data, { headers });
 
                     console.log(`received digital expert response`);
 

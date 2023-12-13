@@ -1,6 +1,7 @@
 const {
     getAccessiblePrivacyLevel,
     getAccessibleFeature,
+    getDigitalExpertInfo
 } = require("./authorization");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -143,22 +144,12 @@ const getUserInformation = async (email, moduleID) => {
         );
 
         let featureList = null;
+        let digitalExpert = null;
+        
         if (moduleID) {
             featureList = await getAccessibleFeature(moduleID, user.rows[0].id);
-        }
 
-        let digital_expert = { is_available: false };
-        //DE 권한 체크
-        if(featureList.map(feature=>feature.type === 'DIGITAL_EXPERT').length >0) {
-            const digitalExpertResult = await query.get_digital_expert_info(user.rows[0].company_id);
-
-            if(digitalExpertResult.rowCount > 0) {
-                digital_expert = {
-                    is_available: true,
-                    address: digitalExpertResult.rows[0].address,
-                    key: encodeAES(digitalExpertResult.rows[0].key),
-                }
-            }
+            digitalExpert = await getDigitalExpertInfo(user.rows[0].company_id, featureList);
         }
 
         if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
@@ -184,6 +175,7 @@ const getUserInformation = async (email, moduleID) => {
             space_privacy_levels,
             content_privacy_levels,
             feature_list: featureList,
+            digital_expert: digitalExpert
         };
     } catch (error) {
         logger.error(error.message);

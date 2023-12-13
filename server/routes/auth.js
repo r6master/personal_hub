@@ -3,6 +3,7 @@ const {
     checkModuleAccessibility,
     getAccessibleFeature,
     getAccessiblePrivacyLevel,
+    getDigitalExpertInfo,
 } = require("../services/authorization");
 const {
     hashPassword,
@@ -140,18 +141,21 @@ module.exports = (app) => {
                 content_privacy_levels,
             } = await getAccessiblePrivacyLevel(company_id, id, isAdmin);
 
-            //TOKEN ISSUING STAGE
+            //3. digital expert
+            const digitalExpert = await getDigitalExpertInfo(company_id, featureList);
+
+            //4. TOKEN ISSUING STAGE
             const { token, refreshToken } = await createTokenSet(
                 id,
                 email,
                 moduleID
             );
 
-            // LOGGING STAGE
-            //0. register refresh token
+            //5. LOGGING STAGE
+            // register refresh token
             await query.set_device_token(id, moduleID, device_id ? device_id : id, 'refresh', refreshToken);
 
-            //2. Save log info to db
+            // Save log info to db
             await query.create_user_log({
                 user_id: id,
                 feature_id: moduleID,
@@ -172,6 +176,7 @@ module.exports = (app) => {
                 assigned_groups,
                 space_privacy_levels,
                 content_privacy_levels,
+                digital_expert: digitalExpert,
                 message: "",
             });
         } catch (error) {

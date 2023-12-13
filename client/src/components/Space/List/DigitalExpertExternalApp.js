@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
+const DigitalExpertExternalApp = ({ src, isDisplay, setIsOpenLLM }) => {
     console.log('ExternalLink src', src);
     return (
         <div style={{ 
@@ -22,4 +22,4 @@ const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
     );
 };
 
-export default ExternalLink;
+export default DigitalExpertExternalApp;

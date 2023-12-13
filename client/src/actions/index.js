@@ -117,6 +117,11 @@ export const resetResourceData = () => ({
     type: types.RESET_RESOURCE_DATA,
 });
 
+export const setCurrentUserDigitalExport = value => ({
+    type: types.SET_CURRENT_USER_DIGITAL_EXPERT,
+    payload: value,
+});
+
 export const fetchCurrentUserData = () => async dispatch => {
     dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
     const request = await axios.get('/api/current_user', await checkTokenExpire());

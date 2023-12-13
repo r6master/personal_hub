@@ -58,15 +58,17 @@ module.exports = (app) => {
             const digitalExpertResult = await query.get_digital_expert_info(company_id);
             if(digitalExpertResult.rows.length === 0) throw exceptions('Digital Expert is not available');
 
-            const url = digitalExpertResult.rows[0].url;
-            const API_KEY = encodeAES(digitalExpertResult.rows[0].key);
+            const api_address = digitalExpertResult.rows[0].api_address;
+            const api_key = encodeAES(digitalExpertResult.rows[0].api_key);
+            const app_address = encodeAES(digitalExpertResult.rows[0].app_address);
 
             //암호화된 api key 전송
             res.status(200).send({
                 is_success: true,
                 result : {
-                    address: url,
-                    key: API_KEY
+                    app_address,
+                    api_address,
+                    api_key
                 },
                 message: null,
             });
@@ -78,7 +80,6 @@ module.exports = (app) => {
             });
         }
     });
-
 
     app.get('/api/digital_expert_key', AUTHENTICATE, async (req, res) => {
         try {
