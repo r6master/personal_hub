@@ -34,7 +34,6 @@ import {
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
     setAgoraConnectionStatus,
-    updateSpaceUserMute,
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -63,7 +62,7 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isSendAudio, setIsSendAudio] = React.useState(true);
+    const [isMute, setIsMute] = React.useState(false);
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [screenShareTrack, setScreenShareTrack] = React.useState(null);
@@ -107,14 +106,13 @@ const Space = props => {
         } else setIsSplitView(false);
     }, [windowInfo?.ratio]);
 
-    React.useEffect(() => {
-        if (Object.keys(space.attendees).length === 0) return;
-        //사용자 mute 처리
-
-        const isMute = space.attendees_status[currentUser.id]?.mute;
-        console.log('host requested to mute: ' + isMute);
-        setIsSendAudio(!isMute);
-    }, [space.attendees_status[currentUser.id]?.mute]);
+    // React.useEffect(() => {
+    //     if (Object.keys(space.attendees).length === 0) return;
+    //     //사용자 mute 처리
+    //     const currentMuteStatus = space.attendees_status[currentUser.id]?.mute;
+    //     console.log('host requested to mute: ' + currentMuteStatus);
+    //     setIsMute(!currentMuteStatus);
+    // }, [space.attendees_status[currentUser.id]?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -562,10 +560,14 @@ const Space = props => {
         }
     };
 
-    const setMuteState = (isMute) => {
-        //내 세션정보 가져오기
-        dispatch(updateSpaceUserMute(currentUser.id, isMute));
-        setIsSendAudio(isMute);
+    const setMuteState = (muteMic) => {
+        //webrtc를 위한 mute 설정
+        setIsMute(muteMic);
+    }
+
+    const setPlaySoundState = (playSound) => {
+        //webrtc를 위한 play 설정
+        setIsPlaySound(playSound);
     }
 
     return (
@@ -573,7 +575,7 @@ const Space = props => {
             {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
-                        onClickSpeakerButton={setIsPlaySound}
+                        onClickSpeakerButton={setPlaySoundState}
                         onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
@@ -581,7 +583,6 @@ const Space = props => {
                         onTakeControl={handleTakeControlClick}
                         setNotificationStatus={setNotificationStatus}
                         setScreenShareTrack={setScreenShareTrack}
-                        isPlaySound={isPlaySound}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
@@ -636,7 +637,7 @@ const Space = props => {
                             <WebRTC
                                 currentUserID={currentUser.id}
                                 isPlaySound={isPlaySound}
-                                isSendAudio={isSendAudio}
+                                isMute={isMute}
                                 screenShareTrack={screenShareTrack}
                                 isAccountRedundancy={isAccountRedundancy}
                             />
