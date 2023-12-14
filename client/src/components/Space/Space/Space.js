@@ -226,6 +226,7 @@ const Space = props => {
                 );
             }
         } else {
+            alert('This space does not exist')
             setNotificationStatus({
                 open: true,
                 success: true,
