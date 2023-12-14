@@ -8,7 +8,6 @@ import Leave from '../../Common/Button/Leave';
 import {
     setVideoSource,
     setSpaceSelectedDeviceID,
-    updateSpaceUserMute,
     updateSpaceLocalDevice,
 } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';

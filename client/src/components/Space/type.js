@@ -131,6 +131,7 @@ export const PLAY = 'play';
 export const ACK_PLAY = 'ack_play';
 
 export const CONNECT_SOCKET = 'connect_socket';
+export const ACCOUNT_REDUNDANCY = 'account_redundancy';
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';

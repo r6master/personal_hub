@@ -3882,6 +3882,24 @@ const query = {
             RETURNING id`,
             [title, privacy_level, description, company_id, thumbnail_url]
         ),
+        
+    check_user_redundancy_space: (space_id, user_id) => {
+        return pool.query(
+            `
+            SELECT
+                CASE WHEN user_id IS NOT NULL THEN true ELSE false END AS is_redundancy
+            FROM space_users
+            WHERE space_id = $1
+                AND user_id = $2
+                AND (time_exit IS NULL AND time_disconnect IS NULL)
+                AND (time_entry > COALESCE(time_exit, make_date(1999,1,1)) AND time_entry > COALESCE(time_disconnect, make_date(1999,1,1)))
+            ORDER BY time_entry DESC
+            LIMIT 1;
+            `,             
+            [space_id, user_id]
+        );
+    },
+
     insert_user_space: (
         space_id,
         user_id,

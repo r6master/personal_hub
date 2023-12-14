@@ -7,6 +7,7 @@ import '../Style/Space.css';
 
 import {
     subscribeHubSocket,
+    unsubscribeHubSocket,
     nofityTakeControl,
     nofityExitSpace,
     nofityCloseSpace,
@@ -58,6 +59,7 @@ const Space = props => {
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
+    const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
@@ -266,8 +268,27 @@ const Space = props => {
         }
     };
 
-    const handleOpenCloseSpaceMessage = () => {
-        setIsEndSpace(true);
+    const handleOpenCloseSpaceMessage = (type) => {
+        if(type === types.ACCOUNT_REDUNDANCY) {
+            setIsAccountRedundancy(true);
+            //소켓 종료
+            unsubscribeHubSocket();
+
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: '',
+                text: 'Redundant account accessed the space, you will be moved to the lobby.',
+                progress: 0,
+            });
+
+            //로비로 이동
+            setTimeout(() => {
+                handleMoveToLobby();
+            }, 1000);
+        } else {
+            setIsEndSpace(true);
+        }
     };
 
     const handleTakeControlClick = async () => {
@@ -561,7 +582,6 @@ const Space = props => {
                         setNotificationStatus={setNotificationStatus}
                         setScreenShareTrack={setScreenShareTrack}
                         isPlaySound={isPlaySound}
-                        // isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
@@ -617,8 +637,8 @@ const Space = props => {
                                 currentUserID={currentUser.id}
                                 isPlaySound={isPlaySound}
                                 isSendAudio={isSendAudio}
-                                // handleExit={handleMoveToLobby}
                                 screenShareTrack={screenShareTrack}
+                                isAccountRedundancy={isAccountRedundancy}
                             />
                         )}
                         {renderRightSideToolList()}

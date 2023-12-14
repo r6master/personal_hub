@@ -10,9 +10,7 @@ const commonTypes = require("../common_types");
 const notification = require("../utils/notification");
 const color = require("../utils/string_color");
 const agora = require("../utils/agora");
-const {
-    exportBroadcastIncludeRequester,
-} = require("../gateway/socket/socket_gateway");
+const { broadcastSocketIncludeSender, sendSocketToRedundantUser } = require("../gateway/socket/socket_gateway");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -290,6 +288,11 @@ module.exports = (app) => {
             const { space_id } = req.body;
 
             logger.info("socket space join");
+            const redundancyResult = await query.check_user_redundancy_space(space_id, id);
+            if(redundancyResult.rowCount === 1 && redundancyResult.rows[0].is_redundancy) {
+                //중복유저 존재 핸들링
+                sendSocketToRedundantUser(space_id, id);
+            }
 
             // 1. log user entry
             await query.insert_user_space(
@@ -727,7 +730,7 @@ module.exports = (app) => {
 
             await query.quit_space(space_id);
 
-            exportBroadcastIncludeRequester(
+            broadcastSocketIncludeSender(
                 space_id,
                 id,
                 commonTypes.SPACE_CLOSE,

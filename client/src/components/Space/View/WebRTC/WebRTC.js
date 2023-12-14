@@ -27,7 +27,7 @@ import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
-    const { currentUserID, isSendAudio, isPlaySound, handleExit, screenShareTrack } = props;
+    const { currentUserID, isSendAudio, isPlaySound, screenShareTrack, isAccountRedundancy } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
@@ -122,12 +122,17 @@ const WebRTC = props => {
         if(Object.keys(webRtcSessions)?.length === 0) return;
         webRtcSessionsRef.current = webRtcSessions;
 
-        //기본적으로 mute 상태로 업데이트
-        // setDefaultMute(webRtcSessions);
-                        
-        // updateMuteState(user.uid, false);
-
+        // 기본적으로 mute 상태로 업데이트
+        setDefaultMute(webRtcSessions);
     }, [webRtcSessions]);
+
+    React.useEffect(() => {
+        if(isAccountRedundancy) {
+            //중복 계정 접속 감지
+            console.log('account redundancy detected, disconnect webrtc channel');
+            handleLeave();
+        }
+    }, [isAccountRedundancy]);
 
     // React.useEffect(() => {
     //     console.log(attendeeStatus);
@@ -741,7 +746,7 @@ const WebRTC = props => {
     };
 
     const toggleMuteAudio = isMute => {
-        if (!localTracks.current.audio_track) return;
+        if (!localTracks.current.audio_track || !isAgoraConnected) return;
 
         localTracks.current.audio_track.setEnabled(isMute);
     };
@@ -817,10 +822,6 @@ const WebRTC = props => {
                         videoTrack: localTracks.current.video_track,
                     }),
                 );
-
-                setInterval(() => {
-                    console.log(agoraEngine.current.getRemoteVideoStats());
-                }, 3100);
             } else {
                 if (localTracks.current.video_track) {
                     await handleVideoTrackStop();

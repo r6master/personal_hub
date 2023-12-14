@@ -18,6 +18,7 @@
  const SPACE_EXITTED = 'space_exitted';
  const USER_SPACE_EXIT = 'user_space_exit';
 
+ const ACCOUNT_REDUNDANCY = 'account_redundancy';
  const SPACE_CLOSE = 'space_close';
  const SPACE_CLOSED = 'space_closed';
  const USER_SPACE_CLOSE = 'user_space_close';
@@ -92,6 +93,7 @@ const WINDOW_SWAP = 'window_swap';
      AGORA_UID,
      AGORA_JOIN,
      AGORA_JOINED,
+     ACCOUNT_REDUNDANCY,
      SPACE_JOIN,
      SPACE_JOINED,
      USER_SPACE_JOIN,

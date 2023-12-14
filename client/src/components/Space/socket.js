@@ -32,15 +32,12 @@ import {
     setStreamingAvailibility
 } from '../../actions';
 import * as types from './type';
-import { throttle,debounce } from 'lodash';
+import { throttle } from 'lodash';
 
 let socket = null;
 let sender_id = '';
 let space_id = '';
 let is_rest_mode = false;
-
-let lastPointerSentTime = 0;
-let lastNavigationSentTime = 0;
 
 export const subscribeHubSocket = (
     spaceID,
@@ -122,10 +119,15 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availability : ${transaction.data.is_streaming_available}`);
-                handleOpenCloseSpaceMessage();
+                console.log(`space closed, streaming availability : ${transaction.data.is_streaming_available}`);
+                handleOpenCloseSpaceMessage(transaction.event);
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
+            }
+
+            if (transaction.event === types.SPACE_CLOSE || transaction.event === types.ACCOUNT_REDUNDANCY) {
+                console.log(`redundant account joined automatically exsting from space`);
+                handleOpenCloseSpaceMessage(transaction.event);
             }
 
             if (transaction.event === types.CONTROL_TAKE) {
@@ -432,24 +434,12 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
 };
 
 export const notifyPointer = throttle((data)=> {
-        socketSender(true, types.POINTER, { ...data });
+    socketSender(true, types.POINTER, { ...data });
 },types.SOCKET_PREVENT_INTERVAL)
-
 
 export const notifyUpdateNavigation = throttle((data)=> {
-    console.log('throttled')
     socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-
 },types.SOCKET_PREVENT_INTERVAL)
-
-// export const notifyUpdateNavigation = data => {
-//     const currentTime = Date.now();
-
-//     if (currentTime - lastNavigationSentTime > types.SOCKET_PREVENT_INTERVAL) {
-//         socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-//         lastNavigationSentTime = Date.now();
-//     }
-// };
 
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });
