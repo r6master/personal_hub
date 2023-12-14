@@ -21,13 +21,14 @@ import {
     updateSpaceUserVolume,
     setSpaceActivatedContent,
     setIsMirrorMode,
+    updateSpacePlaySound
 } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
-    const { currentUserID, isSendAudio, isPlaySound, screenShareTrack, isAccountRedundancy } = props;
+    const { currentUserID, isMute, isPlaySound, screenShareTrack, isAccountRedundancy } = props;
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
@@ -67,8 +68,7 @@ const WebRTC = props => {
         ANS: true, // Enable automatic noise suppression, which is enabled by default.
     };
 
-    const AUTO_QUIT_STREAMING_TIME = 1000 * 10; //5분
-    // const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
+    const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -121,9 +121,6 @@ const WebRTC = props => {
     React.useEffect(() => {
         if(Object.keys(webRtcSessions)?.length === 0) return;
         webRtcSessionsRef.current = webRtcSessions;
-
-        // 기본적으로 mute 상태로 업데이트
-        setDefaultMute(webRtcSessions);
     }, [webRtcSessions]);
 
     React.useEffect(() => {
@@ -133,15 +130,6 @@ const WebRTC = props => {
             handleLeave();
         }
     }, [isAccountRedundancy]);
-
-    // React.useEffect(() => {
-    //     console.log(attendeeStatus);
-
-    //     //기본적으로 mute 상태로 업데이트
-                        
-    //     // updateMuteState(user.uid, false);
-
-    // }, [attendeeStatus]);
 
     React.useEffect(() => {
         //적응적 스트리밍 연결
@@ -204,14 +192,6 @@ const WebRTC = props => {
             console.log('agora is not connected yet');
         }
     }, [isAgoraConnected]);
-
-    React.useEffect(() => {
-        if (isSendAudio === null) return;
-
-        //mute 처리
-        toggleMuteAudio(isSendAudio);
-
-    }, [isSendAudio]);
 
     React.useEffect(() => {
         //publish video track when isSendVideo is true and isaooraconnected is true
@@ -298,7 +278,10 @@ const WebRTC = props => {
     }, [selectedCamID, isAgoraConnected]);
 
     React.useEffect(() => {
-        //사운드 재생 핸들링
+        //상태 업데이트
+        dispatch(updateSpacePlaySound(isPlaySound));
+
+        //사운드 트랙 재생 핸들링
         for (let key of Object.keys(webRtcSessions)) {
             if (!webRtcSessions[key].audio_track) continue;
             if (isPlaySound) {
@@ -310,34 +293,22 @@ const WebRTC = props => {
     }, [isPlaySound]);
 
     React.useEffect(() => {
-        // //아고라 사용자 퍼블리쉬 됐을때 재생 요청, 언퍼블리 됐을때 멈춤은 아고라 핸들러에서 처리
-        // if (Object.keys(spaceUsers).length === 0) return;
+        if (isMute === null) return;
 
-        // console.log(JSON.stringify(spaceUsers));
-    }, [spaceUsers]);
+        //상태 업데이트
+        dispatch(updateSpaceUserMute(currentUserID, isMute));
 
-    React.useEffect(() => {
-        // //아고라 사용자 퍼블리쉬 됐을때 재생 요청, 언퍼블리 됐을때 멈춤은 아고라 핸들러에서 처리
-        // if (Object.keys(spaceUsers).length === 0) return;
+        if(localTracks.current.audio_track) {
+            //로컬 트랙 뮤트 핸들링
+            localTracks.current.audio_track.setEnabled(!isMute);
+        }
+    }, [isMute]);
 
-        // console.log(JSON.stringify(spaceUsers));
-    }, [spaceUsers]);
-
-    const setDefaultMute = (sessionsObject) => {
-        Object.keys(sessionsObject).forEach(userID => {
-            if(sessionsObject[userID].audio_track) {
-                dispatch(updateSpaceUserMute(userID, false));
-            } else {
-                dispatch(updateSpaceUserMute(userID, true));
-            }
-        })
-    }
-
-    const updateMuteState = (uid, isMute) => {
+    const updateMuteState = (uid, muted) => {
         //mute 상태 업데이트
         const matchedUserID = Object.keys(webRtcSessionsRef.current).filter(userID=>(webRtcSessionsRef.current[userID].uid === uid));
         if(matchedUserID.length > 0) {
-            dispatch(updateSpaceUserMute(matchedUserID[0], isMute));
+            dispatch(updateSpaceUserMute(matchedUserID[0], muted));
         }
     }
 
@@ -745,11 +716,11 @@ const WebRTC = props => {
         }
     };
 
-    const toggleMuteAudio = isMute => {
-        if (!localTracks.current.audio_track || !isAgoraConnected) return;
+    // const toggleMuteAudio = isMute => {
+    //     if (!localTracks.current.audio_track || !isAgoraConnected) return;
 
-        localTracks.current.audio_track.setEnabled(isMute);
-    };
+    //     localTracks.current.audio_track.setEnabled(isMute);
+    // };
 
     const publishUnpublishAudioTrack = async isEnable => {
         try {

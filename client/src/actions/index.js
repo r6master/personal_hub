@@ -2110,6 +2110,11 @@ export const initAttendeeStatus = (userID, isMute) => ({
     }
 });
 
+export const updateSpacePlaySound = (isPlay) => ({
+    type: types.UPDATE_SPACE_PLAY_SOUND,
+    payload: isPlay
+});
+
 export const updateSpaceUserMute = (userID, isMute) => ({
     type: types.UPDATE_SPACE_USER_MUTE,
     payload: {

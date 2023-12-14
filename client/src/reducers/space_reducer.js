@@ -36,6 +36,7 @@ import {
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
     UPDATE_SPACE_USER_WEBRTC_UID,
+    UPDATE_SPACE_PLAY_SOUND,
     UPDATE_SPACE_USER_MUTE,
     INIT_SPACE_ATTENDEE_STATUS,
     UPDATE_SPACE_USER_VOLUME,
@@ -64,6 +65,7 @@ const INITIAL_STATE = {
         is_socket_connected: false,
         is_agora_connected: null, //null:webrtc init 안됨, false: webrtc 연결안됨, true: webrtc 연결됨
         is_streaming_available: false,
+        is_play_sound: true,
     },
     info: {
         id: null, //uuid
@@ -86,7 +88,6 @@ const INITIAL_STATE = {
     attendees_status: {
         //USER_ID: {
             //mute: bool
-            //play_sound: bool
             //mic_volume: int
         // }
     },
@@ -251,8 +252,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 payload.contents[key].is_follow = true;
             }
 
+            let attendees_status = state.attendees_status
+
+            //mic 초기화
+            const userIDs = Object.keys(payload.attendees)
+            for(let i=0; i<userIDs.length; i++) {
+                attendees_status[userIDs[i]] = { mute: null, mic_volume: null };
+            }
+
             return {
                 ...state,
+                ...attendees_status,
                 ...payload,
             };
         }
@@ -395,7 +405,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...attendees_status,
                 [user_id]: {
                     mute,
-                    play_sound: true,
                     mic_volume: 0,
                 },
             };
@@ -403,6 +412,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 attendees_status: attendees_status,
+            };
+        }
+        case UPDATE_SPACE_PLAY_SOUND: {
+            //update state.status.is_play_sound according to payload
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_play_sound: payload,
+                },
             };
         }
         case UPDATE_SPACE_USER_MUTE: {

@@ -38,7 +38,6 @@ function SpaceHeader({
     onContentListOpen,
     onTakeControl,
     setNotificationStatus,
-    isPlaySound,
     isSplitView,
     isContentList,
     isEndSpace,
@@ -47,6 +46,7 @@ function SpaceHeader({
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
+    const isPlaySound = useSelector(state => state.space.status.is_play_sound);
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceAttendeesStatus = useSelector(state => state.space.attendees_status);
     const spaceController = useSelector(state => state.space.controller);
@@ -54,7 +54,7 @@ function SpaceHeader({
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-    const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
+    const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
     
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
@@ -120,6 +120,10 @@ function SpaceHeader({
         //내 세션정보 가져오기
         const currentMuted = spaceAttendeesStatus[currentUser.data.id]?.mute;
         onClickMicButton(!currentMuted);
+    };
+
+    const handleSelfSpeakerButtonClick = () => {
+        onClickSpeakerButton(!isPlaySound);
     };
 
     const handleInputSettingsModalOpen = () => {
@@ -437,15 +441,7 @@ function SpaceHeader({
                         className={`SpaceSettingButton ${
                             isPlaySound ? '' : 'SpaceSettingButtonDisabled'
                         }`}
-                        onClick={() => {
-                            dispatch(
-                                setSpaceSelectedDeviceID({
-                                    deviceType: 'speaker',
-                                    data: !isPlaySound,
-                                }),
-                            );
-                            onClickSpeakerButton(!isPlaySound);
-                        }}
+                        onClick={() => handleSelfSpeakerButtonClick()}
                     >
                         <span className={styles.SoundIcon}>
                             {isPlaySound ? (
