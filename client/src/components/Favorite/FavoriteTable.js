@@ -50,7 +50,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
 
     React.useState(() => {
         if (privacyLevel) {
-            privateLevelId.current = privacyLevel.find(item => item.level === 'PRIVATE');
+            privateLevelId.current = privacyLevel.find(item => item.level === 'PRIVATE')?.id;
         }
     }, [privacyLevel]);
 

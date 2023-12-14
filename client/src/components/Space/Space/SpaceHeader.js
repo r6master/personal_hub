@@ -466,7 +466,7 @@ function SpaceHeader({
                         onClick={() => handleSelfMuteButtonClick()}
                     >
                         <span className={styles.SoundIcon}>
-                            {spaceAttendees[currentUser.data.id]?.status?.mute ? (
+                            {spaceAttendeesStatus[currentUser.data.id]?.mute ? (
                                 <MicrophoneDisabled color="#ea3423" size={24} />
                             ) : (
                                 <Microphone color="#4c4c4c" size={24} />
