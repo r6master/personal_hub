@@ -48,6 +48,7 @@ export const SIZE_SMALL = 1;
 export const SIZE_MIDDLE = 2;
 export const SIZE_BIG = 3;
 export const SIZE_EXTRA_BIG = 4;
+export const SOCKET_PREVENT_INTERVAL = 100;
 
 export const ALIGN_LEFT = 'left';
 export const ALIGN_CENTER = 'center';
@@ -130,6 +131,7 @@ export const PLAY = 'play';
 export const ACK_PLAY = 'ack_play';
 
 export const CONNECT_SOCKET = 'connect_socket';
+export const ACCOUNT_REDUNDANCY = 'account_redundancy';
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';

@@ -16,7 +16,7 @@ const spaceJoin = async (space_id, user_id) => {
     );
 
     const enterOrder = await query.get_space_user_enter_order(space_id, user_id);
-    const colorCode = color.extractColorFromOrder(enterOrder.rows[0].enter_order);
+    const colorCode = color.extractColorFromOrder(enterOrder.rows[0].enter_order - 1);
 
     let user = {
       info: {

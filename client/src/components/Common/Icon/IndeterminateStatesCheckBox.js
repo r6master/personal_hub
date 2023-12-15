@@ -1,15 +1,13 @@
 import React from 'react';
 
 function IndeterminateStatesCheckBox(props) {
-    const { color, size } = props;
+    const {  size } = props;
 
     //default data
-    let iconColor = '#3E7BFA';
+    
     let iconSize = 24;
 
-    if (color) {
-        iconColor = color;
-    }
+
 
     if (size) {
         iconSize = size;

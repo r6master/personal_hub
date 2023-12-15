@@ -26,9 +26,9 @@ export function debug(message, isServerLogging) {
             body = 'Failed to handle request';
         }
 
-        console.log(prefix + message);
+        console.log(prefix + body);
         if (loggingServer) {
-            loggingServer(message) ;
+            loggingServer(body) ;
         }
     } catch (error) {
         console.log(error.message);
@@ -54,10 +54,10 @@ export function error(message, isServerLogging) {
             body = 'Failed to handle request';
         }
 
-        console.log(prefix + message);
+        console.log(prefix + body);
 
         if (loggingServer) {
-            loggingServer(message) ;
+            loggingServer(body) ;
         }
     } catch (error) {
         console.log(error.message);

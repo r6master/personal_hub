@@ -9,7 +9,6 @@ import {
     setSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPan,
-    updateContentPointer,
     updateSpaceContentPointer,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
@@ -18,6 +17,7 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     removeSpaceNote,
+    initAttendeeStatus,
     updateSpaceUserWebRtcID,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
@@ -32,15 +32,12 @@ import {
     setStreamingAvailibility
 } from '../../actions';
 import * as types from './type';
+import { throttle } from 'lodash';
 
 let socket = null;
 let sender_id = '';
 let space_id = '';
 let is_rest_mode = false;
-
-let lastPointerSentTime = 0;
-let lastNavigationSentTime = 0;
-const SOCKET_PREVENT_INTERVAL = 50;
 
 export const subscribeHubSocket = (
     spaceID,
@@ -80,7 +77,7 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         try {
             if (transaction.event === types.SPACE_JOIN) {
-                console.log(`someone joined space, streaming availablity : ${transaction.data.is_streaming_available}`);
+                console.log(`someone joined space, streaming availability : ${transaction.data.is_streaming_available}`);
                 const users = transaction.data;
                 if (users.controller) {
                     dispatch(setSpaceController(users.controller));
@@ -93,32 +90,44 @@ export const subscribeHubSocket = (
 
             // 다른사람이 접속했을 때: 추가된 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOIN) {
+                //uid 업데이트
                 dispatch(
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
+                //기본 mute설정
+                dispatch(initAttendeeStatus(transaction.sender_id, true));
             }
 
             // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOINED) {
                 for (let key of Object.keys(transaction.data)) {
+                    //uid 업데이트
                     dispatch(
                         updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
+
+                    //기본 mute설정
+                    dispatch(initAttendeeStatus(key, key === sender_id ? null: true));
                 }
             }
 
             if (transaction.event === types.SPACE_EXIT) {
-                console.log(`someone exited space, streaming availablity : ${transaction.data.is_streaming_available}`);
+                console.log(`someone exited space, streaming availability : ${transaction.data.is_streaming_available}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availablity : ${transaction.data.is_streaming_available}`);
-                handleOpenCloseSpaceMessage();
+                console.log(`space closed, streaming availability : ${transaction.data.is_streaming_available}`);
+                handleOpenCloseSpaceMessage(transaction.event);
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
+            }
+
+            if (transaction.event === types.SPACE_CLOSE || transaction.event === types.ACCOUNT_REDUNDANCY) {
+                console.log(`redundant account joined automatically exsting from space`);
+                handleOpenCloseSpaceMessage(transaction.event);
             }
 
             if (transaction.event === types.CONTROL_TAKE) {
@@ -148,8 +157,8 @@ export const subscribeHubSocket = (
                 const target_window = transaction.data.target_window;
                 if(controller === currentUser){
                     notifyActivateContent(target_window ? target_window : 0, content.info.id);
+                    dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
                 }
-                dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
             }
 
             if (transaction.event === types.CONTENTS_OPEN) {
@@ -199,7 +208,7 @@ export const subscribeHubSocket = (
                     transaction.data.type === types.SHAPE_TOOL ||
                     transaction.data.type === types.TEXT_TOOL)
             ) {
-                console.log(transaction.data)
+
                 dispatch(updateSpaceContentMarkup(transaction.data));
             }
 
@@ -424,23 +433,13 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
     }
 };
 
-export const notifyPointer = data => {
-    const currentTime = Date.now();
+export const notifyPointer = throttle((data)=> {
+    socketSender(true, types.POINTER, { ...data });
+},types.SOCKET_PREVENT_INTERVAL)
 
-    if (currentTime - lastPointerSentTime > SOCKET_PREVENT_INTERVAL) {
-        socketSender(true, types.POINTER, { ...data });
-        lastPointerSentTime = Date.now();
-    }
-};
-
-export const notifyUpdateNavigation = data => {
-    const currentTime = Date.now();
-
-    if (currentTime - lastNavigationSentTime > SOCKET_PREVENT_INTERVAL) {
-        socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-        lastNavigationSentTime = Date.now();
-    }
-};
+export const notifyUpdateNavigation = throttle((data)=> {
+    socketSender(true, types.CONTENT_NAVIGATION, { ...data });
+},types.SOCKET_PREVENT_INTERVAL)
 
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });

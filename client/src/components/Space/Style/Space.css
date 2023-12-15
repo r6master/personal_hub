@@ -61,6 +61,65 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
+/* Space Header */
+@keyframes pulse {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    20% {
+      transform: scale(1.2);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    60% {
+        transform: scale(1.2);
+        opacity: 0.5;
+      }
+    100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+}
+
+.pulse-animation {
+    position: absolute;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    border: 10px solid lightslategray;
+    top: 0;
+    left: 0;
+    animation: pulse 1s;
+}
+
+.pulse-animation-container {
+    position: relative;
+}
+
+.ActiveVolume {
+	animation: fadeIn 1.5s forwards;
+    animation: fadeOut 1.5s forwards;
+}
+
+.InactiveVolume {
+    animation: fadeOut 1.5s forwards;
+}
+
+.MuteIconDisabled{
+    display: none;
+}
+
+.MuteIcon{
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+}
+/* End Space Header */
+
 /* RenderingViewer */
 .RenderingViewer {
     display: flex;
@@ -605,6 +664,36 @@ div:has(.SpaceContainer) {
     }
 }
 
+@keyframes fadeIn {
+	0% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7);
+	}
+
+
+
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.3);
+	}
+
+}
+@keyframes fadeOut {
+	0% {
+        transform: scale(1);
+		box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.3);
+	
+	}
+
+
+
+	100% {
+        transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+	}
+
+}
+
 .ContentsContainer .ContentLeftOptionContainer {
     display: flex;
     flex-direction: column;
@@ -889,6 +978,11 @@ div:has(.SpaceContainer) {
     overflow-y: auto;
     padding: 24px 0;
 }
+.SpaceChat .SpaceChatContainer .MyMessage{
+    display: flex;
+    justify-content: flex-end;
+}
+
 
 .ChatBoxOtherText {
     max-width: 15.5rem;

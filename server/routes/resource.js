@@ -10,7 +10,7 @@ const moment = require("moment");
 const keys = require("../../config/keys");
 const mv = require("mv");
 const multer = require("multer");
-const formidable = require("formidable");
+const form = require('../utils/formData');
 
 const { AUTHENTICATE } = require("../services/authentication");
 const { type } = require("os");
@@ -266,173 +266,164 @@ module.exports = (app) => {
     });
 
     app.put("/api/resource", AUTHENTICATE, async (req, res) => {
-        const form = formidable({
-            multiples: true,
-            maxFileSize: MAX_FILE_SIZE,
-        });
-        form.parse(req, async (err, fields, files) => {
-            try {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err,
-                    });
-                }
-                let {
-                    id,
-                    type,
-                    title,
-                    description,
-                    privacy_level,
-                    chapters,
-                    is_edit_thumbnail,
-                    is_edit_chapters,
-                    groups,
-                } = fields;
+        try {
+            //폼데이터 파싱
+            const { fields, files } = await form.parseFormData(req, true, MAX_FILE_SIZE);
 
-                type = apiFilter.validateFilter(type, false);
-                title = apiFilter.validateFilter(title, false);
-                description = apiFilter.validateFilter(description, false);
-                privacy_level = apiFilter.validateFilter(privacy_level, false);
-                groups = apiFilter.validateFilter(groups, false);
-                chapters = apiFilter.validateFilter(chapters, false);
-                is_edit_thumbnail = apiFilter.validateBoolFilter(is_edit_thumbnail, false);
-                is_edit_chapters = apiFilter.validateBoolFilter(is_edit_chapters, false);
+            let {
+                id,
+                type,
+                title,
+                description,
+                privacy_level,
+                chapters,
+                is_edit_thumbnail,
+                is_edit_chapters,
+                groups,
+            } = fields;
 
-                // 2. update data
-                const data = {
-                    title,
-                    description,
-                    privacy_level,
-                    id,
-                };
+            type = apiFilter.validateFilter(type, false);
+            title = apiFilter.validateFilter(title, false);
+            description = apiFilter.validateFilter(description, false);
+            privacy_level = apiFilter.validateFilter(privacy_level, false);
+            groups = apiFilter.validateFilter(groups, false);
+            chapters = apiFilter.validateFilter(chapters, false);
+            is_edit_thumbnail = apiFilter.validateBoolFilter(is_edit_thumbnail, false);
+            is_edit_chapters = apiFilter.validateBoolFilter(is_edit_chapters, false);
 
-                const resource = await query.modify_resource(data);
+            // 2. update data
+            const data = {
+                title,
+                description,
+                privacy_level,
+                id,
+            };
 
-                if (is_edit_thumbnail) {
-                    let name = resource.rows[0].thumbnail_name;
-                    if (name) {
-                        let thumbnail_url =
-                            await storage.convertResourceAddress(
-                                `${type}/${id}/${name}`
-                            );
-                        if (thumbnail_url)
-                            await storage.deleteFile(thumbnail_url);
-                    }
-                    let thumbnail_name = null;
-                    if (files.thumbnail_file) {
-                        const extractedThumbnailFile = storage.extractPathData(
-                            type,
-                            files.thumbnail_file,
-                            id,
-                            null,
-                            true,
-                            true
+            const resource = await query.modify_resource(data);
+
+            if (is_edit_thumbnail) {
+                let name = resource.rows[0].thumbnail_name;
+                if (name) {
+                    let thumbnail_url =
+                        await storage.convertResourceAddress(
+                            `${type}/${id}/${name}`
                         );
-                        await storage.uploadFile(extractedThumbnailFile);
-                        thumbnail_name = extractedThumbnailFile.fileName;
-                    }
-                    await query.update_content_thumbnail_name(
-                        resource.rows[0].id,
-                        thumbnail_name
+                    if (thumbnail_url)
+                        await storage.deleteFile(thumbnail_url);
+                }
+                let thumbnail_name = null;
+                if (files.thumbnail_file) {
+                    const extractedThumbnailFile = storage.extractPathData(
+                        type,
+                        files.thumbnail_file,
+                        id,
+                        null,
+                        true,
+                        true
+                    );
+                    await storage.uploadFile(extractedThumbnailFile);
+                    thumbnail_name = extractedThumbnailFile.fileName;
+                }
+                await query.update_content_thumbnail_name(
+                    resource.rows[0].id,
+                    thumbnail_name
+                );
+            }
+
+            if (type == "video" && is_edit_chapters) {
+                await query.delete_video_chapter(resource.rows[0].id);
+                if (chapters) {
+                    await Promise.all(
+                        chapters.map(async (element) => {
+                            if (
+                                !element.timestamp ||
+                                !moment(
+                                    element.timestamp,
+                                    "HH:mm:ss",
+                                    true
+                                ).isValid()
+                            ) {
+                                return res.status(200).send({
+                                    is_success: false,
+                                    message: "There is no timestamp value",
+                                });
+                            }
+                            const chapter =
+                                await query.insert_video_chapter(
+                                    resource.rows[0].id,
+                                    element.timestamp,
+                                    element.title,
+                                    element.description,
+                                    null
+                                );
+
+                            // 2. upload thumbnail
+                            let thumbnail_url = null;
+                            if (element.thumbnail_file) {
+                                const extractedThumbnailFile =
+                                    storage.extractPathData(
+                                        type,
+                                        element.thumbnail_file,
+                                        resource.rows[0].id,
+                                        null,
+                                        true
+                                    );
+
+                                await storage.uploadFile({
+                                    data: extractedThumbnailFile.data,
+                                    fileName: chapter.rows[0].id + ".png",
+                                    folder: extractedThumbnailFile.folder,
+                                    uuid: resource.rows[0].id,
+                                });
+                                thumbnail_url = `${
+                                    extractedThumbnailFile.folder
+                                }/${extractedThumbnailFile.uuid}/${
+                                    chapter.rows[0].id + ".png"
+                                }`;
+
+                                await query.update_video_chapter_thumbnail(
+                                    thumbnail_url,
+                                    chapter.rows[0].id
+                                );
+                            }
+                            if (element.info.keywords) {
+                                await Promise.all(
+                                    element.info.keywords.map(
+                                        async (element) => {
+                                            await query.insert_chapter_keyword(
+                                                null,
+                                                chapter.rows[0].id,
+                                                element
+                                            );
+                                        }
+                                    )
+                                );
+                            }
+                        })
                     );
                 }
-
-                if (type == "video" && is_edit_chapters) {
-                    await query.delete_video_chapter(resource.rows[0].id);
-                    if (chapters) {
-                        await Promise.all(
-                            chapters.map(async (element) => {
-                                if (
-                                    !element.timestamp ||
-                                    !moment(
-                                        element.timestamp,
-                                        "HH:mm:ss",
-                                        true
-                                    ).isValid()
-                                ) {
-                                    return res.status(200).send({
-                                        is_success: false,
-                                        message: "There is no timestamp value",
-                                    });
-                                }
-                                const chapter =
-                                    await query.insert_video_chapter(
-                                        resource.rows[0].id,
-                                        element.timestamp,
-                                        element.title,
-                                        element.description,
-                                        null
-                                    );
-
-                                // 2. upload thumbnail
-                                let thumbnail_url = null;
-                                if (element.thumbnail_file) {
-                                    const extractedThumbnailFile =
-                                        storage.extractPathData(
-                                            type,
-                                            element.thumbnail_file,
-                                            resource.rows[0].id,
-                                            null,
-                                            true
-                                        );
-
-                                    await storage.uploadFile({
-                                        data: extractedThumbnailFile.data,
-                                        fileName: chapter.rows[0].id + ".png",
-                                        folder: extractedThumbnailFile.folder,
-                                        uuid: resource.rows[0].id,
-                                    });
-                                    thumbnail_url = `${
-                                        extractedThumbnailFile.folder
-                                    }/${extractedThumbnailFile.uuid}/${
-                                        chapter.rows[0].id + ".png"
-                                    }`;
-
-                                    await query.update_video_chapter_thumbnail(
-                                        thumbnail_url,
-                                        chapter.rows[0].id
-                                    );
-                                }
-                                if (element.info.keywords) {
-                                    await Promise.all(
-                                        element.info.keywords.map(
-                                            async (element) => {
-                                                await query.insert_chapter_keyword(
-                                                    null,
-                                                    chapter.rows[0].id,
-                                                    element
-                                                );
-                                            }
-                                        )
-                                    );
-                                }
-                            })
-                        );
-                    }
-                }
-
-                await query.delete_resource_group(id);
-                if (groups) {
-                    await query.create_resource_groups(id, groups);
-                } 
-
-                logger.info(`Resource modified: ${id}`);
-                return res.status(201).send({
-                    is_success: true,
-                    result: id,
-                    message: "Content has been modified",
-                });
-            } catch (err) {
-                logger.error(
-                    `Error while modifying resource ${fields?.id}: ${err}`
-                );
-                return res.status(200).send({
-                    is_success: false,
-                    message: err.message,
-                });
             }
-        });
+
+            await query.delete_resource_group(id);
+            if (groups) {
+                await query.create_resource_groups(id, groups);
+            } 
+
+            logger.info(`Resource modified: ${id}`);
+            return res.status(201).send({
+                is_success: true,
+                result: id,
+                message: "Content has been modified",
+            });
+        } catch (error) {
+            logger.error(
+                `Error while modifying resource ${fields?.id}: ${err}`
+            );
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
     });
 
     app.delete("/api/resource", AUTHENTICATE, async (req, res) => {
@@ -698,120 +689,104 @@ module.exports = (app) => {
     });
 
     app.post("/api/uploadfile", AUTHENTICATE, async (req, res) => {
-        const form = formidable({
-            multiples: true,
-            maxFileSize: MAX_FILE_SIZE,
-        });
-        form.parse(req, async (err, fields, files) => {
-            try {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message,
-                    });
-                }
+        let deleteID = null;
+        try {
+            //폼데이터 파싱
+            const { fields, files } = await form.parseFormData(req, true, MAX_FILE_SIZE);
 
-                if (!fields.id) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "id is required",
-                    });
-                }
-
-                if (!fields.type) {
-                    await query.delete_resource(fields.id);
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "type is required",
-                    });
-                }
-
-                if (!files.file) {
-                    await query.delete_resource(fields.id);
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "file is required",
-                    });
-                }
-
-                const extractedFile = storage.extractPathData(
-                    fields.type,
-                    files.file,
-                    fields.id,
-                    null,
-                    false,
-                    true
-                );
-                await storage.uploadFile(extractedFile);
-
-                const url = await storage.convertResourceAddress(
-                    `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
-                );
-
-                let thumbnail_name = null;
-                if (files.thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        fields.type,
-                        files.thumbnail_file,
-                        fields.id,
-                        null,
-                        true,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnail_name = extractedThumbnailFile.fileName;
-                }
-
-                await query.update_resource_fileupload(
-                    fields.id,
-                    extractedFile.fileName,
-                    thumbnail_name
-                );
-                fs.unlinkSync(files.file.filepath);
-
-                return res.status(201).send({
-                    is_success: true,
-                    result: {
-                        id: fields.id,
-                        url: url,
-                    },
-                    message: "",
+            if (!fields.id) {
+                return res.status(200).send({
+                    is_success: false,
+                    message: "id is required",
                 });
-            } catch (e) {
+            } else {
+                deleteID = fields.id;
+            }
+
+            if (!fields.type) {
                 await query.delete_resource(fields.id);
                 return res.status(200).send({
                     is_success: false,
-                    message: e.message,
+                    message: "type is required",
                 });
             }
-        });
+
+            if (!files.file) {
+                await query.delete_resource(fields.id);
+                return res.status(200).send({
+                    is_success: false,
+                    message: "file is required",
+                });
+            }
+
+            const extractedFile = storage.extractPathData(
+                fields.type,
+                files.file,
+                fields.id,
+                null,
+                false,
+                true
+            );
+            await storage.uploadFile(extractedFile);
+
+            const url = await storage.convertResourceAddress(
+                `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+            );
+
+            let thumbnail_name = null;
+            if (files.thumbnail_file) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    fields.type,
+                    files.thumbnail_file,
+                    fields.id,
+                    null,
+                    true,
+                    true
+                );
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_name = extractedThumbnailFile.fileName;
+            }
+
+            await query.update_resource_fileupload(
+                fields.id,
+                extractedFile.fileName,
+                thumbnail_name
+            );
+            fs.unlinkSync(files.file.filepath);
+
+            return res.status(201).send({
+                is_success: true,
+                result: {
+                    id: fields.id,
+                    url: url,
+                },
+                message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+
+            if(deleteID) {
+                await query.delete_resource(deleteID);
+            }
+            
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
     });
 
     app.post("/api/resource", AUTHENTICATE, async (req, res) => {
-        const { id, company_id } = req.user;
+        try {
+            const { id, company_id } = req.user;
 
-        const form = formidable({
-            multiples: true,
-            maxFileSize: MAX_FILE_SIZE,
-        });
-        // 폼 데이터 파싱
-        form.parse(req, async (err, fields, files) => {
             let isFail = false;
             let message;
             let contentID;
             let url;
 
-            try {
-                if (err) {
-                    console.error('error inside form.parse');
-                    console.error(err);
-                    res.writeHead(err.httpCode || 400, {
-                        'Content-Type': 'text/plain',
-                    });
-                    res.end(String(err));
-                    return;
-                }
-
+            //폼데이터 파싱
+            const { fields, files } = await form.parseFormData(req, true, MAX_FILE_SIZE);
                 //기본조건 검사
                 if (!files.file) {
                     message = 'File missing';
@@ -850,15 +825,13 @@ module.exports = (app) => {
                     },
                     message: "Content upload success",
                 });
-            } catch (error) {
-                logger.error(error);
-
-                return res.status(200).send({
-                    is_success: false,
-                    message: message ? message : "Content upload error",
-                });
-            }
-        });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
     });
 
     app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {

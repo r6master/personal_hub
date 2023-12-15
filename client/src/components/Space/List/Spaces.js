@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
@@ -10,12 +10,13 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
-import LLMIcon from '../../Common/Icon/LLM.svg';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
-import ExternalLink from './ExternalLink';
+import { decrypt } from '../../../utils/cipher';
+import { fetchCurrentUserData } from '../../../actions';
+import DigitalExpertExternalApp from './DigitalExpertExternalApp';
+import DigitalExpertIcon from './DigitalExpertIcon';
 
 let initParam = {
     searchParam: {
@@ -57,7 +58,7 @@ const Spaces = props => {
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
-    const current_user = useSelector(state => state.current_user);
+    const current_user = useSelector(state => state.current_user.data);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
@@ -67,15 +68,26 @@ const Spaces = props => {
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [isOpenLLM, setIsOpenLLM] = useState(null);
-    const deUrl = 'https://sdk.alli.ai/latest/popup.html?campaign_token=Dq0hvOVkOYQv6z4A8BJLbQSkf6gd6gL0I2yZdNBjMsGYadSBuG99IFQuBWlljouAjTiQghAPpuQC5XSNXaDKVTudSep%2B9t0uEDgh80ixwO9%2BTBK2mHzUcPiiCKoVcAnSL0zsv1VqvGKWBfbdQOJYIR-H0UnjQdl%2BCYOe7DlwN50%3D';
+    const digitalExpertAppAddress = useRef(null);
 
     useEffect(() => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
-            handleChangePage(0);
+            // handleChangePage(0);
             setKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        if(!current_user || !current_user.digital_expert?.is_available) return;
+
+        try {
+            const app_address = decrypt(current_user.digital_expert.app_address);
+            digitalExpertAppAddress.current = app_address;
+        } catch (error) {
+            console.log(error.message);
+        }
+    }, [current_user]);
 
     useEffect(() => {
         let tempObject = [];
@@ -240,32 +252,6 @@ const Spaces = props => {
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
-    const LLMButton = () => {
-        const llmStyle = {
-            position: 'fixed',
-            bottom: '20px',
-            right: '20px',
-            zIndex: '9999',
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            border: '1px solid #d3d3d3',
-            backgroundImage: `url(${LLMIcon})`,
-            backgroundSize: 'contain',
-            backgroundColor: 'transparent',
-            boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.3)',
-            cursor: 'pointer',
-            display: isOpenLLM ? 'none' : 'block',
-        };
-
-        return (
-            <button
-                style={llmStyle}
-                onClick={handleLLMOpen}
-            ></button>
-        );
-    };
-
     const handleLLMOpen = () => {
         if(!isOpenLLM){
             setIsOpenLLM(true);
@@ -341,11 +327,11 @@ const Spaces = props => {
                 {space && (
                     <InfoModal
                         space={space}
-                        currentUser={current_user.data.id}
+                        currentUser={current_user.id}
                         onClose={handleCloseClickSpace}
                     />
                 )}
-                {privacy_level && privacy_level.length > 0 && (
+                {current_user && privacy_level && privacy_level.length > 0 && (
                     <CreateModal
                         isOpen={isCreateSpace}
                         onCreate={handleCreateSpaceClick}
@@ -353,13 +339,16 @@ const Spaces = props => {
                     />
                 )}
             </div>
-            <LLMButton></LLMButton>
-            <ExternalLink 
-                src={deUrl} 
-                isDisplay={isOpenLLM}
-                setIsOpenLLM={setIsOpenLLM}
-                > 
-            </ExternalLink>
+            {digitalExpertAppAddress.current ? (<>
+                <DigitalExpertIcon handleDigitalExpertOpen={handleLLMOpen}></DigitalExpertIcon>
+                <DigitalExpertExternalApp 
+                    src={digitalExpertAppAddress.current} 
+                    isDisplay={isOpenLLM}
+                    setIsOpenLLM={setIsOpenLLM}
+                    > 
+                </DigitalExpertExternalApp>
+            </>) : null}
+
         </div>
     );
 };

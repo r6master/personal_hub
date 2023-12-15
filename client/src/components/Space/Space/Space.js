@@ -7,12 +7,13 @@ import '../Style/Space.css';
 
 import {
     subscribeHubSocket,
+    unsubscribeHubSocket,
     nofityTakeControl,
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
 } from '../socket';
-import Chat from '../View/Chat/Chat';
+import Chat from '../Report/Chat/Chat';
 import Notes from '../View/Note';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import WebRTC from '../View/WebRTC/WebRTC';
@@ -33,7 +34,6 @@ import {
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
     setAgoraConnectionStatus,
-    setVideoSource
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -44,7 +44,7 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
-    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
+    const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     
@@ -58,10 +58,11 @@ const Space = props => {
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
+    const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isSendAudio, setIsSendAudio] = React.useState(false);
+    const [isMute, setIsMute] = React.useState(false);
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [screenShareTrack, setScreenShareTrack] = React.useState(null);
@@ -84,7 +85,7 @@ const Space = props => {
     
         dispatch(setSpaceSelectedDeviceID({ deviceType: 'speaker', data: true }));
 
-        //비정상 종료시 핸들링 로직
+        //비정상 종료시 핸들링 로직: 스페이스 핸들링용
         handleUnexpectedExitEvent();
         return () => {
             handleExitSpace();
@@ -105,15 +106,13 @@ const Space = props => {
         } else setIsSplitView(false);
     }, [windowInfo?.ratio]);
 
-    React.useEffect(() => {
-        if (Object.keys(space.attendees).length === 0) return;
-        //사용자 mute 처리
-
-        const isMute = space.attendees[currentUser.id]?.status?.mute;
-        
-            console.log('host requested to mute: ' + isMute);
-            setIsSendAudio(!isMute);
-    }, [space.attendees[currentUser.id]?.status?.mute]);
+    // React.useEffect(() => {
+    //     if (Object.keys(space.attendees).length === 0) return;
+    //     //사용자 mute 처리
+    //     const currentMuteStatus = space.attendees_status[currentUser.id]?.mute;
+    //     console.log('host requested to mute: ' + currentMuteStatus);
+    //     setIsMute(!currentMuteStatus);
+    // }, [space.attendees_status[currentUser.id]?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -227,6 +226,7 @@ const Space = props => {
                 );
             }
         } else {
+            alert('This space does not exist')
             setNotificationStatus({
                 open: true,
                 success: true,
@@ -267,8 +267,27 @@ const Space = props => {
         }
     };
 
-    const handleOpenCloseSpaceMessage = () => {
-        setIsEndSpace(true);
+    const handleOpenCloseSpaceMessage = (type) => {
+        if(type === types.ACCOUNT_REDUNDANCY) {
+            setIsAccountRedundancy(true);
+            //소켓 종료
+            unsubscribeHubSocket();
+
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: '',
+                text: 'Redundant account accessed the space, you will be moved to the lobby.',
+                progress: 0,
+            });
+
+            //로비로 이동
+            setTimeout(() => {
+                handleMoveToLobby();
+            }, 1000);
+        } else {
+            setIsEndSpace(true);
+        }
     };
 
     const handleTakeControlClick = async () => {
@@ -322,8 +341,9 @@ const Space = props => {
 
     const handleExitSpace = async () => {
         console.log(`user exiting from space ${space_id}`);
-        nofityExitSpace(space_id, currentUser.id);
         //데이터 상에서 유저 나감 처리
+        nofityExitSpace(space_id, currentUser.id);
+
         const request = await axios.put(
             `/api/space_exit`,
             {
@@ -333,9 +353,8 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
+            
             console.log('exited from space');
-            // setIsComponentReset(true);
-            nofityExitSpace(space_id, currentUser.id);
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
@@ -369,6 +388,7 @@ const Space = props => {
             space.controller !== currentUser.id &&
             (content.info.type === types.IMAGE_TOOL ||
                 content.info.type === types.QUICK_CAPTURE_TOOL ||
+                content.info.type === types.QUICK_NOTE_TOOL ||
                 content.info.type === types.PDF_TOOL)
         ) {
             result.push(
@@ -544,21 +564,29 @@ const Space = props => {
         }
     };
 
+    const setMuteState = (muteMic) => {
+        //webrtc를 위한 mute 설정
+        setIsMute(muteMic);
+    }
+
+    const setPlaySoundState = (playSound) => {
+        //webrtc를 위한 play 설정
+        setIsPlaySound(playSound);
+    }
+
     return (
         <>
             {space && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
-                        onClickSpeakerButton={setIsPlaySound}
-                        onClickMicButton={setIsSendAudio}
+                        onClickSpeakerButton={setPlaySoundState}
+                        onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
                         onEndSpace={handleEndSpace}
                         onContentListOpen={handleContentListOpen}
                         onTakeControl={handleTakeControlClick}
                         setNotificationStatus={setNotificationStatus}
                         setScreenShareTrack={setScreenShareTrack}
-                        isPlaySound={isPlaySound}
-                        isSendAudio={isSendAudio}
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
@@ -613,9 +641,9 @@ const Space = props => {
                             <WebRTC
                                 currentUserID={currentUser.id}
                                 isPlaySound={isPlaySound}
-                                isSendAudio={isSendAudio}
-                                handleExit={handleMoveToLobby}
+                                isMute={isMute}
                                 screenShareTrack={screenShareTrack}
+                                isAccountRedundancy={isAccountRedundancy}
                             />
                         )}
                         {renderRightSideToolList()}

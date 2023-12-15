@@ -1,5 +1,4 @@
 import * as React from 'react';
-import * as ColorTypes from '../Style/ColorType';
 
 const Chat = props => {
     const { color, size } = props;

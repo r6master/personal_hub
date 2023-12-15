@@ -43,7 +43,7 @@ const RenderingViewer = props => {
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-    const reArrangeStatus = useSelector(state => state.space.rearrange_status);
+    // const reArrangeStatus = useSelector(state => state.space.rearrange_status);
 
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
@@ -100,19 +100,19 @@ const RenderingViewer = props => {
             const leftRatio = leftWindowWidth / renderingViewer;
             const rightRatio = rightWindowWidth / renderingViewer;
 
-            const propgationData = {
+            const propagationData = {
                 windows: {
-                    [0]: { ratio: leftRatio},
-                    [1]: { ratio: rightRatio},
+                    0: { ratio: leftRatio},
+                    1: { ratio: rightRatio},
                 },
             };
 
             const localSyncData = {
                 windows: {
-                    [0]: { ratio: leftRatio,
+                    0: { ratio: leftRatio,
                         width: leftWindowWidth,
                         height: leftWindowHeight},
-                    [1]: { ratio: rightRatio,
+                    1: { ratio: rightRatio,
                         width: rightWindowWidth,
                         height: rightWindowHeight},
                 },
@@ -121,7 +121,7 @@ const RenderingViewer = props => {
             if(leftRatio === windowInfo.ratio[0])return
             disableScroll.current = true
             //propagate resize
-            notifyWindowResize(propgationData);
+            notifyWindowResize(propagationData);
 
             //update state
             dispatch(resizeWindow(localSyncData));
@@ -668,11 +668,11 @@ const RenderingViewer = props => {
         // const currentActiveWindow = findWindowContentIndex(windowInfo.contents, space.active_content)
         let activeWindow = windowInfo.active_window === 1 ? 0 : 1;
         const windows = {
-            [0]: {
+            0: {
                 space_content_id: windowInfo.contents[1] ? windowInfo.contents[1] : null,
                 ratio: windowInfo.ratio[1],
             },
-            [1]: {
+            1: {
                 space_content_id: windowInfo.contents[0] ? windowInfo.contents[0] : null,
                 ratio: windowInfo.ratio[0],
             },
@@ -711,21 +711,21 @@ const RenderingViewer = props => {
                     dispatch(setRearrangeStatus('completed'));
                 // }
 
-                const leftWindowWidth = screen1Ref.current?.clientWidth;
-                const leftWindowHeight = screen1Ref.current?.clientHeight;
-                const rightWindowWidth = screen2Ref.current?.clientWidth;
-                const rightWindowHeight = screen2Ref.current?.clientHeight;
+                // const leftWindowWidth = screen1Ref.current?.clientWidth;
+                // const leftWindowHeight = screen1Ref.current?.clientHeight;
+                // const rightWindowWidth = screen2Ref.current?.clientWidth;
+                // const rightWindowHeight = screen2Ref.current?.clientHeight;
             
-                            const localSyncData = {
-                    windows: {
-                        [0]: { 
-                            width: leftWindowWidth,
-                            height: leftWindowHeight},
-                        [1]: { 
-                            width: rightWindowWidth,
-                            height: rightWindowHeight},
-                    },
-                }
+                //             const localSyncData = {
+                //     windows: {
+                //         0: { 
+                //             width: leftWindowWidth,
+                //             height: leftWindowHeight},
+                //         1: { 
+                //             width: rightWindowWidth,
+                //             height: rightWindowHeight},
+                //     },
+                // }
                 // dispatch(getWindowScreenSize(localSyncData));
             }, 10);
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
@@ -767,16 +767,16 @@ const RenderingViewer = props => {
 
             if (isSplit) {
                 const newWindow = {
-                    [0]: { ratio: 0.5 },
-                    [1]: { ratio: 0.5 },
+                    0: { ratio: 0.5 },
+                    1: { ratio: 0.5 },
                 };
 
                 const localSyncData = {
                     windows: {
-                        [0]: { ratio: 0.5,
+                        0: { ratio: 0.5,
                             width: clientWidth*0.5,
                             height: clientHeight},
-                        [1]: { ratio: 0.5,
+                        1: { ratio: 0.5,
                             width: clientWidth*0.5,
                             height: clientHeight},
                     },
@@ -796,7 +796,7 @@ const RenderingViewer = props => {
                 // End split
 
                 let windows = {
-                    [0]: {
+                    0: {
                         ratio: 1,
                     },
                 };
@@ -827,7 +827,7 @@ const RenderingViewer = props => {
                 //update state
                 const localSyncData = {
                     windows: {
-                        [0]: { ratio: 1,
+                        0: { ratio: 1,
                             width: clientWidth,
                             height: clientHeight}
                     },

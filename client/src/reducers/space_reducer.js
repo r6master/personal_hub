@@ -36,6 +36,10 @@ import {
     SET_SPACE_SELECTED_NOTE,
     RESET_SPACE_SELECTED_NOTE,
     UPDATE_SPACE_USER_WEBRTC_UID,
+    UPDATE_SPACE_PLAY_SOUND,
+    UPDATE_SPACE_USER_MUTE,
+    INIT_SPACE_ATTENDEE_STATUS,
+    UPDATE_SPACE_USER_VOLUME,
     UPDATE_SPACE_USER_WEBRTC_TRACK,
     RESET_SPACE_USER_WEBRTC,
     SET_SOCKET_CONNECTION_STATUS,
@@ -52,6 +56,7 @@ import {
     TOGGLE_AR,
     COMMAND_RESET,
     SET_STREAMING_AVAILABILITY,
+    IS_MIRROR_MODE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -60,6 +65,7 @@ const INITIAL_STATE = {
         is_socket_connected: false,
         is_agora_connected: null, //null:webrtc init 안됨, false: webrtc 연결안됨, true: webrtc 연결됨
         is_streaming_available: false,
+        is_play_sound: true,
     },
     info: {
         id: null, //uuid
@@ -78,6 +84,12 @@ const INITIAL_STATE = {
             //time_entry,
             //module_name
         //}
+    },
+    attendees_status: {
+        //USER_ID: {
+            //mute: bool
+            //mic_volume: int
+        // }
     },
     webrtc_sessions: {
         //USER_ID: {
@@ -240,8 +252,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 payload.contents[key].is_follow = true;
             }
 
+            let attendees_status = state.attendees_status
+
+            //mic 초기화
+            const userIDs = Object.keys(payload.attendees)
+            for(let i=0; i<userIDs.length; i++) {
+                attendees_status[userIDs[i]] = { mute: null, mic_volume: null };
+            }
+
             return {
                 ...state,
+                ...attendees_status,
                 ...payload,
             };
         }
@@ -375,6 +396,76 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
+        case INIT_SPACE_ATTENDEE_STATUS: {
+            const { user_id, mute } = payload;
+            //init state.attendees_status[USER_ID] using key from payload
+            let attendees_status = state.attendees_status;
+
+            attendees_status = {
+                ...attendees_status,
+                [user_id]: {
+                    mute,
+                    mic_volume: 0,
+                },
+            };
+
+            return {
+                ...state,
+                attendees_status: attendees_status,
+            };
+        }
+        case UPDATE_SPACE_PLAY_SOUND: {
+            //update state.status.is_play_sound according to payload
+            return {
+                ...state,
+                status: {
+                    ...state.status,
+                    is_play_sound: payload,
+                },
+            };
+        }
+        case UPDATE_SPACE_USER_MUTE: {
+            const { user_id, mute } = payload;
+            if(user_id) {
+                //update state.attendees_status[userID].status.mute according to payload
+                let attendees_status = state.attendees_status;
+                attendees_status = {
+                    ...attendees_status,
+                    [user_id]: {
+                        ...attendees_status[user_id],
+                        mute: mute,
+                    },
+                };
+
+                return {
+                    ...state,
+                    attendees_status: attendees_status,
+                };
+            } else {
+                return state;
+            }
+        }
+        case UPDATE_SPACE_USER_VOLUME: {
+            const { user_id, volume } = payload;
+            if(user_id) {
+                //update state.attendees_status[userID].volume according to payload
+                let attendees_status = state.attendees_status;
+                attendees_status = {
+                    ...attendees_status,
+                    [user_id]: {
+                        ...attendees_status[user_id],
+                        mic_volume: volume,
+                    },
+                };
+
+                return {
+                    ...state,
+                    attendees_status: attendees_status,
+                };
+            } else {
+                return state;
+            }
+        }
         case UPDATE_SPACE_USER_WEBRTC_TRACK: {
             //payload = {userID, uid, audioTrack, videoTrack}
             let userID = null;
@@ -479,7 +570,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             contents = [...contents, payload]
 
-        // update_space_content는 open된 content의 정보만 contents에 추가해주는 역할 
+            // update_space_content는 open된 content의 정보만 contents에 추가해주는 역할 
             return {
                 ...state,
                 contents: contents,
@@ -784,42 +875,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: updatedContents,
             };
-
-            // if(pointerIndex >= 0) {
-            //     // 기존 포인터 존재
-            //     const updatedContents = state.contents.map((content) => ({
-            //         ...content,
-            //         pointers: content.pointers.map((pointer) => {
-            //         // pointer의 user_id로 업데이트할 users를 찾음
-            //         if (pointer.user_id === userID) {
-            //             return {
-            //             ...pointer,
-            //             coordinates: payload.pointer.coordinates, // coordinates 업데이트
-            //             };
-            //         }
-            //         return pointer;
-            //         }),
-            //     }));
-                
-            //     // 새로운 state 구조 생성
-            //     return {
-            //         ...state,
-            //         contents: updatedContents,
-            //     };
-            // } else {
-            //     // 기존 포인터 없음
-            //     // contents 배열 내에서 새로운 pointer 정보 추가
-            //     const updatedContents = state.contents.map((content) => ({
-            //         ...content,
-            //         pointers: [...content.pointers, payload.pointer], // 새로운 pointer 정보 추가
-            //     }));
-                
-            //     // 새로운 state 구조 생성
-            //     return {
-            //         ...state,
-            //         contents: updatedContents,
-            //     };
-            // }
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
@@ -1159,14 +1214,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...ratio,
                     [i]: payload.windows[i].ratio,
                 };
-                // width = {
-                //     ...width,
-                //     [i]: payload.windows[i].width,
-                // };
-                // height = {
-                //     ...height,
-                //     [i]: payload.windows[i].height,
-                // };
             }
 
             return {
@@ -1175,8 +1222,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     window_info: {
                         ...state.space_option.window_info,
                         ratio,
-                        // width,
-                        // height
                     },
                 },
             };
@@ -1265,7 +1310,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
 
             contents = {
-                [0]:  spaceContentId
+                0:  spaceContentId
             }
 
             return {
@@ -1275,7 +1320,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                         target_window: payload.target_window,
                         active_window: payload.active_window,
                         contents: contents,
-                        ratio:{[0]: payload.windows[0].ratio},
+                        ratio:{0: payload.windows[0].ratio},
                     },
                 },
             };
@@ -1299,6 +1344,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: contents,
             };
+        }
+
+        case IS_MIRROR_MODE: {
+            let device = state.local_device;
+
+            if(payload){
+                device['is_mirror_mode'] = payload
+            } else {
+                return
+            }
+
+            return {
+                ...state,
+                local_device:device
+            }
         }
 
         default:

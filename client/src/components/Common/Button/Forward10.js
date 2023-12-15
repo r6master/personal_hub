@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
-import { BGIconImageButtonStyle } from '../Style/CommonComponentStyle';
 import Forward10Icon from '@mui/icons-material/Forward10';
 
 const Forward10 = props => {

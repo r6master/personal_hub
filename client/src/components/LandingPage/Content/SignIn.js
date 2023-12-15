@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { FormHelperText } from '@mui/material';
+import { useDispatch } from 'react-redux';
 import '../Style/SubContentFrame.css';
 import Axios from 'axios';
 import { Typography } from '@mui/material';
@@ -7,11 +8,13 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from './TermsOfService/TermsOfService';
+import { setCurrentUserDigitalExport } from '../../../actions';
 import * as types from '../types';
-import * as firebase from '../../../utils/firebaseStore';
+
 
 const SignIn = props => {
     const { onChangePage } = props;
+    const dispatch = useDispatch();
     const [isVerificationModalVisible, setIsVerificationModalVisible] = React.useState(false);
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
     const [email, setEmail] = React.useState('');
@@ -103,15 +106,12 @@ const SignIn = props => {
                 };
 
                 const request = await Axios.put('/api/login_v2', formData);
-                const { is_success, message, token, refresh_token, feature_list } = request.data;
+                const { is_success, message, token, refresh_token, feature_list, digital_expert } = request.data;
                 if (is_success) {
                     setToken(token);
                     setRefreshToken(refresh_token);
                     setMenu(feature_list);
-
-                    //set login status
-                    await firebase.setLoginStatus(formData.email, true);
-
+                    
                     if (process.env.REACT_APP_START_TYPE === 'development') {
                         console.log('token saved from signin.js');
                     }

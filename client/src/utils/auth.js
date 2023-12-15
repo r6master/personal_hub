@@ -118,7 +118,7 @@ export const checkTokenExpire = async () => {
             const refreshToken = fetchRefreshToken();
 
             // request new token
-            const request = await axios.put(
+            const request = await axios.post(
                 '/api/refresh_token',
                 { refresh_token: refreshToken },
                 { headers: { Authorization: `Bearer ${token}` } },

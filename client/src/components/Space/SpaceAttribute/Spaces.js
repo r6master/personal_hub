@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
@@ -13,8 +13,10 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { decrypt } from '../../../utils/cipher';
 import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
-import * as logger from '../../../utils/logger';
+import DigitalExpertExternalApp from '../List/DigitalExpertExternalApp';
+import DigitalExpertIcon from '../List/DigitalExpertIcon';
 
 let initParam = {
     searchParam: {
@@ -64,7 +66,7 @@ const Spaces = props => {
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
-    const current_user = useSelector(state => state.current_user);
+    const current_user = useSelector(state => state.current_user.data);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
@@ -73,6 +75,8 @@ const Spaces = props => {
     const [isDetail, setIsDetail] = useState(false);
     const [customerLevelCombo, setCustomerLevelCombo] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [isOpenLLM, setIsOpenLLM] = useState(null);
+    const digitalExpertAppAddress = useRef(null);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -93,10 +97,21 @@ const Spaces = props => {
         };
     }, []);
 
+    useEffect(() => {
+        if(!current_user || !current_user.digital_expert?.is_available) return;
+
+        try {
+            const app_address = decrypt(current_user.digital_expert.app_address);
+            digitalExpertAppAddress.current = app_address;
+        } catch (error) {
+            console.log(error.message);
+        }
+    }, [current_user]);
+
     React.useEffect(() => {
-        if (current_user.data && current_user.data.assigned_groups.length > 0) {
+        if (current_user && current_user.assigned_groups.length > 0) {
             let result = [];
-            for (let element of current_user.data.assigned_groups) {
+            for (let element of current_user.assigned_groups) {
                 result.push({
                     type: element.id,
                     name: element.path,
@@ -140,8 +155,6 @@ const Spaces = props => {
             });
             setSearchParam(paramSearch);
             setSpaces(result.spaces);
-
-            logger.tta(`TC4 ${current_user.data.id} rendered space list`);
 
             return true;
         }
@@ -296,6 +309,16 @@ const Spaces = props => {
                 handleSearchSpaceList(searchOption, initParam.pageParam);
                 return;
             }
+            default:
+                return;
+        }
+    };
+
+    const handleLLMOpen = () => {
+        if(!isOpenLLM){
+            setIsOpenLLM(true);
+        } else {
+            setIsOpenLLM(false);
         }
     };
 
@@ -374,7 +397,7 @@ const Spaces = props => {
                 {space && (
                     <InfoModal
                         space={space}
-                        currentUser={current_user.data.id}
+                        currentUser={current_user.id}
                         onClose={handleCloseClickSpace}
                     />
                 )}
@@ -387,6 +410,15 @@ const Spaces = props => {
                     />
                 )}
             </div>
+            {digitalExpertAppAddress.current ? (<>
+                <DigitalExpertIcon handleDigitalExpertOpen={handleLLMOpen}></DigitalExpertIcon>
+                <DigitalExpertExternalApp 
+                    src={digitalExpertAppAddress.current} 
+                    isDisplay={isOpenLLM}
+                    setIsOpenLLM={setIsOpenLLM}
+                    > 
+                </DigitalExpertExternalApp>
+            </>) : null}
         </div>
     );
 };

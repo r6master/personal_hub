@@ -27,12 +27,13 @@
 }
 
 .ProfilePageLayout .ProfileContent {
+    position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   box-sizing: border-box;
   padding: 30px 0px 0px;
-  gap: 40px;
+  gap: 30px;
 }
 
 .ProfileContent .ProfileAvatar {
@@ -40,6 +41,8 @@
   flex-direction: row;
   align-items: center;
   padding: 0px;
+  border: 1px solid black;
+    border-radius: 50%;
 }
 
 .ProfileContent .ProfileInfo {
@@ -66,7 +69,7 @@
   margin-top: 4px;
 }
 
-.ProfileContent .ProfileInfo .ProfileInfoBox .ProfileInfoItem {
+/* .ProfileContent .ProfileInfo .ProfileInfoBox .ProfileInfoItem {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -76,7 +79,7 @@
   border-bottom: 1px solid #E6E6E6;
   width: 540px;
   height: 80px;
-}
+} */
 
 .ProfileContent .ProfileInfo .ProfileInfoBox .ProfileInfoItem label {
   color: #000000;
@@ -164,10 +167,15 @@
   cursor: pointer;
 }
 
-.ProfileContent .ProfileDeleteContainer .AccountDeleteBtn {
-  padding: 8px 16px;
-  color: #B2B2B2;
+.ProfileContent .AccountDeleteBtn {
+  padding: 8px 14px;
+  color: #F24727;
   cursor: pointer;
+  position: absolute;
+    top: 0;
+    right: 0;
+    border: 2px solid #F24727;
+    border-radius: 8px;
 }
 
 /*User Management*/

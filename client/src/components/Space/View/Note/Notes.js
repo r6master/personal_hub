@@ -154,12 +154,12 @@ const Notes = props => {
 
     const renderMoreOption = (note, isThread) => {
         let isEditPossible =
-            currentUser.id === note.create_by.id ||
-            currentUser.is_system_admin ? true : false;
+            currentUser.id === note.create_by.id 
+        //     || currentUser.is_system_admin ? true : false;
 
-        if(!isEditPossible && currentUser.is_company_admin){
-            isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
-        }
+        // if(!isEditPossible && currentUser.is_company_admin){
+        //     isEditPossible = space.info.company_id === currentUser.company_id ? true : false;
+        // }
 
         let result = [];
         if (isThread === true) {
@@ -232,9 +232,7 @@ const Notes = props => {
         let result = [];
         result = notes.data.map(note => {
             const { fullDateTime } = getLocalTime(note.time_created);
-            if( !note.create_by){
-                console.log( note)
-            }
+  
             return (
                 <div key={note.id} className="Note">
                     <div className="Info">
