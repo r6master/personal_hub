@@ -384,7 +384,7 @@ module.exports = (app) => {
 
             await query.set_device_token(id, module_id, device_id ? device_id : id, token_type, token);
 
-            logger.info(`${req.uesr.id} ${token_type} token updated`);
+            logger.info(`${id} ${token_type} token updated`);
 
             return res.status(200).send({
                 is_success: true,
