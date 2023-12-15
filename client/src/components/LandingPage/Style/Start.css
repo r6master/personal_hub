@@ -5,7 +5,7 @@ div:has(.StartLayout) {
 
 .StartLayout {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     background: #F3F4F5;
@@ -15,9 +15,10 @@ div:has(.StartLayout) {
 }
 
 .StartLayout .LogoFrame {
-    position: absolute;
-    left: 0;
-    top: 0;
+    /* position: absolute; */
+    /* left: 0; */
+    /* top: 0; */
+    align-self: flex-start;
     margin: 2rem 3rem;
     border: 0;
     padding: 0;
@@ -60,10 +61,10 @@ div:has(.StartLayout) {
 }
 
 .StartLayout .MainLayout {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    /* position: absolute; */
+    /* top: 50%; */
+    /* left: 50%; */
+    /* transform: translate(-50%, -50%); */
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -79,6 +80,7 @@ div:has(.StartLayout) {
     line-height: 2.438rem;
     letter-spacing: .12rem;
     color: #12273D;
+    text-align: center;
 }
 
 .StartLayout .MainLayout .SubLabel {
@@ -138,6 +140,7 @@ div:has(.StartLayout) {
 
 .EntryImg{
     width: 60%;
+    max-width: 800px;
 }
 
 

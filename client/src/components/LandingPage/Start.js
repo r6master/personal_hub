@@ -51,11 +51,11 @@ const Start = props => {
 
     return (
         <div className="StartLayout">
-            <div className="SideLayout">
+            {/* <div className="SideLayout"> */}
                 <button className="LogoFrame" onClick={handleLogoClick}>
                     <ZinnoSpace />
                 </button>
-            </div>
+            {/* </div> */}
             {(status === types.PAGE_TYPE.signUp || status === types.PAGE_TYPE.signIn) && (
                 <div className="TopLinkFrame">
                     <label className="Body1 Description">
