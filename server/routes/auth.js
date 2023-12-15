@@ -382,13 +382,24 @@ module.exports = (app) => {
             const { id } = req.user;
             const { module_id, device_id, token_type, token } = req.body;
 
+            let message = null;
+
+            if(token_type === 'push') {
+                //중복 토큰 제거
+                const redundantResult = await query.delete_redundant_token(token);
+                if(redundantResult.rowCount > 0) {
+                    message = `${redundantResult.rows.map(user=>user.user_id).toString()} user token deleted due to redundancy`;
+                }
+            }
+            
+            //신규토큰 등록
             await query.set_device_token(id, module_id, device_id ? device_id : id, token_type, token);
 
             logger.info(`${id} ${token_type} token updated`);
 
             return res.status(200).send({
                 is_success: true,
-                message: null,
+                message,
             });
         } catch (e) {
             logger.error(e);

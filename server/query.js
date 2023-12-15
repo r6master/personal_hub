@@ -85,12 +85,21 @@ const query = {
 
     remove_group_from_user_group_by_group_ids: (user_id, group_ids) =>
         pool.query(
-            `
-      DELETE FROM user_group 
-      WHERE user_id = $1 AND group_id = ANY($1::uuid[])
-      `,
+        `
+        DELETE FROM user_group 
+        WHERE user_id = $1 AND group_id = ANY($1::uuid[])
+        `,
             [user_id, group_ids]
         ),
+    delete_redundant_token: (token) =>
+        pool.query(
+        `
+        DELETE FROM user_device
+        WHERE token_type = 'push' AND token = $1
+        RETURNING user_id;
+        `,
+        [token]
+    ),
 
     set_device_token: (user_id, module_id, device_id, token_type, token) =>
         pool.query(
