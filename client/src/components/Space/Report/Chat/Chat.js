@@ -104,8 +104,8 @@ const Chat = props => {
                 });
 
                 
-                if(textAnswers.length === 0) {
-                    deMessage = 'Sorry, I could not find the answer for your question';
+                if(textAnswers.length === 0 || (textAnswers.length === 1 && textAnswers[0] === null)) {
+                    deMessage = 'Sorry, I couldn\'t find any trained document that matches the question.';
                 } else {
                     deMessage = textAnswers.filter(item => item !== null).join("\n");
                 }
