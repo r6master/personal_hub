@@ -8,7 +8,6 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from './TermsOfService/TermsOfService';
-import { setCurrentUserDigitalExport } from '../../../actions';
 import * as types from '../types';
 
 
@@ -106,7 +105,7 @@ const SignIn = props => {
                 };
 
                 const request = await Axios.put('/api/login_v2', formData);
-                const { is_success, message, token, refresh_token, feature_list, digital_expert } = request.data;
+                const { is_success, message, token, refresh_token, feature_list } = request.data;
                 if (is_success) {
                     setToken(token);
                     setRefreshToken(refresh_token);
