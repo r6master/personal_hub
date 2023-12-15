@@ -1286,20 +1286,23 @@ const query = {
     get_company_module: (company_id) =>
         pool.query(
             `
-    SELECT 
-    CM.feature_id AS id, 
-    FT.name, FT.description, FT.is_default
-    FROM company_feature AS CM
-    JOIN feature AS FT
-      ON CM.feature_id = FT.id
-    WHERE CM.company_id = $1
-      AND FT.type = 'MODULE'
-  `,
+        SELECT 
+        CF.feature_id AS id, 
+        FT.name, FT.description, FT.is_default
+        FROM company_feature AS CF
+        JOIN feature AS FT
+        ON CF.feature_id = FT.id
+        WHERE CF.company_id = $1
+        AND FT.type = 'MODULE'
+    `,
             [company_id]
         ),
     create_company_feature: (company_id, feature_id) =>
         pool.query(
-            "INSERT INTO company_feature (company_id, feature_id) VALUES ($1, $2)",
+            `INSERT INTO company_feature (company_id, feature_id) 
+            VALUES ($1, $2)
+            ON CONFLICT (company_id, feature_id) DO NOTHING;
+            `,
             [company_id, feature_id]
         ),
 
@@ -1312,7 +1315,8 @@ const query = {
         pool.query(
             `INSERT INTO company_feature (company_id, feature_id, alternative_name, alternative_sequence)
             VALUES ($1, $2, $3, $4)
-            RETURNING id`,
+            ON CONFLICT (company_id, feature_id) DO NOTHING
+            RETURNING company_id, feature_id;`,
             [company_id, feature_id, alternative_name, alternative_sequence]
         ),
 
@@ -1325,8 +1329,8 @@ const query = {
 
     set_company_default_permissions: (company_id) =>
         pool.query(
-            `INSERT INTO permission (company_feature_id, role_id)
-            SELECT CF.id, RL.id
+            `INSERT INTO permission (company_id, feature_id, role_id)
+            SELECT CF.company_id, CF.feature_id, RL.id
             FROM role AS RL
             JOIN company_feature AS CF
                 ON CF.company_id = RL.company_id
@@ -2234,7 +2238,7 @@ const query = {
     get_company_features: (company_id) =>
         pool.query(
             `
-    SELECT CF.id AS company_feature_id, FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
+    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
     FROM company_feature AS CF
     JOIN feature AS FT
         ON FT.id = CF.feature_id
@@ -2246,36 +2250,35 @@ const query = {
     get_company_role_permissions: (company_id) =>
         pool.query(
             `
-    SELECT RL.company_id, RL.id AS role_id, RL.name AS role_name, FT.id AS feature_id, FT.parent_id AS parent_feature_id, FT.name AS feature_name
-    FROM role AS RL
-    LEFT OUTER JOIN permission AS PM
-        ON PM.role_id = RL.id
-    LEFT OUTER JOIN company_feature AS CF
-        ON CF.id = PM.company_feature_id
-    LEFT OUTER JOIN feature AS FT
-    	ON FT.id = CF.feature_id
-    WHERE RL.company_id = $1
-    ORDER BY RL.name, CF.feature_id
+        SELECT
+            RL.company_id, RL.id AS role_id, RL.name AS role_name, FT.id AS feature_id, FT.parent_id AS parent_feature_id, FT.name AS feature_name
+        FROM role AS RL
+        LEFT JOIN permission AS PM
+            ON PM.role_id = RL.id
+        LEFT JOIN feature AS FT
+            ON FT.id = PM.feature_id
+        WHERE RL.company_id = $1
+        ORDER BY RL.name, PM.feature_id
     `,
             [company_id]
         ),
-    create_role_permission: (company_feature_id, role_id) =>
+    create_role_permission: (company_id, feature_id, role_id) =>
         pool.query(
-            "INSERT INTO permission (company_feature_id, role_id) VALUES ($1, $2)",
-            [company_feature_id, role_id]
+            "INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)",
+            [company_id, feature_id, role_id]
         ),
-    create_role_permissions: (company_feature_ids, role_id) => {
+    create_role_permissions: (company_id, feature_ids, role_id) => {
         let insertBody = "";
 
-        for (let i = 0; i < company_feature_ids.length; i++) {
+        for (let i = 0; i < feature_ids.length; i++) {
             if (i > 0) {
                 insertBody += ",";
             }
-            insertBody += `('${company_feature_ids[i]}', '${role_id}')`;
+            insertBody += `('${company_id}', '${feature_ids[i]}', '${role_id}')`;
         }
 
         return pool.query(
-            `INSERT INTO permission (company_feature_id, role_id) VALUES ${insertBody};`
+            `INSERT INTO permission (company_id, feature_id, role_id) VALUES ${insertBody};`
         );
     },
     delete_role_permission: (role_id) =>
