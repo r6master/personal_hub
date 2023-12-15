@@ -81,7 +81,7 @@ export const setToken = value => {
         settingValue = '';
     }
 
-    console.log('TOKEN: ' + settingValue);
+    // console.log('TOKEN: ' + settingValue);
     localStorage.setItem(TOKEN, settingValue);
 };
 
@@ -198,5 +198,4 @@ export const findPrivacyLevelByID = (privacyLevels, levelID) => {
         console.log(error);
         return null;
     }
-
 }

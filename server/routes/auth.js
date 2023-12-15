@@ -14,6 +14,7 @@ const {
     AUTHENTICATE_LOCAL,
     AUTHENTICATE_QR,
 } = require("../services/authentication");
+const { generateFirebaseToken } = require("../utils/firebase_transporter");
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
