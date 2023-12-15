@@ -44,7 +44,7 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
-    const mainMenus = useSelector(state => state.current_user.data.menu?.main_menus);
+    const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     
@@ -342,6 +342,8 @@ const Space = props => {
     const handleExitSpace = async () => {
         console.log(`user exiting from space ${space_id}`);
         //데이터 상에서 유저 나감 처리
+        nofityExitSpace(space_id, currentUser.id);
+
         const request = await axios.put(
             `/api/space_exit`,
             {
@@ -349,9 +351,9 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        nofityExitSpace(space_id, currentUser.id);
         const { is_success } = request.data;
         if (is_success) {
+            
             console.log('exited from space');
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
@@ -386,6 +388,7 @@ const Space = props => {
             space.controller !== currentUser.id &&
             (content.info.type === types.IMAGE_TOOL ||
                 content.info.type === types.QUICK_CAPTURE_TOOL ||
+                content.info.type === types.QUICK_NOTE_TOOL ||
                 content.info.type === types.PDF_TOOL)
         ) {
             result.push(
