@@ -59,14 +59,15 @@ module.exports = app => {
             for(let i=0; i<rolePermissions.length; i++) {
                 const permissions = rolePermissions[i].permissions;
                 const roleID = rolePermissions[i].role_id;
+                const companyID = rolePermissions[i].company_id;
 
                 //기존 role 제거
                 await query.delete_role_permission(roleID);
 
                 //신규 feature mapping
                 if (permissions.length > 0) {
-                    const companyFeatureIDs = permissions.map(permission=>permission.company_feature_id);
-                    await query.create_role_permissions(companyFeatureIDs, roleID);
+                    const featureIDs = permissions.map(permission=>permission.feature_id);
+                    await query.create_role_permissions(companyID, featureIDs, roleID);
                 }
             }
 
