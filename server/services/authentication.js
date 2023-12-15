@@ -1,6 +1,7 @@
 const {
     getAccessiblePrivacyLevel,
     getAccessibleFeature,
+    getDigitalExpertInfo
 } = require("./authorization");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -143,8 +144,12 @@ const getUserInformation = async (email, moduleID) => {
         );
 
         let featureList = null;
+        let digitalExpert = null;
+        
         if (moduleID) {
             featureList = await getAccessibleFeature(moduleID, user.rows[0].id);
+
+            digitalExpert = await getDigitalExpertInfo(user.rows[0].company_id, featureList);
         }
 
         if (user.rows.length > 0 && user.rows[0].profile_url !== null) {
@@ -170,6 +175,7 @@ const getUserInformation = async (email, moduleID) => {
             space_privacy_levels,
             content_privacy_levels,
             feature_list: featureList,
+            digital_expert: digitalExpert
         };
     } catch (error) {
         logger.error(error.message);
@@ -230,14 +236,31 @@ function AUTHENTICATE(request, response, next) {
             failureRedirect: "/",
         },
         async (error, user, info) => {
-            if (error || !user) {
-                logger.error(error ? error.message : info.message);
+            if (error) {
+                logger.error(error.message);
                 return next({
                     statusCode: 200,
-                    message: error ? error.message : info.message,
+                    message: error.message,
                 });
             }
+            if (!user) {
+                logger.info(`user accecced ${info.message} ${request.path}`);
+                return next({
+                    statusCode: 200,
+                    message: info.message,
+                });
+            }
+
             request.user = user;
+
+            try {
+                //사용자 액티비티 로그 기록
+                const path = `${request.method ?? ''} ${request.path ?? ''}`;
+                query.log_user_activity(user.id, path);
+            } catch (error) {
+                logger.error(error.message);
+            }
+            
             return next();
         }
     )(request, response, next);

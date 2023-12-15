@@ -12,6 +12,13 @@ import {
 } from '../../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
+import Edit from '../../../Common/Icon/EditBadgeIcon';
+import Search from '../../../Common/Icon/Search';
+import Cross from '../../../Common/Icon/Cross';
+import FirstPageIcon from '@mui/icons-material/FirstPage';
+import LastPageIcon from '@mui/icons-material/LastPage';
+import ChevronRight from '../../../Common/Icon/ChevronRight';
+import ChevronLeft from '../../../Common/Icon/ChevronLeft';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 
@@ -220,7 +227,7 @@ const GroupManagementTable = () => {
     const renderActions = () => {
         return [
             {
-                icon: 'edit',
+                icon: () => <Edit />,
                 iconProps: { style: { color: '#1890ff' } },
                 tooltip: 'Assign Group',
                 isFreeAction: true,
@@ -246,6 +253,13 @@ const GroupManagementTable = () => {
         setIsAddModalVisible(false);
     };
 
+    const tableIcons = {
+        FirstPage: () => <FirstPageIcon />,
+        LastPage: () => <LastPageIcon />,
+        NextPage: () => <ChevronRight />,
+        PreviousPage: () => <ChevronLeft />,
+    }
+
     return (
         <>
             <div>
@@ -265,6 +279,11 @@ const GroupManagementTable = () => {
                             />
                         ),
                     }}
+                    icons={{
+                        Search: () => <Search />,
+                        ResetSearch: () => <Cross />,
+                        ...tableIcons
+                    }}
                 />
             </div>
             <div>
@@ -283,6 +302,7 @@ const GroupManagementTable = () => {
                         ),
                     }}
                     onRowClick={handleGuideRowClick}
+                    icons={tableIcons}
                 />
             </div>
             <div>
@@ -301,6 +321,7 @@ const GroupManagementTable = () => {
                         ),
                     }}
                     onRowClick={handleAssetRowClick}
+                    icons={tableIcons}
                 />
             </div>
             <AssignGroupModal

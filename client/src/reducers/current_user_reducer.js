@@ -1,13 +1,32 @@
-import { FETCH_CURRENT_USER_REQUEST, FETCH_CURRENT_USER_SUCCESS, FETCH_CURRENT_USER_FAIL, CHANGE_USER_PROFILE_URL, DELETE_USER_PROFILE_URL } from '../actions/types';
+import { 
+    SET_CURRENT_USER_DIGITAL_EXPERT,
+    FETCH_CURRENT_USER_REQUEST, 
+    FETCH_CURRENT_USER_SUCCESS, 
+    FETCH_CURRENT_USER_FAIL, 
+    CHANGE_USER_PROFILE_URL, 
+    DELETE_USER_PROFILE_URL 
+} from '../actions/types';
 
 const INITIAL_STATE = {
-  data: '',
+  data: null,
   is_fetching: null,
   error_msg: null
 };
 
 const currentUserReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
+    case SET_CURRENT_USER_DIGITAL_EXPERT: {
+        const digital_expert = payload;
+
+        //update state.data.digital_expert using payload
+        return {
+            ...state,
+            data: {
+                ...state.data,
+                digital_expert
+            }
+        }
+    }
     case FETCH_CURRENT_USER_REQUEST:
       return {
         ...state,

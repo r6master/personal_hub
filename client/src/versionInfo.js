@@ -1,10 +1,11 @@
 //Version : MAJOR.MINOR.BUGFIX
-const version = '3.7.0';
+
+const version = '3.8.1';
 const note = `
-As of 11292023
+As of 12142023
 
 Enhancements / Features
--R3.7
+-permission 중복입력가능 안되도록 수정
 `
 export const getVersion = () => {
     return version;

@@ -74,6 +74,7 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const space = useSelector(state => state.space.info);
+    const spaceAttendees = useSelector(state=>state.space.attendees)
     // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const groupPrivacyLevel = useSelector(state =>
@@ -1115,12 +1116,12 @@ const ImageViewer = props => {
         const x = event.absolutePointer.x / originImage.current.width;
         const y = event.absolutePointer.y / originImage.current.height;
         const space_content_id = content.info.id;
-
+        const pointerColor = spaceAttendees[currentUserID].info.border_color
         const pointerInfo = {
             user_id: currentUser.data.id,
             first_name: currentUser.data.first_name,
             last_name: currentUser.data.last_name,
-            color: '#0000FF',
+            color: `${pointerColor}`,
             coordinates: [x, y]
         }
 

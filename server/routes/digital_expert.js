@@ -1,38 +1,41 @@
 const { AUTHENTICATE } = require('../services/authentication');
-const apiFilter = require('../utils/api_filter');
+const query = require("../query");
 const path = require('path');
 const audio = require('../utils/audio_process');
 const form = require('../utils/formData');
 const { encodeAES } = require('../utils/cipher');
 const axios = require('axios');
+const { exceptions } = require('winston');
 const logger = require('../utils/logger')('digital_expert.js');
 
-const url = 'https://backend.alli.ai/webapi/generative_answer';
-const API_KEY = 'SU93YZM4PME8TRSNCJBGHXP1QJM957WF6M';
 const MAX_FILE_SIZE = 1024 * 1024 * 10; //10mb
-const MIN_QUERY_LENGTH = 5;
+const MIN_QUERY_LENGTH = 2;
 
-async function requestDigitalExpert(userInfo, query) {
+async function requestDigitalExpert(userInfo, question) {
     try {
-        if (!query || query.length < MIN_QUERY_LENGTH) {
+        if (!question || question.length < MIN_QUERY_LENGTH) {
             throw new Error('Not enough text message');
         }
 
-        const { id, email } = userInfo;
+        const { id, email, company_id } = userInfo;
+
+        const digitalExpertResult = await query.get_digital_expert_info(company_id);
+        const url = digitalExpertResult.rows[0].api_address;
+        const api_key = digitalExpertResult.rows[0].api_key;
         
         //헤더 구성
         const headers = {
             'Content-Type': 'application/json',
-            'API-KEY': API_KEY,
+            'API-KEY': api_key,
             'OWN-USER-ID': id,
             'USER-EMAIL': email
         };
 
         const data = {
-            query,
+            query: question,
         };
 
-        logger.info(`digital expert requested: ${query}`);
+        logger.info(`digital expert requested: ${question}`);
 
         //digital expert 요청
         const response = await axios.post(url, data, { headers });
@@ -47,18 +50,53 @@ async function requestDigitalExpert(userInfo, query) {
 }
 
 module.exports = (app) => {
-    app.get('/api/digital_expert_key', AUTHENTICATE, async (req, res) => {
+    app.get('/api/digital_expert_info', AUTHENTICATE, async (req, res) => {
         try {
-            //FIXME: 사용자가 digital expert사용가능한지 체크
+            const { company_id } = req.user;
 
-            //사용가능하다면 api key 암호화
-            const encryptedKey = encodeAES(API_KEY);
+            //사용자가 digital expert사용가능한지 체크
+            const digitalExpertResult = await query.get_digital_expert_info(company_id);
+            if(digitalExpertResult.rows.length === 0) throw exceptions('Digital Expert is not available');
+
+            const api_address = digitalExpertResult.rows[0].api_address;
+            const api_key = encodeAES(digitalExpertResult.rows[0].api_key);
+            const app_address = encodeAES(digitalExpertResult.rows[0].app_address);
 
             //암호화된 api key 전송
             res.status(200).send({
                 is_success: true,
                 result : {
-                    key: encryptedKey
+                    app_address,
+                    api_address,
+                    api_key
+                },
+                message: null,
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.get('/api/digital_expert_key', AUTHENTICATE, async (req, res) => {
+        try {
+            const { company_id } = req.user;
+
+            //사용자가 digital expert사용가능한지 체크
+            const digitalExpertResult = await query.get_digital_expert_info(company_id);
+            if(digitalExpertResult.rows.length === 0) throw exceptions('Digital Expert is not available');
+
+            const url = digitalExpertResult.rows[0].url;
+            const API_KEY = encodeAES(digitalExpertResult.rows[0].key);
+
+            //암호화된 api key 전송
+            res.status(200).send({
+                is_success: true,
+                result : {
+                    key: API_KEY
                 },
                 message: null,
             });

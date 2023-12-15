@@ -1,7 +1,6 @@
 import * as React from 'react';
 import Pagination from './Pagination';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
-import { id } from 'date-fns/locale';
 
 const TableLayout = props => {
     const {
@@ -47,7 +46,7 @@ const TableLayout = props => {
     return (
         <div className="CommonTableLayout">
             <div className="CommonTableContainer">
-                <div className="CommonTableBox">
+                {/* <div className="CommonTableBox"> */}
                     <div className="CommonTableHeader">{renderTableHeader}</div>
                     <div className="CommonTableBody">
                         {dataSet &&
@@ -56,6 +55,7 @@ const TableLayout = props => {
                                     key={data.id}
                                     className="CommonTableRow"
                                     onClick={e => {
+                                        if(!onRowClick)return //onRowClick이 선언 되지 않았으면 종료
                                         onRowClick(data);
                                         if (onRightClick && selectedRow === data.id && isIOS) {
                                             onRightClick(e, data);
@@ -90,7 +90,7 @@ const TableLayout = props => {
                             ))}
                     </div>
                 </div>
-            </div>
+            {/* </div> */}
 
             <div className="PaginationLayout">
                 {pageParam.totalPage > 0 && (

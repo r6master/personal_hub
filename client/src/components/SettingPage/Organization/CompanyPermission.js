@@ -16,6 +16,8 @@ import {
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
+import ChevronRight from '../../Common/Icon/ChevronRight';
+import ChevronBoldRight from '../../Common/Icon/ChevronBoldRight';
 
 const tableStyle = { boxShadow: 'none' };
 const tableOptions = {
@@ -160,11 +162,11 @@ class CompanyPermission extends Component {
         for(let i=0; i<this.props.role_permissions.data.length; i++) {
             // let rolePermission = {...role_permissions.data[i]};
             const adjustedPermission = this.props.role_permissions.data[i].permissions.map(data=>{
-                //feature id에 맞는 company_feature_id 찾기
+                //feature id에 맞는 정보 찾기
                 const matchedFeature = this.props.permissions.data.filter(permission=>permission.id === data.id);
 
                 if(matchedFeature.length > 0) {
-                    return {...data, company_feature_id:matchedFeature[0].company_feature_id};
+                    return {...data, feature_id:matchedFeature[0].id, company_id:this.props.role_permissions.data[i].company_id};
                 } else {
                     return null;
                 }
@@ -327,6 +329,9 @@ class CompanyPermission extends Component {
                         <CompanyFilterDropdown onChange={this.handleCompanySelect} />
                     </div>
                     <MaterialTable
+                    icons={{
+                        DetailPanel: ()=> <ChevronRight/>
+                    }}
                         columns={
                             this.props.permissions.data.length > 0
                                 ? this.getTableColumns()

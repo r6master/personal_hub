@@ -1,12 +1,31 @@
-import React, {useEffect} from 'react';
-import { useDispatch } from 'react-redux';
-import { updateNotifications } from '../../actions';
+import * as React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateNotificationOnFirebase, updateAllNotificationsOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import UserAvatar from '../Common/ETC/UserAvatar';
+import { useHistory } from 'react-router-dom';
 
 const NotificationList = props => {
-    const {isRemain, notifications } = props;
+    const { userID, handleClickedJoin } = props;
     const dispatch = useDispatch();
+    const history = useHistory();
+    const notifications = useSelector(state => state.notifications.data);
+    const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
+
+    React.useEffect(() => {
+        dispatch(fetchNotificationsFromFirebase(userID));
+    }, []);
+
+    React.useEffect(() => {
+        console.log('notifications', notifications);
+    }, [notifications]);
+
+    React.useEffect(() => {
+        //만약에 읽지않은 노티가 있는데 노티 리스트가 비어있으면 다시 불러온다.
+        if (unreadNotis === true && (!notifications || notifications?.length === 0)) {
+            dispatch(fetchNotificationsFromFirebase(userID));
+        }
+    }, [unreadNotis]);
 
     const renderTime = time_created => {
         const { daysAgo, fullDate } = getLocalTime(time_created);
@@ -36,46 +55,73 @@ const NotificationList = props => {
     const renderNotificationItem = notificationInfo => {
         const { first_name, last_name, profile_url, time_created, time_read } = notificationInfo;
         return (
-            <div key={notificationInfo.id}>
-                <div className={"NotificationListItem " + (time_read === null ? 'unread' : '')} 
-                    onClick={() => handleRead(notificationInfo)}>
-                    <div className="NotificationDescription">
-                        <div className="SenderAvatar">
-                            {time_read === null ? <div className="DotBadge"></div> : null}
-                            <UserAvatar
-                                user={{
-                                    first_name: first_name,
-                                    last_name: last_name,
-                                    profile_url: profile_url,
-                                }}
-                                size={24}
-                            />
-                        </div>
-                        <div>
-                            <span className="ButtonText3">{`${first_name} ${last_name} `}</span>
-                            <span className="ButtonText4">invites you to</span>
-                            <span className="ButtonText3">{` zinospace_talk`}</span>
-                        </div>
+            <div className="NotificationListItem" key={notificationInfo.id}>
+                <div className="NotificationHeader">
+                    <div className="SenderAvatar">
+                        <UserAvatar
+                            user={{
+                                first_name: first_name,
+                                last_name: last_name,
+                                profile_url: profile_url,
+                            }}
+                            size={32}
+                        />
                     </div>
-                    <div>{renderTime(time_created)}</div>
+                    <div className="NotificationInfo">
+                        <div className="NotificationInfoTop">
+                            <div className="NotificationTitle">{notificationInfo.title}</div>
+                            <div className="NotificationTime">
+                                <div className={`DotBadge ${notificationInfo.time_read ? 'Read' : 'Unread'}`}  onClick={() => handleRead(notificationInfo)}></div>
+                                {renderTime(time_created)}
+                            </div>
+                        </div>
+                        <div className="NotificationInfoBottom">
+                            {`from ${first_name} ${last_name}`}
+                        </div>
+                        <div className="NotificationDetail">{notificationInfo.desc}</div>
+                    </div>
+                </div>
+                <div className="NotificationAction">
+                    <button onClick={() => handleJoin(notificationInfo)}>Join</button>
                 </div>
             </div>
         );
     };
 
     const handleReadAll = () => {
-        dispatch(updateNotifications({is_read_all: true}));
+        const timeRead = Date.now();
+        dispatch(updateAllNotificationsOnFirebase(userID, timeRead));
     };
 
     const handleRead = (notification) => {
-        dispatch(updateNotifications({is_read: true, notification_id: notification.id }));
+        const timeRead = notification.time_read ? null : Date.now();
+        dispatch(updateNotificationOnFirebase(userID, notification.id, timeRead));
+    }
+
+    const handleJoin = (notification) => {
+        //열려있는 notification menu를 handleClickJoin을 이용해서 닫는다.
+        const spaceID = notification.space_id;
+        if(spaceID) {
+            handleClickedJoin(spaceID);
+
+            //읽음 처리
+            const timeRead = notification.time_read ? null : Date.now();
+            dispatch(updateNotificationOnFirebase(userID, notification.id, timeRead));
+    
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${spaceID}`,
+            });
+        } else {
+            alert('Sorry, This space is not exist.');
+        }
     }
 
     return (
         <div className="NotificationMenu">
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
-                { isRemain === true ?
+                { unreadNotis === true ?
                     <span className="ReadAllBtn ButtonText4" onClick={handleReadAll}>
                         Mark all as read
                     </span>
@@ -83,7 +129,7 @@ const NotificationList = props => {
                 }
             </div>
             <div className='NotificationMenuBody'>
-                {notifications.length > 0
+                {notifications?.length > 0
                     ? notifications.map(notification => {
                         return renderNotificationItem(notification);
                     })

@@ -1,4 +1,5 @@
 const query = require('../query');
+const { encodeAES } = require('../utils/cipher');
 const logger = require('../utils/logger')('authorization.js');
 
 const checkModuleAccessibility = async (moduleName, userID) => {
@@ -43,6 +44,26 @@ const getAccessibleFeature = async (moduleID, userID) => {
   }
 };
 
+const getDigitalExpertInfo = async (companyID, featureList) => {
+    let digital_expert = {is_available: false};
+
+    //DE 권한 체크
+    if(featureList.map(feature=>feature.type === 'DIGITAL_EXPERT').length >0) {
+        const digitalExpertResult = await query.get_digital_expert_info(companyID);
+
+        if(digitalExpertResult.rowCount > 0) {
+             digital_expert = {
+                is_available: true,
+                app_address: encodeAES(digitalExpertResult.rows[0].app_address),
+                api_address: digitalExpertResult.rows[0].api_address,
+                api_key: encodeAES(digitalExpertResult.rows[0].api_key),
+            }
+        }
+    }
+
+    return digital_expert;
+}
+
 const getAccessiblePrivacyLevel = async (companyID, userID, isAdmin) => {
   try {
     const assigned_groups = isAdmin
@@ -76,4 +97,5 @@ module.exports = {
   checkModuleAccessibility,
   getAccessibleFeature,
   getAccessiblePrivacyLevel,
+  getDigitalExpertInfo,
 };

@@ -4,7 +4,7 @@ const {
   RtcRole,
   RtmRole,
 } = require('agora-access-token');
-const { encodeAES, decodeAES } = require('../utils/cipher');
+const { encodeAES } = require('../utils/cipher');
 const logger = require('./logger')('agora.js');
 const query = require('../query');
 

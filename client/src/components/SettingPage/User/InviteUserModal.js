@@ -1,18 +1,15 @@
 import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
 import BaseModalFrame from '../../Common/Modal/BaseFrameV2';
 import CrossBold from '../../Common/Button/CrossBold';
 import SearchIcon from '../../Common/Icon/Search';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import { resetUsers, setUsers } from '../../../actions';
 import '../Style/User.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import UserAvatar from '../../Common/ETC/UserAvatar';
 
 function InviteUserModal(props) {
     const { companyId, companyName, isOpen, onClose, setNotificationStatus } = props;
-    const dispatch = useDispatch();
+
     const [inviteList, setInviteList] = React.useState([]);
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [isMultiUserMode, setIsMultiUserMode] = React.useState(false);
@@ -41,7 +38,7 @@ function InviteUserModal(props) {
     };
 
     const handleAddInviteList = e => {
-        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        let regex = new RegExp( /^[\w.-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}$/i);
         if (!isMultiUserMode && e.type === 'blur') {
             return;
         }
@@ -80,7 +77,7 @@ function InviteUserModal(props) {
 
     const handleSendMail = async () => {
         let result = [];
-        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        let regex = new RegExp( /^[\w.-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}$/i);
         if (!isMultiUserMode) {
             let emailList = keyword.split(/,| |\n/);
             if (emailList.length === 1 && regex.test(keyword)) {

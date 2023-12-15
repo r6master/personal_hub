@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { FormHelperText } from '@mui/material';
+import { useDispatch } from 'react-redux';
 import '../Style/SubContentFrame.css';
 import Axios from 'axios';
 import { Typography } from '@mui/material';
@@ -8,10 +9,11 @@ import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from './TermsOfService/TermsOfService';
 import * as types from '../types';
-import * as firebase from '../../../utils/firebaseStore';
+
 
 const SignIn = props => {
     const { onChangePage } = props;
+    const dispatch = useDispatch();
     const [isVerificationModalVisible, setIsVerificationModalVisible] = React.useState(false);
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
     const [email, setEmail] = React.useState('');
@@ -108,10 +110,7 @@ const SignIn = props => {
                     setToken(token);
                     setRefreshToken(refresh_token);
                     setMenu(feature_list);
-
-                    //set login status
-                    await firebase.setLoginStatus(formData.email, true);
-
+                    
                     if (process.env.REACT_APP_START_TYPE === 'development') {
                         console.log('token saved from signin.js');
                     }

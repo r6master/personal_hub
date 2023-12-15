@@ -17,6 +17,7 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     removeSpaceNote,
+    initAttendeeStatus,
     updateSpaceUserWebRtcID,
     updateSpaceNoteThread,
     setSocketConnectionStatus,
@@ -31,15 +32,12 @@ import {
     setStreamingAvailibility
 } from '../../actions';
 import * as types from './type';
-import { throttle,debounce } from 'lodash';
+import { throttle } from 'lodash';
 
 let socket = null;
 let sender_id = '';
 let space_id = '';
 let is_rest_mode = false;
-
-let lastPointerSentTime = 0;
-let lastNavigationSentTime = 0;
 
 export const subscribeHubSocket = (
     spaceID,
@@ -92,17 +90,24 @@ export const subscribeHubSocket = (
 
             // 다른사람이 접속했을 때: 추가된 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOIN) {
+                //uid 업데이트
                 dispatch(
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
+                //기본 mute설정
+                dispatch(initAttendeeStatus(transaction.sender_id, true));
             }
 
             // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
             if (transaction.event === types.AGORA_JOINED) {
                 for (let key of Object.keys(transaction.data)) {
+                    //uid 업데이트
                     dispatch(
                         updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
+
+                    //기본 mute설정
+                    dispatch(initAttendeeStatus(key, key === sender_id ? null: true));
                 }
             }
 
@@ -114,10 +119,15 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.SPACE_CLOSE) {
-                console.log(`someone closed space, streaming availability : ${transaction.data.is_streaming_available}`);
-                handleOpenCloseSpaceMessage();
+                console.log(`space closed, streaming availability : ${transaction.data.is_streaming_available}`);
+                handleOpenCloseSpaceMessage(transaction.event);
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
+            }
+
+            if (transaction.event === types.SPACE_CLOSE || transaction.event === types.ACCOUNT_REDUNDANCY) {
+                console.log(`redundant account joined automatically exsting from space`);
+                handleOpenCloseSpaceMessage(transaction.event);
             }
 
             if (transaction.event === types.CONTROL_TAKE) {
@@ -147,8 +157,8 @@ export const subscribeHubSocket = (
                 const target_window = transaction.data.target_window;
                 if(controller === currentUser){
                     notifyActivateContent(target_window ? target_window : 0, content.info.id);
+                    dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
                 }
-                dispatch(setSpaceActivatedContent( content.info.id, target_window ? target_window : 0));
             }
 
             if (transaction.event === types.CONTENTS_OPEN) {
@@ -424,24 +434,12 @@ export const notifyOpenRequestContent = (target_window, content_id, target_id) =
 };
 
 export const notifyPointer = throttle((data)=> {
-        socketSender(true, types.POINTER, { ...data });
+    socketSender(true, types.POINTER, { ...data });
 },types.SOCKET_PREVENT_INTERVAL)
-
 
 export const notifyUpdateNavigation = throttle((data)=> {
-    console.log('throttled')
     socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-
 },types.SOCKET_PREVENT_INTERVAL)
-
-// export const notifyUpdateNavigation = data => {
-//     const currentTime = Date.now();
-
-//     if (currentTime - lastNavigationSentTime > types.SOCKET_PREVENT_INTERVAL) {
-//         socketSender(true, types.CONTENT_NAVIGATION, { ...data });
-//         lastNavigationSentTime = Date.now();
-//     }
-// };
 
 export const notifyAddMarkup = data => {
     socketSender(true, types.MARKUP_ADD, { ...data });

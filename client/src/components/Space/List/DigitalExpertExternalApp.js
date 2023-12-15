@@ -1,6 +1,12 @@
 import React from 'react';
 
-const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
+// 렌더링 최적화
+const compareProps = (prev, next) => {
+    return(prev.src === next.src 
+        && prev.isDisplay === next.isDisplay)
+} 
+
+const DigitalExpertExternalApp = ({ src, isDisplay, setIsOpenLLM }) => {
     console.log('ExternalLink src', src);
     return (
         <div style={{ 
@@ -22,4 +28,4 @@ const ExternalLink = ({ src, isDisplay, setIsOpenLLM }) => {
     );
 };
 
-export default ExternalLink;
+export default React.memo(DigitalExpertExternalApp,compareProps);

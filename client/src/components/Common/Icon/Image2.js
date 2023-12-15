@@ -1,15 +1,13 @@
 import React from 'react';
 
 function Image2(props) {
-    const { color, size } = props;
+    const {  size } = props;
 
     //default data
-    let iconColor = '#EC3F3F';
+   
     let iconSize = 16;
 
-    if (color) {
-        iconColor = color;
-    }
+
 
     if (size) {
         iconSize = size;

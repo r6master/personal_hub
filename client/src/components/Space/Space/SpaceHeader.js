@@ -5,7 +5,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import { setVideoSource, setSpaceSelectedDeviceID, updateSpaceUser, updateSpaceLocalDevice } from '../../../actions';
+import {
+    setVideoSource,
+    setSpaceSelectedDeviceID,
+    updateSpaceLocalDevice,
+} from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
@@ -19,7 +23,6 @@ import Microphone from '../../Common/Icon/Microphone';
 import OpenFile from '../../Common/Icon/OpenFile';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import ExportReportModal from '../View/ExportReportModal';
-
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
@@ -35,25 +38,24 @@ function SpaceHeader({
     onContentListOpen,
     onTakeControl,
     setNotificationStatus,
-    isPlaySound,
-    isSendAudio,
     isSplitView,
     isContentList,
     isEndSpace,
-    setScreenShareTrack
+    setScreenShareTrack,
 }) {
     const dispatch = useDispatch();
 
     const space = useSelector(state => state.space);
-    const spaceAttendees = useSelector(state => state.space.attendees)
-    const spaceController = useSelector(state => state.space.controller)
-    const contents = useSelector(state => state.space.contents)
+    const isPlaySound = useSelector(state => state.space.status.is_play_sound);
+    const spaceAttendees = useSelector(state => state.space.attendees);
+    const spaceAttendeesStatus = useSelector(state => state.space.attendees_status);
+    const spaceController = useSelector(state => state.space.controller);
+    const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-    const isStreamingAvailable = useSelector(state => space.status.is_streaming_available);
-    const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
-
+    const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
+    
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
@@ -61,51 +63,52 @@ function SpaceHeader({
     const [isExit, setIsExit] = React.useState(false);
     const [isContentOptions, setIsContentOptions] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
-   
+
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
-    const [isDeviceGranted, setIsDeviceGranted] = React.useState({microphone:false,camera:false})
+    const [isDeviceGranted, setIsDeviceGranted] = React.useState({
+        microphone: false,
+        camera: false,
+    });
 
     const screenShareOption = {
-        audio: false, 
-        video: true
-    }
+        audio: false,
+        video: true,
+    };
 
-    React.useEffect(()=> {
+    React.useEffect(() => {
         // cam, mic의 permission status 변경을 감지
-        handleDevicePermissionChange('camera')
-        handleDevicePermissionChange('mic')
-    },[])
-    
-    React.useEffect(()=> {
-        navigator.mediaDevices.enumerateDevices()
-        .then(devices => {
-          const cameras = devices.filter(device => device.kind === 'videoinput');
-          cameras.forEach(camera => {
-            setCamList([...camList, camera.label]);
-          });
-        })
-        .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
-    },[])
+        handleDevicePermissionChange('camera');
+        handleDevicePermissionChange('mic');
+    }, []);
 
-
-
-    React.useEffect(()=> {
-        if(space?.info.privacy_level && privacyLevel.length > 0){
-            const spacePrivacyInfo = privacyLevel.find((privacy)=>{
-               return privacy.id === space.info.privacy_level
+    React.useEffect(() => {
+        navigator.mediaDevices
+            .enumerateDevices()
+            .then(devices => {
+                const cameras = devices.filter(device => device.kind === 'videoinput');
+                cameras.forEach(camera => {
+                    setCamList([...camList, camera.label]);
+                });
             })
+            .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
+    }, []);
 
-            setSpacePrivacyLevel(spacePrivacyInfo.level)
+    React.useEffect(() => {
+        if (space?.info.privacy_level && privacyLevel.length > 0) {
+            const spacePrivacyInfo = privacyLevel.find(privacy => {
+                return privacy.id === space.info.privacy_level;
+            });
+
+            setSpacePrivacyLevel(spacePrivacyInfo.level);
         }
-    },[space, privacyLevel])
+    }, [space, privacyLevel]);
 
     const handleContentOptionsClick = e => {
         setIsContentOptions(!isContentOptions);
         setAnchorEl(e.currentTarget);
-
     };
 
     const handleContentOptionsClose = () => {
@@ -113,144 +116,149 @@ function SpaceHeader({
         setAnchorEl(null);
     };
 
-    const handleMicButtonClick = value => {
-        if(!value && Object.keys(webRtcSessions).length !== 0){
-            // mic disabled되면 active speaker 효과 제거  
-            document.getElementById(`${webRtcSessions[currentUser.data.id]?.uid}`).className = ''
-            
-        }
-        onClickMicButton(value);
+    const handleSelfMuteButtonClick = () => {
+        //내 세션정보 가져오기
+        const currentMuted = spaceAttendeesStatus[currentUser.data.id]?.mute;
+        onClickMicButton(!currentMuted);
+    };
+
+    const handleSelfSpeakerButtonClick = () => {
+        onClickSpeakerButton(!isPlaySound);
     };
 
     const handleInputSettingsModalOpen = () => {
         setIsInputSettingsOpen(true);
     };
 
-    const handleExportReportOpen =() => {
-        setIsExportReportModal(true)
-    }
+    const handleExportReportOpen = () => {
+        setIsExportReportModal(true);
+    };
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
     };
 
-    const closeContentModal = () =>{
-        setIsContentUploadModal(false)
-    }
+    const closeContentModal = () => {
+        setIsContentUploadModal(false);
+    };
 
     const handleCamOpen = () => {
         closeTargetTypeContent('screen_share');
-        
+
         setScreenShareTrack(null);
 
         dispatch(setVideoSource('camera'));
-    }
+    };
 
-    const handleScreenShareOpen = async() => {
-     
-try{
-    if(!isStreamingAvailable)return alert('you are the only one in the space, can not streaming')
-    // camera가 열려 있으면 close
-    closeTargetTypeContent('camera');
+    const handleScreenShareOpen = async () => {
+        try {
+            if (!isStreamingAvailable)
+                return alert('you are the only one in the space, can not streaming');
+            // camera가 열려 있으면 close
+            closeTargetTypeContent('camera');
 
-    const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
+            const stream = await navigator.mediaDevices.getDisplayMedia(screenShareOption);
 
-        setScreenShareTrack(stream.getVideoTracks()[0]);
-        
-        dispatch(setVideoSource('screen_share'));
-}catch(error){
-    console.log(error)
-    if(error?.name ==='NotAllowedError'){
-        dispatch(setVideoSource('null'));
-    }
-}
+            setScreenShareTrack(stream.getVideoTracks()[0]);
 
-    }
+            dispatch(setVideoSource('screen_share'));
+        } catch (error) {
+            console.log(error);
+            if (error?.name === 'NotAllowedError') {
+                dispatch(setVideoSource('null'));
+            }
+        }
+    };
 
-    const closeTargetTypeContent = (targetType) => {
+    const closeTargetTypeContent = targetType => {
         const targetContent = contents.find(content => {
-            return content.info.type === targetType && content.open_by.id === currentUser.data.id
+            return content.info.type === targetType && content.open_by.id === currentUser.data.id;
         });
 
-        if(targetContent){
+        if (targetContent) {
             // content가 윈도우상에 열려있는지 확인
-            const windowContentIndex = findWindowContentIndex(windowInfo.contents,targetContent.info.id);
+            const windowContentIndex = findWindowContentIndex(
+                windowInfo.contents,
+                targetContent.info.id,
+            );
 
-            if(windowContentIndex === -1){
-                console.log('닫기 - 헤더1')
+            if (windowContentIndex === -1) {
+                console.log('닫기 - 헤더1');
                 notifyCloseContent(null, targetContent.info.id);
-    
             } else {
-                console.log('닫기 - 헤더2')
+                console.log('닫기 - 헤더2');
                 // 닫으려는 콘텐츠가 윈도우상에 열려있는 경우
                 notifyCloseContent(windowContentIndex, targetContent.info.id);
             }
         }
-    }
-
-    const handleDevicePermissionChange = (deviceType) => {
-        navigator.permissions
-  .query({ name: deviceType === 'mic' ? 'microphone' : deviceType })
-  .then((permissionStatus) => {
-    permissionStatus.onchange =async () => {
-        //로컬 디바이스 목록 가져오기
-        const devicesList = await getDevicesList();
-        if(permissionStatus.state ==='granted'){
-            // camera 권한이 granted됐을 때 처리
-            dispatch(updateSpaceLocalDevice({ deviceType: deviceType, data: devicesList.camList }));
-            // dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
-            dispatch(
-                setSpaceSelectedDeviceID({
-                    deviceType: deviceType,
-                    data: {deviceId: devicesList.camList[0].deviceId}
-                }),
-            );
-            setIsDeviceGranted({...isDeviceGranted,[deviceType]:true});
-
-        } else {
-            // camera 권한이 denied됐을 때 처리
-            dispatch(updateSpaceLocalDevice({ deviceType: deviceType, data: [] }));
-            dispatch(
-                setSpaceSelectedDeviceID({
-                    deviceType: deviceType,
-                    data: {deviceId: null}
-                }),
-            );
-            setIsDeviceGranted({...isDeviceGranted,[deviceType]:false});
-        }
     };
-  });
-    }
 
+    const handleDevicePermissionChange = deviceType => {
+        navigator.permissions
+            .query({ name: deviceType === 'mic' ? 'microphone' : deviceType })
+            .then(permissionStatus => {
+                permissionStatus.onchange = async () => {
+                    //로컬 디바이스 목록 가져오기
+                    const devicesList = await getDevicesList();
+                    if (permissionStatus.state === 'granted') {
+                        // camera 권한이 granted됐을 때 처리
+                        dispatch(
+                            updateSpaceLocalDevice({
+                                deviceType: deviceType,
+                                data: devicesList.camList,
+                            }),
+                        );
+                        // dispatch(updateSpaceLocalDevice({ deviceType: 'mic', data: devicesList.micList }));
+                        dispatch(
+                            setSpaceSelectedDeviceID({
+                                deviceType: deviceType,
+                                data: { deviceId: devicesList.camList[0].deviceId },
+                            }),
+                        );
+                        setIsDeviceGranted({ ...isDeviceGranted, [deviceType]: true });
+                    } else {
+                        // camera 권한이 denied됐을 때 처리
+                        dispatch(updateSpaceLocalDevice({ deviceType: deviceType, data: [] }));
+                        dispatch(
+                            setSpaceSelectedDeviceID({
+                                deviceType: deviceType,
+                                data: { deviceId: null },
+                            }),
+                        );
+                        setIsDeviceGranted({ ...isDeviceGranted, [deviceType]: false });
+                    }
+                };
+            });
+    };
 
-/////////////////////
-// Rendering logic //
-/////////////////////
+    /////////////////////
+    // Rendering logic //
+    /////////////////////
     const renderContentOptions = () => {
         let result = [];
         result.push(
             {
                 title: <span className="Body1">Cloud</span>,
-                onClick: ()=> {setIsOpenContentSearch(true)},
+                onClick: () => {
+                    setIsOpenContentSearch(true);
+                },
             },
             {
                 title: <span className="Body1">Local</span>,
-                onClick: ()=>setIsContentUploadModal(true),
-            });
-
-        if(camList.length > 0) {
-            result.push(
-            {
-                title: <span className="Body1">Cam</span>,
-                onClick: ()=>handleCamOpen(),
-            });
-        }
-        result.push(
-            {
-                title: <span className="Body1">Screen Share</span>,
-                onClick: ()=> handleScreenShareOpen(),
+                onClick: () => setIsContentUploadModal(true),
             },
         );
+
+        if (camList.length > 0) {
+            result.push({
+                title: <span className="Body1">Cam</span>,
+                onClick: () => handleCamOpen(),
+            });
+        }
+        result.push({
+            title: <span className="Body1">Screen Share</span>,
+            onClick: () => handleScreenShareOpen(),
+        });
         return result;
     };
 
@@ -266,97 +274,41 @@ try{
         });
         return result;
     };
+    
+    const AttendeePulse = ({volume}) => {
+        return <div className={volume ? "pulse-animation" : ""} ></div>
+    }
 
-    // 아바타 렌더링 최적화
-    const attendeeAvatars = React.useMemo(()=> {
-        if (Object.keys(spaceAttendees).length === 0) return;
-
-        try {
-            const result = [];
-             
-            if (spaceAttendees && Object.keys(spaceAttendees).indexOf(spaceController) >= 0) {
-                result.push(
-                    <div key={spaceController} className="Avatar" id={webRtcSessions[spaceController]?.uid} style={{position:'relative' , borderRadius:'50%'}}>
-                        <div className={styles.ControllerCrown}>
-                            <Crown/>
+    const AttendeeAvatar = ({user}) => {
+        const isController = user.id === spaceController ? true : false;
+        const isDisplayMute = spaceAttendeesStatus[user.id]?.mute;
+        return (
+            <div
+                className="Avatar"
+            >
+                {isController ? (
+                <div className={styles.ControllerCrown}>
+                    <Crown />
+                </div>) : null}
+                
+                <UserAvatar
+                    className="pulse-animation-container"
+                    user={{
+                        first_name: user.first_name,
+                        last_name: user.last_name,
+                        profile_url: user.profile_url,
+                    }}
+                    size={48}
+                    borderColor={user.border_color}
+                />
+                {isDisplayMute ? (
+                    <div className={'MuteIcon'}>
+                        <Mute />
                         </div>
-                        <UserAvatar
-                            user={{
-                                first_name: spaceAttendees[spaceController].info.first_name,
-                                last_name: spaceAttendees[spaceController].info.last_name,
-                                profile_url: spaceAttendees[spaceController].info.profile_url,
-                            }}
-                            size={48}
-                            // isController={true}
-                            borderColor={spaceAttendees[spaceController].info.border_color}
-                        />
-                        <div id={`${webRtcSessions[spaceController]?.uid}-mute`} className={'MuteIconDisabled'}>
-                         <Mute /> 
-                        </div> 
-                    </div>,
-                );
-            }
-
-            let ncUser = [];
-            for (let key in spaceAttendees) {
-                if (key !== spaceController) {
-                    ncUser.push({ ...spaceAttendees[key].info, id: key });
-                }
-            }
-
-            const ncUserLimit = 4;
-            const tmp = ncUser.slice(ncUserLimit - 1);
-            const userTitle = tmp.map((t, i) => (
-                <div key={i}>{`${t.first_name} ${t.last_name} \n`}</div>
-            ));
-
-            for (let i = 0; i < ncUser.length; i++) {
-                // 최대 표시 인원 초과 사용자 카운트 표시 
-                if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
-                    result.push(
-                        <div key={ncUser[i].id}>
-                            <StyledToolTip title={userTitle} arrow>
-                                <div className={styles.CountAvatar}>
-                                    <label className="Body1">
-                                        +{ncUser.length - (ncUserLimit - 1)}
-                                    </label>
-                                </div>
-                            </StyledToolTip>
-                        </div>,
-                    );
-                    return result;
-                }
-
-                let tempAvatar = (
-                    <UserAvatar
-                        user={{
-                            first_name: ncUser[i].first_name,
-                            last_name: ncUser[i].last_name,
-                            profile_url: ncUser[i].profile_url,
-                        }}
-                        size={48}
-                        borderColor={ncUser[i].border_color}
-                    />
-                );
-
-                tempAvatar = (
-                    <div key={ncUser[i].id} className="Avatar" id={webRtcSessions[ncUser[i]?.id]?.uid} style={{    position: 'relative', borderRadius:'50%'}}>
-                        {tempAvatar}
-                        <div id={`${webRtcSessions[ncUser[i]?.id]?.uid}-mute`} className={'MuteIconDisabled'}>
-                         <Mute /> 
-                        </div> 
-                    </div>
-                );
-
-                result.push(tempAvatar);
-            }
-            return result;
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-        }
-    },[spaceAttendees, spaceController, webRtcSessions])
+                ) : null}
+            </div>
+        )
+    }
 
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
@@ -404,6 +356,10 @@ try{
         }
     };
 
+    // isController가 true인 사용자와 아닌 사용자를 분리
+    const controllersID = Object.keys(spaceAttendees).filter(userID=>userID === spaceController);
+    const nonControllersID = Object.keys(spaceAttendees).filter(userID=>userID !== spaceController);
+
     return (
         <div className="TopBarContainer">
             <div className={styles.ContentControl}>
@@ -422,29 +378,32 @@ try{
                         )}
                     </button>
                 </StyledToolTip>
-                <StyledToolTip
-                    title="Content"
-                    arrow
-                >
-                    <div className={`${space.controller !== currentUser.data.id ? styles.BtnDisabled : ''} ${styles.ContentOption}`} onClick={e => e.stopPropagation()}>
+                <StyledToolTip title="Content" arrow>
+                    <div
+                        className={`${
+                            space.controller !== currentUser.data.id ? styles.BtnDisabled : ''
+                        } ${styles.ContentOption}`}
+                        onClick={e => e.stopPropagation()}
+                    >
                         <button
                             onClick={e => {
                                 handleContentOptionsClick(e);
                             }}
                         >
-                            <OpenFile size={28} color={'#2D3E60'}/>
+                            <OpenFile size={28} color={'#2D3E60'} />
                         </button>
-          
                     </div>
                 </StyledToolTip>
-                {isContentOptions ?<OptionDropDown
-                            isMoreOptions={isContentOptions}
-                            closeMoreOptions={handleContentOptionsClose}
-                            childNodes={renderContentOptions()}
-                            anchorEl={anchorEl}
-                            margin={'12px'}
-                            horizontalBoxPosition="left"
-                        /> : null}
+                {isContentOptions ? (
+                    <OptionDropDown
+                        isMoreOptions={isContentOptions}
+                        closeMoreOptions={handleContentOptionsClose}
+                        childNodes={renderContentOptions()}
+                        anchorEl={anchorEl}
+                        margin={'12px'}
+                        horizontalBoxPosition="left"
+                    />
+                ) : null}
                 <StyledToolTip title="Control" arrow>
                     <button
                         className={styles.SpaceButton}
@@ -456,20 +415,25 @@ try{
                 </StyledToolTip>
             </div>
             <div className={styles.SpaceInfo}>
-                    <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
-                    <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
+                <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
+                <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
             </div>
 
             <div className={styles.Attendees}>
-                <div className={styles.AvatarList}>{space && attendeeAvatars}</div>
-                {/* <div className={styles.AvatarList}>{space && renderAvatar(space)}</div> */}
+                <div className={styles.AvatarList}>
+                    {[...controllersID, ...nonControllersID].map((attendeeID) => 
+                        <div key={attendeeID} className="pulse-animation-container">
+                            <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
+                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/>
+                        </div>
+                    )}
+                </div>
                 <button
-                        className={styles.SpaceButton}
-                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                        // disabled={space.controller === currentUser.data.id}
-                    >
-                        <span className="ButtonText2">Share</span>
-                    </button>
+                    className={styles.SpaceButton}
+                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                >
+                    <span className="ButtonText2">Share</span>
+                </button>
             </div>
             <div className={styles.SpaceControl}>
                 <StyledToolTip title="Speaker" arrow>
@@ -477,12 +441,7 @@ try{
                         className={`SpaceSettingButton ${
                             isPlaySound ? '' : 'SpaceSettingButtonDisabled'
                         }`}
-                        onClick={() => {
-                            dispatch(
-                                setSpaceSelectedDeviceID({ deviceType: 'speaker', data: !isPlaySound }),
-                            );
-                            onClickSpeakerButton(!isPlaySound);
-                        }}
+                        onClick={() => handleSelfSpeakerButtonClick()}
                     >
                         <span className={styles.SoundIcon}>
                             {isPlaySound ? (
@@ -496,14 +455,18 @@ try{
                 <StyledToolTip title="Mic" arrow>
                     <button
                         className={`SpaceSettingButton ${
-                            isSendAudio ? '' : 'SpaceSettingButtonDisabled'
+                            spaceAttendeesStatus[currentUser.data.id]?.mute
+                                ? 'SpaceSettingButtonDisabled'
+                                : ''
                         }`}
-                        onClick={() => handleMicButtonClick(!isSendAudio)}
+                        onClick={() => handleSelfMuteButtonClick()}
                     >
                         <span className={styles.SoundIcon}>
-                            {!isSendAudio ? 
-                                (<MicrophoneDisabled color="#ea3423" size={24} />) :
-                                (<Microphone color="#4c4c4c" size={24} />)}
+                            {spaceAttendeesStatus[currentUser.data.id]?.mute ? (
+                                <MicrophoneDisabled color="#ea3423" size={24} />
+                            ) : (
+                                <Microphone color="#4c4c4c" size={24} />
+                            )}
                         </span>
                     </button>
                 </StyledToolTip>
@@ -543,12 +506,12 @@ try{
                     isDeviceGranted={isDeviceGranted}
                 />
             ) : null}
-                        {isExportReportModal ? (
-                    <ExportReportModal
-                        isOpen={isExportReportModal}
-                        onClose={() => setIsExportReportModal(false)}               
-                    />
-                ) : null}
+            {isExportReportModal ? (
+                <ExportReportModal
+                    isOpen={isExportReportModal}
+                    onClose={() => setIsExportReportModal(false)}
+                />
+            ) : null}
             {renderExitMessageBox()}
             {isEndConfirmOpen ? (
                 <MessageBox
@@ -561,23 +524,22 @@ try{
                     buttonText1="OK"
                 />
             ) : null}
-                        {isOpenContentSearch ? (
-                    <ContentsSearchModal
-                        isOpen={isOpenContentSearch}
-                        onClose={()=> setIsOpenContentSearch(false)}
-                        spaceID={space.id}
-                    />
-                ) : null}
-                                {isContentUploadModal ? (
-                    <SpaceUpload 
+            {isOpenContentSearch ? (
+                <ContentsSearchModal
+                    isOpen={isOpenContentSearch}
+                    onClose={() => setIsOpenContentSearch(false)}
+                    spaceID={space.id}
+                />
+            ) : null}
+            {isContentUploadModal ? (
+                <SpaceUpload
                     setNotificationStatus={setNotificationStatus}
-                        isContentUploadModal={isContentUploadModal}
-                        onCloseModal={closeContentModal}
-                        />
-                ) : null}
-                     
+                    isContentUploadModal={isContentUploadModal}
+                    onCloseModal={closeContentModal}
+                />
+            ) : null}
         </div>
     );
 }
 
-export default SpaceHeader;
+export default React.memo(SpaceHeader);

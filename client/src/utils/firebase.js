@@ -1,25 +1,53 @@
-//src/service/firebase.js
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-import { getAuth } from "firebase/auth";
-import { getDatabase, ref, set, child, get, onValue } from "firebase/database";
-import { getFirestore, collection, addDoc } from "firebase/firestore";
+import { initializeApp } from 'firebase/app';
+import { getAnalytics } from 'firebase/analytics';
+import {
+    getAuth,
+    sendSignInLinkToEmail,
+    signInWithCustomToken,
+    isSignInWithEmailLink,
+    signInWithEmailLink,
+    signInAnonymously,
+    onAuthStateChanged,
+    fetchSignInMethodsForEmail,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+} from 'firebase/auth';
+import { getDatabase } from 'firebase/database';
+import { getFirestore } from 'firebase/firestore';
 
-const firebaseConfig = {
-    apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
-    authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
-    databaseURL: process.env.REACT_APP_FIREBASE_DB_URL,
-    projectId: process.env.REACT_APP_PROJECT_ID,
-    storageBucket: process.env.REACT_APP_STORAGE_BUCKET,
-    messagingSenderId: process.env.REACT_APP_MESSAGE_SENDER_ID,
-    appId: process.env.REACT_APP_APP_ID,
-    measurementId: process.env.REACT_APP_MEASUREMENT_ID
-};
+let firebaseConfig;
+if (process.env.NODE_ENV === 'production') {
+    firebaseConfig = require('../config/prod-firebase-config.json');
+} else {
+    firebaseConfig = require('../config/dev-firebase-config.json');
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 
-export const auth = getAuth(app);
+const auth = getAuth();
 export const db = getDatabase(app);
 export const fireStore = getFirestore(app);
+
+signInAnonymously(auth)
+    .then(() => {
+        // Signed in..
+        console.log('firebase sign in success');
+    })
+    .catch(error => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorCode, errorMessage);
+    });
+
+export const customSignOut = () => {
+    signOut(auth)
+        .then(() => {
+            // Sign-out successful.
+        })
+        .catch(error => {
+            // An error happened.
+        });
+};
