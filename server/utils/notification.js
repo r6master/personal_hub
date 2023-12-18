@@ -123,7 +123,7 @@ async function sendSpaceInvitation(
                     apns: {
                         payload: {
                             aps: {
-                                contentAvailable: true,
+                                "content-available" : 1,
                                 alert: {
                                     title: notiSubject,
                                     body: notiDesc,
