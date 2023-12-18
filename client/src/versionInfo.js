@@ -1,6 +1,6 @@
 //Version : MAJOR.MINOR.BUGFIX
 
-const version = '3.8.12';
+const version = '3.8.4';
 const note = `
 As of 12152023
 
