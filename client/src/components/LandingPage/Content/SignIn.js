@@ -7,7 +7,6 @@ import { Typography } from '@mui/material';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
-import TermsOfService from './TermsOfService/TermsOfService';
 import * as types from '../types';
 
 
@@ -22,8 +21,7 @@ const SignIn = props => {
     const [password, setPassword] = React.useState('');
     const [passwordError, setPasswordError] = React.useState(null);
     const [isSuspendedModalVisible, setIsSuspendedModalVisible] = React.useState(false);
-    const [isTermsModalVisible, setIsTermsModalVisible] = React.useState(false);
-
+    
     // call stored email
     React.useEffect(() => {
         if (localStorage.getItem('REMEMBER_ME')) {
@@ -46,14 +44,6 @@ const SignIn = props => {
             setEmailError('');
         }
     }
-
-    const handleModalOpen = () => {
-        setIsTermsModalVisible(true);
-    };
-
-    const handleModalClose = () => {
-        setIsTermsModalVisible(false);
-    };
 
     const handleEmail = event => {
         setEmail(event.target.value);
@@ -205,22 +195,12 @@ const SignIn = props => {
                 <button className="Headline" onClick={handleSubmit}>
                     Sign In
                 </button>
-                <a className="Body1 ChangePageButton" onClick={handleModalOpen}>
-                    Terms of use
-                </a>
             </div>
-            <BaseFrame
-                title="Terms of Use"
-                contents={<TermsOfService closeModal={handleModalClose} />}
-                isOpen={isTermsModalVisible}
-                height={'60%'}
-                onClick={handleModalClose}
-            />
             <EmailVerificationModal
                 isVisible={isVerificationModalVisible}
                 unVerifiedEmail={unVerifiedEmail}
                 onCancel={handleVerificationModalClose}
-                closeModal={handleModalClose}
+                closeModal={handleVerificationModalClose}
             />
             <BaseFrame
                 isOpen={isSuspendedModalVisible}
