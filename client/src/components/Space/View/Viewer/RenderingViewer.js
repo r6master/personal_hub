@@ -783,7 +783,7 @@ const RenderingViewer = props => {
                 }
 
                 notifyWindowAdd(1, 1, newWindow);
-                dispatch(addWindow(1, 1, newWindow));
+                // dispatch(addWindow(1, 1, newWindow));
                 
                 notifyActivateContent(1, null);
                 if (isControl) {
