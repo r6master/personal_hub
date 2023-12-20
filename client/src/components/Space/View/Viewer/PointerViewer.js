@@ -93,6 +93,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         // if ((activeContentId === null) && cursorRef.current) {
 
             canvasRef.current.remove(cursorRef.current);
+            cursorRef.current = null
         // }
     }, [activeContentId]);
 
@@ -137,6 +138,14 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, [handleScroll, pointersRef.current, contentType]);
 
     React.useEffect(() => {
+      
+        // 컨트롤 권한자가 나가서 포인터 정보가 없어지면 커서 삭제
+        if(!pointers?.[activeContentId]?.[controllerId]){
+            canvasRef.current.remove(cursorRef.current);
+            cursorRef.current = null
+            return
+        }
+
         renderPointer(pointers[activeContentId]);
     }, [pointers, activeContentId]);
 

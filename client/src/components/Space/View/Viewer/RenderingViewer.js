@@ -809,10 +809,10 @@ const RenderingViewer = props => {
                 }
 
                 //FIXME 현재 탭바의 close window에 blank인경우에도 null로 들어감을 대처하는 로직
-                if (!remainingWindowContentId) {
-                    remainingWindowContentId = content_id;
-                    target_window = 1;
-                }
+                // if (!remainingWindowContentId) {
+                //     remainingWindowContentId = content_id;
+                //     target_window = 1;
+                // }
 
                 const remainingContent = space.contents.find(
                     content => content.info.id === remainingWindowContentId,
@@ -956,6 +956,7 @@ const RenderingViewer = props => {
                     <div
                         id="Screen1"
                         className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
+                        style={windowInfo.active_window !== 0 ? {zIndex : '2'} : null}
                         ref={screen1Ref}
                     >
                             <div
@@ -985,6 +986,7 @@ const RenderingViewer = props => {
                     <div
                         id="Screen2"
                         className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
+                        style={windowInfo.active_window !== 1 ? {zIndex : '2'} : null}
                         ref={screen2Ref}
                     >
                         <div

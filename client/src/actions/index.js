@@ -2229,3 +2229,8 @@ export const setIsMirrorMode = value => ({
     type: types.IS_MIRROR_MODE,
     payload: value,
 });
+
+export const resetUserPointer = (user_id) => ({
+    type: types.RESET_USER_POINTER,
+    payload: {user_id}
+})
