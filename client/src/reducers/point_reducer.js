@@ -2,6 +2,7 @@ import {
     RESET_POINTER,
     UPDATE_CONTENT_POINTER,
     RESET_CONTENT_POINTER,
+    RESET_USER_POINTER
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -40,6 +41,20 @@ const pointerReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 [space_content_id]: {},
+            }
+        }
+        case RESET_USER_POINTER: {
+            const user_id = payload.user_id;
+            let filteredPointers = state
+            const filteredState = Object.keys(state).forEach((contentPointer) => {
+                if(filteredPointers[contentPointer][user_id]){
+                    delete filteredPointers[contentPointer][user_id]
+                }
+                console.log(filteredPointers)
+            })
+
+            return {
+                ...filteredState,
             }
         }
 

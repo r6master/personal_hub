@@ -29,7 +29,8 @@ import {
     removeWindowContent,
     setScreenLoadingStatus,
     toggleAR,
-    setStreamingAvailibility
+    setStreamingAvailibility,
+    resetUserPointer
 } from '../../actions';
 import * as types from './type';
 import { throttle } from 'lodash';
@@ -114,6 +115,7 @@ export const subscribeHubSocket = (
             if (transaction.event === types.SPACE_EXIT) {
                 console.log(`someone exited space, streaming availability : ${transaction.data.is_streaming_available}`);
                 dispatch(removeSpaceUser(transaction.sender_id));
+                dispatch(resetUserPointer(transaction.sender_id))
                 //스트리밍 가능한지 여부
                 dispatch(setStreamingAvailibility(transaction.data.is_streaming_available));
             }

@@ -22,7 +22,7 @@ import nanumGothicLight from '../../../library/fonts/NanumGothicLight.ttf';
 const styles = StyleSheet.create({
     page: {
         // FIXME: custom font 인식문제(custom font가 적용된 text는 검색이 안됨)
-        // fontFamily: 'Nanum Gothic',
+        fontFamily: 'Nanum Gothic',
         fontWeight: 'normal',
         color: '#000000',
         backgroundColor: '#FFFFFF',
