@@ -180,6 +180,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         let startTime;
 
         function animate(currentTime) {
+            if (!cursorRef.current) return;
             if (!startTime) {
                 startTime = currentTime;
             }
