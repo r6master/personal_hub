@@ -41,12 +41,11 @@ const styles = StyleSheet.create({
         padding: '8px',
     },
     noteDetailBox: {
-        flexDirection: 'row',
+        display:'flex',
+        flexDirection: 'column',
         gap: '8px',
         lineHeight: '1.5',
-    },
-    noteTextBox: {
-        width: '50%',
+        marginBottom:'16px'
     },
     image: {
         width: '50%',
@@ -214,7 +213,7 @@ const MyDynamicDocument = ({
                         <View style={[styles.noteDetailBox, styles.text]}>
                             <Image style={styles.image} src={item.url} className="image" />
 
-                            <View style={styles.noteTextBox}>
+                            <View >
                                 <Text style={styles.textMinorGray}>
                                     {convertTimestampToLocalString(item.time_created)}{' '}
                                     {`by ${item.create_by.first_name} ${item.create_by.last_name}`}
@@ -227,6 +226,8 @@ const MyDynamicDocument = ({
                 ))}
             </Page>
         </Document>
+
+        
     );
 };
 
@@ -268,3 +269,4 @@ const ReportExport = props => {
 };
 
 export default ReportExport;
+

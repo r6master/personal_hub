@@ -85,7 +85,7 @@ div:has(.SpaceContainer) {
     }
 }
 
-.pulse-animation {
+/* .pulse-animation {
     position: absolute;
     border-radius: 50%;
     width: 100%;
@@ -94,7 +94,7 @@ div:has(.SpaceContainer) {
     top: 0;
     left: 0;
     animation: pulse 1s;
-}
+} */
 
 .pulse-animation-container {
     position: relative;

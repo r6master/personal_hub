@@ -147,7 +147,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         }
 
         renderPointer(pointers[activeContentId]);
-    }, [pointers, activeContentId]);
+    }, [pointers, activeContentId, controllerId]);
 
     const initCanvas = () => {
         //initialize canvas and save it to canvasRef

@@ -144,12 +144,12 @@ const Space = props => {
 
     const handleUnexpectedExitEvent = () => {
         window.onpopstate = handleDisconnect;
-        // window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('beforeunload', handleDisconnect);
         // window.addEventListener('unload', handleDisconnect);
 
         return () => {
             window.onpopstate = null;
-            // window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('beforeunload', handleDisconnect);
             // window.removeEventListener('unload', handleDisconnect);
         };
     };
@@ -580,7 +580,7 @@ const Space = props => {
 
     return (
         <>
-            {space && space_id && (
+            {currentUser?.id && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
                         onClickSpeakerButton={setPlaySoundState}
