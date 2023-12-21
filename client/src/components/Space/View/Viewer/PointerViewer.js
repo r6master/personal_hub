@@ -147,7 +147,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         }
 
         renderPointer(pointers[activeContentId]);
-    }, [pointers, activeContentId]);
+    }, [pointers, activeContentId, controllerId]);
 
     const initCanvas = () => {
         //initialize canvas and save it to canvasRef
@@ -180,6 +180,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
         let startTime;
 
         function animate(currentTime) {
+            if (!cursorRef.current) return;
             if (!startTime) {
                 startTime = currentTime;
             }

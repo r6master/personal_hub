@@ -29,6 +29,7 @@ import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
 import Crown from '../../Common/Icon/Crown';
 import Mute from '../../Common/Icon/Mute';
+import AttendeeAvatar from './AttendeeAvatar';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -275,40 +276,40 @@ function SpaceHeader({
         return result;
     };
     
-    const AttendeePulse = ({volume}) => {
-        return <div className={volume ? "pulse-animation" : ""} ></div>
-    }
+    // const AttendeePulse = ({volume}) => {
+    //     return <div className={volume ? "pulse-animation" : ""} ></div>
+    // }
 
-    const AttendeeAvatar = ({user}) => {
-        const isController = user.id === spaceController ? true : false;
-        const isDisplayMute = spaceAttendeesStatus[user.id]?.mute;
-        return (
-            <div
-                className="Avatar"
-            >
-                {isController ? (
-                <div className={styles.ControllerCrown}>
-                    <Crown />
-                </div>) : null}
+    // const AttendeeAvatar = ({user}) => {
+    //     const isController = user.id === spaceController ? true : false;
+    //     const isDisplayMute = spaceAttendeesStatus[user.id]?.mute;
+    //     return (
+    //         <div
+    //             className="Avatar"
+    //         >
+    //             {isController ? (
+    //             <div className={styles.ControllerCrown}>
+    //                 <Crown />
+    //             </div>) : null}
                 
-                <UserAvatar
-                    className="pulse-animation-container"
-                    user={{
-                        first_name: user.first_name,
-                        last_name: user.last_name,
-                        profile_url: user.profile_url,
-                    }}
-                    size={48}
-                    borderColor={user.border_color}
-                />
-                {isDisplayMute ? (
-                    <div className={'MuteIcon'}>
-                        <Mute />
-                        </div>
-                ) : null}
-            </div>
-        )
-    }
+    //             <UserAvatar
+    //                 className="pulse-animation-container"
+    //                 user={{
+    //                     first_name: user.first_name,
+    //                     last_name: user.last_name,
+    //                     profile_url: user.profile_url,
+    //                 }}
+    //                 size={48}
+    //                 borderColor={user.border_color}
+    //             />
+    //             {isDisplayMute ? (
+    //                 <div className={'MuteIcon'}>
+    //                     <Mute />
+    //                     </div>
+    //             ) : null}
+    //         </div>
+    //     )
+    // }
 
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
@@ -423,8 +424,9 @@ function SpaceHeader({
                 <div className={styles.AvatarList}>
                     {[...controllersID, ...nonControllersID].map((attendeeID) => 
                         <div key={attendeeID} className="pulse-animation-container">
-                            <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
-                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/>
+                            {/* <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
+                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/> */}
+                            <AttendeeAvatar userId={attendeeID} />
                         </div>
                     )}
                 </div>
