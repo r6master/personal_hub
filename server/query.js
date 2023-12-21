@@ -2247,12 +2247,20 @@ const query = {
     get_company_features: (company_id) =>
         pool.query(
             `
-    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
-    FROM company_feature AS CF
-    JOIN feature AS FT
-        ON FT.id = CF.feature_id
-    WHERE CF.company_id = $1
-    ORDER BY CF.feature_id;
+            SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
+            FROM company_feature AS CF
+            JOIN feature AS FT
+                ON FT.id = CF.feature_id
+            WHERE CF.company_id = $1 AND
+                --부모가 없는 노드들은 제외
+                (FT.parent_id IN (
+                    SELECT FT.id
+                    FROM company_feature AS CF
+                    JOIN feature AS FT
+                        ON FT.id = CF.feature_id
+                    WHERE CF.company_id = $1             
+                ) OR FT.parent_id IS NULL)
+            ORDER BY CF.feature_id;   
     `,
             [company_id]
         ),
