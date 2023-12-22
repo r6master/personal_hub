@@ -86,8 +86,13 @@ const Space = props => {
         dispatch(setSpaceSelectedDeviceID({ deviceType: 'speaker', data: true }));
 
         //비정상 종료시 핸들링 로직: 스페이스 핸들링용
-        handleUnexpectedExitEvent();
+        window.onpopstate = handleDisconnect;
+        window.addEventListener('beforeunload', handleDisconnect);
+
         return () => {
+            window.onpopstate = null;
+            window.removeEventListener('beforeunload', handleDisconnect);
+
             handleExitSpace();
         }
     }, [currentUser?.id]);
@@ -137,21 +142,9 @@ const Space = props => {
     const handleDisconnect = e => {
         e.preventDefault();
         e.returnValue = '';
-        
+        alert('unexpected space exit detected');
         console.log('unexpected space exit detected');
         handleExitSpace();
-    };
-
-    const handleUnexpectedExitEvent = () => {
-        window.onpopstate = handleDisconnect;
-        window.addEventListener('beforeunload', handleDisconnect);
-        // window.addEventListener('unload', handleDisconnect);
-
-        return () => {
-            window.onpopstate = null;
-            window.removeEventListener('beforeunload', handleDisconnect);
-            // window.removeEventListener('unload', handleDisconnect);
-        };
     };
 
     const initSpaceInfo = async spaceId => {

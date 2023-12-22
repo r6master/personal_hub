@@ -32,7 +32,6 @@ const WebRTC = props => {
     const space = useSelector(state => state.space);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
-    const attendeeStatus = useSelector(state => state.space.attendees_status);
     const spaceUsers = useSelector(state => state.space.attendees);
     const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
     const isAgoraConnected = useSelector(state => state.space.status.is_agora_connected);
@@ -69,7 +68,7 @@ const WebRTC = props => {
     };
 
     const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
-
+    
     React.useEffect(() => {
         async function fetchInitData() {
             console.log('initializing WebRTC');
@@ -354,6 +353,12 @@ const WebRTC = props => {
         //컨텐트 종료
         closeStreamingContent();
 
+        //자동종료 타이머 해제
+        if(disconnectTimerId.current) {
+            clearTimeout(disconnectTimerId.current);
+            disconnectTimerId.current = null;
+        }
+        
         agoraEngine.current.leave();
 
         dispatch(setAgoraConnectionStatus(false));

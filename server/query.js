@@ -4774,7 +4774,7 @@ const query = {
                             SU.user_id, SU.time_entry AS time, 'space' AS path
                         FROM user_favorite AS UF
                         JOIN space_users AS SU
-                            ON SU.user_id = UF.target_user_id
+                            ON SU.user_id = UF.target_user_id AND SU.time_entry IS NOT NULL
                         WHERE UF.user_id = $1 AND
                             ((SU.time_exit IS NULL AND SU.time_disconnect IS NULL) OR
                             (SU.time_entry > SU.time_exit AND SU.time_entry > SU.time_disconnect))
