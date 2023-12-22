@@ -2616,7 +2616,7 @@ button.PenSizeFrame:nth-last-child {
     height: auto;
     justify-content: flex-end;
     align-items: center;
-    margin: 10px 5px 10px 5px;
+    margin: auto 5px 10px 5px;
 }
 
 .SpaceModalTitle label {

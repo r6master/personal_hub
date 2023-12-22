@@ -79,7 +79,7 @@ const Space = props => {
     const isQuickCapturing = React.useRef(null);
     
     React.useEffect(() => {
-        if (!currentUser.id) return;
+        if (!currentUser?.id) return;
         //스페이스 초기화 및 db에 입장 업데이트
         initSpaceInfo(space_id);
     
@@ -116,7 +116,7 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
-        if (space.controller !== currentUser.id && isSplitView) {
+        if (space.controller !== currentUser?.id && isSplitView) {
             setIsContentList(false);
         }
     }, [space.controller]);
