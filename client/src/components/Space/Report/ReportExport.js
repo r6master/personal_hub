@@ -15,14 +15,12 @@ import * as types from '../type';
 import { ReportButton } from '../Style/Space.module.css';
 import ReactPdfIcon from './ReactPdfIcon';
 
-import nanumGothic from '../../../library/fonts/NanumGothic.ttf';
-import nanumGothicBold from '../../../library/fonts/NanumGothicBold.ttf';
-import nanumGothicLight from '../../../library/fonts/NanumGothicLight.ttf';
+import NotoSansKRRegularMac from '../../../library/fonts/NotoSansKRRegularMac.ttf';
 
 const styles = StyleSheet.create({
     page: {
         // FIXME: custom font 인식문제(custom font가 적용된 text는 검색이 안됨)
-        fontFamily: 'Nanum Gothic',
+        fontFamily: 'Noto Sans KR',
         fontWeight: 'normal',
         color: '#000000',
         backgroundColor: '#FFFFFF',
@@ -137,11 +135,11 @@ const MyDynamicDocument = ({
     const attendees = Object.keys(userInfo).map(uid => userInfo[uid]);
 
     Font.register({
-        family: 'Nanum Gothic',
+        family: 'Noto Sans KR',
         fonts: [
-            { src: nanumGothic, fontWeight: 'normal' },
-            { src: nanumGothicBold, fontWeight: 'bold' },
-            { src: nanumGothicLight, fontWeight: 'light' },
+            { src: NotoSansKRRegularMac, fontWeight: 'normal' },
+            // { src: nanumGothicBold, fontWeight: 'bold' },
+            // { src: nanumGothicLight, fontWeight: 'light' },
         ],
     });
 
