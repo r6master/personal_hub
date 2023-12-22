@@ -14,7 +14,7 @@ const ChatBox = props => {
 
     const extractHyperLinks = () => {
         // Extracting all hyperlinks using a regular expression
-        const hyperlinkRegex = /\[\[(.*?)\]\]\((.*?)\)/g;
+        const hyperlinkRegex = /\[(https?:\/\/[^\s]+)\]/g;
         let matches = [];
         let lastIndex = 0;
         let match;
@@ -45,7 +45,7 @@ const ChatBox = props => {
                     {text.map((segment, index) => (
                         <span key={index}>
                             {segment.text && <span>{segment.text}</span>}
-                            {segment.linkText && <a href={segment.url} target="myIframe">[{segment.linkText}]</a>}
+                            {segment.linkText && <a href={segment.linkText} target="myIframe">link#{index+1}</a>}
                         </span>
                     ))}
                 </div>

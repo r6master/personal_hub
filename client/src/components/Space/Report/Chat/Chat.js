@@ -15,7 +15,7 @@ const Chat = props => {
     const current_user = useSelector(state => state.current_user.data);
     const scrollRef = React.useRef();
     const dePrefix = '@zinnia';
-    const zinniaAnsweringMessage = 'zinnia is creating answers...'
+    const zinniaAnsweringMessage = 'zinnia is creating answer...'
     const zinniaInfo = {
         first_name: 'Zinnia',
         last_name: 'Expert',
@@ -83,6 +83,7 @@ const Chat = props => {
 
                 const data = {
                     query,
+                    llmModel: 'gpt4',
                     answer_format: 'MARKDOWN'
                 };
 
@@ -90,7 +91,22 @@ const Chat = props => {
 
                 if(response.status === 200) {
                     console.log(`received digital expert response`);
-                    deMessage = response.data.answer.replace(/\\/g, "");
+                    const answer = JSON.parse(response.data.answer);
+
+                    // 답변과 링크 추출
+                    const texts = answer.blocks.map(block=>block.text);
+                    const entityMap = answer.entityMap;
+
+                    //답변과 링크 조합
+                    deMessage = '';
+                    for(let i=0; i<texts.length; i++) {
+                        deMessage += texts[i];
+                        if(entityMap[i]) {
+                            const link = entityMap[i].data.url;
+                            deMessage += `[${link}]`;
+                        }
+                    }
+                    // deMessage = response.data.answer.replace(/\\/g, "");
                 } else {
                     deMessage = 'Failed to get answer from digital expert.';
                 }
