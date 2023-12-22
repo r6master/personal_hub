@@ -285,26 +285,9 @@ module.exports = (app) => {
         }
     });
 
-    app.get("/api/logout", async (req, res) => {
-        try {
-            logger.info(`User logout`);
-            req.logout();
-            return res.status(200).send({
-                is_success: true,
-                message: "You have successfully logged out",
-            });
-        } catch (error) {
-            return res.status(200).send({
-                is_success: false,
-                message: error.message,
-            });
-        }
-    });
-
-
     app.put("/api/logout", async (req, res) => {
         try {
-            const { email, id } = req.body;
+            let { email, id, token } = req.body;
             req.logout();
 
             logger.info(`${email} logout`);
@@ -318,8 +301,13 @@ module.exports = (app) => {
                 //email만 전달 된 경우 로그 기록
                 const user = await query.get_user_by_value("email", email);
                 if(user.rowCount > 0) {
-                    query.log_user_activity(user.rows[0].id, path);
+                    id = user.rows[0].id
+                    query.log_user_activity(id, path);
                 }
+            }
+
+            if(token) {
+                await query.delete_redundant_token(token);
             }
             
             return res.status(200).send({
