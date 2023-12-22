@@ -2169,7 +2169,7 @@ const PDFViewer = props => {
         if (targetZoom === localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
             if(targetZoom > 4)targetZoom = 4
-            if(targetZoom < .5)targetZoom = .5
+            // if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;

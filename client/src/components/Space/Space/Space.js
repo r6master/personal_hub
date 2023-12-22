@@ -79,7 +79,7 @@ const Space = props => {
     const isQuickCapturing = React.useRef(null);
     
     React.useEffect(() => {
-        if (!currentUser.id) return;
+        if (!currentUser?.id) return;
         //스페이스 초기화 및 db에 입장 업데이트
         initSpaceInfo(space_id);
     
@@ -90,7 +90,7 @@ const Space = props => {
         return () => {
             handleExitSpace();
         }
-    }, [currentUser.id]);
+    }, [currentUser?.id]);
 
     React.useEffect(() => {
         if(!space.info.id) return;
@@ -116,7 +116,7 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
-        if (space.controller !== currentUser.id && isSplitView) {
+        if (space.controller !== currentUser?.id && isSplitView) {
             setIsContentList(false);
         }
     }, [space.controller]);
@@ -145,12 +145,12 @@ const Space = props => {
     const handleUnexpectedExitEvent = () => {
         window.onpopstate = handleDisconnect;
         window.addEventListener('beforeunload', handleDisconnect);
-        window.addEventListener('unload', handleDisconnect);
+        // window.addEventListener('unload', handleDisconnect);
 
         return () => {
             window.onpopstate = null;
             window.removeEventListener('beforeunload', handleDisconnect);
-            window.removeEventListener('unload', handleDisconnect);
+            // window.removeEventListener('unload', handleDisconnect);
         };
     };
 
@@ -391,6 +391,10 @@ const Space = props => {
                 content.info.type === types.QUICK_NOTE_TOOL ||
                 content.info.type === types.PDF_TOOL)
         ) {
+            if(content.is_follow === undefined){
+                dispatch(setSpaceContentIsFollow(content.info.id, true))
+            }
+                
             result.push(
                 <SideToolButton
                     key={`${content.info.id}-follow_icon`}
@@ -504,7 +508,7 @@ const Space = props => {
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
-                                    space.controller !== currentUser.id ||
+                                    space.controller !== currentUser?.id ||
                                     space.contents?.length === 0 ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
@@ -513,7 +517,7 @@ const Space = props => {
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
-                                            space.controller !== currentUser.id ||
+                                            space.controller !== currentUser?.id ||
                                             space.contents?.length === 0 ||
                                             isSplitView ||
                                             isBundleContent
@@ -576,7 +580,7 @@ const Space = props => {
 
     return (
         <>
-            {space && space_id && (
+            {currentUser?.id && space_id && (
                 <div className="SpaceContainer">
                     <SpaceHeader
                         onClickSpeakerButton={setPlaySoundState}
@@ -639,7 +643,7 @@ const Space = props => {
 
                         {space && space_id && (
                             <WebRTC
-                                currentUserID={currentUser.id}
+                                currentUserID={currentUser?.id}
                                 isPlaySound={isPlaySound}
                                 isMute={isMute}
                                 screenShareTrack={screenShareTrack}

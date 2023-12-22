@@ -1449,7 +1449,7 @@ const ImageViewer = props => {
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom === localZoom.current) return;
         if(targetZoom > 4)targetZoom = 4
-        if(targetZoom < .5)targetZoom = .5
+        // if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
         let screenSize;
@@ -1520,7 +1520,7 @@ const ImageViewer = props => {
     };
 
     const applyZoom = targetZoom => {
-        if (targetZoom == localZoom.current) return;
+        if (targetZoom === localZoom.current) return;
         const renderingSize = {
             width: originImage.current.width * targetZoom,
             height: originImage.current.height * targetZoom,
@@ -1587,13 +1587,13 @@ const ImageViewer = props => {
                 scrollDiv.style.left = '0px';
             } else {
                 scrollDiv.style.left = '50%';
-                scrollDiv.style.marginLeft = `-${scrollDiv.clientWidth/2}px`
+                scrollDiv.style.marginLeft = `-${width/2}px`
             }
             if (screenSize.height <= renderingSize.height) {
                 scrollDiv.style.top = '0px';
             } else {
                 scrollDiv.style.top = '50%';
-                scrollDiv.style.marginTop = `-${scrollDiv.clientHeight/2}px`
+                scrollDiv.style.marginTop = `-${height/2}px`
             }
 
             scrollDiv.style.transform = transform;
