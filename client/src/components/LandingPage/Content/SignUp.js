@@ -6,7 +6,7 @@ import { Snackbar } from '@material-ui/core';
 import * as types from '../types';
 import ModalBaseFrame from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import * as firebase from '../../../utils/firebaseStore';
+import TermsOfService from './TermsOfService/TermsOfService';
 import { useLocation } from 'react-router';
 
 const EMAIL = 'Email';
@@ -24,6 +24,7 @@ const SignUp = props => {
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
     const [openAlert, setOpenAlert] = React.useState(false);
     const [isOpenWarning, setIsOpenWarning] = React.useState(false);
+    const [isOpenTerms, setIsOpenTerms] = React.useState(false);
     const [isNextDisabled, setIsNextDisabled] = React.useState(true);
     const [isInvited, setIsInvited] = React.useState(false);
 
@@ -234,6 +235,14 @@ const SignUp = props => {
         return isDomainExist;
     };
 
+    const handleTermsOpen = () => {
+        setIsOpenTerms(true);
+    };
+
+    const handleTermsClose = () => {
+        setIsOpenTerms(false);
+    };
+
     const renderModalContent = (
         <div
             className="SmallTitle"
@@ -334,9 +343,7 @@ const SignUp = props => {
                         sx={{ padding: '2px 17px' }}
                     />
                     <span className="Body1">
-                        {' '}
-                        I have read and agree to the <a className="Policy">Privacy Policy</a>. Our{' '}
-                        <a className="Policy">Terms & Conditions</a> apply
+                        By signing up, you agree with zinnoSPACE's <span className="Policy" onClick={handleTermsOpen}>Terms & Conditions and Privacy Policy</span>.
                     </span>
                 </div>
                 <FormHelperText error={true}>{errorMessages[AGREEMENT]}</FormHelperText>
@@ -353,6 +360,13 @@ const SignUp = props => {
                 isOpen={isOpenWarning}
                 contents={renderModalContent}
                 action={renderModalAction}
+            />
+            <ModalBaseFrame
+                title="Terms of Use"
+                contents={<TermsOfService closeModal={handleTermsClose} />}
+                isOpen={isOpenTerms}
+                height={'60%'}
+                onClick={handleTermsClose}
             />
             <Snackbar open={openAlert} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
                 <Alert severity="error" onClose={handleClose}>

@@ -10,6 +10,7 @@
     display: flex;
     flex-direction:column;
     gap: 4px;
+    padding-left:15px;
 }
 
 .NoteList{
@@ -17,13 +18,16 @@
     padding-left: 15px;
 }
 
+.NoteList li {
+    margin: 10px 0px
+}
+
 .ReportExportModalContent {
     display: flex;
     flex-direction: column;
     grid-gap: 16px;
     gap: 20px;
-    align-items: flex-start;
-    min-width: 200px;
+    width: 100%;
 }
 
 .NotesSelectBoxHeader{
@@ -129,6 +133,17 @@
     align-items: center;
 }
 
+.pulse_animation {
+    position: absolute;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    border: 5px solid lightslategray;
+    top: 0;
+    left: 0;
+    animation: pulse 2s forwards;
+}
+
  .AttendeesButton {
     display: flex;
     flex-direction: row;
@@ -211,3 +226,26 @@
     left: 15px;
 }
 /* End Space Header */
+
+@keyframes pulse {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    20% {
+      transform: scale(1.2);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    60% {
+        transform: scale(1.2);
+        opacity: 0.5;
+      }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}

@@ -85,12 +85,21 @@ const query = {
 
     remove_group_from_user_group_by_group_ids: (user_id, group_ids) =>
         pool.query(
-            `
-      DELETE FROM user_group 
-      WHERE user_id = $1 AND group_id = ANY($1::uuid[])
-      `,
+        `
+        DELETE FROM user_group 
+        WHERE user_id = $1 AND group_id = ANY($1::uuid[])
+        `,
             [user_id, group_ids]
         ),
+    delete_redundant_token: (token) =>
+        pool.query(
+        `
+        DELETE FROM user_device
+        WHERE token_type = 'push' AND token = $1
+        RETURNING user_id;
+        `,
+        [token]
+    ),
 
     set_device_token: (user_id, module_id, device_id, token_type, token) =>
         pool.query(
@@ -2238,12 +2247,20 @@ const query = {
     get_company_features: (company_id) =>
         pool.query(
             `
-    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
-    FROM company_feature AS CF
-    JOIN feature AS FT
-        ON FT.id = CF.feature_id
-    WHERE CF.company_id = $1
-    ORDER BY CF.feature_id;
+            SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
+            FROM company_feature AS CF
+            JOIN feature AS FT
+                ON FT.id = CF.feature_id
+            WHERE CF.company_id = $1 AND
+                --부모가 없는 노드들은 제외
+                (FT.parent_id IN (
+                    SELECT FT.id
+                    FROM company_feature AS CF
+                    JOIN feature AS FT
+                        ON FT.id = CF.feature_id
+                    WHERE CF.company_id = $1             
+                ) OR FT.parent_id IS NULL)
+            ORDER BY CF.feature_id;   
     `,
             [company_id]
         ),
@@ -4757,7 +4774,7 @@ const query = {
                             SU.user_id, SU.time_entry AS time, 'space' AS path
                         FROM user_favorite AS UF
                         JOIN space_users AS SU
-                            ON SU.user_id = UF.target_user_id
+                            ON SU.user_id = UF.target_user_id AND SU.time_entry IS NOT NULL
                         WHERE UF.user_id = $1 AND
                             ((SU.time_exit IS NULL AND SU.time_disconnect IS NULL) OR
                             (SU.time_entry > SU.time_exit AND SU.time_entry > SU.time_disconnect))

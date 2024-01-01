@@ -15,7 +15,7 @@ const Chat = props => {
     const current_user = useSelector(state => state.current_user.data);
     const scrollRef = React.useRef();
     const dePrefix = '@zinnia';
-    const zinniaAnsweringMessage = 'zinnia is creating answers...'
+    const zinniaAnsweringMessage = 'zinnia is creating answer...'
     const zinniaInfo = {
         first_name: 'Zinnia',
         last_name: 'Expert',
@@ -36,7 +36,10 @@ const Chat = props => {
             if (chatText === '' || chatText === null) return;
 
             if (current_user.digital_expert.is_available && chatText.startsWith(dePrefix)) {
-                const query = chatText.replace(dePrefix, '(to digital expert)');
+                const convertedMessage = chatText.replace(dePrefix, '(to digital expert)');
+            
+                
+                const query = chatText.replace(dePrefix, '').trimStart().trimEnd();
                 console.log(`request query to digital expert: ${query}`);
 
                 let time = Date.now();
@@ -44,7 +47,7 @@ const Chat = props => {
                 let deMessage ;
 
                 onSetChatData({
-                    message: query,
+                    message: convertedMessage,
                     time,
                     sender: {
                         first_name: current_user.first_name,
@@ -80,41 +83,38 @@ const Chat = props => {
 
                 const data = {
                     query,
+                    llmModel: 'gpt4',
+                    answer_format: 'MARKDOWN'
                 };
 
                 const response = await axios.post(current_user.digital_expert.api_address, data, { headers });
 
-                console.log(`received digital expert response`);
-                const answer = JSON.parse(response.data.answer);
-                // make a logic to create a text from answer={blocks:[], entityMap:[]} and if there is entityMap corresponding to block then add hyper link
+                if(response.status === 200) {
+                    console.log(`received digital expert response`);
+                    const answer = JSON.parse(response.data.answer);
 
-                const textAnswers = answer.blocks.map((block, index) => {
-                    if(block.text.length > 0) {
-                        return block.text;
-                    } else {
-                        return null;
+                    // 답변과 링크 추출
+                    const texts = answer.blocks.map(block=>block.text);
+                    const entityMap = answer.entityMap;
+
+                    //답변과 링크 조합
+                    deMessage = '';
+                    for(let i=0; i<texts.length; i++) {
+                        deMessage += texts[i];
+                        if(entityMap[i]) {
+                            const link = entityMap[i].data.url;
+                            deMessage += `[${link}]`;
+                        }
                     }
-                });
-
-                let links = [];
-                Object.keys(answer.entityMap).forEach((key) => {
-                    if (answer.entityMap[key].type === 'LINK' && answer.entityMap[key].data?.url?.length > 0) {
-                        links.push(answer.entityMap[key].data.url);
-                    }
-                });
-
-                
-                if(textAnswers.length === 0 || (textAnswers.length === 1 && textAnswers[0] === null)) {
-                    deMessage = 'Sorry, I couldn\'t find any trained document that matches the question.';
+                    // deMessage = response.data.answer.replace(/\\/g, "");
                 } else {
-                    deMessage = textAnswers.filter(item => item !== null).join("\n");
+                    deMessage = 'Failed to get answer from digital expert.';
                 }
 
-                // deMessage = JSON.parse(response.data.answer).blocks.filter(block=>block.text.length > 0).map(block=>block.text).toString()
                 time = Date.now();
                 onSetChatData({
                     message: deMessage,
-                    links,
+                    //links,
                     time,
                     sender: zinniaInfo,
                 });

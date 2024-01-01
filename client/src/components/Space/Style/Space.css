@@ -85,7 +85,7 @@ div:has(.SpaceContainer) {
     }
 }
 
-.pulse-animation {
+/* .pulse-animation {
     position: absolute;
     border-radius: 50%;
     width: 100%;
@@ -94,7 +94,7 @@ div:has(.SpaceContainer) {
     top: 0;
     left: 0;
     animation: pulse 1s;
-}
+} */
 
 .pulse-animation-container {
     position: relative;
@@ -205,7 +205,7 @@ div:has(.SpaceContainer) {
     align-items: center;
     min-width: 16px;
     height: 100%;
-    background: rgba(0, 0, 0, 0.3);
+    background: #b2b2b2;
 }
 
 .RenderingViewer .ResizePanelActivation {
@@ -2616,7 +2616,7 @@ button.PenSizeFrame:nth-last-child {
     height: auto;
     justify-content: flex-end;
     align-items: center;
-    margin: 10px 5px 10px 5px;
+    margin: auto 5px 10px 5px;
 }
 
 .SpaceModalTitle label {

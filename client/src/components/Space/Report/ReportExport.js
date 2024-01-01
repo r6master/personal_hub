@@ -15,13 +15,12 @@ import * as types from '../type';
 import { ReportButton } from '../Style/Space.module.css';
 import ReactPdfIcon from './ReactPdfIcon';
 
-import nanumGothic from '../../../library/fonts/NanumGothic.ttf';
-import nanumGothicBold from '../../../library/fonts/NanumGothicBold.ttf';
-import nanumGothicLight from '../../../library/fonts/NanumGothicLight.ttf';
+import NotoSansKRRegularMac from '../../../library/fonts/NotoSansKRRegularMac.ttf';
 
 const styles = StyleSheet.create({
     page: {
-        fontFamily: 'Nanum Gothic',
+        // FIXME: custom font 인식문제(custom font가 적용된 text는 검색이 안됨)
+        fontFamily: 'Noto Sans KR',
         fontWeight: 'normal',
         color: '#000000',
         backgroundColor: '#FFFFFF',
@@ -40,9 +39,11 @@ const styles = StyleSheet.create({
         padding: '8px',
     },
     noteDetailBox: {
-        flexDirection: 'row',
+        display:'flex',
+        flexDirection: 'column',
         gap: '8px',
         lineHeight: '1.5',
+        marginBottom:'16px'
     },
     image: {
         width: '50%',
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: '16px',
         marginBottom: '18px',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
     },
     subTitle: {
         fontSize: '14px',
@@ -134,12 +135,12 @@ const MyDynamicDocument = ({
     const attendees = Object.keys(userInfo).map(uid => userInfo[uid]);
 
     Font.register({
-        family: 'Nanum Gothic',
-        fonts:[
-            {src: nanumGothic, fontWeight: 'normal'},
-            {src: nanumGothicBold, fontWeight: 'bold'},
-            {src: nanumGothicLight, fontWeight: 'light'},
-        ]
+        family: 'Noto Sans KR',
+        fonts: [
+            { src: NotoSansKRRegularMac, fontWeight: 'normal' },
+            // { src: nanumGothicBold, fontWeight: 'bold' },
+            // { src: nanumGothicLight, fontWeight: 'light' },
+        ],
     });
 
     return (
@@ -152,21 +153,15 @@ const MyDynamicDocument = ({
                     {exportOptions.createTime ? (
                         <View style={styles.flexRow}>
                             <Text style={styles.textMinorBold}>Space Created: </Text>
-                            <Text >
-                                {convertTimestampToLocalString(new Date())}
-                            </Text>
+                            <Text>{convertTimestampToLocalString(new Date())}</Text>
                         </View>
                     ) : null}
                     <View style={styles.flexRow}>
                         <Text style={styles.textMinorBold}>Report Generated: </Text>
-                        <Text >
-                            {convertTimestampToLocalString(spaceInfo.time_created)}
-                        </Text>
+                        <Text>{convertTimestampToLocalString(spaceInfo.time_created)}</Text>
                         <View style={styles.author}>
                             <Text>by {creator.email}</Text>
-                            <Text >
-                                ({creator.first_name + ' ' + creator.last_name})
-                            </Text>
+                            <Text>({creator.first_name + ' ' + creator.last_name})</Text>
                         </View>
                     </View>
                     {exportOptions.attendees ? (
@@ -176,7 +171,12 @@ const MyDynamicDocument = ({
                                 {attendees.map(attendee => (
                                     <View style={styles.flexRowAttendee} key={attendee.info.email}>
                                         <Text>{attendee.info.email}</Text>
-                                        <Text>({attendee.info.first_name + ' ' + attendee.info.last_name})
+                                        <Text>
+                                            (
+                                            {attendee.info.first_name +
+                                                ' ' +
+                                                attendee.info.last_name}
+                                            )
                                         </Text>
                                     </View>
                                 ))}
@@ -190,9 +190,12 @@ const MyDynamicDocument = ({
                         <Text style={styles.subTitle}>Contents</Text>
                         <View style={styles.contentBox}>
                             {contents.map(content => (
-                                <View key={content.info.id} style={[styles.flexRow, styles.textMinor]}>
+                                <View
+                                    key={content.info.id}
+                                    style={[styles.flexRow, styles.textMinor]}
+                                >
                                     <ReactPdfIcon contentType={content.info.type} />
-                                    <Text >{types.CONTENT_TITLE(content)}</Text>
+                                    <Text>{types.CONTENT_TITLE(content)}</Text>
                                 </View>
                             ))}
                         </View>
@@ -202,13 +205,17 @@ const MyDynamicDocument = ({
                 <Text style={styles.subTitle}>Notes</Text>
                 {noteItems.map((item, index) => (
                     <View key={item.id}>
-                        <Text style={styles.textGreyBold}>{`#${index + 1} out of ${noteItems.length}`}</Text>
+                        <Text style={styles.textGreyBold}>{`#${index + 1} out of ${
+                            noteItems.length
+                        }`}</Text>
                         <View style={[styles.noteDetailBox, styles.text]}>
                             <Image style={styles.image} src={item.url} className="image" />
 
                             <View >
                                 <Text style={styles.textMinorGray}>
-                                    {convertTimestampToLocalString(item.time_created)} {`by ${item.create_by.first_name} ${item.create_by.last_name}`}</Text>
+                                    {convertTimestampToLocalString(item.time_created)}{' '}
+                                    {`by ${item.create_by.first_name} ${item.create_by.last_name}`}
+                                </Text>
                                 <Text style={styles.textBold}>{item.title}</Text>
                                 <Text>{item.description}</Text>
                             </View>
@@ -217,6 +224,8 @@ const MyDynamicDocument = ({
                 ))}
             </Page>
         </Document>
+
+        
     );
 };
 
@@ -258,3 +267,4 @@ const ReportExport = props => {
 };
 
 export default ReportExport;
+
