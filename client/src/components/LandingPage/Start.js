@@ -1,5 +1,6 @@
 import * as React from 'react';
 import './Style/Start.css';
+import styles from './Style/Start.module.css'
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
 import { getVersion } from '../../versionInfo';
 import * as types from './types';
@@ -8,7 +9,9 @@ import { useHistory } from 'react-router';
 import MessageBox from '../Common/Modal/MessageBox';
 import { CheckStorageAllowance } from '../../utils/auth';
 
+
 const Start = props => {
+
     const history = useHistory();
     React.useEffect(() => {
         if (props.status) {
@@ -46,7 +49,9 @@ const Start = props => {
     return (
         <div className="StartLayout">
             <div className="SideLayout">
+                <div className={styles.Logo}>
                 <ZinnoSpace className="LogoFrame"/>
+                </div>
             </div>
             {(status === types.PAGE_TYPE.signUp || status === types.PAGE_TYPE.signIn) && (
                 <div className="TopLinkFrame">

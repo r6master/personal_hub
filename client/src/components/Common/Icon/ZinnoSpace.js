@@ -16,7 +16,6 @@ function ZinnoSpace(props) {
     }
 
     return (
-        <div>
             <svg
                 width={iconWidth}
                 height={iconHeight}
@@ -71,7 +70,6 @@ function ZinnoSpace(props) {
                 <text x="63%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="1rem" fontWeight="700" fontFamily='Helvetica' fill="#B8BEC5">zinnoSPACE</text>
                 <text x="93%" y="35%" dominant-baseline="middle" text-anchor="top" font-size="0.5rem" fontWeight="300" fontFamily='Helvetica' fill="#B8BEC5">TM</text>
             </svg>
-        </div>
     );
 }
 
