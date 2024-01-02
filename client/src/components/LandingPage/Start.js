@@ -8,10 +8,11 @@ import SubContentFrame from './Content/SubContentFrame';
 import { useHistory } from 'react-router';
 import MessageBox from '../Common/Modal/MessageBox';
 import { CheckStorageAllowance } from '../../utils/auth';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
 
 
 const Start = props => {
-
+    const {display} = useDisplay()
     const history = useHistory();
     React.useEffect(() => {
         if (props.status) {
@@ -74,9 +75,10 @@ const Start = props => {
             )}
             {status === types.PAGE_TYPE.landingPage ? (
                 <>
-                    <div className="MainLayout">
-                        <label className="MainLabel">Welcome to zinnoSPACE</label>
-                        <label className="SubLabel">Dynamic Collaboration using Gen. AI</label>
+                    <div className={` ${styles.MainLayout} `}>
+                    {/* <div className={` ${styles.MainLayout} ${styles[`MainLayout-${display}`]}`}> */}
+                        <label className={styles.MainLabel}>Welcome to zinnoSPACE</label>
+                        <label className={styles.SubLabel}>Dynamic Collaboration using Gen. AI</label>
                         <img className="EntryImg" src="/icon/EntryPage.svg"></img>
                         <button
                             className="Headline"
