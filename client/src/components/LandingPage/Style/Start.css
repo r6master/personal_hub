@@ -86,7 +86,7 @@ div:has(.StartLayout) {
 .StartLayout .MainLayout .SubLabel {
     width: 44.25rem;
     height: 2.625rem;
-    margin: 1rem 0rem;
+    margin: 0 0 1rem 0;
     font-family: 'Noto Sans';
     font-style: normal;
     font-weight: 274;

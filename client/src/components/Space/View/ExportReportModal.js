@@ -177,8 +177,8 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 // isHeader={isInviteModalOpen ? false : true}
                 contents={content}
                 action={action}
-                width={'400px'}
-                height={'400px'}
+                width={'450px'}
+                height={'480px'}
             />
         </>
     );

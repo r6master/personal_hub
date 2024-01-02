@@ -106,7 +106,13 @@ const App = () => {
         fetchData();
 
         //비정상 종료시 핸들링 로직: 사용자 상태 핸들링용
-        handleUnexpectedExitEvent();
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
+        };
     }, []);
 
     React.useEffect(() => {
@@ -125,16 +131,6 @@ const App = () => {
 
     const handleDisconnect = async(e) => {
         await axios.put('/api/user_activity_out', null, await checkTokenExpire());
-    };
-
-    const handleUnexpectedExitEvent = () => {
-        window.addEventListener('beforeunload', handleDisconnect);
-        window.addEventListener('unload', handleDisconnect);
-
-        return () => {
-            window.removeEventListener('beforeunload', handleDisconnect);
-            window.removeEventListener('unload', handleDisconnect);
-        };
     };
 
     return (

@@ -1,7 +1,6 @@
 // Import the functions you need from the SDKs you need
 
 const admin = require("firebase-admin");
-const { google } = require("googleapis");
 const config = require("../../config/keys");
 const serviceAccount = require(`../../config/${config.FIREBASE_ADMIN}`);
 const logger = require("./logger")("/utils/firebase_transporter.js");
@@ -19,7 +18,7 @@ const firebaseKeys = {
     clientC509CertUrl: serviceAccount.client_x509_cert_url,
 };
 
-admin.initializeApp({
+const fbApp = admin.initializeApp({
     credential: admin.credential.cert(firebaseKeys),
 });
 
@@ -45,7 +44,7 @@ function sendPush(message) {
                 logger.info(`push sent successfuly`);
                 resolve(response);
             })
-            .catch((e)=>{
+            .catch((e) => {
                 logger.error(e.message);
                 reject(e);
             });
@@ -170,10 +169,29 @@ async function deledeData(nodeArray) {
     return result;
 }
 
+const generateFirebaseToken = async (uid) => {
+    let token = null;
+
+    try {
+        await admin.auth().createCustomToken(uid)
+        .then((customToken) => {
+            token = customToken;
+        })
+        .catch((error) => {
+            logger.error("Error creating custom token:", error);
+        });
+    } catch (error) {
+        logger.error(error.message);
+    }
+    
+    return token;
+};
+
 module.exports = {
     sendPush,
     addData,
     readData,
     deledeData,
     updateData,
+    generateFirebaseToken
 };

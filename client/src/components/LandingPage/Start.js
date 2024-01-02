@@ -18,12 +18,6 @@ const Start = props => {
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
     const [isWarningOpen, setIsWarningOpen] = React.useState(false);
 
-   
-
-    const handleLogoClick = () => {
-        history.push('/');
-    };
-
     const handleChangePage = prop => event => {
         console.log('clicked:', event);
         switch (prop) {
@@ -51,11 +45,9 @@ const Start = props => {
 
     return (
         <div className="StartLayout">
-            {/* <div className="SideLayout"> */}
-                <button className="LogoFrame" onClick={handleLogoClick}>
-                    <ZinnoSpace />
-                </button>
-            {/* </div> */}
+            <div className="SideLayout">
+                <ZinnoSpace className="LogoFrame"/>
+            </div>
             {(status === types.PAGE_TYPE.signUp || status === types.PAGE_TYPE.signIn) && (
                 <div className="TopLinkFrame">
                     <label className="Body1 Description">
@@ -79,10 +71,7 @@ const Start = props => {
                 <>
                     <div className="MainLayout">
                         <label className="MainLabel">Welcome to zinnoSPACE</label>
-                        <label className="SubLabel">
-                            zinnoSPACE connects people with interactive content <br /> and captures
-                            knowledge at anytime anywhere.
-                        </label>
+                        <label className="SubLabel">Dynamic Collaboration using Gen. AI</label>
                         <img className="EntryImg" src="/icon/EntryPage.svg"></img>
                         <button
                             className="Headline"

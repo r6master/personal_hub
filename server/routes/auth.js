@@ -14,6 +14,7 @@ const {
     AUTHENTICATE_LOCAL,
     AUTHENTICATE_QR,
 } = require("../services/authentication");
+const { generateFirebaseToken } = require("../utils/firebase_transporter");
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
@@ -284,26 +285,9 @@ module.exports = (app) => {
         }
     });
 
-    app.get("/api/logout", async (req, res) => {
-        try {
-            logger.info(`User logout`);
-            req.logout();
-            return res.status(200).send({
-                is_success: true,
-                message: "You have successfully logged out",
-            });
-        } catch (error) {
-            return res.status(200).send({
-                is_success: false,
-                message: error.message,
-            });
-        }
-    });
-
-
     app.put("/api/logout", async (req, res) => {
         try {
-            const { email, id } = req.body;
+            let { email, id, token } = req.body;
             req.logout();
 
             logger.info(`${email} logout`);
@@ -317,8 +301,13 @@ module.exports = (app) => {
                 //email만 전달 된 경우 로그 기록
                 const user = await query.get_user_by_value("email", email);
                 if(user.rowCount > 0) {
-                    query.log_user_activity(user.rows[0].id, path);
+                    id = user.rows[0].id
+                    query.log_user_activity(id, path);
                 }
+            }
+
+            if(token) {
+                await query.delete_redundant_token(token);
             }
             
             return res.status(200).send({
@@ -382,13 +371,24 @@ module.exports = (app) => {
             const { id } = req.user;
             const { module_id, device_id, token_type, token } = req.body;
 
+            let message = null;
+
+            if(token_type === 'push') {
+                //중복 토큰 제거
+                const redundantResult = await query.delete_redundant_token(token);
+                if(redundantResult.rowCount > 0) {
+                    message = `${redundantResult.rows.map(user=>user.user_id).toString()} user token deleted due to redundancy`;
+                }
+            }
+            
+            //신규토큰 등록
             await query.set_device_token(id, module_id, device_id ? device_id : id, token_type, token);
 
-            logger.info(`${req.uesr.id} ${token_type} token updated`);
+            logger.info(`${id} ${token_type} token updated`);
 
             return res.status(200).send({
                 is_success: true,
-                message: null,
+                message,
             });
         } catch (e) {
             logger.error(e);
