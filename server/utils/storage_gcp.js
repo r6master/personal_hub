@@ -138,7 +138,8 @@ function uploadFile(extractedFile) {
             }
 
             const dir = `${extractedFile.folder}/${extractedFile.uuid}`;
-            const path = `${dir}/${extractedFile.fileName}`;
+            //회사별 폴더 분기
+            const path = `${extractedFile.company_id+'/' ?? ''}${dir}/${extractedFile.fileName}`;
 
             let fileBuffer = extractedFile.data
             if (typeof fileBuffer === 'string') {

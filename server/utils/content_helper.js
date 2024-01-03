@@ -17,7 +17,7 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             privacy_level,
             file_name: null,
             size: size,
-            folder: type,
+            folder: company_id ? company_id+'/'+type : type,
             thumbnail_name: null,
         };
 
@@ -39,13 +39,14 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             contentID,
             null,
             false,
-            true
+            true,
+            company_id
         );
         fileName = extractedFile.fileName; 
         await storage.uploadFile(extractedFile);
 
         url = await storage.convertResourceAddress(
-            `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+            `${company_id ?? ''}${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
         );
 
         //스토리지 썸네일 파일 저장
@@ -56,7 +57,8 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
                 contentID,
                 null,
                 true,
-                true
+                true,
+                company_id
             );
             await storage.uploadFile(extractedThumbnailFile);
             thumbnailName = extractedThumbnailFile.fileName;
@@ -66,7 +68,7 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         //DB 파일명 정보 업데이트
         await query.update_resource_fileupload(contentID, fileName, thumbnailName);
     } catch (error) {
-        logger.error(error);
+        logger.error(error.message);
 
         if(contentID) {
             // 리소스 삭제

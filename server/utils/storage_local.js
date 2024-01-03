@@ -6,7 +6,9 @@ const keys = require("../../config/keys");
 async function uploadFile(extractedFile) {
     try {
         const dir = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}`;
-        const path = `${dir}/${extractedFile.fileName}`;
+        //회사별 폴더 분기
+        const path = `${extractedFile.company_id+'/' ?? ''}${dir}/${extractedFile.fileName}`;
+
 
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, {
