@@ -88,6 +88,9 @@ const Space = props => {
         //비정상 종료시 핸들링 로직: 스페이스 핸들링용
         window.onpopstate = handleDisconnect;
         window.addEventListener('beforeunload', handleDisconnect);
+        //네트워크 중지 감지 로직
+        window.addEventListener('offline', handleOffline);
+        window.addEventListener('online', handleOnline);
 
         return () => {
             window.onpopstate = null;
@@ -145,6 +148,32 @@ const Space = props => {
         alert('unexpected space exit detected');
         console.log('unexpected space exit detected');
         handleExitSpace();
+    };
+
+    const handleOffline = e => {
+        e.preventDefault();
+        e.returnValue = '';
+        setNotificationStatus({
+            open: true,
+            success: false,
+            successText: '',
+            failText: 'Network is disconnected, please check your network connection.',
+            text: '',
+            progress: 0,
+        });
+    };
+
+    const handleOnline = e => {
+        e.preventDefault();
+        e.returnValue = '';
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const initSpaceInfo = async spaceId => {

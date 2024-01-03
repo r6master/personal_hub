@@ -4698,37 +4698,14 @@ const query = {
             [user_id, company_id, limit]
         ),
 
-        get_profile_favorite_users_count: (id, keyword) =>
-        pool.query(
-            `SELECT count(INNER_TABLE.id) AS total_count
-            FROM
-            (
-                SELECT US.id
-                FROM user_favorite AS UF
-                JOIN users AS US
-                    ON US.id = UF.user_id
-                WHERE UF.user_id = $1
-            ${
-                keyword
-                    ? `AND
-                    (
-                    LOWER(US.first_name) like LOWER('%${keyword}%') OR
-                    LOWER(US.last_name) like LOWER('%${keyword}%') OR
-                    LOWER(US.email) like LOWER('%${keyword}%')
-                    )`
-                    : ""
-            }
-            ) AS INNER_TABLE`,
-            [id]
-        ),
-
         get_profile_favorite_users: (
             id,
             sort_key,
             sort_order,
+            keyword,
+            availablity,
             page,
             limit,
-            keyword
         ) =>
             pool.query(
                 `
@@ -4796,6 +4773,7 @@ const query = {
                     )`
                         : ""
                 }
+                ${availablity ? `AND availability = ${availablity}` : ""}
                 ${sort_key ? `ORDER BY ${sort_key}` : ""}
                 ${sort_key && sort_order ? sort_order : ""}
                 ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
@@ -4807,9 +4785,6 @@ const query = {
             `INSERT INTO user_favorite (user_id,target_user_id)
             SELECT $1 ,unnest($2::uuid[])
             returning user_id, target_user_id`,
-            // `INSERT INTO user_favorite (user_id,target_user_id)
-            // VALUES ($1,$2)
-            // returning user_id, target_user_id`,
             [id, target_id]
         ),
 
