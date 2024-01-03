@@ -2,7 +2,7 @@ const { AUTHENTICATE } = require("../services/authentication");
 const query = require("../query");
 const logger = require("../utils/logger")("favorite.js");
 const apiFilter = require("../utils/api_filter");
-
+const storage = require("../utils/storage");
 module.exports = (app) => {
     app.get("/api/favorite_users", AUTHENTICATE, async (req, res) => {
         const { id } = req.user;
@@ -29,13 +29,24 @@ module.exports = (app) => {
                 keyword
             );
 
+    
+
+            const profileUrlConvertedUsers = await Promise.all(users.rows.map(async(user)=> {
+                if(user.profile_url){
+                    user.profile_url = await(storage.convertResourceAddress(
+                        user.profile_url
+                    ))
+                }
+                return user
+            }))
+
             return res.status(201).send({
                 is_success: true,
                 result: {
-                    page,
-                    limit,
-                    users: users.rows,
-                    total_count: parseInt(total_count.rows[0].total_count),
+                    page:parseInt(page,10),
+                    limit:parseInt(limit,10),
+                    users: profileUrlConvertedUsers,
+                    total_count: parseInt(total_count.rows[0].total_count,10),
                 },
                 message: "",
             });
