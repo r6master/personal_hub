@@ -4703,7 +4703,7 @@ const query = {
             sort_key,
             sort_order,
             keyword,
-            availablity,
+            availability,
             page,
             limit,
         ) =>
@@ -4773,7 +4773,7 @@ const query = {
                     )`
                         : ""
                 }
-                ${availablity ? `AND availability = ${availablity}` : ""}
+                ${availability ? `AND availability = ${availability}` : ""}
                 ${sort_key ? `ORDER BY ${sort_key}` : ""}
                 ${sort_key && sort_order ? sort_order : ""}
                 ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}

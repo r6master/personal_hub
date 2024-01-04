@@ -13,26 +13,18 @@ import { useHistory } from 'react-router-dom';
 import Notification from '../Common/ETC/Notification';
 import RequestConfirmModal from './RequestConfirmModal';
 
-const initParam = {
-    searchParam: {
+const initSearchParam = {
         sort_key: 'first_name',
         sort_order: 'DESC',
-    },
-    pageParam: {
-        limit: 9,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    },
 };
 
-function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) {
+function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, onSetPageParam, pageParam }) {
     const history = useHistory();
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const currentUser = useSelector(state => state.current_user.data);
 
     const [userList, setUserList] = React.useState(null);
-    const [pageParam, setPageParam] = React.useState(initParam.pageParam);
+
     const [isModalOpen, setIsModalOpen] = React.useState(false);
     const [requestee, setRequestee] = React.useState();
     const [notification, setNotification] = React.useState({
@@ -62,23 +54,12 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
         }
     }, [isReloadList]);
 
-    React.useEffect(() => {
-        if (userList) {
-            setUserList(prevUserList => {
-                if (availability === constants.ALL) {
-                    return userListRef.current;
-                }
-                return userListRef.current.filter(user => user.availability === availability);
-            });
-        }
-    }, [availability]);
-
     const fetchFavoriteUsers = async (
-        searchOption = initParam.searchParam,
+        searchOption = initSearchParam,
         pageOption = pageParam,
     ) => {
         const request = await axios.get(
-            `/api/favorite_users?keyword=${searchKeyword}&sort_key=${searchOption.sort_key}&sort_order=${searchOption.sort_order}&page=${pageOption.currentPage}&limit=${pageOption.limit}`,
+            `/api/favorite_users?keyword=${searchKeyword}&availability=${availability}&sort_key=${searchOption.sort_key}&sort_order=${searchOption.sort_order}&page=${pageOption.currentPage}&limit=${pageOption.limit}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
@@ -88,7 +69,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
             const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
             const currentPage = parseInt(result.page);
 
-            setPageParam({
+            onSetPageParam({
                 limit: parseInt(result.limit),
                 totalCount: result.total_count,
                 totalPage: totalPage,
@@ -105,8 +86,8 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
             ...pageParam,
             currentPage: value,
         };
-        fetchFavoriteUsers(initParam.searchParam, result);
-        setPageParam(result);
+        fetchFavoriteUsers(initSearchParam, result);
+        onSetPageParam(result);
     };
 
     const handleRequestModalOpen = user => {
@@ -137,7 +118,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
             await checkTokenExpire(),
         );
 
-        const { is_success, message, result } = request.data;
+        const { is_success, result } = request.data;
 
         if (is_success) {
             sendInvite(result, invitingUserId);
@@ -248,6 +229,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability }) 
                 handleChangePage={handleChangePage}
                 dataSet={userList}
                 renderContent={renderFavoriteTableContent}
+                emptyMessage={'There is no partner yet. Please add partner.'}
             />
 
             <Notification

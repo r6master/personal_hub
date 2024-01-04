@@ -132,7 +132,7 @@ const Spaces = props => {
             const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
             const currentPage = parseInt(result.page);
 
-            if (currentPage > totalPage - 1) handleChangePage(totalPage - 1);
+            if (totalPage !== 0 && currentPage > totalPage - 1) handleChangePage(totalPage - 1);
 
             setPageParam({
                 limit: parseInt(result.limit),
@@ -296,7 +296,7 @@ const Spaces = props => {
                     />
                 </div>
 
-                {spaces.length !== 0 &&
+                {
                     (isTableView ? (
                         <LobbyTable
                             spaces={spaces}
