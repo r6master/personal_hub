@@ -68,8 +68,8 @@ function ZinnoSpace(props) {
                     d="M43.6924 17.0854C44.5413 17.0854 45.2295 16.3903 45.2295 15.5327C45.2295 14.6752 44.5413 13.98 43.6924 13.98C42.8435 13.98 42.1553 14.6752 42.1553 15.5327C42.1553 16.3903 42.8435 17.0854 43.6924 17.0854Z"
                     fill="#B8BEC5"
                 />
-                <text x="63%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="1rem" fontWeight="700" fontFamily='Helvetica' fill="#B8BEC5">zinnoSPACE</text>
-                <text x="93%" y="35%" dominant-baseline="middle" text-anchor="top" font-size="0.5rem" fontWeight="300" fontFamily='Helvetica' fill="#B8BEC5">TM</text>
+                <text x="63%" y="50%" dominantBaseline="middle" textAnchor="middle" fontSize="1rem" fontWeight="700" fontFamily='Helvetica' fill="#B8BEC5">zinnoSPACE</text>
+                <text x="93%" y="35%" dominantBaseline="middle" textAnchor="top" fontSize="0.5rem" fontWeight="300" fontFamily='Helvetica' fill="#B8BEC5">TM</text>
             </svg>
         </div>
     );

@@ -1,6 +1,5 @@
 import * as React from 'react';
 import '../../../Style/Space.css';
-import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
 import PreviousIcon from '../../../../Common/Icon/Previous';

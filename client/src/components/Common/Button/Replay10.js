@@ -1,8 +1,5 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
-import {
-    BGIconImageButtonStyle
-} from '../Style/CommonComponentStyle';
 import Replay10Icon from '@mui/icons-material/Replay10';
 
 const Replay10 = props => {

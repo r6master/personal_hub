@@ -620,9 +620,7 @@ const Space = props => {
                     <div className="ContentsContainer">
                         <ContentList
                             isContentList={isContentList}
-                            isVideoChapterOpen={isVideoChapterOpen}
                             isSplitView={isSplitView}
-                            onClickOpenContentButton={handleOpenContentModalOpen}
                         />
                         <img
                             className={
