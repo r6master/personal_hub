@@ -6,9 +6,11 @@ import { resetSpaceSelectedNote } from '../../../actions';
 function ContentList({isContentList, isSplitView}) {
     const dispatch = useDispatch();
 
-    const space = useSelector(state => state.space);
+    // const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
-
+    const spaceInfo = useSelector(state => state.space.info);
+    const spaceContents = useSelector(state => state.space.contents);
+    const spaceController = useSelector(state => state.space.controller);
     /** Safari가 13+ 버전 이상인지 체크 **/
     // const isSafariOver13 =
     //     window.DeviceOrientationEvent !== undefined &&
@@ -41,7 +43,7 @@ function ContentList({isContentList, isSplitView}) {
                 ? 'ContentLeftOptionContainer ContainerOn'
                 : 'ContentLeftOptionContainer ContainerOff'
         }
-        key={space.info.id}
+        key={spaceInfo}
     >
         {isContentList && (
             <div
@@ -51,15 +53,15 @@ function ContentList({isContentList, isSplitView}) {
                     dispatch(resetSpaceSelectedNote());
                 }}
             >
-                {space &&
-                    space.contents.length !== 0 &&
-                    space.contents.map(element => {
+                {
+                    spaceContents.length !== 0 &&
+                    spaceContents.map(element => {
                         if (!element?.info) return null;
                         return (
                             <ContentListItem
                                 key={element.info.id}
                                 content={element}
-                                isControl={space.controller === currentUser.data.id}
+                                isControl={spaceController === currentUser.data.id}
                                 isSplitView={isSplitView}
                             />
                         );
