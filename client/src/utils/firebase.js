@@ -2,15 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAnalytics } from 'firebase/analytics';
 import {
     getAuth,
-    sendSignInLinkToEmail,
-    signInWithCustomToken,
-    isSignInWithEmailLink,
-    signInWithEmailLink,
     signInAnonymously,
-    onAuthStateChanged,
-    fetchSignInMethodsForEmail,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
     signOut,
 } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';

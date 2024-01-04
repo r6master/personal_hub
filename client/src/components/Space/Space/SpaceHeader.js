@@ -10,7 +10,6 @@ import {
     setSpaceSelectedDeviceID,
     updateSpaceLocalDevice,
 } from '../../../actions';
-import UserAvatar from '../../Common/ETC/UserAvatar';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
 import MessageBox from '../../Common/Modal/MessageBox';
@@ -27,8 +26,6 @@ import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
-import Crown from '../../Common/Icon/Crown';
-import Mute from '../../Common/Icon/Mute';
 import AttendeeAvatar from './AttendeeAvatar';
 
 function SpaceHeader({
@@ -46,11 +43,12 @@ function SpaceHeader({
 }) {
     const dispatch = useDispatch();
 
-    const space = useSelector(state => state.space);
+    const spaceInfo = useSelector(state => state.space.info);
+    const spaceController = useSelector(state => state.space.controller);
+
     const isPlaySound = useSelector(state => state.space.status.is_play_sound);
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceAttendeesStatus = useSelector(state => state.space.attendees_status);
-    const spaceController = useSelector(state => state.space.controller);
     const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -98,14 +96,14 @@ function SpaceHeader({
     }, []);
 
     React.useEffect(() => {
-        if (space?.info.privacy_level && privacyLevel.length > 0) {
+        if (spaceInfo.privacy_level && privacyLevel.length > 0) {
             const spacePrivacyInfo = privacyLevel.find(privacy => {
-                return privacy.id === space.info.privacy_level;
+                return privacy.id === spaceInfo.privacy_level;
             });
 
             setSpacePrivacyLevel(spacePrivacyInfo.level);
         }
-    }, [space, privacyLevel]);
+    }, [spaceInfo, privacyLevel]);
 
     const handleContentOptionsClick = e => {
         setIsContentOptions(!isContentOptions);
@@ -315,7 +313,7 @@ function SpaceHeader({
         if (!isExit && !isEndSpace) return;
         if (isExit) {
             //control이 있는 상태에서는 End Space 메시지 박스 출력
-            if (space.controller === currentUser.data.id) {
+            if (spaceController === currentUser.data.id) {
                 return (
                     <MessageBox
                         title="End Space"
@@ -370,7 +368,7 @@ function SpaceHeader({
                             styles.SideButton + ' ' + (isContentList ? styles.SideButtonOn : '')
                         }
                         onClick={onContentListOpen}
-                        disabled={isSplitView && space.controller !== currentUser.data.id}
+                        disabled={isSplitView && spaceController !== currentUser.data.id}
                     >
                         {isContentList ? (
                             <SidebarLeftIcon size={32} color={'#2D3E60'} />
@@ -382,7 +380,7 @@ function SpaceHeader({
                 <StyledToolTip title="Content" arrow>
                     <div
                         className={`${
-                            space.controller !== currentUser.data.id ? styles.BtnDisabled : ''
+                            spaceController !== currentUser.data.id ? styles.BtnDisabled : ''
                         } ${styles.ContentOption}`}
                         onClick={e => e.stopPropagation()}
                     >
@@ -409,14 +407,14 @@ function SpaceHeader({
                     <button
                         className={styles.SpaceButton}
                         onClick={onTakeControl}
-                        disabled={space.controller === currentUser.data.id}
+                        disabled={spaceController === currentUser.data.id}
                     >
                         <span className="ButtonText2">Control</span>
                     </button>
                 </StyledToolTip>
             </div>
             <div className={styles.SpaceInfo}>
-                <div className={`isOverFlow TextEllipsis ButtonText1`}>{space.info.title}</div>
+                <div className={`isOverFlow TextEllipsis ButtonText1`}>{spaceInfo.title}</div>
                 <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
             </div>
 
@@ -496,7 +494,6 @@ function SpaceHeader({
             {isAttendeesModal ? (
                 <AttendeesModal
                     isOpen={isAttendeesModal}
-                    space={space}
                     onClose={() => setIsAttendeesModal(!isAttendeesModal)}
                     setNotificationStatus={setNotificationStatus}
                 />
@@ -530,7 +527,7 @@ function SpaceHeader({
                 <ContentsSearchModal
                     isOpen={isOpenContentSearch}
                     onClose={() => setIsOpenContentSearch(false)}
-                    spaceID={space.id}
+                    spaceID={spaceInfo.id}
                 />
             ) : null}
             {isContentUploadModal ? (

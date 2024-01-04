@@ -1030,6 +1030,13 @@
       height: 56px;
     }
   }
+
+  .CommonTableLayout .EmptyMessage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+  } 
   
   /* End Table Layout */
   

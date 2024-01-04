@@ -7,11 +7,11 @@ module.exports = (app) => {
     app.get("/api/favorite_users", AUTHENTICATE, async (req, res) => {
         const { id } = req.user;
 
-        let { keyword, availablity, sort_key, sort_order, page, limit } = req.query;
+        let { keyword, availability, sort_key, sort_order, page, limit } = req.query;
 
         try {
             keyword = apiFilter.validateFilter(keyword, false);
-            availablity = apiFilter.validateDefaultValueFilter(availablity, 0);
+            availability = apiFilter.validateDefaultValueFilter(availability, 0);
             sort_order = apiFilter.validateSortOrder(sort_order);
             sort_key = apiFilter.validateSortKey("user", sort_key);
             page = apiFilter.validateDefaultValueFilter(page, 0);
@@ -23,7 +23,7 @@ module.exports = (app) => {
                 sort_key,
                 sort_order,
                 keyword,
-                availablity,
+                availability,
             );
 
             //해당 페이지 데이터 가져오기

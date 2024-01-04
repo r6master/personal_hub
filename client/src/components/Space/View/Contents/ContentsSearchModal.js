@@ -18,6 +18,7 @@ const ContentsSearchModal = props => {
     React.useEffect(() => {
         setSelectedUser(null);
         setSelectContent(null);
+        console.log('space id ', spaceID)
         return () => {
             setIsContentUser(false);
             setSelectedUser(null);

@@ -171,6 +171,7 @@ function LobbyTable(props) {
                 dataSet={spaceList}
                 onRowClick={handleRowClick}
                 renderContent={renderSpaceTableContent}
+                emptyMessage={'There is no space yet. Please create space.'}
             />
             <ConfirmMessage isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
                 title="Delete" message="Would you like to delete the space?"
