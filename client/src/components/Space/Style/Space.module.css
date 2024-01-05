@@ -227,6 +227,12 @@
 }
 /* End Space Header */
 
+/* Exit Timer */
+/* .ExitTimerModal{
+    
+} */
+/* End Exit Timer */
+
 @keyframes pulse {
     0% {
       transform: scale(1);
