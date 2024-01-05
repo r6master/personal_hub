@@ -132,10 +132,19 @@ module.exports = (app) => {
                         keyword
                     );
 
+                    const profileUrlConvertedUsers = await Promise.all(result.rows.map(async(user)=> {
+                        if(user.profile_url){
+                            user.profile_url = await(storage.convertResourceAddress(
+                                user.profile_url
+                            ))
+                        }
+                        return user
+                    }))
+
                 return res.status(200).send({
                     is_success: true,
                     result: {
-                        users: result.rows,
+                        users: profileUrlConvertedUsers,
                     },
                     message: "",
                 });
