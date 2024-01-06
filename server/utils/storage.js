@@ -43,6 +43,7 @@ function extractPathData(
         }
 
         if (isBlob) {
+            //썸네일 저장
             typeFolder = resourceType;
             if (resourceType === "audio") {
                 //webm 파일일때
@@ -56,11 +57,10 @@ function extractPathData(
                 fileName = `${uuid}_thumbnail.${fileExtension}`;
             }
             return {
-                folder: typeFolder,
+                folder: company_id ? company_id + '/' + typeFolder : typeFolder,
                 uuid,
                 fileName,
                 data: blob,
-                company_id
             };
         }
 
@@ -82,11 +82,10 @@ function extractPathData(
         }
 
         return {
-            folder: typeFolder,
+            folder: company_id ? company_id + '/' + typeFolder : typeFolder,
             uuid,
             fileName,
-            data: base64Data,
-            company_id
+            data: base64Data
         };
     } catch (e) {
         logger.error(`extracting from blob : ${e.message}`);

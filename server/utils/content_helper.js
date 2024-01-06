@@ -3,9 +3,26 @@ const storage = require("./storage");
 const query = require("../query");
 const logger = require('./logger')('content_helper.js');
 
+const uploadFile = async (blob, info) => {
+    const fileInfo = storage.extractPathData(
+        info.type,
+        blob,
+        info.uuid,
+        info.originalName,
+        info.isThumbnail,
+        info.isBlob,
+        info.company_id,
+    );
+
+    const path = `${fileInfo.folder}/${fileInfo.uuid}/${fileInfo.fileName}`;
+    
+    await storage.uploadFile(fileInfo);
+
+    return {...fileInfo, path};
+};
 
 const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id, type, title, description, size, privacy_level, groups}) => {
-    let contentID, url;
+    let contentID, uploadedPath;
     try { 
         //메타 정보
         const fileMeta = {
@@ -17,7 +34,7 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             privacy_level,
             file_name: null,
             size: size,
-            folder: company_id ? company_id+'/'+type : type,
+            folder: company_id ? company_id + '/' + type : type,
             thumbnail_name: null,
         };
 
@@ -33,37 +50,16 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         //스토리지 파일 저장
         let fileName, thumbnailName;
 
-        const extractedFile = storage.extractPathData(
-            type,
-            file,
-            contentID,
-            null,
-            false,
-            true,
-            company_id
-        );
-        fileName = extractedFile.fileName; 
-        await storage.uploadFile(extractedFile);
+        //경로 추출 및 스토리지 업로드
+        const uploadedFileInfo = await uploadFile(file, {type, uuid: contentID, originalName: null, isThumbnail: false, isBlob: true, company_id});
 
-        url = await storage.convertResourceAddress(
-            `${company_id ?? ''}${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
-        );
+        uploadedPath = uploadedFileInfo.path;
 
         //스토리지 썸네일 파일 저장
         if (thumbnail_file) {
-            const extractedThumbnailFile = storage.extractPathData(
-                type,
-                thumbnail_file,
-                contentID,
-                null,
-                true,
-                true,
-                company_id
-            );
-            await storage.uploadFile(extractedThumbnailFile);
-            thumbnailName = extractedThumbnailFile.fileName;
+            const uploadedThumbnailInfo = await uploadFile(thumbnail_file, {type: 'image', uuid: contentID, originalName: null, isThumbnail: true, isBlob: true, company_id});
+            thumbnailName = uploadedThumbnailInfo.fileName;
         }
-
 
         //DB 파일명 정보 업데이트
         await query.update_resource_fileupload(contentID, fileName, thumbnailName);
@@ -80,9 +76,9 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             await query.delete_resource_group(contentID);
         }
         
-        if(url) {
+        if(uploadedPath) {
             //파일 삭제
-            await storage.deleteFile(url);
+            await storage.deleteFile(uploadedPath);
         }
     }
 
@@ -94,9 +90,10 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         fs.unlinkSync(thumbnail_file.filepath);
     }
 
-    return {contentID, url};
+    return {contentID, url: uploadedPath};
 }
 
 module.exports = {
     uploadFileWithMeta,
+    uploadFile
 };
