@@ -54,10 +54,11 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         const uploadedFileInfo = await uploadFile(file, {type, uuid: contentID, originalName: null, isThumbnail: false, isBlob: true, company_id});
 
         uploadedPath = uploadedFileInfo.path;
+        fileName = uploadedFileInfo.fileName
 
         //스토리지 썸네일 파일 저장
         if (thumbnail_file) {
-            const uploadedThumbnailInfo = await uploadFile(thumbnail_file, {type: 'image', uuid: contentID, originalName: null, isThumbnail: true, isBlob: true, company_id});
+            const uploadedThumbnailInfo = await uploadFile(thumbnail_file, {type, uuid: contentID, originalName: null, isThumbnail: true, isBlob: true, company_id});
             thumbnailName = uploadedThumbnailInfo.fileName;
         }
 
