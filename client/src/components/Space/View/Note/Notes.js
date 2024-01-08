@@ -5,7 +5,6 @@ import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
 import EditNote from './EditNote';
-import ReportExport from '../../Report/ReportExport';
 import { useSelector, useDispatch } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import CheckCircle from '../../../Common/Icon/CheckCircle';
@@ -35,6 +34,8 @@ const Notes = props => {
     const dispatch = useDispatch();
     const beforeHistoryNote = React.useRef({});
 
+    const spaceActiveContent = useSelector(state => state.space.active_content);
+    const spaceInfo = useSelector(state => state.space.info)
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user.data);
@@ -49,7 +50,6 @@ const Notes = props => {
     });
     const [reply, setReply] = React.useState('');
     const [mentionList, setMentionList] = React.useState([]);
-    const space = useSelector(state => state.space);
     const [isSend, setIsSend] = React.useState(true);
     const replyScrollRef = React.useRef(null);
 
@@ -82,7 +82,7 @@ const Notes = props => {
     }, [notes?.data]);
 
     const isDisabled = () => {
-        const contentType = contents.find(element => element.info.id === space.active_content)?.info.type;
+        const contentType = contents.find(element => element.info.id === spaceActiveContent)?.info.type;
         const isBundleContent = contentType === 'bundle' ? true : false
 
         if(isBundleContent || !isControl || isSplitView){
@@ -354,7 +354,7 @@ const Notes = props => {
                 setIsSend(false);
                 await axios.post(
                     '/api/note_mention',
-                    { space_id: space.info.id, users: userList },
+                    { space_id: spaceInfo.id, users: userList },
                     await checkTokenExpire(),
                 );
             }

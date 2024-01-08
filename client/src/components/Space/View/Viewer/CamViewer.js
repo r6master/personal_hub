@@ -42,7 +42,10 @@ const CamViewer = props => {
     } = props;
     const dispatch = useDispatch();
     const webrtcSessions = useSelector(state => state.space.webrtc_sessions);
-    const space = useSelector(state => state.space);
+    const spaceStatus = useSelector(state => state.space.status);
+    const spaceInfo = useSelector(state => state.space.info);
+    const spaceActiveContent = useSelector(state => state.space.active_content);
+    const spaceGroup = useSelector(state => state.space.space_group);
     const spaceAttendees = useSelector(state => state.space.attendees);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -110,7 +113,7 @@ const CamViewer = props => {
                     mirror: isMirror,
                 });
 
-                if (space.status.is_screen_loading !== 'completed') {
+                if (spaceStatus.is_screen_loading !== 'completed') {
                     dispatch(setScreenLoadingStatus('completed'));
                 }
 
@@ -314,7 +317,7 @@ const CamViewer = props => {
                 const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
                 if (
                     content &&
-                    content.info.id === space.active_content &&
+                    content.info.id === spaceActiveContent &&
                     (isQuickCapture || isNoteCapture)
                 ) {
                     let video = null;
@@ -323,7 +326,7 @@ const CamViewer = props => {
 
                     if (
                         content &&
-                        content.info.id === space.active_content &&
+                        content.info.id === spaceActiveContent &&
                         (isQuickCapture || isNoteCapture)
                     ) {
                         const ratio = getRatio(
@@ -344,11 +347,11 @@ const CamViewer = props => {
                                 originalTitle = `${content.open_by.first_name} ${content.open_by.last_name}'s Screen`;
                             }
                             const info = {
-                                companyID: space.info.company_id,
-                                privacyLevel: space.info.privacy_level,
+                                companyID: spaceInfo.company_id,
+                                privacyLevel: spaceInfo.privacy_level,
                                 userId: currentUserID,
                                 originalTitle,
-                                spaceGroup: space.space_group,
+                                spaceGroup: spaceGroup,
                             };
                             const file = {
                                 size: blob.size,
@@ -537,7 +540,7 @@ const CamViewer = props => {
 
     return (
         <>
-            {space.status.is_screen_loading === 'loading' && <PageLoading />}
+            {spaceStatus.is_screen_loading === 'loading' && <PageLoading />}
             <div className="CamViewer" id={`${content.info.type}_${content.open_by.id}`} ref={ref}>
                 {Object.keys(toolbar).length !== 0 &&
                     isActivated &&
