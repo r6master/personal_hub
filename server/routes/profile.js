@@ -67,7 +67,7 @@ module.exports = (app) => {
             title = apiFilter.validateFilter(title);
             department = apiFilter.validateFilter(department);
             telephone = apiFilter.validateFilter(telephone);
-            transcript_lang = validateDefaultValueFilter(transcript_lang, 'en-US');
+            transcript_lang = apiFilter.validateDefaultValueFilter(transcript_lang, 'en-US');
 
             await query.update_user_info(
                 id,
