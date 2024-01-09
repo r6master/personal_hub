@@ -20,13 +20,22 @@ function ExitTimer(props) {
 const history = useHistory();
 const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
 
-const [isModalOpen, setIsModalOpen] = React.useState(true)
-const [timer, setTimer] = React.useState(EXIT_TIMER); 
-
+const [isModalOpen, setIsModalOpen] = React.useState(false)
+const timerRef = React.useRef(EXIT_TIMER)
 
 React.useEffect(() => {
     const countdown = setInterval(() => {
-      setTimer((prevTimer) => prevTimer - 1);
+        timerRef.current -= 1
+
+        if(timerRef.current === WARNING_TIME){
+                // Show modal 5 minutes before logout
+                setIsModalOpen(true);
+        }
+
+        if(timerRef.current === 0){
+                // Move user to lobby
+            handleMoveToLobby()
+        }
     }, 1000);
 
     return () => clearInterval(countdown);
@@ -34,12 +43,12 @@ React.useEffect(() => {
 
   React.useEffect(() => {
     const resetTimer = () => {
-      setTimer(EXIT_TIMER); // Reset the timer to 20 minutes
+        timerRef.current = EXIT_TIMER; // Reset the timer to 20 minutes
     };
 
     const handleUserActivity = () => {
       resetTimer();
-    //   setIsModalOpen(false);
+
     };
 
     document.addEventListener('click', handleUserActivity);
@@ -49,21 +58,10 @@ React.useEffect(() => {
     };
   }, []);
 
-  React.useEffect(() => {
-    console.log('timer:', timer)
-    if (timer === WARNING_TIME) {
-      // Show modal 5 minutes before logout
-      setIsModalOpen(true);
-    }
-
-    if(timer === 0){
-        handleMoveToLobby()
-    }
-  }, [timer]);
 
   const handleExtendSession = () => {
     // Extend the session, reset the timer, and close the modal
-    setTimer(EXIT_TIMER);
+    timerRef.current =EXIT_TIMER;
     setIsModalOpen(false);
   };
 
