@@ -5,7 +5,8 @@ import UserAvatar from '../../../Common/ETC/UserAvatar';
 
 const ContentOpenRequest = props => {
     const { onDoubleClick, onClick, selectUser } = props;
-    const space = useSelector(state => state.spaces.space);
+
+    const spaceAttendees = useSelector(state => state.space.attendees);
 
     React.useEffect(() => {
         return () => {
@@ -43,13 +44,13 @@ const ContentOpenRequest = props => {
 
     const renderUserBoxList = isZinnoVIEW => {
         let result = [];
-        for (let key of Object.keys(space.attendees)) {
-            if (isZinnoVIEW && space.attendees[key].module_name.includes('zinnoVIEW')) {
-                result.push(renderUserBox(space.attendees[key], isZinnoVIEW));
+        for (let key of Object.keys(spaceAttendees)) {
+            if (isZinnoVIEW && spaceAttendees[key].module_name.includes('zinnoVIEW')) {
+                result.push(renderUserBox(spaceAttendees[key], isZinnoVIEW));
             }
 
-            if (!isZinnoVIEW && space.attendees[key].module_name.includes('zinnoVIEW')) {
-                result.push(renderUserBox(space.attendees[key], isZinnoVIEW));
+            if (!isZinnoVIEW && spaceAttendees[key].module_name.includes('zinnoVIEW')) {
+                result.push(renderUserBox(spaceAttendees[key], isZinnoVIEW));
             }
         }
         return result;

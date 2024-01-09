@@ -21,14 +21,19 @@ const AddNote = props => {
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
     const dispatch = useDispatch();
-    const space = useSelector(state => state.space);
+    
+    const spaceInfo = useSelector(state => state.space.info);
+    const notes = useSelector(state => state.space.notes);
+
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
     const [isSave, setIsSave] = React.useState(true);
     const [audioBlob, setAudioBlob] = React.useState(null);
-
-    const notes = useSelector(state => state.space.notes);
     const [tempThumbnail, setTempThumbnail] = React.useState(null);
+
+
+
+    
     React.useEffect(()=> {
         if(notes?.temp_data){
             const url = window.URL.createObjectURL(notes.temp_data.file);
@@ -80,7 +85,7 @@ const AddNote = props => {
             let userList = li.map(el => el.key);
             if (userList) {
                 setIsSave(false);
-                await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
+                await axios.post('/api/note_mention', {space_id: spaceInfo.id, users: userList}, await checkTokenExpire(),);
             }
         }
 
@@ -102,8 +107,8 @@ const AddNote = props => {
         const date = new Date();
         const captureTitle = `note-${title}-${formatTimeYYMMDDHHmmss(date)}`;
 
-        formData.append('note_id', space.info.id)
-        formData.append('privacy_level', space.info.privacy_level)
+        formData.append('note_id', spaceInfo.id)
+        formData.append('privacy_level', spaceInfo.privacy_level)
         formData.append('space_content_id', editingNote.info.id)
         formData.append('title', title)
         formData.append('capture_title', captureTitle)
