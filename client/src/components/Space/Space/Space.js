@@ -38,6 +38,7 @@ import {
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
+import ExitTimer from './ExitTimer';
 
 const Space = props => {
     const { space_id } = props;
@@ -685,6 +686,7 @@ const Space = props => {
                             failText={notificationStatus.failText}
                         />
                     </div>
+                    <ExitTimer/>
                 </div>
             )}
         </>
