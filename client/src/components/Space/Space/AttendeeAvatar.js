@@ -5,7 +5,7 @@ import styles from '../Style/Space.module.css';
 import { useSelector } from 'react-redux';
 import Mute from '../../Common/Icon/Mute';
 
-function AttendeeAvatar({userId}) {
+function AttendeeAvatar({userId, size}) {
     const spaceController = useSelector(state => state.space.controller);
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceAttendeesStatus = useSelector(state => state.space.attendees_status);
@@ -34,7 +34,7 @@ function AttendeeAvatar({userId}) {
     return (
         <>
         {user ?<> <div
-        className="Avatar"
+        className={`Avatar ${styles.AttendeeAvatar}`}
     >
         {spaceController === userId ? (
         <div className={styles.ControllerCrown}>
@@ -48,7 +48,7 @@ function AttendeeAvatar({userId}) {
                 last_name: user.last_name,
                 profile_url: user.profile_url,
             }}
-            size={48}
+            size={size ? size : 48}
             borderColor={user.border_color}
         />
         {user?.mute ? (

@@ -724,9 +724,10 @@ div:has(.SpaceContainer) {
 }
 
 .ContentsContainer .ContainerOff {
-    position: absolute;
+    display: none;
+    /* position: absolute;
     top: 0;
-    left: 0;
+    left: 0; */
 }
 
 .ContentsContainer .ContainerOff .OnList {
@@ -757,7 +758,7 @@ div:has(.SpaceContainer) {
     height: 0;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
+.ContentsContainer .ContentActivate {
     background: #3E7BFA;
     color: #ffffff;
 }
@@ -1751,6 +1752,17 @@ button.PenSizeFrame:nth-last-child {
     white-space: nowrap;
     text-overflow: ellipsis;
     margin: 0;
+}
+
+.multi-ellipsis{
+    display: block;
+    display: -webkit-box;
+    max-width: 100%;
+    line-height: 1;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
 }
 
 .ContentRowFrame label {

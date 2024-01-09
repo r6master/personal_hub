@@ -1,0 +1,45 @@
+.SpaceHeaderMobile{
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    padding: 0 8px;
+    gap: 6px;
+}
+
+.SpaceButtonMobile{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 15px;
+    background: #3E7BFA;
+    border-radius: 20px;
+    border: none;
+    width: 80px;
+    height: 33px;
+    color: #FFFFFF;
+    cursor: pointer;
+    margin: 0px 4px;
+}
+
+.SpaceButtonMobile:disabled {
+    background: #E6E6E6;
+    cursor: default;
+    gap: 8px;
+}
+
+.SpaceTitleMobile{
+width:150px
+}
+
+/* content list */
+.ContentListMobile{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 290px;
+    padding: 0px;
+    height: 100%;
+    box-sizing: border-box;
+    border-bottom: 1px solid #E6E6E6;
+}

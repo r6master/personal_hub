@@ -41,7 +41,7 @@ function ContentList({isContentList, isSplitView}) {
         className={
             isContentList
                 ? 'ContentLeftOptionContainer ContainerOn'
-                : 'ContentLeftOptionContainer ContainerOff'
+                : 'ContainerOff'
         }
         key={spaceInfo}
     >
@@ -62,7 +62,7 @@ function ContentList({isContentList, isSplitView}) {
                                 key={element.info.id}
                                 content={element}
                                 isControl={spaceController === currentUser.data.id}
-                                isSplitView={isSplitView}
+              
                             />
                         );
                     })}

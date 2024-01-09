@@ -38,6 +38,9 @@ import {
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
+import SpaceHeaderMobile from '../ResponsiveComponents/SpaceHeaderMobile';
+import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
 
 const Space = props => {
     const { space_id } = props;
@@ -83,6 +86,7 @@ const Space = props => {
     });
 
     const isQuickCapturing = React.useRef(null);
+    const {display} = useDisplay()
     
     React.useEffect(() => {
         if (!currentUser?.id) return;
@@ -610,7 +614,7 @@ const Space = props => {
         <>
             {currentUser?.id && space_id && (
                 <div className="SpaceContainer">
-                    <SpaceHeader
+                    {(display === 'desktop' || display ==='tablet') && <SpaceHeader
                         onClickSpeakerButton={setPlaySoundState}
                         onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
@@ -622,12 +626,20 @@ const Space = props => {
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
-                    />
+                    />}
+                    {display === 'mobile' && 
+                    <SpaceHeaderMobile
+                    onContentListOpen={handleContentListOpen}
+                    />}
                     <div className="ContentsContainer">
-                        <ContentList
+                        {(display === 'desktop' || display ==='tablet') && <ContentList
                             isContentList={isContentList}
                             isSplitView={isSplitView}
-                        />
+                        />}
+                        {display === 'mobile' && 
+                        <ContentListMobile
+                        isContentList={isContentList}
+                        />}
                         <img
                             className={
                                 spaceNotes &&

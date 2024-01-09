@@ -167,6 +167,10 @@
     gap: 8px;
 }
 
+.AttendeeAvatar{
+    position: relative;
+}
+
 .AvatarList {
     display: flex;
     flex-direction: row;
@@ -223,7 +227,8 @@
     position: absolute;
     z-index: 1;
     top: -12px;
-    left: 15px;
+    /* left: 15px; */
+    left: 30%;
 }
 /* End Space Header */
 
