@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Pagination from './Pagination';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
+import ZinnoSpaceLobby from '../Icon/ZinnoSpaceLobby';
 
 const TableLayout = props => {
     const {
@@ -12,6 +13,7 @@ const TableLayout = props => {
         onRowClick,
         renderContent,
         onRightClick,
+        emptyMessage
     } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
@@ -49,8 +51,8 @@ const TableLayout = props => {
                 {/* <div className="CommonTableBox"> */}
                     <div className="CommonTableHeader">{renderTableHeader}</div>
                     <div className="CommonTableBody">
-                        {dataSet &&
-                            dataSet.map(data => (
+                        {dataSet?.length !== 0 ?
+                            dataSet?.map(data => (
                                 <div
                                     key={data.id}
                                     className="CommonTableRow"
@@ -87,7 +89,10 @@ const TableLayout = props => {
                                         </div>
                                     ))}
                                 </div>
-                            ))}
+                            )): <div className='EmptyMessage'>
+                                <ZinnoSpaceLobby width={40} height={40}/>
+                                <span className='Body1 '>{emptyMessage}</span>
+                                </div>}
                     </div>
                 </div>
             {/* </div> */}

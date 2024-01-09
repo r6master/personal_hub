@@ -2,40 +2,53 @@ const { AUTHENTICATE } = require("../services/authentication");
 const query = require("../query");
 const logger = require("../utils/logger")("favorite.js");
 const apiFilter = require("../utils/api_filter");
-
+const storage = require("../utils/storage");
 module.exports = (app) => {
     app.get("/api/favorite_users", AUTHENTICATE, async (req, res) => {
         const { id } = req.user;
 
-        let { keyword, sort_key, sort_order, page, limit } = req.query;
+        let { keyword, availability, sort_key, sort_order, page, limit } = req.query;
 
         try {
             keyword = apiFilter.validateFilter(keyword, false);
+            availability = apiFilter.validateDefaultValueFilter(availability, 0);
             sort_order = apiFilter.validateSortOrder(sort_order);
             sort_key = apiFilter.validateSortKey("user", sort_key);
             page = apiFilter.validateDefaultValueFilter(page, 0);
             limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
-            const total_count = await query.get_profile_favorite_users_count(
-                id,
-                keyword
-            );
-            const users = await query.get_profile_favorite_users(
+            //전체 데이터 가져오기
+            const usersResult = await query.get_profile_favorite_users(
                 id,
                 sort_key,
                 sort_order,
-                page,
-                limit,
-                keyword
+                keyword,
+                availability,
             );
+
+            //해당 페이지 데이터 가져오기
+            const users = usersResult.rows.filter((user, index) => {
+                if (index >= page * limit && index < (page + 1) * limit) {
+                    return user;
+                }
+            });
+
+            const profileUrlConvertedUsers = await Promise.all(users.map(async(user)=> {
+                if(user.profile_url){
+                    user.profile_url = await(storage.convertResourceAddress(
+                        user.profile_url
+                    ))
+                }
+                return user
+            }))
 
             return res.status(201).send({
                 is_success: true,
                 result: {
-                    page,
-                    limit,
-                    users: users.rows,
-                    total_count: parseInt(total_count.rows[0].total_count),
+                    page:parseInt(page,10),
+                    limit:parseInt(limit,10),
+                    users: profileUrlConvertedUsers,
+                    total_count: usersResult.rowCount,
                 },
                 message: "",
             });
@@ -119,10 +132,19 @@ module.exports = (app) => {
                         keyword
                     );
 
+                    const profileUrlConvertedUsers = await Promise.all(result.rows.map(async(user)=> {
+                        if(user.profile_url){
+                            user.profile_url = await(storage.convertResourceAddress(
+                                user.profile_url
+                            ))
+                        }
+                        return user
+                    }))
+
                 return res.status(200).send({
                     is_success: true,
                     result: {
-                        users: result.rows,
+                        users: profileUrlConvertedUsers,
                     },
                     message: "",
                 });

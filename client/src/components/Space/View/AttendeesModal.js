@@ -1,36 +1,38 @@
 import * as React from 'react';
 import BaseFrameModal from './SpaceModalFrame';
 import '../Style/Spaces.css';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import SearchIcon from '../../Common/Icon/Search';
-import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
-import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
 import InviteUser from '../../Common/Icon/InviteUser';
 import UserInviteModal from './UserInviteModal';
+// import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+// import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
 // import ArrowLeft from '../../Common/Button/ArrowLeft';
 // import Cross from '../../Common/Button/Cross';
 
 const AttendeesModal = props => {
-    const { isOpen, space, onClose, sampleData, setNotificationStatus } = props;
-    const dispatch = useDispatch();
+    const { isOpen, onClose, setNotificationStatus } = props;
+    // const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
     const [participantList, setParticipantList] = React.useState({});
 
     const [isInviteModalOpen, setIsInviteModalOpen] = React.useState(false);
+
+    const spaceAttendees = useSelector(state => state.space.attendees);
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
-        if (Object.keys(space.attendees).length === 0) return;
+        if (Object.keys(spaceAttendees).length === 0) return;
         setKeyword('');
-        setParticipantList(space.attendees);
+        setParticipantList(spaceAttendees);
         let users = [];
-        for (let key in space.attendees) {
+        for (let key in spaceAttendees) {
             users.push({
                 id: key,
-                ...space.attendees[key],
+                ...spaceAttendees[key],
             });
         }
         return () => {};
@@ -41,11 +43,11 @@ const AttendeesModal = props => {
     };
 
     const searchParticipant = () => {
-        const participantsArray = Object.keys(space.attendees);
+        const participantsArray = Object.keys(spaceAttendees);
         let searchResultObj = {};
 
         participantsArray.filter(participantID => {
-            const { first_name, last_name } = space.attendees[participantID].info;
+            const { first_name, last_name } = spaceAttendees[participantID].info;
             const userName = `${first_name} ${last_name}`;
             if (userName.toLowerCase().includes(keyword)) {
                 searchResultObj = {
@@ -60,7 +62,7 @@ const AttendeesModal = props => {
     const handleKeyDown = e => {
         if (e.key === 'Enter') {
             if (keyword === '' || keyword === null) {
-                return setParticipantList(space.attendees);
+                return setParticipantList(spaceAttendees);
             }
 
             searchParticipant();
@@ -72,12 +74,12 @@ const AttendeesModal = props => {
     };
 
     const renderUsers = () => {
-        if (!space || !space.attendees || Object.keys(space.attendees).length <= 0) return;
+        if ( !spaceAttendees || Object.keys(spaceAttendees).length <= 0) return;
         let result = [];
 
         const currentUserID = currentUser.data.id;
-        if (!currentUserID || space.attendees[currentUserID] === undefined) return;
-        const { first_name, last_name } = space.attendees[currentUserID].info;
+        if (!currentUserID || spaceAttendees[currentUserID] === undefined) return;
+        const { first_name, last_name } = spaceAttendees[currentUserID].info;
         const userName = `${first_name} ${last_name}`;
         if ((keyword === '' || keyword === null) || userName.toLowerCase().includes(keyword)) {
             result.push(
@@ -85,17 +87,17 @@ const AttendeesModal = props => {
                     <UserAvatar
                         size={50}
                         user={{
-                            first_name: space.attendees[currentUserID].info.first_name,
-                            last_name: space.attendees[currentUserID].info.last_name,
-                            profile_url: space.attendees[currentUserID].info.profile_url,
+                            first_name: spaceAttendees[currentUserID].info.first_name,
+                            last_name: spaceAttendees[currentUserID].info.last_name,
+                            profile_url: spaceAttendees[currentUserID].info.profile_url,
                         }}
                         />
                     <div className="InfoText">
                         <label className="Body_16pt Name">
-                            {`${space.attendees[currentUserID].info.first_name} ${space.attendees[currentUserID].info.last_name}`}
+                            {`${spaceAttendees[currentUserID].info.first_name} ${spaceAttendees[currentUserID].info.last_name}`}
                             <label className="Body_16pt">{'(You)'}</label>
                         </label>
-                        <label className="Stylized_Caption1 Email">{`${space.attendees[currentUserID].info.email}`}</label>
+                        <label className="Stylized_Caption1 Email">{`${spaceAttendees[currentUserID].info.email}`}</label>
                     </div>
                 </div>,
             );
@@ -104,22 +106,22 @@ const AttendeesModal = props => {
         for (let key of Object.keys(participantList)) {
             if (key === currentUser.data.id) continue;
             else {
-                if (space.attendees[key] === undefined) return;
+                if (spaceAttendees[key] === undefined) return;
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
                             size={50}
                             user={{
-                                first_name: space.attendees[key].info.first_name,
-                                last_name: space.attendees[key].info.last_name,
-                                profile_url: space.attendees[key].info.profile_url,
+                                first_name: spaceAttendees[key].info.first_name,
+                                last_name: spaceAttendees[key].info.last_name,
+                                profile_url: spaceAttendees[key].info.profile_url,
                             }}
                         />
                         <div className="InfoText">
                             <label className="Body_16pt Name">
-                                {`${space.attendees[key].info.first_name} ${space.attendees[key].info.last_name}`}
+                                {`${spaceAttendees[key].info.first_name} ${spaceAttendees[key].info.last_name}`}
                             </label>
-                            <label className="Stylized_Caption1">{`${space.attendees[key].info.email}`}</label>
+                            <label className="Stylized_Caption1">{`${spaceAttendees[key].info.email}`}</label>
                         </div>
                         {/* <div className="LeftFrame">
                             <button

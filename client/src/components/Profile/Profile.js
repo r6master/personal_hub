@@ -11,7 +11,6 @@ import Trash from '../Common/Icon/Trash2';
 import MessageBox from '../Common/Modal/MessageBox';
 import InfoNotification from '../Common/ETC/InfoNotification';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2';
-import * as firebase from '../../utils/firebaseStore';
 import { fetchCurrentUserData, changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -24,16 +23,16 @@ const Profile = props => {
     const dispatch = useDispatch();
     const fileRef = React.useRef(null);
     const current_user = useSelector(state => state.current_user.data);
-    const transcriptLang = useSelector(state => state.current_user.data.transcript_lang);
+    const transcriptLang = useSelector(state => state.current_user.data?.transcript_lang);
 
     const [isSaveActivate, setIsSaveActivate] = React.useState(true);
     const [selectedLanguage, setSelectedLanguage] = React.useState('');
     const [profileData, setProfileData] = React.useState({
-        first_name: null,
-        last_name: null,
-        title: null,
-        department: null,
-        telephone: null,
+        first_name: '',
+        last_name: '',
+        title: '',
+        department: '',
+        telephone: '',
     });
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isEditDropOpen, setIsEditDropOpen] = React.useState(false);
@@ -300,7 +299,7 @@ const Profile = props => {
                     </div>
                     <div className={styles.EmailInfoBox}>
                         <label className='SmallTitle' >Email</label>
-                        <span className='InputText'>{current_user.email}</span>
+                        <span className='InputText'>{current_user?.email}</span>
                     </div>
 
                     </div>

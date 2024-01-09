@@ -1448,8 +1448,7 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom === localZoom.current) return;
-        if(targetZoom > 4)targetZoom = 4
-        // if(targetZoom < .5)targetZoom = .5
+        if(targetZoom > 4 && isControl)targetZoom = 4
         setIsZoomPlusDisable(false);
 
         let screenSize;
@@ -1478,7 +1477,9 @@ const ImageViewer = props => {
             height: originImage.current.height * targetZoom,
         };
 
-        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+        // control이 있는 사용자만 최대줌 값을 400%로 제한한다.
+        // 즉 control이 있는 사람의 줌값이 400%라 해도 다른 사용자들의 줌값은 400%가 넘을수도 있다
+        if (checkDeviceScreenLimit(renderingSize) && isActivated && isControl) {
             setNotificationStatus({
                 success: false,
                 open: true,
@@ -1526,14 +1527,14 @@ const ImageViewer = props => {
             height: originImage.current.height * targetZoom,
         };
 
-        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
-            setNotificationStatus({
-                success: false,
-                open: true,
-                text: 'The maximum zoom size has been exceeded.',
-            });
-            return;
-        }
+        // if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+        //     setNotificationStatus({
+        //         success: false,
+        //         open: true,
+        //         text: 'The maximum zoom size has been exceeded.',
+        //     });
+        //     return;
+        // }
 
         try {
             //update local zoom value

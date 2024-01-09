@@ -16,9 +16,9 @@ const NotificationList = props => {
         dispatch(fetchNotificationsFromFirebase(userID));
     }, []);
 
-    React.useEffect(() => {
-        console.log('notifications', notifications);
-    }, [notifications]);
+    // React.useEffect(() => {
+    //     console.log('notifications', notifications);
+    // }, [notifications]);
 
     React.useEffect(() => {
         //만약에 읽지않은 노티가 있는데 노티 리스트가 비어있으면 다시 불러온다.

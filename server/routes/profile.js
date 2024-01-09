@@ -80,9 +80,9 @@ module.exports = (app) => {
     app.delete("/api/profile", AUTHENTICATE, async (req, res) => {
         try {
             const { id } = req.user;
+            await query.delete_user_account(id);
 
             logger.info(`Account deleted: ${id}`);
-            await query.delete_user_account(id);
             return res.status(200).send({
                 is_success: true,
                 message: "Account has been successfully deleted",

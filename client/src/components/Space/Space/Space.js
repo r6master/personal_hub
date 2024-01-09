@@ -43,7 +43,13 @@ const Space = props => {
     const { space_id } = props;
     const dispatch = useDispatch();
     const history = useHistory();
-    const space = useSelector(state => state.space);
+    // const space = useSelector(state => state.space);
+    const spaceInfo = useSelector(state => state.space.info);
+    const spaceController = useSelector(state => state.space.controller);
+    const spaceContents = useSelector(state => state.space.contents);
+    const spaceActiveContent = useSelector(state => state.space.active_content);
+    const spaceNotes = useSelector(state => state.space.notes);
+
     const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -88,6 +94,9 @@ const Space = props => {
         //비정상 종료시 핸들링 로직: 스페이스 핸들링용
         window.onpopstate = handleDisconnect;
         window.addEventListener('beforeunload', handleDisconnect);
+        //네트워크 중지 감지 로직
+        window.addEventListener('offline', handleOffline);
+        window.addEventListener('online', handleOnline);
 
         return () => {
             window.onpopstate = null;
@@ -98,11 +107,11 @@ const Space = props => {
     }, [currentUser?.id]);
 
     React.useEffect(() => {
-        if(!space.info.id) return;
+        if(!spaceInfo.id) return;
 
          // db에 입장 업데이트 되었으므로 데이터 동기화용 소켓 연결
          subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
-    }, [space.info]);
+    }, [spaceInfo]);
 
     React.useEffect(() => {
         if (!windowInfo?.ratio) return;
@@ -121,13 +130,13 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
-        if (space.controller !== currentUser?.id && isSplitView) {
+        if (spaceController !== currentUser?.id && isSplitView) {
             setIsContentList(false);
         }
-    }, [space.controller]);
+    }, [spaceController]);
     
     React.useEffect(() => {
-        if (isSplitView && space.controller !== currentUser.id) {
+        if (isSplitView && spaceController !== currentUser.id) {
             setIsContentList(false);
         }
     }, [isSplitView]);
@@ -145,6 +154,32 @@ const Space = props => {
         alert('unexpected space exit detected');
         console.log('unexpected space exit detected');
         handleExitSpace();
+    };
+
+    const handleOffline = e => {
+        e.preventDefault();
+        e.returnValue = '';
+        setNotificationStatus({
+            open: true,
+            success: false,
+            successText: '',
+            failText: 'Network is disconnected, please check your network connection.',
+            text: '',
+            progress: 0,
+        });
+    };
+
+    const handleOnline = e => {
+        e.preventDefault();
+        e.returnValue = '';
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const initSpaceInfo = async spaceId => {
@@ -286,7 +321,7 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true);
-        const content = space.contents.find(element => element.info.id === space.active_content);
+        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
         nofityTakeControl();
         if (content) {
             notifyActivateContent(windowInfo.active_window, content.info.id);
@@ -313,7 +348,7 @@ const Space = props => {
         if (!isNotes) {
             setIsChat(false);
         }
-        const newNotes = space.notes.data?.filter(element => element.is_read === false);
+        const newNotes = spaceNotes.data?.filter(element => element.is_read === false);
         if (newNotes && newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
             const request = await axios.put(
@@ -373,12 +408,12 @@ const Space = props => {
     const renderFollowButton = () => {
         let result = [];
 
-        const content = space.contents.find(element => {
-            return element.info.id === space.active_content;
+        const content = spaceContents.find(element => {
+            return element.info.id === spaceActiveContent;
         });
         if (
             content &&
-            space.controller !== currentUser.id &&
+            spaceController !== currentUser.id &&
             (content.info.type === types.IMAGE_TOOL ||
                 content.info.type === types.QUICK_CAPTURE_TOOL ||
                 content.info.type === types.QUICK_NOTE_TOOL ||
@@ -406,7 +441,7 @@ const Space = props => {
 
     const renderTagButton = () => {
         let result = [];
-        const content = space.contents.find(element => element.info.id === space.active_content);
+        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
         if (
             content?.info?.type === types.VIDEO_TOOL &&
             content?.sub_contents &&
@@ -430,8 +465,8 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
-        const contentType = space.contents.find(element => {
-            return element?.info?.id === space.active_content;
+        const contentType = spaceContents.find(element => {
+            return element?.info?.id === spaceActiveContent;
         })?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
@@ -461,24 +496,24 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
                                 disabled={
-                                    space.contents?.length === 0 &&
-                                    (!space.notes.data || space.notes.data?.length === 0)
+                                    spaceContents?.length === 0 &&
+                                    (!spaceNotes.data || spaceNotes.data?.length === 0)
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            space.contents?.length === 0 &&
-                                            (!space.notes.data || space.notes.data?.length === 0)
+                                            spaceContents?.length === 0 &&
+                                            (!spaceNotes.data || spaceNotes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
                                         }
                                     />
                                 }
                                 isNotification={
-                                    space.notes.data?.filter(note => note.is_read === false)
+                                    spaceNotes.data?.filter(note => note.is_read === false)
                                         .length > 0 ||
-                                    space.notes.data?.some(
+                                    spaceNotes.data?.some(
                                         note => parseInt(note.thread.count_unread) > 0,
                                     )
                                         ? true
@@ -501,8 +536,8 @@ const Space = props => {
                                 isActive={isQuickCapture}
                                 activeColor={'#2D3E60'}
                                 disabled={
-                                    space.controller !== currentUser?.id ||
-                                    space.contents?.length === 0 ||
+                                    spaceController !== currentUser?.id ||
+                                    spaceContents?.length === 0 ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
                                     isBundleContent
@@ -510,8 +545,8 @@ const Space = props => {
                                 icon={
                                     <QuickCaptureIcon
                                         opacity={
-                                            space.controller !== currentUser?.id ||
-                                            space.contents?.length === 0 ||
+                                            spaceController !== currentUser?.id ||
+                                            spaceContents?.length === 0 ||
                                             isSplitView ||
                                             isBundleContent
                                                 ? '0.6'
@@ -541,7 +576,7 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsNotes}
                         setisNoteCapture={setisNoteCapture}
-                        isControl={space.controller === currentUser.id}
+                        isControl={spaceController === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
                         isSplitView={isSplitView}
                     />
@@ -591,34 +626,29 @@ const Space = props => {
                     <div className="ContentsContainer">
                         <ContentList
                             isContentList={isContentList}
-                            isVideoChapterOpen={isVideoChapterOpen}
                             isSplitView={isSplitView}
-                            onClickOpenContentButton={handleOpenContentModalOpen}
                         />
                         <img
                             className={
-                                space &&
-                                space.notes &&
-                                space.notes.selected_note &&
-                                space.notes.selected_note.id
+                                spaceNotes &&
+                                spaceNotes.selected_note &&
+                                spaceNotes.selected_note.id
                                     ? 'NoteImage'
                                     : 'DisplayNone'
                             }
                             src={
-                                space &&
-                                space.notes &&
-                                space.notes.selected_note &&
-                                space.notes.selected_note.url
+                                spaceNotes &&
+                                spaceNotes.selected_note &&
+                                spaceNotes.selected_note.url
                             }
                             alt="default-screen"
                         />
 
                         <RenderingViewer
                             isNoteViewOpen={
-                                space &&
-                                space.notes &&
-                                space.notes.selected_note &&
-                                space.notes.selected_note.id
+                                spaceNotes &&
+                                spaceNotes.selected_note &&
+                                spaceNotes.selected_note.id
                             }
                             isQuickCapture={isQuickCapture}
                             isNoteCapture={isNoteCapture}
@@ -634,7 +664,7 @@ const Space = props => {
                             setNotificationStatus={setNotificationStatus}
                         />
 
-                        {space && space_id && (
+                        {space_id && (
                             <WebRTC
                                 currentUserID={currentUser?.id}
                                 isPlaySound={isPlaySound}

@@ -249,6 +249,7 @@ const ContentTable = props => {
                 dataSet={contents}
                 renderContent={renderContentTable}
                 onRowClick={handleContentClick}
+                emptyMessage={'There is no content yet. Please add content.'}
             />
             <ConfirmMessage
                 isOpen={isDeleteModalOpen}

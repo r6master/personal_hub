@@ -8,21 +8,21 @@ const ToolBar = props => {
     const {
         toolType,
         content,
-        onZoom,
         totalPage,
         currentPage,
-        onPage,
         zoom,
+        activeObject,
         isPlay,
         is2DMode,
         isPenDraw,
+        isZoomPlusDisable,
+        isArOn,
+        onZoom,
+        onPage,
         onUndo,
         onRedo,
         onReset,
         onPlay,
-        activeObject,
-        isZoomPlusDisable,
-        isArOn
     } = props;
 
     const toolBarRef = React.useRef();
@@ -347,4 +347,4 @@ const ToolBar = props => {
     );
 };
 
-export default ToolBar;
+export default React.memo(ToolBar);

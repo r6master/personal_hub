@@ -6,7 +6,7 @@ export const NOT_AVAILABLE = 0
 export const FAVORITE_FILTER_OPTIONS = [
     {
         name:'Show All',
-        value:3
+        value:null
     },
     {
         name:'Available',

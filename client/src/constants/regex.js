@@ -1,0 +1,1 @@
+export const VALIDATE_EMAIL = /^[\w.-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}$/i

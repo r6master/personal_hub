@@ -22,14 +22,22 @@ const spaceCreateBtnStyle = {
     paddingBottom: '1.25rem',
 };
 
+const initPageParam =  {
+        limit: 9,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    }
+
+
 function Favorite(props) {
     const { isRefresh } = props;
 
-    // const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
     const [searchKeyword, setSearchKeyword] = React.useState('');
     const [isModalOpen, setIsModalOpen] = React.useState(false);
     const [isReloadList, setIsReloadList] = React.useState(false);
-    const [availability, setAvailability] = React.useState();
+    const [availability, setAvailability] = React.useState(null);
+    const [pageParam, setPageParam] = React.useState(initPageParam);
 
     const handleModalOpen = isOpen => {
         setIsModalOpen(isOpen);
@@ -41,16 +49,23 @@ function Favorite(props) {
 
     const handleFilterOptionChange = option => {
         setAvailability(option.value);
+        setPageParam(initPageParam);
+        setIsReloadList(true);
     };
 
     const handleSearchKeyword = value => {
         setSearchKeyword(value);
+        setPageParam(initPageParam);
         setIsReloadList(true);
     };
 
     const handleChangeKeyword = value => {
         setSearchKeyword(value);
     };
+
+    const handleSetPageParam = (param) => {
+        setPageParam(param)
+    }
 
     return (
         <main className={styles.FavoriteContainer}>
@@ -93,6 +108,8 @@ function Favorite(props) {
                     onReload={handleReloadList}
                     availability={availability}
                     searchKeyword={searchKeyword}
+                    onSetPageParam={handleSetPageParam}
+                    pageParam={pageParam}
                 />
             </div>
 
