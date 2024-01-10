@@ -1,6 +1,5 @@
 import * as React from 'react';
 import '../../../Style/Space.css';
-import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
 import PreviousIcon from '../../../../Common/Icon/Previous';
@@ -40,7 +39,7 @@ const VideoViewer = props => {
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
     const currentUser = useSelector(state => state.current_user);
-    const space = useSelector(state => state.space.info);
+    const spaceInfo = useSelector(state => state.space.info);
     const spaceAttendees = useSelector(state=>state.space.attendees)
     const activeContent = useSelector(state => state.space.active_content);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -270,11 +269,11 @@ const VideoViewer = props => {
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const info = {
-                    companyID: space.company_id,
-                    privacyLevel: space.privacy_level,
+                    companyID: spaceInfo.company_id,
+                    privacyLevel: spaceInfo.privacy_level,
                     userId: currentUserID,
                     originalTitle: content.info.title,
-                    spaceGroup: space.space_group,
+                    spaceGroup: spaceInfo.space_group,
                 };
                 const file = {
                     size: blob.size,

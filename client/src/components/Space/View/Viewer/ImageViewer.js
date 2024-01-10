@@ -50,7 +50,6 @@ import {
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
-import PointerViewer from './PointerViewer';
 import { debounce  } from 'lodash';
 
 
@@ -66,20 +65,20 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
-        isChat,
         targetWindow,
         pointers
     } = props;
     const dispatch = useDispatch();
+ 
+    const spaceInfo = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
-    const space = useSelector(state => state.space.info);
     const spaceAttendees = useSelector(state=>state.space.attendees)
     // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
-    const groupPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    );
+    // const groupPrivacyLevel = useSelector(state =>
+    //     state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    // );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
 
@@ -427,11 +426,11 @@ const ImageViewer = props => {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
-                        companyID: space.company_id,
-                        privacyLevel: space.privacy_level,
+                        companyID: spaceInfo.company_id,
+                        privacyLevel: spaceInfo.privacy_level,
                         userId: currentUserID,
                         originalTitle: content.info.title,
-                        spaceGroup: space.space_group,
+                        spaceGroup: spaceInfo.space_group,
                     };
                     const file = {
                         size: blob.size,
@@ -1448,8 +1447,7 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom === localZoom.current) return;
-        if(targetZoom > 4)targetZoom = 4
-        // if(targetZoom < .5)targetZoom = .5
+        if(targetZoom > 4 && isControl)targetZoom = 4
         setIsZoomPlusDisable(false);
 
         let screenSize;
@@ -1478,7 +1476,9 @@ const ImageViewer = props => {
             height: originImage.current.height * targetZoom,
         };
 
-        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+        // control이 있는 사용자만 최대줌 값을 400%로 제한한다.
+        // 즉 control이 있는 사람의 줌값이 400%라 해도 다른 사용자들의 줌값은 400%가 넘을수도 있다
+        if (checkDeviceScreenLimit(renderingSize) && isActivated && isControl) {
             setNotificationStatus({
                 success: false,
                 open: true,
@@ -1526,14 +1526,14 @@ const ImageViewer = props => {
             height: originImage.current.height * targetZoom,
         };
 
-        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
-            setNotificationStatus({
-                success: false,
-                open: true,
-                text: 'The maximum zoom size has been exceeded.',
-            });
-            return;
-        }
+        // if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+        //     setNotificationStatus({
+        //         success: false,
+        //         open: true,
+        //         text: 'The maximum zoom size has been exceeded.',
+        //     });
+        //     return;
+        // }
 
         try {
             //update local zoom value

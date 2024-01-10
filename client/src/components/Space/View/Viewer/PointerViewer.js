@@ -40,7 +40,7 @@ const PointerViewer = ({ isSplitModeLocal, screen1Width }) => {
     }, []);
 
     const handleScroll = React.useCallback(() => {
-        if(!audienceOffset.current)return
+        if(!audienceOffset.current || !cursorRef.current)return
         if (controllerId !== currentUserId) {
             let viewerElement;
 

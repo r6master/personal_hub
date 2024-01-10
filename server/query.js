@@ -46,13 +46,21 @@ const query = {
     last_name,
     title,
     telephone,
-    profile_url,
     transcript_lang,
     department
   ) =>
     pool.query(
-      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6, transcript_lang = $7, department = $8 WHERE id = $1',
-      [id, first_name, last_name, title, telephone, profile_url, transcript_lang, department]
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, transcript_lang = $6, department = $7 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, transcript_lang, department]
+    ),
+
+    update_user_profile_image: (
+        id,
+        profile_url,
+      ) =>
+        pool.query(
+          'UPDATE users SET profile_url = $2 WHERE id = $1',
+          [id, profile_url]
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
@@ -4698,37 +4706,14 @@ const query = {
             [user_id, company_id, limit]
         ),
 
-        get_profile_favorite_users_count: (id, keyword) =>
-        pool.query(
-            `SELECT count(INNER_TABLE.id) AS total_count
-            FROM
-            (
-                SELECT US.id
-                FROM user_favorite AS UF
-                JOIN users AS US
-                    ON US.id = UF.user_id
-                WHERE UF.user_id = $1
-            ${
-                keyword
-                    ? `AND
-                    (
-                    LOWER(US.first_name) like LOWER('%${keyword}%') OR
-                    LOWER(US.last_name) like LOWER('%${keyword}%') OR
-                    LOWER(US.email) like LOWER('%${keyword}%')
-                    )`
-                    : ""
-            }
-            ) AS INNER_TABLE`,
-            [id]
-        ),
-
         get_profile_favorite_users: (
             id,
             sort_key,
             sort_order,
+            keyword,
+            availability,
             page,
             limit,
-            keyword
         ) =>
             pool.query(
                 `
@@ -4774,7 +4759,7 @@ const query = {
                             SU.user_id, SU.time_entry AS time, 'space' AS path
                         FROM user_favorite AS UF
                         JOIN space_users AS SU
-                            ON SU.user_id = UF.target_user_id
+                            ON SU.user_id = UF.target_user_id AND SU.time_entry IS NOT NULL
                         WHERE UF.user_id = $1 AND
                             ((SU.time_exit IS NULL AND SU.time_disconnect IS NULL) OR
                             (SU.time_entry > SU.time_exit AND SU.time_entry > SU.time_disconnect))
@@ -4796,6 +4781,7 @@ const query = {
                     )`
                         : ""
                 }
+                ${availability ? `AND availability = ${availability}` : ""}
                 ${sort_key ? `ORDER BY ${sort_key}` : ""}
                 ${sort_key && sort_order ? sort_order : ""}
                 ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
@@ -4807,9 +4793,6 @@ const query = {
             `INSERT INTO user_favorite (user_id,target_user_id)
             SELECT $1 ,unnest($2::uuid[])
             returning user_id, target_user_id`,
-            // `INSERT INTO user_favorite (user_id,target_user_id)
-            // VALUES ($1,$2)
-            // returning user_id, target_user_id`,
             [id, target_id]
         ),
 

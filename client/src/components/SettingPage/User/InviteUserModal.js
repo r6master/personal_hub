@@ -6,6 +6,7 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import '../Style/User.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { VALIDATE_EMAIL } from '../../../constants/regex';
 
 function InviteUserModal(props) {
     const { companyId, companyName, isOpen, onClose, setNotificationStatus } = props;
@@ -38,7 +39,7 @@ function InviteUserModal(props) {
     };
 
     const handleAddInviteList = e => {
-        let regex = new RegExp( /^[\w.-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}$/i);
+        let regex = new RegExp(VALIDATE_EMAIL);
         if (!isMultiUserMode && e.type === 'blur') {
             return;
         }
@@ -77,7 +78,7 @@ function InviteUserModal(props) {
 
     const handleSendMail = async () => {
         let result = [];
-        let regex = new RegExp( /^[\w.-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}$/i);
+        let regex = new RegExp(VALIDATE_EMAIL);
         if (!isMultiUserMode) {
             let emailList = keyword.split(/,| |\n/);
             if (emailList.length === 1 && regex.test(keyword)) {

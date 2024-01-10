@@ -747,24 +747,15 @@ export const deleteCompanyLogoUrl = () => ({
     type: types.DELETE_COMPANY_LOGO_URL,
 });
 
-export const changeUserProfileUrl =
-    ({ imageFile, is_avatar_changed, currentUser }) =>
+export const uploadUserProfileImage = (imageFile) =>
     async dispatch => {
-        const request = await axios.put(
-            '/api/profile',
-            {
-                blob: imageFile,
-                profile_url: currentUser.profile_url,
-                id: currentUser.id,
-                is_avatar_changed,
-                first_name: currentUser.first_name,
-                last_name: currentUser.last_name,
-                title: currentUser.title,
-                telephone: currentUser.telephone,
-                transcript_lang: currentUser.transcript_lang
-            },
-            await checkTokenExpire(),
-        );
+        // 폼데이터 구성
+        let formData = new FormData();
+
+        //파일 파트
+        formData.append('thumbnail_file', imageFile);
+
+        const request = await axios.put('/api/profile_image', formData, await checkTokenExpire());
         const { is_success, url } = request.data;
         if (is_success) {
             dispatch({
@@ -774,21 +765,13 @@ export const changeUserProfileUrl =
         }
     };
 
-export const deleteUserProfileUrl =
-    ({ currentUser }) =>
+export const deleteUserProfileImage = () =>
     async dispatch => {
+        // 폼데이터 구성
+        let formData = new FormData();
+
         const request = await axios.put(
-            '/api/profile',
-            {
-                id: currentUser.id,
-                is_avatar_changed: true,
-                profile_url: currentUser.profile_url,
-                first_name: currentUser.first_name,
-                last_name: currentUser.last_name,
-                title: currentUser.title,
-                telephone: currentUser.telephone,
-                transcript_lang: currentUser.transcript_lang
-            },
+            '/api/profile_image', formData,
             await checkTokenExpire(),
         );
         const { is_success } = request.data;

@@ -75,7 +75,7 @@ const PDFViewer = props => {
     } = props;
 
     const dispatch = useDispatch();
-    const space = useSelector(state => state.space.info);
+    const spaceInfo = useSelector(state => state.space.info);
     const spaceAttendees = useSelector(state=>state.space.attendees)
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -391,11 +391,11 @@ const PDFViewer = props => {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
-                        companyID: space.company_id,
-                        privacyLevel: space.privacy_level,
+                        companyID: spaceInfo.company_id,
+                        privacyLevel: spaceInfo.privacy_level,
                         userId: currentUserID,
                         originalTitle: content.info.title,
-                        spaceGroup: space.space_group,
+                        spaceGroup: spaceInfo.space_group,
                     };
                     const file = {
                         size: blob.size,
@@ -843,14 +843,14 @@ const PDFViewer = props => {
             width: originImages.current[pageInfo.current.currentPage].width * targetZoom,
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
         };
-        if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
-            setNotificationStatus({
-                success: false,
-                open: true,
-                text: `The maximum zoom size has been exceeded.`,
-            });
-            return;
-        }
+        // if (checkDeviceScreenLimit(renderingPageSize) && isActivated) {
+        //     setNotificationStatus({
+        //         success: false,
+        //         open: true,
+        //         text: `The maximum zoom size has been exceeded.`,
+        //     });
+        //     return;
+        // }
 
         try {
             //update local zoom value
@@ -2168,7 +2168,7 @@ const PDFViewer = props => {
     const handleZoom = (targetZoom, isFit) => {
         if (targetZoom === localZoom.current || !originImages.current[pageInfo.current.currentPage])
             return;
-            if(targetZoom > 4)targetZoom = 4
+            if(targetZoom > 4 && isControl)targetZoom = 4
             // if(targetZoom < .5)targetZoom = .5
         setIsZoomPlusDisable(false);
 
@@ -2199,7 +2199,7 @@ const PDFViewer = props => {
             height: originImages.current[pageInfo.current.currentPage].height * targetZoom,
         };
 
-        if (checkDeviceScreenLimit(renderingSize) && isActivated) {
+        if (checkDeviceScreenLimit(renderingSize) && isActivated && isControl) {
             setNotificationStatus({
                 success: false,
                 open: true,

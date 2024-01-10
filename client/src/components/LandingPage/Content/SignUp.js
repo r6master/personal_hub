@@ -8,6 +8,7 @@ import ModalBaseFrame from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import TermsOfService from './TermsOfService/TermsOfService';
 import { useLocation } from 'react-router';
+import { VALIDATE_EMAIL } from '../../../constants/regex';
 
 const EMAIL = 'Email';
 const FIRST_NAME = 'First name';
@@ -104,7 +105,7 @@ const SignUp = props => {
     }, [inputValues[PASSWORD], inputValues[PASSWORD_CONFIRM]]);
 
     React.useEffect(() => {
-        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        let regex = new RegExp(VALIDATE_EMAIL);
         if (inputValues[EMAIL] && !regex.test(inputValues[EMAIL])) {
             setErrorMessages(errorMessages => {
                 return { ...errorMessages, [EMAIL]: 'Please enter valid email address.' };

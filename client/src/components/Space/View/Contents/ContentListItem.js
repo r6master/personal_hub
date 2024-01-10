@@ -13,7 +13,10 @@ import { isMobile } from 'react-device-detect';
 const ContentListItem = props => {
     const { content, isControl } = props;
     const dispatch = useDispatch();
-    const space = useSelector(state => state.space);
+    
+    const spaceActiveContent = useSelector(state => state.space.active_content);
+    const spaceContents = useSelector(state => state.space.contents);
+    const spaceController = useSelector(state => state.space.controller);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [title, setTitle] = React.useState('');
@@ -58,14 +61,14 @@ const ContentListItem = props => {
 
     const handleActivateContent = async e => {
         if (open) return;
-        if (content.info.id === space.active_content) {
+        if (content.info.id === spaceActiveContent) {
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
             }
             setIsActivate(!isActivate);
         }
 
-        if(content.info.id  === space.active_content)return
+        if(content.info.id  === spaceActiveContent)return
         let targetWindow  
 
         if (isControl) {
@@ -102,7 +105,7 @@ const ContentListItem = props => {
         const content_id = content.info.id;
         const contentType = content.info.type;
         const windowContentIndex = findWindowContentIndex(windowInfo.contents,content.info.id);
-        let remainingContents = space.contents.filter(element => element.info.id !== content_id);
+        let remainingContents = spaceContents.filter(element => element.info.id !== content_id);
         const activateContent = remainingContents[remainingContents.length - 1];
         
         let windows = {
@@ -146,7 +149,7 @@ const ContentListItem = props => {
                 key={content.info.id}
                 className={
                     'ContentListItemBox ' +
-                    (content.info.id === space.active_content ? 'ContentActivate' : '')
+                    (content.info.id === spaceActiveContent ? 'ContentActivate' : '')
                 }
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
@@ -162,7 +165,7 @@ const ContentListItem = props => {
                         }`}
                         className={
                             'Caption2 ' +
-                            (content.info.id === space.active_content ? 'UserSelect' : 'User')
+                            (content.info.id === spaceActiveContent ? 'UserSelect' : 'User')
                         }
                     />
                 </div>
@@ -192,7 +195,7 @@ const ContentListItem = props => {
                             {renderThumbnail}
                             <div className="Body1 TitleFrame">{title}</div>
                         </div>
-                        {space.controller === currentUserID ? (
+                        {spaceController === currentUserID ? (
                             <>
                                 <div className="CloseDivider"></div>
                                 <div

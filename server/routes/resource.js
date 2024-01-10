@@ -817,6 +817,8 @@ module.exports = (app) => {
                 if (isFail) {
                     throw new Error(message);
                 }
+
+                logger.info(`content upload success : ${title}`);
                 return res.status(200).send({
                     is_success: true,
                     result: {

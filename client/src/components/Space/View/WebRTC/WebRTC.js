@@ -29,10 +29,13 @@ import { getDevicesList } from '../../../../utils/getDevicesList';
 
 const WebRTC = props => {
     const { currentUserID, isMute, isPlaySound, screenShareTrack, isAccountRedundancy } = props;
-    const space = useSelector(state => state.space);
+// space.local_device.mic
+    const spaceAgora = useSelector(state => state.space.agora);
+    const spaceLocalMic = useSelector(state => state.space.local_device.mic);
+    const spaceLocalCam = useSelector(state => state.space.local_device.cam);
+    const spaceContents = useSelector(state => state.space.contents);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const webRtcSessions = useSelector(state => state.space.webrtc_sessions);
-    const attendeeStatus = useSelector(state => state.space.attendees_status);
     const spaceUsers = useSelector(state => state.space.attendees);
     const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
     const isAgoraConnected = useSelector(state => state.space.status.is_agora_connected);
@@ -69,7 +72,7 @@ const WebRTC = props => {
     };
 
     const AUTO_QUIT_STREAMING_TIME = 1000 * 60 * 5; //5분
-
+    
     React.useEffect(() => {
         async function fetchInitData() {
             console.log('initializing WebRTC');
@@ -137,7 +140,7 @@ const WebRTC = props => {
 
         if (isStreamingAvailable) {
             //스트리밍 연결
-            if (!space.agora.agora_appid) return;
+            if (!spaceAgora.agora_appid) return;
 
             async function fetchAgoraConnection() {
                 //아고라 스트리밍 연결
@@ -241,7 +244,7 @@ const WebRTC = props => {
         if (!isAgoraConnected || !selectedCamID || !localTracks.current.audio_track) return;
 
         // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
-        const selectedMic = space.local_device.mic.filter(mic => mic.deviceId === selectedMicID);
+        const selectedMic = spaceLocalMic.filter(mic => mic.deviceId === selectedMicID);
         if (selectedMic.length > 0) {
             //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
             if (
@@ -263,7 +266,7 @@ const WebRTC = props => {
         if (!isAgoraConnected || !selectedCamID || !localTracks.current.video_track) return;
 
         // cam id가 기존 cam id와 다른경우라면 카메라 소스가 변경되었다고 판단
-        const selectedCam = space.local_device.cam.filter(cam => cam.deviceId === selectedCamID);
+        const selectedCam = spaceLocalCam.filter(cam => cam.deviceId === selectedCamID);
         if (selectedCam.length > 0) {
             //변경된 비디오 소스와 기존 스트리밍 트랙의 비디오 비교
             if (
@@ -314,7 +317,7 @@ const WebRTC = props => {
 
     const closeStreamingContent = () => {
         //만약에 로컬캠 컨텐트가 있다면 종료 처리
-        const myLocalCam = space.contents?.filter(
+        const myLocalCam = spaceContents?.filter(
             content =>
                 (content.info.type === 'camera' || content.info.type === 'screen_share') &&
                 content.open_by.id === currentUserID,
@@ -324,7 +327,7 @@ const WebRTC = props => {
         if (myLocalCam.length > 0) {
             const targetContentID = myLocalCam[0].space_content_id;
             const windowContentIndex = findWindowContentIndex(
-                space?.space_option?.window_info.contents,
+                windowInfo.contents,
                 targetContentID,
             );
             console.log('close cam content');
@@ -354,6 +357,12 @@ const WebRTC = props => {
         //컨텐트 종료
         closeStreamingContent();
 
+        //자동종료 타이머 해제
+        if(disconnectTimerId.current) {
+            clearTimeout(disconnectTimerId.current);
+            disconnectTimerId.current = null;
+        }
+        
         agoraEngine.current.leave();
 
         dispatch(setAgoraConnectionStatus(false));
@@ -696,9 +705,9 @@ const WebRTC = props => {
 
     const joinWebRtcChannel = async () => {
         try {
-            const agoraAppid = decrypt(space.agora.agora_appid);
-            const agoraChannelName = space.agora.agora_channel_name;
-            const token = space.agora.token;
+            const agoraAppid = decrypt(spaceAgora.agora_appid);
+            const agoraChannelName = spaceAgora.agora_channel_name;
+            const token = spaceAgora.token;
             const uid = null;
 
             const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);

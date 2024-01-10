@@ -41,7 +41,7 @@ const sendSocketToRedundantUser = (space_id, user_id)=> {
 }
 
 const transactionLogger = (transaction) => {
-    if (transaction.event === "pointer") return;
+    if (transaction.event === 'pointer' || transaction.event === 'content_navigation') return;
 
     let sender = "unknown";
     let event = "unknown";

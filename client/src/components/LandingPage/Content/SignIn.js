@@ -8,6 +8,7 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import * as types from '../types';
+import { VALIDATE_EMAIL } from '../../../constants/regex';
 
 
 const SignIn = props => {
@@ -36,7 +37,7 @@ const SignIn = props => {
     }, []);
 
     const handleCheckEmail = value => {
-        let regex = new RegExp( /^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i);
+        let regex = new RegExp(VALIDATE_EMAIL);
         if (value && !regex.test(value)) {
             setEmailError('Please enter valid email address.');
         }
