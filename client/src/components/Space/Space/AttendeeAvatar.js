@@ -42,7 +42,7 @@ function AttendeeAvatar({userId, size}) {
         </div>) : null}
         
         <UserAvatar
-            className="pulse-animation-container"
+            // className={styles.PulseAnimationContainer}
             user={{
                 first_name: user.first_name,
                 last_name: user.last_name,

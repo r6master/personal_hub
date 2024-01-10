@@ -1,10 +1,62 @@
+/* List */
+/* 1. common */
+/* 2. space header  */
+/* 3. content list */
+/* 4. control menu */
+
+/* common */
+.SpaceMenuMobile{
+    position: absolute;
+    left: 0;
+    top: 60px;
+    z-index: 150;
+    background-color: white;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-width: 290px;
+    padding: 0px;
+    height: calc(100% - 60px);
+    box-sizing: border-box;
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    border-top: 1px solid rgba(0,0,0,.1);
+}
+
+.ContainerOnLeft {
+    animation: fadeIn 0.7s forwards;
+}
+.ContainerOnRight {
+    animation: slideRight 0.7s forwards;
+}
+
+.MenuTitleMobile{
+    padding: 16px 12px;
+}
+
+.SpaceMenuItemMobile {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.PulseAnimationContainer {
+    position: relative;
+}
+/* end common */
+
+/* space header */
 .SpaceHeaderMobile{
     display: flex;
     min-height: 60px;
     align-items: center;
     padding: 0 8px;
-    gap: 6px;
+    gap: 8px;
+    justify-content: space-between;
 }
+
+
 
 .SpaceButtonMobile{
     display: flex;
@@ -29,17 +81,103 @@
 }
 
 .SpaceTitleMobile{
-width:150px
+width:60%
 }
 
+.SpaceHeaderButtonMobile{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    background: unset;
+    border: none;
+    width: 45px;
+    height: 33px;
+    cursor: pointer;
+}
+/* end space header */
+
 /* content list */
-.ContentListMobile{
+
+.ContentListBoxMobile{
+    width: 100%;
+}
+
+
+
+
+
+.overlay{
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 140;
+}
+
+
+
+.AddContent{
+    width: 100%;
+}
+
+
+
+/* control menu */
+.ControlMenuMobile{
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: space-between;
     min-width: 290px;
     padding: 0px;
-    height: 100%;
+    height: calc(100% - 60px);
     box-sizing: border-box;
     border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    border-top: 1px solid rgba(0,0,0,.1);
 }
+
+.AttendeeAvatarBox{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 4px 16px;
+}
+
+.AttendeeDescription{
+    display: flex;
+    flex-direction: column;
+}
+
+.ControlOptions{
+    width: 100%;
+}
+/* end control menu */
+
+/* animation */
+@keyframes slideRight {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: translateX(0)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+/* end animation */
+

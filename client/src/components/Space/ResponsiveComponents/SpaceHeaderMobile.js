@@ -4,7 +4,9 @@ import styles from '../Style/SpaceResponsive.module.css';
 import { useSelector } from 'react-redux';
 import AttendeeAvatar from '../Space/AttendeeAvatar';
 import MoreVert from '@mui/icons-material/MoreVert';
-function SpaceHeaderMobile({onContentListOpen}) {
+import Cross from '../../Common/Icon/Cross';
+
+function SpaceHeaderMobile({ onContentListOpen, isContentList, onControlMenuOpen }) {
     const spaceInfo = useSelector(state => state.space.info);
     const controller = useSelector(state => state.space.controller);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -21,25 +23,32 @@ function SpaceHeaderMobile({onContentListOpen}) {
         }
     }, [spaceInfo, privacyLevel]);
 
+
+
     return (
-        <div className={styles.SpaceHeaderMobile}>
-            <div onClick={onContentListOpen}>
-            <MenuHamburger size={40} />
-            </div>
-            <button
-                className={styles.SpaceButtonMobile}
-                // onClick={onTakeControl}
-                // disabled={spaceController === currentUser.data.id}
-            >
-                <span className="ButtonText2">Control</span>
-            </button>
-            <div className={styles.SpaceTitleMobile}>
-                <div className={`isOverFlow multi-ellipsis ButtonText`}>{spaceInfo.title}</div>
-                <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
-            </div>
-            <AttendeeAvatar userId={controller} size={40}/>
-            <div>
-            <MoreVert fontSize={'large'}/>
+        <div>
+            <div className={styles.SpaceHeaderMobile}>
+                <button className={styles.SpaceHeaderButtonMobile} onClick={onContentListOpen}>
+                    {isContentList ? <Cross size={30} /> : <MenuHamburger size={40} />}
+                </button>
+
+                <button
+                    className={styles.SpaceButtonMobile}
+
+                >
+                    <span className="ButtonText2">Control</span>
+                </button>
+                <div className={styles.SpaceTitleMobile}>
+                    <div className={`isOverFlow multi-ellipsis ButtonText`}>{spaceInfo.title}</div>
+                    <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
+                </div>
+                
+                <div className={styles.PulseAnimationContainer}>
+                    <AttendeeAvatar userId={controller} size={40} />
+                </div>
+                <button className={styles.SpaceHeaderButtonMobile} onClick={onControlMenuOpen}>
+                    <MoreVert fontSize={'large'} />
+                </button>
             </div>
         </div>
     );

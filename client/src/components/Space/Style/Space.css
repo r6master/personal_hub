@@ -40,8 +40,8 @@ div:has(.SpaceContainer) {
 }
 
 .SpaceContainer .ContentsContainer {
-    display: flex;
     position: relative;
+    display: flex;
     flex: 1;
     overflow-x: none;
     height: 100%;
@@ -694,57 +694,59 @@ div:has(.SpaceContainer) {
 
 }
 
-.ContentsContainer .ContentLeftOptionContainer {
+ .ContentLeftOptionContainer {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: 0px;
     width: 320px;
-    height: 100%;
+    height: calc(100% - 88px);
     box-sizing: border-box;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
+ .ContentLeftOptionContainer .ContentTopOptionContainer {
     display: flex;
     z-index: 102;
     width: 100%;
+    
     border-right: 1px solid #E6E6E6;
     background-color: #FFFFFF;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContainerOn {
+ .ContainerOn {
     /* position: relative; */
     position: absolute;
     left: 0;
+    top:88px;
     z-index: 3;
     background-color: white;
     animation: slideUp 0.7s forwards;
 }
 
-.ContentsContainer .ContainerOff {
+ .ContainerOff {
     display: none;
     /* position: absolute;
     top: 0;
     left: 0; */
 }
 
-.ContentsContainer .ContainerOff .OnList {
+ .ContainerOff .OnList {
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContainerOff .OffList {
+ .ContainerOff .OffList {
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .OffList {
+ .ContentLeftOptionContainer .OffList {
     display: none;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
+ .ContentLeftOptionContainer .ContentListBox {
     left: 0;
-    height: 100%;
+    /* height: calc(100% - 88px); */
     overflow: auto;
     width: 100%;
     border-right: 1px solid #e6e6e6;
@@ -758,13 +760,13 @@ div:has(.SpaceContainer) {
     height: 0;
 }
 
-.ContentsContainer .ContentActivate {
+ .SpaceContainer .ContentActivate {
     background: #3E7BFA;
     color: #ffffff;
 }
 
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -780,34 +782,34 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
     padding: 6px 41px;
     height: 72px;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
     display:none
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
     width: 1px;
     margin: 10px 0px;
     background-color: #E6E6E6;
     z-index: 1;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
     height: 100%;
     width: 1px;
     margin: 0;
     background-color: #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
     background: #F2F2F2;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
     text-transform: capitalize;
     white-space: nowrap;
     width: 100%;
@@ -857,7 +859,7 @@ div:has(.SpaceContainer) {
 
 .ContentListItemBox .ContentTitleContainer .UserSelect {
     width: 256px;
-    color: #ffffff;
+    color: rgba(0,0,0,.5);
 }
 
 /* .ContentCloseModal {

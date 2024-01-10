@@ -230,6 +230,10 @@
     /* left: 15px; */
     left: 30%;
 }
+
+.PulseAnimationContainer {
+    position: relative;
+}
 /* End Space Header */
 
 @keyframes pulse {

@@ -614,7 +614,7 @@ const Space = props => {
         <>
             {currentUser?.id && space_id && (
                 <div className="SpaceContainer">
-                    {(display === 'desktop' || display ==='tablet') && <SpaceHeader
+                    { <SpaceHeader
                         onClickSpeakerButton={setPlaySoundState}
                         onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
@@ -627,19 +627,12 @@ const Space = props => {
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
                     />}
-                    {display === 'mobile' && 
-                    <SpaceHeaderMobile
-                    onContentListOpen={handleContentListOpen}
-                    />}
-                    <div className="ContentsContainer">
-                        {(display === 'desktop' || display ==='tablet') && <ContentList
+                    
+                          {(display === 'desktop' || display ==='tablet') && <ContentList
                             isContentList={isContentList}
                             isSplitView={isSplitView}
                         />}
-                        {display === 'mobile' && 
-                        <ContentListMobile
-                        isContentList={isContentList}
-                        />}
+                    <div className="ContentsContainer">
                         <img
                             className={
                                 spaceNotes &&

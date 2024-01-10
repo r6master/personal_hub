@@ -27,6 +27,10 @@ import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
 import AttendeeAvatar from './AttendeeAvatar';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
+import SpaceHeaderMobile from '../ResponsiveComponents/SpaceHeaderMobile';
+import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
+import SpaceControlMobile from '../ResponsiveComponents/SpaceControlMobile';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -42,7 +46,7 @@ function SpaceHeader({
     setScreenShareTrack,
 }) {
     const dispatch = useDispatch();
-
+    const {display} = useDisplay()
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
 
@@ -67,6 +71,8 @@ function SpaceHeader({
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
+    const [isControlMenu,  setIsControlMenu] = React.useState(false)
+
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({
         microphone: false,
         camera: false,
@@ -94,6 +100,13 @@ function SpaceHeader({
             })
             .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
     }, []);
+
+    React.useEffect(() => {
+        // mobile breakpoint를 벗어나면 모바일 메뉴 닫기
+       if(display !== 'mobile'){
+        setIsControlMenu(false)
+       }
+    }, [display]);
 
     React.useEffect(() => {
         if (spaceInfo.privacy_level && privacyLevel.length > 0) {
@@ -140,6 +153,15 @@ function SpaceHeader({
     const closeContentModal = () => {
         setIsContentUploadModal(false);
     };
+
+    const toggleControlMenuOpen = () => {
+        setIsControlMenu(!isControlMenu)
+    }
+
+    const handleMobileContentListOpen = () => {
+        onContentListOpen();
+        setIsControlMenu(false)
+    }
 
     const handleCamOpen = () => {
         closeTargetTypeContent('screen_share');
@@ -274,41 +296,6 @@ function SpaceHeader({
         return result;
     };
     
-    // const AttendeePulse = ({volume}) => {
-    //     return <div className={volume ? "pulse-animation" : ""} ></div>
-    // }
-
-    // const AttendeeAvatar = ({user}) => {
-    //     const isController = user.id === spaceController ? true : false;
-    //     const isDisplayMute = spaceAttendeesStatus[user.id]?.mute;
-    //     return (
-    //         <div
-    //             className="Avatar"
-    //         >
-    //             {isController ? (
-    //             <div className={styles.ControllerCrown}>
-    //                 <Crown />
-    //             </div>) : null}
-                
-    //             <UserAvatar
-    //                 className="pulse-animation-container"
-    //                 user={{
-    //                     first_name: user.first_name,
-    //                     last_name: user.last_name,
-    //                     profile_url: user.profile_url,
-    //                 }}
-    //                 size={48}
-    //                 borderColor={user.border_color}
-    //             />
-    //             {isDisplayMute ? (
-    //                 <div className={'MuteIcon'}>
-    //                     <Mute />
-    //                     </div>
-    //             ) : null}
-    //         </div>
-    //     )
-    // }
-
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
         if (isExit) {
@@ -360,7 +347,8 @@ function SpaceHeader({
     const nonControllersID = Object.keys(spaceAttendees).filter(userID=>userID !== spaceController);
 
     return (
-        <div className="TopBarContainer">
+        <>
+        {(display === 'desktop' || display ==='tablet') && <div className="TopBarContainer">
             <div className={styles.ContentControl}>
                 <StyledToolTip title="Content List" arrow>
                     <button
@@ -491,7 +479,33 @@ function SpaceHeader({
                     </div>
                 </StyledToolTip>
             </div>
-            {isAttendeesModal ? (
+        </div>}
+        {/* mobile responsive component*/}
+        {display === 'mobile' && 
+        <>
+                    <SpaceHeaderMobile
+                    onContentListOpen={handleMobileContentListOpen}
+                    isContentList={isContentList}
+                    onControlMenuOpen={toggleControlMenuOpen}
+                    />
+                            {
+                    <ContentListMobile
+                    isContentList={isContentList}
+                    onContentListOpen={onContentListOpen}
+                    onOpenCloud={()=>setIsOpenContentSearch(true)}
+                    onOpenLocal={()=>setIsContentUploadModal(true)}
+                    onOpenCamera={handleCamOpen}
+                    />}
+                    {isControlMenu && <SpaceControlMobile
+                        onInputSettingsOpen={handleInputSettingsModalOpen}
+                        onExportReportOpen={handleExportReportOpen}
+                        onClickSpeakerButton={handleSelfSpeakerButtonClick}
+                        onClickMicButton={handleSelfMuteButtonClick}
+                        onClickExit={toggleExitModal}
+                    />}
+</>
+                    }
+        {isAttendeesModal ? (
                 <AttendeesModal
                     isOpen={isAttendeesModal}
                     onClose={() => setIsAttendeesModal(!isAttendeesModal)}
@@ -537,7 +551,7 @@ function SpaceHeader({
                     onCloseModal={closeContentModal}
                 />
             ) : null}
-        </div>
+        </>
     );
 }
 

@@ -48,7 +48,7 @@ function ContentList({isContentList, isSplitView}) {
         {isContentList && (
             <div
                 className="ContentListBox"
-
+        
                 onClick={() => {
                     dispatch(resetSpaceSelectedNote());
                 }}
