@@ -40,9 +40,12 @@ import ShapeButton from '../../../Common/Button/Shape';
 import ArToggle from './ArToggle';
 import MarkUpArrowDown from '../../../Common/Icon/MarkUpArrowDown';
 import MarkUpArrowUp from '../../../Common/Icon/MarkUpArrowUp';
+import styles from '../../Style/SpaceResponsive.module.css'
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
+    const {display} = useDisplay()
     const {
         moduleName,
         toolType,
@@ -441,21 +444,7 @@ const ToolBar = props => {
                         color={toolbar.option.shape === types.MARK_UP_ARROW_UP ? '#3E7BFA' : null}
                     />
                 </div>
-                {/* <div className="VerticalLine"></div>
-                <div className="ToolBarButton">
-                    <MarkUpArrowUpButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_ARROW_UP}
-                        isActivate={toolbar.option.stamp === types.MARK_UP_ARROW_UP}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <MarkUpCautionButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_CAUTION}
-                        isActivate={toolbar.option.stamp === types.MARK_UP_CAUTION}
-                    />
-                </div> */}
+
             </>
         );
     };
@@ -467,9 +456,9 @@ const ToolBar = props => {
         )
             return;
         return (
-            <>
+            <div className={display === 'mobile' ? styles.OptionContainerMobile : styles.OptionContainer}>
                 {(type === types.PEN_TOOL || type === types.HIGHLIGHT_TOOL) && (
-                    <>
+                  <div style={{display:'flex', flexDirection: 'row'}}>
                         <div
                             className="PenSizeFrame"
                             onClick={() => handleSizeClick(types.SIZE_EXTRA_SMALL)}
@@ -523,11 +512,11 @@ const ToolBar = props => {
                             />
                         </div>
 
-                        <div className="VerticalLine"></div>
-                    </>
+                    </div>
                 )}
+             
                 {type === types.TEXT_TOOL && (
-                    <>
+                 <div className={styles.TextAlignButtons}>
                         <div className="ToolBarButton">
                             <TextAlignLeftButton
                                 type={types.ALIGN_LEFT}
@@ -549,9 +538,10 @@ const ToolBar = props => {
                                 onClick={handleAlignClick}
                             />
                         </div>
-                        <div className="VerticalLine"></div>
-                    </>
+                    </div>
                 )}
+                <div className={display === 'mobile' ? styles.HorizontalLine : "VerticalLine"}></div>
+                <div className={display === 'mobile' ? styles.ColorButtons : null} style={{display:'flex'}}>
                 <div className="PenSizeFrame">
                     <button
                         className={classSelect(types.MARK_UP_COLOR_BLACK)}
@@ -595,7 +585,8 @@ const ToolBar = props => {
                         style={{ background: types.MARK_UP_COLOR_RED.colorCode }}
                     ></button>
                 </div>
-            </>
+                </div>
+            </div>
         );
     };
 
@@ -609,7 +600,7 @@ const ToolBar = props => {
             return;
         let xPosition = 0;
         let renderTool = null;
-        if (toolbar.type === types.PEN_TOOL) xPosition = 50;
+        if (toolbar.type === types.PEN_TOOL) xPosition = 85;
         if (toolbar.type === types.HIGHLIGHT_TOOL) xPosition = 100;
         if (toolbar.type === types.TEXT_TOOL) xPosition = 150;
         if (toolbar.type === types.SHAPE_TOOL) xPosition = 80;
@@ -636,6 +627,8 @@ const ToolBar = props => {
                     className="ToolBarOptionContainer"
                     style={{
                         left: xPosition,
+                        height: display === 'mobile' && 'unset',
+                        top: display === 'mobile' && '-77px',
                     }}
                 >
                     {renderTool}

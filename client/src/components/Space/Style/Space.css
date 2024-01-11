@@ -1185,6 +1185,7 @@ div:has(.SpaceContainer) {
     border-radius: 4px;
 }
 
+.VerticalLine,
 .ToolBarContainer .VerticalLine,
 .SubTextToolBarContainer .VerticalLine {
     border-left: 1px solid #C4C4C4;
@@ -1223,7 +1224,7 @@ div:has(.SpaceContainer) {
     pointer-events: none;
 }
 
-.ToolBarContainer .FitButton {
+ .FitButton {
     cursor: pointer;
     display: flex;
     flex-direction: row;

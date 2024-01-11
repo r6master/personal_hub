@@ -56,8 +56,6 @@
     justify-content: space-between;
 }
 
-
-
 .SpaceButtonMobile{
     display: flex;
     flex-direction: row;
@@ -102,10 +100,6 @@ width:60%
 .ContentListBoxMobile{
     width: 100%;
 }
-
-
-
-
 
 .overlay{
     position: absolute;
@@ -155,6 +149,42 @@ width:60%
     width: 100%;
 }
 /* end control menu */
+
+/* tool bar */
+.MoreToolbarOptions{
+    display: flex;
+    padding: 4px;
+    align-items: center;
+    gap: 5px;
+}
+
+.OptionContainer{
+    display: flex;
+}
+
+.OptionContainerMobile{
+    display:flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.TextAlignButtons{
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+}
+
+.ColorButtons{
+    padding: 4px;
+}
+
+.HorizontalLine{
+    border-bottom: 1px solid #C4C4C4;
+    opacity: 0.3;
+    width: 100%;
+    margin: 4px 0;
+}
+/* end tool bar */
 
 /* animation */
 @keyframes slideRight {
