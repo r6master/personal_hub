@@ -41,6 +41,11 @@
     cursor: pointer;
 }
 
+.MenuItemMobileDisabled{
+    color: #E6E6E6;
+    pointer-events: none;
+}
+
 .PulseAnimationContainer {
     position: relative;
 }

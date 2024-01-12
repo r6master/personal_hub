@@ -66,6 +66,7 @@ const ToolBar = props => {
         activeObject,
         isZoomPlusDisable,
         isArOn,
+        isMoreOption
     } = props;
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -81,6 +82,13 @@ const ToolBar = props => {
             setCurrentZoom(zoom);
         }
     }, [zoom]);
+
+
+    React.useEffect(() => {
+        if (isMoreOption) {
+            setIsOptionTool(false);
+        }
+    }, [isMoreOption]);
 
     React.useEffect(() => {
         if (pageInputRef.current) pageInputRef.current.focus();

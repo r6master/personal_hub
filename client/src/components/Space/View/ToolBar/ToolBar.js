@@ -102,12 +102,14 @@ const ToolBar = props => {
                 type={types.PEN_TOOL}
                 is2DMode={is2DMode}
                 isPenDraw={isPenDraw}
+                isMoreOption={openMoreOption}
                 key={`${content.info.id} - ${types.PEN_TOOL}`}
             />,
         );
         result.push(
             <Tool
                 type={types.HIGHLIGHT_TOOL}
+                isMoreOption={openMoreOption}
                 key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
             />,
         );
@@ -117,6 +119,7 @@ const ToolBar = props => {
         result.push(
             <Tool
                 type={types.TEXT_TOOL}
+                isMoreOption={openMoreOption}
                 activeObject={activeObject}
                 key={`${content.info.id} - ${types.TEXT_TOOL}`}
             />,

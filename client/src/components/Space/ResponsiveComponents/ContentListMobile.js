@@ -47,9 +47,9 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                     <div className={styles.AddContent}>
                         <hr style={{width:'90%'}}/>
                     <div className={`Title2 ${styles.MenuTitleMobile}`}>+ Add Content</div>
-                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={handleCloudOpen}>Cloud</div>
-                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={onOpenLocal}>Local</div>
-                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={onOpenCamera}>Camera</div>
+                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={handleCloudOpen}>Cloud</div>
+                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={onOpenLocal}>Local</div>
+                    <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={onOpenCamera}>Camera</div>
                     </div>
                 </div>
             )}
