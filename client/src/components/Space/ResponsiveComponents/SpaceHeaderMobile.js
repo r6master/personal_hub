@@ -6,11 +6,11 @@ import AttendeeAvatar from '../Space/AttendeeAvatar';
 import MoreVert from '@mui/icons-material/MoreVert';
 import Cross from '../../Common/Icon/Cross';
 
-function SpaceHeaderMobile({ onContentListOpen, isContentList, onControlMenuOpen }) {
+function SpaceHeaderMobile({ onContentListOpen, isContentList, onTakeControl ,onControlMenuOpen }) {
     const spaceInfo = useSelector(state => state.space.info);
     const controller = useSelector(state => state.space.controller);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
-
+    const currentUserId = useSelector(state => state.current_user.data.id);
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
 
     React.useEffect(() => {
@@ -34,7 +34,8 @@ function SpaceHeaderMobile({ onContentListOpen, isContentList, onControlMenuOpen
 
                 <button
                     className={styles.SpaceButtonMobile}
-
+                    onClick={onTakeControl}
+                    disabled={controller === currentUserId}
                 >
                     <span className="ButtonText2">Control</span>
                 </button>

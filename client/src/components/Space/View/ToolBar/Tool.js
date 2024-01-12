@@ -602,7 +602,7 @@ const ToolBar = props => {
         let renderTool = null;
         if (toolbar.type === types.PEN_TOOL) xPosition = 85;
         if (toolbar.type === types.HIGHLIGHT_TOOL) xPosition = 100;
-        if (toolbar.type === types.TEXT_TOOL) xPosition = 150;
+        if (toolbar.type === types.TEXT_TOOL) xPosition = display === 'mobile' ? 40 : 150;
         if (toolbar.type === types.SHAPE_TOOL) xPosition = 80;
 
         if (toolbar.type === types.SHAPE_TOOL) {

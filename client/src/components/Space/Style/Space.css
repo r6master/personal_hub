@@ -1470,14 +1470,14 @@ button.PenSizeFrame:nth-last-child {
     /* Internet Explorer 10+ */
 }
 
-.SpaceModalFrame .SpaceContentsSearchContainer .Card {
+/* .SpaceModalFrame .SpaceContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
     height: auto;
     flex-wrap: wrap;
     gap: 40px;
     padding-left: 4px;
-}
+} */
 
 .SpaceModalFrame .SpaceContentsSearchContainer .Table {
     display: flex;
@@ -1485,10 +1485,12 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
+
+
 @media (max-height: 1000px) {
-    .SpaceModalFrame {
+    /* .SpaceModalFrame {
         max-height: 90vh;
-    }
+    } */
 
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
@@ -1506,6 +1508,8 @@ button.PenSizeFrame:nth-last-child {
         height: 439px;
         flex-wrap: wrap;
         gap: 40px;
+        padding-left: 4px;
+        justify-content: center;
     }
 
     .SpaceModalFrame .SpaceModalContent {
@@ -3040,8 +3044,8 @@ button.PenSizeFrame:nth-last-child {
 
 .RightSidebarContainerOpen {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 35px;
+    right: -10px;
 }
 
 .ControlButtonsContainer {
@@ -3791,7 +3795,7 @@ height: 28px;
 /* Invite User Modal */
 .InviteModalFrame {
     width: 100%;
-    padding: 32px 45px;
+    padding: 18px 15px;
 }
 
 .InviteModalHeader {
@@ -3965,4 +3969,11 @@ height: 28px;
 
 .PointerViewer{
     z-index: 1;
+}
+
+
+@media (max-width: 768px){
+    .SpaceModalFrame{
+        padding: 0px 20px;
+    }
 }

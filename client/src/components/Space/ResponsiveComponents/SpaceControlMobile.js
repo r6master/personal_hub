@@ -2,7 +2,15 @@ import React from 'react';
 import styles from '../Style/SpaceResponsive.module.css';
 import { useSelector } from 'react-redux';
 import AttendeeAvatar from '../Space/AttendeeAvatar';
-function SpaceControlMobile({onInputSettingsOpen, onExportReportOpen, onClickSpeakerButton ,onClickMicButton, onClickExit }) {
+
+function SpaceControlMobile({
+    onInputSettingsOpen,
+    onExportReportOpen,
+    onClickSpeakerButton,
+    onClickMicButton,
+    onClickExit,
+    onClickShareButton
+}) {
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceController = useSelector(state => state.space.controller);
     const isPlaySound = useSelector(state => state.space.status.is_play_sound);
@@ -35,11 +43,16 @@ function SpaceControlMobile({onInputSettingsOpen, onExportReportOpen, onClickSpe
         <>
             {
                 <div className={`${styles.ContainerOnLeft} ${styles.SpaceMenuMobile}`}>
-                    <div className="AttendeeListMobile">
-                        <div className={`Title2 ${styles.MenuTitleMobile}`}>Users</div>
+                    <div className={styles.AttendeeListMobile}>
+                        <div className={styles.UserMenuTitleBox}>
+                            <span className={`Title2 ${styles.MenuTitleMobile}`}>Users</span>
+                            <button className={styles.SpaceButtonMobile} onClick={onClickShareButton}>
+                                <span className="ButtonText2">Share</span>
+                            </button>
+                        </div>
                         <div className={styles.AttendeeListMobile}>
                             {[...controllersID, ...nonControllersID].map(attendeeID => (
-                                <div key={attendeeID} >
+                                <div key={attendeeID}>
                                     {attendeeAvatarBox(spaceAttendees[attendeeID]?.info)}
                                 </div>
                             ))}
@@ -50,26 +63,39 @@ function SpaceControlMobile({onInputSettingsOpen, onExportReportOpen, onClickSpe
                         <hr style={{ width: '90%' }} />
                         <div className="SpaceControls">
                             <div className={`Title2 ${styles.MenuTitleMobile}`}>Controls</div>
-                            <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={onClickSpeakerButton}>
-                                {isPlaySound ?  'Speaker Off' : 'Speaker On'}
+                            <div
+                                className={`ButtonText1 ${styles.SpaceMenuItemMobile}`}
+                                onClick={onClickSpeakerButton}
+                            >
+                                {isPlaySound ? 'Speaker Off' : 'Speaker On'}
                             </div>
-                            <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={onClickMicButton}>
-                                        {spaceAttendeesStatus[currentUser.data.id]?.mute ? (
-            'Unmute'
-        ) : (
-            'Mute'
-        )}
+                            <div
+                                className={`ButtonText1 ${styles.SpaceMenuItemMobile}`}
+                                onClick={onClickMicButton}
+                            >
+                                {spaceAttendeesStatus[currentUser.data.id]?.mute
+                                    ? 'Unmute'
+                                    : 'Mute'}
                             </div>
-                            <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}` } onClick={onInputSettingsOpen}>
+                            <div
+                                className={`ButtonText1 ${styles.SpaceMenuItemMobile}`}
+                                onClick={onInputSettingsOpen}
+                            >
                                 Input Setting
                             </div>
-                            <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}` } onClick={onExportReportOpen}>
+                            <div
+                                className={`ButtonText1 ${styles.SpaceMenuItemMobile}`}
+                                onClick={onExportReportOpen}
+                            >
                                 Space Report
                             </div>
                         </div>
                         <hr style={{ width: '90%' }} />
                         <div className="SpaceExit">
-                            <div className={`ButtonText1 ${styles.SpaceMenuItemMobile}`} onClick={onClickExit}>
+                            <div
+                                className={`ButtonText1 ${styles.SpaceMenuItemMobile}`}
+                                onClick={onClickExit}
+                            >
                                 Exit / End Space
                             </div>
                         </div>

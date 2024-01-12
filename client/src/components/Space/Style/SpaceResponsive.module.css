@@ -133,6 +133,10 @@ width:60%
     border-top: 1px solid rgba(0,0,0,.1);
 }
 
+.AttendeeListMobile{
+    width:100%;
+}
+
 .AttendeeAvatarBox{
         display: flex;
         align-items: center;
@@ -148,11 +152,19 @@ width:60%
 .ControlOptions{
     width: 100%;
 }
+
+.UserMenuTitleBox{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
 /* end control menu */
 
 /* tool bar */
 .MoreToolbarOptions{
     display: flex;
+    flex-direction: column;
     padding: 4px;
     align-items: center;
     gap: 5px;
@@ -183,6 +195,11 @@ width:60%
     opacity: 0.3;
     width: 100%;
     margin: 4px 0;
+}
+
+.MoreToolBox{
+    display:flex;
+    align-items: center;
 }
 /* end tool bar */
 

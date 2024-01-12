@@ -487,6 +487,7 @@ function SpaceHeader({
                     onContentListOpen={handleMobileContentListOpen}
                     isContentList={isContentList}
                     onControlMenuOpen={toggleControlMenuOpen}
+                    onTakeControl={onTakeControl}
                     />
                             {
                     <ContentListMobile
@@ -495,6 +496,7 @@ function SpaceHeader({
                     onOpenCloud={()=>setIsOpenContentSearch(true)}
                     onOpenLocal={()=>setIsContentUploadModal(true)}
                     onOpenCamera={handleCamOpen}
+                    
                     />}
                     {isControlMenu && <SpaceControlMobile
                         onInputSettingsOpen={handleInputSettingsModalOpen}
@@ -502,6 +504,7 @@ function SpaceHeader({
                         onClickSpeakerButton={handleSelfSpeakerButtonClick}
                         onClickMicButton={handleSelfMuteButtonClick}
                         onClickExit={toggleExitModal}
+                        onClickShareButton={() => setIsAttendeesModal(!isAttendeesModal)}
                     />}
 </>
                     }

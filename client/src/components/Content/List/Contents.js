@@ -93,8 +93,11 @@ const Contents = props => {
     }, [isRefresh]);
 
     React.useEffect(() => {
-        const { company_id } = current_user.data;
-        dispatch(fetchGroupData(company_id));
+        if(current_user.data?.company_id){
+            const { company_id } = current_user?.data;
+            dispatch(fetchGroupData(company_id));
+        }
+
     }, [current_user.data, dispatch]);
 
     React.useEffect(() => {
