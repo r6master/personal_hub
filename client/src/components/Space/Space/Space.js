@@ -13,7 +13,7 @@ import {
     nofityCloseSpace,
     notifyActivateContent,
 } from '../socket';
-import Chat from '../Report/Chat/Chat';
+import Chat from '../../Chat/Chat';
 import Notes from '../View/Note';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import WebRTC from '../View/WebRTC/WebRTC';
@@ -34,6 +34,7 @@ import {
     resetSpaceSelectedNote,
     setSpaceSelectedDeviceID,
     setAgoraConnectionStatus,
+    resetChat
 } from '../../../actions';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
@@ -44,26 +45,19 @@ const Space = props => {
     const { space_id } = props;
     const dispatch = useDispatch();
     const history = useHistory();
-    // const space = useSelector(state => state.space);
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
     const spaceContents = useSelector(state => state.space.contents);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const spaceNotes = useSelector(state => state.space.notes);
-
+    const chats = useSelector(state => state.chat.chats);
     const mainMenus = useSelector(state => state.current_user.data?.menu?.main_menus);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
-    
-    const [spaceChat, setSpaceChat] = React.useState({
-        isNew: false,
-        messages: [],
-    });
-
-    const [isChat, setIsChat] = React.useState(false);
+    const [isOpenChat, setIsOpenChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNoteCapture, setisNoteCapture] = React.useState(false);
-    const [isNotes, setIsNotes] = React.useState(false);
+    const [isOpenNote, setIsOpenNote] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -84,6 +78,10 @@ const Space = props => {
     });
 
     const isQuickCapturing = React.useRef(null);
+
+    React.useEffect(() => {
+        dispatch(resetChat());
+    }, []);
     
     React.useEffect(() => {
         if (!currentUser?.id) return;
@@ -111,7 +109,7 @@ const Space = props => {
         if(!spaceInfo.id) return;
 
          // db에 입장 업데이트 되었으므로 데이터 동기화용 소켓 연결
-         subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true, handleSetChatData);
+         subscribeHubSocket(space_id, dispatch, handleOpenCloseSpaceMessage, true);
     }, [spaceInfo]);
 
     React.useEffect(() => {
@@ -120,14 +118,6 @@ const Space = props => {
             setIsSplitView(true);
         } else setIsSplitView(false);
     }, [windowInfo?.ratio]);
-
-    // React.useEffect(() => {
-    //     if (Object.keys(space.attendees).length === 0) return;
-    //     //사용자 mute 처리
-    //     const currentMuteStatus = space.attendees_status[currentUser.id]?.mute;
-    //     console.log('host requested to mute: ' + currentMuteStatus);
-    //     setIsMute(!currentMuteStatus);
-    // }, [space.attendees_status[currentUser.id]?.mute]);
 
     React.useEffect(() => {
         dispatch(resetSpaceSelectedNote());
@@ -280,22 +270,6 @@ const Space = props => {
         });
     };
 
-    const handleSetChatData = data => {
-        let messages = spaceChat.messages;
-        messages.push(data);
-        if (isChat) {
-            setSpaceChat({
-                isNew: false,
-                messages: messages,
-            });
-        } else {
-            setSpaceChat({
-                isNew: true,
-                messages: messages,
-            });
-        }
-    };
-
     const handleOpenCloseSpaceMessage = (type) => {
         if(type === types.ACCOUNT_REDUNDANCY) {
             setIsAccountRedundancy(true);
@@ -334,20 +308,16 @@ const Space = props => {
     };
 
     const handleChatClick = () => {
-        setIsChat(!isChat);
-        if (isChat) {
-            setSpaceChat(prevSpaceChat => {
-                return { ...prevSpaceChat, isNew: false };
-            });
-        } else {
-            setIsNotes(false);
+        setIsOpenChat(!isOpenChat);
+        if (!isOpenChat) {
+            setIsOpenNote(false);
         }
     };
 
     const handleNoteClick = async () => {
-        setIsNotes(!isNotes);
-        if (!isNotes) {
-            setIsChat(false);
+        setIsOpenNote(!isOpenNote);
+        if (!isOpenNote) {
+            setIsOpenChat(false);
         }
         const newNotes = spaceNotes.data?.filter(element => element.is_read === false);
         if (newNotes && newNotes.length > 0) {
@@ -382,12 +352,11 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            
             console.log('exited from space');
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
-       
+            dispatch(resetChat());
         }
     };
 
@@ -473,21 +442,21 @@ const Space = props => {
         return (
             <div
                 className={
-                    !isNotes && !isChat
+                    !isOpenNote && !isOpenChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
                         : 'RightSidebarContainer'
                 }
-                style={{ height: isNotes || isChat ? '100%' : null }}
+                style={{ height: isOpenNote || isOpenChat ? '100%' : null }}
             >
-                {!isNotes && !isNoteCapture && !isChat && (
+                {!isOpenNote && !isNoteCapture && !isOpenChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
                             key={`chat_icon`}
                             onClick={handleChatClick}
-                            isActive={isChat}
+                            isActive={isOpenChat}
                             activeColor={'#2D3E60'}
-                            icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
-                            isNotification={spaceChat.isNew}
+                            icon={<ChatIcon color={isOpenChat ? '#ffffff' : null} />}
+                            isNotification={chats.filter(chat => chat.is_read === false).length ? true : false}
                             title={'Chat'}
                         />
                         {
@@ -495,7 +464,7 @@ const Space = props => {
                                 title={'Note'}
                                 key={`note_icon`}
                                 onClick={handleNoteClick}
-                                isActive={isNotes}
+                                isActive={isOpenNote}
                                 disabled={
                                     spaceContents?.length === 0 &&
                                     (!spaceNotes.data || spaceNotes.data?.length === 0)
@@ -562,20 +531,12 @@ const Space = props => {
                     </div>
                 )}
 
-                {!isNotes && (
-                    <div className="ChatContainer">
-                        {isChat && (
-                            <Chat
-                                onChatClose={handleChatClick}
-                                spaceChat={spaceChat}
-                                onSetChatData={handleSetChatData}
-                            />
-                        )}
-                    </div>
+                {isOpenChat && (
+                    <Chat isDigitalExpertOnlyMode={false} isDisplay={true} onChatClose={handleChatClick}/>
                 )}
-                {isNotes && (
+                {isOpenNote && (
                     <Notes
-                        setIsNotes={setIsNotes}
+                        setIsNotes={setIsOpenNote}
                         setisNoteCapture={setisNoteCapture}
                         isControl={spaceController === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
@@ -655,7 +616,7 @@ const Space = props => {
                             isNoteCapture={isNoteCapture}
                             isVideoChapterOpen={isVideoChapterOpen}
                             notificationStatus={notificationStatus}
-                            isChat={isChat}
+                            isChat={isOpenChat}
                             isContentList={isContentList}
                             setIsQuickCapture={value => {
                                 handleChangeQuickcapture(value);

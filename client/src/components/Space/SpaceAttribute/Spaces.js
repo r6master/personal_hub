@@ -16,7 +16,7 @@ import { checkTokenExpire } from '../../../utils/auth';
 import { decrypt } from '../../../utils/cipher';
 import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 import DigitalExpertExternalApp from '../List/DigitalExpertExternalApp';
-import DigitalExpertIcon from '../List/DigitalExpertIcon';
+import DigitalExpert from '../List/DigitalExpert';
 
 let initParam = {
     searchParam: {
@@ -411,7 +411,7 @@ const Spaces = props => {
                 )}
             </div>
             {digitalExpertAppAddress.current ? (<>
-                <DigitalExpertIcon handleDigitalExpertOpen={handleLLMOpen}></DigitalExpertIcon>
+                <DigitalExpert handleDigitalExpertOpen={handleLLMOpen}></DigitalExpert>
                 <DigitalExpertExternalApp 
                     src={digitalExpertAppAddress.current} 
                     isDisplay={isOpenLLM}

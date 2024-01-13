@@ -15,8 +15,8 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { decrypt } from '../../../utils/cipher';
 import { fetchCurrentUserData } from '../../../actions';
-import DigitalExpertExternalApp from './DigitalExpertExternalApp';
-import DigitalExpertIcon from './DigitalExpertIcon';
+import DigitalExpert from './DigitalExpert';
+import Chat from '../../Chat/Chat';
 
 let initParam = {
     searchParam: {
@@ -67,7 +67,7 @@ const Spaces = props => {
     const [isDetail, setIsDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const [isOpenLLM, setIsOpenLLM] = useState(null);
+    const [isOpenChat, setIsOpenChat] = useState(null);
     const digitalExpertAppAddress = useRef(null);
 
     useEffect(() => {
@@ -252,12 +252,8 @@ const Spaces = props => {
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
-    const handleLLMOpen = () => {
-        if(!isOpenLLM){
-            setIsOpenLLM(true);
-        } else {
-            setIsOpenLLM(false);
-        }
+    const handleDigitalExpertChatOpen = () => {
+        setIsOpenChat(!isOpenChat);
     };
 
     return (
@@ -340,15 +336,9 @@ const Spaces = props => {
                 )}
             </div>
             {digitalExpertAppAddress.current ? (<>
-                <DigitalExpertIcon handleDigitalExpertOpen={handleLLMOpen}></DigitalExpertIcon>
-                <DigitalExpertExternalApp 
-                    src={digitalExpertAppAddress.current} 
-                    isDisplay={isOpenLLM}
-                    setIsOpenLLM={setIsOpenLLM}
-                    > 
-                </DigitalExpertExternalApp>
+                <DigitalExpert handleDigitalExpertOpen={handleDigitalExpertChatOpen} isDisplay={!isOpenChat}></DigitalExpert>
+                {isOpenChat ? (<Chat isDigitalExpertOnlyMode={true} isDisplay={isOpenChat} onChatClose={handleDigitalExpertChatOpen}/>) : null}
             </>) : null}
-
         </div>
     );
 };

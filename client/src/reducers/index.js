@@ -34,6 +34,7 @@ import usersReducer from './users_reducer';
 import groupReducer from './group_reducer';
 import productReducer from './product_reducer';
 import spaceReducer from './space_reducer';
+import chatReducer from './chat_reducer';
 import pointerReducer from './point_reducer';
 import companyUsageReducer from './company_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
@@ -89,6 +90,7 @@ const rootReducer = combineReducers({
     groups: groupReducer,
     products: productReducer,
     space: spaceReducer,
+    chat: chatReducer,
     pointer: pointerReducer,
     privacy_level: privacyLevelReducer,
     content_markups: contentMarkupsReducer,

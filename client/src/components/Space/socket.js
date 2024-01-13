@@ -30,7 +30,8 @@ import {
     setScreenLoadingStatus,
     toggleAR,
     setStreamingAvailibility,
-    resetUserPointer
+    resetUserPointer,
+    addChat
 } from '../../actions';
 import * as types from './type';
 import { throttle } from 'lodash';
@@ -45,7 +46,6 @@ export const subscribeHubSocket = (
     dispatch,
     handleOpenCloseSpaceMessage,
     isAccess,
-    onSetChatData,
 ) => {
     sender_id = store.getState().current_user.data.id;
     space_id = spaceID;
@@ -139,7 +139,8 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.CHAT) {
-                onSetChatData(transaction.data);
+                //채팅 상태 업데이트
+                dispatch(addChat(transaction.data));
             }
 
             if (
@@ -393,8 +394,8 @@ export const nofityTakeControl = () => {
     socketSender(false, types.CONTROL_TAKE);
 };
 
-export const notifySendChat = (message, time) => {
-    socketSender(true, types.CHAT, { message, time });
+export const notifySendChat = (message, markdown) => {
+    socketSender(true, types.CHAT, { message, markdown });
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {

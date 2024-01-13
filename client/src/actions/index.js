@@ -2217,3 +2217,17 @@ export const resetUserPointer = (user_id) => ({
     type: types.RESET_USER_POINTER,
     payload: {user_id}
 })
+
+export const addChat = (value) => ({
+    type: types.ADD_CHAT,
+    payload: value
+})
+
+export const readChat = (value) => ({
+    type: types.READ_CHAT,
+    payload: value
+})
+
+export const resetChat = (value) => ({
+    type: types.RESET_CHAT
+})
