@@ -1,0 +1,175 @@
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { notifySendChat } from '../Space/socket';
+import { addChat } from '../../actions';
+import CrossButton from '../Common/Button/Cross';
+import SendButton from '../Common/Button/Send';
+import LLM from '../Common/Icon/LLM';
+import ChatBox from './ChatBox';
+import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
+import { decrypt } from '../../utils/cipher';
+import './Chat.css';
+
+const Chat = (props) => {
+    const { isDigitalExpertOnlyMode, isDisplay, onChatClose } = props;
+    const dispatch = useDispatch();
+    const currentUser = useSelector(state => state.current_user.data);
+    const chats = useSelector(state => state.chat.chats);
+    const [message, setMessage] = useState('');
+    const [isDigitalExpert, setIsDigitalExpert] = useState(false);
+    const [isDisabled, setIsDisabled] = useState(true);
+    const scrollRef = React.useRef();
+
+    React.useEffect(() => {
+        if(!isDisplay) return;
+        // 소켓 미연결시 연결 로직
+        if(isDigitalExpertOnlyMode) {
+            setIsDigitalExpert(true);
+        }
+    }, []);
+
+    React.useEffect(() => {
+        if(!isDisplay) return;
+        if(currentUser) {
+            setIsDisabled(false);
+        }
+    }, [currentUser]);
+
+    React.useEffect(() => {
+        if(!isDisplay) return;
+        // 스크롤
+        if(scrollRef.current) {
+            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+        }
+    }, [chats]);
+
+    const handleChangeText = event => {
+        setMessage(event.target.value);
+    };
+
+    const handleKeyPress = e => {
+        if (message === '' || message === null) return;
+
+        //엔터 감지시 메시지 전송
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    };
+
+    const toggleDigitalExpert = (e) => {
+        setIsDigitalExpert(!isDigitalExpert);
+    }
+
+    const sendMessage = async () => {
+        if(isDisabled) return;
+        if (message.trim() !== '') {
+            let data = { 
+                id: uuidv4(), 
+                time: Date.now(), 
+                sender: { id: currentUser.id, first_name: currentUser.first_name, last_name: currentUser.last_name, profile_url: currentUser.profile_url }, 
+                message, 
+                is_read: true, 
+                markdown: null };
+
+            //1-1 상태 업데이트->로컬 메시지 출력
+            dispatch(addChat(data));
+
+            if(!isDigitalExpertOnlyMode) {
+                //1-2 메시지 전송
+                notifySendChat(message, null);
+            }
+
+            if(isDigitalExpert) {
+                setIsDisabled(true);
+                setMessage('Digital expert is creating answer...');
+
+                // de 질문 및 답변 수신
+                const answer = await askDigitalExpert(message);
+                setIsDisabled(false);
+
+                //2-1 상태 업데이트->로컬 메시지 출력
+                data = { 
+                    id: uuidv4(), 
+                    time: Date.now(), 
+                    message: answer, 
+                    is_read: true, 
+                    markdown: 'ali' };
+
+                dispatch(addChat(data));
+
+                //2-2 답변 메시지 전송
+                notifySendChat(answer, 'ali');
+            }
+
+            setMessage('');
+        }
+    };
+
+    const askDigitalExpert = async (message) => {
+        let result;
+        //api key 복호화
+        const api_key = decrypt(currentUser.digital_expert.api_key);
+    
+        //헤더 구성
+        const headers = {
+            'Content-Type': 'application/json',
+            'API-KEY': api_key,
+            'OWN-USER-ID': currentUser.id,
+            // 'USER-EMAIL': currentUser.email
+        };
+
+        const data = {
+            query: message,
+            llmModel: currentUser.digital_expert.model ?? 'gpt4',
+            answer_format: 'MARKDOWN'
+        };
+
+        const response = await axios.post(currentUser.digital_expert.api_address, data, { headers });
+
+        if(response.status === 200) {
+            console.log(`received digital expert response`);
+            result = response.data.answer;
+        } else {
+            result = 'Failed to get answer from digital expert.';
+            console.log(result);
+        }
+        return result;
+    }
+
+    const renderChat = () => {
+        return (
+            <div>
+                <div className="SpaceChatContainer">
+                    <div className="ChatHeader">
+                        <label>Chat</label>
+                        <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
+                    </div>
+                    <div className="ChatBody" ref={scrollRef}>
+                        {chats.map((chat) => (
+                            <ChatBox key={chat.id} data={chat} isSelfMessage={chat.sender.id === currentUser.id ?? true} />
+                        ))}                        
+                    </div>
+                    <div className={`ChatFooter ${isDigitalExpert ? 'DigitalExpertMode' : 'NormalMode'}`}>
+                        <button className='LLMButton' disabled={isDigitalExpertOnlyMode} onClick={toggleDigitalExpert}>
+                            <LLM color={!isDigitalExpert ? 'grey': null} />
+                        </button>
+                        <input
+                            value={message}
+                            placeholder={isDigitalExpert ? 'Ask Digital Expert' : 'Type a message'}
+                            onChange={handleChangeText}
+                            onKeyDown={handleKeyPress}
+                            disabled={isDisabled}
+                        ></input>
+                        <SendButton className="SendButton" onClick={sendMessage} />
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    return isDisplay ? renderChat() : null;
+};
+
+export default React.memo(Chat);

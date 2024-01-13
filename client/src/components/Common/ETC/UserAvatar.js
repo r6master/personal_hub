@@ -61,7 +61,7 @@ const UserAvatar = props => {
                         tabindex: '-1',
                     }}>
                         <Avatar
-                            src={user.profile_url === 'zinnia' ? llmIcon : user.profile_url}
+                            src={user.profile_url === 'zinni' ? llmIcon : user.profile_url}
                             sx={{
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,

@@ -5454,7 +5454,7 @@ const query = {
     get_digital_expert_info: (company_id) => {
         return pool.query(
         `
-            SELECT app_address, api_address, api_key
+            SELECT app_address, api_address, api_key, model
             FROM digital_expert
             WHERE company_id = $1;
         `,
