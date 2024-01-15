@@ -122,6 +122,10 @@ div:has(.SpaceContainer) {
 
 /* RenderingViewer */
 .RenderingViewer {
+    /* variables */
+    --content-tab-height:44px;
+    
+
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -173,12 +177,16 @@ div:has(.SpaceContainer) {
     min-width: 20%;
 }
 
-.RenderingViewer .MultiViewer .Screen2 {
+.Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
     flex: 1 1;
     min-width: 20%;
+}
+
+.NonActiveZIndex{
+    z-index: 2;
 }
 
 .RenderingViewer .ContentOn .ContentFrame {
@@ -189,6 +197,8 @@ div:has(.SpaceContainer) {
     position: relative;
     align-items: flex-start;
 }
+
+
 
 .RenderingViewer .Screen2 .ContentOn .ContentFrame {
     display: flex;
@@ -225,7 +235,7 @@ div:has(.SpaceContainer) {
     justify-content: center;
     z-index: 1;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--content-tab-height);
     background: #2D3E60;
 }
 
@@ -313,6 +323,18 @@ div:has(.SpaceContainer) {
     display: flex;
     align-items: center;
     height: 100%;
+}
+
+/* RenderingViewer responsive design */
+@media (max-width : 768px) {
+    /* mobile */
+    .RenderingViewer .Screen2 .ContentOn .ContentFrame {
+        width: 100%
+    }
+
+    .Screen2 .ContentTab{
+        min-height: 30px;
+    }
 }
 
 /* End RenderingViewer */
@@ -2043,7 +2065,8 @@ button.PenSizeFrame:nth-last-child {
     justify-content: center;
     overflow: auto;
     width: 100%;
-    height: calc(100% - 44px);
+    height: 100%;
+    /* height: calc(100% - var(--content-tab-height)); */
     touch-action: auto;
     background-color: #F4F4F4;
     touch-action: pinch-zoom;

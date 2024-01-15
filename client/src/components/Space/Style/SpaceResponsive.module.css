@@ -3,7 +3,7 @@
 /* 2. space header  */
 /* 3. content list */
 /* 4. control menu */
-
+/* 5. tool bar */
 /* common */
 .SpaceMenuMobile{
     position: absolute;
@@ -207,6 +207,24 @@ width:60%
     align-items: center;
 }
 /* end tool bar */
+
+
+/* rendering viewer */
+.screen2Mobile{
+    position: absolute;
+    right: 15px;
+    bottom: 10%;
+    height: 150px;
+    box-shadow: 0 2px 5px 0 rgba(0,0,0,.16), 0 3px 6px 0 rgba(0,0,0,.2);
+}
+
+.Screen2{
+    &.contentTab {
+        min-height: 30px;
+    }
+}
+
+/* end rendering viewer */
 
 /* animation */
 @keyframes slideRight {
