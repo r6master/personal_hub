@@ -475,12 +475,10 @@ const Space = props => {
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div
-                className={
-                    !isNotes && !isChat
+                className={`${!isNotes && !isChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
-                        : 'RightSidebarContainer'
-                }
-                style={{ height: isNotes || isChat ? '100%' : null }}
+                        : 'RightSidebarContainer RightSidebarContainerClose'}`}
+                style={{ width:( (display ==='mobile')&&(isNotes || isChat) )? '100%' : null }}
             >
                 {!isNotes && !isNoteCapture && !isChat && (
                     <div className="ControlButtonsContainer">

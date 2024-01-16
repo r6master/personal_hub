@@ -29,10 +29,12 @@ import TriggerMention from './TriggerMention';
 import { notifyDeleteNote, notifyAddNoteThread } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const Notes = props => {
     const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay()
     const beforeHistoryNote = React.useRef({});
 
     const notes = useSelector(state => state.space.notes);
@@ -507,7 +509,7 @@ const Notes = props => {
 
     return (
         <>
-            <div className="Notes">
+            <div className="Notes" style={display === 'mobile' ? {width:'100%'} : null}>
                 {!isEditMode && isThreadMode === true && notes.selected_note ? (
                     <>{renderNoteThread(notes.selected_note)}</>
                 ) : (

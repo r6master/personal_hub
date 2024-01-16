@@ -3067,15 +3067,18 @@ button.PenSizeFrame:nth-last-child {
 
 .RightSidebarContainerOpen {
     position: absolute;
-    top: 35px;
-    right: -10px;
+    top: 43px;
+    right: 12px;
+}
+.RightSidebarContainerClose {
+height: 100%;
 }
 
 .ControlButtonsContainer {
     display: flex;
     gap: 16px;
     flex-direction: column;
-    padding: 16px;
+    padding: 4px;
 }
 
 .ControlButton {

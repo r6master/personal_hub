@@ -4,7 +4,11 @@
 /* 3. content list */
 /* 4. control menu */
 /* 5. tool bar */
-/* common */
+/* 6. rendering viewer */
+/* 7. note */
+
+
+/* 1.common */
 .SpaceMenuMobile{
     position: absolute;
     left: 0;
@@ -51,7 +55,7 @@
 }
 /* end common */
 
-/* space header */
+/* 2.space header */
 .SpaceHeaderMobile{
     display: flex;
     min-height: 60px;
@@ -100,7 +104,7 @@ width:60%
 }
 /* end space header */
 
-/* content list */
+/* 3.content list */
 
 .ContentListBoxMobile{
     width: 100%;
@@ -123,7 +127,7 @@ width:60%
 
 
 
-/* control menu */
+/* 4.control menu */
 .ControlMenuMobile{
     display: flex;
     flex-direction: column;
@@ -166,7 +170,7 @@ width:60%
 }
 /* end control menu */
 
-/* tool bar */
+/* 5.tool bar */
 .MoreToolbarOptions{
     display: flex;
     flex-direction: column;
@@ -209,7 +213,7 @@ width:60%
 /* end tool bar */
 
 
-/* rendering viewer */
+/* 6.rendering viewer */
 .screen2Mobile{
     position: absolute;
     right: 15px;
@@ -225,6 +229,13 @@ width:60%
 }
 
 /* end rendering viewer */
+
+/* 7.note */
+.AddNoteMobile{
+    width: 100%;
+    align-items: center;
+}
+/* end note */
 
 /* animation */
 @keyframes slideRight {

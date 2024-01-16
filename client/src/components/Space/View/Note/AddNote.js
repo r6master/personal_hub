@@ -1,5 +1,6 @@
 import React from 'react';
 import '../../Style/Spaces.css';
+import styles from '../../Style/SpaceResponsive.module.css'
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifyNote, notifyNoteV2, notifyOpenRequestContent } from '../../socket';
@@ -11,16 +12,18 @@ import TriggerMention from './TriggerMention';
 import AudioRecoder from './AudioRecoder';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
-        props;
+    props;
+    const dispatch = useDispatch();
+    const {display} = useDisplay();
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
-    const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
@@ -140,7 +143,7 @@ const AddNote = props => {
     }
 
     return (
-        <div className="AddNote">
+        <div className={`AddNote ${display === 'mobile' ? styles.AddNoteMobile: null}`} > 
             <div className="Header">
                 <ContentIcon type={editingNote.info.type} size={24} />
                 <label className="Caption1">{title}</label>

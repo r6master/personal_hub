@@ -131,7 +131,7 @@ const ToolBar = props => {
         // mobile responsive design
         if (display === 'mobile') {
             result.push(
-                <>
+                <React.Fragment key={`${content.info.id}-mobile`}>
                     <div
                         style={{ display: 'flex' }}
                         onMouseDown={e => {
@@ -155,7 +155,7 @@ const ToolBar = props => {
                             horizontal: 'right',
                         }}
                     >
-                        <div className={styles.MoreToolbarOptions}>
+                        <div className={styles.MoreToolbarOptions}  >
                             {toolType === types.PDF_TOOL && (
                                 <>
                                     <div className={styles.MoreToolBox}>
@@ -172,10 +172,10 @@ const ToolBar = props => {
                                         className="VerticalLine"
                                         key={`${content.info.id} - VerticalLine_2`}
                                     ></div> */}
-                                    <div className={styles.HorizontalLine}></div>
+                                    <div className={styles.HorizontalLine} key={`${content.info.id} - HorizontalLine`}></div>
                                 </>
                             )}
-                            <div className={styles.MoreToolBox}>
+                            <div className={styles.MoreToolBox} >
                                 <Tool
                                     type={types.ZOOM_TOOL}
                                     toolType={toolType}
@@ -185,12 +185,8 @@ const ToolBar = props => {
                                     key={`${content.info.id} - ${types.ZOOM_TOOL}`}
                                 />
                             </div>
-                            {/* <div
-                                className="VerticalLine"
-                                key={`${content.info.id} - VerticalLine_3`}
-                            ></div> */}
-                            <div className={styles.HorizontalLine}></div>
-                            <div className={styles.MoreToolBox}>
+                            <div className={styles.HorizontalLine} key={`${content.info.id} - HorizontalLine`}></div>
+                            <div className={styles.MoreToolBox} >
                                 <Tool
                                     type={types.UNDO_TOOL}
                                     toolType={toolType}
@@ -219,7 +215,7 @@ const ToolBar = props => {
                             </div>
                         </div>
                     </Popover>
-                </>,
+                </React.Fragment>,
             );
         } else {
             if (toolType === types.PDF_TOOL) {
@@ -236,7 +232,7 @@ const ToolBar = props => {
                 result.push(
                     <div
                         className="VerticalLine"
-                        key={`${content.info.id} - VerticalLine_2`}
+                        key={`pdf${content.info.id} - VerticalLine_2`}
                     ></div>,
                 );
             }
