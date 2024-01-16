@@ -61,7 +61,7 @@ const Space = props => {
     const [isOpenNote, setIsOpenNote] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
-    const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
+    // const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
     const [isMute, setIsMute] = React.useState(false);
@@ -305,9 +305,9 @@ const Space = props => {
         }
     };
 
-    const handleOpenContentModalOpen = () => {
-        setIsOpenContentSearch(!isOpenContentSearch);
-    };
+    // const handleOpenContentModalOpen = () => {
+    //     setIsOpenContentSearch(!isOpenContentSearch);
+    // };
 
     const handleChatClick = () => {
         setIsOpenChat(!isOpenChat);

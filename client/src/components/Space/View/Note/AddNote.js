@@ -3,9 +3,9 @@ import '../../Style/Spaces.css';
 import styles from '../../Style/SpaceResponsive.module.css'
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
-import { notifyNote, notifyNoteV2, notifyOpenRequestContent } from '../../socket';
+import {  notifyNoteV2 } from '../../socket';
 import * as types from '../../type';
-import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
+import {  checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
