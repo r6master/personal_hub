@@ -19,7 +19,7 @@ import {
     notifyWindowRemove,
     notifyActivateContent,
 } from '../../socket';
-import { setSpaceActivatedContent, setRearrangeStatus, resizeWindow, removeWindow } from '../../../../actions';
+import { setSpaceActivatedContent, setRearrangeStatus, resizeWindow, addWindow, removeWindow } from '../../../../actions';
 import ImageViewer from './ImageViewer';
 import CamViewer from './CamViewer';
 import BundleViewer from './BundleViewer';
@@ -43,9 +43,10 @@ const RenderingViewer = props => {
     } = props;
     const dispatch = useDispatch();
     const {display} = useDisplay();
+    const space = useSelector(state => state.space);
     const spaceController = useSelector(state => state.space.controller);
     const spaceInfo = useSelector(state => state.space.info);
-    const spaceContents = useSelector(state => state.space.contents);
+    // const space.contents = useSelector(state => state.space.contents);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -169,9 +170,6 @@ const RenderingViewer = props => {
         }
     }, [spaceController]);
 
-    React.useEffect(() => {
-        if (spaceContents.points) console.log(JSON.stringify(spaceContents.points));
-    }, [spaceContents]);
 
     const handleClickWindow = content => {
         const contentId = content?.info?.id ? content.info.id : null;
@@ -383,43 +381,43 @@ const RenderingViewer = props => {
 
     const renderContents = () => {
         if (!windowInfo.contents) return;
-        if (!spaceContents) return;
+        if (!space.contents) return;
         
         const result = [];
     
-        for (let i = 0; i < spaceContents.length; i++) {
-            if (!spaceContents[i] || !spaceContents[i].info || !spaceContents[i].info.type)
+        for (let i = 0; i < space.contents.length; i++) {
+            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
                 return;
             if (
-                spaceContents[i].info.type === types.IMAGE_TOOL ||
-                spaceContents[i].info.type === types.QUICK_CAPTURE_TOOL 
-                || spaceContents[i].info.type === types.QUICK_NOTE_TOOL
+                space.contents[i].info.type === types.IMAGE_TOOL ||
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL 
+                || space.contents[i].info.type === types.QUICK_NOTE_TOOL
             ) {
                 result.push(
                     <div
-                        id={`${spaceContents[i].info.type}_${spaceContents[i].info.id}`}
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
                             (!isSplitModeLocal &&
-                                spaceContents[i].info.id === spaceActiveContent)
+                                space.contents[i].info.id === spaceActiveContent)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
-                        key={spaceContents[i].info.id}
+                        key={space.contents[i].info.id}
                     >
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
                             onTouchStart={() => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
                         >
-                            {renderTabTitle(spaceContents[i])}
+                            {renderTabTitle(space.contents[i])}
                             <ImageViewer
-                                content={spaceContents[i]}
-                                pointers={spaceContents[i].pointers ? spaceContents[i].pointers : {}}
+                                content={space.contents[i]}
+                                pointers={space.contents[i].pointers ? space.contents[i].pointers : {}}
                                 isControl={spaceController === currentUser.id}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
@@ -429,7 +427,7 @@ const RenderingViewer = props => {
                                 currentUserID={currentUser.id}
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}
-                                isActivated={spaceContents[i].info.id === spaceActiveContent}
+                                isActivated={space.contents[i].info.id === spaceActiveContent}
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
@@ -438,30 +436,30 @@ const RenderingViewer = props => {
                     </div>,
                 );
             }
-            if (spaceContents[i].info.type === types.PDF_TOOL) {
+            if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
                     <div
-                        id={`${spaceContents[i].info.type}_${spaceContents[i].info.id}`}
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
                             (!isSplitModeLocal &&
-                                spaceContents[i].info.id === spaceActiveContent)
+                                space.contents[i].info.id === spaceActiveContent)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
-                        key={spaceContents[i].info.id}
+                        key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
                         <div
                             className="ContentFrame"
                             onClick={e => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
 
                         >
-                            {renderTabTitle(spaceContents[i])}
+                            {renderTabTitle(space.contents[i])}
                             <PDFViewer
-                                content={spaceContents[i]}
+                                content={space.contents[i]}
                                 isControl={spaceController === currentUser.id}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
@@ -471,7 +469,7 @@ const RenderingViewer = props => {
                                 currentUserID={currentUser.id}
                                 setNotificationStatus={setNotificationStatus}
                                 notificationStatus={notificationStatus}
-                                isActivated={spaceContents[i].info.id === spaceActiveContent}
+                                isActivated={space.contents[i].info.id === spaceActiveContent}
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
@@ -482,35 +480,35 @@ const RenderingViewer = props => {
                 );
             }
 
-            if (spaceContents[i].info.type === types.VIDEO_TOOL) {
+            if (space.contents[i].info.type === types.VIDEO_TOOL) {
                 result.push(
                     <div
-                        id={`${spaceContents[i].info.type}_${spaceContents[i].info.id}`}
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
                             (!isSplitModeLocal &&
-                                spaceContents[i].info.id === spaceActiveContent)
+                                space.contents[i].info.id === spaceActiveContent)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
-                        key={spaceContents[i].info.id}
+                        key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
              
                         >
-                            {renderTabTitle(spaceContents[i])}
+                            {renderTabTitle(space.contents[i])}
                             <VideoViewer
-                                content={spaceContents[i]}
+                                content={space.contents[i]}
                                 isControl={spaceController === currentUser.id}
                                 isChapterOpen={isVideoChapterOpen}
                                 onClickChapterButton={() => setIsVideoChapterOpen(false)}
                                 isQuickCapture={isQuickCapture}
-                                isActivated={spaceContents[i].info.id === spaceActiveContent}
+                                isActivated={space.contents[i].info.id === spaceActiveContent}
                                 isNoteCapture={isNoteCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 currentUserID={currentUser.id}
@@ -524,33 +522,33 @@ const RenderingViewer = props => {
                 );
             }
 
-            if (spaceContents[i].info.type === types.BUNDLE_TOOL) {
+            if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
                     <div
-                        id={`${spaceContents[i].info.type}_${spaceContents[i].info.id}`}
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
                             (!isSplitModeLocal &&
-                                spaceContents[i].info.id === spaceActiveContent)
+                                space.contents[i].info.id === spaceActiveContent)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
-                        key={spaceContents[i].info.id}
+                        key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
       
                         >
-                            {renderTabTitle(spaceContents[i])}
+                            {renderTabTitle(space.contents[i])}
                             <BundleViewer
-                                content={spaceContents[i]}
+                                content={space.contents[i]}
                                 isControl={spaceController === currentUser.id}
                                 spaceID={spaceInfo.id}
-                                isActivated={spaceContents[i].info.id === spaceActiveContent}
+                                isActivated={space.contents[i].info.id === spaceActiveContent}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
                             />
@@ -559,36 +557,36 @@ const RenderingViewer = props => {
                 );
             }
             if (
-                spaceContents[i].info.type === types.AR_CAM_TOOL ||
-                spaceContents[i].info.type === types.MODEL_TOOL ||
-                spaceContents[i].info.type === types.SCREEN_SHARE_TOOL
+                space.contents[i].info.type === types.AR_CAM_TOOL ||
+                space.contents[i].info.type === types.MODEL_TOOL ||
+                space.contents[i].info.type === types.SCREEN_SHARE_TOOL
             ) {
                 result.push(
                     <div
-                        id={`${spaceContents[i].info.type}_${spaceContents[i].info.id}`}
+                        id={`${space.contents[i].info.type}_${space.contents[i].info.id}`}
                         className={
                             isSplitModeLocal ||
                             (!isSplitModeLocal &&
-                                spaceContents[i].info.id === spaceActiveContent)
+                                space.contents[i].info.id === spaceActiveContent)
                                 ? 'ContentOn'
                                 : 'ContentOff'
                         }
-                        key={spaceContents[i].info.id}
+                        key={space.contents[i].info.id}
                         style={{ width: '100%', height: '100%' }}
                     >
                         <div
                             className="ContentFrame"
                             onClick={() => {
-                                handleClickWindow(spaceContents[i]);
+                                handleClickWindow(space.contents[i]);
                             }}
   
                         >
-                            {renderTabTitle(spaceContents[i])}
+                            {renderTabTitle(space.contents[i])}
                             <CamViewer
-                                content={spaceContents[i]}
+                                content={space.contents[i]}
                                 isControl={spaceController === currentUser.id}
                                 spaceID={spaceInfo.id}
-                                isActivated={spaceContents[i].info.id === spaceActiveContent}
+                                isActivated={space.contents[i].info.id === spaceActiveContent}
                                 isQuickCapture={isQuickCapture}
                                 setIsQuickCapture={setIsQuickCapture}
                                 isNoteCapture={isNoteCapture}
@@ -634,8 +632,8 @@ const RenderingViewer = props => {
             let hasScreen2Child = false;
 
             //find empty child screen
-            for (let i = 0; i < spaceContents.length; i++) {
-                const content = spaceContents[i];
+            for (let i = 0; i < space.contents.length; i++) {
+                const content = space.contents[i];
                 const targetID = `${content.info.type}_${content.info.id}`;
 
                 //check target window has child content
@@ -808,7 +806,7 @@ const RenderingViewer = props => {
                 //     target_window = 1;
                 // }
 
-                const remainingContent = spaceContents.find(
+                const remainingContent = space.contents.find(
                     content => content.info.id === remainingWindowContentId,
                 );
 
@@ -838,7 +836,7 @@ const RenderingViewer = props => {
 
     const whereIsContent = contentID => {
         //get target content
-        const content = spaceContents.find(element => element.info.id === contentID);
+        const content = space.contents.find(element => element.info.id === contentID);
         const targetID = `${content.info.type}_${content.info.id}`;
         let location;
 
@@ -864,7 +862,7 @@ const RenderingViewer = props => {
                 if (from != destination) {
                     if (from != destination) {
                         //prepare target content info
-                        const content = spaceContents.find(
+                        const content = space.contents.find(
                             element => element.info.id === contentID,
                         );
                         let contentDOM = null;
@@ -912,8 +910,8 @@ const RenderingViewer = props => {
     const clearSplitWindow = () => {
         try {
             //find non empty child screen
-            for (let i = 0; i < spaceContents.length; i++) {
-                const content = spaceContents[i];
+            for (let i = 0; i < space.contents.length; i++) {
+                const content = space.contents[i];
                 const targetID = `${content.info.type}_${content.info.id}`;
 
                 //move content to singlescreen window
@@ -936,7 +934,7 @@ const RenderingViewer = props => {
             ref={renderingViewerRef}
         >
             {/* {(space.contents.length === 0 || ? ( */}
-            {(spaceContents && windowInfo) ? (
+            {(space.contents && windowInfo) ? (
                 <>
                 <div
                     id="SingleScreen"
