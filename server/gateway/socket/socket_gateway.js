@@ -11,6 +11,7 @@ const state = require("./space_state");
 const spaceProcessor = require("../../processors/space_processor");
 const spaceContentProcessor = require("../../processors/space_content_processor");
 const apiFilter = require("../../utils/api_filter");
+const { v4 } = require("uuid");
 
 /* export include requester */
 const broadcastSocketIncludeSender = (space_id, sender_id, event, data) => {
@@ -166,12 +167,12 @@ io.on("connection", async (socket) => {
             }
 
             if (transaction.event === commonTypes.CHAT) {
-                const result = await spaceProcessor.spaceChat(
-                    transaction.sender_id
-                );
+                const sender = await spaceProcessor.getUserInfo('id', transaction.sender_id);
+                
                 data = {
                     ...transaction.data,
-                    sender: result,
+                    id: !transaction.data ?? v4(),
+                    sender,
                 };
             }
 

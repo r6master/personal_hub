@@ -1,5 +1,4 @@
 // parameter로 넘어온 날짜를 포맷에 맞게 출력해주는 로직
-
 export const getLocalTime = date => {
     let timestamp;
 

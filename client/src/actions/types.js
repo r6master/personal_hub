@@ -379,3 +379,8 @@ export const RESET_CONTENT_POINTER = 'RESET_CONTENT_POINTER';
 export const RESET_USER_POINTER = 'RESET_USER_POINTER'
 //streaming
 export const SET_STREAMING_AVAILABILITY = 'SET_STREAMING_AVAILABILITY';
+
+//chat
+export const ADD_CHAT = 'ADD_CHAT';
+export const READ_CHAT = 'READ_CHAT';
+export const RESET_CHAT = 'RESET_CHAT';

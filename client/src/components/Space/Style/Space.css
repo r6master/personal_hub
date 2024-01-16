@@ -339,47 +339,6 @@ div:has(.SpaceContainer) {
 
 /* End RenderingViewer */
 
-/* Chat */
-.ContentsContainer .ChatContainer {
-    /* position: absolute; */
-    display: flex;
-    flex-direction: row;
-    right: 0;
-    top: 0;
-    height: 100%;
-    z-index: 11;
-    /* animation: slideLeft 3000ms ease-in-out forwards ; */
-}
-
-.ChatBox {
-    display: flex;
-    align-items: flex-start;
-
-    gap: 8px;
-    margin: 8px 24px;
-}
-
-.ChatBoxContent {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.ContentsContainer .ChatContainer .ChatButton {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.ContentsContainer .ChatContainer .activeChatButton {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-right: 1rem;
-}
-
-/* End Chat */
-
 .ContentsContainer .Contents {
     display: flex;
     position: absolute;
@@ -1009,65 +968,6 @@ div:has(.SpaceContainer) {
 }
 
 
-.ChatBoxOtherText {
-    max-width: 15.5rem;
-    width: auto;
-    height: auto;
-    padding: 1rem;
-    margin-top: 0.3rem;
-    color: #000000;
-    font-family: Inter;
-    font-size: 0.75rem;
-    font-style: normal;
-    line-height: 1rem;
-    letter-spacing: 0.013rem;
-    text-align: left;
-    word-break: normal;
-    background-color: #FFFFFF;
-    border-radius: 1.25rem;
-    box-shadow: 0rem 0.25rem 0.5rem rgba(0, 0, 0, 0.08);
-}
-
-.ChatBoxOtherLabel {
-    font-family: Noto Sans;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 0.875rem;
-    line-height: 1rem;
-    display: flex;
-    align-items: center;
-    color: #535353;
-}
-
-.ChatContainerOther {
-    margin-top: 1rem;
-    margin-left: 1rem;
-    display: flex;
-    flex-direction: column;
-    flex: left;
-    justify-self: flex-start;
-    align-items: flex-start;
-}
-
-.ChatBoxMyText {
-    max-width: 15.5rem;
-    width: auto;
-    height: auto;
-    padding: 1rem;
-    margin-top: 0.3rem;
-    color: #FFFFFF;
-    font-family: Inter;
-    font-size: 0.75rem;
-    font-style: normal;
-    line-height: 1rem;
-    letter-spacing: 0.013rem;
-    text-align: left;
-    word-break: normal;
-    background: #3568D4;
-    border-radius: 1.25rem;
-    white-space: pre-line;
-    word-break: break-all;
-}
 
 .ChatContainerMy {
     margin-top: 1rem;

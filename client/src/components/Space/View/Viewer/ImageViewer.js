@@ -50,7 +50,6 @@ import {
 } from '../../../../utils/coord_sync';
 import { captureUploader } from '../../../../utils/uploader';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
-import PointerViewer from './PointerViewer';
 import { debounce  } from 'lodash';
 
 
@@ -66,20 +65,20 @@ const ImageViewer = props => {
         notificationStatus,
         isActivated,
         isDisabledSplitContent,
-        isChat,
         targetWindow,
         pointers
     } = props;
     const dispatch = useDispatch();
+ 
+    const spaceInfo = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
-    const space = useSelector(state => state.space.info);
     const spaceAttendees = useSelector(state=>state.space.attendees)
     // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
-    const groupPrivacyLevel = useSelector(state =>
-        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    );
+    // const groupPrivacyLevel = useSelector(state =>
+    //     state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    // );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
 
@@ -427,11 +426,11 @@ const ImageViewer = props => {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
-                        companyID: space.company_id,
-                        privacyLevel: space.privacy_level,
+                        companyID: spaceInfo.company_id,
+                        privacyLevel: spaceInfo.privacy_level,
                         userId: currentUserID,
                         originalTitle: content.info.title,
-                        spaceGroup: space.space_group,
+                        spaceGroup: spaceInfo.space_group,
                     };
                     const file = {
                         size: blob.size,

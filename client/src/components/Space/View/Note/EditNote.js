@@ -11,11 +11,13 @@ import { setSpaceSelectedNote } from '../../../../actions';
 const EditNote = props => {
     const dispatch = useDispatch();
     const { setIsEditMode, note, setNotificationStatus, beforeHistoryNote, resetBeforeHistoryNote } = props;
+    const spaceId = useSelector(state => state.space.info.id);
+
+
     const [description, setDescription] = React.useState('');
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
     const [mentions, setMentions] = React.useState([]);
-    const space = useSelector(state => state.space);
     const [isSave, setIsSave] = React.useState(true);
 
     React.useEffect(() => {
@@ -67,7 +69,7 @@ const EditNote = props => {
             setIsSave(false);
             await axios.post(
                 '/api/note_mention',
-                { space_id: space.info.id, users: userList },
+                { space_id: spaceId, users: userList },
                 await checkTokenExpire(),
             );
         }

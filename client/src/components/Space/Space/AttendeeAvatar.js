@@ -15,7 +15,7 @@ function AttendeeAvatar({userId, size}) {
 
     React.useEffect(()=> {
         if(userId){
-            setUser({...spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId].info})
+            setUser({mute: spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId].info})
         }
     },[userId])
 
@@ -24,10 +24,12 @@ function AttendeeAvatar({userId, size}) {
             setVolume(spaceAttendeesStatus[userId]?.mic_volume)
             // console.log(`${userId} :`,spaceAttendeesStatus[userId].mic_volume)
         }
-        // if(spaceAttendeesStatus?.[userId]?.mic_volume !== undefined){
-        //     setVolume(spaceAttendeesStatus[userId].mic_volume)
-        //     console.log(`${userId} :`,spaceAttendeesStatus[userId].mic_volume)
-        // }
+   
+        if(spaceAttendeesStatus?.[userId]?.mute !== user?.mute){
+            setUser(prev => {  
+                return{...prev, mute: spaceAttendeesStatus[userId].mute }})
+        }
+
     },[spaceAttendeesStatus, userId])
     // },[spaceAttendeesStatus?.[userId]?.mic_volume])
 
