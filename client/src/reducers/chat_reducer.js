@@ -6,7 +6,7 @@ const chatReducer = (state = initialState, { type, payload }) => {
     switch (type) {
         case 'ADD_CHAT':
             let sender;
-            if(payload.markdown === 'ali') {
+            if(payload.format === 'MARKDOWN') {
                 sender = {
                     first_name: 'Zinni',
                     last_name: 'Expert',
@@ -25,7 +25,7 @@ const chatReducer = (state = initialState, { type, payload }) => {
                         message: payload.message,
                         timestamp: payload.time ? payload.time : new Date().getTime(),
                         is_read: payload.is_read ? true : false,
-                        markdown: payload.markdown ?? null,
+                        format: payload.format ?? null,
                     },
                 ],
             };
