@@ -30,7 +30,14 @@ const notificationMenuStyling = {
     marginTop: '16px',
     position: 'absolute',
     borderRadius: '20px',
-    maxWidth:'100%'
+};
+const notificationMenuMobileStyling = {
+    width:'100%',
+    maxWidth:'100%',
+    maxHeight:'calc(100% - 61px)',
+    height:'100%',
+    left:'0 !important',
+    top: '61px !important' 
 };
 
 const myMenuStyling = {
@@ -217,13 +224,14 @@ const TopMenu = props => {
                     }}
                     transformOrigin={{
                         vertical: 'top',
-                        horizontal: 'left',
+                        // horizontal: 0,
                     }}
                     MenuListProps={{
                         disablePadding: true,
+                        sx: {height:'100%'}
                     }}
                     PaperProps={{
-                        sx: notificationMenuStyling,
+                        sx: display === 'mobile' ? notificationMenuMobileStyling : notificationMenuStyling,
                     }}
                     anchorEl={anchorEl}
                     open={openMenu.isNotificationMenu}
@@ -459,7 +467,6 @@ const TopMenu = props => {
                         <div className="MenuContainer">
                             {
                             
-                    
                             mainMenus.map(element => {
                                 let active = activateMenu === element.feature_id;
                                 return (
@@ -512,3 +519,4 @@ const TopMenu = props => {
     );
 };
 export default TopMenu;
+

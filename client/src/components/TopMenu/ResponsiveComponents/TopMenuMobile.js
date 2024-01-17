@@ -4,14 +4,26 @@ import styles from '../Styles/TopMenuResponsive.module.css';
 import MenuHamburger from '../../Common/Icon/MenuHamburger';
 import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import { useSelector } from 'react-redux';
+import Cross from '../../Common/Icon/Cross';
+import SideMenu from './SideMenu';
 
 function TopMenuMobile({notificationMenuElement}) {
+ 
     const company = useSelector(state => state.company.data);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
 
     const [isLoadLogo, setIsLoadLogo] = React.useState(true);
+    const [showSideMenu, setShowSideMenu] = React.useState(false)
 
+    const toggleSideMenu = () => {
+        setShowSideMenu(!showSideMenu)
+    }
 
+    const closeSideMenu = () => {
+        setShowSideMenu(false)
+    }
+
+    
     const renderLogo = () => {
         if (company.id && company.logo_url) {
             return (
@@ -26,19 +38,14 @@ function TopMenuMobile({notificationMenuElement}) {
         }
     };
 
-    const renderNotification = () => {
-        sideMenus.forEach(({feature_id}) => {
-            if(feature_id === commonTypes.MENU_NOTIFICATION){
-               return notificationMenuElement(feature_id)
-            }
-        })
-    }
+
 
     return (
+        <>
         <div className={styles.TopMenuMobile}>
-            <button className={styles.LobbyMenuButtonMobile}>
-                {<MenuHamburger size={40} />}
-                {/* {isContentList ? <Cross size={30} /> : <MenuHamburger size={40} />} */}
+            <button className={styles.LobbyMenuButtonMobile} onClick={toggleSideMenu}>
+
+                { <MenuHamburger size={40} />}
             </button>
             <button className={styles.LobbyLogoMobile}>
                 {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
@@ -48,6 +55,8 @@ function TopMenuMobile({notificationMenuElement}) {
             return notificationMenuElement(feature_id)
         })}
         </div>
+        {showSideMenu && <SideMenu onCloseMenu={closeSideMenu}/>}
+        </>
     );
 }
 
