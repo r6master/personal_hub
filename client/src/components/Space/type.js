@@ -271,6 +271,31 @@ export const COLUMNS = [
     },
 ];
 
+export const COLUMNS_MOBILE = [
+    {
+        id: 'title',
+        label: 'Project Name',
+        minWidth: 90,
+        width: '10%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: '',
+        minWidth: 40,
+        width: '10%',
+        align: 'center',
+        
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '24px',
+        align: 'center',
+    },
+]
+
 export const CUSTOM_COLUMNS = [
     {
         id: 'title',
@@ -315,3 +340,4 @@ export const CUSTOM_COLUMNS = [
         align: 'center',
     },
 ];
+

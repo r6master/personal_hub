@@ -12,6 +12,7 @@ div:has(.StartLayout) {
     padding: 0;
     margin: 0;
     position: fixed;
+    overflow: scroll;
 }
 
 .StartLayout .LogoFrame {
@@ -27,10 +28,12 @@ div:has(.StartLayout) {
 }
 
 .StartLayout .Version {
-    position: absolute;
+    position: sticky;
+    width: 80px;
+    align-self: flex-end;
     right: 0;
     bottom: 0;
-    margin: 2rem 3rem;
+    margin: 1rem 0;
     border: 0;
     padding: 0;
     cursor: pointer;
@@ -38,7 +41,7 @@ div:has(.StartLayout) {
     background: #F3F4F5;
 }
 
-.StartLayout .TopLinkFrame {
+/* .StartLayout .TopLinkFrame {
     position: absolute;
     width: auto;
     height: auto;
@@ -48,24 +51,24 @@ div:has(.StartLayout) {
     right: 0;
     top: 0;
     margin: 2rem 3rem;
-}
+} */
 
 
-.StartLayout .TopLinkFrame .Description{
+/* .StartLayout .TopLinkFrame .Description{
     color: #596777;
-}
+} */
 
-.StartLayout .TopLinkFrame .ChangePageButton{
+/* .StartLayout .TopLinkFrame .ChangePageButton{
     width: fit-content;
     color: #3E7BFA;
-}
+} */
 
-.StartLayout .MainLayout {
+/* .StartLayout .MainLayout {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
+} */
 
 .StartLayout .MainLayout .MainLabel {
     font-family: 'Noto Sans';
@@ -120,8 +123,8 @@ div:has(.StartLayout) {
 }
 
 .EntryImg{
-    width: 60%;
-    max-width: 800px;
+    width: 70%;
+    max-width: 500px;
 }
 
 

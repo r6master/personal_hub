@@ -22,12 +22,15 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
+import TopMenuMobile from './ResponsiveComponents/TopMenuMobile';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
     marginTop: '16px',
     position: 'absolute',
     borderRadius: '20px',
+    maxWidth:'100%'
 };
 
 const myMenuStyling = {
@@ -40,6 +43,7 @@ const myMenuStyling = {
 const TopMenu = props => {
     const { setIsRefresh, isRefresh } = props;
     const history = useHistory();
+    const {display} = useDisplay()
     const dispatch = useDispatch();
     const location = useLocation();
     const [activateMenu, setActivateMenu] = React.useState(null);
@@ -442,7 +446,7 @@ const TopMenu = props => {
 
     return (
         <>
-            {!location.pathname.includes('/space/view') && (
+            {!location.pathname.includes('/space/view') && (display !== 'mobile') && (
                 <div className="TopMenu">
                     <div className="LeftContent">
                         <button className="Logo" onClick={handleLogoClick}>
@@ -499,6 +503,9 @@ const TopMenu = props => {
                         })}
                     </div>
                 </div>
+            )}
+            {!location.pathname.includes('/space/view') && (display === 'mobile') && (
+                <TopMenuMobile notificationMenuElement={renderNotificationMenu}/>
             )}
             {renderQRModal}
         </>

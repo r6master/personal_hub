@@ -1,6 +1,6 @@
-.Logo {
+/* .Logo {
     margin: 20px;
-}
+} */
 
 .MainLayout {
     flex: 1;
@@ -10,26 +10,26 @@
     justify-content: center;
 }
 
-.MainLayout-mobile{
-    flex:unset
+.MainLayout-mobile {
+    flex: unset;
 }
 
 .MainLayout-mobile button {
     width: 5rem;
 }
 
- .MainLabel {
+.MainLabel {
     font-family: 'Noto Sans';
     font-style: normal;
     font-weight: 700;
     font-size: 2.125rem;
     line-height: 2.438rem;
-    letter-spacing: .12rem;
-    color: #12273D;
+    letter-spacing: 0.12rem;
+    color: #12273d;
     text-align: center;
 }
 
- .SubLabel {
+.SubLabel {
     width: 44.25rem;
     height: 2.625rem;
     margin: 0 0 1rem 0;
@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: #8692A6;
+    color: #8692a6;
     word-wrap: break-word;
 }
 
@@ -51,8 +51,9 @@
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 1rem 11.563rem;
-    width: 35rem;
+    /* padding: 1rem 11.563rem; */
+    width: 90%;
+    max-width: 550px;
     height: 3.25rem;
     border-radius: 0.375rem;
     border: 0;
@@ -61,22 +62,66 @@
 
 .MainLayout #SignIn {
     margin-bottom: 1rem;
-    background: #FFFFFF;
-    color: #3E7BFA;
+    background: #ffffff;
+    color: #3e7bfa;
 }
 
 .MainLayout #SignUpWithEmail {
-    background: #3E7BFA;
-    color: #FFFFFF;
+    background: #3e7bfa;
+    color: #ffffff;
+}
+
+.SideLayout{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px;
+}
+
+.TopLinkFrame {
+    /* position: absolute; */
+    width: auto;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    right: 0;
+    top: 0;
+    /* margin: 2rem 3rem; */
 }
 
 
-@media(min-width: 768){
+.Description{
+    color: #596777;
+}
+
+.ChangePageButton{
+    width: fit-content;
+    color: #3E7BFA;
+}
+
+/* mobile responsive design */
+@media (max-width: 768px) {
     .MainLayout {
-        flex: 1;
-        display: flex;
-       width: 50%;
-       background-color: blue;
+        justify-content: flex-start;
+    } 
+
+    .MainLabel{
+        font-size: 24px;
+    }
+
+    .SubLabel{
+        font-size: 16px;
+        height: unset;    
+    }
+    
+    .TopLinkFrame{
+        margin: 2rem 1rem;
+    }
+
+    .TopLinkFrameMobile{
+        
+        font-size: 12px;
     }
 
 
