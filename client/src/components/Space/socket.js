@@ -394,8 +394,8 @@ export const nofityTakeControl = () => {
     socketSender(false, types.CONTROL_TAKE);
 };
 
-export const notifySendChat = (message, markdown) => {
-    socketSender(true, types.CHAT, { message, markdown });
+export const notifySendChat = (message, format) => {
+    socketSender(true, types.CHAT, { message, format });
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {
