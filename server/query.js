@@ -3914,15 +3914,11 @@ const query = {
     check_user_redundancy_space: (space_id, user_id) => {
         return pool.query(
             `
-            SELECT
-                CASE WHEN user_id IS NOT NULL THEN true ELSE false END AS is_redundancy
-            FROM space_users
+            SELECT 
+            CASE WHEN EXISTS (SELECT time_entry FROM space_users
             WHERE space_id = $1
-                AND user_id = $2
-                AND (time_exit IS NULL AND time_disconnect IS NULL)
-                AND (time_entry > COALESCE(time_exit, make_date(1999,1,1)) AND time_entry > COALESCE(time_disconnect, make_date(1999,1,1)))
-            ORDER BY time_entry DESC
-            LIMIT 1;
+            AND user_id = $2
+            ) THEN true ELSE false END AS is_redundancy;
             `,             
             [space_id, user_id]
         );
@@ -3942,6 +3938,8 @@ const query = {
                                 space_id,
                                 user_id,
                                 time_entry,
+                                time_exit,
+                                time_disconnect,
                                 is_owner,
                                 has_control, 
                                 module_id
@@ -3950,7 +3948,7 @@ const query = {
                             (
                                 $1, $2, ${
                                     is_entry_time ? "now()" : "null"
-                                }, $3, $4, $5
+                                }, null, null, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5, time_exit = null, time_disconnect = null
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
@@ -3995,7 +3993,7 @@ const query = {
     update_user: (space_id, user_id, time_entry, has_control) =>
         pool.query(
             `UPDATE space_users SET 
-            time_entry =$3,
+            time_entry = $3,
             has_control = $4
             WHERE space_id = $1 and user_id= $2
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
@@ -4005,7 +4003,7 @@ const query = {
     exit_user_space: (space_id, user_id) =>
         pool.query(
             `UPDATE space_users
-            SET time_exit = now(), time_disconnect=null
+            SET time_exit = now(), time_disconnect = null
             WHERE space_id = $1
                 AND user_id = $2 
             RETURNING time_exit`,
@@ -5437,6 +5435,17 @@ const query = {
       WHERE space_id = $1
       `,
             [space_id]
+        );
+    },
+
+    delete_space_user: (space_id, user_id) => {
+        return pool.query(
+            `
+      DELETE
+      FROM space_users
+      WHERE space_id = $1 AND user_id = $2
+      `,
+            [space_id, user_id]
         );
     },
 
