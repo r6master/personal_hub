@@ -13,6 +13,7 @@ import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
+
 function LobbyTable(props) {
     const {
         spaces,
@@ -139,7 +140,7 @@ function LobbyTable(props) {
                     </div>
                 )
                 default: 
-                console.log('')
+                return
         }
     };
 

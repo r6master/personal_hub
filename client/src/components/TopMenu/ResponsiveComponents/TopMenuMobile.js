@@ -7,10 +7,11 @@ import { useSelector } from 'react-redux';
 import Cross from '../../Common/Icon/Cross';
 import SideMenu from './SideMenu';
 
-function TopMenuMobile({notificationMenuElement}) {
+function TopMenuMobile({notificationMenuElement, settingMenuElement, onQrMenuOpen}) {
  
     const company = useSelector(state => state.company.data);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [isLoadLogo, setIsLoadLogo] = React.useState(true);
     const [showSideMenu, setShowSideMenu] = React.useState(false)
@@ -51,11 +52,24 @@ function TopMenuMobile({notificationMenuElement}) {
                 {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
             </button>
             {     sideMenus.map(({feature_id}) => {
-            if(feature_id !== commonTypes.MENU_NOTIFICATION)return null
-            return notificationMenuElement(feature_id)
+                            switch (feature_id) {
+                                case commonTypes.MENU_NOTIFICATION:
+                                    //nofi
+                                    return notificationMenuElement(feature_id);
+                                case commonTypes.MENU_SETTING:
+                                    //setting
+                                    if (
+                                        currentUser.is_system_admin ||
+                                        currentUser.is_company_admin
+                                    ) {
+                                        return settingMenuElement(feature_id);
+                                    } else return null;
+                                default:
+                                    return null;
+                            }
         })}
         </div>
-        {showSideMenu && <SideMenu onCloseMenu={closeSideMenu}/>}
+        {showSideMenu && <SideMenu onCloseMenu={closeSideMenu} onQrMenuOpen={onQrMenuOpen}/>}
         </>
     );
 }

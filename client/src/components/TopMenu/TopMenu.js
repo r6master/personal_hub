@@ -224,7 +224,7 @@ const TopMenu = props => {
                     }}
                     transformOrigin={{
                         vertical: 'top',
-                        // horizontal: 0,
+                        horizontal: 'left',
                     }}
                     MenuListProps={{
                         disablePadding: true,
@@ -512,7 +512,7 @@ const TopMenu = props => {
                 </div>
             )}
             {!location.pathname.includes('/space/view') && (display === 'mobile') && (
-                <TopMenuMobile notificationMenuElement={renderNotificationMenu}/>
+                <TopMenuMobile notificationMenuElement={renderNotificationMenu} settingMenuElement={renderSetting} onQrMenuOpen={handleQRMenuClick}/>
             )}
             {renderQRModal}
         </>

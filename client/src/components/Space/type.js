@@ -274,16 +274,16 @@ export const COLUMNS = [
 export const COLUMNS_MOBILE = [
     {
         id: 'title',
-        label: 'Project Name',
+        label: 'Title',
         minWidth: 90,
-        width: '10%',
+        width: '70%',
         align: 'left',
     },
     {
         id: 'creator',
-        label: '',
+        label: 'Host',
         minWidth: 40,
-        width: '10%',
+        width: '20%',
         align: 'center',
         
     },
@@ -291,7 +291,7 @@ export const COLUMNS_MOBILE = [
         id: 'more_option',
         label: '',
         minWidth: 24,
-        width: '24px',
+        width: '10%',
         align: 'center',
     },
 ]
