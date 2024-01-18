@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifySendChat } from '../Space/socket';
 import { addChat } from '../../actions';
@@ -27,14 +27,14 @@ const Chat = (props) => {
         if(isDigitalExpertOnlyMode) {
             setIsDigitalExpert(true);
         }
-    }, []);
+    }, [isDigitalExpertOnlyMode, isDisplay]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
         if(currentUser) {
             setIsDisabled(false);
         }
-    }, [currentUser]);
+    }, [isDisplay, currentUser]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
@@ -42,7 +42,7 @@ const Chat = (props) => {
         if(scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
-    }, [chats]);
+    }, [isDisplay, chats]);
 
     const handleChangeText = event => {
         setMessage(event.target.value);

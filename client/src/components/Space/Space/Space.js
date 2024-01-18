@@ -60,7 +60,6 @@ const Space = props => {
     const [isOpenNote, setIsOpenNote] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
-    const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
     const [isMute, setIsMute] = React.useState(false);
@@ -183,7 +182,7 @@ const Space = props => {
             await checkTokenExpire(),
         );
 
-        const { is_success, message } = request.data;
+        const { is_success } = request.data;
         let { result } = request.data;
 
         if (is_success) {
@@ -193,7 +192,7 @@ const Space = props => {
                 const target_window = 0;
                 const active_window = 0;
                 const ratio = {
-                    [0]: 1,
+                    "0": 1,
                 };
 
                 result.space_option.window_info = {
@@ -303,10 +302,6 @@ const Space = props => {
         }
     };
 
-    const handleOpenContentModalOpen = () => {
-        setIsOpenContentSearch(!isOpenContentSearch);
-    };
-
     const handleChatClick = () => {
         setIsOpenChat(!isOpenChat);
         if (!isOpenChat) {
@@ -369,7 +364,7 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             nofityCloseSpace();
         }
