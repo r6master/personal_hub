@@ -341,3 +341,34 @@ export const CUSTOM_COLUMNS = [
     },
 ];
 
+export const CUSTOM_COLUMNS_MOBILE = [
+    {
+        id: 'title',
+        label: 'Project Name',
+        minWidth: 150,
+        width: '50%',
+        align: 'left',
+    },
+    {
+        id: 'attribute',
+        label: 'Attribute',
+        minWidth: 100,
+        width: '25%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Manager',
+        minWidth: 40,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '10%',
+        align: 'center',
+    },
+];
+

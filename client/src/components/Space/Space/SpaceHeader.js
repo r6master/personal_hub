@@ -348,7 +348,7 @@ function SpaceHeader({
 
     return (
         <>
-        {(display === 'desktop' || display ==='tablet') && <div className="TopBarContainer">
+        {(display === 'desktop' ) && <div className="TopBarContainer">
             <div className={styles.ContentControl}>
                 <StyledToolTip title="Content List" arrow>
                     <button
@@ -481,7 +481,7 @@ function SpaceHeader({
             </div>
         </div>}
         {/* mobile responsive component*/}
-        {display === 'mobile' && 
+        {(display === 'mobile' || display ==='tablet') &&
         <>
                     <SpaceHeaderMobile
                     onContentListOpen={handleMobileContentListOpen}

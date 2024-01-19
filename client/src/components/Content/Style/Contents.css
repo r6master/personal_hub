@@ -13,11 +13,11 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    padding: 2rem 5.25rem 2.75rem;
+    padding: 2rem 4rem 2.75rem;
 }
 
 .ContentsPageLayout .DetailDrawerOpen {
-    min-width: 872px;
+    /* min-width: 872px; */
     transition: min-width 2s;
 }
 
@@ -26,9 +26,9 @@
     transition: min-width .7s;
 }
 
-.ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
+/* .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
     min-width: 704px;
-}
+} */
 
 .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout .CommonTableHeader,
 .CommonTableCell {
@@ -44,13 +44,13 @@
     margin-bottom: 1rem;
 }
 
-.ContentsPageLayout .DetailDrawerClose .TitleBar {
+/* .ContentsPageLayout .DetailDrawerClose .TitleBar {
     min-width: 1024px;
-}
+} */
 
-.ContentsPageLayout .DetailDrawerOpen .TitleBar {
+/* .ContentsPageLayout .DetailDrawerOpen .TitleBar {
     min-width: 704px;
-}
+} */
 
 /* .ContentsMainLayout .TitleBar .ButtonContainer {
     display: flex;
@@ -90,12 +90,12 @@
 
 /*End content list*/
 
-@media(max-width: 1536px) {
+/* @media(max-width: 1536px) {
     .ContentsMainLayout {
         padding-top: 1.5rem;
         padding-bottom: 2rem;
     }
-}
+} */
 
 @keyframes out-in {
     0% {
@@ -128,6 +128,8 @@
 
     border-left: 1px solid #E6E6E6;
     z-index: 1001;
+    /* position: absolute; */
+    /* right: 0; */
 }
 
 .ContentsPageLayout .DetailShow {
@@ -341,6 +343,7 @@
     }
 }
 
+
 .ContentSearchBar {
     display: flex;
     align-items: center;
@@ -348,13 +351,15 @@
     margin-bottom: 1rem;
 }
 
-.ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
+
+
+/* .ContentsPageLayout .DetailDrawerClose .ContentSearchBar {
     min-width: 1024px;
 }
 
 .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar {
     min-width: 704px;
-}
+} */
 
 .ContentSearchBar .RightItem {
     display: flex;
@@ -1862,7 +1867,39 @@
     pointer-events: none;
 }
 
-@media(max-width: 914px) {
+
+/* 반응형 */
+@media(max-width: 768px) {
+    .ContentsMainLayout {
+        padding:4px;
+     }
+
+    .ContentSearchBar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .ContentsPageLayout .ContentDetail{
+        position: absolute;
+        width: 100%;
+        height: 100vh;
+    }
+}
+
+@media(min-width: 768px) and (max-width: 1024px){
+    .ContentsPageLayout .ContentDetail{
+        position: absolute;
+        right: 0;
+    }
+}
+@media(min-width: 1024px) {
+    .DetailDrawerOpen{
+        min-width: 700px;
+    }
+}
+
+/* @media(max-width: 914px) {
     .ContentsMainLayout {
         padding-left : 42px;
         padding-right : 42px;
@@ -1898,4 +1935,4 @@
     .ContentsPageLayout .DetailDrawerOpen .ContentSearchBar .SearchBox {
         max-width: 224px;
     }
-}
+} */

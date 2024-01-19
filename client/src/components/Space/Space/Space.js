@@ -586,7 +586,7 @@ const Space = props => {
                         isEndSpace={isEndSpace}
                     />}
                     
-                          {(display === 'desktop' || display ==='tablet') && <ContentList
+                          {(display === 'desktop' ) && <ContentList
                             isContentList={isContentList}
                             isSplitView={isSplitView}
                         />}

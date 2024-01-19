@@ -34,7 +34,7 @@ const CreateModal = props => {
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
     React.useEffect(() => {
-        const privacyLevelItems = makePrivacyLevelItems(currentUser.space_privacy_levels);
+        const privacyLevelItems = makePrivacyLevelItems(currentUser?.space_privacy_levels);
         if(!privacyLevelItems?.levels || !privacyLevelItems?.defaultLevel)return
         const { levels, defaultLevel } = privacyLevelItems
         
