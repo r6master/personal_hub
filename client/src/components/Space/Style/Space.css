@@ -1688,7 +1688,7 @@ button.PenSizeFrame:nth-last-child {
     display: -webkit-box;
     max-width: 100%;
     line-height: 1;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
 

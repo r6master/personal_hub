@@ -31,6 +31,7 @@ import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import SpaceHeaderMobile from '../ResponsiveComponents/SpaceHeaderMobile';
 import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
 import SpaceControlMobile from '../ResponsiveComponents/SpaceControlMobile';
+import SpaceInfoModal from '../View/SpaceInfoModal';
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -72,7 +73,7 @@ function SpaceHeader({
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
     const [isControlMenu,  setIsControlMenu] = React.useState(false)
-
+    const [showSpaceInfo, setShowSpaceInfo] = React.useState(false)
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({
         microphone: false,
         camera: false,
@@ -155,12 +156,21 @@ function SpaceHeader({
     };
 
     const toggleControlMenuOpen = () => {
+        if(isContentList){
+            onContentListOpen();
+        }
         setIsControlMenu(!isControlMenu)
     }
 
     const handleMobileContentListOpen = () => {
+        if(isControlMenu){
+            setIsControlMenu(false)
+        }
         onContentListOpen();
-        setIsControlMenu(false)
+    }
+
+    const handleTitleClick = () => {
+        setShowSpaceInfo(!showSpaceInfo);
     }
 
     const handleCamOpen = () => {
@@ -401,7 +411,7 @@ function SpaceHeader({
                     </button>
                 </StyledToolTip>
             </div>
-            <div className={styles.SpaceInfo}>
+            <div className={styles.SpaceInfo} onClick={handleTitleClick}>
                 <div className={`isOverFlow TextEllipsis ButtonText1`}>{spaceInfo.title}</div>
                 <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
             </div>
@@ -486,6 +496,7 @@ function SpaceHeader({
                     <SpaceHeaderMobile
                     onContentListOpen={handleMobileContentListOpen}
                     isContentList={isContentList}
+                    isControlMenu={isControlMenu}
                     onControlMenuOpen={toggleControlMenuOpen}
                     onTakeControl={onTakeControl}
                     />
@@ -554,6 +565,7 @@ function SpaceHeader({
                     onCloseModal={closeContentModal}
                 />
             ) : null}
+            {showSpaceInfo ? <SpaceInfoModal isOpen={showSpaceInfo} onClose={handleTitleClick} privacyLevel={spacePrivacyLevel}/> : null}
         </>
     );
 }

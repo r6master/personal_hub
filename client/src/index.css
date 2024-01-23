@@ -364,6 +364,18 @@ img, video {
   animation: none;
 }
 
+.Version {
+    position: absolute;
+    width: 80px;
+    align-self: flex-end;
+    right: 0;
+    margin: 1.5rem ;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    color: darkgray;
+}
+
 @keyframes spin-animation {
   0% {
     transform: rotate(0deg);

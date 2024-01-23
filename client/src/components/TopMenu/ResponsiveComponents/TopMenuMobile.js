@@ -4,14 +4,13 @@ import styles from '../Styles/TopMenuResponsive.module.css';
 import MenuHamburger from '../../Common/Icon/MenuHamburger';
 import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import { useSelector } from 'react-redux';
-import Cross from '../../Common/Icon/Cross';
 import SideMenu from './SideMenu';
 
-function TopMenuMobile({notificationMenuElement, settingMenuElement, onQrMenuOpen}) {
- 
+
+function TopMenuMobile({notificationMenuElement, onQrMenuOpen}) {
+
     const company = useSelector(state => state.company.data);
     const sideMenus = useSelector(state => state.current_user.data.menu?.side_menus);
-    const currentUser = useSelector(state => state.current_user.data);
 
     const [isLoadLogo, setIsLoadLogo] = React.useState(true);
     const [showSideMenu, setShowSideMenu] = React.useState(false)
@@ -46,7 +45,7 @@ function TopMenuMobile({notificationMenuElement, settingMenuElement, onQrMenuOpe
         <div className={styles.TopMenuMobile}>
             <button className={styles.LobbyMenuButtonMobile} onClick={toggleSideMenu}>
 
-                { <MenuHamburger size={40} />}
+                { <MenuHamburger size={40} color={showSideMenu ? '#e6e6e6' : ''}/>}
             </button>
             <button className={styles.LobbyLogoMobile}>
                 {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
@@ -54,16 +53,8 @@ function TopMenuMobile({notificationMenuElement, settingMenuElement, onQrMenuOpe
             {     sideMenus.map(({feature_id}) => {
                             switch (feature_id) {
                                 case commonTypes.MENU_NOTIFICATION:
-                                    //nofi
                                     return notificationMenuElement(feature_id);
-                                case commonTypes.MENU_SETTING:
-                                    //setting
-                                    if (
-                                        currentUser.is_system_admin ||
-                                        currentUser.is_company_admin
-                                    ) {
-                                        return settingMenuElement(feature_id);
-                                    } else return null;
+
                                 default:
                                     return null;
                             }

@@ -13,6 +13,7 @@ div:has(.StartLayout) {
     margin: 0;
     position: fixed;
     overflow: scroll;
+    justify-content: space-between;
 }
 
 .StartLayout .LogoFrame {
@@ -33,12 +34,12 @@ div:has(.StartLayout) {
     align-self: flex-end;
     right: 0;
     bottom: 0;
-    margin: 1rem 0;
+    margin: 1.5rem;
     border: 0;
     padding: 0;
     cursor: pointer;
     color:darkgray;
-    background: #F3F4F5;
+    /* background: #F3F4F5; */
 }
 
 /* .StartLayout .TopLinkFrame {

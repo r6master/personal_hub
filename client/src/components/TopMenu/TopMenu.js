@@ -214,7 +214,7 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                     >
-                        <NotificationIcon unreadNotis={unreadNotis} />
+                        <NotificationIcon unreadNotis={unreadNotis} color={openMenu.isNotificationMenu ? '#e6e6e6' : ''}/>
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -512,7 +512,7 @@ const TopMenu = props => {
                 </div>
             )}
             {!location.pathname.includes('/space/view') && (display === 'mobile') && (
-                <TopMenuMobile notificationMenuElement={renderNotificationMenu} settingMenuElement={renderSetting} onQrMenuOpen={handleQRMenuClick}/>
+                <TopMenuMobile notificationMenuElement={renderNotificationMenu} onQrMenuOpen={handleQRMenuClick}/>
             )}
             {renderQRModal}
         </>

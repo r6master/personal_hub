@@ -15,6 +15,7 @@ import {
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
 import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
+import { getVersion } from '../versionInfo';
 
 // 컴포넌트 import
 // const ErrorBoundary = import('./ErrorBoundary');
@@ -420,6 +421,9 @@ const App = () => {
                             <Route exact path="*" render={() => <Redirect to="/" />} />
                         </Switch>
                     </React.Suspense>
+                    {/* {process.env.REACT_APP_START_TYPE === 'development' ? (
+            <label className="Version">Ver.{getVersion()}</label>
+            ):''} */}
                 </div>
             </main>
         </BrowserRouter>
