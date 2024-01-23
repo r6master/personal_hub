@@ -169,7 +169,9 @@ export const subscribeHubSocket = (
 
                 for (let i = 0; i < contents.length; i++) {
                     const content = contents[i];
-                    dispatch(updateSpaceContent({ ...content }));
+                    if(content){
+                        dispatch(updateSpaceContent({ ...content }));
+                    }
                 }
 
                 const target_window = transaction.data.target_window;

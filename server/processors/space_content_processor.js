@@ -26,6 +26,9 @@ const spaceContentOpen = async (space_id, user_id, data, isLastContent) => {
             );
         }
 
+        // FIXME: 완전히 삭제되지 않은 resource에 대한 임시 처리
+        if(space_content.rows.length === 0)return console.log('This content does not exist')
+
         const space_content_markups = await query.get_space_content_markups(
             space_content.rows[0].id
         );
