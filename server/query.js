@@ -5239,6 +5239,7 @@ const query = {
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
             CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
             CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read

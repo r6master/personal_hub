@@ -473,6 +473,7 @@ const spaceNoteAddV2 = async (data,user_id) => {
             time_created: addedNote.rows[0].time_created,
             title: addedNote.rows[0].title,
             url: await storage.convertResourceAddress(addedNote.rows[0].url),
+            thumbnail_url: await storage.convertResourceAddress(addedNote.rows[0].thumbnail_url),
             audio_url: await storage.convertResourceAddress(addedNote.rows[0].audio_url),
             type: addedNote.rows[0].type,
             create_by: {
