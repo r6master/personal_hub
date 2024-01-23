@@ -2,7 +2,7 @@ export function extractMarkdown(jsonString) {
     // Replace "\nNumber" with "Number" and split
     const regDot = /\\./g;
     const regNewLine = /\n\d/g;
-    const regURL = /(http(s)?:\/\/|www.)([a-z0-9\w]+\.*)+[a-z0-9]{2,4}([\/a-z0-9-%#?&=\w])+(\.[a-z0-9]{2,4}(\?[\/a-z0-9-%#?&=\w]+)*)*/gi
+    const regURL = /(http(s)?:\/\/|www.)([a-z0-9\w]+\.*)+[a-z0-9]{2,4}([/a-z0-9-%#?&=\w])+(\.[a-z0-9]{2,4}(\?[/a-z0-9-%#?&=\w]+)*)*/gi
     const regIndex = /\[\.(\d+)\.\]/g;
 
     //불필요 점 제거
