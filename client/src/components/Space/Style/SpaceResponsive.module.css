@@ -106,9 +106,14 @@ margin: 0 auto
 /* end space header */
 
 /* 3.content list */
-
 .ContentListBoxMobile{
     width: 100%;
+    overflow: hidden;
+}
+
+.ContentListItemContainerMobile{
+        overflow: scroll;
+        height: 100%;
 }
 
 .overlay{
@@ -145,6 +150,15 @@ margin: 0 auto
 
 .AttendeeListMobile{
     width:100%;
+    overflow-y: hidden;
+   
+}
+
+.AttendeeListContainerMobile{
+    overflow-y: scroll;
+    width:100%;
+    height: 100%;
+    padding-top: 10px;
 }
 
 .AttendeeAvatarBox{

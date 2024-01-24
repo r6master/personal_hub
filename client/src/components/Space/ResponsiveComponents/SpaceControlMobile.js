@@ -9,7 +9,7 @@ function SpaceControlMobile({
     onClickSpeakerButton,
     onClickMicButton,
     onClickExit,
-    onClickShareButton
+    onClickShareButton,
 }) {
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceController = useSelector(state => state.space.controller);
@@ -46,11 +46,14 @@ function SpaceControlMobile({
                     <div className={styles.AttendeeListMobile}>
                         <div className={styles.UserMenuTitleBox}>
                             <span className={`Title2 ${styles.MenuTitleMobile}`}>Users</span>
-                            <button className={styles.SpaceButtonMobile} onClick={onClickShareButton}>
+                            <button
+                                className={styles.SpaceButtonMobile}
+                                onClick={onClickShareButton}
+                            >
                                 <span className="ButtonText2">Share</span>
                             </button>
                         </div>
-                        <div className={styles.AttendeeListMobile}>
+                        <div className={styles.AttendeeListContainerMobile}>
                             {[...controllersID, ...nonControllersID].map(attendeeID => (
                                 <div key={attendeeID}>
                                     {attendeeAvatarBox(spaceAttendees[attendeeID]?.info)}

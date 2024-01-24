@@ -32,6 +32,7 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                         }}
                     >
                         <div className={`Title2 ${styles.MenuTitleMobile}`}>Content List</div>
+                        <div className={styles.ContentListItemContainerMobile}>
                         {spaceContents.length !== 0 &&
                             spaceContents.map(element => {
                                 if (!element?.info) return null;
@@ -43,6 +44,7 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                                     />
                                 );
                             })}
+                            </div>
                     </div>
                     <div className={styles.AddContent}>
                         <hr style={{width:'90%'}}/>
