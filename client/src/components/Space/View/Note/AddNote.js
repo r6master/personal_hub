@@ -2,9 +2,9 @@ import React from 'react';
 import '../../Style/Spaces.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
-import { notifyNote, notifyNoteV2, notifyOpenRequestContent } from '../../socket';
+import { notifyNoteV2 } from '../../socket';
 import * as types from '../../type';
-import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
@@ -24,6 +24,7 @@ const AddNote = props => {
     
     const spaceInfo = useSelector(state => state.space.info);
     const notes = useSelector(state => state.space.notes);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
@@ -31,9 +32,6 @@ const AddNote = props => {
     const [audioBlob, setAudioBlob] = React.useState(null);
     const [tempThumbnail, setTempThumbnail] = React.useState(null);
 
-
-
-    
     React.useEffect(()=> {
         if(notes?.temp_data){
             const url = window.URL.createObjectURL(notes.temp_data.file);
@@ -56,14 +54,9 @@ const AddNote = props => {
 
     const handleCancel = async () => {
         if (!isSave) return;
-        // await axios.delete('/api/resource', {
-        //     headers: { Authorization: `Bearer ${fetchToken()}` },
-        //     data: { id: editingNote.contentId },
-        // });
         setIsAddMode(false);
         setisNoteCapture(false);
         dispatch(resetSpaceTempNote())
-        // dispatch(resetSpaceTempNote(editingNote.contentId))
     };
 
     const handleSave = async () => {
@@ -185,7 +178,7 @@ const AddNote = props => {
                 mentions={[]}
             />
             
-            <AudioRecoder handleAudioBlob={handleAudioBlob} handleTranscriptText={handleTranscriptText} disableSaveButton={disableSaveButton} audioBlob={audioBlob}></AudioRecoder>
+            <AudioRecoder handleAudioBlob={handleAudioBlob} handleTranscriptText={handleTranscriptText} disableSaveButton={disableSaveButton} audioBlob={audioBlob} transcriptLang={currentUser.transcript_lang}></AudioRecoder>
             
             <div className="Footer">
             {/* <img src={tempThumbnail} alt="" /> */}
