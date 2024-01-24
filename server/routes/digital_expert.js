@@ -134,10 +134,10 @@ module.exports = (app) => {
     app.post("/api/voice_digital_expert", AUTHENTICATE, async (req, res) => {
         try {
             const userID = req.user.id;
-            const language = req.user.transcript_lang;
-
+            
             //폼데이터 파싱
-            const { files } = await form.parseFormData(req, false, MAX_FILE_SIZE);
+            const { fields, files } = await form.parseFormData(req, false, MAX_FILE_SIZE);
+            const language = fields.language ?? req.user.transcript_lang;
 
             //코덱변환을 위한 파일 준비
             const oldPath = files.audio_file.filepath;
@@ -167,11 +167,11 @@ module.exports = (app) => {
 
     app.post("/api/transcript", AUTHENTICATE, async (req, res) => {
         const userID = req.user.id;
-        const language = req.user.transcript_lang;
-
+        
         try {
             //폼데이터 파싱
-            const { files } = await form.parseFormData(req, false, MAX_FILE_SIZE);
+            const { fields, files } = await form.parseFormData(req, false, MAX_FILE_SIZE);
+            const language = fields.language ?? req.user.transcript_lang;
 
             //코덱변환을 위한 파일 준비
             const oldPath = files.audio_file.filepath;

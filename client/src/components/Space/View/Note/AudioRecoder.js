@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import '../../Style/Spaces.css';
-import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import Microphone from '../../../Common/Icon/Microphone';
 import StopCircle from '../../../Common/Icon/StopCircle';
@@ -9,7 +9,7 @@ import BaseFrame from '../../../Common/Button/BaseFrame';
 
 const MAX_RECORD_TIME = 10;
 
-const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disableSaveButton }) => {
+const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disableSaveButton, transcriptLang }) => {
     const [stream, setStream] = useState();
     const [media, setMedia] = useState();
     const [onRec, setOnRec] = useState(false);
@@ -76,78 +76,21 @@ const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disabl
         disableSaveButton(true)
     };
 
-    /*
-    const handleRecording = async () => {
-        // let audioArray = [];
-
-        // 녹음상태 토글
-        setOnRec(!onRec);
-
-        if (!onRec) {
-         
-        } else {
-
-        }
-
-        //현재 녹음중인지 판단
-        if(!onRec) {
-            //녹음 개시
-            const mediaStream = await navigator.mediaDevices.getDisplayMedia({audio:true});
-            mediaRecorder.current = new MediaRecorder(mediaStream);
-
-            //녹음 데이터 저장처리
-            mediaRecorder.current.ondataavailable = (event) => {
-                audioArray.push(event.data);
-            }
-
-            // 이벤트핸들러: 녹음 종료 처리 & 재생하기
-            mediaRecorder.current.onstop = (event)=>{
-                // 녹음이 종료되면, 배열에 담긴 오디오 데이터(Blob)들을 합친다: 코덱도 설정해준다.
-                const blob = new Blob(audioArray, {"type": "audio/ogg codecs=opus"});
-                audioArray.splice(0); // 기존 오디오 데이터들은 모두 비워 초기화한다.
-
-                // Blob 데이터에 접근할 수 있는 주소를 생성한다.
-                const blobURL = window.URL.createObjectURL(blob);
-
-                setAudioMemo(blob);
-            }
-
-            mediaRecorder.current.start();
-        } else {
-            mediaRecorder.current.stop();
-            //녹음 중단
-        }
-    };
-    */
-
     const handleDelete = () => {
         //음성 녹음 파일 제거
-        // setAudioBlob(null);
         handleAudioBlob(null);
         setAudioUrl(null);
     };
 
     const handleTranscript = async () => {
-        /*
-        // File 생성자를 사용해 파일로 변환
-        const sound = new File([audioBlob], 'soundBlob', {
-            lastModified: new Date().getTime(),
-            type: 'audio',
-        });
-        // File 정보 출력
-        console.log(sound); 
-        */
-
         disableSaveButton(false)
 
         // 폼데이터 구성
         let formData = new FormData();
 
-        //파일 파트
-        // const file = new File([audioBlob], 'transcript.wav', { lastModified: Date.now });
-
         formData.append('audio_file', audioBlob);
-
+        formData.append('language', transcriptLang);
+        
         const request = await axios.post('/api/transcript', formData, await checkTokenExpire());
         const { is_success, result, message } = request.data;
 
