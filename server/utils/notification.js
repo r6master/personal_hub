@@ -1,6 +1,7 @@
 const config = require("../../config/keys");
 const query = require("../query");
 const email = require("../utils/email_transporter");
+const storage = require("../utils/storage");
 const firebase = require("../utils/firebase_transporter");
 
 const logger = require("./logger")("/utils/notification.js");
@@ -91,7 +92,7 @@ async function sendSpaceInvitation(
                 sender_id: senderID,
                 first_name: user.sender.first_name,
                 last_name: user.sender.last_name,
-                profile_url: user.sender.profile_url,
+                profile_url: await storage.convertResourceAddress(user.sender.profile_url),
                 space_id: spaceID,
                 url: `${config.server_address}/api/space_join_qr?qr=${encryptedSpaceAddress}&module_name=${module_name}`,
             };
