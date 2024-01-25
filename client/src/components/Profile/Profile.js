@@ -101,7 +101,7 @@ const Profile = props => {
 
     const handleLanguageSelect = language => {
         // const langName = findLanguageName(language);
-        setProfileData({...profileData, transcript_lang: language});
+        setProfileData({...profileData, transcript_lang: language.languageCode});
 
         setIsSaveActivate(true);
     };
@@ -165,12 +165,16 @@ const Profile = props => {
         const { is_success, message } = request.data;
 
         if (is_success) {
+            //사용자 정보 상태 업데이트
+            dispatch(fetchCurrentUserData());
+
+            //메시지 출력
             setNotification({
                 isOpen: true,
                 isSuccess: true,
                 message: 'Profile updated successfully',
             });
-            setIsSaveActivate(false)
+            setIsSaveActivate(false);
         } else {
             console.error(message);
         }
