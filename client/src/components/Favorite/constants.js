@@ -58,6 +58,36 @@ export const TABLE_COLUMNS = [
     },
 ]
 
+export const TABLE_COLUMNS_MOBILE = [
+    {
+        id: 'info',
+        label:'Info',
+         width: '55%',
+        //  minWidth:100,
+        align: 'left',
+    },
+    // {
+    //     id: 'status',
+    //     label:'Status',
+    //      width: '40%',
+    //     align: 'left',
+        
+    // },
+    {
+        id: 'call_button',
+        label:'',
+         width: '10%',
+        align: 'center',
+    },
+    {
+        id: 'more_option',
+        label:' ',
+        width: '5%',
+        // minWidth: 24,
+        align:'center'
+    },
+]
+
 export const STATUS_COLOR = (availability) => {
     switch (availability) {
         case 0:

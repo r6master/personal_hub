@@ -1,6 +1,7 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import '../../Style/Space.css';
+import styles from '../../Style/SpaceResponsive.module.css'
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import * as types from '../../type';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
@@ -25,6 +26,7 @@ import BundleViewer from './BundleViewer';
 import PDFViewer from './PDFViewer';
 import VideoViewer from './VideoViewer/VideoViewer';
 import PointerViewer from './PointerViewer';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const RenderingViewer = props => {
     const {
@@ -40,9 +42,10 @@ const RenderingViewer = props => {
         setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay();
+    const space = useSelector(state => state.space);
     const spaceController = useSelector(state => state.space.controller);
     const spaceInfo = useSelector(state => state.space.info);
-    const space = useSelector(state => state.space);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -186,14 +189,11 @@ const RenderingViewer = props => {
             return (
                 <div
                     className={
-                        content.info.id === windowInfo?.contents[windowInfo?.active_window]
+                        `${content.info.id === windowInfo?.contents[windowInfo?.active_window]
                             ? 'ContentTab'
-                            : 'ContentTab TabDisabled'
+                            : 'ContentTab TabDisabled'}`
                     }
-                    // onClick={() => {
-                    // // console.log('ContentTab')
-                    //     // handleClickWindow(content);
-                    // }}
+
                 >
                     {spaceController === currentUser.id ? (
                         <StyledToolTip title={'Split Option'} arrow>
@@ -295,9 +295,6 @@ const RenderingViewer = props => {
                         ? 'ContentTab'
                         : 'ContentTab TabDisabled'
                 }
-                // onClick={() => {
-                //     handleClickWindow(null);
-                // }}
             >
                 {spaceController === currentUser.id ? (
                     <StyledToolTip title={'Split Option'} arrow>
@@ -411,9 +408,9 @@ const RenderingViewer = props => {
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}
-                            // onTouchStart={() => {
-                            //     handleClickWindow(space.contents[i]);
-                            // }}
+                            onTouchStart={() => {
+                                handleClickWindow(space.contents[i]);
+                            }}
                         >
                             {renderTabTitle(space.contents[i])}
                             <ImageViewer
@@ -709,23 +706,6 @@ const RenderingViewer = props => {
                 // if(reArrangeStatus !== 'completed'){
                     dispatch(setRearrangeStatus('completed'));
                 // }
-
-                // const leftWindowWidth = screen1Ref.current?.clientWidth;
-                // const leftWindowHeight = screen1Ref.current?.clientHeight;
-                // const rightWindowWidth = screen2Ref.current?.clientWidth;
-                // const rightWindowHeight = screen2Ref.current?.clientHeight;
-            
-                //             const localSyncData = {
-                //     windows: {
-                //         0: { 
-                //             width: leftWindowWidth,
-                //             height: leftWindowHeight},
-                //         1: { 
-                //             width: rightWindowWidth,
-                //             height: rightWindowHeight},
-                //     },
-                // }
-                // dispatch(getWindowScreenSize(localSyncData));
             }, 10);
             //FIXME: setSplitModeLocal 이부분이 왜 React.useState 쓰였는지 모르겠음
             setSplitModeLocal(isSplit);
@@ -740,6 +720,16 @@ const RenderingViewer = props => {
         try {
             if (isSplitMode) {
                 //apply DOM
+                if(display === 'mobile'){
+                    // mobile일때 screen 크기 조정
+                    screen1Ref.current.style.display = 'flex';
+                    screen1Ref.current.style.width = 100 + '%';
+
+                    screen2Ref.current.style.display = 'flex';
+                    screen2Ref.current.style.width = 200 + 'px';
+                    return
+                }
+
                 if (screen1Ref.current) {
                     screen1Ref.current.style.display = 'flex';
                     screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
@@ -749,6 +739,7 @@ const RenderingViewer = props => {
                     screen2Ref.current.style.display = 'flex';
                     screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
                 }
+
             } else {
                 //apply DOM
                 if (screen1Ref.current) screen1Ref.current.style.display = 'none';
@@ -954,8 +945,8 @@ const RenderingViewer = props => {
                 <div className={isSplitModeLocal ? 'MultiViewer' : 'DisplayNone'}>
                     <div
                         id="Screen1"
-                        className={isSplitModeLocal ? 'Screen1' : 'DisplayNone'}
-                        style={windowInfo.active_window !== 0 ? {zIndex : '2'} : null}
+                        className={`${isSplitModeLocal ? 'Screen1' : 'DisplayNone'} ${windowInfo.active_window !== 0 ? 'NonActiveZIndex' : null}`}
+                        style={display === 'mobile' ? {width:'100%'} : null}
                         ref={screen1Ref}
                     >
                             <div
@@ -984,12 +975,13 @@ const RenderingViewer = props => {
                
                     <div
                         id="Screen2"
-                        className={isSplitModeLocal ? 'Screen2' : 'DisplayNone'}
+                        className={`${isSplitModeLocal ? 'Screen2' : 'DisplayNone'} ${windowInfo.active_window !== 0 ? 'NonActiveZIndex' : null} ${display === 'mobile' ? styles.screen2Mobile : null}`}
                         style={windowInfo.active_window !== 1 ? {zIndex : '2'} : null}
                         ref={screen2Ref}
                     >
                         <div
                             id={'ResizePanel'}
+                            style={display === 'mobile' ? {display : 'none'} : null}
                             className={
                                 isControl ? 'ResizePanel ResizePanelActivation' : 'ResizePanel'
                             }

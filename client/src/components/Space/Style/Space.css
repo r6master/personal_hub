@@ -40,8 +40,8 @@ div:has(.SpaceContainer) {
 }
 
 .SpaceContainer .ContentsContainer {
-    display: flex;
     position: relative;
+    display: flex;
     flex: 1;
     overflow-x: none;
     height: 100%;
@@ -122,6 +122,10 @@ div:has(.SpaceContainer) {
 
 /* RenderingViewer */
 .RenderingViewer {
+    /* variables */
+    --content-tab-height:44px;
+    
+
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -173,12 +177,16 @@ div:has(.SpaceContainer) {
     min-width: 20%;
 }
 
-.RenderingViewer .MultiViewer .Screen2 {
+.Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
     flex: 1 1;
     min-width: 20%;
+}
+
+.NonActiveZIndex{
+    z-index: 2;
 }
 
 .RenderingViewer .ContentOn .ContentFrame {
@@ -189,6 +197,8 @@ div:has(.SpaceContainer) {
     position: relative;
     align-items: flex-start;
 }
+
+
 
 .RenderingViewer .Screen2 .ContentOn .ContentFrame {
     display: flex;
@@ -225,7 +235,7 @@ div:has(.SpaceContainer) {
     justify-content: center;
     z-index: 1;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--content-tab-height);
     background: #2D3E60;
 }
 
@@ -313,6 +323,18 @@ div:has(.SpaceContainer) {
     display: flex;
     align-items: center;
     height: 100%;
+}
+
+/* RenderingViewer responsive design */
+@media (max-width : 768px) {
+    /* mobile */
+    .RenderingViewer .Screen2 .ContentOn .ContentFrame {
+        width: 100%
+    }
+
+    .Screen2 .ContentTab{
+        min-height: 30px;
+    }
 }
 
 /* End RenderingViewer */
@@ -653,56 +675,59 @@ div:has(.SpaceContainer) {
 
 }
 
-.ContentsContainer .ContentLeftOptionContainer {
+ .ContentLeftOptionContainer {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: 0px;
     width: 320px;
-    height: 100%;
+    height: calc(100% - 88px);
     box-sizing: border-box;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
+ .ContentLeftOptionContainer .ContentTopOptionContainer {
     display: flex;
     z-index: 102;
     width: 100%;
+    
     border-right: 1px solid #E6E6E6;
     background-color: #FFFFFF;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContainerOn {
+ .ContainerOn {
     /* position: relative; */
     position: absolute;
     left: 0;
+    top:88px;
     z-index: 3;
     background-color: white;
     animation: slideUp 0.7s forwards;
 }
 
-.ContentsContainer .ContainerOff {
-    position: absolute;
+ .ContainerOff {
+    display: none;
+    /* position: absolute;
     top: 0;
-    left: 0;
+    left: 0; */
 }
 
-.ContentsContainer .ContainerOff .OnList {
+ .ContainerOff .OnList {
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContainerOff .OffList {
+ .ContainerOff .OffList {
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .OffList {
+ .ContentLeftOptionContainer .OffList {
     display: none;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
+ .ContentLeftOptionContainer .ContentListBox {
     left: 0;
-    height: 100%;
+    /* height: calc(100% - 88px); */
     overflow: auto;
     width: 100%;
     border-right: 1px solid #e6e6e6;
@@ -716,13 +741,13 @@ div:has(.SpaceContainer) {
     height: 0;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
+ .SpaceContainer .ContentActivate {
     background: #3E7BFA;
     color: #ffffff;
 }
 
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -738,34 +763,34 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
     padding: 6px 41px;
     height: 72px;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
     display:none
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
     width: 1px;
     margin: 10px 0px;
     background-color: #E6E6E6;
     z-index: 1;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
     height: 100%;
     width: 1px;
     margin: 0;
     background-color: #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
     background: #F2F2F2;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
     text-transform: capitalize;
     white-space: nowrap;
     width: 100%;
@@ -815,7 +840,7 @@ div:has(.SpaceContainer) {
 
 .ContentListItemBox .ContentTitleContainer .UserSelect {
     width: 256px;
-    color: #ffffff;
+    color: rgba(0,0,0,.5);
 }
 
 /* .ContentCloseModal {
@@ -1082,6 +1107,7 @@ div:has(.SpaceContainer) {
     border-radius: 4px;
 }
 
+.VerticalLine,
 .ToolBarContainer .VerticalLine,
 .SubTextToolBarContainer .VerticalLine {
     border-left: 1px solid #C4C4C4;
@@ -1120,7 +1146,7 @@ div:has(.SpaceContainer) {
     pointer-events: none;
 }
 
-.ToolBarContainer .FitButton {
+ .FitButton {
     cursor: pointer;
     display: flex;
     flex-direction: row;
@@ -1366,14 +1392,14 @@ button.PenSizeFrame:nth-last-child {
     /* Internet Explorer 10+ */
 }
 
-.SpaceModalFrame .SpaceContentsSearchContainer .Card {
+/* .SpaceModalFrame .SpaceContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
     height: auto;
     flex-wrap: wrap;
     gap: 40px;
     padding-left: 4px;
-}
+} */
 
 .SpaceModalFrame .SpaceContentsSearchContainer .Table {
     display: flex;
@@ -1381,10 +1407,12 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
+
+
 @media (max-height: 1000px) {
-    .SpaceModalFrame {
+    /* .SpaceModalFrame {
         max-height: 90vh;
-    }
+    } */
 
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
@@ -1402,6 +1430,8 @@ button.PenSizeFrame:nth-last-child {
         height: 439px;
         flex-wrap: wrap;
         gap: 40px;
+        padding-left: 4px;
+        justify-content: center;
     }
 
     .SpaceModalFrame .SpaceModalContent {
@@ -1651,6 +1681,17 @@ button.PenSizeFrame:nth-last-child {
     white-space: nowrap;
     text-overflow: ellipsis;
     margin: 0;
+}
+
+.multi-ellipsis{
+    display: block;
+    display: -webkit-box;
+    max-width: 100%;
+    line-height: 1;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
 }
 
 .ContentRowFrame label {
@@ -1924,7 +1965,8 @@ button.PenSizeFrame:nth-last-child {
     justify-content: center;
     overflow: auto;
     width: 100%;
-    height: calc(100% - 44px);
+    height: 100%;
+    /* height: calc(100% - var(--content-tab-height)); */
     touch-action: auto;
     background-color: #F4F4F4;
     touch-action: pinch-zoom;
@@ -2925,15 +2967,18 @@ button.PenSizeFrame:nth-last-child {
 
 .RightSidebarContainerOpen {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 43px;
+    right: 12px;
+}
+.RightSidebarContainerClose {
+height: 100%;
 }
 
 .ControlButtonsContainer {
     display: flex;
     gap: 16px;
     flex-direction: column;
-    padding: 16px;
+    padding: 4px;
 }
 
 .ControlButton {
@@ -3676,7 +3721,7 @@ height: 28px;
 /* Invite User Modal */
 .InviteModalFrame {
     width: 100%;
-    padding: 32px 45px;
+    padding: 18px 15px;
 }
 
 .InviteModalHeader {
@@ -3850,4 +3895,11 @@ height: 28px;
 
 .PointerViewer{
     z-index: 1;
+}
+
+
+@media (max-width: 768px){
+    .SpaceModalFrame{
+        padding: 0px 20px;
+    }
 }

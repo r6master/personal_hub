@@ -7,7 +7,7 @@ const DigitalExpert = (props) => {
         position: 'fixed',
         bottom: '20px',
         right: '20px',
-        zIndex: '9999',
+        zIndex: '100',
         width: '48px',
         height: '48px',
         borderRadius: '50%',

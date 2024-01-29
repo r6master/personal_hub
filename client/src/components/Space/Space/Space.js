@@ -39,6 +39,7 @@ import {
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import ExitTimer from './ExitTimer';
 
 const Space = props => {
@@ -77,6 +78,7 @@ const Space = props => {
     });
 
     const isQuickCapturing = React.useRef(null);
+    const {display} = useDisplay()
 
     React.useEffect(() => {
         dispatch(resetChat());
@@ -436,12 +438,10 @@ const Space = props => {
         const isBundleContent = contentType === 'bundle' ? true : false;
         return (
             <div
-                className={
-                    !isOpenNote && !isOpenChat
+                className={`${!isOpenNote && !isOpenChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
-                        : 'RightSidebarContainer'
-                }
-                style={{ height: isOpenNote || isOpenChat ? '100%' : null }}
+                        : 'RightSidebarContainer RightSidebarContainerClose'}`}
+                style={{ width:( (display ==='mobile')&&(isOpenNote || isOpenChat) )? '100%' : null, top:(spaceContents.length === 0 ? '0px' : '43px') }}
             >
                 {!isOpenNote && !isNoteCapture && !isOpenChat && (
                     <div className="ControlButtonsContainer">
@@ -567,7 +567,7 @@ const Space = props => {
         <>
             {currentUser?.id && space_id && (
                 <div className="SpaceContainer">
-                    <SpaceHeader
+                    { <SpaceHeader
                         onClickSpeakerButton={setPlaySoundState}
                         onClickMicButton={setMuteState}
                         onExitSpace={handleMoveToLobby}
@@ -579,12 +579,13 @@ const Space = props => {
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
-                    />
-                    <div className="ContentsContainer">
-                        <ContentList
+                    />}
+                    
+                          {(display === 'desktop' ) && <ContentList
                             isContentList={isContentList}
                             isSplitView={isSplitView}
-                        />
+                        />}
+                    <div className="ContentsContainer">
                         <img
                             className={
                                 spaceNotes &&

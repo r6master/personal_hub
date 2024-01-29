@@ -3,7 +3,7 @@ import Alarm from '../Common/Button/Alarm';
 import EffectBadge from '../Common/ETC/EffectBadge';
 
 function NotificationIcon(props) {
-    const { unreadNotis } = props;
+    const { unreadNotis, color } = props;
 
     return (
         <EffectBadge
@@ -11,7 +11,7 @@ function NotificationIcon(props) {
             positionVertical={'top'}
             positionHorizontal={'right'}
             variant={unreadNotis === true ? 'dot' : null}
-            component={<Alarm isDisableRipple={true} />} />
+            component={<Alarm isDisableRipple={true} color={color}/>} />
     );
 }
 

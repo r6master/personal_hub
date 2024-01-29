@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import '../Style/Spaces.css';
+import styles from '../Style/Spaces.module.css'
 import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
 import InfoModal from './InfoModal';
@@ -10,13 +12,13 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
-import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { decrypt } from '../../../utils/cipher';
 import { fetchCurrentUserData, fetchPrivacyLevelData } from '../../../actions';
 import DigitalExpertExternalApp from '../List/DigitalExpertExternalApp';
 import DigitalExpert from '../List/DigitalExpert';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 let initParam = {
     searchParam: {
@@ -63,6 +65,7 @@ const dateLevelCombo = [
 const Spaces = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay();
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
@@ -339,7 +342,7 @@ const Spaces = props => {
                         <div className="ButtonText1 CreateText">New Space</div>
                     </Button>
                 </div>
-                <div className="SpacesHeaderBottom">
+                <div className={`SpacesHeaderBottom ${display === 'mobile' ? styles.CustomHeaderBottomMobile : null}`}>
                     <div className="SpaceFilterContainer">
                         <BaseSelectBox
                             title="Date"

@@ -24,10 +24,10 @@ const ProfileUsage = () => {
     }, [personalUsage]);
 
     React.useEffect(() => {
-        if(!currentUser.id || !targetDate.current) return;
+        if(!currentUser?.id || !targetDate.current) return;
 
         const {year, month} = extractYearMonth(targetDate.current);
-        dispatch(fetchPersonalUsageData(currentUser.id, year, month));
+        dispatch(fetchPersonalUsageData(currentUser?.id, year, month));
     }, [currentUser]);
 
     const renderItemBox = ({ title, data, value, description }) => {
@@ -65,6 +65,7 @@ const ProfileUsage = () => {
     };
 
     const renderCurrentUsage = () => {
+        if(!currentUser?.id)return
         let result = [];
         let data = [];
         if (
@@ -135,7 +136,7 @@ const ProfileUsage = () => {
             });
         }
         for (let item of data) {
-            result.push(<div key={`${currentUser.id} ${item.title}`}>{renderItemBox(item)}</div>);
+            result.push(<div key={`${currentUser?.id} ${item.title}`}>{renderItemBox(item)}</div>);
         }
         return result;
     };
@@ -192,7 +193,7 @@ const ProfileUsage = () => {
             items.push(<>{renderItemBox(item)}</>);
         }
         result.push(
-            <div className="BoxContainer" key={`${currentUser.id}-boxContainer`}>
+            <div className="BoxContainer" key={`${currentUser?.id}-boxContainer`}>
                 {items[0]}
                 {items[1]}
                 {items[2]}
@@ -267,7 +268,7 @@ const ProfileUsage = () => {
     const handleDateChange = async newValue => {
         targetDate.current = newValue;
         const {year, month} = extractYearMonth(targetDate.current);
-        dispatch(fetchPersonalUsageData(currentUser.id, year, month));
+        dispatch(fetchPersonalUsageData(currentUser?.id, year, month));
     };
 
     return (

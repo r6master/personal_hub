@@ -940,7 +940,7 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    min-width: 1024px;
+    /* min-width: 1024px; */
   }
   
   .CommonTableLayout .CommonTableBox {
@@ -1471,3 +1471,21 @@
   }
   
   /*END TreeCheckBox*/
+
+
+  /* 반응형 */
+  @media(max-width: 768px) {
+    .SearchContainer .SearchBox {
+        width: 9rem;
+        height: 2.5rem;
+        padding: 0rem .5rem;
+        gap: 4px;
+      }
+}
+
+@media(min-width:768px) and (max-width: 1024px) {
+    .SpacesMainLayout {
+        padding-left : 16px;
+        padding-right : 16px;
+    }
+}

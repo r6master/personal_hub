@@ -17,6 +17,7 @@ import { decrypt } from '../../../utils/cipher';
 import { fetchCurrentUserData } from '../../../actions';
 import DigitalExpert from './DigitalExpert';
 import Chat from '../../Chat/Chat';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 let initParam = {
     searchParam: {
@@ -51,10 +52,22 @@ const spaceCreateBtnStyle = {
     paddingTop: '0.75rem',
     paddingBottom: '0.75rem',
 };
+const spaceCreateBtnStyleMobile = {
+    display: 'flex',
+    height: '40px',
+    borderRadius: '20px',
+    backgroundColor: '#3E7BFA',
+    color: 'white',
+    boxShadow: 'none',
+    textTransform: 'none',
+    justifyContent: 'center',
+    alignItems: 'center',
+};
 
 const Spaces = props => {
     const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay();
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
@@ -77,6 +90,17 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        if(display === 'mobile'){
+           
+            handleRefresh()
+        }
+        if(display === 'tablet' || display === 'desktop'){
+        
+            handleRefresh()
+        }
+    }, [display]);
 
     useEffect(() => {
         if(!current_user || !current_user.digital_expert?.is_available) return;
@@ -120,10 +144,16 @@ const Spaces = props => {
 
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
         let pageOption = paramPage;
-        if (document.body.clientHeight <= 820) {
+        if(!display)return
+        if (display === 'mobile') {
             pageOption = {
                 ...paramPage,
                 limit: 7,
+            }
+        } else{
+            pageOption = {
+                ...paramPage,
+                limit: 9,
             }
         }
         let spacesData = await fetchList(paramSearch, pageOption);
@@ -265,7 +295,7 @@ const Spaces = props => {
                         variant="contained"
                         disableElevation
                         onClick={handleOpenCreateSpaceClick}
-                        sx={spaceCreateBtnStyle}
+                        sx={display === 'mobile' ? spaceCreateBtnStyle : spaceCreateBtnStyleMobile}
                     >
                         <div className="CreatePlusBtn">
                             <ThickPlus color="#fff" size="16" />
@@ -274,21 +304,21 @@ const Spaces = props => {
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
-                    <BaseSelectBox
-                        title="Privacy level"
-                        item={privacyLevel}
-                        isRefresh={isRefresh}
-                        onChange={handleChangePrivacyOption}
-                    />
-                    <SearchBox
-                        height="3rem"
-                        width="20.75rem"
-                        searchType="Search Space"
+                <SearchBox
+                        height={display === 'mobile' ? '2.5rem' : "3rem"}
+                        width={display === 'mobile' ? '9rem' : "20.75rem"}
+                        searchType={display === 'mobile' ? 'Search' : "Search Space"}
                         onKeyPress={handleSearch}
                         keyword={keyword}
                         onChangeKeyword={handleChangeKeyword}
                         onDetailSearchCancel={handleDetailSearchCancel}
                         onResetKeyword={handleResetKeyword}
+                    />
+                    <BaseSelectBox
+                        title="Privacy level"
+                        item={privacyLevel}
+                        isRefresh={isRefresh}
+                        onChange={handleChangePrivacyOption}
                     />
                 </div>
 

@@ -69,7 +69,7 @@ const TableLayout = props => {
                                 >
                                     {columns.map(column => (
                                         <div
-                                            className="CommonTableCell"
+                                            className="CommonTableCell "
                                             key={column.id}
                                             style={{
                                                 minWidth: column.minWidth,

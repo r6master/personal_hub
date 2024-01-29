@@ -6,11 +6,12 @@ import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const InfoModal = props => {
     const { onClose, space } = props;
     const history = useHistory();
-
+    const {display} = useDisplay();
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
             case 'PRIVATE':
@@ -74,7 +75,7 @@ const InfoModal = props => {
                 isClose={true}
                 onClick={onClose}
                 onConfirm={handleClick}
-                width="36.25rem"
+                width={display === 'mobile' ? '100%' : '36.25rem'}
                 action={null}
                 isDisabled={false}
             />
