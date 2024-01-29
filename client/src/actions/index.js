@@ -782,6 +782,11 @@ export const deleteUserProfileImage = () =>
         }
     };
 
+export const updateUserTranscriptLanguage = (langCode) => ({
+    type: types.CHANGE_USER_TRANSCRIPT_LANGUAGE,
+    payload: langCode
+});
+
 export const changeCompanyGroupLevel = level => ({
     type: types.CHANGE_COMPANY_GROUP_LEVEL,
     payload: level,

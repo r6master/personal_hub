@@ -46,15 +46,12 @@ module.exports = (app) => {
             const { fields, files } = await form.parseFormData(req, true, MAX_FILE_SIZE);
             let isFail = false;
 
-            if (!files.file) {
-                message = 'File missing';
-                isFail = true;
-            }
             if (!fields) {
                 message = 'Data fields missing';
                 isFail = true;
             }
 
+            let contentID = null;
             let audioContentID = null;
             let { note_id, privacy_level, groups, space_content_id, title, capture_title, description, size, audio_size } = fields;
             title = apiFilter.validateFilter(title, false);
@@ -65,44 +62,41 @@ module.exports = (app) => {
             groups = apiFilter.validateFilter(groups, false);
 
             //노트 첨부 이미지 핸들링
-            const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
-            contentID = uploadResult.contentID;
-
+            if(files.file) {
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                contentID = uploadResult.contentID;
+            }
+            
             //노트 첨부 음성 핸들링
             if(files.audio_file) {
                 const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
                 audioContentID = uploadResult.contentID;
             }
 
-            if(contentID) {
-                //노트 헤더 정보 저장
-                await query.add_note_summary(
-                    note_id,
-                    creator_id,
-                    company_id,
-                    privacy_level
-                );
+            //노트 헤더 정보 저장
+            await query.add_note_summary(
+                note_id,
+                creator_id,
+                company_id,
+                privacy_level
+            );
 
-                //노트 아이템 저장
-                 item = await query.add_note_item(
-                    note_id,
-                    space_content_id,
-                    contentID,
-                    audioContentID,
-                    creator_id,
-                    title,
-                    description
-                );
+            //노트 아이템 저장
+            item = await query.add_note_item(
+                note_id,
+                space_content_id,
+                contentID,
+                audioContentID,
+                creator_id,
+                title,
+                description
+            );
 
-                noteItemID = item.rows[0].id;
+            noteItemID = item.rows[0].id;
 
-                //읽지 않음 표시
-                await query.unread_note_all_user(note_id);
-            } else {
-                message = 'error occured during update';
-                isFail = true;
-            }
-
+            //읽지 않음 표시
+            await query.unread_note_all_user(note_id);
+    
             //최종 에러 검사
             if (isFail) {
                 throw new Error(message);

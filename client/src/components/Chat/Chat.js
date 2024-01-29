@@ -1,4 +1,4 @@
-import React, {  useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifySendChat } from '../Space/socket';
 import { addChat } from '../../actions';
@@ -29,14 +29,14 @@ const Chat = (props) => {
         if(isDigitalExpertOnlyMode) {
             setIsDigitalExpert(true);
         }
-    }, []);
+    }, [isDigitalExpertOnlyMode, isDisplay]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
         if(currentUser) {
             setIsDisabled(false);
         }
-    }, [currentUser]);
+    }, [isDisplay, currentUser]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
@@ -44,7 +44,7 @@ const Chat = (props) => {
         if(scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
-    }, [chats]);
+    }, [isDisplay, chats]);
 
     const handleChangeText = event => {
         setMessage(event.target.value);
@@ -73,7 +73,7 @@ const Chat = (props) => {
                 sender: { id: currentUser.id, first_name: currentUser.first_name, last_name: currentUser.last_name, profile_url: currentUser.profile_url }, 
                 message, 
                 is_read: true, 
-                markdown: null };
+                format: null };
 
             //1-1 상태 업데이트->로컬 메시지 출력
             dispatch(addChat(data));
@@ -97,12 +97,12 @@ const Chat = (props) => {
                     time: Date.now(), 
                     message: answer, 
                     is_read: true, 
-                    markdown: 'ali' };
+                    format: 'MARKDOWN' };
 
                 dispatch(addChat(data));
 
                 //2-2 답변 메시지 전송
-                notifySendChat(answer, 'ali');
+                notifySendChat(answer, 'MARKDOWN');
             }
 
             setMessage('');
@@ -124,8 +124,8 @@ const Chat = (props) => {
 
         const data = {
             query: message,
-            llmModel: currentUser.digital_expert.model ?? 'gpt4',
-            answer_format: 'MARKDOWN'
+            llmModel: currentUser.digital_expert.model ?? 'gpt4_turbo',
+            answerFormat: 'MARKDOWN'
         };
 
         const response = await axios.post(currentUser.digital_expert.api_address, data, { headers });

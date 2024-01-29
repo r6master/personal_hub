@@ -38,7 +38,9 @@ const respondSocketToSender = (socket_id, space_id, sender_id, event, data) => {
 
 const sendSocketToRedundantUser = (space_id, user_id)=> {
     const userInfo = state.getUserState(space_id, user_id);
-    respondSocketToSender(userInfo.socket_id, space_id, user_id, commonTypes.ACCOUNT_REDUNDANCY, null);
+    if(userInfo && userInfo.socket_id) {
+        respondSocketToSender(userInfo.socket_id, space_id, user_id, commonTypes.ACCOUNT_REDUNDANCY, null);
+    }
 }
 
 const transactionLogger = (transaction) => {

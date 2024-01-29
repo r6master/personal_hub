@@ -31,6 +31,8 @@ function ContentDetailDrawer(props) {
         privacyLevelItem,
         fetchContentAccess,
         setNotificationStatus,
+        setIsImgError,
+        isImgError
     } = props;
     const dispatch = useDispatch();
 
@@ -56,7 +58,7 @@ function ContentDetailDrawer(props) {
     const searchRef = React.useRef(null);
     // const [isAccessOptionOpen, setIsAccessOptionOpen] = React.useState(false);
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
-    const [isImgError, setIsImgError] = React.useState(false);
+    // const [isImgError, setIsImgError] = React.useState(false);
 
     const renderThumbnail = () => {
         let thumbnail = '';

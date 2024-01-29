@@ -3914,15 +3914,11 @@ const query = {
     check_user_redundancy_space: (space_id, user_id) => {
         return pool.query(
             `
-            SELECT
-                CASE WHEN user_id IS NOT NULL THEN true ELSE false END AS is_redundancy
-            FROM space_users
+            SELECT 
+            CASE WHEN EXISTS (SELECT time_entry FROM space_users
             WHERE space_id = $1
-                AND user_id = $2
-                AND (time_exit IS NULL AND time_disconnect IS NULL)
-                AND (time_entry > COALESCE(time_exit, make_date(1999,1,1)) AND time_entry > COALESCE(time_disconnect, make_date(1999,1,1)))
-            ORDER BY time_entry DESC
-            LIMIT 1;
+            AND user_id = $2
+            ) THEN true ELSE false END AS is_redundancy;
             `,             
             [space_id, user_id]
         );
@@ -3942,6 +3938,8 @@ const query = {
                                 space_id,
                                 user_id,
                                 time_entry,
+                                time_exit,
+                                time_disconnect,
                                 is_owner,
                                 has_control, 
                                 module_id
@@ -3950,7 +3948,7 @@ const query = {
                             (
                                 $1, $2, ${
                                     is_entry_time ? "now()" : "null"
-                                }, $3, $4, $5
+                                }, null, null, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5, time_exit = null, time_disconnect = null
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
@@ -3995,7 +3993,7 @@ const query = {
     update_user: (space_id, user_id, time_entry, has_control) =>
         pool.query(
             `UPDATE space_users SET 
-            time_entry =$3,
+            time_entry = $3,
             has_control = $4
             WHERE space_id = $1 and user_id= $2
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
@@ -4005,7 +4003,7 @@ const query = {
     exit_user_space: (space_id, user_id) =>
         pool.query(
             `UPDATE space_users
-            SET time_exit = now(), time_disconnect=null
+            SET time_exit = now(), time_disconnect = null
             WHERE space_id = $1
                 AND user_id = $2 
             RETURNING time_exit`,
@@ -5111,8 +5109,8 @@ const query = {
         returning id;`,
             [
                 note_id,
-                space_content_id,
-                resource_id,
+                space_content_id ?? null,
+                resource_id ?? null,
                 audio_resource_id,
                 creator_id,
                 title,
@@ -5216,18 +5214,18 @@ const query = {
         CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
         CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
         FROM note_item AS NI
-            JOIN resource AS RS
-                ON RS.id = NI.resource_id
-            LEFT OUTER JOIN resource AS ARS
-                ON ARS.id = NI.audio_resource_id
-            INNER JOIN users AS u
-                ON NI.creator_id = u.id
-            INNER JOIN space_contents AS SC
-                ON NI.space_content_id = SC.id
-            INNER JOIN content_type AS CT
-                ON SC.type = CT.id
-            LEFT OUTER JOIN note_read AS NR
-                ON NR.note_id = NI.id AND NR.user_id = $2
+        LEFT OUTER JOIN resource AS RS
+            ON RS.id = NI.resource_id
+        LEFT OUTER JOIN resource AS ARS
+            ON ARS.id = NI.audio_resource_id
+        INNER JOIN users AS u
+            ON NI.creator_id = u.id
+        LEFT OUTER JOIN space_contents AS SC
+            ON NI.space_content_id = SC.id
+        LEFT OUTER JOIN content_type AS CT
+            ON SC.type = CT.id
+        LEFT OUTER JOIN note_read AS NR
+            ON NR.note_id = NI.id AND NR.user_id = $2
         WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
@@ -5241,19 +5239,20 @@ const query = {
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
             CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
             CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
-            JOIN resource AS RS
+            LEFT OUTER JOIN resource AS RS
                 ON RS.id = NI.resource_id
             LEFT OUTER JOIN resource AS ARS
                 ON ARS.id = NI.audio_resource_id
             INNER JOIN users AS u
                 ON NI.creator_id = u.id
-            INNER JOIN space_contents AS SC
+            LEFT OUTER JOIN space_contents AS SC
                 ON NI.space_content_id = SC.id
-            INNER JOIN content_type AS CT
+            LEFT OUTER JOIN content_type AS CT
                 ON SC.type = CT.id
             LEFT OUTER JOIN note_read AS NR
             	ON NR.note_id = NI.id AND NR.user_id = $2
@@ -5437,6 +5436,17 @@ const query = {
       WHERE space_id = $1
       `,
             [space_id]
+        );
+    },
+
+    delete_space_user: (space_id, user_id) => {
+        return pool.query(
+            `
+      DELETE
+      FROM space_users
+      WHERE space_id = $1 AND user_id = $2
+      `,
+            [space_id, user_id]
         );
     },
 

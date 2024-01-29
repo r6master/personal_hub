@@ -46,7 +46,6 @@ const RenderingViewer = props => {
     const space = useSelector(state => state.space);
     const spaceController = useSelector(state => state.space.controller);
     const spaceInfo = useSelector(state => state.space.info);
-    // const space.contents = useSelector(state => state.space.contents);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const currentUser = useSelector(state => state.current_user.data);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
@@ -169,7 +168,6 @@ const RenderingViewer = props => {
             setIsControl(false);
         }
     }, [spaceController]);
-
 
     const handleClickWindow = content => {
         const contentId = content?.info?.id ? content.info.id : null;

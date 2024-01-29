@@ -4,44 +4,47 @@ import { readChat } from '../../actions';
 import './Chat.css';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { formatTimePast } from '../../utils/formatTime';
+import { extractMarkdown, extractDraftJS } from '../../utils/formatText';
 
 const ChatBox = props => {
     const isSelfMessage = props.isSelfMessage;
-    const { id, markdown, sender, message, timestamp } = props.data;
+    const { id, format, sender, message, timestamp } = props.data;
     const dispatch = useDispatch();
 
-    const [markdownTexts, setMarkdownTexts] = React.useState([]);
-    const [markdownLinks, setMarkdownLinks] = React.useState([]);
+    const [formatTexts, setFormatTexts] = React.useState([]);
+    const [formatLinks, setFormatLinks] = React.useState({});
 
     React.useEffect(() => {
         if (!message) return;
-        if (markdown === 'ali') {
-            //ali markdown 핸들링
-            extractLinksAndText(message);
+        if (format === 'MARKDOWN') {
+            // markdown 핸들링
+            const { texts, links } = extractMarkdown(message);
+            if(texts.length > 0) {
+                setFormatTexts(texts);
+            }
+            if(links) {
+                setFormatLinks(links);
+            }
+        } else if (format === 'DRAFTJS') {
+            // draftjs 핸들링
+            const { texts, links } = extractDraftJS(message);
+            if(texts.length > 0) {
+                setFormatTexts(texts);
+            }
+            if(links) {
+                setFormatLinks(links);
+            }
         } else {
             //일반 텍스트 핸들링
-            setMarkdownTexts([message]);
+            setFormatTexts([message]);
         }
 
         //읽음 처리 상태 반영
         dispatch(readChat(id));
     }, []);
 
-    function extractLinksAndText(jsonString) {
-        const data = JSON.parse(jsonString);
-        const { blocks, entityMap } = data;
-
-        const updatedTexts = blocks.filter(block => block.text.length > 0).map(block => block.text);
-        const links = Object.keys(entityMap).map(key => {
-            if (entityMap[key].type === 'LINK') return entityMap[key].data.url;
-        });
-
-        setMarkdownTexts(updatedTexts);
-        setMarkdownLinks(links);
-    }
-
     const renderStringWithLinks = text => {
-        const regex = /\[(\d+)\]/g;
+        const regex = /\[\.(\d+)\.\]/g;
         const elements = [];
 
         text.split(regex).forEach((part, index) => {
@@ -49,13 +52,13 @@ const ChatBox = props => {
                 // 일반 텍스트
                 elements.push(<span key={`${id}-text-${index}`}>{part}</span>);
             } else {
-                // 링크 인덱스 추출 (배열은 0부터 시작하므로 -1)
-                const linkIndex = parseInt(part, 10) - 1;
-                if (linkIndex >= 0 && linkIndex < markdownLinks.length) {
+                // 링크 인덱스 추출
+                const linkIndex = parseInt(part);
+                if (linkIndex >= 0 && formatLinks[linkIndex]) {
                     // 링크 요소 추가
                     elements.push(
                         <a
-                            href={`${markdownLinks[linkIndex]}`}
+                            href={`${formatLinks[linkIndex]}`}
                             target="myIframe"
                             key={`${id}-link-${index}`}
                         >
@@ -90,10 +93,10 @@ const ChatBox = props => {
                     className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}
                     style={{ wordBreak: 'break-all' }}
                 >
-                    {markdownTexts.map((string, index) => (
+                    {formatTexts.map((string, index) => (
                         <React.Fragment key={`${id}-text-${index}`}>
                             {renderStringWithLinks(string)}
-                            {index < markdownTexts.length - 1 && <br />}
+                            {index < formatTexts.length - 1 && <br />}
                         </React.Fragment>
                     ))}
                 </div>

@@ -1,10 +1,13 @@
 import React from 'react';
 import BaseFrameModal from './SpaceModalFrame';
 import styles from '../Style/Space.module.css';
-import SelectBoxFrame from '../../Common/SelectBox/BaseFrameV2';
+import SelectBaseFrame from '../../Common/SelectBox/BaseFrameV2';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceSelectedDeviceID, updateSpaceLocalDevice } from '../../../actions';
+import { setSpaceSelectedDeviceID,
+    updateUserTranscriptLanguage } 
+    from '../../../actions';
 import { getDevicesList } from '../../../utils/getDevicesList';
+import { languageList } from '../../../constants/dropDownMenuItem';
 
 function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
     const dispatch = useDispatch();
@@ -12,6 +15,7 @@ function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
     const localDevice = useSelector(state => state.space.local_device);
     const selectedCamID = useSelector(state => state.space.local_device.selected_cam);
     const selectedMicID = useSelector(state => state.space.local_device.selected_mic);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [camDevices, setCamDevices] = React.useState([]);
     const [micDevices, setMicDevices] = React.useState([]);
@@ -98,12 +102,22 @@ function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
             }),
         );
     };
+
+    const findLanguageName = languageCode => {
+        const result = languageList.find(language => language.languageCode === languageCode);
+
+        return result;
+    }
+
+    const handleLanguageSelect = language => {
+        dispatch(updateUserTranscriptLanguage(language.languageCode));
+    };
     
     const content = (
         <div className={styles.InputSettingsContent}>
             <div>
                 <label>Camera </label>
-                <SelectBoxFrame
+                <SelectBaseFrame
                     isHideAll={true}
                     title={selectedCam}
                     item={camDevices}
@@ -113,12 +127,23 @@ function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
             </div>
             <div>
                 <label>Microphone </label>
-                <SelectBoxFrame
+                <SelectBaseFrame
                     isHideAll={true}
                     title={selectedMic}
                     item={micDevices}
                     width={'300'}
                     onChange={handleChangeMicSource}
+                />
+            </div>
+            <div>
+                <label>Transcript Language </label>
+                <SelectBaseFrame
+                    title="Please select language"
+                    item={languageList}
+                    value={findLanguageName(currentUser.transcript_lang)}
+                    onChange={handleLanguageSelect}
+                    width={'180px'}
+                    isHideAll={true}
                 />
             </div>
         </div>
@@ -133,7 +158,6 @@ function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
             contents={content}
             action={null}
             width={'400px'}
-            height={'300px'}
         />
     );
 }
