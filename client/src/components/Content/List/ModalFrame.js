@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, Modal } from '@mui/material';
 import CrossButton from '../../Common/Button/Cross';
 import '../Style/Contents.css';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const BaseFrame = props => {
     const {
@@ -27,6 +28,10 @@ const BaseFrame = props => {
             onClick();
         }
     };
+    const {display} = useDisplay()
+
+    const [modalWidth, setModalWidth] =React.useState()
+    const [modalHeight, setModalHeight] =React.useState()
     let [isModalHeader, setIsModalHeader] = React.useState(true);
     let [isModalBackDrop, setIsModalBackDrop] = React.useState(true);
     let [isLimit, setIsLimit] = React.useState(true);
@@ -51,6 +56,16 @@ const BaseFrame = props => {
         background: '#000000',
         opacity: '0'
     }
+
+    React.useEffect(() => {
+        if (display === 'mobile') {
+            setModalWidth('100%');
+            setModalHeight('100%');
+        } else{
+            setModalWidth(width);
+            setModalHeight(height ? height : 'auto');
+        }
+    }, [display]);
 
     React.useEffect(() => {
         if (isHeader !== undefined) {
@@ -82,7 +97,7 @@ const BaseFrame = props => {
     return (
         <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: isModalBackDrop ? modalBackDropStyle : modalBackDropNone }}>
             <div
-                style={{ width: width, height: height ? height : 'auto' }}
+                style={{ width: modalWidth, height: modalHeight }}
                 className={"ContentsModalFrame " + (isModalBackDrop === false ? "BackDropNone " : 'BackDrop ') + (isLimit === true ? '' : 'SmallFrame')}
             >
                 {isModalHeader && (

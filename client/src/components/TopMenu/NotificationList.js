@@ -4,10 +4,93 @@ import { updateNotificationOnFirebase, updateAllNotificationsOnFirebase, fetchNo
 import { getLocalTime } from '../../utils/getLocalTime';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { useHistory } from 'react-router-dom';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
+
+const dummyNotifications = [
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+    {
+        last_name:"kim",
+time_created:1705466347742,
+space_id:"00a6036e-bed1-43ba-8df9-dcc62d4654c3",
+desc:"You are invited to soeun kim's space 2024. 1. 17. 오후 1:39:03",
+sender_id:"cac48a97-42a1-429d-9165-c6691a9cb69b",
+profile_url:null,
+first_name:"soeun",
+title:"Space invitation",
+url: null,
+time_read:null,
+id:"rjUxsbbtfaM71Hxqp1Qb"
+    },
+]
 
 const NotificationList = props => {
     const { userID, handleClickedJoin } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay();
     const history = useHistory();
     const notifications = useSelector(state => state.notifications.data);
     const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
@@ -118,7 +201,9 @@ const NotificationList = props => {
     }
 
     return (
-        <div className="NotificationMenu">
+        <div className="NotificationMenu" 
+            style={display === 'mobile' ? {width:'100%', height:'100%'} : null}
+        >
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
                 { unreadNotis === true ?
@@ -128,12 +213,19 @@ const NotificationList = props => {
                     : ''
                 }
             </div>
-            <div className='NotificationMenuBody'>
+            <div className='NotificationMenuBody'
+            style={display === 'mobile' ? {maxHeight:'unset', height:'100%'} : null}
+            >
                 {notifications?.length > 0
-                    ? notifications.map(notification => {
+                    ? dummyNotifications.map(notification => {
                         return renderNotificationItem(notification);
                     })
                     : renderEmptyMenu}
+                {/* {notifications?.length > 0
+                    ? notifications.map(notification => {
+                        return renderNotificationItem(notification);
+                    })
+                    : renderEmptyMenu} */}
             </div>
         </div>
     );

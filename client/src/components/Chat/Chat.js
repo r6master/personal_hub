@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifySendChat } from '../Space/socket';
 import { addChat } from '../../actions';
@@ -10,10 +10,12 @@ import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { decrypt } from '../../utils/cipher';
 import './Chat.css';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
 
 const Chat = (props) => {
     const { isDigitalExpertOnlyMode, isDisplay, onChatClose } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay()
     const currentUser = useSelector(state => state.current_user.data);
     const chats = useSelector(state => state.chat.chats);
     const [message, setMessage] = useState('');
@@ -27,14 +29,14 @@ const Chat = (props) => {
         if(isDigitalExpertOnlyMode) {
             setIsDigitalExpert(true);
         }
-    }, []);
+    }, [isDigitalExpertOnlyMode, isDisplay]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
         if(currentUser) {
             setIsDisabled(false);
         }
-    }, [currentUser]);
+    }, [isDisplay, currentUser]);
 
     React.useEffect(() => {
         if(!isDisplay) return;
@@ -42,7 +44,7 @@ const Chat = (props) => {
         if(scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
-    }, [chats]);
+    }, [isDisplay, chats]);
 
     const handleChangeText = event => {
         setMessage(event.target.value);
@@ -141,7 +143,9 @@ const Chat = (props) => {
     const renderChat = () => {
         return (
             <div>
-                <div className="SpaceChatContainer">
+                <div className="SpaceChatContainer"
+                    style={display === 'mobile' ? {width:'100%', borderRadius:'unset', boxShadow:'unset'} : null}
+                >
                     <div className="ChatHeader">
                         <label>Chat</label>
                         <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />

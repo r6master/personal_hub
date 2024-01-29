@@ -17,16 +17,19 @@ import ModalFrame from './ModalFrame';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import axios from 'axios';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const ContentTable = props => {
-    const dispatch = useDispatch();
     const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID, isDetailDrawerOpen, setContentUpdateStatus } =
         props;
+    const dispatch = useDispatch();
+    const {display} = useDisplay();
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
     const page = useSelector(state => state.contents.page);
     const currentUser = useSelector(state => state.current_user);
-    const columnList = isDetailDrawerOpen ? commonTypes.DETAIL_OPEN_COLUMN_LIST : commonTypes.COLUMN_LIST;
+    const columnList = display === 'mobile' ? commonTypes.COLUMN_LIST_MOBILE :commonTypes.COLUMN_LIST;
+    // const columnList = isDetailDrawerOpen ? commonTypes.DETAIL_OPEN_COLUMN_LIST : commonTypes.COLUMN_LIST;
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
@@ -236,6 +239,7 @@ const ContentTable = props => {
                         childNodes={renderMoreOption(content)}
                     />
                 );
+                default: return
         }
     };
 

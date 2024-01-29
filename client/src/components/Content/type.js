@@ -11,8 +11,8 @@ export const COLUMN_LIST = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 200,
-        width: '60%',
+        minWidth: 150,
+        width: '50%',
         align: 'left',
     },
     {
@@ -51,48 +51,78 @@ export const COLUMN_LIST = [
         align: 'center',
     },
 ];
-
-export const DETAIL_OPEN_COLUMN_LIST = [
+export const COLUMN_LIST_MOBILE = [
     {
         id: 'title',
         label: 'Name',
-        minWidth: 80,
-        width: '25%',
+        minWidth: 100,
+        width: '60%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
-        minWidth: 65,
-        width: '10%',
+        minWidth: 80,
+        width: '20%',
         align: 'left',
     },
     {
         id: 'owner',
         label: 'Owner',
-        minWidth: 40,
-        width: '40px',
-        align: 'center',
-    },
-    {
-        id: 'time_created',
-        label: 'Uploaded at',
-        minWidth: 85,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'size',
-        label: 'Size',
         minWidth: 50,
         width: '10%',
-        align: 'left',
+        align: 'center',
     },
     {
         id: 'more_option',
         label: '',
         minWidth: 24,
-        width: '24px',
+        width: '10%',
         align: 'center',
     },
 ];
+
+// export const DETAIL_OPEN_COLUMN_LIST = [
+//     {
+//         id: 'title',
+//         label: 'Name',
+//         minWidth: 80,
+//         width: '25%',
+//         align: 'left',
+//     },
+//     {
+//         id: 'company',
+//         label: 'Company',
+//         minWidth: 65,
+//         width: '10%',
+//         align: 'left',
+//     },
+//     {
+//         id: 'owner',
+//         label: 'Owner',
+//         minWidth: 40,
+//         width: '40px',
+//         align: 'center',
+//     },
+//     {
+//         id: 'time_created',
+//         label: 'Uploaded at',
+//         minWidth: 85,
+//         width: '10%',
+//         align: 'left',
+//     },
+//     {
+//         id: 'size',
+//         label: 'Size',
+//         minWidth: 50,
+//         width: '10%',
+//         align: 'left',
+//     },
+//     {
+//         id: 'more_option',
+//         label: '',
+//         minWidth: 24,
+//         width: '24px',
+//         align: 'center',
+//     },
+// ];

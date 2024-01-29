@@ -56,6 +56,7 @@ const Contents = props => {
     const [selectedRow, setSelectedRow] = React.useState('');
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
     const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
+    const [isImgError, setIsImgError] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -93,8 +94,11 @@ const Contents = props => {
     }, [isRefresh]);
 
     React.useEffect(() => {
-        const { company_id } = current_user.data;
-        dispatch(fetchGroupData(company_id));
+        if(current_user.data?.company_id){
+            const { company_id } = current_user?.data;
+            dispatch(fetchGroupData(company_id));
+        }
+
     }, [current_user.data, dispatch]);
 
     React.useEffect(() => {
@@ -490,6 +494,7 @@ const Contents = props => {
         if (selectedRow === data.id) return;
         let item;
         let attributes = null;
+        setIsImgError(false)
         if (data.type === 'bundle') {
             const { headers } = await checkTokenExpire();
             const request = await axios.get('/api/bundle_resource', { params: { id: data.id }, headers });
@@ -684,6 +689,8 @@ const Contents = props => {
                         privacyLevelItem={privacyLevel}
                         fetchContentAccess={fetchContentAccess}
                         setNotificationStatus={setNotificationStatus}
+                        setIsImgError={setIsImgError}
+                        isImgError={isImgError}
                     />
                 </div>
             ) : null}

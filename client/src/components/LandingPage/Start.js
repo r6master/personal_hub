@@ -1,5 +1,6 @@
 import * as React from 'react';
 import './Style/Start.css';
+import styles from './Style/Start.module.css'
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
 import { getVersion } from '../../versionInfo';
 import * as types from './types';
@@ -7,8 +8,11 @@ import SubContentFrame from './Content/SubContentFrame';
 import { useHistory } from 'react-router';
 import MessageBox from '../Common/Modal/MessageBox';
 import { CheckStorageAllowance } from '../../utils/auth';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
+
 
 const Start = props => {
+    const {display} = useDisplay()
     const history = useHistory();
     React.useEffect(() => {
         if (props.status) {
@@ -45,18 +49,20 @@ const Start = props => {
 
     return (
         <div className="StartLayout">
-            <div className="SideLayout">
+            <div className={styles.SideLayout}>
+                <div>
                 <ZinnoSpace className="LogoFrame"/>
-            </div>
+                </div>
+           
             {(status === types.PAGE_TYPE.signUp || status === types.PAGE_TYPE.signIn) && (
-                <div className="TopLinkFrame">
-                    <label className="Body1 Description">
+                <div className={styles.TopLinkFrame}>
+                    <label className={`Body1 ${styles.Description} ${styles.TopLinkFrameMobile}`}>
                         {status === types.PAGE_TYPE.signUp
                             ? 'Already Have An Account?'
                             : 'New to zinnoSPACE?'}
                     </label>
                     <a
-                        className="Headline ChangePageButton"
+                        className={`Headline ${styles.ChangePageButton} ${styles.TopLinkFrameMobile}`}
                         onClick={handleChangePage(
                             status !== types.PAGE_TYPE.signUp
                                 ? types.PAGE_TYPE.signUp
@@ -67,22 +73,24 @@ const Start = props => {
                     </a>
                 </div>
             )}
+             </div>
             {status === types.PAGE_TYPE.landingPage ? (
                 <>
-                    <div className="MainLayout">
-                        <label className="MainLabel">Welcome to zinnoSPACE</label>
-                        <label className="SubLabel">Dynamic Collaboration using Gen. AI</label>
+                    <div className={styles.MainLayout}>
+                    {/* <div className={` ${styles.MainLayout} ${styles[`MainLayout-${display}`]}`}> */}
+                        <label className={styles.MainLabel}>Welcome to zinnoSPACE</label>
+                        <label className={styles.SubLabel}>Dynamic Collaboration using Gen. AI</label>
                         <img className="EntryImg" src="/icon/EntryPage.svg"></img>
                         <button
                             className="Headline"
-                            id="SignIn"
+                            id={styles.SignIn}
                             onClick={handleChangePage(types.PAGE_TYPE.signIn)}
                         >
                             Sign In
                         </button>
                         <button
                             className="Headline"
-                            id="SignUpWithEmail"
+                            id={styles.SignUpWithEmail}
                             onClick={handleChangePage(types.PAGE_TYPE.signUp)}
                         >
                             Sign Up With Email

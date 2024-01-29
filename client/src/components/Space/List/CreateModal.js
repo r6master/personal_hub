@@ -10,9 +10,11 @@ import { TextareaAutosize } from '@mui/material';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
+    const {display} = useDisplay();
     const history = useHistory();
     const [values, setValues] = React.useState({
         title: '',
@@ -32,7 +34,9 @@ const CreateModal = props => {
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
 
     React.useEffect(() => {
-        const { levels, defaultLevel } = makePrivacyLevelItems(currentUser.space_privacy_levels);
+        const privacyLevelItems = makePrivacyLevelItems(currentUser?.space_privacy_levels);
+        if(!privacyLevelItems?.levels || !privacyLevelItems?.defaultLevel)return
+        const { levels, defaultLevel } = privacyLevelItems
         
         //privacy_level 콤보 설정
         setPrivacyLevels(levels);
@@ -238,7 +242,7 @@ const CreateModal = props => {
                 isClose={true}
                 onClick={handleClose}
                 onConfirm={handleCrateSpace}
-                width="42.438rem"
+                width={display === 'mobile' ? '100%' : '42.438rem'}
                 action={null}
                 isDisabled={values.title ? false : true}
             />

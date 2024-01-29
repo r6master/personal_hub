@@ -1,6 +1,5 @@
 import React from 'react';
 import TableLayout from '../Common/ETC/TableLayout';
-import { TABLE_COLUMNS } from './constants';
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import MoreOptionDropDown from '../Common/ETC/MoreOptionDropDown';
@@ -12,6 +11,7 @@ import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import Notification from '../Common/ETC/Notification';
 import RequestConfirmModal from './RequestConfirmModal';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
 
 const initSearchParam = {
         sort_key: 'first_name',
@@ -20,6 +20,7 @@ const initSearchParam = {
 
 function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, onSetPageParam, pageParam }) {
     const history = useHistory();
+    const {display} = useDisplay();
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const currentUser = useSelector(state => state.current_user.data);
 
@@ -177,7 +178,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, on
     const renderFavoriteTableContent = (column, user) => {
         switch (column.id) {
             case 'info':
-                return <UserInfoBox user={user} />;
+                return <UserInfoBox user={user} width={'110px'}/>;
             case 'department':
                 return (
                     <div>
@@ -224,7 +225,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, on
     return (
         <>
             <TableLayout
-                columns={TABLE_COLUMNS}
+                columns={display === 'mobile' ? constants.TABLE_COLUMNS_MOBILE : constants.TABLE_COLUMNS}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}
                 dataSet={userList}

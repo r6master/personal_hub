@@ -77,7 +77,7 @@ async function transcriptChapter(
 
     // Detects speech in the audio file. This creates a recognition job that you
     // can wait for now, or get its result later.
-    const [operation] = await client.longRunningRecognize(request);
+    const [operation] = await client.recognize(request);
 
     // Get a Promise representation of the final result of the job
     const [response] = await operation.promise();
@@ -97,6 +97,7 @@ async function transcriptAudio(
         encoding,
         sampleRateHertz,
         languageCode,
+        model: 'latest_short'
     };
 
     const audioContent = {

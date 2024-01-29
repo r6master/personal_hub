@@ -7,6 +7,7 @@ import FavoriteTable from './FavoriteTable';
 import AddUserFavoriteModal from './AddUserFavoriteModal';
 import * as constants from './constants';
 import SearchBox from '../Common/ETC/SearchBox';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
 // import constants
 const spaceCreateBtnStyle = {
     display: 'flex',
@@ -22,17 +23,16 @@ const spaceCreateBtnStyle = {
     paddingBottom: '1.25rem',
 };
 
-const initPageParam =  {
-        limit: 9,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    }
-
+const initPageParam = {
+    limit: 9,
+    totalCount: 0,
+    currentPage: 0,
+    totalPage: 0,
+};
 
 function Favorite(props) {
     const { isRefresh } = props;
-
+    const { display } = useDisplay();
     const [searchKeyword, setSearchKeyword] = React.useState('');
     const [isModalOpen, setIsModalOpen] = React.useState(false);
     const [isReloadList, setIsReloadList] = React.useState(false);
@@ -63,15 +63,17 @@ function Favorite(props) {
         setSearchKeyword(value);
     };
 
-    const handleSetPageParam = (param) => {
-        setPageParam(param)
-    }
+    const handleSetPageParam = param => {
+        setPageParam(param);
+    };
 
     return (
         <main className={styles.FavoriteContainer}>
             <header className="FavoriteHeader">
                 <div className={styles.HeaderTop}>
-                    <label className="LargeTitle Title" style={{color:'#000000'}}>Partners</label>
+                    <label className="LargeTitle Title" style={{ color: '#000000' }}>
+                        Partners
+                    </label>
                     <Button
                         variant="contained"
                         disableElevation
@@ -85,20 +87,20 @@ function Favorite(props) {
                     </Button>
                 </div>
                 <div className={styles.HeaderBottom}>
+                    <SearchBox
+                        height={display === 'mobile' ? '2.5rem' : '3rem'}
+                        width={display === 'mobile' ? '9rem' : '20.75rem'}
+                        searchType={display === 'mobile' ? 'Search' : 'Search User'}
+                        onKeyPress={handleSearchKeyword}
+                        keyword={searchKeyword}
+                        onChangeKeyword={handleChangeKeyword}
+                    />
                     <BaseSelectBox
                         title="Show All"
                         item={constants.FAVORITE_FILTER_OPTIONS}
                         isRefresh={isRefresh}
                         isHideAll={true}
                         onChange={handleFilterOptionChange}
-                    />
-                    <SearchBox
-                        height="3rem"
-                        width="20.75rem"
-                        searchType="Search User"
-                        onKeyPress={handleSearchKeyword}
-                        keyword={searchKeyword}
-                        onChangeKeyword={handleChangeKeyword}
                     />
                 </div>
             </header>

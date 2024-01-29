@@ -271,6 +271,31 @@ export const COLUMNS = [
     },
 ];
 
+export const COLUMNS_MOBILE = [
+    {
+        id: 'title',
+        label: 'Title',
+        minWidth: 90,
+        width: '70%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Host',
+        minWidth: 40,
+        width: '20%',
+        align: 'center',
+        
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '10%',
+        align: 'center',
+    },
+]
+
 export const CUSTOM_COLUMNS = [
     {
         id: 'title',
@@ -315,3 +340,35 @@ export const CUSTOM_COLUMNS = [
         align: 'center',
     },
 ];
+
+export const CUSTOM_COLUMNS_MOBILE = [
+    {
+        id: 'title',
+        label: 'Project Name',
+        minWidth: 150,
+        width: '50%',
+        align: 'left',
+    },
+    {
+        id: 'attribute',
+        label: 'Attribute',
+        minWidth: 100,
+        width: '25%',
+        align: 'left',
+    },
+    {
+        id: 'creator',
+        label: 'Manager',
+        minWidth: 40,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 24,
+        width: '10%',
+        align: 'center',
+    },
+];
+

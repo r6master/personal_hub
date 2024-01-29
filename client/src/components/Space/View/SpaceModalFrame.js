@@ -3,6 +3,7 @@ import { Modal } from '@mui/material';
 import CrossButton from '../../Common/Button/Cross';
 import ArrowLeftButton from '../../Common/Button/ArrowLeft';
 import '../Style/Space.css';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const BaseFrame = props => {
     const {
@@ -20,7 +21,24 @@ const BaseFrame = props => {
         action,
     } = props;
     const handleClose = () => {};
+    const {display} = useDisplay()
     let [isModalHeader, setIsModalHeader] = React.useState(true);
+
+    const [modalWidth, setModalWidth] =React.useState()
+    const [modalHeight, setModalHeight] =React.useState()
+   
+
+    React.useEffect(() => {
+        if (display === 'mobile') {
+            setModalWidth('100%');
+            setModalHeight('100%');
+        } else{
+            setModalWidth(width);
+            setModalHeight(height ? height : 'auto');
+        }
+    }, [display]);
+
+    
 
     React.useEffect(() => {
         if (isHeader !== undefined) {
@@ -32,10 +50,12 @@ const BaseFrame = props => {
         };
     }, [isHeader]);
 
+
+
     return (
         <Modal open={isOpen} onClose={handleClose}>
             <div
-                style={{ width: width, height: height ? height : 'auto' }}
+                style={{ width: modalWidth, height: modalHeight }}
                 className="SpaceModalFrame"
             >
                 {isModalHeader && (

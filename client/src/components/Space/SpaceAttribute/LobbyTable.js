@@ -11,12 +11,14 @@ import * as types from '../type';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 function LobbyTable(props) {
     const { spaces, onRowClick, selectedRow, onOpenSpace, onRefresh, pageParam, handleChangePage } =
         props;
+    const {display} = useDisplay();
     const currentUser = useSelector(state => state.current_user);
-    const columns = types.CUSTOM_COLUMNS;
+    const columns = display === 'mobile' ? types.CUSTOM_COLUMNS_MOBILE : types.CUSTOM_COLUMNS;
     const spaceList = spaces;
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
