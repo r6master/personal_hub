@@ -174,15 +174,13 @@ div:has(.SpaceContainer) {
     display: flex;
     flex-direction: row;
     position: relative;
-    min-width: 20%;
 }
 
 .Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
-    flex: 1 1;
-    min-width: 20%;
+    flex: 1;
 }
 
 .NonActiveZIndex{
