@@ -56,7 +56,7 @@ const RenderingViewer = props => {
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
-    const [leftWindowSize, setLeftWindowSize] = React.useState(500);
+    const [leftWindowSize, setLeftWindowSize] = React.useState(100);
     const [isControl, setIsControl] = React.useState(false);
     const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
     const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
@@ -142,12 +142,18 @@ const RenderingViewer = props => {
 
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
+        const RESIZE_HANDLE_WIDTH = 16
         const updatedWindowCount = Object.keys(windowInfo.ratio).length;
 
         if (countWindow.current !== updatedWindowCount) {
             // 윈도우 갯수 변동시
-
+            
             applySplitStatusChange();
+
+            // split 상태일때 left window width를 전체 rendering viewer의 50%로 설정 
+            if(updatedWindowCount === 2){
+                setLeftWindowSize((renderingViewerRef.current.clientWidth- RESIZE_HANDLE_WIDTH)/2)
+            }
 
             countWindow.current = updatedWindowCount;
         } else {
@@ -721,12 +727,12 @@ const RenderingViewer = props => {
 
                 if (screen1Ref.current) {
                     screen1Ref.current.style.display = 'flex';
-                    screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
+                    // screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
                 }
 
                 if (screen2Ref.current) {
                     screen2Ref.current.style.display = 'flex';
-                    screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
+                    // screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
                 }
             } else {
                 //apply DOM
