@@ -257,7 +257,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             //mic 초기화
             const userIDs = Object.keys(payload.attendees)
             for(let i=0; i<userIDs.length; i++) {
-                attendees_status[userIDs[i]] = { mute: null, mic_volume: null };
+                attendees_status[userIDs[i]] = { mute: false, mic_volume: 0 };
             }
 
             return {
@@ -398,13 +398,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case INIT_SPACE_ATTENDEE_STATUS: {
             const { user_id, mute } = payload;
-            //init state.attendees_status[USER_ID] using key from payload
             let attendees_status = state.attendees_status;
+            let prevMute
+
+            // mute가 null이면 기존의 mute값으로 지정
+            if(mute === null){
+                prevMute = attendees_status[user_id].mute
+            }
+            //init state.attendees_status[USER_ID] using key from payload
+            
 
             attendees_status = {
                 ...attendees_status,
                 [user_id]: {
-                    mute,
+                    mute: prevMute !== undefined ? prevMute : mute,
                     mic_volume: 0,
                 },
             };
