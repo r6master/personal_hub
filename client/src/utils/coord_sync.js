@@ -249,7 +249,7 @@ export const calculateScrollArea = (maxWidth, totalHeight, zoomRatio) => {
 
 export const setScrollPosition = (targetDOM, targetPosition) => {
     try {
-        console.log(`setting scroll position ${JSON.stringify(targetPosition)}`);
+        // console.log(`setting scroll position ${JSON.stringify(targetPosition)}`);
         if (
             targetPosition.top <= targetDOM.scrollHeight &&
             targetPosition.left <= targetDOM.scrollWidth

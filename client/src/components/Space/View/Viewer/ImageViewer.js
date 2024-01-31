@@ -74,11 +74,7 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const spaceAttendees = useSelector(state=>state.space.attendees)
-    // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
-    // const groupPrivacyLevel = useSelector(state =>
-    //     state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    // );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
 
@@ -179,7 +175,6 @@ const ImageViewer = props => {
             console.log(error.message);
         }
     };
-
 
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
