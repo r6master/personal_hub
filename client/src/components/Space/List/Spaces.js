@@ -145,7 +145,7 @@ const Spaces = props => {
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
         let pageOption = paramPage;
         if(!display)return
-        if (display === 'mobile') {
+        if (display === 'mobile' || document.body.clientHeight <= 820) {
             pageOption = {
                 ...paramPage,
                 limit: 7,
