@@ -48,7 +48,7 @@ const Space = props => {
     const history = useHistory();
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
-    const spaceContents = useSelector(state => state.space.contents);
+    const space = useSelector(state => state.space);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const spaceNotes = useSelector(state => state.space.notes);
     const chats = useSelector(state => state.chat.chats);
@@ -297,7 +297,7 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true);
-        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
+        const content = space.contents.find(element => element.info.id === spaceActiveContent);
         nofityTakeControl();
         if (content) {
             notifyActivateContent(windowInfo.active_window, content.info.id);
@@ -375,7 +375,7 @@ const Space = props => {
     const renderFollowButton = () => {
         let result = [];
 
-        const content = spaceContents.find(element => {
+        const content = space.contents.find(element => {
             return element.info.id === spaceActiveContent;
         });
         if (
@@ -408,7 +408,7 @@ const Space = props => {
 
     const renderTagButton = () => {
         let result = [];
-        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
+        const content = space.contents.find(element => element.info.id === spaceActiveContent);
         if (
             content?.info?.type === types.VIDEO_TOOL &&
             content?.sub_contents &&
@@ -432,7 +432,7 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
-        const contentType = spaceContents.find(element => {
+        const contentType = space.contents.find(element => {
             return element?.info?.id === spaceActiveContent;
         })?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
@@ -441,7 +441,7 @@ const Space = props => {
                 className={`${!isOpenNote && !isOpenChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
                         : 'RightSidebarContainer RightSidebarContainerClose'}`}
-                style={{ width:( (display ==='mobile')&&(isOpenNote || isOpenChat) )? '100%' : null, top:(spaceContents.length === 0 ? '0px' : '43px') }}
+                style={{ width:( (display ==='mobile')&&(isOpenNote || isOpenChat) )? '100%' : null, top:(space.contents.length === 0 ? '0px' : '43px') }}
             >
                 {!isOpenNote && !isNoteCapture && !isOpenChat && (
                     <div className="ControlButtonsContainer">
@@ -461,14 +461,14 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isOpenNote}
                                 disabled={
-                                    spaceContents?.length === 0 &&
+                                    space.contents?.length === 0 &&
                                     (!spaceNotes.data || spaceNotes.data?.length === 0)
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            spaceContents?.length === 0 &&
+                                            space.contents?.length === 0 &&
                                             (!spaceNotes.data || spaceNotes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
@@ -502,7 +502,7 @@ const Space = props => {
                                 activeColor={'#2D3E60'}
                                 disabled={
                                     spaceController !== currentUser?.id ||
-                                    spaceContents?.length === 0 ||
+                                    space.contents?.length === 0 ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
                                     isBundleContent
@@ -511,7 +511,7 @@ const Space = props => {
                                     <QuickCaptureIcon
                                         opacity={
                                             spaceController !== currentUser?.id ||
-                                            spaceContents?.length === 0 ||
+                                            space.contents?.length === 0 ||
                                             isSplitView ||
                                             isBundleContent
                                                 ? '0.6'

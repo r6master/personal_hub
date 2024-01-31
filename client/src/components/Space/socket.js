@@ -96,7 +96,8 @@ export const subscribeHubSocket = (
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
                 //기본 mute설정
-                dispatch(initAttendeeStatus(transaction.sender_id, true));
+                dispatch(initAttendeeStatus(transaction.sender_id, false));
+                // dispatch(initAttendeeStatus(transaction.sender_id, true));
             }
 
             // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
@@ -108,7 +109,9 @@ export const subscribeHubSocket = (
                     );
 
                     //기본 mute설정
-                    dispatch(initAttendeeStatus(key, key === sender_id ? null: true));
+                    // 처음 접속 했을때 key === sender_id(본인)은 mute 해제
+                    // key !== sender_id(다른 사람) 일단 mute 후 연결 완료 후 audio track 생성시 재설정 
+                    dispatch(initAttendeeStatus(key, key === sender_id ? false: true));
                 }
             }
 
