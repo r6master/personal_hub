@@ -71,7 +71,8 @@ const PDFViewer = props => {
         isContentList,
         isChat,
         targetWindow,
-        disableScroll
+        disableScroll,
+        isResizing
     } = props;
 
     const dispatch = useDispatch();
@@ -150,6 +151,14 @@ const PDFViewer = props => {
         // side menu가 열릴때 isSendPan = false 방지
         isSendPan.current = true;
     }, [isChat, isContentList]);
+
+    React.useEffect(()=>{
+        if(isResizing){
+            pdfViewerRef.current.style.overflow = 'hidden'
+        } else {
+            pdfViewerRef.current.style.overflow = 'auto'
+        }
+    },[isResizing])
 
     React.useEffect(() => {
         // if (!pageInfo.current ) return;

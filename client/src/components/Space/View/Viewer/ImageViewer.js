@@ -66,7 +66,8 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         targetWindow,
-        pointers
+        pointers,
+        isResizing
     } = props;
     const dispatch = useDispatch();
  
@@ -120,6 +121,14 @@ const ImageViewer = props => {
               updateLayout();
         }
     },[isActivated])
+
+    React.useEffect(()=>{
+        if(isResizing){
+            imageRef.current.style.overflow = 'hidden'
+        } else {
+            imageRef.current.style.overflow = 'auto'
+        }
+    },[isResizing])
 
     const updateLayout = () => {
         try {
