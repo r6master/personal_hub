@@ -242,6 +242,51 @@
 } */
 /* End Exit Timer */
 
+/* Note */
+.CreatorAvatar{
+    width: 10%;
+}
+
+.MoreOption{
+    margin-left: auto;
+    width: 6%;
+}
+
+.NoteItemContainer{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 80%;
+}
+
+.NoteFooter{
+    display: flex;
+    padding: 8px;
+    gap: 6px;
+}
+
+.NoteInput{
+    color: #4C4C4C;
+    border: 1.5px solid #E6E6E6;
+    border-radius: 4px;
+    width: 100%;
+}
+
+.NoteOptionButton{
+    border: unset;
+    display: flex;
+    padding: 5px;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* End Note */
+
+
 @keyframes pulse {
     0% {
       transform: scale(1);

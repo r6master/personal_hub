@@ -1,6 +1,7 @@
 import React from 'react';
 import Highlighter from 'react-highlight-words';
 import '../../Style/Spaces.css';
+import styles from '../../Style/Space.module.css'
 import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
@@ -29,6 +30,7 @@ import { notifyDeleteNote, notifyAddNoteThread } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import useDisplay from '../../../../utils/CustomHooks/useDisplay';
+import AddNoteBox from './AddNoteBox';
 
 const Notes = props => {
     const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
@@ -236,12 +238,12 @@ const Notes = props => {
     const renderList = () => {
         let result = [];
         result = space.notes.data.map(note => {
-            const { fullDateTime } = getLocalTime(note.time_created);
+            // const { fullDateTime } = getLocalTime(note.time_created);
   
             return (
                 <div key={note.id} className="Note">
-                    <div className="Info">
-                        <div>
+                    {/* <div className="Info"> */}
+                        <div className={styles.CreatorAvatar}>
                             <UserAvatar
                                 user={{
                                     first_name: note.create_by.first_name,
@@ -251,23 +253,24 @@ const Notes = props => {
                                 size={38}
                             />
                         </div>
+                        {/* <div className={styles.InfoBox}> */}
+                         <div className={styles.NoteItemContainer}>
                         <div className="InfoText">
-                            <label className="Caption1 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
-                            <label className="Caption2 NoteDate">
-                                {fullDateTime} {note.time_updated ? '(Edited)' : null}
+                            <label className="Label_L3 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
+                            <label className="Label_L4 NoteDate">
+                                {getLocalTime(note.time_created).daysAgo}
                             </label>
+
                         </div>
-                        <MoreOptionDropDown
-                            onMoreOptionClick={() => {}}
-                            childNodes={renderMoreOption(note, true)}
-                            margin={'8px 0px 0px 0px'}
-                        />
-                    </div>
-                    <div className="Title">
+                        <div className="Title">
                         <ContentIcon type={note.type} size={24} />
-                        <label className="Caption1">{note.title}</label>
+                        <label className="Caption1 TextEllipsis">{note.title}</label>
                     </div>
-                    <div
+                        {/* </div> */}
+       
+                    {/* </div> */}
+                   
+                    {(!note.thumbnail_url || !note.url) ? null : <div
                         className={
                             'Thumbnail ' +
                             (isImgError === true || !note.url ? 'ThumbnailNone ' : '')
@@ -276,6 +279,7 @@ const Notes = props => {
                     >
                         <img
                             src={note.thumbnail_url ? note.thumbnail_url : note.url}
+                            alt='note'
                             onError={e => {
                                 e.onError = null;
                                 setIsImgError(true);
@@ -289,7 +293,7 @@ const Notes = props => {
                                 </div>
                             </div>
                         ) : null}
-                    </div>
+                    </div>}
                     <div className="NoteDescription" onClick={() => handleThreadOpen(note)}>
                         {renderMentionDisplay(note.description)}
                     </div>
@@ -319,6 +323,14 @@ const Notes = props => {
                             </span>
                         </div>
                     ) : null}
+                    </div>
+                    <div className={styles.MoreOption}>
+                        <MoreOptionDropDown
+                            onMoreOptionClick={() => {}}
+                            childNodes={renderMoreOption(note, true)}
+                            margin={'8px 0px 0px 0px'}
+                        />
+                        </div>
                 </div>
             );
         });
@@ -559,6 +571,7 @@ const Notes = props => {
                                         <div className="NoteContainer">
                                             {space.notes.data.length !== 0 ? renderList() : null}
                                         </div>
+                                        <AddNoteBox/>
                                     </>
                                 )}
                             </>
