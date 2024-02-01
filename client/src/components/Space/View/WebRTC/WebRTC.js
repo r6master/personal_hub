@@ -837,24 +837,7 @@ const WebRTC = props => {
         }
     };
 
-    return (
-        <div
-            style={{ width: '100px', height: '100px', position: 'absolute' }}
-            onClick={() => {
-                console.log(
-                    'local:',
-                    agoraEngine.current.localTracks,
-                    'remote:',
-                    agoraEngine.current.remoteUsers,
-                );
-            }}
-            id="WebRTC"
-            className={'VideoNone'}
-            ref={ref}
-        >
-            webRTC info
-        </div>
-    );
+    return <div id="WebRTC" className={'VideoNone'} ref={ref}></div>;
 };
 
 export default React.memo(WebRTC);
