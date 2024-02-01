@@ -441,7 +441,7 @@ const Space = props => {
                 className={`${!isOpenNote && !isOpenChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
                         : 'RightSidebarContainer RightSidebarContainerClose'}`}
-                style={{ width:( (display ==='mobile')&&(isOpenNote || isOpenChat) )? '100%' : null, top:(space.contents.length === 0 ? '0px' : '43px') }}
+                style={{ width:( (display ==='mobile')&&(isOpenNote || isOpenChat) )? '100%' : null, top:( (isOpenNote || isOpenChat) ? '0px' : '43px') }}
             >
                 {!isOpenNote && !isNoteCapture && !isOpenChat && (
                     <div className="ControlButtonsContainer">
