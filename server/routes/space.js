@@ -234,40 +234,33 @@ module.exports = (app) => {
         try {
             const { first_name } = req.user;
 
-            let { space_id, title, description, privacy_level, thumbnail_url } =
-                req.body;
+            let { space_id, title, description, privacy_level, groups } = req.body;
 
             title = apiFilter.validateFilter(title);
             description = apiFilter.validateFilter(description);
-            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
+            privacy_level = apiFilter.validateDefaultValueFilter(privacy_level, 'PRIVATE');
 
-            if (!apiFilter.validateUUIDFilter(privacy_level)) {
-                privacy_level = apiFilter.validateFilter(privacy_level);
-                privacy_level = await query.get_privacy_id(privacy_level)
-                    .rows[0].id;
+            //privacy level id로 변환
+            const privacy_level_id = await query.get_privacy_id(privacy_level);
+            if(privacy_level_id.rowCount === 0) {
+                //raise error
+                throw new Error('Invalid privacy level');
             }
+            
 
-            //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
-            if (privacy_level == null) {
-                //set default privacy level as public
-                const data = await query.get_default_privacy_level();
-                if (data.rowCount > 0) {
-                    privacy_level = data.rows[0].id;
-                }
-            }
-
-            if (title == null) {
-                title = `${first_name}'s space`;
-            }
-
-            // 2. space 정보 DB 저장
+            // space 정보 DB 저장
             const space = await query.update_space(
                 space_id,
                 title,
                 description,
-                privacy_level,
-                thumbnail_url
+                privacy_level_id.rows[0].id,
             );
+
+            //그룹인 경우 그룹 정보 저장
+            if (groups) {
+                await query.insert_groups_space(space_id, groups);
+            }
+
             return res.status(201).send({
                 is_success: true,
                 message: "Space successfully updated",
@@ -865,6 +858,28 @@ module.exports = (app) => {
             res.status(200).send({
                 is_success: true,
                 message: null,
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.get("/api/space_groups", AUTHENTICATE, async (req, res) => {
+        try {
+            const { space_id } = req.query;
+
+            const result = await query.get_space_assigned_groups(space_id);
+
+            res.status(200).send({
+                is_success: true,
+                message: null,
+                result: {
+                    groups: result.rows
+                }
             });
         } catch (error) {
             logger.error(error.message);

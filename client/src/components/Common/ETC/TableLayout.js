@@ -48,7 +48,6 @@ const TableLayout = props => {
     return (
         <div className="CommonTableLayout">
             <div className="CommonTableContainer">
-                {/* <div className="CommonTableBox"> */}
                     <div className="CommonTableHeader">{renderTableHeader}</div>
                     <div className="CommonTableBody">
                         {dataSet?.length !== 0 ?
@@ -95,7 +94,6 @@ const TableLayout = props => {
                                 </div>}
                     </div>
                 </div>
-            {/* </div> */}
 
             <div className="PaginationLayout">
                 {pageParam.totalPage > 0 && (

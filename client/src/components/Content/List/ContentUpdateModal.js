@@ -1036,8 +1036,6 @@ const ContentUpdateModal = props => {
                 onClick={handleUpload}
                 text={confirmButtonText}
                 disabled={disableConfirmButton}
-                // width={'164px'}
-                // height={'48px'}
             />
         </div>
     );
@@ -1062,11 +1060,9 @@ const ContentUpdateModal = props => {
                 isOpen={isOpen}
                 isRightClose={true}
                 onClick={handleClose}
-                // onConfirm={handleUpload}
                 width={'43.25rem'}
                 height={'50.75rem'}
                 action={renderActionContent}
-                // isDisabled={ableToUpload}
             />
             {contentData.blob && (
                 <AutoChapterCapturingModal

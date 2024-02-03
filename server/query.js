@@ -415,7 +415,7 @@ const query = {
         }
         ${sort_key ? `ORDER BY ${sort_key}` : ""}
         ${sort_key && sort_order ? sort_order : ""}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        ${page > -1 && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
             [user_id]
         );
@@ -867,11 +867,11 @@ const query = {
     },
 
     get_space_assigned_groups: (space_id) =>
-        pool.query(
-            `SELECT group_id
-    FROM space_group
-    WHERE space_id = $1
-    ORDER BY group_id;`,
+        pool.query(`
+        SELECT group_id
+        FROM space_group
+        WHERE space_id = $1
+        ORDER BY group_id;`,
             [space_id]
         ),
 
@@ -3958,17 +3958,27 @@ const query = {
 
     insert_group_space: (space_id, group_id) => {
         return pool.query(
-            `INSERT INTO space_group
-        (
-            space_id,
-            group_id
-        )
-        VALUES
-        (
-            $1, $2
-        )`,
+            `
+            INSERT INTO space_group
+            (space_id, group_id)
+            VALUES
+            ($1, $2)`,
             [space_id, group_id]
         );
+    },
+
+    insert_groups_space: async (space_id, group_ids) => {
+        try {
+            await pool.query('BEGIN');
+            await pool.query('DELETE FROM space_group WHERE space_id = $1', [space_id]);
+            await pool.query(`
+                INSERT INTO space_group (space_id, group_id)
+                SELECT $1, unnest($2::uuid[]);
+            `, [space_id, group_ids]);
+            return await pool.query('COMMIT');
+        } catch (error) {
+            return await pool.query('ROLLBACK');
+        }
     },
 
     update_user_space_join_time: (space_id, user_id) => {
@@ -4399,8 +4409,7 @@ const query = {
         space_id,
         title,
         description,
-        privacy_level,
-        thumbnail_url
+        privacy_level
     ) => {
         return pool.query(
             `UPDATE space
@@ -4408,7 +4417,7 @@ const query = {
                 title = $2, 
                 description = $3,
                 privacy_level = $4,
-                thumbnail_url=$5
+                time_modified = now()
             WHERE id = $1
             RETURNING id, title, description`,
             [
@@ -4416,8 +4425,6 @@ const query = {
                 title,
                 description,
                 privacy_level,
-                thumbnail_url,
-                time_start,
             ]
         );
     },

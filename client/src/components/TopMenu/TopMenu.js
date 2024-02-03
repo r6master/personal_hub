@@ -48,7 +48,7 @@ const myMenuStyling = {
 };
 
 const TopMenu = props => {
-    const { setIsRefresh, isRefresh } = props;
+    const { setIsRefresh, isRefresh, onRendered } = props;
     const history = useHistory();
     const {display} = useDisplay()
     const dispatch = useDispatch();
@@ -84,6 +84,12 @@ const TopMenu = props => {
     React.useEffect(() => {
         dispatch(fetchCompanyData(current_user.company_id));
     }, []);
+
+    React.useEffect(() => {
+        //헤더가 렌더링 된 이후 다른 컴포넌트를 렌더링 하기 위함
+        onRendered(true);
+    }, [onRendered]);
+    
 
     React.useEffect(() => {
         const currentMenu = mainMenus.find(element => {

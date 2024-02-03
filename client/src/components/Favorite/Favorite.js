@@ -88,8 +88,7 @@ function Favorite(props) {
                 </div>
                 <div className={styles.HeaderBottom}>
                     <SearchBox
-                        height={display === 'mobile' ? '2.5rem' : '3rem'}
-                        width={display === 'mobile' ? '9rem' : '20.75rem'}
+                        width={display === 'mobile' ? '9rem' : '20rem'}
                         searchType={display === 'mobile' ? 'Search' : 'Search User'}
                         onKeyPress={handleSearchKeyword}
                         keyword={searchKeyword}

@@ -19,7 +19,6 @@ function LobbyTable(props) {
         spaces,
         onRowClick,
         selectedRow,
-        onOpenSpace,
         onRefresh,
         pageParam,
         handleChangePage,
@@ -27,14 +26,13 @@ function LobbyTable(props) {
 
     const {display} = useDisplay()
     const currentUser = useSelector(state => state.current_user);
-    // const columns = types.COLUMNS;
     const spaceList = spaces;
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');
 
     const handleDetailClick = space => {
-        onOpenSpace(space);
+        onRowClick(space);
     };
 
     const handleDeleteClick = space => {
@@ -48,7 +46,6 @@ function LobbyTable(props) {
 
     const handleRowClick = (space) => {
         onRowClick(space);
-        onOpenSpace(space);
     };
 
     const handleDeleteSpace = async space => {
@@ -120,7 +117,6 @@ function LobbyTable(props) {
             case 'more_option':
                 return (
                     <MoreOptionDropDown
-                        onMoreOptionClick={() => onRowClick(space)}
                         childNodes={renderMoreOption(space)}
                     />
                 );

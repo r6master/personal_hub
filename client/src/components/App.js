@@ -48,6 +48,7 @@ const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces')
 const App = () => {
     const dispatch = useDispatch();
     const [isRefresh, setIsRefresh] = React.useState(false);
+    const [isMenuRendered, setIsMenuRendered] = React.useState(false); 
     const [landingPath, setLandingPath] = React.useState('');
     const [isWarningOpen, setIsWarningOpen] = React.useState(false);
     const current_user = useSelector(state => state.current_user);
@@ -118,7 +119,6 @@ const App = () => {
 
     React.useEffect(() => {
         if(!current_user?.data) return;
-        // dispatch(fetchNotificationsFromFirebase(current_user.data.id, true));
         //노트 모니터링 개시
         unsubscribeNoti.current = subscribeNotification(current_user.data.id, onUnreadNoti);
     }, [current_user]);
@@ -137,294 +137,293 @@ const App = () => {
     return (
         <BrowserRouter>
             <main className="AppLayout">
-                {current_user.data && current_user.data.is_email_auth && (
-                    <TopMenu setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                {current_user.data && (
+                    <TopMenu setIsRefresh={setIsRefresh} isRefresh={isRefresh} onRendered={setIsMenuRendered} />
                 )}
-                <div className="ContentLayout">
-                    <MessageBox
-                        title="Access Denied"
-                        description="Unable to access cookies. Please, allow cookies from browser settings to continue."
-                        isOpen={isWarningOpen}
-                        onClick={() => {
-                            setIsWarningOpen(false);
-                        }}
-                    />
-                    <React.Suspense fallback={null}>
-                        <Switch>
-                            <Route
-                                exact
-                                path="/"
-                                render={() => {
-                                    // 현재 사용자 정보가 있을시 레벨 1~3 단계 접근 가능 메뉴를 하나로 취합 & feature_id로 sort
-                                    if (current_user.data) {
-                                        const allMenus = [
-                                            ...mainMenus,
-                                            ...sideMenus,
-                                            ...subMenus,
-                                        ].sort((a, b) => a.feature_id - b.feature_id);
+                {isMenuRendered && (
+                    <div className="ContentLayout">
+                        <MessageBox
+                            title="Access Denied"
+                            description="Unable to access cookies. Please, allow cookies from browser settings to continue."
+                            isOpen={isWarningOpen}
+                            onClick={() => {
+                                setIsWarningOpen(false);
+                            }}
+                        />
+                        <React.Suspense fallback={null}>
+                            <Switch>
+                                <Route
+                                    exact
+                                    path="/"
+                                    render={() => {
+                                        // 현재 사용자 정보가 있을시 레벨 1~3 단계 접근 가능 메뉴를 하나로 취합 & feature_id로 sort
+                                        if (current_user.data) {
+                                            const allMenus = [
+                                                ...mainMenus,
+                                                ...sideMenus,
+                                                ...subMenus,
+                                            ].sort((a, b) => a.feature_id - b.feature_id);
 
-                                        // 레벨 1~3 메뉴들중 url 이 있는 메뉴를 선택후 이동
-                                        const firstAvailableUrl = allMenus.find(({ url }) => url);
-                                        return (
-                                            <Redirect
-                                                to={firstAvailableUrl ? mainMenus[0].url : '/'}
-                                            />
-                                        );
-                                        // url 없을시 랜딩페이지로 이동
-                                    } else {
-                                        if (landingPath) {
-                                            const CustomLanding = React.lazy(() =>
-                                                import(`${landingPath}`),
-                                            );
+                                            // 레벨 1~3 메뉴들중 url 이 있는 메뉴를 선택후 이동
+                                            const firstAvailableUrl = allMenus.find(({ url }) => url);
                                             return (
-                                                <CustomLanding
-                                                    status={types.PAGE_TYPE.landingPage}
+                                                <Redirect
+                                                    to={firstAvailableUrl ? mainMenus[0].url : '/'}
                                                 />
                                             );
+                                            // url 없을시 랜딩페이지로 이동
+                                        } else {
+                                            if (landingPath) {
+                                                const CustomLanding = React.lazy(() =>
+                                                    import(`${landingPath}`),
+                                                );
+                                                return (
+                                                    <CustomLanding
+                                                        status={types.PAGE_TYPE.landingPage}
+                                                    />
+                                                );
+                                            }
+                                            return <Start status={types.PAGE_TYPE.landingPage} />;
                                         }
-                                        return <Start status={types.PAGE_TYPE.landingPage} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                path="/space/lobby"
-                                render={props => (
-                                    <Spaces setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
-                                )}
-                            />
-                            <Route
-                                path="/space_attribute/lobby"
-                                render={props => (
-                                    <AttributeSpaces
-                                        setIsRefresh={setIsRefresh}
-                                        isRefresh={isRefresh}
-                                    />
-                                )}
-                            />
-                            <Route
-                                path="/favorite/partners"
-                                render={props => (
-                                    <Favorite
-                                        setIsRefresh={setIsRefresh}
-                                        isRefresh={isRefresh}
-                                    />
-                                )}
-                            />
-                            <Route
-                                path="/resource/list"
-                                render={props => (
-                                    <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
-                                )}
-                            />
-                            <Route
-                                path="/system/companylist"
-                                render={props => {
-                                    return (
-                                        <CompanyManagement
+                                    }}
+                                />
+                                <Route
+                                    path="/space/lobby"
+                                    render={props => (
+                                        <Spaces setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                    )}
+                                />
+                                <Route
+                                    path="/space_attribute/lobby"
+                                    render={props => (
+                                        <AttributeSpaces
                                             setIsRefresh={setIsRefresh}
                                             isRefresh={isRefresh}
                                         />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/system/module"
-                                render={props => {
-                                    return (
-                                        <CompanyModule
+                                    )}
+                                />
+                                <Route
+                                    path="/favorite/partners"
+                                    render={props => (
+                                        <Favorite
                                             setIsRefresh={setIsRefresh}
                                             isRefresh={isRefresh}
                                         />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/system/userlist"
-                                render={props => {
-                                    return (
-                                        <UserManagement
+                                    )}
+                                />
+                                <Route
+                                    path="/resource/list"
+                                    render={props => (
+                                        <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                    )}
+                                />
+                                <Route
+                                    path="/system/companylist"
+                                    render={props => {
+                                        return (
+                                            <CompanyManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/system/module"
+                                    render={props => {
+                                        return (
+                                            <CompanyModule
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/system/userlist"
+                                    render={props => {
+                                        return (
+                                            <UserManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/info"
+                                    render={props => {
+                                        return (
+                                            <CompanyManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/role"
+                                    render={props => {
+                                        return (
+                                            <CompanyRole
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/permission"
+                                    render={props => {
+                                        return (
+                                            <CompanyPermission
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/group"
+                                    render={props => {
+                                        return (
+                                            <GroupManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/product"
+                                    render={props => {
+                                        return (
+                                            <ProductManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/usage"
+                                    render={props => {
+                                        return (
+                                            <CompanyUsage
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/company/users"
+                                    render={props => {
+                                        return (
+                                            <UserManagement
+                                                setIsRefresh={setIsRefresh}
+                                                isRefresh={isRefresh}
+                                            />
+                                        );
+                                    }}
+                                />
+                                <Route
+                                    path="/profile/info"
+                                    render={props => (
+                                        <Profile setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                    )}
+                                />
+                                <Route
+                                    path="profile/qr"
+                                    render={props => (
+                                        <QR setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                    )}
+                                />
+                                '
+                                <Route
+                                    path="/profile/usage"
+                                    render={props => (
+                                        <PersonalUsage
                                             setIsRefresh={setIsRefresh}
                                             isRefresh={isRefresh}
                                         />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/info"
-                                render={props => {
-                                    return (
-                                        <CompanyManagement
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/role"
-                                render={props => {
-                                    return (
-                                        <CompanyRole
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/permission"
-                                render={props => {
-                                    return (
-                                        <CompanyPermission
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/group"
-                                render={props => {
-                                    return (
-                                        <GroupManagement
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/product"
-                                render={props => {
-                                    return (
-                                        <ProductManagement
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/usage"
-                                render={props => {
-                                    return (
-                                        <CompanyUsage
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/company/users"
-                                render={props => {
-                                    return (
-                                        <UserManagement
-                                            setIsRefresh={setIsRefresh}
-                                            isRefresh={isRefresh}
-                                        />
-                                    );
-                                }}
-                            />
-                            <Route
-                                path="/profile/info"
-                                render={props => (
-                                    <Profile setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
-                                )}
-                            />
-                            <Route
-                                path="profile/qr"
-                                render={props => (
-                                    <QR setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
-                                )}
-                            />
-                            '
-                            <Route
-                                path="/profile/usage"
-                                render={props => (
-                                    <PersonalUsage
-                                        setIsRefresh={setIsRefresh}
-                                        isRefresh={isRefresh}
-                                    />
-                                )}
-                            />
-                            '
-                            <Route
-                                exact
-                                path="/policy"
-                                render={props => {
-                                    // 시스템에 접속 되어있을시 / path 로 강제이동
-                                    if (current_user.data) {
-                                        return <Redirect to="/" />;
-                                    } else {
-                                        return <TermsOfService {...props} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                exact
-                                path="/signup"
-                                render={props => {
-                                    // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (current_user.data) {
-                                        return <Redirect to="/" />;
-                                    } else {
-                                        return <Start status={types.PAGE_TYPE.signUp} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                exact
-                                path="/signin"
-                                render={props => {
-                                    // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (current_user.data) {
-                                        return <Redirect to="/" />;
-                                    } else {
-                                        return <Start status={types.PAGE_TYPE.signIn} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                exact
-                                path="/findpassword"
-                                render={props => {
-                                    // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (current_user.data) {
-                                        return <Redirect to="/" />;
-                                    } else {
-                                        return <Start status={types.PAGE_TYPE.findPassword} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                exact
-                                path="/resetpassword"
-                                render={props => {
-                                    // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (current_user.data) {
-                                        return <Redirect to="/" />;
-                                    } else {
-                                        return <ResetPasswordForm {...props} />;
-                                    }
-                                }}
-                            />
-                            <Route
-                                exact
-                                path="/space/view"
-                                render={e => {
-                                    const query = queryString.parse(e.location.search);
-                                    return <Space space_id={query.space_id} />;
-                                }}
-                            />
-                            {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
-                            <Route exact path="*" render={() => <Redirect to="/" />} />
-                        </Switch>
-                    </React.Suspense>
-                    {/* {process.env.REACT_APP_START_TYPE === 'development' ? (
-            <label className="Version">Ver.{getVersion()}</label>
-            ):''} */}
-                </div>
+                                    )}
+                                />
+                                '
+                                <Route
+                                    exact
+                                    path="/policy"
+                                    render={props => {
+                                        // 시스템에 접속 되어있을시 / path 로 강제이동
+                                        if (current_user.data) {
+                                            return <Redirect to="/" />;
+                                        } else {
+                                            return <TermsOfService {...props} />;
+                                        }
+                                    }}
+                                />
+                                <Route
+                                    exact
+                                    path="/signup"
+                                    render={props => {
+                                        // 접속된 사용자가 있을시 / path 로 강제이동
+                                        if (current_user.data) {
+                                            return <Redirect to="/" />;
+                                        } else {
+                                            return <Start status={types.PAGE_TYPE.signUp} />;
+                                        }
+                                    }}
+                                />
+                                <Route
+                                    exact
+                                    path="/signin"
+                                    render={props => {
+                                        // 접속된 사용자가 있을시 / path 로 강제이동
+                                        if (current_user.data) {
+                                            return <Redirect to="/" />;
+                                        } else {
+                                            return <Start status={types.PAGE_TYPE.signIn} />;
+                                        }
+                                    }}
+                                />
+                                <Route
+                                    exact
+                                    path="/findpassword"
+                                    render={props => {
+                                        // 접속된 사용자가 있을시 / path 로 강제이동
+                                        if (current_user.data) {
+                                            return <Redirect to="/" />;
+                                        } else {
+                                            return <Start status={types.PAGE_TYPE.findPassword} />;
+                                        }
+                                    }}
+                                />
+                                <Route
+                                    exact
+                                    path="/resetpassword"
+                                    render={props => {
+                                        // 접속된 사용자가 있을시 / path 로 강제이동
+                                        if (current_user.data) {
+                                            return <Redirect to="/" />;
+                                        } else {
+                                            return <ResetPasswordForm {...props} />;
+                                        }
+                                    }}
+                                />
+                                <Route
+                                    exact
+                                    path="/space/view"
+                                    render={e => {
+                                        const query = queryString.parse(e.location.search);
+                                        return <Space space_id={query.space_id} />;
+                                    }}
+                                />
+                                {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
+                                <Route exact path="*" render={() => <Redirect to="/" />} />
+                            </Switch>
+                        </React.Suspense>
+                    </div>
+                )}
             </main>
         </BrowserRouter>
     );

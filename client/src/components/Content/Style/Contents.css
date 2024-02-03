@@ -26,10 +26,6 @@
     transition: min-width .7s;
 }
 
-/* .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout {
-    min-width: 704px;
-} */
-
 .ContentsPageLayout .DetailDrawerOpen .CommonTableLayout .CommonTableHeader,
 .CommonTableCell {
     white-space: nowrap;
@@ -44,31 +40,17 @@
     margin-bottom: 1rem;
 }
 
-/* .ContentsPageLayout .DetailDrawerClose .TitleBar {
-    min-width: 1024px;
-} */
-
-/* .ContentsPageLayout .DetailDrawerOpen .TitleBar {
-    min-width: 704px;
-} */
-
-/* .ContentsMainLayout .TitleBar .ButtonContainer {
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-} */
-
 .ContentsMainLayout .TitleBar .Title {
     color: #000000;
 }
 
 .ContentsMainLayout .TitleBar .ContentUploadBtn {
+    height: 48px;
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
     padding: 16px;
-    height: 48px;
     border-radius: 20px;
     background-color: #3E7BFA;
     color: white;

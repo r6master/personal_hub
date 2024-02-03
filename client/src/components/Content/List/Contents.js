@@ -575,7 +575,6 @@ const Contents = props => {
             >
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
-                    {/* <div className="ButtonContainer"> */}
                     <Button
                         variant="contained"
                         className="ContentUploadBtn"
@@ -596,10 +595,6 @@ const Contents = props => {
                         horizontalBoxPosition="right"
                         childNodes={renderUploadOptions()}
                     />
-                    {/* <button onClick={handleRefresh} className="RefreshButton">
-                        <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
-                    </button> */}
-                    {/* </div> */}
                 </div>
                 <div className="ContentSearchBar">
                     <div className="RightItem">
@@ -617,8 +612,7 @@ const Contents = props => {
                         />
                     </div>
                     <SearchBox
-                        width="20.75rem"
-                        height="3rem"
+                        width="20rem"
                         searchType="Search Content"
                         onKeyPress={handleSearch}
                         keyword={keyword}

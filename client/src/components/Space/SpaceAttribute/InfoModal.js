@@ -93,7 +93,7 @@ const InfoModal = props => {
     return (
         <>
             <BaseFrameModal
-                title="Space Detail"
+                title="Space DetailATTR"
                 confirmButtonText={'Join'}
                 contents={renderContents()}
                 isOpen={space ? true : false}

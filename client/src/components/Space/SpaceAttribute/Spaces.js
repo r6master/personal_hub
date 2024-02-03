@@ -4,7 +4,7 @@ import '../Style/Spaces.css';
 import styles from '../Style/Spaces.module.css'
 import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
-import InfoModal from './InfoModal';
+import SpaceDetail from '../Common/SpaceDetail';
 import CreateModal from '../List/CreateModal';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
@@ -358,8 +358,7 @@ const Spaces = props => {
                         />
                     </div>
                     <SearchBox
-                        height="3rem"
-                        width="20.75rem"
+                        width="20rem"
                         searchType="Search Space"
                         onKeyPress={handleSearch}
                         keyword={keyword}
@@ -398,7 +397,7 @@ const Spaces = props => {
                         </div>
                     ))}
                 {space && (
-                    <InfoModal
+                    <SpaceDetail
                         space={space}
                         currentUser={current_user.id}
                         onClose={handleCloseClickSpace}

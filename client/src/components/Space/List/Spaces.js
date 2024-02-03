@@ -1,117 +1,95 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import LobbyCard from './LobbyCard';
-import InfoModal from './InfoModal';
-import CreateModal from './CreateModal';
-import Pagination from '../../Common/ETC/Pagination';
+import SpaceDetail from '../Common/SpaceDetail';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
+import { createDummySpace } from '../Common/SpaceHelper';
 import { decrypt } from '../../../utils/cipher';
-import { fetchCurrentUserData } from '../../../actions';
+import { calculateAvailableTableRowCount } from '../../../utils/domElement'
+import { getSpaces } from '../../../actions/db';
 import DigitalExpert from './DigitalExpert';
 import Chat from '../../Chat/Chat';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
-let initParam = {
-    searchParam: {
-        content_type: null,
-        keyword: null,
-        creator_name: '',
-        company_name: '',
-        privacy_level: null,
-        duration: null,
-        sort_key: 'time_created',
-        sort_order: 'DESC',
-        is_invited: null,
-    },
-    pageParam: {
-        limit: 9,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    },
-};
-
-const spaceCreateBtnStyle = {
-    display: 'flex',
-    height: '48px',
-    borderRadius: '20px',
-    backgroundColor: '#3E7BFA',
-    color: 'white',
-    boxShadow: 'none',
-    textTransform: 'none',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: '0.75rem',
-    paddingBottom: '0.75rem',
-};
-const spaceCreateBtnStyleMobile = {
-    display: 'flex',
-    height: '40px',
-    borderRadius: '20px',
-    backgroundColor: '#3E7BFA',
-    color: 'white',
-    boxShadow: 'none',
-    textTransform: 'none',
-    justifyContent: 'center',
-    alignItems: 'center',
-};
-
-const Spaces = props => {
-    const { setIsRefresh, isRefresh } = props;
-    const dispatch = useDispatch();
-    const {display} = useDisplay();
-    const [spaces, setSpaces] = useState([]);
-    const [space, setSpace] = useState(null);
-    const [keyword, setKeyword] = useState('');
-    const current_user = useSelector(state => state.current_user.data);
-    const [selectedRow, setSelectedRow] = useState('');
-    const [isTableView, setIsTableView] = useState(true);
-    const [isCreateSpace, setIsCreateSpace] = useState(false);
-    const [pageParam, setPageParam] = useState(initParam.pageParam);
-    const [searchParam, setSearchParam] = useState(initParam.searchParam);
-    const [isDetail, setIsDetail] = useState(false);
-    const [privacyLevel, setPrivacyLevel] = React.useState([]);
+const Spaces = () => {
+    const currentUser = useSelector(state => state.current_user.data);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const { display } = useDisplay();
+    const [space, setSpace] = useState(null);
+    const [isRefresh, setIsRefresh] = useState(false);
+    const [isOpenDetail, setIsOpenDetail] = useState(false);
+    const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isOpenChat, setIsOpenChat] = useState(null);
     const digitalExpertAppAddress = useRef(null);
+    const [param, setParam] = useState({
+        content_type: '',
+        keyword: '',
+        creator_name: '',
+        company_name: '',
+        privacy_level: '',
+        duration: '',
+        sort_key: 'time_created',
+        sort_order: 'DESC',
+        is_invited: '',
+        limit: null,       //limit는 조회와 출력을 위해 모두 필요함
+    });
+    const [searchResult, setSearchResult] = useState({
+        spaces: [],
+        totalCount: 0,
+        totalPage: 0,
+        page: 0,
+        limit: null,       //limit는 조회와 출력을 위해 모두 필요함
+    });
 
     useEffect(() => {
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        return () => {
-            // handleChangePage(0);
-            setKeyword('');
-        };
+        //현재 화면에서 가용한 row의 갯수 계산
+        const rowCount = calculateAvailableTableRowCount('.SpacesHeaderBottom', 56);
+   
+        setParam({
+            ...param,
+            limit: rowCount,
+        });
+        setSearchResult({
+            ...searchResult,
+            limit: rowCount,
+        });
     }, []);
 
     useEffect(() => {
-        if(display === 'mobile'){
-           
-            handleRefresh()
-        }
-        if(display === 'tablet' || display === 'desktop'){
-        
-            handleRefresh()
-        }
-    }, [display]);
+        //검색 파라메터가 업데이트 검색 수행
+        handleSearchSpaceList();
+    }, [param]);
 
     useEffect(() => {
-        if(!current_user || !current_user.digital_expert?.is_available) return;
+        //검색 결과가 업데이트 되었을때 처리
+        //페이지 변경
+        if (searchResult.totalPage !== 0 && searchResult.page > searchResult.totalPage - 1) {
+            handleChangePage(searchResult.totalPage - 1);
+        }
+    }, [searchResult]);
+
+    useEffect(() => {
+        if (isRefresh) {
+            //기존 조건은 유지한체 새로고침
+            handleSearchSpaceList();
+            setIsRefresh(false);
+        }
+    }, [isRefresh]);
+
+    useEffect(() => {
+        if (!currentUser || !currentUser.digital_expert?.is_available) return;
 
         try {
-            const app_address = decrypt(current_user.digital_expert.app_address);
+            const app_address = decrypt(currentUser.digital_expert.app_address);
             digitalExpertAppAddress.current = app_address;
         } catch (error) {
             console.log(error.message);
         }
-    }, [current_user]);
+    }, [currentUser]);
 
     useEffect(() => {
         let tempObject = [];
@@ -126,160 +104,95 @@ const Spaces = props => {
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
 
-    useEffect(() => {
-        if (!isRefresh) return;
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        setIsRefresh(false);
-        setKeyword('');
-    }, [isRefresh]);
+    const handleSearchSpaceList = async () => {
+        //아직 초기화가 안되있으면 검색 생략
+        if(!param.limit) return;
 
-    const fetchList = async (searchParam, page) => {
-        const request = await axios.get(
-            `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
-            await checkTokenExpire(),
-        );
+        // 스페이스 리스트 검색조건에 맞게 가져오기
+        let request = await getSpaces(param);
+        const { success, data } = request;
+        if (success) {
+            //결과 상태 업데이트
+            const totalPage = Math.ceil(data.total_count / parseInt(data.limit));
 
-        return request.data;
-    };
-
-    const handleSearchSpaceList = async (paramSearch, paramPage) => {
-        let pageOption = paramPage;
-        if(!display)return
-        if (display === 'mobile') {
-            pageOption = {
-                ...paramPage,
-                limit: 7,
-            }
-        } else{
-            pageOption = {
-                ...paramPage,
-                limit: 9,
-            }
-        }
-        let spacesData = await fetchList(paramSearch, pageOption);
-        const { is_success, result, message } = spacesData;
-        if (is_success) {
-            const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
-            const currentPage = parseInt(result.page);
-
-            if (totalPage !== 0 && currentPage > totalPage - 1) handleChangePage(totalPage - 1);
-
-            setPageParam({
-                limit: parseInt(result.limit),
-                totalCount: result.total_count,
-                totalPage: totalPage,
-                currentPage: currentPage,
+            setSearchResult({
+                spaces: data.spaces,
+                totalCount: data.total_count,
+                totalPage,
+                page: parseInt(data.page),
             });
-            setSearchParam(paramSearch);
-            setSpaces(result.spaces);
-
-            return true;
         } else {
-            setSpaces([]);
+            setSearchResult({
+                spaces: [],
+                totalCount: 0,
+                totalPage: 0,
+                page: 0,
+            });
         }
-        console.error('Error cannot fetch space list');
-        return console.error(`Error: ${message}`);
     };
 
-    const handleDetailSearchCancel = () => {
-        let result = isDetail;
-
-        if (isDetail) {
-            result = false;
-        } else {
-            result = true;
-        }
-        setIsDetail(result);
-    };
-
-    const handleSearch = value => {
-        let searchOption = searchParam;
-        searchOption = {
-            ...searchOption,
+    const handleKeywordUpdate = value => {
+        //검색어 업데이트
+        setParam({
+            ...param,
             keyword: value,
-        };
-
-        setSearchParam(searchOption);
-        handleSearchSpaceList(searchOption, initParam.pageParam);
+        });
     };
 
     const handleRefresh = async () => {
-        let searchOption = searchParam;
-        searchOption = {
-            ...searchOption,
-            keyword: keyword,
-        };
-
-        const spaceList = await handleSearchSpaceList(searchOption, pageParam);
+        setIsRefresh(true);
     };
 
     const handleChangePage = value => {
-        let result = {
-            ...pageParam,
-            currentPage: value,
-        };
-        handleSearchSpaceList(searchParam, result);
-        setPageParam(result);
-    };
-
-    const renderCard = () => {
-        if (spaces.length === 0) return;
-
-        const result = [];
-        for (let i = 0; i < spaces.length; i++) {
-            result.push(
-                <LobbyCard
-                    key={spaces[i].id}
-                    space={spaces[i]}
-                    isInvited={spaces[i].is_invited}
-                    onClick={() => setSpace(spaces[i])}
-                    onRefresh={handleRefresh}
-                />,
-            );
-        }
-        return result;
+        //해당 페이지로 재검색
+        setParam({
+            ...param,
+            page: value,
+        });
     };
 
     const handleRowClick = data => {
-        if (selectedRow === data.id) return;
-        setSelectedRow(data.id);
+        setSpace(data);
+        setIsOpenDetail(true);
     };
 
-    const handleCloseClickSpace = () => {
-        setSpace(null);
-        setSelectedRow('');
+    const handleCloseDetail = () => {
+        setIsOpenDetail(false);
     };
 
     const handleOpenCreateSpaceClick = async () => {
-        await dispatch(await fetchCurrentUserData());
-        setIsCreateSpace(true);
-    };
+        //더미 데이터 생성
+        setSpace({
+            id: null,
+            title: '',
+            description: '',
+            privacy_level: null,
+            groups: [],
+        });
 
-    const handleCreateSpaceClick = () => {
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
-        setIsCreateSpace(false);
-    };
+        setIsOpenDetail(true);
 
-    const handleCloseCreateSpaceClick = () => {
-        setIsCreateSpace(false);
     };
 
     const handleChangeKeyword = value => {
-        setKeyword(value);
+        setParam({
+            ...param,
+            keyword: value,
+        });
     };
 
     const handleResetKeyword = () => {
-        setKeyword('');
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
+        setParam({
+            ...param,
+            keyword: '',
+        });
     };
 
     const handleChangePrivacyOption = element => {
-        let searchOption = searchParam;
-        searchOption = {
-            ...searchOption,
-            privacy_level: element.name ? element.name.toUpperCase() : null,
-        };
-        handleSearchSpaceList(searchOption, initParam.pageParam);
+        setParam({
+            ...param,
+            privacy_level: element.name ? element.name.toUpperCase() : '',
+        });
     };
 
     const handleDigitalExpertChatOpen = () => {
@@ -293,82 +206,68 @@ const Spaces = props => {
                     <label className="LargeTitle Title">Space</label>
                     <Button
                         variant="contained"
+                        className="AddSpaceBtn"
                         disableElevation
                         onClick={handleOpenCreateSpaceClick}
-                        sx={display === 'mobile' ? spaceCreateBtnStyle : spaceCreateBtnStyleMobile}
                     >
                         <div className="CreatePlusBtn">
                             <ThickPlus color="#fff" size="16" />
                         </div>
-                        <div className="ButtonText1 CreateText">New Space</div>
+                        <div className="ButtonText1 CreateText">Space</div>
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
-                <SearchBox
-                        height={display === 'mobile' ? '2.5rem' : "3rem"}
-                        width={display === 'mobile' ? '9rem' : "20.75rem"}
-                        searchType={display === 'mobile' ? 'Search' : "Search Space"}
-                        onKeyPress={handleSearch}
-                        keyword={keyword}
+                    <SearchBox
+                        width={display === 'mobile' ? '9rem' : '20rem'}
+                        searchType={display === 'mobile' ? 'Search' : 'Search Space'}
+                        onKeyPress={handleKeywordUpdate}
+                        keyword={param.keyword}
                         onChangeKeyword={handleChangeKeyword}
-                        onDetailSearchCancel={handleDetailSearchCancel}
                         onResetKeyword={handleResetKeyword}
                     />
                     <BaseSelectBox
                         title="Privacy level"
                         item={privacyLevel}
-                        isRefresh={isRefresh}
                         onChange={handleChangePrivacyOption}
                     />
                 </div>
 
-                {
-                    (isTableView ? (
-                        <LobbyTable
-                            spaces={spaces}
-                            onRowClick={handleRowClick}
-                            selectedRow={selectedRow}
-                            onOpenSpace={space => setSpace(space)}
-                            onRefresh={handleRefresh}
-                            pageParam={pageParam}
-                            handleChangePage={handleChangePage}
-                        />
-                    ) : (
-                        <div className="ContentLayout">
-                            <button
-                                className="CreateSpaceContainer"
-                                onClick={handleOpenCreateSpaceClick}
-                            >
-                                <div className="CreateSpaceShadowBox">
-                                    <PlusIcon size={35} color={'#3E7BFA'} />
-                                </div>
-                                <label className="CreateSpaceLabel SmallTitle">Create Space</label>
-                            </button>
-                            {renderCard()}
-                            {pageParam.totalPage > 0 && (
-                                <Pagination page={pageParam} onChangePage={handleChangePage} />
-                            )}
-                        </div>
-                    ))}
-                {space && (
-                    <InfoModal
-                        space={space}
-                        currentUser={current_user.id}
-                        onClose={handleCloseClickSpace}
-                    />
-                )}
-                {current_user && privacy_level && privacy_level.length > 0 && (
-                    <CreateModal
-                        isOpen={isCreateSpace}
-                        onCreate={handleCreateSpaceClick}
-                        onClose={handleCloseCreateSpaceClick}
+                <LobbyTable
+                    spaces={searchResult.spaces}
+                    onRowClick={handleRowClick}
+                    // handleOpenDetail={space => setSpace(space)}
+                    onRefresh={handleRefresh}
+                    pageParam={searchResult}
+                    handleChangePage={handleChangePage}
+                />
+
+                {isOpenDetail && (
+                    <SpaceDetail
+                        space={space ? space : createDummySpace(currentUser.space_privacy_levels)}
+                        userPrivacyLevels={currentUser.space_privacy_levels}
+                        userAssignedGroups={currentUser.assigned_groups}
+                        isOpen={isOpenDetail}
+                        isOwner={space?.creator_id === currentUser.id || !space.id ? true : false}
+                        handleClose={handleCloseDetail}
+                        setIsRefresh={setIsRefresh}
                     />
                 )}
             </div>
-            {digitalExpertAppAddress.current ? (<>
-                <DigitalExpert handleDigitalExpertOpen={handleDigitalExpertChatOpen} isDisplay={!isOpenChat}></DigitalExpert>
-                {isOpenChat ? (<Chat isDigitalExpertOnlyMode={true} isDisplay={isOpenChat} onChatClose={handleDigitalExpertChatOpen}/>) : null}
-            </>) : null}
+            {digitalExpertAppAddress.current ? (
+                <>
+                    <DigitalExpert
+                        handleDigitalExpertOpen={handleDigitalExpertChatOpen}
+                        isDisplay={!isOpenChat}
+                    ></DigitalExpert>
+                    {isOpenChat ? (
+                        <Chat
+                            isDigitalExpertOnlyMode={true}
+                            isDisplay={isOpenChat}
+                            onChatClose={handleDigitalExpertChatOpen}
+                        />
+                    ) : null}
+                </>
+            ) : null}
         </div>
     );
 };

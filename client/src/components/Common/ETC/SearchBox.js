@@ -6,7 +6,6 @@ import '../Style/Common.css';
 const SearchBox = props => {
     const {
         width,
-        height,
         searchType,
         searchList,
         onKeyPress,
@@ -51,7 +50,6 @@ const SearchBox = props => {
             <div className="SearchBox"
                 style={{
                     width: width,
-                    height: height,
                 }}
             >
                 <div className="SearchIcon">
@@ -69,14 +67,6 @@ const SearchBox = props => {
                         <SearchClear onClick={onResetKeyword} />
                     </span>
                 </div>
-                {/* 상세 검색기능이 필요없으면 삭제  */}
-                {/* {isDetailSearch && (
-                    <>
-                        <div className="SearchDetailButton">
-                            <DetailSearch IconColor="#000000" onClick={onDetailSearchCancel} />
-                        </div>
-                    </>
-                )} */}
             </div>
 
             <div className="DropBox" style={{ top: dropBoxTopPosition }}>
