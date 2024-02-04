@@ -1940,6 +1940,10 @@ export const removeSpaceContent = (target_window, space_content_id) => ({
     payload: { target_window, space_content_id },
 });
 
+export const setSpaceCapturedContent = (space_content_id) => ({
+    type: types.SET_SPACE_CAPTURED_CONTENT,
+    payload: space_content_id,
+});
 export const setSpaceActivatedContent = (space_content_id, target_window) => ({
     type: types.SET_SPACE_ACTIVATED_CONTENT,
     payload: {space_content_id,target_window},

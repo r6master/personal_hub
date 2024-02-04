@@ -78,6 +78,7 @@ const ImageViewer = props => {
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
+    const capturedContentId = useSelector(state => state.space.captured_content)
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -426,7 +427,7 @@ const ImageViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
+        if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture) && originImage.current) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {

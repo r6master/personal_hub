@@ -57,7 +57,7 @@ const Space = props => {
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const [isOpenChat, setIsOpenChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
-    const [isNoteCapture, setisNoteCapture] = React.useState(false);
+    const [isNoteCapture, setIsNoteCapture] = React.useState(false);
     const [isOpenNote, setIsOpenNote] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isAccountRedundancy, setIsAccountRedundancy] = React.useState(false);
@@ -532,7 +532,7 @@ const Space = props => {
                 {isOpenNote && (
                     <Notes
                         setIsNotes={setIsOpenNote}
-                        setisNoteCapture={setisNoteCapture}
+                        setIsNoteCapture={setIsNoteCapture}
                         isControl={spaceController === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
                         isSplitView={isSplitView}

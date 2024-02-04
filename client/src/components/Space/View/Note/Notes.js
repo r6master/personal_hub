@@ -33,7 +33,7 @@ import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 import AddNoteBox from './AddNoteBox';
 
 const Notes = props => {
-    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
+    const { setIsNoteCapture, setIsNotes, isControl, setNotificationStatus, isSplitView } = props;
     const dispatch = useDispatch();
     const {display} = useDisplay()
     const beforeHistoryNote = React.useRef({});
@@ -262,10 +262,10 @@ const Notes = props => {
                             </label>
 
                         </div>
-                        <div className="Title">
+                        {(note.thumbnail_url || note.url) && <div className="Title">
                         <ContentIcon type={note.type} size={24} />
                         <label className="Caption1 TextEllipsis">{note.title}</label>
-                    </div>
+                    </div>}
                         {/* </div> */}
        
                     {/* </div> */}
@@ -340,7 +340,7 @@ const Notes = props => {
     const handleAddNote = () => {
         if (contents.length > 0) {
             setIsAddMode(true);
-            setisNoteCapture(true);
+            setIsNoteCapture(true);
         } else {
             setNotificationStatus({
                 success: false,
@@ -531,7 +531,7 @@ const Notes = props => {
                     <>
                         {isAddMode && space.notes.temp_data && space.notes.temp_data && space.notes.temp_data.file ? (
                             <AddNote
-                                setisNoteCapture={setisNoteCapture}
+                                setIsNoteCapture={setIsNoteCapture}
                                 setIsAddMode={setIsAddMode}
                                 editingNote={space.notes.temp_data}
                                 setNotificationStatus={setNotificationStatus}
@@ -571,7 +571,9 @@ const Notes = props => {
                                         <div className="NoteContainer">
                                             {space.notes.data.length !== 0 ? renderList() : null}
                                         </div>
-                                        <AddNoteBox/>
+                                        <AddNoteBox
+                                        setIsNoteCapture={setIsNoteCapture}
+                                        />
                                     </>
                                 )}
                             </>
@@ -593,3 +595,5 @@ const Notes = props => {
     );
 };
 export default Notes;
+
+

@@ -38,7 +38,6 @@ const AddNote = props => {
     React.useEffect(()=> {
         if(notes?.temp_data){
             const url = window.URL.createObjectURL(notes.temp_data.file);
-            console.log(url, notes.temp_data.file)
             setTempThumbnail(url)
         }
     },[notes?.temp_data])
@@ -85,14 +84,14 @@ const AddNote = props => {
             }
         }
 
-        formData.append('file', notes.temp_data.file);
-        await convertResizeThumbnail(
-            notes.temp_data.file,
-            THUMBNAIL_WIDTH,
-            THUMBNAIL_HEIGHT
-        ).then(async (thumbnailData) => {
-            formData.append('thumbnail_file', thumbnailData.file);
-        });
+        // formData.append('file', notes.temp_data.file);
+        // await convertResizeThumbnail(
+        //     notes.temp_data.file,
+        //     THUMBNAIL_WIDTH,
+        //     THUMBNAIL_HEIGHT
+        // ).then(async (thumbnailData) => {
+        //     formData.append('thumbnail_file', thumbnailData.file);
+        // });
 
         if(audioBlob){
             formData.append('audio_file',audioBlob);

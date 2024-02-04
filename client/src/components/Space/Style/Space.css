@@ -3478,7 +3478,7 @@ height: 100%;
     word-wrap: break-word;
     word-break: break-all;
     vertical-align: middle;
-    z-index: 1;
+    z-index: 0;
     font-variant: tabular-nums;
 }
 
@@ -3502,7 +3502,7 @@ height: 100%;
 }
 
 .Notes .ReplyInputDisplay {
-    position: absolute;
+    position: fixed;
     color: #000000;
     border: none;
     outline: none;
@@ -3665,6 +3665,7 @@ height: 100%;
     -ms-overflow-style: none;
     margin: 0;
     padding: 0;
+    top: 8px;
 
     white-space: pre-wrap;
     word-wrap: break-word;

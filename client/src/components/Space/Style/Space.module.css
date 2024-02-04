@@ -266,11 +266,20 @@
 }
 
 .NoteInput{
+    display:flex;
     color: #4C4C4C;
     border: 1.5px solid #E6E6E6;
     border-radius: 4px;
-    width: 100%;
+    width: 85%;
+    padding: 8px 16px;
+    resize: none;
+    scrollbar-width: none;
+    position: relative;
 }
+
+.NoteInput::-webkit-scrollbar {
+    display: none;
+  }
 
 .NoteOptionButton{
     border: unset;
