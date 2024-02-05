@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import SpaceDetail from '../Common/SpaceDetail';
+import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import '../Style/Spaces.css';
-import { createDummySpace } from '../Common/SpaceHelper';
+import { createDummySpace } from '../SpaceCommon/SpaceHelper';
 import { decrypt } from '../../../utils/cipher';
 import { calculateAvailableTableRowCount } from '../../../utils/domElement'
 import { getSpaces } from '../../../actions/db';
@@ -109,7 +109,7 @@ const Spaces = () => {
         if(!param.limit) return;
 
         // 스페이스 리스트 검색조건에 맞게 가져오기
-        let request = await getSpaces(param);
+        const request = await getSpaces(param);
         const { success, data } = request;
         if (success) {
             //결과 상태 업데이트
@@ -171,7 +171,6 @@ const Spaces = () => {
         });
 
         setIsOpenDetail(true);
-
     };
 
     const handleChangeKeyword = value => {
@@ -235,7 +234,6 @@ const Spaces = () => {
                 <LobbyTable
                     spaces={searchResult.spaces}
                     onRowClick={handleRowClick}
-                    // handleOpenDetail={space => setSpace(space)}
                     onRefresh={handleRefresh}
                     pageParam={searchResult}
                     handleChangePage={handleChangePage}

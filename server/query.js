@@ -4077,13 +4077,15 @@ const query = {
               su.user_id,
               s.privacy_level,
               s.company_id,
-              s.time_created
+              s.time_created,
+              s.time_modified
       FROM   (SELECT id,
                     title,
                     description,
                     privacy_level,
                     company_id,
-                    time_created
+                    time_created,
+                    time_modified
               FROM   space
               WHERE  id = $1 AND time_finish IS NULL
               ) AS s

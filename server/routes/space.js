@@ -154,6 +154,37 @@ module.exports = (app) => {
         }
     });
 
+    app.get("/api/space", AUTHENTICATE, async (req, res) => {
+        try {
+            const { space_id } = req.query;
+            const space = await query.get_space_by_id(space_id);
+            const space_group = await query.get_space_group_by_space_id(
+                space_id
+            );
+            const groups = space_group.rows.map((element) => element.group_id);
+
+            if(space.rowCount === 0) {
+                //rasie error
+                throw new Error('Invalid space id');
+            }
+
+            return res.status(200).send({
+                is_success: true,
+                result: {
+                    space_info: space.rows[0],
+                    groups,
+                },
+                message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
     app.post("/api/space", AUTHENTICATE, async (req, res) => {
         try {
             // 1. user 접속 정보

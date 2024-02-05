@@ -2,6 +2,7 @@ import {
     SET_SPACE,
     RESET_SPACE,
     UPDATE_SPACE_USER,
+    UPDATE_SPACE_INFO,
     UPDATE_SPACE_LOCAL_DEVICE,
     SET_SPACE_CONTROLLER,
     REMOVE_SPACE_USER,
@@ -255,6 +256,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let attendees_status = state.attendees_status
 
             //mic 초기화
+            if(payload.attendees) {}
             const userIDs = Object.keys(payload.attendees)
             for(let i=0; i<userIDs.length; i++) {
                 attendees_status[userIDs[i]] = { mute: null, mic_volume: null };
@@ -383,6 +385,18 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 attendees: attendees,
+            };
+        }
+
+        case UPDATE_SPACE_INFO: {
+            //update state.info using payload
+            console.log(payload);
+            return {
+                ...state,
+                info: {
+                    ...state.info,
+                    ...payload,
+                },
             };
         }
 

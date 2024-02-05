@@ -4,7 +4,7 @@ import '../Style/Spaces.css';
 import styles from '../Style/Spaces.module.css'
 import Button from '@mui/material/Button';
 import LobbyCard from '../List/LobbyCard';
-import SpaceDetail from '../Common/SpaceDetail';
+import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import CreateModal from '../List/CreateModal';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';

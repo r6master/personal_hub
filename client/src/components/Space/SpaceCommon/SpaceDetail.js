@@ -230,7 +230,7 @@ const SpaceDetail = props => {
                 </div>
                 <div>
                     <label>Last Modified</label>
-                    <label>{formatLocaleTimeFromTimezone(tmpSpace.last_modified, 'not updated yet')}</label>
+                    <label>{formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}</label>
                 </div>
             </div>
             <div className="UserBlock">

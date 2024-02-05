@@ -28,6 +28,7 @@ import {
     resetSpace,
     resetSpaceActivatedContent,
     setSpace,
+    updateSpaceInfo,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
     setSpaceActivatedContent,
@@ -36,6 +37,7 @@ import {
     setAgoraConnectionStatus,
     resetChat
 } from '../../../actions';
+import { joinSpace, getSpace, exitSpace, endSpace, readNote } from '../../../actions/db';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
@@ -175,21 +177,11 @@ const Space = props => {
     };
 
     const initSpaceInfo = async spaceId => {
-        console.log('initializing space info');
-        const request = await axios.put(
-            `/api/space_join`,
-            {
-                space_id: spaceId,
-            },
-            await checkTokenExpire(),
-        );
-
-        const { is_success } = request.data;
-        let { result } = request.data;
-
-        if (is_success) {
+        console.log('joining space');
+        const { success, space, message } = await joinSpace(spaceId);
+        if (success) {
             console.log('user join updated to db');
-            const windows = result.space_option.window_info?.windows;
+            const windows = space.space_option.window_info?.windows;
             if (!windows || windows.length === 0) {
                 const target_window = 0;
                 const active_window = 0;
@@ -197,7 +189,7 @@ const Space = props => {
                     "0": 1,
                 };
 
-                result.space_option.window_info = {
+                space.space_option.window_info = {
                     target_window,
                     active_window,
                     ratio,
@@ -220,32 +212,33 @@ const Space = props => {
                         };
                 }
 
-                delete result.space_option.window_info.windows;
-                result.space_option.window_info.contents = contents;
-                result.space_option.window_info.ratio = ratio;
+                delete space.space_option.window_info.windows;
+                space.space_option.window_info.contents = contents;
+                space.space_option.window_info.ratio = ratio;
             }
 
-            result.notes = {
+            space.notes = {
                 selected_note: {},
-                data: result.notes,
+                data: space.notes,
             };
 
-            dispatch(setSpace(result));
-            if (result.contents.length === 0) {
+            dispatch(setSpace(space));
+            if (space.contents.length === 0) {
                 dispatch(resetSpaceActivatedContent());
             }
 
-            if (windows && result.contents.length > 0 && Object.keys(windows).length >= 1) {
-                const spaceWindow = result.space_option.window_info;
+            if (windows && space.contents.length > 0 && Object.keys(windows).length >= 1) {
+                const spaceWindow = space.space_option.window_info;
                 dispatch(
                     setSpaceActivatedContent(
-                        // result.active_content,
+                        // space.active_content,
                         spaceWindow.contents[spaceWindow.active_window],
                         spaceWindow.active_window,
                     ),
                 );
             }
         } else {
+            //에러메시지 표시
             alert('This space does not exist')
             setNotificationStatus({
                 open: true,
@@ -319,14 +312,11 @@ const Space = props => {
         const newNotes = spaceNotes.data?.filter(element => element.is_read === false);
         if (newNotes && newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
-            const request = await axios.put(
-                `/api/note_read`,
-                { notes: notes },
-                await checkTokenExpire(),
-            );
-            const { is_success } = request.data;
-            if (is_success) {
+            const { success, message } = await readNote(notes);
+            if (success) {
                 dispatch(updateSpaceNoteRead(notes));
+            } else {
+                console.log('failed to read notes.' + message);
             }
         }
     };
@@ -337,40 +327,51 @@ const Space = props => {
 
     const handleExitSpace = async () => {
         console.log(`user exiting from space ${space_id}`);
-        //데이터 상에서 유저 나감 처리
-        nofityExitSpace(space_id, currentUser.id);
+        const { success, message } = await exitSpace(space_id);
 
-        const request = await axios.put(
-            `/api/space_exit`,
-            {
-                space_id: space_id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        if (is_success) {
+        if (success) {
             console.log('exited from space');
+
+            //데이터 상에서 유저 나감 처리
+            nofityExitSpace(space_id, currentUser.id);
+
             dispatch(setAgoraConnectionStatus(null));
             dispatch(resetSpaceActivatedContent());
             dispatch(resetSpace());
             dispatch(resetChat());
+        } else {
+            console.log('failed to exit from space.' + message);
         }
     };
 
     const handleEndSpace = async () => {
         // 스페이스 종료 처리
-        const request = await axios.put(
-            `/api/space_quit`,
-            {
-                space_id: space_id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        if (is_success) {
+        const { success, message } = await endSpace(space_id);
+
+        if (success) {
             nofityCloseSpace();
+        } else {
+            console.log('failed to end space.' + message);
         }
     };
+
+    const handleInfoUpdate = async () => {
+        //최신 스페이스 정보 가져오기
+        const request = await getSpace(spaceInfo.id);
+        const { success, space } = request;
+        if (success) {
+            //결과 상태 업데이트
+            dispatch(updateSpaceInfo(
+                {
+                    title: space.title, 
+                    description: space.description, 
+                    privacy_level: space.privacy_level, 
+                    groups: space.groups
+                }));
+        } else {
+            //에러메시지 표시
+        }
+    }
 
     const renderFollowButton = () => {
         let result = [];
@@ -579,6 +580,7 @@ const Space = props => {
                         isSplitView={isSplitView}
                         isContentList={isContentList}
                         isEndSpace={isEndSpace}
+                        onInfoUpdate={handleInfoUpdate}
                     />}
                     
                           {(display === 'desktop' ) && <ContentList

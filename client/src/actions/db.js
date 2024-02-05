@@ -83,3 +83,80 @@ export const updateSpace = async (space) => {
     const { is_success, message } = request.data;
     return { success: is_success, message }
 }
+
+export const getSpace = async (spaceID) => {
+    const request = await axios.get(
+        `/api/space?space_id=${spaceID}`,
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        return { success: true, space: {...result.space_info, groups: result.groups} }
+    } else {
+        return { success: false, message }
+    }
+}
+
+
+export const joinSpace = async (spaceID) => {
+    const request = await axios.put(
+        `/api/space_join`,
+        { space_id: spaceID},
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        return { success: true, space: result }
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const exitSpace = async (spaceID) => {
+    const request = await axios.put(
+        `/api/space_exit`,
+        {
+            space_id: spaceID,
+        },
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    if (is_success) {
+        return { success: true }
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const endSpace = async (spaceID) => {
+    const request = await axios.put(
+        `/api/space_join`,
+        { space_id: spaceID},
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    if (is_success) {
+        return { success: true }
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const readNote = async (notes) => {
+    const request = await axios.put(
+        `/api/note_read`,
+        { notes },
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    if (is_success) {
+        return { success: true}
+    } else {
+        return { success: false, message }
+    }
+}

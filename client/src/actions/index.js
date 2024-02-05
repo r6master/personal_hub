@@ -1911,6 +1911,11 @@ export const updateSpaceUser = user => ({
     payload: user,
 });
 
+export const updateSpaceInfo = info => ({
+    type: types.UPDATE_SPACE_INFO,
+    payload: info,
+});
+
 export const updateSpaceLocalDevice = value => ({
     type: types.UPDATE_SPACE_LOCAL_DEVICE,
     payload: value,
