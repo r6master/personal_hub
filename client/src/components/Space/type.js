@@ -225,8 +225,7 @@ export const CONTENT_TITLE = content => {
 };
 
 // Space List
-
-export const COLUMNS = [
+export const COLUMNS_SPACE = [
     {
         id: 'title',
         label: 'Title',
@@ -271,7 +270,7 @@ export const COLUMNS = [
     },
 ];
 
-export const COLUMNS_MOBILE = [
+export const COLUMNS_SPACE_MOBILE = [
     {
         id: 'title',
         label: 'Title',

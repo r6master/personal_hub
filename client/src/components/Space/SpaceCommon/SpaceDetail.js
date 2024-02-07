@@ -8,12 +8,12 @@ import { createTreeNodes } from '../../../utils/createTreeNodes';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { spaceValidation } from './SpaceHelper'
-import { makePrivacyLevelItems } from '../../../utils/auth';
+import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import './SpaceCommon.css';
 
 const SpaceDetail = props => {
-    const { space, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, handleClose, setIsRefresh} = props;
+    const { space, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, isDisableJoin, handleClose, setIsRefresh} = props;
     
     const history = useHistory();
 
@@ -117,7 +117,7 @@ const SpaceDetail = props => {
 
             if(isCreateNew) {
                 //신규 생성
-                request = await createSpace(tmpSpace);
+                request = await createSpace({...tmpSpace, groups: selectedGroups});
             } else {
                 //저장
                 request = await updateSpace({...tmpSpace, groups: selectedGroups});
@@ -264,7 +264,7 @@ const SpaceDetail = props => {
                     onClick={handleSave}
                 >{isCreateNew ? 'Create' : 'Save'}</button>
                 ) : null}
-            {!isEditMode ? (
+            {!isEditMode && !isDisableJoin ? (
                 <button 
                     className="colorFilledButton"
                     onClick={() => handleJoin(tmpSpace.id)}

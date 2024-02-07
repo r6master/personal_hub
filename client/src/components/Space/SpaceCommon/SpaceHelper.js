@@ -1,7 +1,4 @@
-import PrivateIcon from '../../Common/Icon/Lock';
-import PublicIcon from '../../Common/Icon/Public';
-import GroupIcon from '../../Common/Icon/Group';
-import { makePrivacyLevelItems } from '../../../utils/auth';
+import { makePrivacyLevelItems } from '../../../utils/filter';
 
 export function createDummySpace (availablePrivacyLevels) {
     //privacy level 콤보 데이터 생성
@@ -47,18 +44,5 @@ export function spaceValidation (space) {
     return {
         isVaild,
         validMessage
-    }
-};
-
-export function makeSpacePrivacyLevelIcon (privacyLevel) {
-    switch (privacyLevel) {
-        case 'PRIVATE':
-            return <PrivateIcon color="#B8BEC5" size={16} />;
-        case 'PUBLIC':
-            return <PublicIcon color="#B8BEC5" size={16} />;
-        case 'GROUP':
-                return <GroupIcon color="#B8BEC5" size={16} />;
-        default:
-            return null;
     }
 };

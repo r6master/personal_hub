@@ -13,9 +13,24 @@ import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/aut
 
 */
 
+const createQueryString = (params) => {
+    let query = '';
+
+    Object.keys(params).forEach(key => {
+        if(params[key]) {
+            if(query.length > 0) {
+                query += '&';
+            }
+            query += `${key}=${params[key]}`;
+        }
+    })
+
+    return query;
+}
+
 export const getSpaces = async (param) => {
     const request = await axios.get(
-        `/api/spaces?privacy_level=${param.privacy_level}&company_name=${param.company_name}&content_type=${param.content_type}&keyword=${param.keyword}&creator_name=${param.creator_name}&is_invited=${param.is_invited}&duration=${param.duration}&sort_key=${param.sort_key}&sort_order=${param.sort_order}&page=${param.page}&limit=${param.limit}`,
+        `/api/spaces?${createQueryString(param)}`,
         await checkTokenExpire(),
     );
 

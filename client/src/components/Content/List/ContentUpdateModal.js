@@ -18,7 +18,7 @@ import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/auth';
+import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/filter';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import ButtonFrame from './ButtonFrame';
 import { createTreeNodes } from '../../../utils/createTreeNodes';

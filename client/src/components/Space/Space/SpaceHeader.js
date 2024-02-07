@@ -585,6 +585,7 @@ function SpaceHeader({
                     userPrivacyLevels={currentUser.space_privacy_levels}
                     userAssignedGroups={currentUser.assigned_groups}
                     isOpen={isOpenDetail}
+                    isDisableJoin={true}
                     isOwner={spaceHost === currentUser.id}
                     handleClose={handleCloseDetail}
                     setIsRefresh={setIsRefresh}

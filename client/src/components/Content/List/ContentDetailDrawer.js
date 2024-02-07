@@ -17,9 +17,9 @@ import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import axios from 'axios';
-import PrivateLevel from '../../Common/Icon/PrivateLevel';
-import GroupLevel from '../../Common/Icon/GroupLevel';
-import PublicLevel from '../../Common/Icon/PublicLevel';
+import PrivateLevel from '../../Common/Icon/DEL_PrivateLevel';
+import GroupLevel from '../../Common/Icon/DEL_GroupLevel';
+import PublicLevel from '../../Common/Icon/DEL_PublicLevel';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
 function ContentDetailDrawer(props) {

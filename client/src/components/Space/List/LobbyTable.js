@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
-import PrivateIcon from '../../Common/Icon/Lock';
-import PublicIcon from '../../Common/Icon/Public';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import * as types from '../type';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
+import PrivacyLevel from '../../Common/Icon/PricavyLevel';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
-
+import { findCustomSetting, findAlternativeName } from '../../../utils/custom'
 
 function LobbyTable(props) {
     const {
@@ -22,14 +21,30 @@ function LobbyTable(props) {
         onRefresh,
         pageParam,
         handleChangePage,
+        customSettings,
     } = props;
 
     const {display} = useDisplay()
     const currentUser = useSelector(state => state.current_user);
     const spaceList = spaces;
 
+    const [columns, setColumns] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');
+
+    useEffect(() => {
+        //현재 화면에서 가용한 컬럼 구성
+        if(!customSettings) {
+            //일반적인 렌더링
+            if(display === 'mobile') {
+                setColumns(types.COLUMNS_SPACE_MOBILE);
+            } else {
+                setColumns(types.COLUMNS_SPACE);
+            }
+        } else {
+            //커스텀 렌더링
+        }
+    }, []);
 
     const handleDetailClick = space => {
         onRowClick(space);
@@ -61,24 +76,13 @@ function LobbyTable(props) {
         setIsDeleteModalOpen(false);
     };
 
-    const checkSpacePrivacy = level => {
-        switch (level) {
-            case 'PRIVATE':
-                return <PrivateIcon color="#B8BEC5" />;
-            case 'PUBLIC':
-                return <PublicIcon color="#B8BEC5" />;
-            default:
-                return '';
-        }
-    };
-
     const renderSpaceTableContent = (column, space) => {
         switch (column.id) {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
                         <span className="TextEllipsis Body_16pt">{space.title}</span>
-                        <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
+                        <div className="PrivacyIcon">{PrivacyLevel(space.privacy_level)}</div>
                     </div>
                 );
             case 'company_name':
@@ -162,7 +166,7 @@ function LobbyTable(props) {
     return (
         <>
             <TableLayout
-                columns={display === 'mobile' ? types.COLUMNS_MOBILE : types.COLUMNS}
+                columns={display === 'mobile' ? types.COLUMNS_SPACE_MOBILE : types.COLUMNS_SPACE}
                 selectedRow={selectedRow}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}

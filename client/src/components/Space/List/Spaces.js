@@ -10,31 +10,37 @@ import '../Style/Spaces.css';
 import { createDummySpace } from '../SpaceCommon/SpaceHelper';
 import { decrypt } from '../../../utils/cipher';
 import { calculateAvailableTableRowCount } from '../../../utils/domElement'
+import { createPrivacyLevelItem, createDateItem, createGroupItem, convertDateDurationToUTC } from '../../../utils/filter'
+import { findCustomSetting, findAlternativeName, findUserCustomSetting } from '../../../utils/custom'
 import { getSpaces } from '../../../actions/db';
 import DigitalExpert from './DigitalExpert';
 import Chat from '../../Chat/Chat';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const Spaces = () => {
+    const companyCustomSettings = useSelector(state => state.company.data.custom_settings);
     const currentUser = useSelector(state => state.current_user.data);
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const { display } = useDisplay();
     const [space, setSpace] = useState(null);
+    const [pageTitle, setPageTitle] = useState('Space');
     const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
+    const [date, setDate] = React.useState([]);
+    const [group, setGroup] = React.useState([]);
     const [isOpenChat, setIsOpenChat] = useState(null);
     const digitalExpertAppAddress = useRef(null);
-    const [param, setParam] = useState({
-        content_type: '',
-        keyword: '',
-        creator_name: '',
-        company_name: '',
-        privacy_level: '',
-        duration: '',
+    const [searchParam, setSearchParam] = useState({
+        content_type: null,
+        keyword: null,
+        creator_name: null,
+        company_name: null,
+        privacy_level: null,
+        duration: null,
         sort_key: 'time_created',
         sort_order: 'DESC',
-        is_invited: '',
+        is_invited: null,
         limit: null,       //limit는 조회와 출력을 위해 모두 필요함
     });
     const [searchResult, setSearchResult] = useState({
@@ -49,8 +55,8 @@ const Spaces = () => {
         //현재 화면에서 가용한 row의 갯수 계산
         const rowCount = calculateAvailableTableRowCount('.SpacesHeaderBottom', 56);
    
-        setParam({
-            ...param,
+        setSearchParam({
+            ...searchParam,
             limit: rowCount,
         });
         setSearchResult({
@@ -60,9 +66,26 @@ const Spaces = () => {
     }, []);
 
     useEffect(() => {
+        if(!companyCustomSettings) return;
+        //회사 레벨에서 custom settings 존재하는 경우 적용
+        const dateFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'date');
+        if(dateFilter) {
+            setDate(createDateItem());
+        }
+
+        const attributeFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'attribute');
+        if(attributeFilter) {
+            setGroup(createGroupItem(currentUser.assigned_groups));
+        }
+
+    }, [companyCustomSettings]);
+
+    
+
+    useEffect(() => {
         //검색 파라메터가 업데이트 검색 수행
         handleSearchSpaceList();
-    }, [param]);
+    }, [searchParam]);
 
     useEffect(() => {
         //검색 결과가 업데이트 되었을때 처리
@@ -86,30 +109,28 @@ const Spaces = () => {
         try {
             const app_address = decrypt(currentUser.digital_expert.app_address);
             digitalExpertAppAddress.current = app_address;
+
+            //커스텀 메뉴 있으면 적용
+            const customTitle = findUserCustomSetting(currentUser.menu, 'main_menus', 'url', '/space/lobby');
+            if(customTitle) {
+                setPageTitle(customTitle.feature_name);
+            }
         } catch (error) {
             console.log(error.message);
         }
     }, [currentUser]);
 
     useEffect(() => {
-        let tempObject = [];
         //스페이스 필터에서 사용할 privacy level(모든 레벨)
-        privacy_level.map(element => {
-            tempObject.push({
-                type: element.id,
-                name: element.level.toLowerCase(),
-                description: element.description,
-            });
-        });
-        setPrivacyLevel(tempObject);
-    }, [privacy_level]);
+        setPrivacyLevel(createPrivacyLevelItem(entirePrivacyLevel));
+    }, [entirePrivacyLevel]);
 
     const handleSearchSpaceList = async () => {
         //아직 초기화가 안되있으면 검색 생략
-        if(!param.limit) return;
+        if(!searchParam.limit) return;
 
         // 스페이스 리스트 검색조건에 맞게 가져오기
-        const request = await getSpaces(param);
+        const request = await getSpaces(searchParam);
         const { success, data } = request;
         if (success) {
             //결과 상태 업데이트
@@ -133,8 +154,8 @@ const Spaces = () => {
 
     const handleKeywordUpdate = value => {
         //검색어 업데이트
-        setParam({
-            ...param,
+        setSearchParam({
+            ...searchParam,
             keyword: value,
         });
     };
@@ -145,8 +166,8 @@ const Spaces = () => {
 
     const handleChangePage = value => {
         //해당 페이지로 재검색
-        setParam({
-            ...param,
+        setSearchParam({
+            ...searchParam,
             page: value,
         });
     };
@@ -174,23 +195,43 @@ const Spaces = () => {
     };
 
     const handleChangeKeyword = value => {
-        setParam({
-            ...param,
+        setSearchParam({
+            ...searchParam,
             keyword: value,
         });
     };
 
     const handleResetKeyword = () => {
-        setParam({
-            ...param,
-            keyword: '',
+        setSearchParam({
+            ...searchParam,
+            keyword: null,
         });
     };
 
-    const handleChangePrivacyOption = element => {
-        setParam({
-            ...param,
+    const handleChangePrivacyFilter = element => {
+        setSearchParam({
+            ...searchParam,
             privacy_level: element.name ? element.name.toUpperCase() : '',
+        });
+    };
+
+    const handleChangeDateFilter = element => {
+        let duartion = {}
+        if(element.type) {
+            duartion = convertDateDurationToUTC(element.type);
+        }
+        
+        setSearchParam({
+            ...searchParam,
+            start_date_time: duartion.start ?? null,
+            end_date_time: duartion.end ?? null,
+        });
+    };
+
+    const handleChangeGroupFilter = element => {
+        setSearchParam({
+            ...searchParam,
+            group: element.type ?? null,
         });
     };
 
@@ -202,7 +243,7 @@ const Spaces = () => {
         <div className="SpacesMainLayout">
             <div className="SpacesPageLayout">
                 <div className="TitleLayout">
-                    <label className="LargeTitle Title">Space</label>
+                    <label className="LargeTitle Title">{pageTitle}</label>
                     <Button
                         variant="contained"
                         className="AddSpaceBtn"
@@ -216,18 +257,32 @@ const Spaces = () => {
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
+                    <div className="FilterLayout">
+                        {date.length > 0 &&
+                            <BaseSelectBox
+                                title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'date') ?? 'Date'}
+                                item={date}
+                                onChange={handleChangeDateFilter}
+                        />}
+                        {group.length > 0 &&
+                            <BaseSelectBox
+                                title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'group') ?? 'Group'}
+                                item={group}
+                                onChange={handleChangeGroupFilter}
+                        />}
+                        <BaseSelectBox
+                            title="Privacy level"
+                            item={privacyLevel}
+                            onChange={handleChangePrivacyFilter}
+                        />
+                    </div>
                     <SearchBox
                         width={display === 'mobile' ? '9rem' : '20rem'}
                         searchType={display === 'mobile' ? 'Search' : 'Search Space'}
                         onKeyPress={handleKeywordUpdate}
-                        keyword={param.keyword}
+                        keyword={searchParam.keyword}
                         onChangeKeyword={handleChangeKeyword}
                         onResetKeyword={handleResetKeyword}
-                    />
-                    <BaseSelectBox
-                        title="Privacy level"
-                        item={privacyLevel}
-                        onChange={handleChangePrivacyOption}
                     />
                 </div>
 
@@ -237,6 +292,7 @@ const Spaces = () => {
                     onRefresh={handleRefresh}
                     pageParam={searchResult}
                     handleChangePage={handleChangePage}
+                    customSettings={companyCustomSettings}
                 />
 
                 {isOpenDetail && (

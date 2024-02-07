@@ -27,8 +27,8 @@ const SearchBox = props => {
     }, []);
 
     useEffect(() => {
-        if (keyword.length > 0) setIsTyping(true);
-        if (keyword.length <= 0) setIsTyping(false);
+        if (keyword?.length > 0) setIsTyping(true);
+        if (keyword?.length <= 0) setIsTyping(false);
     }, [keyword]);
 
     const handleChange = event => {
@@ -63,7 +63,7 @@ const SearchBox = props => {
                     value={keyword}
                 />
                 <div className="ResetKeywordButton">
-                    <span className={onResetKeyword && (keyword.length > 0 || isTyping) ? 'ShowResetButton' : 'HideResetButton'}>
+                    <span className={onResetKeyword && (keyword?.length > 0 || isTyping) ? 'ShowResetButton' : 'HideResetButton'}>
                         <SearchClear onClick={onResetKeyword} />
                     </span>
                 </div>
