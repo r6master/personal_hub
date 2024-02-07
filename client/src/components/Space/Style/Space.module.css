@@ -293,6 +293,29 @@
     font-weight: bold;
 }
 
+.MentionsInput{
+    width:100%;
+}
+
+.Mention{
+    position: relative;
+    z-index: 1;
+    color: #3E7BFA;
+    /* top: 2px;
+    left: 2px; */
+    /* font-style: italic;
+    text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
+      -1px -1px 1px white;
+    text-decoration: none;
+    pointer-events: none; */
+}
+
+.Suggestion{
+    display:flex;
+    align-items: center;
+    gap: 8px;
+}
+
 /* End Note */
 
 

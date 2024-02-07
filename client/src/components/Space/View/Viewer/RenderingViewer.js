@@ -408,6 +408,7 @@ const RenderingViewer = props => {
                     >
                         <div
                             className="ContentFrame"
+                            style={{height:'100%', width:'100%'}}
                             onClick={() => {
                                 handleClickWindow(space.contents[i]);
                             }}

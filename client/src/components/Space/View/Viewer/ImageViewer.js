@@ -428,7 +428,26 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture) && originImage.current) {
-            html2canvas(imageRef.current).then(function (canvas) {
+
+                                const clonedViewer = document.getElementById(`${content.info.type}_${content.info.id}`)
+                    clonedViewer.style.display = 'flex';
+                    clonedViewer.style.position = 'absolute';
+                    clonedViewer.style.zIndex = '-9999';
+                    clonedViewer.style.height = '100%';
+                    clonedViewer.style.width = '100%';
+
+        // if ((isQuickCapture || isNoteCapture) && originImage.current) {
+            // html2canvas(document.getElementById(`imageViewer_${content.info.id}`),{
+                html2canvas(imageRef.current
+                    // ,{
+                // onclone: function (clonedDoc) {
+                //     const clonedViewer = clonedDoc.getElementById(`${content.info.type}_${content.info.id}`)
+                //     clonedViewer.style.display = 'flex';
+                //     clonedViewer.style.position = 'absolute';
+                //     clonedViewer.style.zIndex = '-9999';
+                // }
+            // }
+            ).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
                         companyID: spaceInfo.company_id,
@@ -465,7 +484,18 @@ const ImageViewer = props => {
                                 }),
                             );
                         }
+
+                        clonedViewer.style.display = '';
+                        clonedViewer.style.position = '';
+                        clonedViewer.style.zIndex = '';
+                        clonedViewer.style.height = '';
+                        clonedViewer.style.width = '';
                     } catch (error) {
+                        clonedViewer.style.display = '';
+                        clonedViewer.style.position = '';
+                        clonedViewer.style.zIndex = '';
+                        clonedViewer.style.height = '';
+                        clonedViewer.style.width = '';
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';

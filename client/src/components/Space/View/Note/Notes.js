@@ -24,6 +24,7 @@ import {
     updateSpaceNoteThreadRead,
     setSpaceSelectedNote,
     resetSpaceSelectedNote,
+    setSpaceCapturedContent,
 } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import { notifyDeleteNote, notifyAddNoteThread } from '../../socket';
@@ -341,6 +342,7 @@ const Notes = props => {
         if (contents.length > 0) {
             setIsAddMode(true);
             setIsNoteCapture(true);
+            dispatch(setSpaceCapturedContent(space.contents[0].space_content_id));
         } else {
             setNotificationStatus({
                 success: false,

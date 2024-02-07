@@ -1,104 +1,75 @@
 import React from 'react';
 import styles from '../../Style/Space.module.css';
+import mentionStyles from '../../Style/MentionStyle.module.css';
+
 import Edit2 from '../../../Common/Icon/Edit2';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceCapturedContent } from '../../../../actions';
-import TriggerMention from './TriggerMention';
+import { MentionsInput, Mention } from 'react-mentions';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
+import ReactMentionStyle from '../../Style/ReactMentionStyle';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 
 const AddNoteBox = ({ setIsNoteCapture }) => {
     const spaceContents = useSelector(state => state.space.contents);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [text, setText] = React.useState('');
-    const [mentionList, setMentionList] = React.useState([]);
-    // const [lineCount, setLineCount] = React.useState(1)
+    const [userList, setUserList] = React.useState([]);
+    const [selectedUser, setSelectedUser] = React.useState([])
     const dispatch = useDispatch();
     const addNoteBoxRef = React.useRef();
 
-    const lineCount = React.useMemo(() => {
-        if (!text || !addNoteBoxRef.current) return;
 
-        let _buffer;
-        if (_buffer == null) {
-            _buffer = document.createElement('textarea');
-            _buffer.style.border = 'none';
-            _buffer.style.height = '0';
-            _buffer.style.overflow = 'hidden';
-            _buffer.style.padding = '0';
-            _buffer.style.position = 'absolute';
-            _buffer.style.left = '0';
-            _buffer.style.top = '0';
-            _buffer.style.zIndex = '-1';
-            document.body.appendChild(_buffer);
-        }
-
-        var cs = window.getComputedStyle(addNoteBoxRef.current);
-        var pl = parseInt(cs.paddingLeft);
-        var pr = parseInt(cs.paddingRight);
-        var lh = parseInt(cs.lineHeight);
-
-        // [cs.lineHeight] may return 'normal', which means line height = font size.
-        if (isNaN(lh)) lh = parseInt(cs.fontSize);
-
-        // Copy content width.
-        _buffer.style.width = addNoteBoxRef.current.clientWidth - pl - pr + 'px';
-
-        // Copy text properties.
-        _buffer.style.font = cs.font;
-        _buffer.style.letterSpacing = cs.letterSpacing;
-        _buffer.style.whiteSpace = cs.whiteSpace;
-        _buffer.style.wordBreak = cs.wordBreak;
-        _buffer.style.wordSpacing = cs.wordSpacing;
-        _buffer.style.wordWrap = cs.wordWrap;
-
-        // Copy value.
-        _buffer.value = addNoteBoxRef.current.value;
-
-        var result = Math.floor(_buffer.scrollHeight / lh);
-        console.log(result);
-
-        if (result >= 3) result = 3;
-        if (result <= 0) result = 1;
-
-        return result;
-    }, [text]);
 
     const handleChange = e => {
-        const newText = addNoteBoxRef.current.textContent
+        const newText = e.target.value
+        setText(newText);
+        let filteredSelectedUser = []
+        selectedUser.filter((user)=> {
+            const isUserSelected = newText.search(user.name) 
+            if(isUserSelected !== -1){
+                filteredSelectedUser.push(user)
+            }
+        })
+    };
 
-        
-        // setText(e.target.value);
+    const fetchUserSuggestion = async (keyword, callback) => {
+        const request = await axios.get(
+            `/api/company_user?company_id=${
+                currentUser.company_id
+            }&status=all&keyword=${keyword.toLowerCase()}&sort_key=first_name&sort_order=asc&page=${0}&limit=${5}`,
+            await checkTokenExpire(),
+        );
 
-        const mentionIndex = newText.lastIndexOf('@');
-        if(mentionIndex !== -1){
-         const {top, left} = getCaretCoordinates(addNoteBoxRef.current, mentionIndex)
-         console.log(top,left,mentionIndex)
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            const fetchedUser = result.users;
+
+            const suggestionList = fetchedUser.map(user => {
+                return {
+                    id: user.id,
+                    display: `${user.first_name} ${user.last_name}`,
+                    firstName: user.first_name,
+                    lastName: user.last_name,
+                    profileUrl: user.profile_url,
+                };
+            });
+            callback(suggestionList);
+            setUserList(suggestionList);
+        }
+
+    };
+
+    const handleKeyDown = event => {
+        // Trigger a rerender when the trigger character is pressed
+        if (event.which === 50 && event.key === '@') {
+            setUserList([...userList]); // force a rerender
         }
     };
 
-    const getCaretCoordinates = (element, position) => {
-        const range = document.createRange();
-        const sel = window.getSelection();
-
-        let currentNode = element.firstChild;
-        let currentOffset = 0;
-        while (currentNode && currentOffset + currentNode.length < position) {
-          currentOffset += currentNode.length;
-          currentNode = currentNode.nextSibling;
-        }
-
-        if (currentNode) {
-            range.setStart(currentNode, position - currentOffset);
-          } else {
-            range.setStart(element, 0);
-          }
-
-        // range.setStart(element, position);
-        range.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(range);
-        const rect = range.getClientRects()[0];
-        return { top: rect.top, left: rect.left };
-      };
     return (
         <div className={styles.NoteFooter}>
             <button
@@ -110,37 +81,39 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
             >
                 +
             </button>
-            <div
-                contentEditable
-                ref={addNoteBoxRef}
-                className={styles.NoteInput}
-                // value={text}
-                onInput={handleChange}
-            />
-            {/* <textarea
-                ref={addNoteBoxRef}
-                className={styles.NoteInput}
+            <MentionsInput
                 value={text}
                 onChange={handleChange}
-                rows={`${lineCount ? lineCount : 1}`}
-                cols="50"
-            /> */}
-            {/* <TriggerMention
-                // isSavePossible={isSave}
-                value={text}
-                setValue={setText}
-                placeholder={'Add note...'}
-                limit={500}
-                classList={{
-                    root: styles.NoteInput,
-                    input: 'ReplyInput',
-                    display: 'ReplyInputDisplay',
-                }}
-                isAutoSize={false}
-                nameList={mentionList}
-                setNameList={setMentionList}
-                mentions={[]}
-            /> */}
+                style={ReactMentionStyle}
+                className={styles.MentionsInput}
+                allowSuggestionsAboveCursor={true}
+                onKeyDown={handleKeyDown}
+            >
+                <Mention
+                    data={fetchUserSuggestion}
+                    trigger="@"
+                    markup="@[__display__]"
+                    displayTransform={username => `@${username}`}
+                    className={styles.Mention}
+                    onAdd={(id,display)=> setSelectedUser([...selectedUser,{id, name:display}])}
+                    renderSuggestion={(suggestion, search, highlightedDisplay) => {
+                        console.log(search, text)
+                        return (
+                            <div className={styles.Suggestion} onCl>
+                                <UserAvatar
+                                    user={{
+                                        first_name: suggestion.firstName,
+                                        last_name: suggestion.lastName,
+                                        profile_url: suggestion.profileUrl,
+                                    }}
+                                    size={24}
+                                />
+                                {highlightedDisplay}
+                            </div>
+                        );
+                    }}
+                />
+            </MentionsInput>
 
             <Edit2 />
         </div>
