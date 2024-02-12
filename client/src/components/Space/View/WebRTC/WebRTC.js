@@ -26,6 +26,7 @@ import {
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import * as logger from '../../../../utils/logger';
 import { getDevicesList } from '../../../../utils/getDevicesList';
+// import { store } from '../../../..';
 
 const WebRTC = props => {
     const { currentUserID, isMute, isPlaySound, screenShareTrack, isAccountRedundancy } = props;
@@ -41,6 +42,8 @@ const WebRTC = props => {
     const selectedCamID = useSelector(state => state.space.local_device.selected_cam);
     const selectedMicID = useSelector(state => state.space.local_device.selected_mic);
     const videoSource = useSelector(state => state.space.local_device.video_source);
+    const space = useSelector(state => state.space);
+ 
     const dispatch = useDispatch();
     const localTracks = React.useRef({
         audio_track: null,
@@ -49,7 +52,11 @@ const WebRTC = props => {
     const webRtcSessionsRef = React.useRef(webRtcSessions);
     const agoraEngine = React.useRef();
     const ref = React.useRef();
+
+// event handler에서 state를 hydrate해주기 위해 useRef를 사용해야 함
     const isPlaySoundRef = React.useRef();
+    const attendeesStatus =React.useRef();
+
     const disconnectTimerId = React.useRef(null);
     const videoTrackConfig = {
         width: { max: 1920, min: 960 },
@@ -76,6 +83,9 @@ const WebRTC = props => {
     React.useEffect(() => {
         isPlaySoundRef.current = isPlaySound;
     }, [isPlaySound]);
+    React.useEffect(() => {
+        attendeesStatus.current = space.attendees_status;
+    }, [space]);
 
     React.useEffect(() => {
         async function fetchInitData() {
@@ -634,19 +644,36 @@ const WebRTC = props => {
 
                 if (mediaType === 'audio') {
                     //만약에 로컬 트랙이 아직 없으면 생성
-
+                    let newlyPublishedUser 
+                    let newlyPublishedUserMute = false
+          
                     dispatch(
                         updateSpaceUserWebRtcTrack({
                             uid: user.uid,
                             audioTrack: user.audioTrack,
                         }),
                     );
+                    
+                    newlyPublishedUser = Object.keys(webRtcSessionsRef.current).find((userId)=> {
+                        return webRtcSessionsRef.current[userId]?.uid === user.uid
+                    })
 
+                    
+                    if(attendeesStatus.current[newlyPublishedUser]?.mute){
+                        //스페이스 입장시 기존 있던 유저의 mute정보를 받아오기 위한 처리(처음 한번 만) 
+                        newlyPublishedUserMute = attendeesStatus.current[newlyPublishedUser]?.mute
+                    }
+
+                    if(webRtcSessionsRef.current[newlyPublishedUser]?.audio_track === null){
+                        newlyPublishedUserMute =false
+                    }
+                    console.log(newlyPublishedUser, newlyPublishedUserMute)
                     //mute 상태 업데이트
-                    updateMuteState(user.uid, false);
+                    updateMuteState(user.uid, newlyPublishedUserMute);
+                    // updateMuteState(user.uid, false);
 
                     //speaker disable이면 소리끄기
-                    if (!isPlaySoundRef.current) {
+                    if (!isPlaySoundRef.current || newlyPublishedUserMute) {
                         // webRtcSessionsRef.current[matchedUserID].audio_track.stop()
                         user.audioTrack.stop();
                     } else {
