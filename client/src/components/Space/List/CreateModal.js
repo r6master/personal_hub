@@ -3,7 +3,7 @@ import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { makePrivacyLevelItems } from '../../../utils/auth';
+import { makePrivacyLevelItems } from '../../../utils/filter';
 import Notification from '../../Common/ETC/Notification';
 import { useSelector } from 'react-redux';
 import { TextareaAutosize } from '@mui/material';

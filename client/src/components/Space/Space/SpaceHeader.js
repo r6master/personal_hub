@@ -20,6 +20,7 @@ import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import Microphone from '../../Common/Icon/Microphone';
 import OpenFile from '../../Common/Icon/OpenFile';
+import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import ExportReportModal from '../View/ExportReportModal';
 import SpaceUpload from './SpaceUpload';
@@ -31,7 +32,7 @@ import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import SpaceHeaderMobile from '../ResponsiveComponents/SpaceHeaderMobile';
 import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
 import SpaceControlMobile from '../ResponsiveComponents/SpaceControlMobile';
-import SpaceInfoModal from '../View/SpaceInfoModal';
+
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -40,6 +41,7 @@ function SpaceHeader({
     onEndSpace,
     onContentListOpen,
     onTakeControl,
+    onInfoUpdate,
     setNotificationStatus,
     isSplitView,
     isContentList,
@@ -50,12 +52,12 @@ function SpaceHeader({
     const {display} = useDisplay()
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
-
+    const spaceHost = useSelector(state => state.space.host);
     const isPlaySound = useSelector(state => state.space.status.is_play_sound);
     const spaceAttendees = useSelector(state => state.space.attendees);
     const spaceAttendeesStatus = useSelector(state => state.space.attendees_status);
     const contents = useSelector(state => state.space.contents);
-    const currentUser = useSelector(state => state.current_user);
+    const currentUser = useSelector(state => state.current_user.data);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
@@ -67,13 +69,13 @@ function SpaceHeader({
     const [isExit, setIsExit] = React.useState(false);
     const [isContentOptions, setIsContentOptions] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
-
+    const [isRefresh, setIsRefresh] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
     const [isControlMenu,  setIsControlMenu] = React.useState(false)
-    const [showSpaceInfo, setShowSpaceInfo] = React.useState(false)
+    const [isOpenDetail, setIsOpenDetail] = React.useState(false)
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({
         microphone: false,
         camera: false,
@@ -101,6 +103,14 @@ function SpaceHeader({
             })
             .catch(error => console.error('카메라 목록을 가져오는 중 에러 발생:', error));
     }, []);
+
+    React.useEffect(() => {
+        if (isRefresh) {
+            //스페이스 정보 업데이트
+            onInfoUpdate();
+            setIsRefresh(false);
+        }
+    }, [isRefresh]);
 
     React.useEffect(() => {
         // mobile breakpoint를 벗어나면 모바일 메뉴 닫기
@@ -131,7 +141,7 @@ function SpaceHeader({
 
     const handleSelfMuteButtonClick = () => {
         //내 세션정보 가져오기
-        const currentMuted = spaceAttendeesStatus[currentUser.data.id]?.mute;
+        const currentMuted = spaceAttendeesStatus[currentUser.id]?.mute;
         onClickMicButton(!currentMuted);
     };
 
@@ -170,7 +180,11 @@ function SpaceHeader({
     }
 
     const handleTitleClick = () => {
-        setShowSpaceInfo(!showSpaceInfo);
+        setIsOpenDetail(true);
+    }
+
+    const handleCloseDetail = () => {
+        setIsOpenDetail(false);
     }
 
     const handleCamOpen = () => {
@@ -203,7 +217,7 @@ function SpaceHeader({
 
     const closeTargetTypeContent = targetType => {
         const targetContent = contents.find(content => {
-            return content.info.type === targetType && content.open_by.id === currentUser.data.id;
+            return content.info.type === targetType && content.open_by.id === currentUser.id;
         });
 
         if (targetContent) {
@@ -310,7 +324,7 @@ function SpaceHeader({
         if (!isExit && !isEndSpace) return;
         if (isExit) {
             //control이 있는 상태에서는 End Space 메시지 박스 출력
-            if (spaceController === currentUser.data.id) {
+            if (spaceController === currentUser.id) {
                 return (
                     <MessageBox
                         title="End Space"
@@ -366,7 +380,7 @@ function SpaceHeader({
                             styles.SideButton + ' ' + (isContentList ? styles.SideButtonOn : '')
                         }
                         onClick={onContentListOpen}
-                        disabled={isSplitView && spaceController !== currentUser.data.id}
+                        disabled={isSplitView && spaceController !== currentUser.id}
                     >
                         {isContentList ? (
                             <SidebarLeftIcon size={32} color={'#2D3E60'} />
@@ -378,7 +392,7 @@ function SpaceHeader({
                 <StyledToolTip title="Content" arrow>
                     <div
                         className={`${
-                            spaceController !== currentUser.data.id ? styles.BtnDisabled : ''
+                            spaceController !== currentUser.id ? styles.BtnDisabled : ''
                         } ${styles.ContentOption}`}
                         onClick={e => e.stopPropagation()}
                     >
@@ -405,7 +419,7 @@ function SpaceHeader({
                     <button
                         className={styles.SpaceButton}
                         onClick={onTakeControl}
-                        disabled={spaceController === currentUser.data.id}
+                        disabled={spaceController === currentUser.id}
                     >
                         <span className="ButtonText2">Control</span>
                     </button>
@@ -453,14 +467,14 @@ function SpaceHeader({
                 <StyledToolTip title="Mic" arrow>
                     <button
                         className={`SpaceSettingButton ${
-                            spaceAttendeesStatus[currentUser.data.id]?.mute
+                            spaceAttendeesStatus[currentUser.id]?.mute
                                 ? 'SpaceSettingButtonDisabled'
                                 : ''
                         }`}
                         onClick={() => handleSelfMuteButtonClick()}
                     >
                         <span className={styles.SoundIcon}>
-                            {spaceAttendeesStatus[currentUser.data.id]?.mute ? (
+                            {spaceAttendeesStatus[currentUser.id]?.mute ? (
                                 <MicrophoneDisabled color="#ea3423" size={24} />
                             ) : (
                                 <Microphone color="#4c4c4c" size={24} />
@@ -565,7 +579,18 @@ function SpaceHeader({
                     onCloseModal={closeContentModal}
                 />
             ) : null}
-            {showSpaceInfo ? <SpaceInfoModal isOpen={showSpaceInfo} onClose={handleTitleClick} privacyLevel={spacePrivacyLevel}/> : null}
+            {isOpenDetail && (
+                <SpaceDetail
+                    space={{...spaceInfo, privacy_level: spacePrivacyLevel, creator: spaceHost}}
+                    userPrivacyLevels={currentUser.space_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isOpenDetail}
+                    isDisableJoin={true}
+                    isOwner={spaceHost === currentUser.id}
+                    handleClose={handleCloseDetail}
+                    setIsRefresh={setIsRefresh}
+                />
+            )}
         </>
     );
 }

@@ -17,7 +17,8 @@ import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ButtonFrame from './ButtonFrame';
-import { checkTokenExpire, makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/auth';
+import { checkTokenExpire } from '../../../utils/auth';
+import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/filter';
 import axios from 'axios';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
 

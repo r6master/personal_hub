@@ -14,7 +14,7 @@ const MoreOptionDropDown = props => {
     if (margin) modalMargin = margin;
 
     const handleOptionsClick = e => {
-        onMoreOptionClick();
+        if(onMoreOptionClick) onMoreOptionClick();
         setIsMoreOptions(!isMoreOptions);
         setAnchorEl(e.currentTarget);
     };

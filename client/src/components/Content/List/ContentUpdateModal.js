@@ -6,7 +6,7 @@ import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import { Button, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import CrossSmall from '../../Common/Icon/CrossSmall';
-import * as commonTypes from '../type';
+import * as commonTypes from '../typeNew';
 import { useSelector } from 'react-redux';
 import Camera from '../../Common/Icon/Camera';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
@@ -18,7 +18,7 @@ import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/auth';
+import { makePrivacyLevelItems, findPrivacyLevelByID } from '../../../utils/filter';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import ButtonFrame from './ButtonFrame';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
@@ -32,7 +32,15 @@ const THUMBNAIL_HEIGHT = 360;
 const MAX_FILE_SIZE = 1024*1024*1024;   //1G
 
 const ContentUpdateModal = props => {
-    const { isOpen, onClose, onConfirm, setNotificationStatus, title, confirmButtonText, updateID,disableConfirmButton } = props;
+    const { 
+        isOpen, 
+        onClose, 
+        onConfirm, 
+        setNotificationStatus, 
+        title, 
+        confirmButtonText, 
+        updateID,
+        disableConfirmButton } = props;
 
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -1036,8 +1044,6 @@ const ContentUpdateModal = props => {
                 onClick={handleUpload}
                 text={confirmButtonText}
                 disabled={disableConfirmButton}
-                // width={'164px'}
-                // height={'48px'}
             />
         </div>
     );
@@ -1062,11 +1068,9 @@ const ContentUpdateModal = props => {
                 isOpen={isOpen}
                 isRightClose={true}
                 onClick={handleClose}
-                // onConfirm={handleUpload}
                 width={'43.25rem'}
                 height={'50.75rem'}
                 action={renderActionContent}
-                // isDisabled={ableToUpload}
             />
             {contentData.blob && (
                 <AutoChapterCapturingModal

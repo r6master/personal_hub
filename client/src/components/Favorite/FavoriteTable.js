@@ -176,7 +176,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, on
     };
 
     const renderFavoriteTableContent = (column, user) => {
-        switch (column.id) {
+        switch (column.name) {
             case 'info':
                 return <UserInfoBox user={user} width={'110px'}/>;
             case 'department':

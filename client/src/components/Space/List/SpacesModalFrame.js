@@ -16,11 +16,10 @@ const BaseFrame = props => {
         height,
         isHeader,
         isDisabled,
-        action,
         confirmButtonText,
     } = props;
     const handleClose = (event, reason) => {
-        if (reason && reason == 'backdropClick') {
+        if (reason && reason === 'backdropClick') {
             onClick();
         }
     };
@@ -73,20 +72,19 @@ const BaseFrame = props => {
                             {icon}
                             <label className="ButtonText1">{title}</label>
                         </div>
-                        <div className="SpacesModalConfirmButton">
-                            <Button
-                                sx={confirmButtonStyle}
-                                variant="text"
-                                onClick={onConfirm}
-                                disabled={isDisabled}
-                            >
-                                {confirmButtonText}
-                            </Button>
-                        </div>
                     </div>
                 )}
                 <div className="SpacesModalContent">{contents}</div>
-                {action && <div className="SpacesModalAction">{action}</div>}
+                <div className="SpacesModalAction">
+                    <Button
+                        sx={confirmButtonStyle}
+                        variant="text"
+                        onClick={onConfirm}
+                        disabled={isDisabled}
+                    >
+                        {confirmButtonText}
+                    </Button>
+                </div>
             </div>
         </Modal >
     );

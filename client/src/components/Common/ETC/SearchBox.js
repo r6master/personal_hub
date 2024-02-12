@@ -6,7 +6,6 @@ import '../Style/Common.css';
 const SearchBox = props => {
     const {
         width,
-        height,
         searchType,
         searchList,
         onKeyPress,
@@ -28,8 +27,8 @@ const SearchBox = props => {
     }, []);
 
     useEffect(() => {
-        if (keyword.length > 0) setIsTyping(true);
-        if (keyword.length <= 0) setIsTyping(false);
+        if (keyword?.length > 0) setIsTyping(true);
+        if (keyword?.length <= 0) setIsTyping(false);
     }, [keyword]);
 
     const handleChange = event => {
@@ -51,7 +50,6 @@ const SearchBox = props => {
             <div className="SearchBox"
                 style={{
                     width: width,
-                    height: height,
                 }}
             >
                 <div className="SearchIcon">
@@ -65,18 +63,10 @@ const SearchBox = props => {
                     value={keyword}
                 />
                 <div className="ResetKeywordButton">
-                    <span className={onResetKeyword && (keyword.length > 0 || isTyping) ? 'ShowResetButton' : 'HideResetButton'}>
+                    <span className={onResetKeyword && (keyword?.length > 0 || isTyping) ? 'ShowResetButton' : 'HideResetButton'}>
                         <SearchClear onClick={onResetKeyword} />
                     </span>
                 </div>
-                {/* 상세 검색기능이 필요없으면 삭제  */}
-                {/* {isDetailSearch && (
-                    <>
-                        <div className="SearchDetailButton">
-                            <DetailSearch IconColor="#000000" onClick={onDetailSearchCancel} />
-                        </div>
-                    </>
-                )} */}
             </div>
 
             <div className="DropBox" style={{ top: dropBoxTopPosition }}>

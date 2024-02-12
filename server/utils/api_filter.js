@@ -175,13 +175,13 @@ function validateJSON(input) {
 
 
 function validatePositiveNumber(value) {
-    let result = 0;
+    let number = value ? parseInt(value) : 0;
   
-    if (value >= 0) {
-      result = value;
+    if (number < 0 || !Number.isInteger(number)) {
+        number = 0;
     }
   
-    return result;
+    return number;
 }
 
 function convertArrayForDBParam(originalArray, type) {

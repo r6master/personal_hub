@@ -322,7 +322,7 @@ const CompanyList = props => {
             <>
                 {columns.map(column => (
                     <TableCell
-                        key={column.id}
+                        key={column.name}
                         align={column.align}
                         style={{
                             minWidth: column.minWidth,
@@ -330,20 +330,20 @@ const CompanyList = props => {
                             width: column.width,
                         }}
                         sortDirection={
-                            paramSearch.sort_key === column.id ? paramSearch.sort_order : false
+                            paramSearch.sort_key === column.name ? paramSearch.sort_order : false
                         }
                     >
                         <TableSortLabel
-                            active={paramSearch.sort_key === column.id}
+                            active={paramSearch.sort_key === column.name}
                             direction={
-                                paramSearch.sort_key === column.id
+                                paramSearch.sort_key === column.name
                                     ? paramSearch.sort_order
                                     : types.ASC
                             }
-                            onClick={createSortHandler(column.id)}
+                            onClick={createSortHandler(column.name)}
                         >
                             {column.label}
-                            {paramSearch.sort_key === column.id ? (
+                            {paramSearch.sort_key === column.name ? (
                                 <Box component="span" sx={visuallyHidden}>
                                     {paramSearch.sort_order === types.DESC ? types.DESC : types.ASC}
                                 </Box>

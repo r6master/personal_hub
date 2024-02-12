@@ -562,7 +562,7 @@ const UserManagement = () => {
             <>
                 {columns.map(column => (
                     <TableCell
-                        key={column.id}
+                        key={column.name}
                         align={column.align}
                         style={{
                             minWidth: column.minWidth,
@@ -570,20 +570,20 @@ const UserManagement = () => {
                             width: column.width,
                         }}
                         sortDirection={
-                            searchOption.sort_key === column.id ? searchOption.sort_order : false
+                            searchOption.sort_key === column.name ? searchOption.sort_order : false
                         }
                     >
                         <TableSortLabel
-                            active={searchOption.sort_key === column.id}
+                            active={searchOption.sort_key === column.name}
                             direction={
-                                searchOption.sort_key === column.id
+                                searchOption.sort_key === column.name
                                     ? searchOption.sort_order
                                     : types.ASC
                             }
-                            onClick={createSortHandler(column.id)}
+                            onClick={createSortHandler(column.name)}
                         >
                             {column.label}
-                            {searchOption.sort_key === column.id ? (
+                            {searchOption.sort_key === column.name ? (
                                 <Box component="span" sx={visuallyHidden}>
                                     {searchOption.sort_order === types.DESC
                                         ? types.DESC
