@@ -56,9 +56,10 @@ const RenderingViewer = props => {
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
 
     const [isSplitModeLocal, setSplitModeLocal] = React.useState(false);
-    const [leftWindowSize, setLeftWindowSize] = React.useState(500);
+    const [leftWindowSize, setLeftWindowSize] = React.useState(100);
     const [isControl, setIsControl] = React.useState(false);
     const [contentTabMenuAnchor, setContentTabMenuAnchor] = React.useState(null);
+    const [isResizing, setIsResizing] = React.useState(false)
     const isContentTabMenuOpen = Boolean(contentTabMenuAnchor);
 
     const renderingViewerRef = React.useRef();
@@ -77,7 +78,7 @@ const RenderingViewer = props => {
         window.addEventListener('mouseup', mouseup);
         window.addEventListener('touchmove', mousemove);
         window.addEventListener('touchend', mouseup);
-
+        setIsResizing(true)
         const startX = e.clientX;
         const startWidth = leftWindowSize;
 
@@ -90,6 +91,7 @@ const RenderingViewer = props => {
         function mousemove(e) {
             // 각 화면별 사이즈 조정
             let currentWidth = startWidth + e.clientX - startX;
+            console.log('resizing', currentWidth)
             currentWidth = Math.min(Math.max(currentWidth, minWidth), maxWidth);
             setLeftWindowSize(currentWidth);
 
@@ -102,7 +104,7 @@ const RenderingViewer = props => {
             window.removeEventListener('mouseup', mouseup);
             window.removeEventListener('touchmove', mousemove);
             window.removeEventListener('touchend', mouseup);
-
+            setIsResizing(false)
             //각 윈도우 비율 계산
             const rightWindowSize = window.innerWidth - tmpLeftWidth;
             const leftRatio = tmpLeftWidth / window.innerWidth;
@@ -142,12 +144,18 @@ const RenderingViewer = props => {
 
     React.useEffect(() => {
         if (!windowInfo?.contents) return;
+        const RESIZE_HANDLE_WIDTH = 16
         const updatedWindowCount = Object.keys(windowInfo.ratio).length;
 
         if (countWindow.current !== updatedWindowCount) {
             // 윈도우 갯수 변동시
-
+            
             applySplitStatusChange();
+
+            // split 상태일때 left window width를 전체 rendering viewer의 50%로 설정 
+            if(updatedWindowCount === 2){
+                setLeftWindowSize((renderingViewerRef.current.clientWidth- RESIZE_HANDLE_WIDTH)/2)
+            }
 
             countWindow.current = updatedWindowCount;
         } else {
@@ -426,6 +434,7 @@ const RenderingViewer = props => {
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
+                                isResizing={isResizing}
                             />
                         </div>
                     </div>,
@@ -467,6 +476,7 @@ const RenderingViewer = props => {
                                 isSplitMode={isSplitModeLocal}
                                 targetWindow={windowInfo?.target_window}
                                 disableScroll={disableScroll}
+                                isResizing={isResizing}
                             />
                         </div>
                     </div>,
@@ -721,12 +731,12 @@ const RenderingViewer = props => {
 
                 if (screen1Ref.current) {
                     screen1Ref.current.style.display = 'flex';
-                    screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
+                    // screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
                 }
 
                 if (screen2Ref.current) {
                     screen2Ref.current.style.display = 'flex';
-                    screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
+                    // screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
                 }
             } else {
                 //apply DOM

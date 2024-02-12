@@ -38,7 +38,8 @@ const Notes = props => {
 
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const spaceInfo = useSelector(state => state.space.info)
-    const notes = useSelector(state => state.space.notes);
+    // const notes = useSelector(state => state.space.notes);
+    const space = useSelector(state => state.space);
     const contents = useSelector(state => state.space.contents);
     const currentUser = useSelector(state => state.current_user.data);
 
@@ -59,29 +60,31 @@ const Notes = props => {
 
 
 
-    React.useEffect(async () => {
-        const newNoteList = notes?.data?.filter(el => el.is_read === false);
-        if (newNoteList.length > 0) {
-            //FIXME: 사이드바 노트 읽기 버튼이랑 중간에 노트 입력됐을때 읽기처리랑 중복됨
-            const notes = newNoteList.map(el => el.id);
-            const request = await axios.put(
-                `/api/note_read`,
-                { notes: notes },
-                await checkTokenExpire(),
-            );
-            const { is_success } = request.data;
-            if (is_success) {
-                dispatch(updateSpaceNoteRead(notes));
+    React.useEffect( () => {
+        const handleNoteUpdate = async () => {
+            const newNoteList = space.notes?.data?.filter(el => el.is_read === false);
+            if (newNoteList.length > 0) {
+                //FIXME: 사이드바 노트 읽기 버튼이랑 중간에 노트 입력됐을때 읽기처리랑 중복됨
+                const notes = newNoteList.map(el => el.id);
+                const request = await axios.put(
+                    `/api/note_read`,
+                    { notes: notes },
+                    await checkTokenExpire(),
+                );
+                const { is_success } = request.data;
+                if (is_success) {
+                    dispatch(updateSpaceNoteRead(notes));
+                }
             }
         }
-
+        handleNoteUpdate()
         if (isThreadMode) {
-            handleNoteReplyRead(notes.selected_note);
+            handleNoteReplyRead(space.notes.selected_note);
             if (replyScrollRef.current) {
                 replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
             }
         }
-    }, [notes?.data]);
+    }, [space.notes?.data]);
 
     const isDisabled = () => {
         const contentType = contents.find(element => element.info.id === spaceActiveContent)?.info.type;
@@ -107,7 +110,7 @@ const Notes = props => {
     };
 
     const handleNoteEditClick = note => {
-        if (notes.selected_note) beforeHistoryNote.current = notes.selected_note;
+        if (space.notes.selected_note) beforeHistoryNote.current = space.notes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
         setIsEditMode(true);
@@ -121,7 +124,7 @@ const Notes = props => {
     const handleNoteReplyRead = async data => {
         if (!data) return;
         const id = data.id;
-        const note = notes.data.filter(el => el.id === id)[0];
+        const note = space.notes.data.filter(el => el.id === id)[0];
         const threads = note.thread.data;
         const newReplyList = threads.filter(thread => thread.is_read === false);
         if (newReplyList.length > 0) {
@@ -140,14 +143,14 @@ const Notes = props => {
 
     const handleThreadOpen = note => {
         setIsThreadMode(true);
-        beforeHistoryNote.current = notes.selected_note;
+        beforeHistoryNote.current = space.notes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         handleNoteReplyRead(note);
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
     };
 
     const handleThumbnailClick = note => {
-        if (notes.selected_note && notes.selected_note.id && notes.selected_note.id === note.id) {
+        if (space.notes.selected_note && space.notes.selected_note.id && space.notes.selected_note.id === note.id) {
             dispatch(resetSpaceSelectedNote());
         } else {
             dispatch(setSpaceSelectedNote(note.id));
@@ -232,7 +235,7 @@ const Notes = props => {
 
     const renderList = () => {
         let result = [];
-        result = notes.data.map(note => {
+        result = space.notes.data.map(note => {
             const { fullDateTime } = getLocalTime(note.time_created);
   
             return (
@@ -279,7 +282,7 @@ const Notes = props => {
                                 e.target.style = 'display: none';
                             }}
                         />
-                        {note.id === notes.selected_note?.id ? (
+                        {note.id === space.notes.selected_note?.id ? (
                             <div className="SelectNote">
                                 <div className="CheckIcon">
                                     <CheckCircle />
@@ -510,15 +513,15 @@ const Notes = props => {
     return (
         <>
             <div className="Notes" style={display === 'mobile' ? {width:'100%'} : null}>
-                {!isEditMode && isThreadMode === true && notes.selected_note ? (
-                    <>{renderNoteThread(notes.selected_note)}</>
+                {!isEditMode && isThreadMode === true && space.notes.selected_note ? (
+                    <>{renderNoteThread(space.notes.selected_note)}</>
                 ) : (
                     <>
-                        {isAddMode && notes.temp_data && notes.temp_data && notes.temp_data.file ? (
+                        {isAddMode && space.notes.temp_data && space.notes.temp_data && space.notes.temp_data.file ? (
                             <AddNote
                                 setisNoteCapture={setisNoteCapture}
                                 setIsAddMode={setIsAddMode}
-                                editingNote={notes.temp_data}
+                                editingNote={space.notes.temp_data}
                                 setNotificationStatus={setNotificationStatus}
                             />
                         ) : (
@@ -526,7 +529,7 @@ const Notes = props => {
                                 {isEditMode === true ? (
                                     <EditNote
                                         setIsEditMode={setIsEditMode}
-                                        note={notes.selected_note}
+                                        note={space.notes.selected_note}
                                         setNotificationStatus={setNotificationStatus}
                                         beforeHistoryNote={beforeHistoryNote.current}
                                         resetBeforeHistoryNote={() => {
@@ -554,7 +557,7 @@ const Notes = props => {
                                             />
                                         </div>
                                         <div className="NoteContainer">
-                                            {notes.data.length !== 0 ? renderList() : null}
+                                            {space.notes.data.length !== 0 ? renderList() : null}
                                         </div>
                                     </>
                                 )}
