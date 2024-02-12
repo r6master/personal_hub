@@ -5,11 +5,14 @@ const audio = require('../utils/audio_process');
 const form = require('../utils/formData');
 const { encodeAES } = require('../utils/cipher');
 const axios = require('axios');
+const {TranslationServiceClient} = require('@google-cloud/translate');
 const { exceptions } = require('winston');
+const ai = require('../utils/ai');
 const logger = require('../utils/logger')('digital_expert.js');
 
 const MAX_FILE_SIZE = 1024 * 1024 * 10; //10mb
 const MIN_QUERY_LENGTH = 2;
+const DEFAULT_LOCATION = 'asia-northeast3-a';
 
 async function requestDigitalExpert(userInfo, question) {
     try {
@@ -184,6 +187,30 @@ module.exports = (app) => {
                 is_success: true,
                 result: {
                     text: convertResult
+                },
+                message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.post("/api/translate", AUTHENTICATE, async (req, res) => {
+        try {
+            const { text, language_from, language_to } = req.body;
+            
+            if(!language_from || !language_to) throw new Error('Language is not defined');
+
+            const result = await ai.translateText(text, language_from, language_to);
+    
+            return res.status(200).send({
+                is_success: true,
+                result: {
+                    text: result
                 },
                 message: "",
             });
