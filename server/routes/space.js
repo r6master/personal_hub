@@ -158,7 +158,7 @@ module.exports = (app) => {
         try {
             const { space_id } = req.query;
             const space = await query.get_space_by_id(space_id);
-            const space_group = await query.get_space_group_by_space_id(
+            const space_group = await query.get_space_assigned_groups(
                 space_id
             );
             const groups = space_group.rows.map((element) => element.group_id);
@@ -263,8 +263,6 @@ module.exports = (app) => {
 
     app.put("/api/space", AUTHENTICATE, async (req, res) => {
         try {
-            const { first_name } = req.user;
-
             let { space_id, title, description, privacy_level, groups } = req.body;
 
             title = apiFilter.validateFilter(title);
@@ -280,7 +278,7 @@ module.exports = (app) => {
             
 
             // space 정보 DB 저장
-            const space = await query.update_space(
+            await query.update_space(
                 space_id,
                 title,
                 description,
@@ -335,7 +333,7 @@ module.exports = (app) => {
             const space = await query.get_space_by_id(space_id);
             const space_option = await query.get_space_option(space_id);
             const users = await query.get_space_users(space_id);
-            const space_group = await query.get_space_group_by_space_id(
+            const space_group = await query.get_space_assigned_groups(
                 space_id
             );
             const groups = space_group.rows.map((element) => element.group_id);

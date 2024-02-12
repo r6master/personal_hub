@@ -24,66 +24,56 @@ export const FAVORITE_FILTER_OPTIONS = [
 
 export const TABLE_COLUMNS = [
     {
-        id: 'info',
+        name: 'info',
         label:'Info',
-         width: '40%',
+        width: '40%',
         align: 'left',
     },
     {
-        id: 'department',
+        name: 'department',
         label:'Department',
-         width: '25%',
+        width: '25%',
         align: 'left',
         
     },
     {
-        id: 'status',
+        name: 'status',
         label:'Status',
-         width: '20%',
+        width: '20%',
         align: 'left',
         
     },
     {
-        id: 'call_button',
+        name: 'call_button',
         label:'',
-         width: '10%',
+        width: '10%',
         align: 'center',
     },
     {
-        id: 'more_option',
+        name: 'more_option',
         label:' ',
         width: '5%',
-        // minWidth: 24,
         align:'center'
     },
 ]
 
 export const TABLE_COLUMNS_MOBILE = [
     {
-        id: 'info',
+        name: 'info',
         label:'Info',
-         width: '55%',
-        //  minWidth:100,
+        width: '55%',
         align: 'left',
     },
-    // {
-    //     id: 'status',
-    //     label:'Status',
-    //      width: '40%',
-    //     align: 'left',
-        
-    // },
     {
-        id: 'call_button',
+        name: 'call_button',
         label:'',
-         width: '10%',
+        width: '10%',
         align: 'center',
     },
     {
-        id: 'more_option',
+        name: 'more_option',
         label:' ',
         width: '5%',
-        // minWidth: 24,
         align:'center'
     },
 ]

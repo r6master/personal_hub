@@ -42,9 +42,6 @@ const Space = React.lazy(() => import('./Space/Space/Space'));
 const Contents = React.lazy(() => import('./Content/List/Contents'));
 const Favorite = React.lazy(() => import('./Favorite/Favorite'));
 
-// Custom Page 컴포넌트 import
-const AttributeSpaces = React.lazy(() => import('./Space/SpaceAttribute/Spaces'));
-
 const App = () => {
     const dispatch = useDispatch();
     const [isRefresh, setIsRefresh] = React.useState(false);
@@ -161,15 +158,6 @@ const App = () => {
                                         path="/space/lobby"
                                         render={props => (
                                             <Spaces
-                                                setIsRefresh={setIsRefresh}
-                                                isRefresh={isRefresh}
-                                            />
-                                        )}
-                                    />
-                                    <Route
-                                        path="/space_attribute/lobby"
-                                        render={props => (
-                                            <AttributeSpaces
                                                 setIsRefresh={setIsRefresh}
                                                 isRefresh={isRefresh}
                                             />

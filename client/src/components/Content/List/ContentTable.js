@@ -30,7 +30,6 @@ const ContentTable = props => {
     const currentUser = useSelector(state => state.current_user);
     const columnList = display === 'mobile' ? commonTypes.COLUMN_LIST_MOBILE :commonTypes.COLUMN_LIST;
     // const columnList = isDetailDrawerOpen ? commonTypes.DETAIL_OPEN_COLUMN_LIST : commonTypes.COLUMN_LIST;
-    const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const [newTitle, setNewTitle] = React.useState('');
@@ -40,10 +39,6 @@ const ContentTable = props => {
         text: '',
     });
     // const [isImgError, setIsImgError] = React.useState(false);
-
-    React.useEffect(async () => {
-        return () => {};
-    }, [contents]);
 
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
@@ -70,52 +65,52 @@ const ContentTable = props => {
         setNotification({ ...notification, open: value });
     };
 
-    const handleSaveTitle = async () => {
-        let request = null;
-        if (selectedContent.type === 'bundle') {
-            const { id, sub_resource, description, privacy_level, version, thumbnail_url } =
-                selectedContent;
-            const thumbnailBase64 = await fetch(thumbnail_url);
-            const thumbnailBlob = await thumbnailBase64.blob();
-            const data = {
-                id,
-                sub_resource,
-                title: newTitle,
-                description,
-                privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
-                version,
-                thumbnail: thumbnailBlob,
-                is_edit_thumbnail: false,
-                is_edit_sub_content: false,
-            };
-            request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
-        } else {
-            const { description, id, thumbnail_url, type, privacy_level } = selectedContent;
-            const thumbnailBase64 = await fetch(thumbnail_url);
-            const thumbnailBlob = await thumbnailBase64.blob();
+    // const handleSaveTitle = async () => {
+    //     let request = null;
+    //     if (selectedContent.type === 'bundle') {
+    //         const { id, sub_resource, description, privacy_level, version, thumbnail_url } =
+    //             selectedContent;
+    //         const thumbnailBase64 = await fetch(thumbnail_url);
+    //         const thumbnailBlob = await thumbnailBase64.blob();
+    //         const data = {
+    //             id,
+    //             sub_resource,
+    //             title: newTitle,
+    //             description,
+    //             privacy_level : getPrivacyLevelUUID(privacy_level.toLowerCase()),
+    //             version,
+    //             thumbnail: thumbnailBlob,
+    //             is_edit_thumbnail: false,
+    //             is_edit_sub_content: false,
+    //         };
+    //         request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
+    //     } else {
+    //         const { description, id, thumbnail_url, type, privacy_level } = selectedContent;
+    //         const thumbnailBase64 = await fetch(thumbnail_url);
+    //         const thumbnailBlob = await thumbnailBase64.blob();
 
-            const data = {
-                title: newTitle,
-                description,
-                privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
-                id,
-                type,
-                thumbnail: thumbnailBlob,
-                time_updated: new Date().toUTCString(),
-            };
-            request = await axios.put('/api/resource', data, await checkTokenExpire());
-        }
-        const { is_success } = request.data;
-        if (is_success) {
-            setNotification({ open: true, success: true, text: 'Name Changed!' });
-            dispatch(setContentData({ ...targetContent, title: newTitle }));
+    //         const data = {
+    //             title: newTitle,
+    //             description,
+    //             privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
+    //             id,
+    //             type,
+    //             thumbnail: thumbnailBlob,
+    //             time_updated: new Date().toUTCString(),
+    //         };
+    //         request = await axios.put('/api/resource', data, await checkTokenExpire());
+    //     }
+    //     const { is_success } = request.data;
+    //     if (is_success) {
+    //         setNotification({ open: true, success: true, text: 'Name Changed!' });
+    //         dispatch(setContentData({ ...targetContent, title: newTitle }));
 
-            onSearchContents();
-        } else {
-            setNotification({ open: true, success: false, text: 'Name Change Failed!' });
-            setNewTitle(selectedContent.title);
-        }
-    };
+    //         onSearchContents();
+    //     } else {
+    //         setNotification({ open: true, success: false, text: 'Name Change Failed!' });
+    //         setNewTitle(selectedContent.title);
+    //     }
+    // };
 
     const handleDeleteClick = content => {
         setIsDeleteModalOpen(true);

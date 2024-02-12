@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
 import SpaceDetail from '../SpaceCommon/SpaceDetail';
-import LobbyTable from './LobbyTable';
+import SpaceListTable from './SpaceListTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import '../Style/Spaces.css';
+import '../../../zinnoSPACE.css';
 import { createDummySpace } from '../SpaceCommon/SpaceHelper';
 import { decrypt } from '../../../utils/cipher';
 import { calculateAvailableTableRowCount } from '../../../utils/domElement'
@@ -33,7 +34,7 @@ const Spaces = () => {
     const digitalExpertAppAddress = useRef(null);
     const [searchParam, setSearchParam] = useState({
         content_type: null,
-        keyword: null,
+        keyword: '',
         creator_name: null,
         company_name: null,
         privacy_level: null,
@@ -53,7 +54,7 @@ const Spaces = () => {
 
     useEffect(() => {
         //현재 화면에서 가용한 row의 갯수 계산
-        const rowCount = calculateAvailableTableRowCount('.SpacesHeaderBottom', 56);
+        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilter', 56);
    
         setSearchParam({
             ...searchParam,
@@ -69,12 +70,12 @@ const Spaces = () => {
         if(!companyCustomSettings) return;
         //회사 레벨에서 custom settings 존재하는 경우 적용
         const dateFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'date');
-        if(dateFilter) {
+        if(dateFilter.length > 0) {
             setDate(createDateItem());
         }
 
-        const attributeFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'attribute');
-        if(attributeFilter) {
+        const groupFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'group');
+        if(groupFilter.length > 0) {
             setGroup(createGroupItem(currentUser.assigned_groups));
         }
 
@@ -204,7 +205,7 @@ const Spaces = () => {
     const handleResetKeyword = () => {
         setSearchParam({
             ...searchParam,
-            keyword: null,
+            keyword: '',
         });
     };
 
@@ -240,73 +241,71 @@ const Spaces = () => {
     };
 
     return (
-        <div className="SpacesMainLayout">
-            <div className="SpacesPageLayout">
-                <div className="TitleLayout">
-                    <label className="LargeTitle Title">{pageTitle}</label>
-                    <Button
-                        variant="contained"
-                        className="AddSpaceBtn"
-                        disableElevation
-                        onClick={handleOpenCreateSpaceClick}
-                    >
-                        <div className="CreatePlusBtn">
-                            <ThickPlus color="#fff" size="16" />
-                        </div>
-                        <div className="ButtonText1 CreateText">Space</div>
-                    </Button>
-                </div>
-                <div className="SpacesHeaderBottom">
-                    <div className="FilterLayout">
-                        {date.length > 0 &&
-                            <BaseSelectBox
-                                title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'date') ?? 'Date'}
-                                item={date}
-                                onChange={handleChangeDateFilter}
-                        />}
-                        {group.length > 0 &&
-                            <BaseSelectBox
-                                title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'group') ?? 'Group'}
-                                item={group}
-                                onChange={handleChangeGroupFilter}
-                        />}
-                        <BaseSelectBox
-                            title="Privacy level"
-                            item={privacyLevel}
-                            onChange={handleChangePrivacyFilter}
-                        />
+        <div className="ListMainLayout">
+            <div className="TitleLayout">
+                <label className="LargeTitle Title">{pageTitle}</label>
+                <Button
+                    variant="contained"
+                    className="AddBtn"
+                    disableElevation
+                    onClick={handleOpenCreateSpaceClick}
+                >
+                    <div className="CreatePlusBtn">
+                        <ThickPlus color="#fff" size="16" />
                     </div>
-                    <SearchBox
-                        width={display === 'mobile' ? '9rem' : '20rem'}
-                        searchType={display === 'mobile' ? 'Search' : 'Search Space'}
-                        onKeyPress={handleKeywordUpdate}
-                        keyword={searchParam.keyword}
-                        onChangeKeyword={handleChangeKeyword}
-                        onResetKeyword={handleResetKeyword}
+                    <div className="ButtonText1 CreateText">Space</div>
+                </Button>
+            </div>
+            <div className="ListHeaderFilter">
+                <div className="FilterLayout">
+                    {date.length > 0 &&
+                        <BaseSelectBox
+                            title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'date') ?? 'Date'}
+                            item={date}
+                            onChange={handleChangeDateFilter}
+                    />}
+                    {group.length > 0 &&
+                        <BaseSelectBox
+                            title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'group') ?? 'Group'}
+                            item={group}
+                            onChange={handleChangeGroupFilter}
+                    />}
+                    <BaseSelectBox
+                        title="Privacy level"
+                        item={privacyLevel}
+                        onChange={handleChangePrivacyFilter}
                     />
                 </div>
-
-                <LobbyTable
-                    spaces={searchResult.spaces}
-                    onRowClick={handleRowClick}
-                    onRefresh={handleRefresh}
-                    pageParam={searchResult}
-                    handleChangePage={handleChangePage}
-                    customSettings={companyCustomSettings}
+                <SearchBox
+                    width={display === 'mobile' ? '9rem' : '20rem'}
+                    searchType={display === 'mobile' ? 'Search' : 'Search Space'}
+                    onKeyPress={handleKeywordUpdate}
+                    keyword={searchParam.keyword}
+                    onChangeKeyword={handleChangeKeyword}
+                    onResetKeyword={handleResetKeyword}
                 />
-
-                {isOpenDetail && (
-                    <SpaceDetail
-                        space={space ? space : createDummySpace(currentUser.space_privacy_levels)}
-                        userPrivacyLevels={currentUser.space_privacy_levels}
-                        userAssignedGroups={currentUser.assigned_groups}
-                        isOpen={isOpenDetail}
-                        isOwner={space?.creator_id === currentUser.id || !space.id ? true : false}
-                        handleClose={handleCloseDetail}
-                        setIsRefresh={setIsRefresh}
-                    />
-                )}
             </div>
+
+            <SpaceListTable
+                spaces={searchResult.spaces}
+                onRowClick={handleRowClick}
+                onRefresh={handleRefresh}
+                pageParam={searchResult}
+                handleChangePage={handleChangePage}
+                customSettings={companyCustomSettings}
+            />
+
+            {isOpenDetail && (
+                <SpaceDetail
+                    space={space ? space : createDummySpace(currentUser.space_privacy_levels)}
+                    userPrivacyLevels={currentUser.space_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isOpenDetail}
+                    isOwner={space?.creator_id === currentUser.id || !space.id ? true : false}
+                    handleClose={handleCloseDetail}
+                    setIsRefresh={setIsRefresh}
+                />
+            )}
             {digitalExpertAppAddress.current ? (
                 <>
                     <DigitalExpert

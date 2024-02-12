@@ -99,6 +99,17 @@ export const updateSpace = async (space) => {
     return { success: is_success, message }
 }
 
+export const quitSpace = async (spaceID) => {
+    const request = await axios.put(
+        `/api/space_quit`,
+        { space_id: spaceID },
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message }
+}
+
 export const getSpace = async (spaceID) => {
     const request = await axios.get(
         `/api/space?space_id=${spaceID}`,
@@ -164,13 +175,101 @@ export const endSpace = async (spaceID) => {
 export const readNote = async (notes) => {
     const request = await axios.put(
         `/api/note_read`,
-        { notes },
+        notes,
         await checkTokenExpire(),
     );
 
     const { is_success, message } = request.data;
     if (is_success) {
         return { success: true}
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const getContents = async (param) => {
+    const request = await axios.get(
+        `/api/contents?${createQueryString(param)}`,
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        return { success: true, data: result }
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const createContent = async (content) => {
+    const request = await axios.post(
+        '/api/space',
+        {
+            title: content.title,
+            description: content.description,
+            privacy_level: content.privacy_level,
+            groups: content.groups
+        },
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+
+    if (is_success) {
+        return { 
+            success: true,
+            spaceID: result,
+            message 
+        }
+    } else {
+        return { success: false, message }
+    }
+}
+
+export const updateContent = async (data) => {
+    const request = await axios.put('/api/resource', data, await checkTokenExpire());
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message }
+}
+
+export const updateBundleContent = async (data) => {
+    const request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message }
+}
+
+export const deleteContent = async (contentID) => {
+    const request = await axios.delete('/api/resource',
+        { id: contentID },
+        await checkTokenExpire()
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message }
+}
+
+export const deleteBundleContent = async (contentID) => {
+    const request = await axios.delete('/api/bundle_resource',
+        { id: contentID },
+        await checkTokenExpire()
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message }
+}
+
+export const getContentGroups = async (contentID) => {
+    const request = await axios.get(
+        `/api/space_groups?space_id=${contentID}`,
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        const groupIDs = result.groups.map(group=>group.group_id);
+        return { success: true, groupIDs }
     } else {
         return { success: false, message }
     }
