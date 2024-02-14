@@ -61,11 +61,11 @@ module.exports = (app) => {
             audio_size = apiFilter.validateFilter(audio_size, false);
             groups = apiFilter.validateFilter(groups, false);
 
-            //노트 첨부 이미지 핸들링
-            // if(files.file) {
-            //     const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
-            //     contentID = uploadResult.contentID;
-            // }
+            // 노트 첨부 이미지 핸들링
+            if(files.file) {
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                contentID = uploadResult.contentID;
+            }
             
             //노트 첨부 음성 핸들링
             if(files.audio_file) {
