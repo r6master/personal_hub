@@ -26,11 +26,15 @@ div:has(.SpaceContainer) {
 }
 
 .NoteImage {
-    overflow: auto; 
+    overflow: auto;
     object-fit: scale-down;
     background: #f4f4f4;
     display: flex;
-    flex: 1;
+    flex: 1 1;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    position: absolute;
 }
 
 #ContentsButton label {
@@ -3047,10 +3051,11 @@ height: 100%;
     display: flex;
     width: 100%;
     height: 3.5rem;
-    justify-content: space-between;
     align-items: center;
     padding: 1rem;
     border-bottom: 1px solid #E6E6E6;
+    gap: 4px;
+    justify-content: space-between;
 }
 
 .Notes .BorderNone {
@@ -3108,7 +3113,8 @@ height: 100%;
 
 .AddNote .Thumbnail img {
     position: relative;
-    max-width: 386px;
+    /* max-width: 386px; */
+    max-width: 100%;
     height: 100%;
     object-fit: contain;
 }
@@ -3166,7 +3172,8 @@ height: 100%;
 .Notes .NoteContainer {
     display: flex;
     width: 100%;
-    height: auto;
+    height: 100%;
+    /* height: auto; */
     overflow-y: auto;
     overflow-x: hidden;
     flex-direction: column;
@@ -3179,8 +3186,8 @@ height: 100%;
 
 .Note {
     display: flex;
-    flex: 1;
-    flex-direction: column;
+    /* flex: 1; */
+    flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
     padding: 1rem;
@@ -3260,9 +3267,11 @@ height: 100%;
 
 .Note .InfoText {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    flex: 1 1;
+    flex-direction: row;
+    grid-gap: 2px;
+    gap: 8px;
+    align-items: center;
 }
 
 .Note .InfoText .NoteName {
@@ -3307,7 +3316,8 @@ height: 100%;
 
 .Note .Thumbnail img {
     position: relative;
-    max-width: 386px;
+    /* max-width: 386px; */
+    width: 100%;
     height: 100%;
     border-radius: 4px;
     background: #f2f2f2;
@@ -3324,7 +3334,6 @@ height: 100%;
     word-wrap: break-word;
     word-break: break-all;
     color: #000000;
-    cursor: pointer;
 }
 
 .ThreadContent .NoteDescription {
@@ -3393,11 +3402,10 @@ height: 100%;
 .Notes .ReplyListContainer .ReplyListItem {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     padding: 8px 16px;
     gap: 8px;
     width: 100%;
-    border-bottom: 1px solid #E6E6E6;
+
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyContent {
@@ -3410,13 +3418,16 @@ height: 100%;
     align-items: center;
     padding: 8px 0px;
     gap: 10px;
+    word-break: break-word;
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    flex: 1 1;
+    flex-direction: row;
+    grid-gap: 2px;
+    gap: 4px;
+    align-items: center;
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText .NoteName {
@@ -3430,7 +3441,7 @@ height: 100%;
 .Notes .NoteReplyContainer {
     width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     padding: 16px;
     gap: 10px;
     justify-content: center;
@@ -3441,10 +3452,9 @@ height: 100%;
     display: flex;
     flex-direction: row;
     align-items: flex-end;
-    padding: 8px;
+    grid-gap: 8px;
     gap: 8px;
-    width: 386px;
-    min-height: 40px;
+    width: 95%;
     border: 1px solid #E6E6E6;
     border-radius: 8px;
 }
@@ -3473,7 +3483,7 @@ height: 100%;
     word-wrap: break-word;
     word-break: break-all;
     vertical-align: middle;
-    z-index: 1;
+    z-index: 0;
     font-variant: tabular-nums;
 }
 
@@ -3497,7 +3507,7 @@ height: 100%;
 }
 
 .Notes .ReplyInputDisplay {
-    position: absolute;
+    position: fixed;
     color: #000000;
     border: none;
     outline: none;
@@ -3896,9 +3906,15 @@ height: 28px;
     z-index: 1;
 }
 
+/* .mentions__suggestions__list {
+    max-height: 85px;
+    overflow-y: auto;
+     } */
+
 
 @media (max-width: 768px){
     .SpaceModalFrame{
         padding: 0px 20px;
     }
 }
+

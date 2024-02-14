@@ -43,6 +43,7 @@ const VideoViewer = props => {
     const spaceAttendees = useSelector(state=>state.space.attendees)
     const activeContent = useSelector(state => state.space.active_content);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
+    const capturedContentId = useSelector(state => state.space.captured_content)
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
         totalTime: 0,
@@ -114,8 +115,8 @@ const VideoViewer = props => {
     };
 
     const handleAddSource = () => {
-        const element = document.getElementById('VideoViewer_' + content.info.id);
-        if (!element || element.firstChild) return;
+        // const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (!ref.current || ref.current.firstChild) return;
 
         var source = document.createElement('source');
         source.src = content.info.url;
@@ -127,20 +128,20 @@ const VideoViewer = props => {
             setIsFailed(true);
         });
 
-        element.appendChild(source);
-        element.load();
+        ref.current.appendChild(source);
+        ref.current.load();
 
-        element.pause();
+        ref.current.pause();
         setIsPlay(false);
     };
 
     const handleRemoveSource = () => {
-        const element = document.getElementById('VideoViewer_' + content.info.id);
-        if (!element || !element.firstChild) return;
+        // const element = document.getElementById('VideoViewer_' + content.info.id);
+        if (!ref.current || !ref.current.firstChild) return;
 
-        let videoSrc = element.firstChild;
-        element.removeChild(videoSrc);
-        element.load();
+        let videoSrc = ref.current.firstChild;
+        ref.current.removeChild(videoSrc);
+        ref.current.load();
     };
 
     const handleSourceManagement = () => {
@@ -148,6 +149,7 @@ const VideoViewer = props => {
         if (!element) return;
         // Activate X
         if (activeContent !== content.info.id) {
+            
             // Split Mode O
             if (Object.keys(windowInfo.contents).length >= 2) {
                 // let splitIdx = splitContents.content.findIndex(el => el.space_content_id == content.info.id);
@@ -260,7 +262,24 @@ const VideoViewer = props => {
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (content.info.id === activeContent && (isQuickCapture || isNoteCapture)) {
+  
+            handleCapture();
+    
+    }, [isQuickCapture, isNoteCapture]);
+
+    const handleCapture = () =>{
+        if(!ref.current.src)ref.current.src = content.info.url;
+
+        if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture)) {
+          
+
+            const videoViewer = document.getElementById(`${content.info.type}_${content.info.id}`)
+            videoViewer.style.display = 'flex';
+                 videoViewer.style.position = 'absolute';
+                 videoViewer.style.zIndex = '-9999';
+                 videoViewer.style.height = '100%';
+                 videoViewer.style.width = '100%';
+
             handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
@@ -303,14 +322,29 @@ const VideoViewer = props => {
                             }),
                         );
                     }
+
+            
+                    videoViewer.style.display = '';
+                         videoViewer.style.position = '';
+                         videoViewer.style.zIndex = '';
+                         videoViewer.style.height = '';
+                         videoViewer.style.width = '';
+
+                         handleSourceManagement()
                 } catch (error) {
                     let content = '';
                     if (isQuickCapture) content = 'Quick Capture';
                     if (isNoteCapture) content = 'Note';
+                    handleSourceManagement()
+                    videoViewer.style.display = '';
+                    videoViewer.style.position = '';
+                    videoViewer.style.zIndex = '';
+                    videoViewer.style.height = '';
+                    videoViewer.style.width = '';
                 }
             });
         }
-    }, [isQuickCapture, isNoteCapture]);
+    }
 
     const getRatio = (width, height) => {
         let ratio = 1;

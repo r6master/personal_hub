@@ -58,6 +58,7 @@ import {
     COMMAND_RESET,
     SET_STREAMING_AVAILABILITY,
     IS_MIRROR_MODE,
+    SET_SPACE_CAPTURED_CONTENT,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -79,6 +80,7 @@ const INITIAL_STATE = {
     host: null,
     controller: null,
     active_content: null,
+    captured_content: null,
     attendees: {
         //USER_ID: {
             //info:{id, first_name, last_name, email, profile_url}
@@ -663,6 +665,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             } else {
                 return state;
             }
+        }
+
+        case SET_SPACE_CAPTURED_CONTENT: {
+            return {
+                ...state,
+                captured_content: payload
+            }
+        
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
