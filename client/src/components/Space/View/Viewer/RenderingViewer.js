@@ -35,7 +35,6 @@ import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const RenderingViewer = props => {
     const {
-        isNoteViewOpen,
         isQuickCapture,
         isNoteCapture,
         isVideoChapterOpen,
@@ -929,7 +928,7 @@ const RenderingViewer = props => {
 
     return (
         <div
-            className={!isNoteViewOpen ? 'RenderingViewer' : 'DisplayNone'}
+            className={ 'RenderingViewer'}
             ref={renderingViewerRef}
         >
             {/* {(space.contents.length === 0 || ? ( */}

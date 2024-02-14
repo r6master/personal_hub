@@ -1,122 +1,303 @@
 import React from 'react';
 import styles from '../../Style/Space.module.css';
-import mentionStyles from '../../Style/MentionStyle.module.css';
 
 import Edit2 from '../../../Common/Icon/Edit2';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceCapturedContent } from '../../../../actions';
-import { MentionsInput, Mention } from 'react-mentions';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
-import ReactMentionStyle from '../../Style/ReactMentionStyle';
+import { resetSpaceTempNote, setSpaceCapturedContent } from '../../../../actions';
+// import ReactMentionStyle from '../../Style/ReactMentionStyle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
+import { Menu } from '@mui/material';
+import AudioRecorder from './AudioRecorder';
+import Transcript from '../../../Common/Icon/Transcript';
+import NoteAudioControl from './NoteAudioControl';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+import * as types from '../../type';
+import { notifyNoteV2 } from '../../socket';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
+import NoteInput from './NoteInput';
+import FilledCrossCircle from '../../../Common/Icon/FilledCrossCircle';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const AddNoteBox = ({ setIsNoteCapture }) => {
+    const dispatch = useDispatch();
+    const space = useSelector(state => state.space);
+    const spaceInfo = useSelector(state => state.space.info);
     const spaceContents = useSelector(state => state.space.contents);
-    const currentUser = useSelector(state => state.current_user.data);
+    const transcriptLanguage = useSelector(state => state.current_user.data.transcript_lang);
+    const spaceNotes = useSelector(state => state.space.notes);
+    const activeContentId = useSelector(state => state.space.active_content);
 
     const [text, setText] = React.useState('');
-    const [userList, setUserList] = React.useState([]);
-    const [selectedUser, setSelectedUser] = React.useState([])
-    const dispatch = useDispatch();
-    const addNoteBoxRef = React.useRef();
+    // const [userList, setUserList] = React.useState([]);
+    const [selectedUser, setSelectedUser] = React.useState([]);
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [audioBlob, setAudioBlob] = React.useState(null);
+    const [audioUrl, setAudioUrl] = React.useState(null);
+    const [title, setTitle] = React.useState('');
+    const [disablePostButton, setDisablePostButton] = React.useState(true);
+    const [tempThumbnail, setTempThumbnail] = React.useState(null);
+    const openMenu = Boolean(anchorEl);
 
+    React.useEffect(() => {
+        if (text.length === 0) {
+            setDisablePostButton(true);
+        } else {
+            setDisablePostButton(false);
+        }
+    }, [text]);
 
+    React.useEffect(()=> {
+        if(spaceNotes?.temp_data?.file){
+            const url = window.URL.createObjectURL(spaceNotes.temp_data.file);
+            console.log(url, spaceNotes.temp_data.file)
+            setTempThumbnail(url)
+        }
+    },[spaceNotes?.temp_data])
 
-    const handleChange = e => {
-        const newText = e.target.value
-        setText(newText);
-        let filteredSelectedUser = []
-        selectedUser.filter((user)=> {
-            const isUserSelected = newText.search(user.name) 
-            if(isUserSelected !== -1){
-                filteredSelectedUser.push(user)
-            }
-        })
+    React.useEffect(() => {
+        let title = '';
+        if (!space.notes?.temp_data?.info) return;
+        if (space.notes?.temp_data?.info.type === types.AR_CAM_TOOL) {
+            title = `${space.notes?.temp_data.open_by.first_name} ${space.notes?.temp_data?.open_by.last_name}'s Cam`;
+        } else if (space.notes?.temp_data?.info.type === types.SCREEN_SHARE_TOOL) {
+            title = `${space.notes?.temp_data?.open_by.first_name} ${space.notes?.temp_data?.open_by.last_name}'s Screen`;
+        } else {
+            title = space.notes?.temp_data?.info.title;
+        }
+        setTitle(title);
+    }, [space.notes?.temp_data]);
+
+    const resetNoteStates = () => {
+        setAudioBlob(null);
+        setAudioUrl(null);
+        setTitle('');
+        setSelectedUser([]);
+        setText('');
     };
 
-    const fetchUserSuggestion = async (keyword, callback) => {
-        const request = await axios.get(
-            `/api/company_user?company_id=${
-                currentUser.company_id
-            }&status=all&keyword=${keyword.toLowerCase()}&sort_key=first_name&sort_order=asc&page=${0}&limit=${5}`,
-            await checkTokenExpire(),
-        );
+    const handleAudioBlob = blob => {
+        setAudioBlob(blob);
+    };
 
-        const { is_success, result } = request.data;
+    const handleClickMenuButton = event => {
+        setAnchorEl(event.currentTarget);
+    };
+    const handleMenuClose = event => {
+        setAnchorEl(null);
+    };
+
+    const handleDeleteRecord = () => {
+        //음성 녹음 파일 제거
+        handleAudioBlob(null);
+        setAudioUrl(null);
+    };
+    
+    const handleImgLoad = () => {
+        setIsNoteCapture(false) 
+        setAnchorEl(null)
+    }
+    const handleTranscript = async () => {
+        // 폼데이터 구성
+        let formData = new FormData();
+
+        formData.append('audio_file', audioBlob);
+        formData.append('language', transcriptLanguage);
+
+        const request = await axios.post('/api/transcript', formData, await checkTokenExpire());
+        const { is_success, result, message } = request.data;
 
         if (is_success) {
-            const fetchedUser = result.users;
-
-            const suggestionList = fetchedUser.map(user => {
-                return {
-                    id: user.id,
-                    display: `${user.first_name} ${user.last_name}`,
-                    firstName: user.first_name,
-                    lastName: user.last_name,
-                    profileUrl: user.profile_url,
-                };
-            });
-            callback(suggestionList);
-            setUserList(suggestionList);
+            setText(result.text);
+            //메모 텍스트 상태 저장로직
+        } else {
+            //오류 팝업 출력
+            console.error(message);
         }
-
     };
 
-    const handleKeyDown = event => {
-        // Trigger a rerender when the trigger character is pressed
-        if (event.which === 50 && event.key === '@') {
-            setUserList([...userList]); // force a rerender
+    const handleNoteCapture = contentId => {
+        dispatch(setSpaceCapturedContent(contentId));
+        setIsNoteCapture(true);
+    };
+
+    const handleSave = async () => {
+        setDisablePostButton(true);
+        let formData = new FormData();
+        let tmpData = text;
+        if (selectedUser.length !== 0) {
+            const li = selectedUser.reduce((acc, cur) => {
+                const x = acc.find(item => item.id === cur.id);
+                if (!x) {
+                    return acc.concat([cur]);
+                } else {
+                    return acc;
+                }
+            }, []);
+            for (let mention of li) {
+                // const mentionedNameRegex = /@\[([^\]]*)\]/
+                // let regexAll = new RegExp(mention.name, "g");
+                tmpData = tmpData.replaceAll(`@[${mention.name}]`, `\\@${mention.name}\\@`);
+            }
+            let userIdList = li.map(el => el.id);
+            if (userIdList) {
+                // setIsSave(false);
+                await axios.post(
+                    '/api/note_mention',
+                    { space_id: spaceInfo.id, users: userIdList },
+                    await checkTokenExpire(),
+                );
+            }
+        }
+
+        if (spaceNotes.temp_data?.file) {
+            formData.append('file', spaceNotes.temp_data.file);
+            formData.append('size', spaceNotes.temp_data.file.size);
+            await convertResizeThumbnail(
+                spaceNotes.temp_data.file,
+                THUMBNAIL_WIDTH,
+                THUMBNAIL_HEIGHT,
+            ).then(async thumbnailData => {
+                formData.append('thumbnail_file', thumbnailData.file);
+            });
+        }
+
+        if (audioBlob) {
+            formData.append('audio_file', audioBlob);
+            formData.append('audio_size', audioBlob.size);
+        }
+
+        //auto create title
+        const date = new Date();
+        const captureTitle = `note-${title}-${formatTimeYYMMDDHHmmss(date)}`;
+
+        formData.append('note_id', spaceInfo.id);
+        formData.append('privacy_level', spaceInfo.privacy_level);
+        formData.append('space_content_id', activeContentId);
+        // formData.append('space_content_id', spaceNotes.temp_data.info.id)
+        formData.append('title', title);
+        formData.append('capture_title', captureTitle);
+        formData.append('description', tmpData);
+
+        const response = await axios.post('/api/note', formData, await checkTokenExpire());
+
+        const { is_success, message, data } = response.data;
+
+        if (is_success) {
+            setDisablePostButton(false);
+            setIsNoteCapture(false);
+            dispatch(resetSpaceTempNote());
+            notifyNoteV2({ note_item_id: data.note_item_id });
+            resetNoteStates();
+            // setNotificationStatus({ open: true, success: true, text: 'Saved!' });
+        } else {
+            setDisablePostButton(false);
+            console.error(message);
         }
     };
 
     return (
-        <div className={styles.NoteFooter}>
-            <button
-                className={styles.NoteOptionButton}
-                onClick={() => {
-                    dispatch(setSpaceCapturedContent(spaceContents[1].space_content_id));
-                    setIsNoteCapture(true);
-                }}
-            >
-                +
-            </button>
-            <MentionsInput
-                value={text}
-                onChange={handleChange}
-                style={ReactMentionStyle}
-                className={styles.MentionsInput}
-                allowSuggestionsAboveCursor={true}
-                onKeyDown={handleKeyDown}
-            >
-                <Mention
-                    data={fetchUserSuggestion}
-                    trigger="@"
-                    markup="@[__display__]"
-                    displayTransform={username => `@${username}`}
-                    className={styles.Mention}
-                    onAdd={(id,display)=> setSelectedUser([...selectedUser,{id, name:display}])}
-                    renderSuggestion={(suggestion, search, highlightedDisplay) => {
-                        console.log(search, text)
-                        return (
-                            <div className={styles.Suggestion} onCl>
-                                <UserAvatar
-                                    user={{
-                                        first_name: suggestion.firstName,
-                                        last_name: suggestion.lastName,
-                                        profile_url: suggestion.profileUrl,
-                                    }}
-                                    size={24}
+        <>
+            <div className={styles.NoteFooter}>
+                <button className={styles.NoteOptionButton} onClick={handleClickMenuButton}>
+                    +
+                </button>
+                <div className={styles.FooterMain}>
+                    <NoteInput
+                        text={text}
+                        onChangeText={setText}
+                        onAddUser={setSelectedUser}
+                        addedUser={selectedUser}
+                    />
+                    <div className="ContentArea">
+                        {spaceNotes?.temp_data?.space_content_id && (
+                            <div className={styles.NoteImgContainer}>
+                                <img
+                                    className={styles.NoteImg}
+                                    src={tempThumbnail}
+                                    onLoad={handleImgLoad}
+                                    // src={spaceNotes?.temp_data.info?.url}
+                                    alt="note"
                                 />
-                                {highlightedDisplay}
+                                <div className={styles.NoteImgCancelBtn} onClick={()=>{
+                                    dispatch(resetSpaceTempNote());
+                                    setIsNoteCapture(false);
+                                }}>
+                                <FilledCrossCircle/>
+                                </div>
                             </div>
-                        );
-                    }}
-                />
-            </MentionsInput>
-
-            <Edit2 />
-        </div>
+                        )}
+                        {audioUrl ? (
+                            <NoteAudioControl
+                                audioUrl={audioUrl}
+                                audioBlob={audioBlob}
+                                onDelete={handleDeleteRecord}
+                            />
+                        ) : null}
+                    </div>
+                </div>
+                <button
+                    className={styles.NoteSaveBtn}
+                    onClick={handleSave}
+                    disabled={disablePostButton}
+                >
+                    <Edit2 />
+                </button>
+            </div>
+            <Menu
+                anchorOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left',
+                }}
+                transformOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left',
+                }}
+                anchorEl={anchorEl}
+                open={openMenu}
+                onClose={handleMenuClose}
+            >
+                <div className={styles.NoteMenu}>
+                    <div className="NoteMenuContentList">
+                        {spaceContents.map(content => {
+                            return (
+                                <div
+                                    key={content.info.id}
+                                    className={`${styles.NoteMenuItem}`}
+                                    onClick={() => handleNoteCapture(content.info.id)}
+                                >
+                                    <div className={styles.NoteMenuIcon}>
+                                        <ContentIcon type={content?.info.type} size={24} />
+                                    </div>
+                                    <div className="TextEllipsis">{content.info.title}</div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <hr />
+                    <div className={styles.NoteMenuAction}>
+                        <AudioRecorder
+                            setAudioUrl={setAudioUrl}
+                            handleAudioBlob={handleAudioBlob}
+                        ></AudioRecorder>
+                        <div
+                            onClick={handleTranscript}
+                            className={`${styles.NoteMenuItem} ${
+                                audioUrl ? styles.TranscriptEnabled : styles.TranscriptDisabled
+                            }`}
+                        >
+                            <div className={styles.NoteMenuIcon}>
+                                <Transcript size={20} />
+                            </div>
+                            <span>Transcript</span>
+                        </div>
+                    </div>
+                </div>
+            </Menu>
+        </>
     );
 };
 

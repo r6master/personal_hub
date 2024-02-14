@@ -533,7 +533,7 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsOpenNote}
                         setIsNoteCapture={setIsNoteCapture}
-                        isControl={spaceController === currentUser.id}
+                        // isControl={spaceController === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
                         isSplitView={isSplitView}
                     />
@@ -586,11 +586,18 @@ const Space = props => {
                             isSplitView={isSplitView}
                         />}
                     <div className="ContentsContainer">
+                        {/* <img
+                            className={ 'DisplayNone'
+                            }
+                            src={''}
+                            alt="default-screen"
+                        /> */}
                         <img
                             className={
                                 spaceNotes &&
                                 spaceNotes.selected_note &&
-                                spaceNotes.selected_note.id
+                                spaceNotes.selected_note.id &&
+                                spaceNotes.selected_note.url
                                     ? 'NoteImage'
                                     : 'DisplayNone'
                             }

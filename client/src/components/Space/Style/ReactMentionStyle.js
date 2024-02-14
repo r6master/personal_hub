@@ -1,5 +1,16 @@
 const ReactMentionStyle = {
     width:'100%',
+
+    // input: {
+    //     overflow: 'auto',
+    //     height: 70,
+    //   },
+    //   highlighter: {
+    //     boxSizing: 'border-box',
+    //     overflow: 'hidden',
+    //     height: 70,
+    //   },
+
     control: {
       backgroundColor: '#fff',
       fontSize: 14,
@@ -9,15 +20,22 @@ const ReactMentionStyle = {
     '&multiLine': {
       control: {
         fontFamily: 'monospace',
+        borderRadius: '8px'
         // minHeight: 63,
       },
       highlighter: {
         padding: 9,
         border: '1px solid transparent',
+        maxHeight: '90px',
+        overflowY: 'auto'
       },
       input: {
         padding: 9,
-        border: '1px solid silver',
+        border: 'unset',
+        outline:'none',
+        maxHeight: '90px',
+        overflowY: 'auto'
+        // border: '1px solid silver',
       },
     },
   
@@ -52,3 +70,15 @@ const ReactMentionStyle = {
   }
 
   export default ReactMentionStyle;
+
+//   let style = merge({}, defaultStyle, {
+//     input: {
+//       overflow: 'auto',
+//       height: 70,
+//     },
+//     highlighter: {
+//       boxSizing: 'border-box',
+//       overflow: 'hidden',
+//       height: 70,
+//     },
+//   })
