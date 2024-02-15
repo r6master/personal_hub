@@ -4984,6 +4984,36 @@ const query = {
         );
     },
 
+
+    update_note_item: (
+        note_item_id,
+        space_content_id,
+        resource_id,
+        audio_resource_id,
+        title,
+        description
+    ) => {
+        return pool.query(
+            `
+        UPDATE note_item
+        SET space_content_id = $2, 
+            resource_id = $3, 
+            audio_resource_id = $4, 
+            title = $5, 
+            description = $6,
+            time_updated = now()
+        WHERE id = $1;`,
+            [
+                note_item_id,
+                space_content_id ?? null,
+                resource_id ?? null,
+                audio_resource_id,
+                title,
+                description,
+            ]
+        );
+    },
+
     update_note_edit: (description, note_id) => {
         return pool.query(
             `UPDATE note_item SET ${

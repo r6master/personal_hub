@@ -8,12 +8,17 @@ const parseFormData = (req, isMultiples, maxFileSize) => {
             maxFileSize,
         });
 
+        if (!req.is("multipart/form-data")) {
+            logger.error("form data parsing failed: not multipart/form-data");
+            reject(new Error("form data parsing failed: not multipart/form-data"));
+        }
+
         form.parse(req, (err, fields, files) => {
             if (err) {
-                logger.info('form data parsing failed');
+                logger.info("form data parsing failed");
                 reject(err);
             } else {
-                logger.info('form data parsed');
+                logger.info("form data parsed");
                 resolve({ fields, files });
             }
         });
@@ -22,4 +27,4 @@ const parseFormData = (req, isMultiples, maxFileSize) => {
 
 module.exports = {
     parseFormData,
-}
+};
