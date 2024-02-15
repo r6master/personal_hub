@@ -797,14 +797,24 @@ module.exports = (app) => {
                     isFail = true;
                 }
                 let { type, title, description, privacy_level, size, groups, chapters } = fields;
-                type = apiFilter.validateFilter(type, false);
                 title = apiFilter.validateFilter(title, false);
                 description = apiFilter.validateFilter(description, false);
-                privacy_level = apiFilter.validateFilter(privacy_level, false);
                 size = apiFilter.validateFilter(size, false);
                 groups = apiFilter.validateFilter(groups, false);
                 chapters = apiFilter.validateFilter(chapters, false);
 
+                //privacy level, type uuid 인지 검사
+                if(!apiFilter.checkUUID(privacy_level)) {
+                    // 텍스트로 표현된 privacy_level에 맞는 uuid로 변환
+                    const result = await query.get_privacy_id(privacy_level);
+                    privacy_level = result.rows[0].id;
+                }
+                if(!apiFilter.checkUUID(type)) {
+                    // 텍스트로 표현된 privacy_level에 맞는 uuid로 변환
+                    const result = await query.get_content_type_id(type);
+                    type = result.rows[0].id;
+                }
+                
                 const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
                 url = uploadResult.url;

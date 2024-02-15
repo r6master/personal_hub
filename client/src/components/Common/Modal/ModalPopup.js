@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Modal } from '@mui/material';
 import CrossButton from '../Button/Cross';
-import '../Style/Common.css';
+import '../Common.css';
 
 const BaseFrame = props => {
     const {

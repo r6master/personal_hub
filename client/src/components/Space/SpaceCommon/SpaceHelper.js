@@ -24,14 +24,10 @@ export function spaceValidation (space) {
         if(space.title.length === 0) {
             isVaild = false;
             validMessage = '* Title is required';
-        }
-    
-        if(!space.privacy_level) {
+        }else if(!space.privacy_level) {
             isVaild = false;
             validMessage = '* Privacy level required';
-        }
-    
-        if(space.privacy_level?.toUpperCase() === 'GROUP' && space.groups.length === 0) {
+        }else if(space.privacy_level?.toUpperCase() === 'GROUP' && space.groups.length === 0) {
             isVaild = false;
             validMessage = '* Please assign at least one group';
         }

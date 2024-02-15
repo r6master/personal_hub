@@ -1,24 +1,33 @@
 import * as React from 'react';
 import { useHistory } from 'react-router-dom';
 import { createContent, updateContent, getContentGroups } from '../../../actions/db';
+import { Button, TextareaAutosize } from '@mui/material';
+import Plus from '../../Common/Icon/Plus';
 import ModalPopup from '../../Common/Modal/ModalPopup';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import CrossSmall from '../../Common/Icon/CrossSmall';
+import EmptyImage from '../../Common/Icon/EmptyImage.svg';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
-import { contentValidation } from './ContentHelper'
+import { contentValidation, createThumbnailFromPdf, createThumbnailFromVideo, createThumbnailFromImage } from './ContentHelper'
 import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import moment from 'moment';
 import * as commonTypes from '../typeNew';
+import '../../Common/Common.css';
 import './ContentCommon.css';
 
+const CHILD_NODE_IS_INDETERMINATE = true;
+const CHILD_OF_TARGET_NODE = true;
+
+const MAX_FILE_SIZE = 1024*1024*1024;   //1G
+
 const ContentDetail = props => {
-    const { content, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, isDisableJoin, handleClose, setIsRefresh} = props;
+    const { content, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, handleClose, setIsRefresh} = props;
     
     const history = useHistory();
 
@@ -34,7 +43,7 @@ const ContentDetail = props => {
     const [chapterFile, setChapterFile] = React.useState(null);
     const [chapter, setChapter] = React.useState(null);
 
-    //스페이스 정보를 수정하기 위한 로컬 변수화
+    //컨텐트 정보를 수정하기 위한 로컬 변수화
     const [tmpContent, setTmpContent] = React.useState(content);
 
     React.useEffect(() => {
@@ -119,7 +128,6 @@ const ContentDetail = props => {
             }
 
             //상태 원래대로
-            setIsEditMode(false);
             setMessage(null);
             let request;
 
@@ -134,29 +142,16 @@ const ContentDetail = props => {
             if(request.success) {
                 //새로고침 활성화
                 setIsRefresh(true);
-
+                
                 //팝업 종료
                 handleClose();
-
-                if(isCreateNew) {
-                    //새로 생성된 스페이스로 이동
-                    handleJoin(request.contentID);
-                }
             } else {
                 //에러메시지 표시
+                setMessage(request.message);
             }
         } else {
             setMessage(validMessage);
         }
-    };
-
-    const handleJoin = (contentID) => {
-        if(!contentID) return;
-
-        history.push({
-            pathname: `/content/view`,
-            search: `?content_id=${contentID}`,
-        });
     };
 
     const handleChangeTitle = event => {
@@ -190,14 +185,74 @@ const ContentDetail = props => {
     const handleChangeContentType = event => {
         setTmpContent({
             ...tmpContent, 
-            type: event.target.value
+            type: event.type
         });
     };
 
     const handleResetFile = event => {
-        setFile(null);
+        setTmpContent({
+            ...tmpContent, 
+            title: '',
+            size: null,
+            thumbnail: null,
+            file: null, 
+            file_name: null,
+        });
     };
 
+    const getAcceptedFileTypes = () => {
+        switch (tmpContent.type) {
+            case 'model':
+                return '.zip';
+            case 'video':
+                return '.avi, .mp4, .mov';
+            case 'audio':
+                return '.wav, .mp3';
+            case 'image':
+                return '.png, .jpg';
+            case 'pdf':
+                return '.pdf';
+            default:
+                return '.zip';
+        }
+    };
+
+    const handleFileClick = () => {
+        document.getElementById('input-file').click();
+    };
+
+    const handleChangeFile = async event => {
+        const sourceFile = event.target.files[0];
+        const title = sourceFile.name.normalize('NFC');
+
+        if (sourceFile.size > MAX_FILE_SIZE) {
+            setMessage(`File upload limit exceeded. You can upload up to ${formatDiskSize(MAX_FILE_SIZE, 1)}.`);
+            event.target.value = ''
+            return;
+        }
+
+        let thumbnail = null;
+        if (sourceFile.type === 'application/pdf') {
+            const pdfUrl = URL.createObjectURL(sourceFile);
+            thumbnail = await createThumbnailFromPdf(pdfUrl);
+        } else if (sourceFile.type.includes('video')) {
+            thumbnail = await createThumbnailFromVideo(sourceFile);
+        } else {
+            thumbnail = await createThumbnailFromImage(sourceFile);
+        }
+
+        //파일정보 저장
+        const contentBlob = await fetch(sourceFile).then(response => response.blob());
+
+        setTmpContent({
+            ...tmpContent,
+            title,
+            size: sourceFile.size,
+            thumbnail,
+            file: contentBlob,
+            file_name: title
+        })
+    };
 
     const handleParseChapterFile = async event => {
         try {
@@ -268,24 +323,42 @@ const ContentDetail = props => {
     };
 
     const renderBody = (
-        <div className="ContentDetailBody">
-            <div className="TypeBlock">
+        <div className="DetailBody">
+            <div className="FileBlock">
                 <label>File (*)</label>
-                <BaseSelectBox
-                    title="Type"
-                    item={commonTypes.CONTENT_TYPE}
-                    value={tmpContent.type ? commonTypes.CONTENT_TYPE.find(el => el.type === tmpContent.type) : null}
-                    onChange={handleChangeContentType}
-                    isHideAll={true}
-                    disabled={!isEditMode}
-                />
-                {file && (
+                <div className='FileSelectBlock'>
+                    <BaseSelectBox
+                        title="Type"
+                        item={commonTypes.CONTENT_TYPE}
+                        value={tmpContent.type ? commonTypes.CONTENT_TYPE.find(el => el.type === tmpContent.type) : null}
+                        onChange={handleChangeContentType}
+                        isHideAll={true}
+                        disabled={!isEditMode}
+                    />
+                    {tmpContent.type && (
+                        <>
+                            <input
+                                id="input-file"
+                                accept={getAcceptedFileTypes()}
+                                style={{ display: 'none' }}
+                                type="file"
+                                onChange={handleChangeFile}
+                            />
+                            <Button className="SelectFileButton" variant="outlined" component="span"
+                                onClick={handleFileClick}>
+                                <Plus size={16} color={'#3E7BFA'} />
+                                <span>Select File</span>
+                            </Button>
+                        </>
+                    )}
+                </div>
+                {tmpContent.file && (
                     <div className="FileInfo">
                         <div className="FileIcon">
                             <ContentIcon type={tmpContent.type} size={24} />
                         </div>
 
-                        <span className="FileName Body1">{file}</span>
+                        <span className="FileName Body1">{tmpContent.file_name}</span>
                         <span className="Caption1 FileSize">{formatDiskSize(tmpContent.size, 2)}</span>
                         <div className="RemoveFileButton" onClick={handleResetFile}>
                             <CrossSmall size={24} color={'#B2B2B2'} />
@@ -301,6 +374,7 @@ const ContentDetail = props => {
                     placeholder='Title (*)'
                 ></input>
                 <input
+                    className='Description'
                     disabled={!isEditMode}
                     onChange={handleChangeDesc}
                     value={tmpContent.description}
@@ -351,11 +425,18 @@ const ContentDetail = props => {
                     <UserAvatar user={tmpContent.creator} size={40} />
                 </div>
             </div>
+            <div className='ThumbnailBlock'>
+                <label>Thumbnail</label>
+                <img src={tmpContent.thumbnail ? URL.createObjectURL(tmpContent.thumbnail) : EmptyImage}
+                    alt="Thumbnail"
+                    className="Thumbnail"
+                />
+            </div>
         </div>
     );
 
     const renderFooter = (
-        <div className="ContentDetailFooter">
+        <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
                 <button 
                     className="colorOutlinedButton"
@@ -368,12 +449,6 @@ const ContentDetail = props => {
                     onClick={handleSave}
                 >{isCreateNew ? 'Create' : 'Save'}</button>
                 ) : null}
-            {!isEditMode && !isDisableJoin ? (
-                <button 
-                    className="colorFilledButton"
-                    onClick={() => handleJoin(tmpContent.id)}
-                >Join</button>
-            ) : null}
         </div>
     );
 

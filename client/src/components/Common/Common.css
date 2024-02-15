@@ -1,1 +1,201 @@
 /* Common 모듈의 공통 스타일, Taehun Choi, 02062024 */
+/* Modal Popup by Taehun, 01302024 */
+.ModalPopup {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    background-color: #FFFFFF;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 32px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    min-width: 600px;
+    max-width: 800px;
+    border-radius: 16px;
+  }
+
+  .ModalPopup .Header {
+    display: flex;
+    align-items: center;
+    height: 48px;
+  }
+
+  .ModalPopup .Header .Title {
+    margin-right: auto; /* 오른쪽 여백을 자동으로 설정하여 왼쪽으로 밀기 */
+    margin-left: auto;  /* 왼쪽 여백을 자동으로 설정하여 중앙에 위치 */
+    padding-left: 24px; /* 종료버튼 사이즈 만큼 우측으로 밀기 */
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+  
+  .ModalPopup .Body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    align-items: center;
+  }
+
+  .ModalPopup .Footer {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 48px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .ModalPopup .Footer > div {
+    gap: 0.5rem;
+  }
+
+  .ModalPopup .Footer > label {
+    flex: 1;
+    color: orangered;
+  }
+  
+ .colorFilledButton {
+    min-width: 64px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: #3E7BFA;
+    color: #FFFFFF;
+    pointer-events: auto;
+    border: unset;
+    cursor: pointer;
+ }
+
+ .colorOutlinedButton {
+    min-width: 64px;
+    height: 32px;
+    border-radius: 8px;
+    border: #3E7BFA 1px solid;
+    background: #FFFFFF;;
+    color: #3E7BFA;
+    pointer-events: auto;
+    cursor: pointer;
+ }
+    
+  .ModalPopup .ConfirmButton {
+
+  }
+  .ModalPopup .EditButton {
+    
+  }
+
+/* End of Modal Popup by Taehun, 01302024 */
+
+/* Dropdown by Taehun, 02142024 */
+.Dropdown ul {
+    padding: 0;
+    margin: 0;
+}
+
+.Dropdown ul li {
+    list-style: none;
+    text-align: center;
+    padding: 5px;
+    margin: 0;
+}
+/* End of Dropdown by Taehun, 02142024 */
+
+/* detail popup관련 공통 스타일, Taehun Choi, 02062024 */
+
+.DetailBody {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: auto;
+}
+
+.DetailBody .TextBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 1rem 0rem 1rem 0rem;
+}
+
+.DetailBody .TextBlock .Description {
+    height: 3rem;
+}
+
+.DetailBody .EtcBlock {
+    display: flex;
+    flex-direction: column;
+}
+
+.DetailBody .SelectBox {
+    height: 24px;
+}
+
+.DetailBody .EtcBlock > div {
+    display: flex;
+    flex-direction: row;
+    height: 36px;
+}
+
+.DetailBody .EtcBlock > div > :first-child {
+    width: 120px;
+    font-weight: 500;
+}
+
+.DetailBody .EtcBlock > div > :last-child {
+    flex: 1;
+}
+
+.DetailBody .EtcBlock .PrivacyLevelEditBlock {
+    font-size: 0.8rem;
+    color: grey;
+    height: auto;
+}
+
+.DetailBody .EtcBlock .PrivacyLevelEditBlock > :first-child{
+    font-weight: 200;
+}
+
+.DetailBody .EtcBlock .PrivacyLevelEditBlock .TreeConatiner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 8px;
+    height: 200px;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+}
+
+.DetailBody .UserBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.DetailBody .UserBlock > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.DetailBody .ThumbnailBlock {
+    display: flex;
+    flex-direction: column;
+}
+.DetailBody .Thumbnail {
+    max-width: 50%;
+    max-height: 240px;
+    border: lightgrey solid 1px;
+    border-radius: 3%;
+    object-fit: scale-down;
+}
+
+.DetailBody .UserBlock > div > :first-child {
+    font-weight: 500;
+}
+
+.DetailFooter {
+    display: flex;
+}

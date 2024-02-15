@@ -10,6 +10,7 @@ import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { spaceValidation } from './SpaceHelper'
 import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
+import '../../Common/Common.css';
 import './SpaceCommon.css';
 
 const SpaceDetail = props => {
@@ -180,7 +181,7 @@ const SpaceDetail = props => {
     };
 
     const renderBody = (
-        <div className="SpaceDetailBody">
+        <div className="DetailBody">
             <div className="TextBlock">
                 <input
                     disabled={!isEditMode}
@@ -189,6 +190,7 @@ const SpaceDetail = props => {
                     placeholder='Title (*)'
                 ></input>
                 <input
+                    className='Description'
                     disabled={!isEditMode}
                     onChange={handleChangeDesc}
                     value={tmpSpace.description}
@@ -251,7 +253,7 @@ const SpaceDetail = props => {
     );
 
     const renderFooter = (
-        <div className="SpaceDetailFooter">
+        <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
                 <button 
                     className="colorOutlinedButton"

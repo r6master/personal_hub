@@ -4,7 +4,6 @@ import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import TopMenu from './TopMenu';
 import MessageBox from './Common/Modal/MessageBox';
 import * as types from './LandingPage/types';
-// import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import queryString from 'query-string';
 import {
     fetchCurrentUserData,
@@ -15,7 +14,6 @@ import {
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
 import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
-import { getVersion } from '../versionInfo';
 
 // 컴포넌트 import
 // const ErrorBoundary = import('./ErrorBoundary');
