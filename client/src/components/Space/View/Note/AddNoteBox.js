@@ -22,7 +22,7 @@ import FilledCrossCircle from '../../../Common/Icon/FilledCrossCircle';
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
-const AddNoteBox = ({ setIsNoteCapture }) => {
+const AddNoteBox = ({ setIsNoteCapture, setIsEditMode ,isEditMode }) => {
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const spaceInfo = useSelector(state => state.space.info);
@@ -50,10 +50,19 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
         }
     }, [text]);
 
+    React.useEffect(() => {
+        if (isEditMode) {
+            handleEditText(spaceNotes.selected_note.description)
+            // setText(spaceNotes.selected_note.description)
+            setAudioUrl(spaceNotes.selected_note.audio_url)
+            setTempThumbnail(spaceNotes.selected_note.url)
+        } 
+    }, [isEditMode]);
+
     React.useEffect(()=> {
         if(spaceNotes?.temp_data?.file){
             const url = window.URL.createObjectURL(spaceNotes.temp_data.file);
-            console.log(url, spaceNotes.temp_data.file)
+
             setTempThumbnail(url)
         }
     },[spaceNotes?.temp_data])
@@ -78,6 +87,29 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
         setSelectedUser([]);
         setText('');
     };
+
+    const handleEditText = (text) => {
+        let editedText = text
+        const reg = new RegExp(/\\\@.*?\\\@/, 'g');
+        const mentionedUsers = text.match(reg);
+        console.log(mentionedUsers)
+        if(mentionedUsers.length !== 0){
+            mentionedUsers.forEach(user => {
+                const name = user.substring(2, user.length - 2);
+                let str = `\\@${name}\\@`;
+               editedText = editedText.replaceAll(str, `@[${name}]`)
+            })
+            setText(editedText)
+        }
+
+    }
+
+ 
+
+    const handleEditCancel = () => {
+        resetNoteStates()
+        setIsEditMode(false)
+    }
 
     const handleAudioBlob = blob => {
         setAudioBlob(blob);
@@ -124,6 +156,21 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
         setIsNoteCapture(true);
     };
 
+    const handleEdit = async(formData) => {
+        const request = await axios.put('/api/transcript', formData, await checkTokenExpire());
+
+        const { is_success, message, data } = request.data;
+
+        if (is_success) {
+            // Edit 성공했을때 처리
+
+        } else {
+                        // Edit 실패했을때 처리
+         
+            console.error(message);
+        }
+    }
+
     const handleSave = async () => {
         setDisablePostButton(true);
         let formData = new FormData();
@@ -153,17 +200,6 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
             }
         }
 
-        if (spaceNotes.temp_data?.file) {
-            formData.append('file', spaceNotes.temp_data.file);
-            formData.append('size', spaceNotes.temp_data.file.size);
-            await convertResizeThumbnail(
-                spaceNotes.temp_data.file,
-                THUMBNAIL_WIDTH,
-                THUMBNAIL_HEIGHT,
-            ).then(async thumbnailData => {
-                formData.append('thumbnail_file', thumbnailData.file);
-            });
-        }
 
         if (audioBlob) {
             formData.append('audio_file', audioBlob);
@@ -181,6 +217,20 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
         formData.append('title', title);
         formData.append('capture_title', captureTitle);
         formData.append('description', tmpData);
+
+        if (spaceNotes.temp_data?.file) {
+            formData.append('file', spaceNotes.temp_data.file);
+            formData.append('size', spaceNotes.temp_data.file.size);
+            await convertResizeThumbnail(
+                spaceNotes.temp_data.file,
+                THUMBNAIL_WIDTH,
+                THUMBNAIL_HEIGHT,
+            ).then(async thumbnailData => {
+                formData.append('thumbnail_file', thumbnailData.file);
+            });
+        }
+
+
 
         const response = await axios.post('/api/note', formData, await checkTokenExpire());
 
@@ -213,7 +263,7 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
                         addedUser={selectedUser}
                     />
                     <div className="ContentArea">
-                        {spaceNotes?.temp_data?.space_content_id && (
+                        {(spaceNotes?.temp_data?.space_content_id || isEditMode) && tempThumbnail &&(
                             <div className={styles.NoteImgContainer}>
                                 <img
                                     className={styles.NoteImg}
@@ -244,9 +294,13 @@ const AddNoteBox = ({ setIsNoteCapture }) => {
                     onClick={handleSave}
                     disabled={disablePostButton}
                 >
-                    <Edit2 />
+                    {!isEditMode && <Edit2 />}
                 </button>
             </div>
+            {isEditMode && <div className={styles.EditButtons}>
+                    <button className={styles.CancelEditButton} onClick={handleEditCancel}>Cancel</button>
+                    <button className='colorOutlinedButton' onClick={handleEdit}>Edit</button>
+            </div>}
             <Menu
                 anchorOrigin={{
                     vertical: 'top',

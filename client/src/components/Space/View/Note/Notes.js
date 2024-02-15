@@ -29,7 +29,7 @@ import AddNoteBox from './AddNoteBox';
 import NoteThread from './NoteThread';
 
 const Notes = props => {
-    const { setIsNoteCapture, setIsNotes, setNotificationStatus, isSplitView } = props;
+    const { setIsNoteCapture, setIsNotes, setNotificationStatus, setNoteImg,noteImg ,isSplitView } = props;
     const dispatch = useDispatch();
     const {display} = useDisplay()
     const beforeHistoryNote = React.useRef({});
@@ -43,6 +43,7 @@ const Notes = props => {
     const [isEditMode, setIsEditMode] = React.useState(false);
     const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
+
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
@@ -135,11 +136,16 @@ const Notes = props => {
     };
 
     const handleThumbnailClick = note => {
-        if (space.notes.selected_note && space.notes.selected_note.id && space.notes.selected_note.id === note.id) {
-            dispatch(resetSpaceSelectedNote());
-        } else {
-            dispatch(setSpaceSelectedNote(note.id));
+        if(note.url === noteImg){
+            setNoteImg(null);
+        } else{
+            setNoteImg(note.url);
         }
+        // if (space.notes.selected_note && space.notes.selected_note.id && space.notes.selected_note.id === note.id) {
+        //     dispatch(resetSpaceSelectedNote());
+        // } else {
+        //     dispatch(setSpaceSelectedNote(note.id));
+        // }
     };
 
     const renderMoreOption = (note, isThread) => {
@@ -261,7 +267,8 @@ const Notes = props => {
                                 e.target.style = 'display: none';
                             }}
                         />
-                        {note.id === space.notes.selected_note?.id ? (
+                        {/* {note.id === space.notes.selected_note?.id ? ( */}
+                        {note.url === noteImg ? (
                             <div className="SelectNote">
                                 <div className="CheckIcon">
                                     <CheckCircle />
@@ -328,17 +335,19 @@ const Notes = props => {
                 (
 
                     <>
-                    {isEditMode === true ? (
-                        <EditNote
-                            setIsEditMode={setIsEditMode}
-                            note={space.notes.selected_note}
-                            setNotificationStatus={setNotificationStatus}
-                            beforeHistoryNote={beforeHistoryNote.current}
-                            resetBeforeHistoryNote={() => {
-                                beforeHistoryNote.current = null;
-                            }}
-                        />
-                    ) : (
+                    {
+                    // isEditMode === true ? (
+                    //     <EditNote
+                    //         setIsEditMode={setIsEditMode}
+                    //         note={space.notes.selected_note}
+                    //         setNotificationStatus={setNotificationStatus}
+                    //         beforeHistoryNote={beforeHistoryNote.current}
+                    //         resetBeforeHistoryNote={() => {
+                    //             beforeHistoryNote.current = null;
+                    //         }}
+                    //     />
+                    // ) : 
+                    (
                         <>
                             <div className="Header">
     
@@ -354,6 +363,8 @@ const Notes = props => {
                             </div>
                             <AddNoteBox
                             setIsNoteCapture={setIsNoteCapture}
+                            setIsEditMode={setIsEditMode}
+                            isEditMode={isEditMode}
                             />
                         </>
                     )}
@@ -371,6 +382,7 @@ const Notes = props => {
                 onCancel={handleNoteDeleteModalClose}
                 onClick={() => handleDeleteNote(noteOptionStatus.note)}
             />
+     
         </>
     );
 };
