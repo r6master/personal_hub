@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Modal } from '@mui/material';
 import CrossButton from '../Button/Cross';
 import '../Style/Common.css';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const BaseFrame = props => {
     const {
@@ -12,10 +13,10 @@ const BaseFrame = props => {
         message,
         handleClose,
     } = props;
-
+    const {display} = useDisplay()
     return (
         <Modal open={isOpen} onClose={handleClose}>
-            <div className="ModalPopup">
+            <div className="ModalPopup" style={{width: display === 'mobile' ? '100%' : ""}}>
                 <div className="Header">
                     <div className="Title">
                         <label>{title}</label>

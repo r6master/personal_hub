@@ -241,7 +241,7 @@ const Spaces = () => {
     };
 
     return (
-        <div className="ListMainLayout">
+        <div className="ListMainLayout" style={{padding: display === 'mobile' ? '4px' : ""}}>
             <div className="TitleLayout">
                 <label className="LargeTitle Title">{pageTitle}</label>
                 <Button
