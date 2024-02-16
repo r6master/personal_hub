@@ -69,7 +69,8 @@ const Space = props => {
     const [isPlaySound, setIsPlaySound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
     const [screenShareTrack, setScreenShareTrack] = React.useState(null);
-    
+    const [noteImg, setNoteImg] = React.useState(null)
+
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -533,10 +534,12 @@ const Space = props => {
                 {isOpenNote && (
                     <Notes
                         setIsNotes={setIsOpenNote}
+                        setNoteImg={setNoteImg}
                         setIsNoteCapture={setIsNoteCapture}
                         // isControl={spaceController === currentUser.id}
                         setNotificationStatus={setNotificationStatus}
                         isSplitView={isSplitView}
+                        noteImg={noteImg}
                     />
                 )}
             </div>
@@ -594,7 +597,8 @@ const Space = props => {
                             src={''}
                             alt="default-screen"
                         /> */}
-                        <img
+                                     {noteImg && <img className={'NoteImage'} src={noteImg} alt="" />}
+                        {/* <img
                             className={
                                 spaceNotes &&
                                 spaceNotes.selected_note &&
@@ -609,7 +613,7 @@ const Space = props => {
                                 spaceNotes.selected_note.url
                             }
                             alt="default-screen"
-                        />
+                        /> */}
 
                         <RenderingViewer
                             isNoteViewOpen={
@@ -653,6 +657,7 @@ const Space = props => {
                         />
                     </div>
                     <ExitTimer/>
+       
                 </div>
             )}
         </>

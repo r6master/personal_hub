@@ -1,9 +1,8 @@
 import React from 'react';
 import Highlighter from 'react-highlight-words';
 import '../../Style/Spaces.css';
-import styles from '../../Style/Space.module.css'
+import styles from '../../Style/Space.module.css';
 import CrossButton from '../../../Common/Button/Cross';
-import EditNote from './EditNote';
 import { useSelector, useDispatch } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import CheckCircle from '../../../Common/Icon/CheckCircle';
@@ -29,12 +28,18 @@ import AddNoteBox from './AddNoteBox';
 import NoteThread from './NoteThread';
 
 const Notes = props => {
-    const { setIsNoteCapture, setIsNotes, setNotificationStatus, isSplitView } = props;
+    const {
+        setIsNoteCapture,
+        setIsNotes,
+        setNotificationStatus,
+        setNoteImg,
+        noteImg,
+        isSplitView,
+    } = props;
     const dispatch = useDispatch();
-    const {display} = useDisplay()
+    const { display } = useDisplay();
     const beforeHistoryNote = React.useRef({});
 
-   
     // const notes = useSelector(state => state.space.notes);
     const space = useSelector(state => state.space);
 
@@ -43,6 +48,7 @@ const Notes = props => {
     const [isEditMode, setIsEditMode] = React.useState(false);
     const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
+
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
@@ -50,11 +56,7 @@ const Notes = props => {
 
     const replyScrollRef = React.useRef(null);
 
-
-
-
-
-    React.useEffect( () => {
+    React.useEffect(() => {
         const handleNoteUpdate = async () => {
             const newNoteList = space.notes?.data?.filter(el => el.is_read === false);
             if (newNoteList.length > 0) {
@@ -70,8 +72,8 @@ const Notes = props => {
                     dispatch(updateSpaceNoteRead(notes));
                 }
             }
-        }
-        handleNoteUpdate()
+        };
+        handleNoteUpdate();
         if (isThreadMode) {
             handleNoteReplyRead(space.notes.selected_note);
             if (replyScrollRef.current) {
@@ -79,7 +81,6 @@ const Notes = props => {
             }
         }
     }, [space.notes?.data]);
-
 
     const handleNoteDeleteClick = note => {
         setNoteOptionStatus({ deleteModalOpen: true, note: note });
@@ -135,16 +136,20 @@ const Notes = props => {
     };
 
     const handleThumbnailClick = note => {
-        if (space.notes.selected_note && space.notes.selected_note.id && space.notes.selected_note.id === note.id) {
-            dispatch(resetSpaceSelectedNote());
+        if (note.url === noteImg) {
+            setNoteImg(null);
         } else {
-            dispatch(setSpaceSelectedNote(note.id));
+            setNoteImg(note.url);
         }
+        // if (space.notes.selected_note && space.notes.selected_note.id && space.notes.selected_note.id === note.id) {
+        //     dispatch(resetSpaceSelectedNote());
+        // } else {
+        //     dispatch(setSpaceSelectedNote(note.id));
+        // }
     };
 
     const renderMoreOption = (note, isThread) => {
-        let isEditPossible =
-            currentUser.id === note.create_by.id 
+        let isEditPossible = currentUser.id === note.create_by.id;
 
         let result = [];
         if (isThread === true) {
@@ -216,88 +221,93 @@ const Notes = props => {
     const renderList = () => {
         let result = [];
         result = space.notes.data.map(note => {
-
             return (
                 <div key={note.id} className="Note">
-              
-                        <div className={styles.CreatorAvatar}>
-                            <UserAvatar
-                                user={{
-                                    first_name: note.create_by.first_name,
-                                    last_name: note.create_by.last_name,
-                                    profile_url: note.create_by.profile_url,
-                                }}
-                                size={38}
-                            />
-                        </div>
-    
-                         <div className={styles.NoteItemContainer}>
+                    <div className={styles.CreatorAvatar}>
+                        <UserAvatar
+                            user={{
+                                first_name: note.create_by.first_name,
+                                last_name: note.create_by.last_name,
+                                profile_url: note.create_by.profile_url,
+                            }}
+                            size={38}
+                        />
+                    </div>
+
+                    <div className={styles.NoteItemContainer}>
                         <div className="InfoText">
                             <label className="Label_L3 NoteName">{`${note.create_by.first_name} ${note.create_by.last_name}`}</label>
                             <label className="Label_L4 NoteDate">
                                 {getLocalTime(note.time_created).daysAgo}
                             </label>
-
                         </div>
-                        {(note.thumbnail_url || note.url) && <div className="Title">
-                        <ContentIcon type={note.type} size={24} />
-                        <label className="Caption1 TextEllipsis">{note.title}</label>
-                    </div>}
+                        {(note.thumbnail_url || note.url) && (
+                            <div className="Title">
+                                <ContentIcon type={note.type} size={24} />
+                                <label className="Caption1 TextEllipsis">{note.title}</label>
+                            </div>
+                        )}
 
-                   
-                    {(!note.thumbnail_url || !note.url) ? null : <div
-                        className={
-                            'Thumbnail ' +
-                            (isImgError === true || !note.url ? 'ThumbnailNone ' : '')
-                        }
-                        onClick={() => handleThumbnailClick(note)}
-                    >
-                        <img
-                            src={note.thumbnail_url ? note.thumbnail_url : note.url}
-                            alt='note'
-                            onError={e => {
-                                e.onError = null;
-                                setIsImgError(true);
-                                e.target.style = 'display: none';
-                            }}
-                        />
-                        {note.id === space.notes.selected_note?.id ? (
-                            <div className="SelectNote">
-                                <div className="CheckIcon">
-                                    <CheckCircle />
-                                </div>
+                        {!note.thumbnail_url || !note.url ? null : (
+                            <div
+                                className={
+                                    'Thumbnail ' +
+                                    (isImgError === true || !note.url ? 'ThumbnailNone ' : '')
+                                }
+                                onClick={() => handleThumbnailClick(note)}
+                            >
+                                <img
+                                    src={note.thumbnail_url ? note.thumbnail_url : note.url}
+                                    alt="note"
+                                    onError={e => {
+                                        e.onError = null;
+                                        setIsImgError(true);
+                                        e.target.style = 'display: none';
+                                    }}
+                                />
+                                {/* {note.id === space.notes.selected_note?.id ? ( */}
+                                {note.url === noteImg ? (
+                                    <div className="SelectNote">
+                                        <div className="CheckIcon">
+                                            <CheckCircle />
+                                        </div>
+                                    </div>
+                                ) : null}
+                            </div>
+                        )}
+                        <div className="NoteDescription">
+                            {renderMentionDisplay(note.description)}
+                        </div>
+                        {note.audio_url ? (
+                            <div className="AudioControl">
+                                <audio src={note.audio_url} controls></audio>
                             </div>
                         ) : null}
-                    </div>}
-                    <div className="NoteDescription">
-                        {renderMentionDisplay(note.description)}
-                    </div>
-                    {note.audio_url ? <div className='AudioControl'>
-                        <audio src={note.audio_url} controls></audio>
-                    </div> : null}
-                    {note.thread && note.thread.count > 0 ? (
-                        <div
-                            className="ThreadReplyContainer"
-                            onClick={() => handleThreadOpen(note)}
-                        >
-                            {note.thread.count_unread > 0 ? (
-                                <Reply color={'#3E7BFA'} size={20} unReadColor={'#3E7BFA'} />
-                            ) : (
-                                <Reply color={'#4C4C4C'} size={20} />
-                            )}
-                            <span
-                                className={
-                                    'Body1 ' +
-                                    (note.thread.count_unread > 0 ? 'UnreadCount' : 'DefaultCount')
-                                }
+                        {note.thread && note.thread.count > 0 ? (
+                            <div
+                                className="ThreadReplyContainer"
+                                onClick={() => handleThreadOpen(note)}
                             >
-                                {note.thread.count} reply
-                            </span>
-                            <span className="ReplyLastTime Body2">
-                                {getLocalTime(note.thread.time_last_thread).daysAgo}
-                            </span>
-                        </div>
-                    ) : null}
+                                {note.thread.count_unread > 0 ? (
+                                    <Reply color={'#3E7BFA'} size={20} unReadColor={'#3E7BFA'} />
+                                ) : (
+                                    <Reply color={'#4C4C4C'} size={20} />
+                                )}
+                                <span
+                                    className={
+                                        'Body1 ' +
+                                        (note.thread.count_unread > 0
+                                            ? 'UnreadCount'
+                                            : 'DefaultCount')
+                                    }
+                                >
+                                    {note.thread.count} reply
+                                </span>
+                                <span className="ReplyLastTime Body2">
+                                    {getLocalTime(note.thread.time_last_thread).daysAgo}
+                                </span>
+                            </div>
+                        ) : null}
                     </div>
                     <div className={styles.MoreOption}>
                         <MoreOptionDropDown
@@ -305,7 +315,7 @@ const Notes = props => {
                             childNodes={renderMoreOption(note, true)}
                             margin={'8px 0px 0px 0px'}
                         />
-                        </div>
+                    </div>
                 </div>
             );
         });
@@ -314,53 +324,46 @@ const Notes = props => {
 
     return (
         <>
-            <div className="Notes" style={display === 'mobile' ? {width:'100%'} : null}>
+            <div className="Notes" style={display === 'mobile' ? { width: '100%' } : null}>
                 {!isEditMode && isThreadMode === true && space.notes.selected_note ? (
-                    
-                    <><NoteThread
-                        note={space.notes.selected_note}
-                        renderMoreOption={renderMoreOption}
-                        beforeHistoryNote={beforeHistoryNote.current}
-                        setIsThreadMode={setIsThreadMode}
-                    /></>
-                    // <>{renderNoteThread(space.notes.selected_note)}</>
-                ) : 
-                (
+                    <>
+                        <NoteThread
+                            note={space.notes.selected_note}
+                            renderMoreOption={renderMoreOption}
+                            beforeHistoryNote={beforeHistoryNote.current}
+                            setIsThreadMode={setIsThreadMode}
+                        />
+                    </>
+                ) : (
 
                     <>
-                    {isEditMode === true ? (
-                        <EditNote
-                            setIsEditMode={setIsEditMode}
-                            note={space.notes.selected_note}
-                            setNotificationStatus={setNotificationStatus}
-                            beforeHistoryNote={beforeHistoryNote.current}
-                            resetBeforeHistoryNote={() => {
-                                beforeHistoryNote.current = null;
-                            }}
-                        />
-                    ) : (
-                        <>
-                            <div className="Header">
-    
-                                 <span className='Title3'>Note</span>
-                                <CrossButton
-                                    onClick={handleCloseNotes}
-                                    size={24}
-                                    color="#B2B2B2"
+                        {
+   
+                            <>
+                                <div className="Header">
+                                    <span className="Title3">Note</span>
+                                    <CrossButton
+                                        onClick={handleCloseNotes}
+                                        size={24}
+                                        color="#B2B2B2"
+                                    />
+                                </div>
+                                <div className="NoteContainer">
+                                    {space.notes.data.length !== 0 ? renderList() : null}
+                                </div>
+                                <AddNoteBox
+                                    setIsNoteCapture={setIsNoteCapture}
+                                    setIsEditMode={setIsEditMode}
+                                    isEditMode={isEditMode}
+                                    beforeHistoryNote={beforeHistoryNote.current}
+                                    resetBeforeHistoryNote={() => {
+                                        beforeHistoryNote.current = null;
+                                    }}
                                 />
-                            </div>
-                            <div className="NoteContainer">
-                                {space.notes.data.length !== 0 ? renderList() : null}
-                            </div>
-                            <AddNoteBox
-                            setIsNoteCapture={setIsNoteCapture}
-                            />
-                        </>
-                    )}
-                </>
-      
+                            </>
+                        }
+                    </>
                 )}
-
             </div>
             <MessageBox
                 title="Delete"
@@ -375,5 +378,3 @@ const Notes = props => {
     );
 };
 export default Notes;
-
-

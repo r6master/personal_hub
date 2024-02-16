@@ -15,6 +15,7 @@ const ReactMentionStyle = {
       backgroundColor: '#fff',
       fontSize: 14,
       fontWeight: 'normal',
+      minHeight:'30px'
     },
   
     '&multiLine': {
@@ -24,13 +25,13 @@ const ReactMentionStyle = {
         // minHeight: 63,
       },
       highlighter: {
-        padding: 9,
+        // padding: 9,
         border: '1px solid transparent',
         maxHeight: '90px',
         overflowY: 'auto'
       },
       input: {
-        padding: 9,
+        // padding: 9,
         border: 'unset',
         outline:'none',
         maxHeight: '90px',

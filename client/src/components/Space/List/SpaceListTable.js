@@ -58,7 +58,7 @@ function SpaceListTable(props) {
         const displayColumns = totalColumns.filter(column => usingColumnNames.indexOf(column.name) !== -1);
 
         setColumns(displayColumns);
-    }, []);
+    }, [display]);
 
     const handleDetailClick = data => {
         onRowClick(data);
@@ -118,7 +118,7 @@ function SpaceListTable(props) {
             case 'more_option':
                 return (
                     <MoreOptionDropDown
-                        onMoreOptionClick={() => onRowClick(data)}
+                        // onMoreOptionClick={() => onRowClick(data)}
                         childNodes={renderMoreOption(data)}
                     />
                 );

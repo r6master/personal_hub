@@ -65,6 +65,13 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
+.NoteImage{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
 /* Space Header */
 @keyframes pulse {
     0% {
@@ -1411,6 +1418,16 @@ button.PenSizeFrame:nth-last-child {
 }
 
 
+.SpaceModalFrame .SpaceContentsSearchContainer .Card {
+    display: flex;
+    flex-direction: row;
+    /* height: 439px; */
+    height: 100%;
+    flex-wrap: wrap;
+    gap: 40px;
+    padding-left: 4px;
+    justify-content: center;
+}
 
 @media (max-height: 1000px) {
     /* .SpaceModalFrame {
@@ -1427,15 +1444,7 @@ button.PenSizeFrame:nth-last-child {
         height: auto;
     }
 
-    .SpaceModalFrame .SpaceContentsSearchContainer .Card {
-        display: flex;
-        flex-direction: row;
-        height: 439px;
-        flex-wrap: wrap;
-        gap: 40px;
-        padding-left: 4px;
-        justify-content: center;
-    }
+
 
     .SpaceModalFrame .SpaceModalContent {
         max-height: 547px;
