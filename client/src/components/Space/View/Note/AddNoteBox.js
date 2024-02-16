@@ -358,7 +358,7 @@ const AddNoteBox = ({
                         Cancel
                     </button>
                     <button className="colorOutlinedButton" onClick={handleSave}>
-                        Edit
+                        Done
                     </button>
                 </div>
             )}
