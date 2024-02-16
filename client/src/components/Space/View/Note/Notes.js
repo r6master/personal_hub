@@ -3,7 +3,6 @@ import Highlighter from 'react-highlight-words';
 import '../../Style/Spaces.css';
 import styles from '../../Style/Space.module.css';
 import CrossButton from '../../../Common/Button/Cross';
-import EditNote from './EditNote';
 import { useSelector, useDispatch } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import CheckCircle from '../../../Common/Icon/CheckCircle';
