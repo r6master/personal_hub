@@ -77,3 +77,13 @@
 .SpaceDetailFooter {
     display: flex;
 }
+
+.SpaceDetailInput{
+    height: 32px;
+    padding: 7px 7px;
+    border: 1px solid #e6e6e6;
+    box-sizing: border-box;
+    border-radius: 0.25rem;
+    color: #4c4c4c;
+    outline-color: #3e7bfa;
+}
