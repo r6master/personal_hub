@@ -14,15 +14,22 @@ import NoteAudioControl from './NoteAudioControl';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import * as types from '../../type';
-import { notifyEditNote, notifyNoteV2 } from '../../socket';
+import { notifyNoteV2 } from '../../socket';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import NoteInput from './NoteInput';
 import FilledCrossCircle from '../../../Common/Icon/FilledCrossCircle';
+import { urlToBlob } from '../../../../utils/urlToBlob';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
-const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistoryNote,  resetBeforeHistoryNote}) => {
+const AddNoteBox = ({
+    setIsNoteCapture,
+    setIsEditMode,
+    isEditMode,
+    beforeHistoryNote,
+    resetBeforeHistoryNote,
+}) => {
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const spaceInfo = useSelector(state => state.space.info);
@@ -42,6 +49,8 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
     const [tempThumbnail, setTempThumbnail] = React.useState(null);
     const openMenu = Boolean(anchorEl);
 
+    const originalEditedNoteImage = React.useRef(null);
+
     React.useEffect(() => {
         if (text.length === 0) {
             setDisablePostButton(true);
@@ -51,18 +60,34 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
     }, [text]);
 
     React.useEffect(() => {
+        const handleOriginalImage = async () => {
+            setTempThumbnail(spaceNotes.selected_note.url);
+            const blob = await urlToBlob(spaceNotes.selected_note.url);
+            originalEditedNoteImage.current = blob;
+        };
+        const handleOriginalAudio = async () => {
+            setAudioUrl(spaceNotes.selected_note.audio_url);
+            const blob = await urlToBlob(spaceNotes.selected_note.audio_url);
+            setAudioBlob(blob);
+        };
+
         if (isEditMode) {
             handleEditText(spaceNotes.selected_note.description);
-            // setText(spaceNotes.selected_note.description)
-            setAudioUrl(spaceNotes.selected_note.audio_url);
-            setTempThumbnail(spaceNotes.selected_note.url);
+
+            if (spaceNotes.selected_note.url) {
+                handleOriginalImage();
+            }
+
+            if (spaceNotes.selected_note.audio_url) {
+                handleOriginalAudio();
+            }
         }
     }, [isEditMode, beforeHistoryNote]);
 
     React.useEffect(() => {
         if (spaceNotes?.temp_data?.file) {
+            originalEditedNoteImage.current = null;
             const url = window.URL.createObjectURL(spaceNotes.temp_data.file);
-
             setTempThumbnail(url);
         }
     }, [spaceNotes?.temp_data]);
@@ -83,6 +108,7 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
     const resetNoteStates = () => {
         setAudioBlob(null);
         setAudioUrl(null);
+        setTempThumbnail(null);
         setTitle('');
         setSelectedUser([]);
         setText('');
@@ -129,6 +155,7 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
         setIsNoteCapture(false);
         setAnchorEl(null);
     };
+
     const handleTranscript = async () => {
         // 폼데이터 구성
         let formData = new FormData();
@@ -154,16 +181,13 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
     };
 
     const handleEdit = async formData => {
-        const request = await axios.put('/api/transcript', formData, await checkTokenExpire());
+        const request = await axios.put('/api/note', formData, await checkTokenExpire());
 
         const { is_success, message, data } = request.data;
 
         if (is_success) {
             // Edit 성공했을때 처리
-            // notifyEditNote({
-            //     id: note.id,
-            //     description: tmpData,
-            // });
+            notifyNoteV2({ note_item_id: data.note_item_id });
             setIsNoteCapture(false);
             dispatch(resetSpaceTempNote());
             resetNoteStates();
@@ -176,7 +200,7 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
         }
     };
 
-    const handlePost = async (formData) => {
+    const handlePost = async formData => {
         const response = await axios.post('/api/note', formData, await checkTokenExpire());
 
         const { is_success, message, data } = response.data;
@@ -192,7 +216,7 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
             setDisablePostButton(false);
             console.error(message);
         }
-    }
+    };
 
     const handleSave = async () => {
         setDisablePostButton(true);
@@ -223,6 +247,17 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
             }
         }
 
+        if (isEditMode && selectedUser.length === 0) {
+            // 편집할때 기존의 mention됐던 유저 이름 처리
+            const mentionedUsers = tmpData.match(/\@\[([^\]]+)\]/g);
+            if (mentionedUsers) {
+                mentionedUsers.forEach(userName => {
+                    let tmp = userName.substring(2, userName.length - 1);
+                    tmpData = tmpData.replaceAll(`@[${tmp}]`, `\\@${tmp}\\@`);
+                });
+            }
+        }
+
         if (audioBlob) {
             formData.append('audio_file', audioBlob);
             formData.append('audio_size', audioBlob.size);
@@ -239,23 +274,27 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
         formData.append('title', title);
         formData.append('capture_title', captureTitle);
         formData.append('description', tmpData);
-
-        if (spaceNotes.temp_data?.file) {
-            formData.append('file', spaceNotes.temp_data.file);
-            formData.append('size', spaceNotes.temp_data.file.size);
-            await convertResizeThumbnail(
-                spaceNotes.temp_data.file,
-                THUMBNAIL_WIDTH,
-                THUMBNAIL_HEIGHT,
-            ).then(async thumbnailData => {
-                formData.append('thumbnail_file', thumbnailData.file);
-            });
+        if (isEditMode) {
+            formData.append('note_item_id', spaceNotes.selected_note.id);
         }
 
-        if(isEditMode){
-            handleEdit(formData)
+        const noteImgFile = originalEditedNoteImage.current
+            ? originalEditedNoteImage.current
+            : spaceNotes.temp_data?.file;
+        if (noteImgFile) {
+            formData.append('file', noteImgFile);
+            formData.append('size', noteImgFile.size);
+            await convertResizeThumbnail(noteImgFile, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async thumbnailData => {
+                    formData.append('thumbnail_file', thumbnailData.file);
+                },
+            );
+        }
+
+        if (isEditMode) {
+            handleEdit(formData);
         } else {
-            handlePost(formData)
+            handlePost(formData);
         }
     };
 
@@ -288,6 +327,8 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
                                         onClick={() => {
                                             dispatch(resetSpaceTempNote());
                                             setIsNoteCapture(false);
+                                            originalEditedNoteImage.current = null;
+                                            setTempThumbnail(null);
                                         }}
                                     >
                                         <FilledCrossCircle />
@@ -316,7 +357,7 @@ const AddNoteBox = ({ setIsNoteCapture, setIsEditMode, isEditMode, beforeHistory
                     <button className={styles.CancelEditButton} onClick={handleEditCancel}>
                         Cancel
                     </button>
-                    <button className="colorOutlinedButton" onClick={handleEdit}>
+                    <button className="colorOutlinedButton" onClick={handleSave}>
                         Edit
                     </button>
                 </div>

@@ -336,20 +336,10 @@ const Notes = props => {
                         />
                     </>
                 ) : (
-                    // <>{renderNoteThread(space.notes.selected_note)}</>
+
                     <>
                         {
-                            // isEditMode === true ? (
-                            //     <EditNote
-                            //         setIsEditMode={setIsEditMode}
-                            //         note={space.notes.selected_note}
-                            //         setNotificationStatus={setNotificationStatus}
-                            //         beforeHistoryNote={beforeHistoryNote.current}
-                            //         resetBeforeHistoryNote={() => {
-                            //             beforeHistoryNote.current = null;
-                            //         }}
-                            //     />
-                            // ) :
+   
                             <>
                                 <div className="Header">
                                     <span className="Title3">Note</span>
