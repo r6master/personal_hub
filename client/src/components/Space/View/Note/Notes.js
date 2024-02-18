@@ -10,6 +10,7 @@ import Edit from '../../../Common/Icon/Edit2';
 import Thread from '../../../Common/Icon/Thread';
 import Trash from '../../../Common/Icon/Trash2';
 import Reply from '../../../Common/Icon/Reply';
+import TranslateIcon from '@mui/icons-material/Translate';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import MoreOptionDropDown from '../../../Common/ETC/MoreOptionDropDown';
 import { getLocalTime } from '../../../../utils/getLocalTime';
@@ -25,7 +26,8 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 import AddNoteBox from './AddNoteBox';
-import NoteThread from './NoteThread';
+import NoteThread from './NoteThread'
+import { languageCodeToLanguage } from '../../../../utils/languageCodeToLanguage';
 
 const Notes = props => {
     const {
@@ -44,7 +46,7 @@ const Notes = props => {
     const space = useSelector(state => state.space);
 
     const currentUser = useSelector(state => state.current_user.data);
-
+    const currentUserLang = useSelector(state => state.current_user.data.transcript_lang)
     const [isEditMode, setIsEditMode] = React.useState(false);
     const [isImgError, setIsImgError] = React.useState(false);
     const [isThreadMode, setIsThreadMode] = React.useState(false);
@@ -275,7 +277,11 @@ const Notes = props => {
                                 ) : null}
                             </div>
                         )}
+                        <div className='NoteDescriptionBox'>
+                                    <div><span className='Caption1'>{`Translate to ${languageCodeToLanguage(currentUserLang)}`}</span></div>
                         <div className="NoteDescription">
+                        </div>
+                            
                             {renderMentionDisplay(note.description)}
                         </div>
                         {note.audio_url ? (
