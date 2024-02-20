@@ -9,7 +9,7 @@ import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import CrossSmall from '../../Common/Icon/CrossSmall';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ChevronRight from '../../Common/Icon/ChevronRight';
-import ContentSearch from './ContentSearch';
+import ContentSearch from '../ContentCommon/ContentSearch';
 import { useSelector } from 'react-redux';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';

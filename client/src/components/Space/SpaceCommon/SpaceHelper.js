@@ -1,6 +1,6 @@
 import { makePrivacyLevelItems } from '../../../utils/filter';
 
-export function createDummySpace (availablePrivacyLevels) {
+export function createDummySpace (availablePrivacyLevels, creator) {
     //privacy level 콤보 데이터 생성
     const { defaultLevel } = makePrivacyLevelItems(availablePrivacyLevels);
 
@@ -11,6 +11,12 @@ export function createDummySpace (availablePrivacyLevels) {
         description: '',
         privacy_level: defaultLevel,
         groups: [],
+        creator: {
+            creator_id: creator.id,
+            first_name: creator.first_name,
+            last_name: creator.last_name,
+            thumbnail_url: creator.thumbnail_url,
+        },
     };
 
     return dummy;

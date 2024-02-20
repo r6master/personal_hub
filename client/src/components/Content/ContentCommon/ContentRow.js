@@ -1,9 +1,8 @@
 import * as React from 'react';
-import '../Style/Contents.css';
+import './ContentCommon.css';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { formatDiskSize } from '../../../utils/numberFormatter';
-
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
 const ContentRow = props => {
@@ -17,8 +16,31 @@ const ContentRow = props => {
         } else {
             setIsSelected(false);
         }
-    }, [selectContent, content])
+    }, [selectContent, content]);
 
+    return (
+        <div
+            className="ContentRow"
+            onClick={() => {
+                if (isSelected === true) onClick(null);
+                else onClick(content);
+            }}
+            onDoubleClick={() => onDoubleClick(content)}
+        >
+            <div className="ContentIconBox">
+                <ContentIcon type={content.type} size={32} />
+            </div>
+            <div className="ContentInfoBox">
+                <label className='TextBold'>{content.title}</label>
+                <label className='SmallTextDark'>{content.size && formatDiskSize(content.size, 1)}</label>
+            </div>
+
+            <label className='UserName TextGrey'>{`${content.first_name} ${content.last_name}`}</label>
+            <label className='Date TextGrey'>{`${getLocalTime(content.time_created).daysAgo}`}</label>
+        </div>
+    );
+
+    /*
     return (
         <div className="ContentRowContainer">
             {content && (
@@ -51,6 +73,7 @@ const ContentRow = props => {
             )}
         </div>
     );
+    */
 };
 
 export default ContentRow;

@@ -54,7 +54,7 @@ const Spaces = () => {
 
     useEffect(() => {
         //현재 화면에서 가용한 row의 갯수 계산
-        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilter', 56);
+        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilterBox', 56);
    
         setSearchParam({
             ...searchParam,
@@ -180,17 +180,13 @@ const Spaces = () => {
 
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
+        setSpace(null);
     };
 
     const handleOpenCreateSpaceClick = async () => {
         //더미 데이터 생성
-        setSpace({
-            id: null,
-            title: '',
-            description: '',
-            privacy_level: null,
-            groups: [],
-        });
+        const dummy = createDummySpace(currentUser.space_privacy_levels, currentUser);
+        setSpace(dummy);
 
         setIsOpenDetail(true);
     };
@@ -253,10 +249,10 @@ const Spaces = () => {
                     <div className="CreatePlusBtn">
                         <ThickPlus color="#fff" size="16" />
                     </div>
-                    <div className="ButtonText1 CreateText">Space</div>
+                    <div className="ButtonTitleWhite">Space</div>
                 </Button>
             </div>
-            <div className="ListHeaderFilter">
+            <div className="ListHeaderFilterBox">
                 <div className="FilterLayout">
                     {date.length > 0 &&
                         <BaseSelectBox
@@ -297,7 +293,7 @@ const Spaces = () => {
 
             {isOpenDetail && (
                 <SpaceDetail
-                    space={space ? space : createDummySpace(currentUser.space_privacy_levels)}
+                    space={space}
                     userPrivacyLevels={currentUser.space_privacy_levels}
                     userAssignedGroups={currentUser.assigned_groups}
                     isOpen={isOpenDetail}

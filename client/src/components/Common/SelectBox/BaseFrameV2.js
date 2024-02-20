@@ -100,7 +100,7 @@ const BaseFrame = props => {
                 }}
                 disabled={isDisabled}
             >
-                <label className="ButtonText4" style={color ? { color: color } : null}>
+                <label className="DarkGrey Size8 Weight500" style={color ? { color: color } : null}>
                     {selectionItem && selectionItem.name ? selectionItem.name : title}
                 </label>
                 <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>

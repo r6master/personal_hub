@@ -20,10 +20,35 @@ export function createDummyContent (availablePrivacyLevels, creator, type) {
         creator_id: creator.id,
         first_name: creator.first_name,
         last_name: creator.last_name,
+        thumbnail_url: creator.thumbnail_url,
         size: null,
         thumbnail: null,
         file: null, 
         file_name: null,
+    };
+
+    return dummy;
+};
+
+export function createDummyBundle (availablePrivacyLevels, creator, type) {
+    //privacy level 콤보 데이터 생성
+    const { defaultLevel } = makePrivacyLevelItems(availablePrivacyLevels);
+
+    //더미 데이터 생성
+    const dummy = {
+        id: null,
+        type: 'bundle',
+        title: '',
+        description: '',
+        privacy_level: defaultLevel,
+        groups: [],
+        creator_id: creator.id,
+        first_name: creator.first_name,
+        last_name: creator.last_name,
+        thumbnail_url: creator.thumbnail_url,
+        sub_resource: [
+            // UUID: {id, title, thumbnail_url, type, size, thumbnail, file, file_name, privacy_level, groups, creator_id, first_name, last_name}
+        ],
     };
 
     return dummy;

@@ -8,17 +8,18 @@ import Dropdown from '../../Common/ETC/Dropdown';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import '../Style/Contents.css';
 import '../../../zinnoSPACE.css';
-import { createDummyContent } from '../ContentCommon/ContentHelper';
+import { createDummyBundle, createDummyContent } from '../ContentCommon/ContentHelper';
 import { calculateAvailableTableRowCount } from '../../../utils/domElement'
 import { createPrivacyLevelItem, createDateItem, convertDateDurationToUTC } from '../../../utils/filter'
 import { getContents } from '../../../actions/db';
 import * as contentType from '../typeNew';
-import ContentDetail from '../ContentCommon/ContentDetail';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import axios from 'axios';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
+import ContentDetail from '../ContentCommon/ContentDetail';
+import BundleDetail from '../ContentCommon/BundleDetail';
 
 const Contents = () => {
     const dispatch = useDispatch();
@@ -64,12 +65,12 @@ const Contents = () => {
         text: '',
         progress: 0,
     });
-    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
+    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
     const [isImgError, setIsImgError] = React.useState(false);
 
     useEffect(() => {
         //현재 화면에서 가용한 row의 갯수 계산
-        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilter', 56);
+        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilterBox', 56);
 
         setDate(createDateItem());
    
@@ -161,11 +162,18 @@ const Contents = () => {
         setIsDetailDrawerOpen(true);
     };
 
+    const handleCloseDetailDrawer = () => {
+        setContent(null);
+        setIsDetailDrawerOpen(false);
+    };
+
     const handleCloseDetail = () => {
         if(isOpenDetail) {
             setIsOpenDetail(false);
+            setContent(null);
         } else if(isOpenBundleDetail) {
             setIsOpenBundleDetail(false);
+            setContent(null);
         }
     };
 
@@ -175,34 +183,18 @@ const Contents = () => {
 
     const handleCloseUploadOption = () => {
         setIsOpenUploadOption(false);
-        setIsOpenUploadOption(null);
     };
 
     const handleCreateOptionClick = (option) => {
         if(option.value === 'content') {
+            const dummy = createDummyContent(currentUser.space_privacy_levels, currentUser);
+            setContent(dummy);
             setIsOpenDetail(true);
         } else {
+            const dummy = createDummyBundle(currentUser.space_privacy_levels, currentUser);
+            setContent(dummy);
             setIsOpenBundleDetail(true);
         }
-    };
-
-    const renderUploadOptions = () => {
-        let result = [];
-        result.push(
-            {
-                title: <div className="Body1">Upload Content</div>,
-                onClick: () => {
-                    setIsOpenDetail(true);
-                },
-            },
-            {
-                title: <div className="Body1">Create Bundle</div>,
-                onClick: () => {
-                    setIsOpenBundleDetail(true);
-                },
-            },
-        );
-        return result;
     };
 
     const handleChangeKeyword = value => {
@@ -418,108 +410,120 @@ const Contents = () => {
     };
 
     return (
-        <div className="ListMainLayout">
-            <div className="TitleLayout">
-                <label className="LargeTitle Title">{pageTitle}</label>
-                <Dropdown
-                    isOpen={isOpenUploadOption}
-                    parentButton={(
-                        <Button
-                            variant="contained"
-                            className="AddBtn"
-                            disableElevation
-                            onClick={handleAddContentClick}
-                        >
-                            <div className="CreatePlusBtn">
-                                <ThickPlus color="#fff" size="16" />
-                            </div>
-                            <div className="ButtonText1 CreateText">Content</div>
-                        </Button>
-                    )}
-                    options={[
-                        { value: 'content', label: 'Upload Content'},
-                        { value: 'bundle', label: 'Create Bundle' },]
-                    }
-                    onOptionClick={handleCreateOptionClick}
-                    handleClose={handleCloseUploadOption}
-                />
-            </div>
-            <div className="ListHeaderFilter">
-                <div className="FilterLayout">
-                    <BaseSelectBox
-                        title="Type"
-                        item={contentType.CONTENT_TYPE}
-                        onChange={handleChangeTypeFilter}
+        <div className="DetailListLayout">
+            <div className={isDetailDrawerOpen ? 'ListMainLayout ShowDetail' : 'ListMainLayout'}>
+                <div className="TitleLayout Black Size30 Weight600">
+                    <label className="LargeTitle Title">{pageTitle}</label>
+                    <Dropdown
+                        isOpen={isOpenUploadOption}
+                        parentButton={(
+                            <Button
+                                variant="contained"
+                                className="AddBtn"
+                                disableElevation
+                                onClick={handleAddContentClick}
+                            >
+                                <div className="CreatePlusBtn">
+                                    <ThickPlus color="#fff" size="16" />
+                                </div>
+                                <div className="ButtonText1 CreateText">Content</div>
+                            </Button>
+                        )}
+                        options={[
+                            { value: 'content', label: 'Upload Content'},
+                            { value: 'bundle', label: 'Create Bundle' },]
+                        }
+                        onOptionClick={handleCreateOptionClick}
+                        handleClose={handleCloseUploadOption}
                     />
-                    <BaseSelectBox
-                        title="Privacy level"
-                        item={privacyLevel}
-                        onChange={handleChangePrivacyFilter}
-                    />
-                    <BaseSelectBox
-                        title='Date'
-                        item={date}
-                        onChange={handleChangeDateFilter}/>
                 </div>
-                <SearchBox
-                    width={display === 'mobile' ? '9rem' : '20rem'}
-                    searchType={display === 'mobile' ? 'Search' : 'Search Content'}
-                    onKeyPress={handleKeywordUpdate}
-                    keyword={searchParam.keyword}
-                    onChangeKeyword={handleChangeKeyword}
-                    onResetKeyword={handleResetKeyword}
+                <div className="ListHeaderFilterBox">
+                    <div className="FilterLayout">
+                        <BaseSelectBox
+                            title="Type"
+                            item={contentType.CONTENT_TYPE}
+                            onChange={handleChangeTypeFilter}
+                        />
+                        <BaseSelectBox
+                            title="Privacy level"
+                            item={privacyLevel}
+                            onChange={handleChangePrivacyFilter}
+                        />
+                        <BaseSelectBox
+                            title='Date'
+                            item={date}
+                            onChange={handleChangeDateFilter}/>
+                    </div>
+                    <SearchBox
+                        width={display === 'mobile' ? '9rem' : '20rem'}
+                        searchType={display === 'mobile' ? 'Search' : 'Search Content'}
+                        onKeyPress={handleKeywordUpdate}
+                        keyword={searchParam.keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        onResetKeyword={handleResetKeyword}
+                    />
+                </div>
+
+                <ContentListTable
+                    contents={searchResult.contents}
+                    onRowClick={handleRowClick}
+                    onRefresh={handleRefresh}
+                    pageParam={searchResult}
+                    handleChangePage={handleChangePage}
+                    customSettings={[]}
+                />
+                {(isOpenDetail && content) && (
+                <ContentDetail 
+                    content={content}
+                    userPrivacyLevels={currentUser.content_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isOpenDetail}
+                    isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
+                    handleClose={handleCloseDetail}
+                    setIsRefresh={setIsRefresh}
+                />)}
+                {(isOpenBundleDetail && content) && (
+                <BundleDetail 
+                    content={content}
+                    userPrivacyLevels={currentUser.content_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isOpenBundleDetail}
+                    isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
+                    handleClose={handleCloseDetail}
+                    setIsRefresh={setIsRefresh}
+                />)}
+                {/* <BundleContentUpdateModal
+                    content={content ? content : createDummyContent(currentUser.content_privacy_levels, currentUser, 'bundle')}
+                    userPrivacyLevels={currentUser.content_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isOpenDetail}
+                    isOwner={content?.creator_id === currentUser.id || !content.id ? true : false}
+                    handleClose={handleCloseDetail}
+                    setIsRefresh={setIsRefresh}
+                /> */}
+                <InfoNotification
+                    isOpen={notificationStatus.open}
+                    progressValue={notificationStatus.progress}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                    buttonText={'Cancel'}
+                    isSuccess={notificationStatus.success}
+                    successText={notificationStatus.successText}
+                    failText={notificationStatus.failText}
                 />
             </div>
-
-            <ContentListTable
-                contents={searchResult.contents}
-                onRowClick={handleRowClick}
-                onRefresh={handleRefresh}
-                pageParam={searchResult}
-                handleChangePage={handleChangePage}
-                customSettings={[]}
-            />
-            {isOpenDetail && (
-            <ContentDetail 
-                content={content ? content : createDummyContent(currentUser.content_privacy_levels, currentUser)}
-                userPrivacyLevels={currentUser.content_privacy_levels}
-                userAssignedGroups={currentUser.assigned_groups}
-                isOpen={isOpenDetail}
+            <ContentDetailDrawer
+                isOpen={isDetailDrawerOpen}
+                content={content}
                 isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
-                handleClose={handleCloseDetail}
-                setIsRefresh={setIsRefresh}
-            />)}
-            {/* <BundleContentUpdateModal
-                content={content ? content : createDummyContent(currentUser.content_privacy_levels, currentUser, 'bundle')}
-                userPrivacyLevels={currentUser.content_privacy_levels}
-                userAssignedGroups={currentUser.assigned_groups}
-                isOpen={isOpenDetail}
-                isOwner={content?.creator_id === currentUser.id || !content.id ? true : false}
-                handleClose={handleCloseDetail}
-                setIsRefresh={setIsRefresh}
-            /> */}
-            {isDetailDrawerOpen && (
-                <ContentDetailDrawer
-                    content={content}
-                    onClose={handleDetailClose}
-                    // onSearchContents={setIsRefresh(true)}
-                    // getPrivacyLevelUUID={getPrivacyLevelUUID}
-                    // privacyLevelItem={privacyLevel}
-                    // fetchContentAccess={fetchContentAccess}
-                    // setNotificationStatus={setNotificationStatus}
-                    // setIsImgError={setIsImgError}
-                    // isImgError={isImgError}
-                />
-            )}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
+                onClose={handleCloseDetailDrawer}
+                // onSearchContents={setIsRefresh(true)}
+                // getPrivacyLevelUUID={getPrivacyLevelUUID}
+                // privacyLevelItem={privacyLevel}
+                // fetchContentAccess={fetchContentAccess}
+                // setNotificationStatus={setNotificationStatus}
+                // setIsImgError={setIsImgError}
+                // isImgError={isImgError}
             />
         </div>
     );

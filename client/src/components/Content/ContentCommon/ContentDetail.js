@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { useHistory } from 'react-router-dom';
 import { createContent, updateContent, getContentGroups } from '../../../actions/db';
-import { Button, TextareaAutosize } from '@mui/material';
+import { Button } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import ModalPopup from '../../Common/Modal/ModalPopup';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -18,18 +17,14 @@ import { formatDiskSize } from '../../../utils/numberFormatter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import moment from 'moment';
 import * as commonTypes from '../typeNew';
-import '../../Common/Common.css';
+import '../../../zinnoSPACE.css';
 import './ContentCommon.css';
 
-const CHILD_NODE_IS_INDETERMINATE = true;
-const CHILD_OF_TARGET_NODE = true;
 
 const MAX_FILE_SIZE = 1024*1024*1024;   //1G
 
 const ContentDetail = props => {
     const { content, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, handleClose, setIsRefresh} = props;
-    
-    const history = useHistory();
 
     const [isCreateNew, setIsCreateNew] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
@@ -39,7 +34,6 @@ const ContentDetail = props => {
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const [selectedGroups, setSelectedGroups] = React.useState([]);
     const [originalGroups, setOriginalGroups] = React.useState([]);
-    const [file, setFile] = React.useState(null);
     const [chapterFile, setChapterFile] = React.useState(null);
     const [chapter, setChapter] = React.useState(null);
 
@@ -256,7 +250,7 @@ const ContentDetail = props => {
 
     const handleParseChapterFile = async event => {
         try {
-            if (!file && tmpContent.type !== 'video') {
+            if (tmpContent.type !== 'video') {
                 setMessage('There is no video file.')
                 return;
             }
@@ -325,7 +319,7 @@ const ContentDetail = props => {
     const renderBody = (
         <div className="DetailBody">
             <div className="FileBlock">
-                <label>File (*)</label>
+                <label className='TextBoldDark'>File (*)</label>
                 <div className='FileSelectBlock'>
                     <BaseSelectBox
                         title="Type"
@@ -381,55 +375,59 @@ const ContentDetail = props => {
                     placeholder='Description'
                 ></input>
             </div>
+            <div className="PrivacyLevelBlock">
+                <div>
+                    <div>
+                        <label className='TextBoldDark'>Privacy Level</label>
+                        <BaseSelectBox
+                            disabled={!isEditMode}
+                            title="Privacy level"
+                            item={privacyLevels}
+                            onChange={handleChangePrivacyLevel}
+                            value={privacyLevel}
+                            isHideAll={true}
+                        />
+                    </div>
+                    {isEditMode ? (
+                        <div className="PrivacyLevelEditBlock">
+                            <label>{privacyLevel?.description}</label>
+                            {isEditMode && tmpContent.privacy_level?.toUpperCase() === 'GROUP' ? (
+                                <div className="GroupBlock">
+                                    <div className="TreeConatiner">
+                                        <TreeCheckBox
+                                            data={groupsTreeData}
+                                            onChange={handleChangeSelectTreeItem}
+                                            isCheckSiblingMode={true}
+                                            checkedGroup={selectedGroups}
+                                        />
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
+                </div>
+            </div>
             <div className="EtcBlock">
                 <div>
-                    <label>Privacy Level</label>
-                    <BaseSelectBox
-                        disabled={!isEditMode}
-                        title="Privacy level"
-                        item={privacyLevels}
-                        onChange={handleChangePrivacyLevel}
-                        value={privacyLevel}
-                        isHideAll={true}
-                    />
-                </div>
-                {isEditMode ? (
-                    <div className="PrivacyLevelEditBlock">
-                        <label>{privacyLevel?.description}</label>
-                        {isEditMode && tmpContent.privacy_level?.toUpperCase() === 'GROUP' ? (
-                            <div className="GroupBlock">
-                                <div className="TreeConatiner">
-                                    <TreeCheckBox
-                                        data={groupsTreeData}
-                                        onChange={handleChangeSelectTreeItem}
-                                        isCheckSiblingMode={true}
-                                        checkedGroup={selectedGroups}
-                                    />
-                                </div>
-                            </div>
-                        ) : null}
-                    </div>
-                ) : null}
-                <div>
-                    <label>Created</label>
-                    <label>{formatLocaleTimeFromTimezone(tmpContent.time_created)}</label>
+                    <label className='TextBoldDark'>Created</label>
+                    <label>{formatLocaleTimeFromTimezone(tmpContent.time_created, 'n/a')}</label>
                 </div>
                 <div>
-                    <label>Last Modified</label>
-                    <label>{formatLocaleTimeFromTimezone(tmpContent.time_modified, 'not updated yet')}</label>
+                    <label className='TextBoldDark'>Last Modified</label>
+                    <label>{formatLocaleTimeFromTimezone(tmpContent.time_updated, 'not updated yet')}</label>
                 </div>
             </div>
             <div className="UserBlock">
                 <div>
-                    <label>Owner</label>
-                    <UserAvatar user={tmpContent.creator} size={40} />
+                    <label className='TextBoldDark'>Owner</label>
+                    <UserAvatar user={{first_name: tmpContent.first_name, last_name: tmpContent.last_name, thumbnail_url: tmpContent.thumbnail_url}} size={40} />
                 </div>
             </div>
             <div className='ThumbnailBlock'>
-                <label>Thumbnail</label>
+                <label className='TextBoldDark'>Thumbnail</label>
                 <img src={tmpContent.thumbnail ? URL.createObjectURL(tmpContent.thumbnail) : EmptyImage}
                     alt="Thumbnail"
-                    className="Thumbnail"
+                    className="Thumbnail HalfWidth"
                 />
             </div>
         </div>

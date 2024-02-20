@@ -17,3 +17,58 @@
     text-transform: capitalize;
     height: 24px;
 }
+
+.SubContentsBlock {
+    display: flex;
+    flex-direction: column;
+}
+
+.ContentSearchBody {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.ContentSearchBody .ContentsBox {
+    flex: 1;
+    overflow-y: auto;
+    gap: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0rem 0.5rem 0rem 0.5rem;
+}
+
+.ContentSearchBody .SelectBox {
+    height: 24px;
+}
+
+.ContentRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ContentRow label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ContentRow .ContentInfoBox {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ContentRow .UserName {
+    width: 80px;
+    text-align: left;
+}
+.ContentRow .Date {
+    width: 60px;
+    text-align: right;
+}

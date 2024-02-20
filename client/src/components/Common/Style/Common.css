@@ -1489,9 +1489,3 @@
       }
 }
 
-@media(min-width:768px) and (max-width: 1024px) {
-    .ListMainLayout {
-        padding-left : 16px;
-        padding-right : 16px;
-    }
-}

@@ -197,51 +197,55 @@ const SpaceDetail = props => {
                     placeholder='Description'
                 ></input>
             </div>
+            <div className="PrivacyLevelBlock">
+                <div>
+                    <div>
+                        <label className='TextBoldDark'>Privacy Level</label>
+                        <BaseSelectBox
+                            disabled={!isEditMode}
+                            title="Privacy level"
+                            item={privacyLevels}
+                            onChange={handleChangePrivacyLevel}
+                            value={privacyLevel}
+                            isHideAll={true}
+                        />
+                    </div>
+                    {isEditMode ? (
+                        <div className="PrivacyLevelEditBlock">
+                            <label>{privacyLevel?.description}</label>
+                            {isEditMode && tmpSpace.privacy_level?.toUpperCase() === 'GROUP' ? (
+                                <div className="GroupBlock">
+                                    <div className="TreeConatiner">
+                                        <TreeCheckBox
+                                            data={groupsTreeData}
+                                            onChange={handleChangeSelectTreeItem}
+                                            isCheckSiblingMode={true}
+                                            checkedGroup={selectedGroups}
+                                        />
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
+                </div>
+            </div>
             <div className="EtcBlock">
                 <div>
-                    <label>Privacy Level</label>
-                    <BaseSelectBox
-                        disabled={!isEditMode}
-                        title="Privacy level"
-                        item={privacyLevels}
-                        onChange={handleChangePrivacyLevel}
-                        value={privacyLevel}
-                        isHideAll={true}
-                    />
-                </div>
-                {isEditMode ? (
-                    <div className="PrivacyLevelEditBlock">
-                        <label>{privacyLevel?.description}</label>
-                        {isEditMode && tmpSpace.privacy_level?.toUpperCase() === 'GROUP' ? (
-                            <div className="GroupBlock">
-                                <div className="TreeConatiner">
-                                    <TreeCheckBox
-                                        data={groupsTreeData}
-                                        onChange={handleChangeSelectTreeItem}
-                                        isCheckSiblingMode={true}
-                                        checkedGroup={selectedGroups}
-                                    />
-                                </div>
-                            </div>
-                        ) : null}
-                    </div>
-                ) : null}
-                <div>
-                    <label>Created</label>
+                    <label className='TextBoldDark'>Created</label>
                     <label>{formatLocaleTimeFromTimezone(tmpSpace.time_created)}</label>
                 </div>
                 <div>
-                    <label>Last Modified</label>
+                    <label className='TextBoldDark'>Last Modified</label>
                     <label>{formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}</label>
                 </div>
             </div>
             <div className="UserBlock">
                 <div>
-                    <label>Owner</label>
+                    <label className='TextBoldDark'>Owner</label>
                     <UserAvatar user={tmpSpace.creator} size={40} />
                 </div>
                 <div>
-                    <label>Participants</label>
+                    <label className='TextBoldDark'>Participants</label>
                     <div>
                         {space.users && (
                             <UserAvatarGroup users={tmpSpace.users} size={40} maxCnt={5} />
