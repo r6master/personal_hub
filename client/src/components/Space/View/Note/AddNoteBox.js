@@ -358,7 +358,7 @@ const AddNoteBox = ({
                         Cancel
                     </button>
                     <button className="colorOutlinedButton" onClick={handleSave}>
-                        Edit
+                        Done
                     </button>
                 </div>
             )}
@@ -387,7 +387,7 @@ const AddNoteBox = ({
                                     <div className={styles.NoteMenuIcon}>
                                         <ContentIcon type={content?.info.type} size={24} />
                                     </div>
-                                    <div className="TextEllipsis">{content.info.title}</div>
+                                    <div className="TextEllipsis">{types.CONTENT_TITLE(content)}</div>
                                 </div>
                             );
                         })}

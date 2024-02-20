@@ -37,7 +37,7 @@ import {
     setAgoraConnectionStatus,
     resetChat
 } from '../../../actions';
-import { joinSpace, getSpace, exitSpace, endSpace, readNote } from '../../../actions/db';
+import { joinSpace, getSpace, exitSpace, endSpace, readNote, quitSpace } from '../../../actions/db';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
@@ -347,7 +347,8 @@ const Space = props => {
 
     const handleEndSpace = async () => {
         // 스페이스 종료 처리
-        const { success, message } = await endSpace(space_id);
+        const { success, message } = await quitSpace(space_id);
+        // const { success, message } = await endSpace(space_id);
 
         if (success) {
             nofityCloseSpace();

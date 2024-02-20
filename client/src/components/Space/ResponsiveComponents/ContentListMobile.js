@@ -41,6 +41,7 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                                         key={element.info.id}
                                         content={element}
                                         isControl={spaceController === currentUser.data.id}
+                                        onContentListOpen={onContentListOpen}
                                     />
                                 );
                             })}
