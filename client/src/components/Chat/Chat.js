@@ -53,8 +53,11 @@ const Chat = (props) => {
     const handleKeyPress = e => {
         if (message === '' || message === null) return;
 
+        // keydown 이벤트 관련 크롬 버그 대처용 (https://minjung-jeon.github.io/IME-keyCode-229-issue/ 참고)
+        if (e.isComposing || e.keyCode === 229)  return; 
+
         //엔터 감지시 메시지 전송
-        if (e.key === 'Enter') {
+        if ( e.key === 'Enter') {
             e.preventDefault();
             sendMessage();
         }
