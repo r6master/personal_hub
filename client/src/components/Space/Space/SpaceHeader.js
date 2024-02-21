@@ -521,6 +521,7 @@ function SpaceHeader({
                     onOpenCloud={()=>setIsOpenContentSearch(true)}
                     onOpenLocal={()=>setIsContentUploadModal(true)}
                     onOpenCamera={handleCamOpen}
+                    onOpenScreenShare={handleScreenShareOpen}
                     
                     />}
                     {isControlMenu && <SpaceControlMobile

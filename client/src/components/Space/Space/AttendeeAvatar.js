@@ -15,7 +15,7 @@ function AttendeeAvatar({userId, size}) {
 
     React.useEffect(()=> {
         if(userId){
-            setUser({mute: spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId].info})
+            setUser({mute: spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId]?.info})
         }
     },[userId])
 
