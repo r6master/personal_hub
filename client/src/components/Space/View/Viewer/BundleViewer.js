@@ -64,7 +64,7 @@ const BundleViewer = props => {
                                                                   ]);
                                                         }}
                                                     />
-                                                    <label for={'check' + element.id}></label>
+                                                    <label htmlFor={'check' + element.id}></label>
                                                     <div className="Icon">
                                                         <ContentIcon
                                                             type={element.type}
