@@ -29,8 +29,9 @@ function TopMenuMobile({ notificationMenuElement, onQrMenuOpen }) {
                         src={company.logo_url}
                         alt="company logo"
                         onError={() => setIsLoadLogo(false)}
+                        style={{height:'40px'}}
                     />
-                    {company?.name ? <div className='SmallTitle'>{company.name}</div> : null}
+                    {/* {company?.name ? <div className='SmallTitle'>{company.name}</div> : null} */}
                 </>
             );
         } else if (company?.name && !company?.logo_url) {
