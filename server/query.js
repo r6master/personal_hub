@@ -903,7 +903,7 @@ const query = {
       CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
       US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size, RS.id as resource_id
       FROM resource AS RS
-      JOIN users AS US
+      LEFT JOIN users AS US
       ON RS.updator_id = US.id
       LEFT OUTER JOIN (
           SELECT resource_id, count(id) AS download_count
