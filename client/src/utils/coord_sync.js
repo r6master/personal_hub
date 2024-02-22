@@ -57,8 +57,8 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
 
 
       //가로핏, 세로핏에 따른 줌배율 계산
-      const fitRatio =  calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
-      zoomRatio = fitRatio / syncRatio.width;
+      const zoomRatio =  adaptiveFitRatio(types.FIT_SIZE, screenSize, contentSize, syncRatio);
+    //   zoomRatio = fitRatio / syncRatio.width;
 
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
@@ -294,13 +294,42 @@ export const calculateFitRatio = (mode, screenSize, contentSize) => {
             let widthRatio = screenSize.width / contentSize.width;
             let heightRatio = screenSize.height / contentSize.height;
 
-            zoomRatio = Math.min(widthRatio, heightRatio);
+            zoomRatio = Math.max(widthRatio, heightRatio);
         }
     } catch (error) {
         logger.error(error.message);
     }
 
     logger.debug(`fit ratio calculated : ${zoomRatio}`);
+
+    return zoomRatio;
+}
+
+export const adaptiveFitRatio = (mode, screenSize, contentSize, syncRatio) => {
+    //fit mode: width, height, size
+    let fitRatio = 1.0;
+    let zoomRatio = 1.0;
+
+    try {
+        if(mode === types.FIT_WIDTH) {
+            fitRatio = screenSize.width / contentSize.width;
+            zoomRatio = fitRatio / syncRatio.width;
+        } else if(mode === types.FIT_HEIGHT) {
+            fitRatio = screenSize.height / contentSize.height;
+            zoomRatio = fitRatio / syncRatio.height;
+        } else if(mode === types.FIT_SIZE) {
+            let widthRatio = screenSize.width / contentSize.width;
+            let heightRatio = screenSize.height / contentSize.height;
+
+            fitRatio = Math.min(widthRatio, heightRatio, syncRatio.width, syncRatio.height);
+
+            zoomRatio = fitRatio / Math.min(syncRatio.width, syncRatio.height);
+        }
+    } catch (error) {
+        logger.error(error.message);
+    }
+
+    logger.debug(`fit ratio calculated : ${fitRatio}`);
 
     return zoomRatio;
 }
