@@ -104,6 +104,7 @@ const Notes = props => {
 
     const handleCloseNotes = () => {
         setIsNotes(false);
+        setNoteImg(null)
         dispatch(resetSpaceSelectedNote());
     };
 

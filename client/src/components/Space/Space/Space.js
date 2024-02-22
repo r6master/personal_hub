@@ -291,7 +291,7 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
-        setIsContentList(true);
+        // setIsContentList(true);
         const content = space.contents.find(element => element.info.id === spaceActiveContent);
         nofityTakeControl();
         if (content) {
