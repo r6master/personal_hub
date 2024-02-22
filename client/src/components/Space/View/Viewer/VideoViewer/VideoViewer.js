@@ -272,14 +272,14 @@ const VideoViewer = props => {
 
         if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture)) {
           
-
             const videoViewer = document.getElementById(`${content.info.type}_${content.info.id}`)
+           if(isNoteCapture) {
             videoViewer.style.display = 'flex';
                  videoViewer.style.position = 'absolute';
                  videoViewer.style.zIndex = '-9999';
                  videoViewer.style.height = '100%';
                  videoViewer.style.width = '100%';
-
+}
             handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
