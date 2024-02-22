@@ -3,17 +3,22 @@ import { createContent, updateContent, getContentGroups } from '../../../actions
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import ContentSearch from './ContentSearch';
 import { Button } from '@mui/material';
+import { TextareaAutosize } from '@mui/material';
+import ContentRow from './ContentRow';
 import Plus from '../../Common/Icon/Plus';
 import ModalPopup from '../../Common/Modal/ModalPopup';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import CrossSmall from '../../Common/Icon/CrossSmall';
 import EmptyImage from '../../Common/Icon/EmptyImage.svg';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import ChevronRight from '../../Common/Icon/ChevronRight';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { contentValidation } from './ContentHelper';
 import { makePrivacyLevelItems } from '../../../utils/filter';
+import { formatDiskSize } from '../../../utils/numberFormatter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import * as commonTypes from '../typeNew';
 import '../../../zinnoSPACE.css';
@@ -32,6 +37,7 @@ const BundleDetail = props => {
 
     const [isCreateNew, setIsCreateNew] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
+    const [editSubContent, setEditSubContent] = React.useState(null);
     const [isOpenSelectContent, setIsOpenSelectContent] = React.useState(false);
     const [privacyLevels, setPrivacyLevels] = React.useState([]);
     const [privacyLevel, setPrivacyLevel] = React.useState();
@@ -39,6 +45,7 @@ const BundleDetail = props => {
     const [groupsTreeData, setGroupsTreeData] = React.useState([]);
     const [selectedGroups, setSelectedGroups] = React.useState([]);
     const [originalGroups, setOriginalGroups] = React.useState([]);
+    const [isDragging, setIsDragging] = React.useState(false);
 
     //컨텐트 정보를 수정하기 위한 로컬 변수화
     const [tmpContent, setTmpContent] = React.useState(content);
@@ -196,24 +203,52 @@ const BundleDetail = props => {
         });
     };
 
-    const handleOnDragEnd = result => {
-        const { destination, source } = result;
+    // const handleOnDragEnd = result => {
+    //     const { destination, source } = result;
 
-        // 드래그가 시작된 위치와 끝난 위치가 다를 경우에만 순서 변경
-        if (!destination || destination.index === source.index) {
-            return;
-        }
+    //     // 드래그가 시작된 위치와 끝난 위치가 다를 경우에만 순서 변경
+    //     if (!destination || destination.index === source.index) {
+    //         return;
+    //     }
 
-        // 새로운 sub_resources 순서 계산
-        const newSubResources = Array.from(tmpContent.sub_resource);
-        const [removedItem] = newSubResources.splice(source.index, 1);
-        newSubResources.splice(destination.index, 0, removedItem);
+    //     // 새로운 sub_resources 순서 계산
+    //     const newSubResources = Array.from(tmpContent.sub_resource);
+    //     const [removedItem] = newSubResources.splice(source.index, 1);
+    //     newSubResources.splice(destination.index, 0, removedItem);
 
-        // 순서 변경된 sub_resources 업데이트
+    //     // 순서 변경된 sub_resources 업데이트
+    //     setTmpContent({
+    //         ...tmpContent,
+    //         sub_resource: newSubResources,
+    //     });
+    // };
+
+    const handleRemoveSubContent = id => {
+        const newSubResource = tmpContent.sub_resource.filter(resource => resource.id !== id);
         setTmpContent({
             ...tmpContent,
-            sub_resource: newSubResources,
+            sub_resource: newSubResource,
         });
+    };
+
+    const handleUpdateDescription = event => {
+        setEditSubContent({
+            ...editSubContent,
+            description: event.target.value,
+        });
+    };
+
+    const handleApplyUpdatedDescription = () => {
+        const idx = tmpContent.sub_resource.findIndex(
+            resource => resource.id === editSubContent.id,
+        );
+        const newSubResource = [...tmpContent.sub_resource];
+        newSubResource[idx] = editSubContent;
+        setTmpContent({
+            ...tmpContent,
+            sub_resource: newSubResource,
+        });
+        setEditSubContent(null);
     };
 
     const handleAddContent = value => {
@@ -236,6 +271,121 @@ const BundleDetail = props => {
         setIsOpenSelectContent(false);
     };
 
+    const handleOnDragStart = () => {
+        setIsDragging(true);
+    };
+
+    const handleOnDragEnd = result => {
+        const { destination, source } = result;
+
+        // 드래그가 시작된 위치와 끝난 위치가 다를 경우에만 순서 변경
+        if (!destination || destination.index === source.index) {
+            return;
+        }
+
+        // 새로운 sub_resources 순서 계산
+        const newSubResources = Array.from(tmpContent.sub_resource);
+        const [removedItem] = newSubResources.splice(source.index, 1);
+        newSubResources.splice(destination.index, 0, removedItem);
+
+        // 순서 변경된 sub_resources 업데이트
+        setTmpContent({
+            ...tmpContent,
+            sub_resource: newSubResources,
+        });
+
+        setIsDragging(false);
+    };
+
+    const renderSubContents = (resource, idx) => {
+        return (
+            <Draggable key={resource.id} draggableId={resource.id} index={idx}>
+                {(provided, snapshot) => {
+                    return (
+                        <div className='DraggableContent'
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
+                            ref={provided.innerRef}
+                            style={{
+                                ...provided.draggableProps.style,
+                                background: isDragging ? 'lightgray' : 'white',
+                            }}
+                        >
+                            <div
+                                className='SubContentRow'
+                                key={resource.id}
+                                onClick={() => {
+                                    if (!editSubContent) {
+                                        setEditSubContent(resource);
+                                    } else {
+                                        setEditSubContent(null);
+                                    }
+                                }}
+                            >
+                                <div {...provided.dragHandleProps} className="DragIcon">
+                                    <DragIndicatorIcon size={24}/>
+                                </div>
+                                <div className={editSubContent ? 'ContentOn' : 'ContentOff'}>
+                                    <ChevronRight size={24} />
+                                </div>
+                                <ContentRow
+                                    key={resource.id}
+                                    content={resource}
+                                    onClick={null}
+                                    onDoubleClick={null}
+                                    selectContent={null}
+                                />
+                                <div onClick={() => handleRemoveSubContent(resource.id)}>
+                                    <CrossSmall size={24} width={1.2} color={'#B2B2B2'} />
+                                </div>
+                            </div>
+                            {editSubContent && (
+                                <div className="Extended">
+                                    <div className='AlignBothEnd'>
+                                        <label className="Text" htmlFor="description">
+                                            Description
+                                        </label>
+                                        <span className="TextGrey">{`${
+                                            editSubContent.description
+                                                ? editSubContent.description.length
+                                                : 0
+                                        } / 150`}</span>
+                                    </div>
+                                    <TextareaAutosize
+                                        className="AutoResizeTextBox"
+                                        maxLength={150}
+                                        id="description"
+                                        name="description"
+                                        minRows={1}
+                                        onChange={e => handleUpdateDescription(e)}
+                                        value={editSubContent.description}
+                                        placeholder="Please enter description"
+                                    />
+
+                                    <div className="ExtendedActionBox">
+                                        <button
+                                            className="SmallButton White"
+                                            onClick={() => setEditSubContent(null)}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            className="SmallButton Blue"
+                                            disabled={!editSubContent.description?.length}
+                                            onClick={() => handleApplyUpdatedDescription()}
+                                        >
+                                            Save
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                }}
+            </Draggable>
+        );
+    };
+
     const renderBody = (
         <div className="DetailBody">
             <div className="SubContentsBlock">
@@ -244,35 +394,28 @@ const BundleDetail = props => {
                     <label>Total : {Object.keys(tmpContent.sub_resource)?.length ?? 0}</label>
                 </div>
 
-                <button className='SimpleButton White' onClick={() => setIsOpenSelectContent(true)}>
+                <button className="MediumButton White" onClick={() => setIsOpenSelectContent(true)}>
                     <Plus size={16} color={'#3E7BFA'} />
                     Add Content
                 </button>
 
                 {Object.keys(tmpContent.sub_resource)?.length > 0 && (
-                    <DragDropContext onDragEnd={handleOnDragEnd}>
-                        <Droppable droppableId="list">
-                            {provided => (
-                                <ul {...provided.droppableProps} ref={provided.innerRef}>
-                                    {tmpContent.sub_resource.map((resource, index) => (
-                                        <Draggable
-                                            key={resource.id}
-                                            draggableId={resource.id}
-                                            index={index}
-                                        >
-                                            {provided => (
-                                                <li
-                                                    {...provided.draggableProps}
-                                                    {...provided.dragHandleProps}
-                                                    ref={provided.innerRef}
-                                                >
-                                                    {resource.title}
-                                                </li>
-                                            )}
-                                        </Draggable>
-                                    ))}
+                    <DragDropContext onDragStart={handleOnDragStart} onDragEnd={handleOnDragEnd}>
+                        <Droppable droppableId="droppable">
+                            {(provided, snapshot) => (
+                                <div
+                                    {...provided.droppableProps}
+                                    ref={provided.innerRef}
+                                    style={{
+                                        background: isDragging ? 'gray' : 'white',
+                                        padding: '4px 0px 4px 0px',
+                                    }}
+                                >
+                                    {tmpContent.sub_resource.map((resource, index) =>
+                                        renderSubContents(resource, index),
+                                    )}
                                     {provided.placeholder}
-                                </ul>
+                                </div>
                             )}
                         </Droppable>
                     </DragDropContext>

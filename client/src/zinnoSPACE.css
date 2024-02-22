@@ -42,7 +42,7 @@ body {
     font-weight: 500;
 }
 
-.ButtonWhite {
+.SubTitleWhite {
     color: #ffffff;
     font-size: 1.2rem;
     font-weight: 500;
@@ -131,6 +131,7 @@ body {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
 }
 
 .SearchBox {
@@ -161,28 +162,36 @@ body {
     color: #313E5D;
 }
 
-.ButtonWhite {
-    width: 120px;
-    height: 100%;
+.SmallButton {
+    height: 24px;
+    width: 80px;
     border-radius: 4px;
-    border: solid 1px #4D7AF2;
-    background: #FFFFFF;
-    color: #4D7AF2;
-    pointer-events: auto;
-    cursor: pointer;
     font-size: 0.8rem;
+    font-weight: 300;
 }
 
-.SimpleButton {
+.MediumButton {
     width: 120px;
     height: 24px;
     border-radius: 4px;
     pointer-events: auto;
     cursor: pointer;
     font-size: 0.8rem;
+    font-weight: 500;
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: space-evenly;
+}
+
+.LargeButton {
+    width: 120px;
+    height: 36px;
+    border-radius: 8px;
+    pointer-events: auto;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
     justify-content: space-evenly;
 }
 
@@ -192,13 +201,13 @@ button.White {
     color: #4D7AF2;
 }
 
-.SimpleButton.Blue {
+button.Blue {
     border: none;
     background: #4D7AF2;
     color: #FFFFFF;
 }
 
-.SimpleButton.Red {
+button.Red {
     border: none;
     background: #ED5565;
     color: #FFFFFF;
@@ -352,3 +361,35 @@ button.White {
     }
 }
 /*  END OF 디테일 리스트 뷰어 */
+
+/* Drag item */
+.DragItem {
+    width: 100%;
+    height: 68px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px 12px 8px;
+    gap: 16px;
+
+    border: 1px solid #E6E6E6;
+    border-radius: 4px 4px 0px 0px;
+
+    cursor: pointer;
+
+    .Dragging {
+        background: rgb(235,235,235);
+        cursor: move;
+    }
+
+    .Default {
+        background: #FFFFFF;
+    }
+}
+/* End of Darg item */
+
+.AutoResizeTextBox {
+    resize: none;
+    font-size: 0.8rem;
+    width: 100%;
+}

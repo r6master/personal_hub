@@ -50,6 +50,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    flex: 1;
 }
 
 .ContentRow label {
@@ -71,4 +72,34 @@
 .ContentRow .Date {
     width: 60px;
     text-align: right;
+}
+
+.DraggableContent {
+    user-select: none;
+    margin: 0 0 4px 0;
+    border: 1px solid #CCD1D9;
+    border-radius: 4px;
+}
+
+.DraggableContent .SubContentRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.DraggableContent .Extended {
+    display: flex;
+    flex-direction: column;
+    background: #F2F2F2;
+    border: 1px solid #E6E6E6;
+    gap: 0.5rem;
+    padding: 0.5rem;
+}
+
+.DraggableContent .Extended .ExtendedActionBox {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+
 }

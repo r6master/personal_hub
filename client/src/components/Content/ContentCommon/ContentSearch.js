@@ -157,6 +157,7 @@ function ContentsSearch(props) {
                         onClick={handleClickContent}
                         onDoubleClick={onDoubleClick}
                         selectContent={content}
+                        columns={['username', 'date']}
                     />
                 ) : (
                     <ContentBox
