@@ -400,6 +400,7 @@ const PDFViewer = props => {
         if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture) && pageInfo.current.totalPage > 0) {
             html2canvas(pdfViewerRef.current,{
                 onclone: function (clonedDoc) {
+                    if(isQuickCapture)return
                     const clonedViewer = clonedDoc.getElementById(`${content.info.type}_${content.info.id}`)
                clonedViewer.style.display = 'flex';
                     clonedViewer.style.position = 'absolute';

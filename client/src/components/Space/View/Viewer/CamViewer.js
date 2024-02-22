@@ -319,11 +319,13 @@ const CamViewer = props => {
                 const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
 
                 const viewer = document.getElementById(`${content.info.type}_${content.info.id}`)
-                viewer.style.display = 'flex';
-                     viewer.style.position = 'absolute';
-                     viewer.style.zIndex = '-9999';
-                     viewer.style.height = '100%';
-                     viewer.style.width = '100%';
+                if(isNoteCapture){
+                    viewer.style.display = 'flex';
+                    viewer.style.position = 'absolute';
+                    viewer.style.zIndex = '-9999';
+                    viewer.style.height = '100%';
+                    viewer.style.width = '100%';
+                }
     
                 if (
                     content &&
