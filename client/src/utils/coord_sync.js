@@ -63,6 +63,8 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
+        // renderSizeWidth = contentSize.width ;
+        // renderSizeHeight = contentSize.height ;
         renderSizeWidth = contentSize.width * zoomRatio;
         renderSizeHeight = contentSize.height * zoomRatio;
 
@@ -75,12 +77,14 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         //calculate pan
         panTop = areaOfInterestCenterTop - screenSize.height * 0.5;
         panLeft = areaOfInterestCenterLeft - screenSize.width * 0.5;
+
+        return { top: panTop, left: panLeft, zoom: zoomRatio };
     } catch (error) {
         console.log(error.message);
     }
 
     console.log(`audience coord sync : top, left(${panTop}, ${panLeft}) `);
-    return { top: panTop, left: panLeft, zoom: zoomRatio };
+    // return { top: panTop, left: panLeft, zoom: zoomRatio };
 };
 
 const calculateAreaOfInterestCenter = (screenSize, pan) => {
@@ -294,7 +298,7 @@ export const calculateFitRatio = (mode, screenSize, contentSize) => {
             let widthRatio = screenSize.width / contentSize.width;
             let heightRatio = screenSize.height / contentSize.height;
 
-            zoomRatio = Math.max(widthRatio, heightRatio);
+            zoomRatio = Math.min(widthRatio, heightRatio);
         }
     } catch (error) {
         logger.error(error.message);
@@ -321,7 +325,8 @@ export const adaptiveFitRatio = (mode, screenSize, contentSize, syncRatio) => {
             let widthRatio = screenSize.width / contentSize.width;
             let heightRatio = screenSize.height / contentSize.height;
 
-            fitRatio = Math.min(widthRatio, heightRatio, syncRatio.width, syncRatio.height);
+            fitRatio = Math.min(widthRatio, heightRatio);
+            // fitRatio = Math.min(widthRatio, heightRatio, syncRatio.width, syncRatio.height);
 
             zoomRatio = fitRatio / Math.min(syncRatio.width, syncRatio.height);
         }
