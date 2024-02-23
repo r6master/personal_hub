@@ -431,11 +431,13 @@
 
 .NoteSaveBtn{
     background: unset;
+    display: flex;
     border: unset;
 }
 
 .NoteSaveBtn:disabled{
     background: #e6e6e6;
+    display: flex;
     border: unset;
     opacity: .6;
 }
@@ -484,6 +486,13 @@
     padding: 5px;
     border-radius: 5px;
 }
+
+.NotesOption{
+    margin-left: auto;
+    display: flex;
+}
+
+
 /* End Note */
 
 

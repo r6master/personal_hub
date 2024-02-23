@@ -151,3 +151,15 @@
       scrollbar-width: 0;
       gap: 16px;
   }
+
+  /* Translation Menu */
+  .TranslateOption{
+    display: flex;
+    flex-direction: column;
+    padding: 0 7px;
+}
+
+.TranslationSwitch{
+    display: flex;
+    align-items: center;
+}

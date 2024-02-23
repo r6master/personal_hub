@@ -10,6 +10,8 @@ export const languageCodeToLanguage = languageCode => {
             return 'Chinese (simplified)';
         case 'ja-JP':
             return 'Japanese';
+        case 'hu-HU':
+            return 'Hungarian';
         case 'es-US':
             return 'Spanish (United States)';
         case 'es-ES':
@@ -39,7 +41,11 @@ export const formatLanguageCode = languageCode => {
         case 'es':
         case 'es-ES':
             return 'es-ES';
+        case 'hu':
+        case 'hu-HU':
+            return 'hu-HU';
         default:
             return 'Unknown';
     }
 }
+
