@@ -451,10 +451,11 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
-                        style={{ width: '100%', height: '100%' }}
+        
                     >
                         <div
                             className="ContentFrame"
+                            style={{ width: '100%', height: '100%' }}
                             onClick={e => {
                                 handleClickWindow(space.contents[i]);
                             }}
