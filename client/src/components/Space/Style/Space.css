@@ -2023,6 +2023,7 @@ button.PenSizeFrame:nth-last-child {
 
 .PointerViewer {
     position: absolute;
+    z-index: 2;
     top: 0;
     left: 0;
     right: 0;
@@ -3911,9 +3912,6 @@ height: 28px;
     height: 12px;
 }
 
-.PointerViewer{
-    z-index: 1;
-}
 
 /* .mentions__suggestions__list {
     max-height: 85px;
