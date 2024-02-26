@@ -5,6 +5,10 @@
     gap: 32px;
 }
 
+.TranslateBtn{
+    cursor:pointer;
+}
+
 /* Report */
 .ReportOptions{
     display: flex;

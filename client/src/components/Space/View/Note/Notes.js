@@ -43,7 +43,6 @@ const Notes = props => {
         // setNotificationStatus,
         setNoteImg,
         noteImg,
-        isSplitView,
     } = props;
     const dispatch = useDispatch();
     const { display } = useDisplay();
@@ -95,6 +94,13 @@ const Notes = props => {
             }
         }
     }, [space.notes?.data]);
+
+    React.useEffect(()=>{
+        if(!enableTranslation){
+            setTranslatedNotes({});
+        }
+    },[enableTranslation])
+
 
     const handleNoteDeleteClick = note => {
         setNoteOptionStatus({ deleteModalOpen: true, note: note });
@@ -354,15 +360,15 @@ const Notes = props => {
                             </div>
                         )}
                         <div className="NoteDescriptionBox">
-                            <div
+                           {enableTranslation && <div
                                 onClick={() =>
                                     handleTranslate({ noteText: note.description, noteId: note.id })
                                 }
                             >
-                                <span className="Caption1">{`Translate to ${languageCodeToLanguage(
+                                <span className={`Caption1 ${styles.TranslateBtn}`}>{`Translate to ${languageCodeToLanguage(
                                     currentUserLang,
                                 )}`}</span>
-                            </div>
+                            </div>}
                             <div className="NoteDescription">
                                 {translatedNotes[note.id]?.translatedText && (
                                     <SelectBaseFrame

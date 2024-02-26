@@ -1,37 +1,49 @@
 import * as React from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { readChat } from '../../actions';
 import './Chat.css';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { formatTimePast } from '../../utils/formatTime';
 import { extractMarkdown, extractDraftJS } from '../../utils/formatText';
+import { languageCodeToLanguage } from '../../utils/formatLanguage';
+import { postTranslate } from '../../utils/postTranslate';
+import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2';
+import { languageList } from '../../constants/dropDownMenuItem';
 
-const ChatBox = props => {
-    const isSelfMessage = props.isSelfMessage;
-    const { id, format, sender, message, timestamp } = props.data;
+const compareProps = (prev, next) => {
+    return (
+        prev.isSelfMessage === next.isSelfMessage &&
+        prev.enableTranslation === next.enableTranslation &&
+        prev.data.message === next.data.message &&
+        prev.data.id === next.data.id
+    );
+};
+
+const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) => {
+    const { id, format, sender, message, timestamp } = data;
     const dispatch = useDispatch();
-
+    const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const [formatTexts, setFormatTexts] = React.useState([]);
     const [formatLinks, setFormatLinks] = React.useState({});
-
+    const [translatedChats, setTranslatedChats] = React.useState({});
     React.useEffect(() => {
         if (!message) return;
         if (format === 'MARKDOWN') {
             // markdown 핸들링
             const { texts, links } = extractMarkdown(message);
-            if(texts.length > 0) {
+            if (texts.length > 0) {
                 setFormatTexts(texts);
             }
-            if(links) {
+            if (links) {
                 setFormatLinks(links);
             }
         } else if (format === 'DRAFTJS') {
             // draftjs 핸들링
             const { texts, links } = extractDraftJS(message);
-            if(texts.length > 0) {
+            if (texts.length > 0) {
                 setFormatTexts(texts);
             }
-            if(links) {
+            if (links) {
                 setFormatLinks(links);
             }
         } else {
@@ -75,13 +87,62 @@ const ChatBox = props => {
         return elements;
     };
 
+    const handleTranslate = async ({ chatText, chatId, sourceLang, targetLang }) => {
+        let sourceLanguageCode;
+        let targetLanguageCode;
+
+        // 입력된 sourceLang, targetLang값이 없으면 기존 값 사용
+        sourceLanguageCode = sourceLang ? sourceLang : translatedChats[chatId]?.sourceLanguage;
+        targetLanguageCode = targetLang ? targetLang : currentUserLang;
+
+        const result = await postTranslate(chatText, sourceLanguageCode, targetLanguageCode);
+        if (result) {
+            setTranslatedChats({
+                ...translatedChats,
+                [chatId]: {
+                    sourceText: chatText,
+                    translatedText: result.text,
+                    sourceLanguage: result.language_from,
+                    targetLanguage: targetLanguageCode,
+                },
+            });
+        }
+    };
+    const handleSelectSourceLanguage = chatId => language => {
+        setTranslatedChats({
+            ...translatedChats,
+            [chatId]: {
+                ...translatedChats[chatId],
+                sourceLanguage: language.languageCode,
+            },
+        });
+
+        handleTranslate({
+            chatText: translatedChats[chatId].sourceText,
+            chatId,
+            sourceLang: language.languageCode,
+        });
+    };
+    
+    const handleSelectTargetLanguage = chatId => language => {
+        setTranslatedChats({
+            ...translatedChats,
+            [chatId]: {
+                ...translatedChats[chatId],
+                targetLanguage: language.languageCode,
+            },
+        });
+        handleTranslate({
+            chatText: translatedChats[chatId].sourceText,
+            chatId,
+            targetLang: language.languageCode,
+        });
+    };
+
     return (
-        <div key={id} className={isSelfMessage ? 'ChatBoxRow SelfMessage' : 'ChatBoxRow'}>
-            <div>
-                {!isSelfMessage && (
-                    <div className="senderAvatar">{<UserAvatar user={sender} />}</div>
-                )}
-            </div>
+        <div key={`${id}-${timestamp}`} className={isSelfMessage ? 'ChatBoxRow SelfMessage' : 'ChatBoxRow'}>
+            {!isSelfMessage && <div className="senderAvatar">{<UserAvatar user={sender} />}</div>}
+
             <div className={isSelfMessage ? 'ChatBox Self' : 'ChatBox Other'}>
                 <div className="UserInfo">
                     {!isSelfMessage && (
@@ -89,19 +150,57 @@ const ChatBox = props => {
                     )}
                     <label className="MessageTime">{formatTimePast(timestamp)}</label>
                 </div>
+                {enableTranslation && (
+                    <div onClick={() => handleTranslate({ chatText: message, chatId: id })}>
+                        <span
+                            className={`Caption1 TranslateBtn`}
+                        >{`Translate to ${languageCodeToLanguage(currentUserLang)}`}</span>
+                    </div>
+                )}
                 <div
                     className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}
-                    style={{ wordBreak: 'break-all' }}
+                    // style={{ wordBreak: 'break-all' }}
                 >
                     {formatTexts.map((string, index) => (
                         <React.Fragment key={`${id}-text-${index}`}>
+                                                            {translatedChats[id]?.translatedText && (
+                                    <SelectBaseFrame
+                                        item={languageList}
+                                        value={findLanguageName(
+                                            translatedChats[id]?.sourceLanguage,
+                                        )}
+                                        onChange={handleSelectSourceLanguage(id)}
+                                        isHideAll={true}
+                                        size={'small'}
+                                    />
+                                )}
                             {renderStringWithLinks(string)}
                             {index < formatTexts.length - 1 && <br />}
                         </React.Fragment>
                     ))}
                 </div>
+                {translatedChats[id]?.translatedText && (
+                    <div className="TranslatedText" style={ {alignItems: isSelfMessage && 'flex-end'}}>
+                                                      <span className="Caption1">{`Translated`}</span>
+                                    <div className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}>
+                                        <SelectBaseFrame
+                                            item={languageList}
+                                            value={findLanguageName(
+                                                translatedChats[id]?.targetLanguage,
+                                            )}
+                                            onChange={handleSelectTargetLanguage(id)}
+                                            isHideAll={true}
+                                            size={'small'}
+                                        />
+                                        {renderStringWithLinks(
+                                            translatedChats[id].translatedText,
+                                        )}
+                                    </div>
+                        {}
+                    </div>
+                )}
             </div>
         </div>
     );
 };
-export default ChatBox;
+export default React.memo(ChatBox, compareProps);
