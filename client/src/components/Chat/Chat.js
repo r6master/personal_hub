@@ -21,7 +21,6 @@ const Chat = props => {
     const dispatch = useDispatch();
     const { display } = useDisplay();
 
-    
     const currentUser = useSelector(state => state.current_user.data);
     const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const chats = useSelector(state => state.chat.chats);
@@ -228,8 +227,8 @@ const Chat = props => {
             <TranslationMenu
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
-                    enableTranslation={enableTranslation}
-                    findLanguageName={findLanguageName}
+                enableTranslation={enableTranslation}
+                findLanguageName={findLanguageName}
                 onToggleTranslation={handleToggleTranslation}
             />
         </div>

@@ -123,7 +123,7 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) =
             sourceLang: language.languageCode,
         });
     };
-    
+
     const handleSelectTargetLanguage = chatId => language => {
         setTranslatedChats({
             ...translatedChats,
@@ -140,7 +140,10 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) =
     };
 
     return (
-        <div key={`${id}-${timestamp}`} className={isSelfMessage ? 'ChatBoxRow SelfMessage' : 'ChatBoxRow'}>
+        <div
+            key={`${id}-${timestamp}`}
+            className={isSelfMessage ? 'ChatBoxRow SelfMessage' : 'ChatBoxRow'}
+        >
             {!isSelfMessage && <div className="senderAvatar">{<UserAvatar user={sender} />}</div>}
 
             <div className={isSelfMessage ? 'ChatBox Self' : 'ChatBox Other'}>
@@ -163,39 +166,36 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) =
                 >
                     {formatTexts.map((string, index) => (
                         <React.Fragment key={`${id}-text-${index}`}>
-                                                            {translatedChats[id]?.translatedText && (
-                                    <SelectBaseFrame
-                                        item={languageList}
-                                        value={findLanguageName(
-                                            translatedChats[id]?.sourceLanguage,
-                                        )}
-                                        onChange={handleSelectSourceLanguage(id)}
-                                        isHideAll={true}
-                                        size={'small'}
-                                    />
-                                )}
+                            {translatedChats[id]?.translatedText && (
+                                <SelectBaseFrame
+                                    item={languageList}
+                                    value={findLanguageName(translatedChats[id]?.sourceLanguage)}
+                                    onChange={handleSelectSourceLanguage(id)}
+                                    isHideAll={true}
+                                    size={'small'}
+                                />
+                            )}
                             {renderStringWithLinks(string)}
                             {index < formatTexts.length - 1 && <br />}
                         </React.Fragment>
                     ))}
                 </div>
                 {translatedChats[id]?.translatedText && (
-                    <div className="TranslatedText" style={ {alignItems: isSelfMessage && 'flex-end'}}>
-                                                      <span className="Caption1">{`Translated`}</span>
-                                    <div className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}>
-                                        <SelectBaseFrame
-                                            item={languageList}
-                                            value={findLanguageName(
-                                                translatedChats[id]?.targetLanguage,
-                                            )}
-                                            onChange={handleSelectTargetLanguage(id)}
-                                            isHideAll={true}
-                                            size={'small'}
-                                        />
-                                        {renderStringWithLinks(
-                                            translatedChats[id].translatedText,
-                                        )}
-                                    </div>
+                    <div
+                        className="TranslatedText"
+                        style={{ alignItems: isSelfMessage && 'flex-end' }}
+                    >
+                        <span className="Caption1">{`Translated`}</span>
+                        <div className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}>
+                            <SelectBaseFrame
+                                item={languageList}
+                                value={findLanguageName(translatedChats[id]?.targetLanguage)}
+                                onChange={handleSelectTargetLanguage(id)}
+                                isHideAll={true}
+                                size={'small'}
+                            />
+                            {renderStringWithLinks(translatedChats[id].translatedText)}
+                        </div>
                         {}
                     </div>
                 )}
