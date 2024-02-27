@@ -11,37 +11,46 @@ import { v4 as uuidv4 } from 'uuid';
 import { decrypt } from '../../utils/cipher';
 import './Chat.css';
 import useDisplay from '../../utils/CustomHooks/useDisplay';
+import MenuHorizontal from '../Common/Icon/MenuHorizontal';
+import TranslationMenu from '../Common/ETC/TranslationMenu';
+import { formatLanguageCode } from '../../utils/formatLanguage';
+import { languageList } from '../../constants/dropDownMenuItem';
 
-const Chat = (props) => {
+const Chat = props => {
     const { isDigitalExpertOnlyMode, isDisplay, onChatClose } = props;
     const dispatch = useDispatch();
-    const {display} = useDisplay()
+    const { display } = useDisplay();
+
     const currentUser = useSelector(state => state.current_user.data);
+    const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const chats = useSelector(state => state.chat.chats);
     const [message, setMessage] = useState('');
     const [isDigitalExpert, setIsDigitalExpert] = useState(false);
     const [isDisabled, setIsDisabled] = useState(true);
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [enableTranslation, setEnableTranslation] = React.useState(false);
+
     const scrollRef = React.useRef();
 
     React.useEffect(() => {
-        if(!isDisplay) return;
+        if (!isDisplay) return;
         // 소켓 미연결시 연결 로직
-        if(isDigitalExpertOnlyMode) {
+        if (isDigitalExpertOnlyMode) {
             setIsDigitalExpert(true);
         }
     }, [isDigitalExpertOnlyMode, isDisplay]);
 
     React.useEffect(() => {
-        if(!isDisplay) return;
-        if(currentUser) {
+        if (!isDisplay) return;
+        if (currentUser) {
             setIsDisabled(false);
         }
     }, [isDisplay, currentUser]);
 
     React.useEffect(() => {
-        if(!isDisplay) return;
+        if (!isDisplay) return;
         // 스크롤
-        if(scrollRef.current) {
+        if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
     }, [isDisplay, chats]);
@@ -53,6 +62,9 @@ const Chat = (props) => {
     const handleKeyPress = e => {
         if (message === '' || message === null) return;
 
+        // keydown 이벤트 관련 크롬 버그 대처용 (https://minjung-jeon.github.io/IME-keyCode-229-issue/ 참고)
+        if (e.isComposing || e.keyCode === 229) return;
+
         //엔터 감지시 메시지 전송
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -60,30 +72,36 @@ const Chat = (props) => {
         }
     };
 
-    const toggleDigitalExpert = (e) => {
+    const toggleDigitalExpert = e => {
         setIsDigitalExpert(!isDigitalExpert);
-    }
+    };
 
     const sendMessage = async () => {
-        if(isDisabled) return;
+        if (isDisabled) return;
         if (message.trim() !== '') {
-            let data = { 
-                id: uuidv4(), 
-                time: Date.now(), 
-                sender: { id: currentUser.id, first_name: currentUser.first_name, last_name: currentUser.last_name, profile_url: currentUser.profile_url }, 
-                message, 
-                is_read: true, 
-                format: null };
+            let data = {
+                id: uuidv4(),
+                time: Date.now(),
+                sender: {
+                    id: currentUser.id,
+                    first_name: currentUser.first_name,
+                    last_name: currentUser.last_name,
+                    profile_url: currentUser.profile_url,
+                },
+                message,
+                is_read: true,
+                format: null,
+            };
 
             //1-1 상태 업데이트->로컬 메시지 출력
             dispatch(addChat(data));
 
-            if(!isDigitalExpertOnlyMode) {
+            if (!isDigitalExpertOnlyMode) {
                 //1-2 메시지 전송
                 notifySendChat(message, null);
             }
 
-            if(isDigitalExpert) {
+            if (isDigitalExpert) {
                 setIsDisabled(true);
                 setMessage('Digital expert is creating answer...');
 
@@ -92,12 +110,13 @@ const Chat = (props) => {
                 setIsDisabled(false);
 
                 //2-1 상태 업데이트->로컬 메시지 출력
-                data = { 
-                    id: uuidv4(), 
-                    time: Date.now(), 
-                    message: answer, 
-                    is_read: true, 
-                    format: 'MARKDOWN' };
+                data = {
+                    id: uuidv4(),
+                    time: Date.now(),
+                    message: answer,
+                    is_read: true,
+                    format: 'MARKDOWN',
+                };
 
                 dispatch(addChat(data));
 
@@ -109,11 +128,11 @@ const Chat = (props) => {
         }
     };
 
-    const askDigitalExpert = async (message) => {
+    const askDigitalExpert = async message => {
         let result;
         //api key 복호화
         const api_key = decrypt(currentUser.digital_expert.api_key);
-    
+
         //헤더 구성
         const headers = {
             'Content-Type': 'application/json',
@@ -125,12 +144,14 @@ const Chat = (props) => {
         const data = {
             query: message,
             llmModel: currentUser.digital_expert.model ?? 'gpt4_turbo',
-            answerFormat: 'MARKDOWN'
+            answerFormat: 'MARKDOWN',
         };
 
-        const response = await axios.post(currentUser.digital_expert.api_address, data, { headers });
+        const response = await axios.post(currentUser.digital_expert.api_address, data, {
+            headers,
+        });
 
-        if(response.status === 200) {
+        if (response.status === 200) {
             console.log(`received digital expert response`);
             result = response.data.answer;
         } else {
@@ -138,42 +159,80 @@ const Chat = (props) => {
             console.log(result);
         }
         return result;
-    }
-
-    const renderChat = () => {
-        return (
-            <div>
-                <div className="SpaceChatContainer"
-                    style={display === 'mobile' ? {width:'100%', borderRadius:'unset', boxShadow:'unset'} : null}
-                >
-                    <div className="ChatHeader">
-                        <label>Chat</label>
-                        <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
-                    </div>
-                    <div className="ChatBody" ref={scrollRef}>
-                        {chats.map((chat) => (
-                            <ChatBox key={chat.id} data={chat} isSelfMessage={chat.sender.id === currentUser.id ?? true} />
-                        ))}                        
-                    </div>
-                    <div className={`ChatFooter ${isDigitalExpert ? 'DigitalExpertMode' : 'NormalMode'}`}>
-                        <button className='LLMButton' disabled={isDigitalExpertOnlyMode} onClick={toggleDigitalExpert}>
-                            <LLM color={!isDigitalExpert ? 'grey': null} />
-                        </button>
-                        <input
-                            value={message}
-                            placeholder={isDigitalExpert ? 'Ask Digital Expert' : 'Type a message'}
-                            onChange={handleChangeText}
-                            onKeyDown={handleKeyPress}
-                            disabled={isDisabled}
-                        ></input>
-                        <SendButton className="SendButton" onClick={sendMessage} />
-                    </div>
-                </div>
-            </div>
-        );
     };
 
-    return isDisplay ? renderChat() : null;
+    const handleMenuOpen = event => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleToggleTranslation = e => {
+        setEnableTranslation(e.target.checked);
+    };
+
+    const findLanguageName = languageCode => {
+        const langCode = formatLanguageCode(languageCode);
+        let result = languageList.find(language => language.languageCode === langCode);
+        if (!result) result = currentUserLang;
+        return result;
+    };
+
+    return isDisplay ? (
+        <div>
+            <div
+                className="SpaceChatContainer"
+                style={
+                    display === 'mobile'
+                        ? { width: '100%', borderRadius: 'unset', boxShadow: 'unset' }
+                        : null
+                }
+            >
+                <div className="ChatHeader">
+                    <label className="Title3">Chat</label>
+                    <div className={'ChatOption'} onClick={handleMenuOpen}>
+                        <MenuHorizontal />
+                    </div>
+                    <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
+                </div>
+                <div className="ChatBody" ref={scrollRef}>
+                    {chats.map(chat => (
+                        <ChatBox
+                            key={chat.id}
+                            data={chat}
+                            isSelfMessage={chat.sender.id === currentUser.id ?? true}
+                            enableTranslation={enableTranslation}
+                            findLanguageName={findLanguageName}
+                        />
+                    ))}
+                </div>
+                <div
+                    className={`ChatFooter ${isDigitalExpert ? 'DigitalExpertMode' : 'NormalMode'}`}
+                >
+                    <button
+                        className="LLMButton"
+                        disabled={isDigitalExpertOnlyMode}
+                        onClick={toggleDigitalExpert}
+                    >
+                        <LLM color={!isDigitalExpert ? 'grey' : null} />
+                    </button>
+                    <input
+                        value={message}
+                        placeholder={isDigitalExpert ? 'Ask Digital Expert' : 'Type a message'}
+                        onChange={handleChangeText}
+                        onKeyDown={handleKeyPress}
+                        disabled={isDisabled}
+                    ></input>
+                    <SendButton className="SendButton" onClick={sendMessage} />
+                </div>
+            </div>
+            <TranslationMenu
+                anchorEl={anchorEl}
+                setAnchorEl={setAnchorEl}
+                enableTranslation={enableTranslation}
+                findLanguageName={findLanguageName}
+                onToggleTranslation={handleToggleTranslation}
+            />
+        </div>
+    ) : null;
 };
 
 export default React.memo(Chat);

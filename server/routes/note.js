@@ -61,6 +61,9 @@ module.exports = (app) => {
             audio_size = apiFilter.validateFilter(audio_size, false);
             groups = apiFilter.validateFilter(groups, false);
 
+            // space_content_id가 string "null"인 경우 처리
+            if(space_content_id === 'null') space_content_id = null;
+
             // 노트 첨부 이미지 핸들링
             if(files.file) {
                 const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});

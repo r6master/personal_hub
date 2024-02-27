@@ -5,6 +5,10 @@
     gap: 32px;
 }
 
+.TranslateBtn{
+    cursor:pointer;
+}
+
 /* Report */
 .ReportOptions{
     display: flex;
@@ -431,11 +435,13 @@
 
 .NoteSaveBtn{
     background: unset;
+    display: flex;
     border: unset;
 }
 
 .NoteSaveBtn:disabled{
     background: #e6e6e6;
+    display: flex;
     border: unset;
     opacity: .6;
 }
@@ -472,6 +478,25 @@
     background-color: #EDF2FC;
     cursor:pointer
 }
+
+.TranslatedDescription{
+    display:flex;
+    flex-direction: column;
+    margin-top: 10px
+}
+
+.NoteTextBox{
+    background-color: #f2f2f2;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.NotesOption{
+    margin-left: auto;
+    display: flex;
+}
+
+
 /* End Note */
 
 

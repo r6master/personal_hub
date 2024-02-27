@@ -202,15 +202,16 @@ module.exports = (app) => {
     app.post("/api/translate", AUTHENTICATE, async (req, res) => {
         try {
             const { text, language_from, language_to } = req.body;
-            
-            if(!language_from || !language_to) throw new Error('Language is not defined');
+            // if(!language_from || !language_to) throw new Error('Language is not defined');
+            if( !language_to) throw new Error('Language is not defined');
 
             const result = await ai.translateText(text, language_from, language_to);
     
             return res.status(200).send({
                 is_success: true,
                 result: {
-                    text: result
+                    text: result.translatedText,
+                    language_from: result.language_from
                 },
                 message: "",
             });

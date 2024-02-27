@@ -20,6 +20,10 @@ export const languageList = [
         languageCode: 'ja-JP'
     },
     {
+        name:'Hungarian',
+        languageCode: 'hu-HU'
+    },
+    {
         name:'Spanish (United States)',
         languageCode: 'es-US'
     },

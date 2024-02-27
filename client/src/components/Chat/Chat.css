@@ -21,6 +21,7 @@
     font-weight: 500;
     border-bottom: 1px solid #E6E6E6;
     font-size: 1rem;
+    align-items: center;
 }
 
 .SpaceChatContainer .ChatBody {
@@ -131,10 +132,30 @@
     padding: 0.2rem 1rem 0.2rem 1rem;
 }
 
+.TextBox{
+    word-break: break-all;
+}
+
 .TextBox.Other{
     background-color: #E6E6E6;
 }
 
 .TextBox.Self{
     background-color: #C5D7FD;
+}
+
+.ChatOption{
+        margin-left: auto;
+        display: flex;
+    
+}
+
+.TranslateBtn{
+    cursor:pointer
+}
+
+.ChatBox .TranslatedText {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
 }
