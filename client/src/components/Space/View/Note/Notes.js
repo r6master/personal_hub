@@ -20,7 +20,6 @@ import {
     updateSpaceNoteThreadRead,
     setSpaceSelectedNote,
     resetSpaceSelectedNote,
-    updateUserTranscriptLanguage,
 } from '../../../../actions';
 import { notifyDeleteNote } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
@@ -29,12 +28,12 @@ import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 import AddNoteBox from './AddNoteBox';
 import NoteThread from './NoteThread';
 import { formatLanguageCode, languageCodeToLanguage } from '../../../../utils/formatLanguage';
-import { postTranslate } from '../../../../utils/postTranslate';
 import SelectBaseFrame from '../../../Common/SelectBox/BaseFrameV2';
 import { languageList } from '../../../../constants/dropDownMenuItem';
 import MenuHorizontal from '../../../Common/Icon/MenuHorizontal';
 
 import TranslationMenu from '../../../Common/ETC/TranslationMenu';
+import { useTranslation } from '../../../../utils/CustomHooks/useTranslation';
 
 const Notes = props => {
     const {
@@ -46,6 +45,14 @@ const Notes = props => {
     } = props;
     const dispatch = useDispatch();
     const { display } = useDisplay();
+    const {
+        translatedTexts,
+        handleTranslate,
+        handleSelectSourceLanguage,
+        handleSelectTargetLanguage,
+        resetTranslatedTexts,
+        isTranslating
+    } = useTranslation();
     const beforeHistoryNote = React.useRef({});
 
     // const notes = useSelector(state => state.space.notes);
@@ -58,15 +65,12 @@ const Notes = props => {
     const [isThreadMode, setIsThreadMode] = React.useState(false);
     const [enableTranslation, setEnableTranslation] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
-    const [translatedNotes, setTranslatedNotes] = React.useState({});
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({
         deleteModalOpen: false,
         note: null,
     });
 
-
     const replyScrollRef = React.useRef(null);
-
 
 
     React.useEffect(() => {
@@ -95,12 +99,11 @@ const Notes = props => {
         }
     }, [space.notes?.data]);
 
-    React.useEffect(()=>{
-        if(!enableTranslation){
-            setTranslatedNotes({});
+    React.useEffect(() => {
+        if (!enableTranslation) {
+            resetTranslatedTexts({});
         }
-    },[enableTranslation])
-
+    }, [enableTranslation, resetTranslatedTexts]);
 
     const handleNoteDeleteClick = note => {
         setNoteOptionStatus({ deleteModalOpen: true, note: note });
@@ -124,6 +127,7 @@ const Notes = props => {
 
     const handleCloseNotes = () => {
         setIsNotes(false);
+        setNoteImg(null);
         dispatch(resetSpaceSelectedNote());
     };
 
@@ -163,64 +167,11 @@ const Notes = props => {
         }
     };
 
-    const handleTranslate = async ({ noteText, noteId, sourceLang, targetLang }) => {
-        let sourceLanguageCode;
-        let targetLanguageCode;
-
-        // 입력된 sourceLang, targetLang값이 없으면 기존 값 사용
-        sourceLanguageCode = sourceLang ? sourceLang : translatedNotes[noteId]?.sourceLanguage;
-        targetLanguageCode = targetLang ? targetLang : currentUserLang;
-
-        const result = await postTranslate(noteText, sourceLanguageCode, targetLanguageCode);
-        if (result) {
-            setTranslatedNotes({
-                ...translatedNotes,
-                [noteId]: {
-                    sourceText: noteText,
-                    translatedText: result.text,
-                    sourceLanguage: result.language_from,
-                    targetLanguage: targetLanguageCode,
-                },
-            });
-        }
-    };
-
     const findLanguageName = languageCode => {
         const langCode = formatLanguageCode(languageCode);
         let result = languageList.find(language => language.languageCode === langCode);
         if (!result) result = currentUserLang;
         return result;
-    };
-
-    const handleSelectSourceLanguage = noteId => language => {
-        setTranslatedNotes({
-            ...translatedNotes,
-            [noteId]: {
-                ...translatedNotes[noteId],
-                sourceLanguage: language.languageCode,
-            },
-        });
-
-        handleTranslate({
-            noteText: translatedNotes[noteId].sourceText,
-            noteId,
-            sourceLang: language.languageCode,
-        });
-    };
-
-    const handleSelectTargetLanguage = noteId => language => {
-        setTranslatedNotes({
-            ...translatedNotes,
-            [noteId]: {
-                ...translatedNotes[noteId],
-                targetLanguage: language.languageCode,
-            },
-        });
-        handleTranslate({
-            noteText: translatedNotes[noteId].sourceText,
-            noteId,
-            targetLang: language.languageCode,
-        });
     };
 
     const handleToggleTranslation = e => {
@@ -276,7 +227,6 @@ const Notes = props => {
     const handleMenuOpen = event => {
         setAnchorEl(event.currentTarget);
     };
-
 
     const renderMentionDisplay = data => {
         let list = [];
@@ -360,21 +310,26 @@ const Notes = props => {
                             </div>
                         )}
                         <div className="NoteDescriptionBox">
-                           {enableTranslation && <div
-                                onClick={() =>
-                                    handleTranslate({ noteText: note.description, noteId: note.id })
-                                }
-                            >
-                                <span className={`Caption1 ${styles.TranslateBtn}`}>{`Translate to ${languageCodeToLanguage(
-                                    currentUserLang,
-                                )}`}</span>
-                            </div>}
+                            {enableTranslation && (
+                                <div
+                                    onClick={() =>{
+                                        if(isTranslating)return
+                                        handleTranslate({ text: note.description, textId: note.id })}
+                                    }
+                                >
+                                    <span
+                                        className={`Caption1 ${styles.TranslateBtn}`}
+                                    >{`Translate to ${languageCodeToLanguage(
+                                        currentUserLang,
+                                    )}`}</span>
+                                </div>
+                            )}
                             <div className="NoteDescription">
-                                {translatedNotes[note.id]?.translatedText && (
+                                {translatedTexts[note.id]?.translatedText && (
                                     <SelectBaseFrame
                                         item={languageList}
                                         value={findLanguageName(
-                                            translatedNotes[note.id]?.sourceLanguage,
+                                            translatedTexts[note.id]?.sourceLanguage,
                                         )}
                                         onChange={handleSelectSourceLanguage(note.id)}
                                         isHideAll={true}
@@ -383,21 +338,21 @@ const Notes = props => {
                                 )}
                                 {renderMentionDisplay(note.description)}
                             </div>
-                            {translatedNotes[note.id]?.translatedText && (
+                            {translatedTexts[note.id]?.translatedText && (
                                 <div className={styles.TranslatedDescription}>
                                     <span className="Caption1">{`Translated`}</span>
                                     <div className={styles.NoteTextBox}>
                                         <SelectBaseFrame
                                             item={languageList}
                                             value={findLanguageName(
-                                                translatedNotes[note.id]?.targetLanguage,
+                                                translatedTexts[note.id]?.targetLanguage,
                                             )}
                                             onChange={handleSelectTargetLanguage(note.id)}
                                             isHideAll={true}
                                             size={'small'}
                                         />
                                         {renderMentionDisplay(
-                                            translatedNotes[note.id].translatedText,
+                                            translatedTexts[note.id].translatedText,
                                         )}
                                     </div>
                                 </div>
@@ -503,8 +458,8 @@ const Notes = props => {
             <TranslationMenu
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
-                    enableTranslation={enableTranslation}
-                    findLanguageName={findLanguageName}
+                enableTranslation={enableTranslation}
+                findLanguageName={findLanguageName}
                 onToggleTranslation={handleToggleTranslation}
             />
         </>

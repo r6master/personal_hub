@@ -187,7 +187,7 @@ const Chat = props => {
                 }
             >
                 <div className="ChatHeader">
-                    <label>Chat</label>
+                    <label className="Title3">Chat</label>
                     <div className={'ChatOption'} onClick={handleMenuOpen}>
                         <MenuHorizontal />
                     </div>
