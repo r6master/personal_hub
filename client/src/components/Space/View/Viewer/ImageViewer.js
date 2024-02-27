@@ -431,6 +431,7 @@ const ImageViewer = props => {
                 html2canvas(imageRef.current
                     ,{
                 onclone: function (clonedDoc) {
+                    if(isQuickCapture)return
                     const clonedViewer = clonedDoc.getElementById(`${content.info.type}_${content.info.id}`)
                clonedViewer.style.display = 'flex';
                     clonedViewer.style.position = 'absolute';

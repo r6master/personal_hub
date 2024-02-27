@@ -135,6 +135,14 @@ const RenderingViewer = props => {
     }
 
     React.useEffect(() => {
+        // when breaking out of mobile size reapply split window
+        if(display !== 'mobile' && windowInfo?.ratio ){
+            applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
+        }
+
+    }, [display, windowInfo.ratio]);
+
+    React.useEffect(() => {
         if (!windowInfo?.contents) return;
         //컨텐트 변동 발생
         console.log('content udpated');
@@ -160,6 +168,7 @@ const RenderingViewer = props => {
         } else {
             //사이즈만 변동
             applyActiveWindow(windowInfo.ratio[0] < 1 ? true : false);
+
         }
 
         //shuffle windows
@@ -451,10 +460,11 @@ const RenderingViewer = props => {
                                 : 'ContentOff'
                         }
                         key={space.contents[i].info.id}
-                        style={{ width: '100%', height: '100%' }}
+        
                     >
                         <div
                             className="ContentFrame"
+                            style={{ width: '100%', height: '100%' }}
                             onClick={e => {
                                 handleClickWindow(space.contents[i]);
                             }}
@@ -719,24 +729,24 @@ const RenderingViewer = props => {
         try {
             if (isSplitMode) {
                 //apply DOM
-                if (display === 'mobile') {
-                    // mobile일때 screen 크기 조정
-                    screen1Ref.current.style.display = 'flex';
-                    screen1Ref.current.style.width = 100 + '%';
+                // if (display === 'mobile') {
+                //     // mobile일때 screen 크기 조정
+                //     screen1Ref.current.style.display = 'flex';
+                //     screen1Ref.current.style.width = 100 + '%';
 
-                    screen2Ref.current.style.display = 'flex';
-                    screen2Ref.current.style.width = 200 + 'px';
-                    return;
-                }
+                //     screen2Ref.current.style.display = 'flex';
+                //     screen2Ref.current.style.width = 200 + 'px';
+                //     return;
+                // }
 
                 if (screen1Ref.current) {
                     screen1Ref.current.style.display = 'flex';
-                    // screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
+                    screen1Ref.current.style.width = windowInfo.ratio[0] * 100 + '%';
                 }
 
                 if (screen2Ref.current) {
                     screen2Ref.current.style.display = 'flex';
-                    // screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
+                    screen2Ref.current.style.width = windowInfo.ratio[1] * 100 + '%';
                 }
             } else {
                 //apply DOM
@@ -955,7 +965,7 @@ const RenderingViewer = props => {
                             id="Screen1"
                             className={`${isSplitModeLocal ? 'Screen1' : 'DisplayNone'} ${
                                 windowInfo.active_window !== 0 ? 'NonActiveZIndex' : null
-                            }`}
+                            } ${display === 'mobile' ? styles.screen1Mobile : null}` }
                             // style={display === 'mobile' ? { width: '100%' } : null}
                             style={{width: `${leftWindowSize}px`}}
                             ref={screen1Ref}

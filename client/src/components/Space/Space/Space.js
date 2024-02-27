@@ -36,6 +36,7 @@ import {
     setSpaceSelectedDeviceID,
     setAgoraConnectionStatus,
     resetChat,
+    setSpaceCapturedContent
 } from '../../../actions';
 import { joinSpace, getSpace, exitSpace, endSpace, readNote, quitSpace } from '../../../actions/db';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
@@ -290,7 +291,7 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
-        setIsContentList(true);
+        // setIsContentList(true);
         const content = space.contents.find(element => element.info.id === spaceActiveContent);
         nofityTakeControl();
         if (content) {
@@ -499,11 +500,11 @@ const Space = props => {
                         }
                         {
                             <SideToolButton
-                                title="Qiuck Capture"
+                                title="Quick Capture"
                                 key={`qc_icon`}
                                 onClick={() => {
                                     if (!isQuickCapturing.current) {
-                                        handleChangeQuickcapture(true);
+                                        handleChangeQuickCapture(true);
                                         isQuickCapturing.current = true;
                                     } else {
                                         console.log(isQuickCapturing.current);
@@ -513,7 +514,8 @@ const Space = props => {
                                 activeColor={'#2D3E60'}
                                 disabled={
                                     spaceController !== currentUser?.id ||
-                                    space.contents?.length === 0 ||
+                                    space.contents?.length === 0 || 
+                                    !spaceActiveContent ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
                                     isBundleContent
@@ -523,6 +525,7 @@ const Space = props => {
                                         opacity={
                                             spaceController !== currentUser?.id ||
                                             space.contents?.length === 0 ||
+                                            !spaceActiveContent ||
                                             isSplitView ||
                                             isBundleContent
                                                 ? '0.6'
@@ -559,7 +562,8 @@ const Space = props => {
         );
     };
 
-    const handleChangeQuickcapture = value => {
+    const handleChangeQuickCapture = value => {
+        dispatch(setSpaceCapturedContent(spaceActiveContent));
         setIsQuickCapture(value);
     };
 
@@ -642,7 +646,7 @@ const Space = props => {
                             isChat={isOpenChat}
                             isContentList={isContentList}
                             setIsQuickCapture={value => {
-                                handleChangeQuickcapture(value);
+                                handleChangeQuickCapture(value);
                                 isQuickCapturing.current = false;
                             }}
                             setIsVideoChapterOpen={setIsVideoChapterOpen}

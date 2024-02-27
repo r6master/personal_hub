@@ -659,15 +659,15 @@ const WebRTC = props => {
                     })
 
                     
-                    if(attendeesStatus.current[newlyPublishedUser]?.mute){
-                        //스페이스 입장시 기존 있던 유저의 mute정보를 받아오기 위한 처리(처음 한번 만) 
-                        newlyPublishedUserMute = attendeesStatus.current[newlyPublishedUser]?.mute
-                    }
+                    // if(attendeesStatus.current[newlyPublishedUser]?.mute){
+                    //     //스페이스 입장시 기존 있던 유저의 mute정보를 받아오기 위한 처리(처음 한번 만) 
+                    //     newlyPublishedUserMute = attendeesStatus.current[newlyPublishedUser]?.mute
+                    // }
 
                     if(webRtcSessionsRef.current[newlyPublishedUser]?.audio_track === null){
-                        newlyPublishedUserMute =false
+                        newlyPublishedUserMute = user._audio_muted_
                     }
-                    console.log(newlyPublishedUser, newlyPublishedUserMute)
+        
                     //mute 상태 업데이트
                     updateMuteState(user.uid, newlyPublishedUserMute);
                     // updateMuteState(user.uid, false);
