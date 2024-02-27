@@ -16,8 +16,7 @@ import TranslationMenu from '../Common/ETC/TranslationMenu';
 import { formatLanguageCode } from '../../utils/formatLanguage';
 import { languageList } from '../../constants/dropDownMenuItem';
 
-const Chat = props => {
-    const { isDigitalExpertOnlyMode, isDisplay, onChatClose } = props;
+const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
     const dispatch = useDispatch();
     const { display } = useDisplay();
 

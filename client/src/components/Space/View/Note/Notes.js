@@ -35,14 +35,13 @@ import MenuHorizontal from '../../../Common/Icon/MenuHorizontal';
 import TranslationMenu from '../../../Common/ETC/TranslationMenu';
 import { useTranslation } from '../../../../utils/CustomHooks/useTranslation';
 
-const Notes = props => {
-    const {
-        setIsNoteCapture,
-        setIsNotes,
-        // setNotificationStatus,
-        setNoteImg,
-        noteImg,
-    } = props;
+const Notes = ({
+    setIsNoteCapture,
+    setIsNotes,
+    // setNotificationStatus,
+    setNoteImg,
+    noteImg,
+}) => {
     const dispatch = useDispatch();
     const { display } = useDisplay();
     const {
@@ -51,12 +50,13 @@ const Notes = props => {
         handleSelectSourceLanguage,
         handleSelectTargetLanguage,
         resetTranslatedTexts,
-        isTranslating
+        isTranslating,
     } = useTranslation();
     const beforeHistoryNote = React.useRef({});
 
-    // const notes = useSelector(state => state.space.notes);
-    const space = useSelector(state => state.space);
+    // const notes = useSelector(state => state.spaceNotes);
+    // const space = useSelector(state => state.space);
+    const spaceNotes = useSelector(state => state.space.notes);
 
     const currentUser = useSelector(state => state.current_user.data);
     const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
@@ -72,10 +72,9 @@ const Notes = props => {
 
     const replyScrollRef = React.useRef(null);
 
-
     React.useEffect(() => {
         const handleNoteUpdate = async () => {
-            const newNoteList = space.notes?.data?.filter(el => el.is_read === false);
+            const newNoteList = spaceNotes?.data?.filter(el => el.is_read === false);
             if (newNoteList.length > 0) {
                 //FIXME: 사이드바 노트 읽기 버튼이랑 중간에 노트 입력됐을때 읽기처리랑 중복됨
                 const notes = newNoteList.map(el => el.id);
@@ -92,12 +91,12 @@ const Notes = props => {
         };
         handleNoteUpdate();
         if (isThreadMode) {
-            handleNoteReplyRead(space.notes.selected_note);
+            handleNoteReplyRead(spaceNotes.selected_note);
             if (replyScrollRef.current) {
                 replyScrollRef.current.scrollTop = replyScrollRef.current.scrollHeight;
             }
         }
-    }, [space.notes?.data]);
+    }, [spaceNotes?.data]);
 
     React.useEffect(() => {
         if (!enableTranslation) {
@@ -119,7 +118,7 @@ const Notes = props => {
     };
 
     const handleNoteEditClick = note => {
-        if (space.notes.selected_note) beforeHistoryNote.current = space.notes.selected_note;
+        if (spaceNotes.selected_note) beforeHistoryNote.current = spaceNotes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
         setIsEditMode(true);
@@ -134,7 +133,7 @@ const Notes = props => {
     const handleNoteReplyRead = async data => {
         if (!data) return;
         const id = data.id;
-        const note = space.notes.data.filter(el => el.id === id)[0];
+        const note = spaceNotes.data.filter(el => el.id === id)[0];
         const threads = note.thread.data;
         const newReplyList = threads.filter(thread => thread.is_read === false);
         if (newReplyList.length > 0) {
@@ -153,7 +152,7 @@ const Notes = props => {
 
     const handleThreadOpen = note => {
         setIsThreadMode(true);
-        beforeHistoryNote.current = space.notes.selected_note;
+        beforeHistoryNote.current = spaceNotes.selected_note;
         dispatch(setSpaceSelectedNote(note.id));
         handleNoteReplyRead(note);
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
@@ -254,7 +253,7 @@ const Notes = props => {
 
     const renderList = () => {
         let result = [];
-        result = space.notes.data.map(note => {
+        result = spaceNotes.data.map(note => {
             return (
                 <div key={note.id} className="Note">
                     <div className={styles.CreatorAvatar}>
@@ -299,7 +298,7 @@ const Notes = props => {
                                         e.target.style = 'display: none';
                                     }}
                                 />
-                                {/* {note.id === space.notes.selected_note?.id ? ( */}
+                                {/* {note.id === spaceNotes.selected_note?.id ? ( */}
                                 {note.url === noteImg ? (
                                     <div className="SelectNote">
                                         <div className="CheckIcon">
@@ -312,10 +311,13 @@ const Notes = props => {
                         <div className="NoteDescriptionBox">
                             {enableTranslation && (
                                 <div
-                                    onClick={() =>{
-                                        if(isTranslating)return
-                                        handleTranslate({ text: note.description, textId: note.id })}
-                                    }
+                                    onClick={() => {
+                                        if (isTranslating) return;
+                                        handleTranslate({
+                                            text: note.description,
+                                            textId: note.id,
+                                        });
+                                    }}
                                 >
                                     <span
                                         className={`Caption1 ${styles.TranslateBtn}`}
@@ -405,10 +407,10 @@ const Notes = props => {
     return (
         <>
             <div className="Notes" style={display === 'mobile' ? { width: '100%' } : null}>
-                {!isEditMode && isThreadMode && space.notes.selected_note ? (
+                {!isEditMode && isThreadMode && spaceNotes.selected_note ? (
                     <>
                         <NoteThread
-                            note={space.notes.selected_note}
+                            note={spaceNotes.selected_note}
                             renderMoreOption={renderMoreOption}
                             beforeHistoryNote={beforeHistoryNote.current}
                             setIsThreadMode={setIsThreadMode}
@@ -430,7 +432,7 @@ const Notes = props => {
                                     />
                                 </div>
                                 <div className="NoteContainer">
-                                    {space.notes.data.length !== 0 ? renderList() : null}
+                                    {spaceNotes.data.length !== 0 ? renderList() : null}
                                 </div>
                                 <AddNoteBox
                                     setIsNoteCapture={setIsNoteCapture}
