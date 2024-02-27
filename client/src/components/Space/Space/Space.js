@@ -38,7 +38,7 @@ import {
     resetChat,
     setSpaceCapturedContent
 } from '../../../actions';
-import { joinSpace, getSpace, exitSpace, endSpace, readNote, quitSpace } from '../../../actions/db';
+import { joinSpace, getSpace, exitSpace, readNote, quitSpace } from '../../../actions/db';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
@@ -49,9 +49,9 @@ const Space = props => {
     const { space_id } = props;
     const dispatch = useDispatch();
     const history = useHistory();
+    const spaceContents = useSelector(state => state.space.contents);
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
-    const space = useSelector(state => state.space);
     const spaceActiveContent = useSelector(state => state.space.active_content);
     const spaceNotes = useSelector(state => state.space.notes);
     const chats = useSelector(state => state.chat.chats);
@@ -292,7 +292,7 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         // setIsContentList(true);
-        const content = space.contents.find(element => element.info.id === spaceActiveContent);
+        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
         nofityTakeControl();
         if (content) {
             notifyActivateContent(windowInfo.active_window, content.info.id);
@@ -380,7 +380,7 @@ const Space = props => {
     const renderFollowButton = () => {
         let result = [];
 
-        const content = space.contents.find(element => {
+        const content = spaceContents.find(element => {
             return element.info.id === spaceActiveContent;
         });
         if (
@@ -395,13 +395,15 @@ const Space = props => {
                 dispatch(setSpaceContentIsFollow(content.info.id, true));
             }
 
+            const handleFollowClick = () => {
+                dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
+            }
+
             result.push(
                 <SideToolButton
                     key={`${content.info.id}-follow_icon`}
                     title="Follow"
-                    onClick={() => {
-                        dispatch(setSpaceContentIsFollow(content.info.id, !content.is_follow));
-                    }}
+                    onClick={handleFollowClick}
                     isActive={content?.is_follow}
                     activeColor={'#FF6565'}
                     icon={<FollowIcon color={content?.is_follow ? '#ffffff' : null} />}
@@ -413,7 +415,7 @@ const Space = props => {
 
     const renderTagButton = () => {
         let result = [];
-        const content = space.contents.find(element => element.info.id === spaceActiveContent);
+        const content = spaceContents.find(element => element.info.id === spaceActiveContent);
         if (
             content?.info?.type === types.VIDEO_TOOL &&
             content?.sub_contents &&
@@ -437,7 +439,7 @@ const Space = props => {
     };
 
     const renderRightSideToolList = () => {
-        const contentType = space.contents.find(element => {
+        const contentType = spaceContents.find(element => {
             return element?.info?.id === spaceActiveContent;
         })?.info?.type;
         const isBundleContent = contentType === 'bundle' ? true : false;
@@ -473,14 +475,14 @@ const Space = props => {
                                 onClick={handleNoteClick}
                                 isActive={isOpenNote}
                                 disabled={
-                                    space.contents?.length === 0 &&
+                                    spaceContents?.length === 0 &&
                                     (!spaceNotes.data || spaceNotes.data?.length === 0)
                                 }
                                 activeColor={'#2D3E60'}
                                 icon={
                                     <NoteIcon
                                         opacity={
-                                            space.contents?.length === 0 &&
+                                            spaceContents?.length === 0 &&
                                             (!spaceNotes.data || spaceNotes.data?.length === 0)
                                                 ? '0.6'
                                                 : null
@@ -514,7 +516,7 @@ const Space = props => {
                                 activeColor={'#2D3E60'}
                                 disabled={
                                     spaceController !== currentUser?.id ||
-                                    space.contents?.length === 0 || 
+                                    spaceContents?.length === 0 || 
                                     !spaceActiveContent ||
                                     isSplitView ||
                                     isQuickCapturing.current === true ||
@@ -524,7 +526,7 @@ const Space = props => {
                                     <QuickCaptureIcon
                                         opacity={
                                             spaceController !== currentUser?.id ||
-                                            space.contents?.length === 0 ||
+                                            spaceContents?.length === 0 ||
                                             !spaceActiveContent ||
                                             isSplitView ||
                                             isBundleContent
@@ -680,4 +682,4 @@ const Space = props => {
         </>
     );
 };
-export default React.memo(Space);
+export default Space;

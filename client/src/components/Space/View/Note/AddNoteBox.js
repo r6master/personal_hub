@@ -31,7 +31,7 @@ const AddNoteBox = ({
     resetBeforeHistoryNote,
 }) => {
     const dispatch = useDispatch();
-    const space = useSelector(state => state.space);
+    // const space = useSelector(state => state.space);
     const spaceInfo = useSelector(state => state.space.info);
     const spaceContents = useSelector(state => state.space.contents);
     const transcriptLanguage = useSelector(state => state.current_user.data.transcript_lang);
@@ -94,16 +94,16 @@ const AddNoteBox = ({
 
     React.useEffect(() => {
         let title = '';
-        if (!space.notes?.temp_data?.info) return;
-        if (space.notes?.temp_data?.info.type === types.AR_CAM_TOOL) {
-            title = `${space.notes?.temp_data.open_by.first_name} ${space.notes?.temp_data?.open_by.last_name}'s Cam`;
-        } else if (space.notes?.temp_data?.info.type === types.SCREEN_SHARE_TOOL) {
-            title = `${space.notes?.temp_data?.open_by.first_name} ${space.notes?.temp_data?.open_by.last_name}'s Screen`;
+        if (!spaceNotes?.temp_data?.info) return;
+        if (spaceNotes?.temp_data?.info.type === types.AR_CAM_TOOL) {
+            title = `${spaceNotes?.temp_data.open_by.first_name} ${spaceNotes?.temp_data?.open_by.last_name}'s Cam`;
+        } else if (spaceNotes?.temp_data?.info.type === types.SCREEN_SHARE_TOOL) {
+            title = `${spaceNotes?.temp_data?.open_by.first_name} ${spaceNotes?.temp_data?.open_by.last_name}'s Screen`;
         } else {
-            title = space.notes?.temp_data?.info.title;
+            title = spaceNotes?.temp_data?.info.title;
         }
         setTitle(title);
-    }, [space.notes?.temp_data]);
+    }, [spaceNotes?.temp_data]);
 
     const resetNoteStates = () => {
         setAudioBlob(null);
