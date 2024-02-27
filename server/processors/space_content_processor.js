@@ -515,7 +515,7 @@ const spaceNoteEdit = async (data, user_id) => {
         let addedNote = await query.get_note_item_by_id(data.note_item_id, user_id);
 
         //쓰레드 정보 가져오기
-        const threadResult = get_note_thread(data.note_item_id, user_id);
+        const threadResult = await query.get_note_thread(data.note_item_id, user_id);
 
         const result = {
             description: addedNote.rows[0].description,

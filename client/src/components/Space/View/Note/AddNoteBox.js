@@ -14,7 +14,7 @@ import NoteAudioControl from './NoteAudioControl';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import * as types from '../../type';
-import { notifyNoteV2 } from '../../socket';
+import { notifyEditNote, notifyNoteV2 } from '../../socket';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import NoteInput from './NoteInput';
 import FilledCrossCircle from '../../../Common/Icon/FilledCrossCircle';
@@ -187,7 +187,7 @@ const AddNoteBox = ({
 
         if (is_success) {
             // Edit 성공했을때 처리
-            notifyNoteV2({ note_item_id: data.note_item_id });
+            notifyEditNote({ note_item_id: data.note_item_id });
             setIsNoteCapture(false);
             dispatch(resetSpaceTempNote());
             resetNoteStates();
