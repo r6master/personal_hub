@@ -1,9 +1,9 @@
 import * as React from 'react';
-import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import { StyledToolTip } from '../Style/CommonComponentStyle';
+import UserAvatar from './UserAvatar';
 
 const UserAvatarGroup = props => {
-    const { users, size, maxCnt } = props;
+    const { users, size, maxCnt, style } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
     const [limit, setLimit] = React.useState(5);
@@ -45,7 +45,7 @@ const UserAvatarGroup = props => {
     };
 
     return (
-        <div className="UserAvatarGroup">
+        <div className="AvatarBox" style={style}>
             {renderAvatar(users)}
         </div>
     );

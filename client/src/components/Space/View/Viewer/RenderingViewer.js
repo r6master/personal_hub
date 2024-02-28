@@ -2,7 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import '../../Style/Space.css';
 import styles from '../../Style/SpaceResponsive.module.css';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import * as types from '../../type';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import { Popover } from '@mui/material';

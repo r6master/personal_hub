@@ -63,8 +63,8 @@ const Spaces = () => {
 
     useEffect(() => {
         //현재 화면에서 가용한 row의 갯수 계산
-        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilter', 56);
-
+        const rowCount = calculateAvailableTableRowCount('.ListHeaderFilterBox', 56);
+   
         setSearchParam({
             ...searchParam,
             limit: rowCount,
@@ -149,13 +149,15 @@ const Spaces = () => {
             const totalPage = Math.ceil(data.total_count / parseInt(data.limit));
 
             setSearchResult({
+                ...searchResult,
                 spaces: data.spaces,
                 totalCount: data.total_count,
-                totalPage,
-                page: parseInt(data.page),
+                totalPage: totalPage,
+                page: data.page,
             });
         } else {
             setSearchResult({
+                ...searchResult,
                 spaces: [],
                 totalCount: 0,
                 totalPage: 0,
@@ -191,17 +193,13 @@ const Spaces = () => {
 
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
+        setSpace(null);
     };
 
     const handleOpenCreateSpaceClick = async () => {
         //더미 데이터 생성
-        setSpace({
-            id: null,
-            title: '',
-            description: '',
-            privacy_level: null,
-            groups: [],
-        });
+        const dummy = createDummySpace(currentUser.space_privacy_levels, currentUser);
+        setSpace(dummy);
 
         setIsOpenDetail(true);
     };
@@ -264,10 +262,10 @@ const Spaces = () => {
                     <div className="CreatePlusBtn">
                         <ThickPlus color="#fff" size="16" />
                     </div>
-                    <div className="ButtonText1 CreateText">Space</div>
+                    <div className="ButtonTitleWhite">Space</div>
                 </Button>
             </div>
-            <div className="ListHeaderFilter">
+            <div className="ListHeaderFilterBox">
                 <div className="FilterLayout">
                     {date.length > 0 && (
                         <BaseSelectBox
@@ -316,6 +314,7 @@ const Spaces = () => {
             <SpaceListTable
                 spaces={searchResult.spaces}
                 onRowClick={handleRowClick}
+                selectedSpace={space}
                 onRefresh={handleRefresh}
                 pageParam={searchResult}
                 handleChangePage={handleChangePage}
@@ -324,7 +323,7 @@ const Spaces = () => {
 
             {isOpenDetail && (
                 <SpaceDetail
-                    space={space ? space : createDummySpace(currentUser.space_privacy_levels)}
+                    space={space}
                     userPrivacyLevels={currentUser.space_privacy_levels}
                     userAssignedGroups={currentUser.assigned_groups}
                     isOpen={isOpenDetail}

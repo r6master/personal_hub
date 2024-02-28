@@ -1,5 +1,5 @@
 import React from 'react';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import Crown from '../../Common/Icon/Crown';
 import styles from '../Style/Space.module.css';
 import { useSelector } from 'react-redux';

@@ -4,7 +4,7 @@ import '../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import SearchIcon from '../../Common/Icon/Search';
 import SearchClearButton from '../../Common/Button/SearchClear';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import InviteUser from '../../Common/Icon/InviteUser';
 import UserInviteModal from './UserInviteModal';
 // import InfoCircleIcon from '../../Common/Icon/InfoCircle';

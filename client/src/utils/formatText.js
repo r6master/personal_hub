@@ -60,3 +60,19 @@ export function extractDraftJS(jsonString) {
 
     return { texts, links };
 }
+
+export function capitalizeFirstLetter(string) {
+    if(string.length > 0) {
+        return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
+    } else {
+        return '';
+    }
+}
+
+export function makeFullName(firstName, lastName) {
+    let name = '';
+
+    name = capitalizeFirstLetter(firstName) + ' ' + capitalizeFirstLetter(lastName);
+
+    return name;
+}

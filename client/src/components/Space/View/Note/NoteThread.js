@@ -3,7 +3,7 @@ import styles from '../../Style/Space.module.css';
 import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../Common/Info/UserAvatar';
 
 import { resetSpaceSelectedNote, setSpaceSelectedNote } from '../../../../actions';
 import NoteInput from './NoteInput';

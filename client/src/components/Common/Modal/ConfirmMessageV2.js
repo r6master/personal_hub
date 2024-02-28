@@ -36,19 +36,19 @@ const ConfirmMessage = props => {
                 {isOpen ? (
                     <>
                         <div className='MessageContent'>
-                            <div className="Title ButtonText1">
+                            <div className="SemiTitle">
                                 {title}
                             </div>
-                            <div className="Description Body2">
+                            <div className="Text">
                                 {message}
                             </div>
                         </div>
                         <div className="MessageButton">
-                            <div className='ButtonText2 CancelBtn'
+                            <div className='TextBlue'
                                 onClick={onCancel}>
                                 Cancel
                             </div>
-                            <div className='ButtonText1 ConfirmBtn'
+                            <div className='TextBoldBlue'
                                 onClick={onConfirm}>
                                 {confirmButtonText}
                             </div>

@@ -2,14 +2,14 @@ import * as React from 'react';
 import { useHistory } from 'react-router-dom';
 import { createSpace, updateSpace, getSpaceGroups } from '../../../actions/db';
 import ModalPopup from '../../Common/Modal/ModalPopup';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
+import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
+import UserAvatar from '../../Common/Info/UserAvatar';
+import UserAvatarGroup from '../../Common/Info/UserAvatarGroup';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
-import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
-import { spaceValidation } from './SpaceHelper';
+import { spaceValidation } from './SpaceHelper'
 import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
+import '../../Common/Common.css';
 import './SpaceCommon.css';
 import { useSelector } from 'react-redux';
 
@@ -37,7 +37,7 @@ const SpaceDetail = props => {
     const [selectedGroups, setSelectedGroups] = React.useState([]);
     const [originalGroups, setOriginalGroups] = React.useState([]);
 
-    //스페이스 정보를 수정하기 위한 로컬 변수화
+    //정보를 수정하기 위한 로컬 변수화
     const [tmpSpace, setTmpSpace] = React.useState(space);
 
     React.useEffect(() => {
@@ -48,8 +48,9 @@ const SpaceDetail = props => {
         setPrivacyLevels(levels);
         let currentLevel;
 
-        //신규 스페이스 생성모드인지 체크
-        if (isOwner && !tmpSpace.id) {
+        //신규 생성모드인지 체크
+        if(isOwner && !tmpSpace.id) {
+            //생성모드 진입
             setIsCreateNew(true);
             setIsEditMode(true);
 
@@ -64,8 +65,9 @@ const SpaceDetail = props => {
                 }'s space ${new Date().toLocaleString()}`,
             });
         } else {
-            const result = levels.filter(level => level.name === space.privacy_level.toLowerCase());
-            if (result.length > 0) {
+            //뷰잉 모드 진입
+            const result = levels.filter(level=>level.name === space.privacy_level.toLowerCase());
+            if(result.length > 0) {
                 currentLevel = result[0];
             }
         }
@@ -199,7 +201,7 @@ const SpaceDetail = props => {
     };
 
     const renderBody = (
-        <div className="SpaceDetailBody">
+        <div className="DetailBody">
             <div className="TextBlock">
                 <input
                     className="SpaceDetailInput"
@@ -209,61 +211,43 @@ const SpaceDetail = props => {
                     placeholder="Title (*)"
                 ></input>
                 <input
-                    className="SpaceDetailInput"
+                    className='Description'
                     disabled={!isEditMode}
                     onChange={handleChangeDesc}
                     value={tmpSpace.description}
                     placeholder="Description"
                 ></input>
             </div>
+            <div className="PrivacyLevelBlock">
+                <label className="TextBoldDark">Privacy Level</label>
+                <PrivacyLevelSelector 
+                    isEdit={isEditMode}
+                    availableLevels={privacyLevels}
+                    selectedLevel={privacyLevel}
+                    availbleGroups={groupsTreeData}
+                    selectedGroups={selectedGroups}
+                    onChange={handleChangePrivacyLevel}
+                    onCheckTreeItem={handleChangeSelectTreeItem}
+                    isCheckSiblingMode={false}
+                />
+            </div>
             <div className="EtcBlock">
                 <div>
-                    <label>Privacy Level</label>
-                    <BaseSelectBox
-                        disabled={!isEditMode}
-                        title="Privacy level"
-                        item={privacyLevels}
-                        onChange={handleChangePrivacyLevel}
-                        value={privacyLevel}
-                        isHideAll={true}
-                    />
-                </div>
-                {isEditMode ? (
-                    <div className="PrivacyLevelEditBlock">
-                        <label>{privacyLevel?.description}</label>
-                        {isEditMode && tmpSpace.privacy_level?.toUpperCase() === 'GROUP' ? (
-                            <div className="GroupBlock">
-                                <div className="TreeConatiner">
-                                    <TreeCheckBox
-                                        data={groupsTreeData}
-                                        onChange={handleChangeSelectTreeItem}
-                                        isCheckSiblingMode={true}
-                                        checkedGroup={selectedGroups}
-                                    />
-                                </div>
-                            </div>
-                        ) : null}
-                    </div>
-                ) : null}
-               {!isCreateNew && <>
-               <div>
-                    <label>Created</label>
+                    <label className='TextBoldDark'>Created</label>
                     <label>{formatLocaleTimeFromTimezone(tmpSpace.time_created)}</label>
                 </div>
                 <div>
-                    <label>Last Modified</label>
-                    <label>
-                        {formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}
-                    </label>
-                </div></>}
+                    <label className='TextBoldDark'>Last Modified</label>
+                    <label>{formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}</label>
+                </div>
             </div>
             {!isCreateNew &&<div className="UserBlock">
                 <div>
-                    <label>Owner</label>
+                    <label className='TextBoldDark'>Owner</label>
                     <UserAvatar user={tmpSpace.creator} size={40} />
                 </div>
                 <div>
-                    <label>Participants</label>
+                    <label className='TextBoldDark'>Participants</label>
                     <div>
                         {space.users && (
                             <UserAvatarGroup users={tmpSpace.users} size={40} maxCnt={5} />
@@ -275,21 +259,24 @@ const SpaceDetail = props => {
     );
 
     const renderFooter = (
-        <div className="SpaceDetailFooter">
+        <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
-                <button className="colorOutlinedButton" onClick={handleEditMode}>
-                    Edit
-                </button>
-            ) : null}
+                <button 
+                    className="LargeButton White"
+                    onClick={handleEditMode}
+                >Edit</button>
+                ) : null}
             {isEditMode ? (
-                <button className="colorFilledButton" onClick={handleSave}>
-                    {isCreateNew ? 'Create' : 'Save'}
-                </button>
-            ) : null}
+                <button 
+                    className="LargeButton BlueFilled"
+                    onClick={handleSave}
+                >{isCreateNew ? 'Create' : 'Save'}</button>
+                ) : null}
             {!isEditMode && !isDisableJoin ? (
-                <button className="colorFilledButton" onClick={() => handleJoin(tmpSpace.id)}>
-                    Join
-                </button>
+                <button 
+                    className="LargeButton BlueFilled"
+                    onClick={() => handleJoin(tmpSpace.id)}
+                >Join</button>
             ) : null}
         </div>
     );
@@ -297,11 +284,11 @@ const SpaceDetail = props => {
     return (
         <ModalPopup
             isOpen={isOpen}
-            title={isCreateNew ? 'Create Space' : isEditMode ? 'Edit Space' : 'Space Information'}
+            title={isCreateNew ? 'Create Space' : isEditMode ? 'Update Space' : 'Space Information'}
             body={renderBody}
             footer={renderFooter}
-            message={message}
-            handleClose={handleClose}
+            handleMessage={message}
+            onClose={handleClose}
         />
     );
 };

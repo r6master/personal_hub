@@ -1,13 +1,13 @@
 import React from 'react';
 import '../Style/Common.css';
-import ImageIcon from '../Icon/Image';
-import Model3DIcon from '../Icon/Model3D';
-import PdfIcon from '../Icon/Pdf';
-import VideoIcon from '../Icon/Video';
-import DocumentIcon from '../Icon/Document';
-import BundleIcon from '../Icon/Bundle';
-import CameraRedIcon from '../Icon/CameraRed';
-import QuickCaptureIcon from '../Icon/QuickCaptureContent'
+import ImageIcon from './Image';
+import Model3DIcon from './Model3D';
+import PdfIcon from './Pdf';
+import VideoIcon from './Video';
+import DocumentIcon from './Document';
+import BundleIcon from './Bundle';
+import CameraRedIcon from './CameraRed';
+import QuickCaptureIcon from './QuickCaptureContent'
 import * as types from '../../Space/type';
 
 const ContentIcon = ({ type, size }) => {

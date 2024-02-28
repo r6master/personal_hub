@@ -1,33 +1,30 @@
 import * as React from 'react';
 import { Modal } from '@mui/material';
-import CrossButton from '../Button/Cross';
-import '../Style/Common.css';
-import useDisplay from '../../../utils/CustomHooks/useDisplay';
+import Cross from '../Icon/Cross';
+import '../Common.css';
 
-const BaseFrame = props => {
+const ModalPopup = props => {
     const {
         isOpen,
         title,
         body,
         footer,
-        message,
-        handleClose,
+        handleMessage,
+        onClose,
     } = props;
-    const {display} = useDisplay()
+    
     return (
-        <Modal open={isOpen} onClose={handleClose}>
-            <div className="ModalPopup" style={{width: display === 'mobile' ? '100%' : ""}}>
+        <Modal open={isOpen} onClose={onClose}>
+            <div className="ModalPopup General">
                 <div className="Header">
-                    <div className="Title">
-                        <label>{title}</label>
-                    </div>
-                    <div className="CloseButton">
-                        <CrossButton onClick={handleClose} size="24" />
-                    </div>
+                    <label className="Title">{title}</label>
+                    <button onClick={onClose}>
+                        <Cross/>
+                    </button>
                 </div>
                 <div className="Body">{body}</div>
                 <div className="Footer">
-                    {message ? (<label>{message}</label>): null}
+                    {handleMessage ? (<label>{handleMessage}</label>): null}
                     {footer}
                 </div>
             </div>
@@ -35,4 +32,4 @@ const BaseFrame = props => {
     );
 };
 
-export default BaseFrame;
+export default ModalPopup;

@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { notifyActivateContent, notifyCloseContent} from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';

@@ -7,7 +7,7 @@ import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import MoreOption from '../../Common/Button/MoreOption';
 
 

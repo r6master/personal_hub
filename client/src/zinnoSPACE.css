@@ -1,11 +1,344 @@
 /* zinnoSPACE 공통 스타일, Taehun Choi, 02062024 */
+/* 기본적인 글자들 */
+body {
+    /* 솔루션 폰트 */
+    font-family: 'Noto Sans', 'Noto Sans KR', 'Inter', 'Arial', 'Roboto';
+}
+
+/* color */
+:disabled label, span{
+    pointer-events: none;
+    color: #AAB2BD;
+}
+
+.Black {
+    /* 일반적인 검은색 글자 */
+    color: black;
+}
+.DarkGrey {
+    /* 약간 어두운 글자 */
+    color: #313E5D;
+}
+.Grey {
+    /* 비활성화 또는 placeholder 색상 */
+    color: #AAB2BD;
+}
+.LightGrey {
+    color: #CCD1D9;
+}
+.BackgroundGrey {
+    /* 배경색 */
+    background-color: #F2F2F2;
+}
+.Blue {
+    /* zinnoSPACE 상징색 */
+    color: #4D7AF2;
+}
+.Red {
+    /* 경고 알림등의 색 */
+    color: #ED5565;
+}
+/* end of color */
+
+/* text */
+label, span, p, input, textarea, select, option {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.Title {
+    color: black;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.SubTitle {
+    color: #313E5D;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.SubTitleWhite {
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.AvartarTitle {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.SemiTitle {
+    color: black;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.SemiTitleRed {
+    color: #ED5565;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.OptionTitle {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 300;
+    flex: 1;
+    text-align: center;
+}
+
+.OptionTitleRed {
+    color: #ED5565;
+    font-size: 0.9rem;
+    font-weight: 300;
+    flex: 1;
+    text-align: center;
+}
+
+.TextBold {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldBlue {
+    color: #4D7AF2;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldDark {
+    color: #313E5D;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldGrey {
+    color: #AAB2BD;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldRed {
+    color: #ED5565;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.Text {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.TextBlue {
+    color: #4D7AF2;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.TextDark {
+    color: #313E5D;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.TextGrey {
+    color: #AAB2BD;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.SmallText {
+    color: black;
+    font-size: 0.7rem;
+    font-weight: 300;
+}
+
+.SmallTextDark {
+    color: #313E5D;
+    font-size: 0.7rem;
+    font-weight: 300;
+}
+/* end of text */
+
+/* button */
+button {
+    pointer-events: auto;
+    cursor: pointer;
+    border: none;
+    background: #FFFFFF;
+    color: #4D7AF2;
+}
+
+button.Clear {
+    background: none;
+}
+
+button.White {
+    border: none;
+    background: white;
+    border: solid 1px #4D7AF2;
+    color: #4D7AF2;
+}
+
+button.GrayFilled {
+    border: none;
+    background: #CCD1D9;
+    color: #FFFFFF;
+}
+
+button.BlueFilled {
+    border: none;
+    background: #4D7AF2;
+    color: #FFFFFF;
+}
+
+button.Active {
+    background: #CCD1D9;
+}
+
+button.RedFilled {
+    border: none;
+    background: #ED5565;
+    color: #FFFFFF;
+}
+
+.SmallButton {
+    min-width: 64px;
+    max-width: 96px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 300;
+}
+
+.MediumButton {
+    min-width: 96px;
+    max-width: 128px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.LargeButton {
+    min-width: 128px;
+    max-width: 160px;
+    height: 36px;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+/* end of button */
+.DetailTextArea {
+    min-height: 3rem;
+    border: #AAB2BD solid 1px;
+    border-radius: 4px;
+}
+
+/* menu */
+.Level1Menu {
+    min-width: 96px;
+    height: 36px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    grid-gap: 8px;
+    gap: 8px;
+    white-space: nowrap;
+    color: #2D3E60;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.Level1Menu:hover {
+    background: #F2F2F2;
+}
+
+.Level1Menu.Active {
+    font-weight: 700;
+    background: #F2F2F2;
+}
+/* end of menu */
+
+/* base frame */
+.ContentLayout {
+    /* 메인 컨텐트 영역은 테이블높이가 조정되므로 스크롤바가 없어야 함 */
+    display: flex;
+    flex: 1;
+    background-color: #FFFFFF;
+    overflow-y: false;
+}
+
+.BodyLayout {
+    /* 바디는 스크롤바가 있어야 함 */
+    overflow-y: auto;
+    height: 80vh;
+}
+
+.AlignBothEnd {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.SearchBox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+    background: #FFFFFF;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+}
+
+.FilterBox {
+    display: flex;
+    flex-direction: row;
+
+}
+
+.SearchBox input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: none;
+    font-size: 0.8rem;
+    color: #313E5D;
+}
+/* end of base frame */
+
 /* 리스트 뷰어 */
 .ListMainLayout {
     display: flex;
     width: 100%;
     height: 100%;
+    padding: 2rem 2rem 0rem 2rem;
     background-color: white;
-    padding: 2rem 5.25rem 2.75rem;
     position: relative;
     overflow: auto;
     flex-direction: column;
@@ -20,23 +353,19 @@
     margin-bottom: 1rem;
 }
 
-.ListMainLayout .TitleLayout .Title {
-    color: #000000;
-}
-
 .ListMainLayout .TitleLayout .AddBtn {
     height: 36px;
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 16px;
     border-radius: 18px;
     background-color: #3e7bfa;
     color: white;
     box-shadow: none;
     text-transform: none;
-    gap: 0.2rem;
+    font-size: 1rem;
+    min-width: 120px;
 }
 
 .ListMainLayout .CreatePlusBtn {
@@ -46,19 +375,147 @@
     margin-right: 8px;
 }
 
-.ListHeaderFilter {
+.ListHeaderFilterBox {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1rem;
-    /* min-width: 1024px; */
 }
 
-.ListHeaderFilter .FilterLayout {
+.ListHeaderFilterBox .FilterLayout {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 0px;
     gap: 8px;
     margin-right: 16px;
+}
+
+@media (max-width: 768px) {
+    .ListMainLayout {
+        padding: 1rem 1rem 0rem 1rem;
+    }
+}
+/*  END OF 리스트 뷰어 */
+
+/* 디테일 리스트 뷰어 */
+.DetailListLayout {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+
+.DetailListLayout .ListMainLayout.ShowDetail {
+    visibility: visible;
+    flex: 1;
+}
+
+.DetailListLayout .DetaiSideLayout {
+    display: flex;
+    height: 100%;
+    width: 0%;
+    visibility: hidden;
+    border-left: solid 1px #CCD1D9;
+    padding: 0.5rem;
+}
+
+.DetailListLayout .DetaiSideLayout.ShowDetail {
+    visibility: visible;
+    flex-direction: column;
+    width: 300px;
+}
+
+.DetaiSideLayout .TitleLayout {
+    display: flex;
+    align-items: center;
+    height: 48px;
+}
+
+.DetaiSideLayout .BasicInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    border-bottom: solid 1px #CCD1D9;
+    padding: 0rem 0rem 0.5rem 0rem;
+    gap: 0.5rem;
+}
+
+.DetaiSideLayout .BasicInfo > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.DetaiSideLayout .OtherInfo {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+}
+
+.DetaiSideLayout .OtherInfo > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.DetaiSideLayout .TitleLayout .Title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.PrivacyLevelBox {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .DetailListLayout .ListMainLayout.ShowDetail {
+        width: 0%;
+        visibility: hidden;
+    }
+    .DetailListLayout .DetaiSideLayout.ShowDetail {
+        width: 100%;
+    }
+}
+/*  END OF 디테일 리스트 뷰어 */
+
+/* Drag item */
+.DragItem {
+    width: 100%;
+    height: 68px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px 12px 8px;
+    gap: 16px;
+
+    border: 1px solid #E6E6E6;
+    border-radius: 4px 4px 0px 0px;
+
+    cursor: pointer;
+
+    .Dragging {
+        background: rgb(235,235,235);
+        cursor: move;
+    }
+
+    .Default {
+        background: #FFFFFF;
+    }
+}
+/* End of Darg item */
+
+.FullWidth {
+    width: 100%;
+}
+
+.HalfWidth {
+    width: 50%;
+}
+
+.AutoResizeTextBox {
+    resize: none;
+    font-size: 0.8rem;
+    width: 100%;
 }

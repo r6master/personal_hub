@@ -17,6 +17,7 @@ const DigitalExpert = (props) => {
         boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.3)',
         cursor: 'pointer',
         display: 'block',
+        background: 'white',
     };
 
     return (

@@ -8,10 +8,10 @@ import { resetSpaceTempNote, setSpaceCapturedContent } from '../../../../actions
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { Menu } from '@mui/material';
-import AudioRecorder from './AudioRecorder';
+import AudioRecorder from './AudioRecoder.js';
 import Transcript from '../../../Common/Icon/Transcript';
 import NoteAudioControl from './NoteAudioControl';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
 import * as types from '../../type';
 import { notifyEditNote, notifyNoteV2 } from '../../socket';

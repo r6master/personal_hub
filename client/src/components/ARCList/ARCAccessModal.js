@@ -4,7 +4,7 @@ import { Menu, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { setUsers } from '../../actions';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
 import HorizontalMenu from '../Common/Button/HorizontalMenu';
 import Notification from '../Common/ETC/Notification';

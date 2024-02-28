@@ -32,7 +32,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckIcon from '@mui/icons-material/Check';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import InviteUserModal from './InviteUserModal';
 import InfoNotification from '../../Common/ETC/InfoNotification';

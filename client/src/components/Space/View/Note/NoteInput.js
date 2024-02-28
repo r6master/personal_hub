@@ -7,7 +7,7 @@ import ReactMentionStyle from '../../Style/ReactMentionStyle';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { useSelector } from 'react-redux';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../Common/Info/UserAvatar';
 
 function NoteInput({text, onChangeText, onAddUser, addedUser}) {
 

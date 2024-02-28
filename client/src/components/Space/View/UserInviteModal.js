@@ -5,7 +5,7 @@ import { resetUsers, setUsers } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import ArrowLeft from '../../Common/Button/ArrowLeft';
 import Cross from '../../Common/Button/Cross';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import SearchIcon from '../../Common/Icon/Search';
 import { debounce  } from 'lodash';
 

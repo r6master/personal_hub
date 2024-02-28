@@ -5,11 +5,13 @@ import TableViewOptionButton from '../../Common/Button/TableViewOption';
 import useFetch from '../../../utils/CustomHooks/useFetch';
 import SearchClearButton from '../../Common/Button/SearchClear';
 import axios from 'axios';
-import ContentBox from './ContentBox';
+import ContentBox from '../List/ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
-import * as types from '../typeNew';
-import ButtonFrame from './ButtonFrame';
+import * as types from '../type';
+import ButtonFrame from '../List/ButtonFrame';
+import './ContentCommon.css';
+import '../../../zinnoSPACE.css';
 
 function ContentsSearch(props) {
     const { isAddContentMode, onDoubleClick, privacyLevelItemList } = props;
@@ -155,6 +157,7 @@ function ContentsSearch(props) {
                         onClick={handleClickContent}
                         onDoubleClick={onDoubleClick}
                         selectContent={content}
+                        columns={['username', 'date']}
                     />
                 ) : (
                     <ContentBox
@@ -171,74 +174,111 @@ function ContentsSearch(props) {
     };
 
     return (
-        <>
-            <div className="ContentsSearchContainer">
-                <div
-                    className={
-                        'ContentsSearchBox ' +
-                        (isActivateSearch || keyword.length > 0 ? 'FrameActivate' : '')
-                    }
-                >
-                    <SearchIcon size={24} color={'#838D99'} />
-                    <input
-                        className="InputText"
-                        onKeyDown={handleKeyPress}
-                        onChange={handleChange}
-                        value={keyword}
-                        placeholder="Search"
-                        onFocus={() => {
-                            setIsActivateSearch(true);
-                        }}
-                        onBlur={() => {
-                            setIsActivateSearch(false);
-                        }}
-                    />
-                    {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
-                </div>
-                <div className="ContentsSearchOption">
-                    <div className="LeftItem">
-                        <BaseSelectBox
-                            title="Type"
-                            item={contentType}
-                            onChange={handleChangeTypeOption}
-                        />
-                        <BaseSelectBox
-                            title="Privacy Level"
-                            item={privacyLevelItemList}
-                            onChange={handleChangePrivacyLevelOption}
-                        />
-                    </div>
-                    <div className="RightItem">
-                        <TableViewOptionButton
-                            isTableView={isTableView}
-                            onClick={handleViewMode}
-                            isDisabledRipple={true}
-                        />
-                    </div>
-                </div>
-                <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
-                    <>
-                        {renderCardList()}
-                        <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
-                    </>
-                </div>
-                <div className="ActionFrame">
-                    <ButtonFrame
-                        text={'Add Content'}
-                        disabled={content !== null ? false : true}
-                        onClick={() => onDoubleClick(content)}
-                    />
-                    {/* <button
-                        disabled={content !== null ? false : true}
-                        className="AddContentButton"
-                        onClick={() => onDoubleClick(content)}
-                    >
-                        <span className="ButtonText3">Add Content</span>
-                    </button> */}
-                </div>
+        <div className='ContentSearchBody'>
+            <div className='SearchBox'>
+                <SearchIcon size={24} color={'#838D99'} />
+                <input
+                    className="InputText"
+                    onKeyDown={handleKeyPress}
+                    onChange={handleChange}
+                    value={keyword}
+                    placeholder="Search"
+                    onFocus={() => {
+                        setIsActivateSearch(true);
+                    }}
+                    onBlur={() => {
+                        setIsActivateSearch(false);
+                    }}
+                />
+                {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
             </div>
-        </>
-    );
+            <div className='ListHeaderFilterBox'>
+                <div className='FilterLayout'>
+                    <BaseSelectBox
+                        title="Type"
+                        item={contentType}
+                        onChange={handleChangeTypeOption}
+                    />
+                    <BaseSelectBox
+                        title="Privacy Level"
+                        item={privacyLevelItemList}
+                        onChange={handleChangePrivacyLevelOption}
+                    />
+                </div>
+                <TableViewOptionButton
+                    isTableView={isTableView}
+                    onClick={handleViewMode}
+                    isDisabledRipple={true}
+                />
+            </div>
+            <div className='ContentsBox'>
+                {renderCardList()}
+            </div>
+        </div>
+    )
+
+    // return (
+    //     <>
+    //         <div className="ContentsSearchContainer">
+    //             <div
+    //                 className={
+    //                     'ContentsSearchBox ' +
+    //                     (isActivateSearch || keyword.length > 0 ? 'FrameActivate' : '')
+    //                 }
+    //             >
+    //                 <SearchIcon size={24} color={'#838D99'} />
+    //                 <input
+    //                     className="InputText"
+    //                     onKeyDown={handleKeyPress}
+    //                     onChange={handleChange}
+    //                     value={keyword}
+    //                     placeholder="Search"
+    //                     onFocus={() => {
+    //                         setIsActivateSearch(true);
+    //                     }}
+    //                     onBlur={() => {
+    //                         setIsActivateSearch(false);
+    //                     }}
+    //                 />
+    //                 {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
+    //             </div>
+    //             <div className="ContentsSearchOption">
+    //                 <div className="LeftItem">
+    //                     <BaseSelectBox
+    //                         title="Type"
+    //                         item={contentType}
+    //                         onChange={handleChangeTypeOption}
+    //                     />
+    //                     <BaseSelectBox
+    //                         title="Privacy Level"
+    //                         item={privacyLevelItemList}
+    //                         onChange={handleChangePrivacyLevelOption}
+    //                     />
+    //                 </div>
+    //                 <div className="RightItem">
+    //                     <TableViewOptionButton
+    //                         isTableView={isTableView}
+    //                         onClick={handleViewMode}
+    //                         isDisabledRipple={true}
+    //                     />
+    //                 </div>
+    //             </div>
+    //             <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
+    //                 <>
+    //                     {renderCardList()}
+    //                     <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
+    //                 </>
+    //             </div>
+    //             <div className="ActionFrame">
+    //                 <ButtonFrame
+    //                     text={'Add Content'}
+    //                     disabled={content !== null ? false : true}
+    //                     onClick={() => onDoubleClick(content)}
+    //                 />
+    //             </div>
+    //         </div>
+    //     </>
+    // );
 }
 
 export default ContentsSearch;

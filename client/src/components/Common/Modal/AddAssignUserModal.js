@@ -1,7 +1,7 @@
 import * as React from 'react';
 import SearchFrameModal from './SearchFrame';
 import '../Style/Common.css';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../Info/UserAvatar';
 
 const AddAssignUserModal = props => {
     const { isOpen, onClick, onClose, onFetchList, searchParam } = props;

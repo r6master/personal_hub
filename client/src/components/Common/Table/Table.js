@@ -11,7 +11,7 @@ import {
     TableContainer,
     Table as MUITable,
 } from '@mui/material';
-import UserAvatar from '../ETC/UserAvatar';
+import UserAvatar from '../Info/UserAvatar';
 import { visuallyHidden } from '@mui/utils';
 import Pagination from '../ETC/Pagination';
 import * as types from '../types';

@@ -8,7 +8,7 @@ import axios from 'axios';
 import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../../utils/auth';
-import * as types from '../../../Content/type';
+import * as types from '../../../Content/typeOld';
 import { useSelector } from 'react-redux';
 import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 

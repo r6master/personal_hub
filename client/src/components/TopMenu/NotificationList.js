@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateNotificationOnFirebase, updateAllNotificationsOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import { useHistory } from 'react-router-dom';
 import useDisplay from '../../utils/CustomHooks/useDisplay';
 

@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import { Tooltip } from '@mui/material';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { formatDiskSize } from '../../../../utils/numberFormatter';
 
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';

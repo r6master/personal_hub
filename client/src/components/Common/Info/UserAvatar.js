@@ -1,14 +1,13 @@
 import { Avatar } from '@mui/material';
 import * as React from 'react';
 import { extractColorFromName } from '../../../utils/randomString';
-import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
-import EffectBadge from './EffectBadge';
+import { StyledToolTip } from '../Style/CommonComponentStyle';
+import EffectBadge from '../ETC/EffectBadge';
 import llmIcon from '../../Common/Icon/LLM.png';
 
 
 const UserAvatar = props => {
-    // const { user, size, color, isAvatarTooltip, isController } = props;
-    const { user, size, color, isAvatarTooltip, borderColor, isSpeaking } = props;
+    const { user, size, color, isAvatarTooltip, borderColor, isSpeaking, style } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
     const [fontSizeName, setFontSizeName] = React.useState('NormalAvatarText');
@@ -33,7 +32,9 @@ const UserAvatar = props => {
 
             if (!user.profile_url) {
                 tempAvatar = (
-                    <div>
+                    <div
+                        className='AvatarBox'
+                        style={style}>
                         <Avatar
                             alt={user.first_name[0] + user.last_name[0]}
                             sx={{
@@ -44,7 +45,7 @@ const UserAvatar = props => {
                                 border: `2px solid #${borderColor}`,
                             }}
                         >
-                            <span className={`AvatarText ${fontSizeName}`}>
+                            <span className={`AvartarTitle ${fontSizeName}`}>
                                 {user.first_name[0].toUpperCase()}
                                 {user.last_name[0].toUpperCase()}
                             </span>
@@ -54,12 +55,13 @@ const UserAvatar = props => {
                 );
             } else {
                 tempAvatar = (
-                    <div style={{
-                        boxSizing: 'border-box',
-                        backgroundColor: '#ffffff',
-                        borderRadius: '50%',
-                        tabindex: '-1',
-                    }}>
+                    <div
+                        className='AvatarBox'
+                        style={{
+                            ...style,
+                            boxSizing: 'border-box',
+                            tabindex: '-1',
+                        }}>
                         <Avatar
                             src={user.profile_url === 'zinni' ? llmIcon : user.profile_url}
                             sx={{
@@ -74,7 +76,7 @@ const UserAvatar = props => {
                                 height: '100%',
                                 backgroundColor: extractColorFromName(user.first_name, user.last_name),
                             }}>
-                                <span className={`AvatarText ${fontSizeName}`}>
+                                <span className={`AvartarTitle ${fontSizeName}`}>
                                     {user.first_name[0].toUpperCase()}
                                     {user.last_name[0].toUpperCase()}
                                 </span>

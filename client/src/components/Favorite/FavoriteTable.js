@@ -1,5 +1,5 @@
 import React from 'react';
-import TableLayout from '../Common/ETC/TableLayout';
+import TableLayout from '../Common/ETC/TableLayoutOld';
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import MoreOptionDropDown from '../Common/ETC/MoreOptionDropDown';

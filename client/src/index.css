@@ -50,13 +50,6 @@ img, video {
   flex-direction: column;
 }
 
-.ContentLayout {
-  display: flex;
-  flex: 1;
-  background-color: #FFFFFF;
-  overflow: auto;
-}
-
 /* For pdf */
 .react-pdf__Page {
   margin-top: 0.625rem;
