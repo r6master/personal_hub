@@ -1,5 +1,5 @@
 import React from 'react';
-import UserAvatar from './UserAvatar';
+import UserAvatar from '../Info/UserAvatar';
 import styles from '../Style/Common.module.css';
 
 function UserInfoBox({user, size = 32, width}) {

@@ -4,7 +4,7 @@ function Plus(props) {
     const { color, size } = props;
 
     //default data
-    let iconColor = 'black';
+    let iconColor = '#4D7AF2';
     let iconSize = 24;
 
     if (color) {

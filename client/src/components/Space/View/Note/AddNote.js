@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../Style/Spaces.css';
 import styles from '../../Style/SpaceResponsive.module.css'
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifyNoteV2 } from '../../socket';
 import * as types from '../../type';

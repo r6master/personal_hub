@@ -5,6 +5,12 @@ body {
     font-family: 'Noto Sans', 'Noto Sans KR', 'Inter', 'Arial', 'Roboto';
 }
 
+/* color */
+:disabled label, span{
+    pointer-events: none;
+    color: #AAB2BD;
+}
+
 .Black {
     /* 일반적인 검은색 글자 */
     color: black;
@@ -18,16 +24,27 @@ body {
     color: #AAB2BD;
 }
 .LightGrey {
-    /* 토클온 된 버튼 색상 */
     color: #CCD1D9;
+}
+.BackgroundGrey {
+    /* 배경색 */
+    background-color: #F2F2F2;
 }
 .Blue {
     /* zinnoSPACE 상징색 */
     color: #4D7AF2;
 }
-.Pink {
+.Red {
     /* 경고 알림등의 색 */
     color: #ED5565;
+}
+/* end of color */
+
+/* text */
+label, span, p, input, textarea, select, option {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 300;
 }
 
 .Title {
@@ -48,33 +65,92 @@ body {
     font-weight: 500;
 }
 
+.AvartarTitle {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 .SemiTitle {
     color: black;
     font-size: 1rem;
     font-weight: 500;
 }
 
+.SemiTitleRed {
+    color: #ED5565;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.OptionTitle {
+    color: black;
+    font-size: 0.9rem;
+    font-weight: 300;
+    flex: 1;
+    text-align: center;
+}
+
+.OptionTitleRed {
+    color: #ED5565;
+    font-size: 0.9rem;
+    font-weight: 300;
+    flex: 1;
+    text-align: center;
+}
+
 .TextBold {
     color: black;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldBlue {
+    color: #4D7AF2;
+    font-size: 0.9rem;
     font-weight: 500;
 }
 
 .TextBoldDark {
     color: #313E5D;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldGrey {
+    color: #AAB2BD;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.TextBoldRed {
+    color: #ED5565;
+    font-size: 0.9rem;
     font-weight: 500;
 }
 
 .Text {
     color: black;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.TextBlue {
+    color: #4D7AF2;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.TextDark {
+    color: #313E5D;
+    font-size: 0.9rem;
     font-weight: 300;
 }
 
 .TextGrey {
-    color: #313E5D;
-    font-size: 0.8rem;
+    color: #AAB2BD;
+    font-size: 0.9rem;
     font-weight: 300;
 }
 
@@ -89,27 +165,120 @@ body {
     font-size: 0.7rem;
     font-weight: 300;
 }
+/* end of text */
 
-.Thumbnail {
-    max-height: 240px;
-    border: #AAB2BD solid 1px;
-    border-radius: 4px;
-    object-fit: scale-down;
+/* button */
+button {
+    pointer-events: auto;
+    cursor: pointer;
+    border: none;
+    background: #FFFFFF;
+    color: #4D7AF2;
 }
 
+button.Clear {
+    background: none;
+}
+
+button.White {
+    border: none;
+    background: white;
+    border: solid 1px #4D7AF2;
+    color: #4D7AF2;
+}
+
+button.GrayFilled {
+    border: none;
+    background: #CCD1D9;
+    color: #FFFFFF;
+}
+
+button.BlueFilled {
+    border: none;
+    background: #4D7AF2;
+    color: #FFFFFF;
+}
+
+button.Active {
+    background: #CCD1D9;
+}
+
+button.RedFilled {
+    border: none;
+    background: #ED5565;
+    color: #FFFFFF;
+}
+
+.SmallButton {
+    min-width: 64px;
+    max-width: 96px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 300;
+}
+
+.MediumButton {
+    min-width: 96px;
+    max-width: 128px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.LargeButton {
+    min-width: 128px;
+    max-width: 160px;
+    height: 36px;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+/* end of button */
 .DetailTextArea {
     min-height: 3rem;
     border: #AAB2BD solid 1px;
     border-radius: 4px;
 }
 
-.FullWidth {
-    max-width: 100%;
-    height: 40%;
+/* menu */
+.Level1Menu {
+    min-width: 96px;
+    height: 36px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    grid-gap: 8px;
+    gap: 8px;
+    white-space: nowrap;
+    color: #2D3E60;
+    font-size: 1rem;
+    font-weight: 500;
 }
-.HalfWidth {
-    max-width: 50%;
+
+.Level1Menu:hover {
+    background: #F2F2F2;
 }
+
+.Level1Menu.Active {
+    font-weight: 700;
+    background: #F2F2F2;
+}
+/* end of menu */
 
 /* base frame */
 .ContentLayout {
@@ -161,58 +330,7 @@ body {
     font-size: 0.8rem;
     color: #313E5D;
 }
-
-.SmallButton {
-    height: 24px;
-    width: 80px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    font-weight: 300;
-}
-
-.MediumButton {
-    width: 120px;
-    height: 24px;
-    border-radius: 4px;
-    pointer-events: auto;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 500;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-evenly;
-}
-
-.LargeButton {
-    width: 120px;
-    height: 36px;
-    border-radius: 8px;
-    pointer-events: auto;
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: 700;
-    justify-content: space-evenly;
-}
-
-button.White {
-    border: 1px solid #4D7AF2;
-    background: #FFFFFF;
-    color: #4D7AF2;
-}
-
-button.Blue {
-    border: none;
-    background: #4D7AF2;
-    color: #FFFFFF;
-}
-
-button.Red {
-    border: none;
-    background: #ED5565;
-    color: #FFFFFF;
-}
-/* base frame */
+/* end of base frame */
 
 /* 리스트 뷰어 */
 .ListMainLayout {
@@ -241,13 +359,13 @@ button.Red {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 16px;
     border-radius: 18px;
     background-color: #3e7bfa;
     color: white;
     box-shadow: none;
     text-transform: none;
-    gap: 0.2rem;
+    font-size: 1rem;
+    min-width: 120px;
 }
 
 .ListMainLayout .CreatePlusBtn {
@@ -387,6 +505,14 @@ button.Red {
     }
 }
 /* End of Darg item */
+
+.FullWidth {
+    width: 100%;
+}
+
+.HalfWidth {
+    width: 50%;
+}
 
 .AutoResizeTextBox {
     resize: none;

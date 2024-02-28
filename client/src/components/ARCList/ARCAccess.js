@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { AvatarGroup, Avatar } from '@mui/material';
 import ARCAccessModal from './ARCAccessModal';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import './Styles/ARC.css';
 
 const ARCAccess = props => {

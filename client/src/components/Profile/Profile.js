@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { Badge, Button } from '@mui/material';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import EditBadge from '../Common/Button/EditBadge';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import Picture from '../Common/Icon/Picture';

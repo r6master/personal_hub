@@ -8,7 +8,7 @@ import axios from 'axios';
 import ContentBox from '../List/ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
-import * as types from '../typeNew';
+import * as types from '../type';
 import ButtonFrame from '../List/ButtonFrame';
 import './ContentCommon.css';
 import '../../../zinnoSPACE.css';

@@ -4,35 +4,47 @@
     display: flex;
     justify-content: space-between;
     flex-direction: column;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     position: absolute;
     top: 50%;
     left: 50%;
-    padding: 32px;
+    padding: 8px;
     transform: translate(-50%, -50%);
     box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+}
+
+.ModalPopup.General {
     min-width: 600px;
     max-width: 800px;
     height: 800px;
     max-height: 90%;
-    border-radius: 16px;
-  }
+}
 
-  .ModalPopup .Header {
+.ModalPopup.Confirm {
+    min-width: 300px;
+    max-width: 400px;
+    max-height: 500px;
+    min-height: 160px;
+}
+
+.ModalPopup .Header {
+    justify-content: center;
     display: flex;
     align-items: center;
     height: 48px;
-  }
+}
 
-  .ModalPopup .Header .Title {
+.ModalPopup .Header .Title {
     margin-right: auto; /* 오른쪽 여백을 자동으로 설정하여 왼쪽으로 밀기 */
-    margin-left: auto;  /* 왼쪽 여백을 자동으로 설정하여 중앙에 위치 */
+    margin-left: auto; /* 왼쪽 여백을 자동으로 설정하여 중앙에 위치 */
     padding-left: 24px; /* 종료버튼 사이즈 만큼 우측으로 밀기 */
     font-size: 1.2rem;
     font-weight: 500;
-  }
-  
-  .ModalPopup .Body {
+}
+
+.ModalPopup .Body {
+    justify-content: center;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -40,10 +52,12 @@
     align-items: center;
     flex: 1;
     height: 100%;
+    min-height: 48px;
     overflow-y: auto;
-  }
+    gap: 1rem;
+}
 
-  .ModalPopup .Footer {
+.ModalPopup .Footer {
     position: relative;
     display: flex;
     flex-direction: row;
@@ -51,46 +65,22 @@
     height: 48px;
     justify-content: flex-end;
     align-items: center;
-  }
+    gap: 1rem;
+    border-top: solid 1px #ccd1d9;
+}
 
-  .ModalPopup .Footer > div {
+.ModalPopup .Footer.Confirm {
+    justify-content: space-around;
+}
+
+.ModalPopup .Footer > div {
     gap: 0.5rem;
-  }
+}
 
-  .ModalPopup .Footer > label {
+.ModalPopup .Footer > label {
     flex: 1;
     color: orangered;
-  }
-  
- .colorFilledButton {
-    min-width: 64px;
-    height: 32px;
-    border-radius: 8px;
-    border: none;
-    background: #3E7BFA;
-    color: #FFFFFF;
-    pointer-events: auto;
-    border: unset;
-    cursor: pointer;
- }
-
- .colorOutlinedButton {
-    min-width: 64px;
-    height: 32px;
-    border-radius: 8px;
-    border: #3E7BFA 1px solid;
-    background: #FFFFFF;;
-    color: #3E7BFA;
-    pointer-events: auto;
-    cursor: pointer;
- }
-    
-  .ModalPopup .ConfirmButton {
-
-  }
-  .ModalPopup .EditButton {
-    
-  }
+}
 
 /* End of Modal Popup by Taehun, 01302024 */
 
@@ -107,6 +97,270 @@
     margin: 0;
 }
 /* End of Dropdown by Taehun, 02142024 */
+
+/* thumbnail */
+.Thumbnail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* 컨테이너를 벗어나는 이미지 부분을 숨깁니다. */
+    border: #aab2bd solid 1px;
+    background-color: #f2f2f2;
+    border-radius: 4px;
+    object-fit: scale-down;
+    max-height: 240px;
+}
+
+.Logo {
+    width: 80px;
+}
+/* end of thumbnail */
+
+/* pricacy level */
+.PrivacyLevelEditBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.PrivacyLevelGroupBlock {
+    font-size: 0.8rem;
+    color: grey;
+    height: auto;
+}
+
+.PrivacyLevelGroupBlock > :first-child {
+    font-weight: 200;
+}
+
+.PrivacyLevelGroupBlock .TreeConatiner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 8px;
+    height: 200px;
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+}
+/* end of pricacy level */
+
+/* file */
+.FileInfo {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.FileType {
+    padding: 8px 16px;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    color: #4c4c4c;
+    border-radius: 8px;
+    text-transform: capitalize;
+}
+
+.FileIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.FileName {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #000000;
+}
+
+.FileError {
+    color: #ff6565;
+    white-space: nowrap;
+}
+
+.FileSize {
+    color: #7f7f7f;
+    white-space: nowrap;
+}
+
+.InfoFileProgress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #7f7f7f;
+    width: 70px;
+}
+
+.RemoveFileButton {
+    display: flex;
+    margin-left: auto;
+    cursor: pointer;
+}
+
+.ChapterFileBox {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    gap: 0.5rem;
+}
+
+.ChapterFileBox .FileTitle {
+    white-space: nowrap;
+}
+/* end of file */
+
+/* content, space, user... info */
+.AvatarBox {
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+}
+
+.Info {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.Info .TitleBlock {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.Info .TitleBlock .Title {
+    flex: 1;
+}
+
+/* .Info label, span {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+} */
+/* end of content */
+
+/* table */
+
+/* Table Layout */
+.TableLayout {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /* min-width: 1024px; */
+}
+
+.TableLayout .TableBox {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-bottom: 0.5rem;
+    height: 100%;
+    width: 100%;
+}
+
+.TableLayout .TableBox > label,
+span {
+    white-space: nowrap; /* 텍스트를 한 줄로 표시 */
+    overflow: hidden; /* 넘치는 내용은 숨김 처리 */
+    text-overflow: ellipsis; /* 넘치는 텍스트는 ...으로 표시 */
+}
+
+.PaginationBox {
+    height: 32px;
+}
+
+.PaginationBox .Pagination {
+    margin: 0px;
+}
+.TableLayout {
+    padding: 0 0.5rem 0 0.5rem;
+}
+.TableLayout .Header {
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    z-index: 1000;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0.5rem 0 0.5rem 0;
+    border-bottom: 1px solid #e6e6e6;
+    gap: 0.5rem;
+}
+
+.TableLayout .Header > label {
+    text-align: center;
+}
+
+.TableLayout .Row {
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    border-bottom: 1px solid #e6e6e6;
+    height: 56px;
+    text-align: left;
+    gap: 0.5rem;
+    color: #000000;
+}
+
+.TableLayout .EmptyRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    height: 50vh;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.TableLayout .Row > div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.TableLayout .Row:hover {
+    background-color: #e6e6e6;
+}
+
+.TableLayout .Row::selection {
+    background-color: #e6e6e6;
+}
+
+.TableLayout .EmptyMessage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+}
+
+/* End Table Layout */
+.OptionMenu {
+    position: absolute;
+    background-color: white;
+    border: 1px solid #ddd;
+    /* padding: 5px; */
+    /* margin-top: 2px; */
+}
+
+.OptionMenu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+/* end of table */
 
 /* detail popup관련 공통 스타일, Taehun Choi, 02062024 */
 
@@ -162,26 +416,6 @@
 
 .DetailBody .EtcBlock > div > :last-child {
     flex: 1;
-}
-
-.DetailBody .EtcBlock .PrivacyLevelEditBlock {
-    font-size: 0.8rem;
-    color: grey;
-    height: auto;
-}
-
-.DetailBody .EtcBlock .PrivacyLevelEditBlock > :first-child{
-    font-weight: 200;
-}
-
-.DetailBody .EtcBlock .PrivacyLevelEditBlock .TreeConatiner {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px 8px;
-    height: 200px;
-    border: 1px solid #E6E6E6;
-    border-radius: 4px;
 }
 
 .DetailBody .UserBlock {

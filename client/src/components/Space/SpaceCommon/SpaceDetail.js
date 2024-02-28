@@ -2,11 +2,10 @@ import * as React from 'react';
 import { useHistory } from 'react-router-dom';
 import { createSpace, updateSpace, getSpaceGroups } from '../../../actions/db';
 import ModalPopup from '../../Common/Modal/ModalPopup';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
+import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
+import UserAvatar from '../../Common/Info/UserAvatar';
+import UserAvatarGroup from '../../Common/Info/UserAvatarGroup';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
-import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import { spaceValidation } from './SpaceHelper'
 import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
@@ -27,7 +26,7 @@ const SpaceDetail = props => {
     const [selectedGroups, setSelectedGroups] = React.useState([]);
     const [originalGroups, setOriginalGroups] = React.useState([]);
 
-    //스페이스 정보를 수정하기 위한 로컬 변수화
+    //정보를 수정하기 위한 로컬 변수화
     const [tmpSpace, setTmpSpace] = React.useState(space);
 
     React.useEffect(() => {
@@ -38,8 +37,9 @@ const SpaceDetail = props => {
         setPrivacyLevels(levels);
         let currentLevel;
 
-        //신규 스페이스 생성모드인지 체크
+        //신규 생성모드인지 체크
         if(isOwner && !tmpSpace.id) {
+            //생성모드 진입
             setIsCreateNew(true);
             setIsEditMode(true);
 
@@ -51,6 +51,7 @@ const SpaceDetail = props => {
                 privacy_level: currentLevel.name
             });
         } else {
+            //뷰잉 모드 진입
             const result = levels.filter(level=>level.name === space.privacy_level.toLowerCase());
             if(result.length > 0) {
                 currentLevel = result[0];
@@ -198,36 +199,17 @@ const SpaceDetail = props => {
                 ></input>
             </div>
             <div className="PrivacyLevelBlock">
-                <div>
-                    <div>
-                        <label className='TextBoldDark'>Privacy Level</label>
-                        <BaseSelectBox
-                            disabled={!isEditMode}
-                            title="Privacy level"
-                            item={privacyLevels}
-                            onChange={handleChangePrivacyLevel}
-                            value={privacyLevel}
-                            isHideAll={true}
-                        />
-                    </div>
-                    {isEditMode ? (
-                        <div className="PrivacyLevelEditBlock">
-                            <label>{privacyLevel?.description}</label>
-                            {isEditMode && tmpSpace.privacy_level?.toUpperCase() === 'GROUP' ? (
-                                <div className="GroupBlock">
-                                    <div className="TreeConatiner">
-                                        <TreeCheckBox
-                                            data={groupsTreeData}
-                                            onChange={handleChangeSelectTreeItem}
-                                            isCheckSiblingMode={true}
-                                            checkedGroup={selectedGroups}
-                                        />
-                                    </div>
-                                </div>
-                            ) : null}
-                        </div>
-                    ) : null}
-                </div>
+                <label className="TextBoldDark">Privacy Level</label>
+                <PrivacyLevelSelector 
+                    isEdit={isEditMode}
+                    availableLevels={privacyLevels}
+                    selectedLevel={privacyLevel}
+                    availbleGroups={groupsTreeData}
+                    selectedGroups={selectedGroups}
+                    onChange={handleChangePrivacyLevel}
+                    onCheckTreeItem={handleChangeSelectTreeItem}
+                    isCheckSiblingMode={false}
+                />
             </div>
             <div className="EtcBlock">
                 <div>
@@ -260,19 +242,19 @@ const SpaceDetail = props => {
         <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
                 <button 
-                    className="colorOutlinedButton"
+                    className="LargeButton White"
                     onClick={handleEditMode}
                 >Edit</button>
                 ) : null}
             {isEditMode ? (
                 <button 
-                    className="colorFilledButton"
+                    className="LargeButton BlueFilled"
                     onClick={handleSave}
                 >{isCreateNew ? 'Create' : 'Save'}</button>
                 ) : null}
             {!isEditMode && !isDisableJoin ? (
                 <button 
-                    className="colorFilledButton"
+                    className="LargeButton BlueFilled"
                     onClick={() => handleJoin(tmpSpace.id)}
                 >Join</button>
             ) : null}
@@ -282,11 +264,11 @@ const SpaceDetail = props => {
     return (
         <ModalPopup
             isOpen={isOpen}
-            title={isCreateNew ? 'Create Space' : isEditMode ? 'Edit Space' : 'Space Information'}
+            title={isCreateNew ? 'Create Space' : isEditMode ? 'Update Space' : 'Space Information'}
             body={renderBody}
             footer={renderFooter}
             message={message}
-            handleClose={handleClose}
+            onClose={handleClose}
         />
     );
 };

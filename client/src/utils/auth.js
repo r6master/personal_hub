@@ -1,7 +1,7 @@
 import axios from 'axios';
 import jwt_decode from 'jwt-decode';
 
-const refreshInterval = 5 * 60 * 1000; // 5min
+const refreshInterval = 5 * 60 * 60 * 1000; // 5hour
 const MENU = '__ZINNOSPACE_MENU__';
 const TOKEN = '__ZINNOSPACE_TOKEN__';
 const REFRESH_TOKEN = '__ZINNOSPACE_REFRESHTOKEN__';
@@ -111,7 +111,7 @@ export const checkTokenExpire = async () => {
     if (token) {
         //check expiration before 5min
         const decoded = jwt_decode(token);
-        const currentTime = new Date().getTime() - refreshInterval;
+        const currentTime = (new Date().getTime() - refreshInterval)/1000;
 
         if (currentTime > decoded.exp) {
             // reterieve refresh token
@@ -140,7 +140,7 @@ export const checkTokenExpire = async () => {
             }
         }
 
-        return { headers: { Authorization: `Bearer ${token}` } };
+        return { headers: { authorization: `Bearer ${token}` } };
     } else {
         if (window.location.pathname !== '/') {
             window.location.href = '/';

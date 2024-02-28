@@ -59,10 +59,10 @@ export const calculateTableAvailableHeight = (topElementClass) => {
 
         //테이블의 헤더 높이
         const header =
-            document.querySelector('.CommonTableHeader')?.getBoundingClientRect().height ?? 48;
+            document.querySelector('.Header')?.getBoundingClientRect().height ?? 48;
         //테이블 페이지 footer 높이
         const footer =
-            document.querySelector('.PaginationLayout')?.getBoundingClientRect().height ?? 48;
+            document.querySelector('.Pagination')?.getBoundingClientRect().height ?? 48;
 
         //가용한 높이
         return (windowHeight - startRect.bottom - header - footer - tableBuffer);

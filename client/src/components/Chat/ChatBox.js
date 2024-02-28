@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useDispatch } from 'react-redux';
 import { readChat } from '../../actions';
 import './Chat.css';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import { formatTimePast } from '../../utils/formatTime';
 import { extractMarkdown, extractDraftJS } from '../../utils/formatText';
 

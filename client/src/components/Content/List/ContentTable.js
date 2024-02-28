@@ -2,16 +2,16 @@ import * as React from 'react';
 import '../Style/Contents.css';
 import { setContentsPage, resetContent, setContentData } from '../../../actions';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
-import * as commonTypes from '../type';
+import * as commonTypes from '../typeOld';
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import GroupIcon from '../../Common/Icon/Group';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { formatDiskSize } from '../../../utils/numberFormatter';
-import ContentIcon from '../../Common/ETC/ContentIcon';
-import TableLayout from '../../Common/ETC/TableLayout';
+import ContentIcon from '../../Common/Icon/ContentIcon';
+import Table from '../../Common/ETC/Table';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import ModalFrame from './ModalFrame';
 import InfoNotification from '../../Common/ETC/InfoNotification';
@@ -240,7 +240,7 @@ const ContentTable = props => {
 
     return (
         <>
-            <TableLayout
+            <Table
                 columns={columnList}
                 selectedRow={selectedRow}
                 pageParam={page}

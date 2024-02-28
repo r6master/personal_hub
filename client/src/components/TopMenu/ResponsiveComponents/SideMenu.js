@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from '../Styles/TopMenuResponsive.module.css';
 import { useSelector } from 'react-redux';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import { useHistory } from 'react-router-dom';
 import { setRefreshToken, setToken } from '../../../utils/auth';
 import axios from 'axios';

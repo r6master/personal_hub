@@ -6,7 +6,7 @@ import { setUsers } from '../../actions';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import HorizontalMenu from '../Common/Button/HorizontalMenu';
 import Notification from '../Common/ETC/Notification';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
 import UserPlus from '../Common/Icon/UserPlus';
 import './Style/Resource.css';

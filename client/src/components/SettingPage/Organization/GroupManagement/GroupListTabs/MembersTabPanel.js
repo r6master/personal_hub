@@ -2,7 +2,7 @@ import React from 'react';
 import styles from '../../../Style/GroupManagement.module.css';
 import SearchBox from '../../../../Common/ETC/SearchBox';
 import GroupManagementButton from '../GroupManagementButton';
-import UserAvatar from '../../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../../Common/Info/UserAvatar';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreOption from '../../../../Common/Button/MoreOption';
 import MoreOptionDropDown from '../../../../Common/ETC/MoreOptionDropDown';

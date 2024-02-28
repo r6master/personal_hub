@@ -14,7 +14,7 @@ import {
     TableBody
 } from '@mui/material';
 import Pagination from '../../Common/ETC/Pagination';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 
 const AccessLogModal = props => {

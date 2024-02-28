@@ -1,34 +1,32 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
 import ContentListTable from './ContentListTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import Dropdown from '../../Common/ETC/Dropdown';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import '../Style/Contents.css';
-import '../../../zinnoSPACE.css';
 import { createDummyBundle, createDummyContent } from '../ContentCommon/ContentHelper';
 import { calculateAvailableTableRowCount } from '../../../utils/domElement'
 import { createPrivacyLevelItem, createDateItem, convertDateDurationToUTC } from '../../../utils/filter'
 import { getContents } from '../../../actions/db';
-import * as contentType from '../typeNew';
+import * as contentType from '../type';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
-import { checkTokenExpire, fetchToken } from '../../../utils/auth';
+import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import ContentDetail from '../ContentCommon/ContentDetail';
 import BundleDetail from '../ContentCommon/BundleDetail';
+import '../Style/Contents.css';
+import '../../../zinnoSPACE.css';
 
 const Contents = () => {
-    const dispatch = useDispatch();
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const { display } = useDisplay();
     const [content, setContent] = useState(null);
     const [pageTitle, setPageTitle] = useState('Content');
-    const [addAnchorEl, setAddAnchorEl] = React.useState(null);
     const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenUploadOption, setIsOpenUploadOption] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
@@ -160,6 +158,11 @@ const Contents = () => {
     const handleRowClick = data => {
         setContent(data);
         setIsDetailDrawerOpen(true);
+    };
+
+    const handleDetailClick = data => {
+        setContent(data);
+        setIsOpenDetail(true);
     };
 
     const handleCloseDetailDrawer = () => {
@@ -467,12 +470,14 @@ const Contents = () => {
                 <ContentListTable
                     contents={searchResult.contents}
                     onRowClick={handleRowClick}
+                    onDetailClick={handleDetailClick}
                     onRefresh={handleRefresh}
                     pageParam={searchResult}
                     handleChangePage={handleChangePage}
                     customSettings={[]}
                 />
-                {(isOpenDetail && content) && (
+
+                {isOpenDetail && (
                 <ContentDetail 
                     content={content}
                     userPrivacyLevels={currentUser.content_privacy_levels}
@@ -482,7 +487,7 @@ const Contents = () => {
                     handleClose={handleCloseDetail}
                     setIsRefresh={setIsRefresh}
                 />)}
-                {(isOpenBundleDetail && content) && (
+                {isOpenBundleDetail && (
                 <BundleDetail 
                     content={content}
                     userPrivacyLevels={currentUser.content_privacy_levels}
@@ -492,15 +497,6 @@ const Contents = () => {
                     handleClose={handleCloseDetail}
                     setIsRefresh={setIsRefresh}
                 />)}
-                {/* <BundleContentUpdateModal
-                    content={content ? content : createDummyContent(currentUser.content_privacy_levels, currentUser, 'bundle')}
-                    userPrivacyLevels={currentUser.content_privacy_levels}
-                    userAssignedGroups={currentUser.assigned_groups}
-                    isOpen={isOpenDetail}
-                    isOwner={content?.creator_id === currentUser.id || !content.id ? true : false}
-                    handleClose={handleCloseDetail}
-                    setIsRefresh={setIsRefresh}
-                /> */}
                 <InfoNotification
                     isOpen={notificationStatus.open}
                     progressValue={notificationStatus.progress}
@@ -512,19 +508,14 @@ const Contents = () => {
                     failText={notificationStatus.failText}
                 />
             </div>
-            <ContentDetailDrawer
-                isOpen={isDetailDrawerOpen}
-                content={content}
-                isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
-                onClose={handleCloseDetailDrawer}
-                // onSearchContents={setIsRefresh(true)}
-                // getPrivacyLevelUUID={getPrivacyLevelUUID}
-                // privacyLevelItem={privacyLevel}
-                // fetchContentAccess={fetchContentAccess}
-                // setNotificationStatus={setNotificationStatus}
-                // setIsImgError={setIsImgError}
-                // isImgError={isImgError}
-            />
+            {content &&
+                <ContentDetailDrawer
+                    isOpen={isDetailDrawerOpen}
+                    content={content}
+                    isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
+                    onClose={handleCloseDetailDrawer}
+                />
+            }
         </div>
     );
 };

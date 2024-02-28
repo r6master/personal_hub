@@ -402,11 +402,7 @@
   
   .Pagination {
     list-style: none;
-    /* display: inline-block; */
-    padding: 0;
-    margin-top: 20px;
     gap: 4px;
-  
     display: flex;
     justify-content: center;
     align-items: center;

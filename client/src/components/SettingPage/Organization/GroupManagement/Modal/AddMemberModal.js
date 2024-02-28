@@ -4,7 +4,7 @@ import styles from '../../../Style/GroupManagement.module.css';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../../Common/Info/UserAvatar';
 import GroupManagementButton from '../GroupManagementButton';
 import Cross from '../../../../Common/Button/Cross';
 import { handleGroupData } from '../utils';

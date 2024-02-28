@@ -1,26 +1,21 @@
 import * as React from 'react';
-import { createContent, updateContent, getContentGroups } from '../../../actions/db';
+import { createBundleContent, updateBundleContent, getContentGroups } from '../../../actions/db';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import ContentSearch from './ContentSearch';
-import { Button } from '@mui/material';
 import { TextareaAutosize } from '@mui/material';
 import ContentRow from './ContentRow';
 import Plus from '../../Common/Icon/Plus';
+import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
 import ModalPopup from '../../Common/Modal/ModalPopup';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import ContentIcon from '../../Common/ETC/ContentIcon';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import CrossSmall from '../../Common/Icon/CrossSmall';
 import EmptyImage from '../../Common/Icon/EmptyImage.svg';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import ChevronRight from '../../Common/Icon/ChevronRight';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
-import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
-import { contentValidation } from './ContentHelper';
+import { bundleValidation } from './ContentHelper';
 import { makePrivacyLevelItems } from '../../../utils/filter';
-import { formatDiskSize } from '../../../utils/numberFormatter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
-import * as commonTypes from '../typeNew';
 import '../../../zinnoSPACE.css';
 import './ContentCommon.css';
 
@@ -124,7 +119,7 @@ const BundleDetail = props => {
 
     const handleSave = async () => {
         //필수요소 점검
-        const { isVaild, validMessage } = contentValidation({
+        const { isVaild, validMessage } = bundleValidation({
             ...tmpContent,
             groups: selectedGroups,
         });
@@ -145,10 +140,10 @@ const BundleDetail = props => {
 
             if (isCreateNew) {
                 //신규 생성
-                request = await createContent({ ...tmpContent, groups: selectedGroups });
+                request = await createBundleContent({ ...tmpContent, groups: selectedGroups });
             } else {
                 //저장
-                request = await updateContent({ ...tmpContent, groups: selectedGroups });
+                request = await updateBundleContent({ ...tmpContent, groups: selectedGroups });
             }
 
             if (request.success) {
@@ -339,7 +334,7 @@ const BundleDetail = props => {
                                     <CrossSmall size={24} width={1.2} color={'#B2B2B2'} />
                                 </div>
                             </div>
-                            {editSubContent && (
+                            {(editSubContent?.id === resource.id) && (
                                 <div className="Extended">
                                     <div className='AlignBothEnd'>
                                         <label className="Text" htmlFor="description">
@@ -391,7 +386,7 @@ const BundleDetail = props => {
             <div className="SubContentsBlock">
                 <div className="AlignBothEnd">
                     <label className="TextBoldDark">Contents (*)</label>
-                    <label>Total : {Object.keys(tmpContent.sub_resource)?.length ?? 0}</label>
+                    <label className='TextGrey'>Total : {Object.keys(tmpContent.sub_resource)?.length ?? 0}</label>
                 </div>
 
                 <button className="MediumButton White" onClick={() => setIsOpenSelectContent(true)}>
@@ -437,36 +432,17 @@ const BundleDetail = props => {
                 ></input>
             </div>
             <div className="PrivacyLevelBlock">
-                <div>
-                    <div>
-                        <label className="TextBoldDark">Privacy Level</label>
-                        <BaseSelectBox
-                            disabled={!isEditMode}
-                            title="Privacy level"
-                            item={privacyLevels}
-                            onChange={handleChangePrivacyLevel}
-                            value={privacyLevel}
-                            isHideAll={true}
-                        />
-                    </div>
-                    {isEditMode ? (
-                        <div className="PrivacyLevelEditBlock">
-                            <label>{privacyLevel?.description}</label>
-                            {isEditMode && tmpContent.privacy_level?.toUpperCase() === 'GROUP' ? (
-                                <div className="GroupBlock">
-                                    <div className="TreeConatiner">
-                                        <TreeCheckBox
-                                            data={groupsTreeData}
-                                            onChange={handleChangeSelectTreeItem}
-                                            isCheckSiblingMode={true}
-                                            checkedGroup={selectedGroups}
-                                        />
-                                    </div>
-                                </div>
-                            ) : null}
-                        </div>
-                    ) : null}
-                </div>
+                <label className="TextBoldDark">Privacy Level</label>
+                <PrivacyLevelSelector 
+                    isEdit={isEditMode}
+                    availableLevels={privacyLevels}
+                    selectedLevel={privacyLevel}
+                    availbleGroups={groupsTreeData}
+                    selectedGroups={selectedGroups}
+                    onChange={handleChangePrivacyLevel}
+                    onCheckTreeItem={handleChangeSelectTreeItem}
+                    isCheckSiblingMode={false}
+                />
             </div>
             <div className="EtcBlock">
                 <div>
@@ -511,12 +487,12 @@ const BundleDetail = props => {
     const renderFooter = (
         <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
-                <button className="colorOutlinedButton" onClick={handleEditMode}>
+                <button className="LargeButton White" onClick={handleEditMode}>
                     Edit
                 </button>
             ) : null}
             {isEditMode ? (
-                <button className="colorFilledButton" onClick={handleSave}>
+                <button className="LargeButton BlueFilled" onClick={handleSave}>
                     {isCreateNew ? 'Create' : 'Save'}
                 </button>
             ) : null}
@@ -541,15 +517,15 @@ const BundleDetail = props => {
                 isOpen={isOpen}
                 title={
                     isCreateNew
-                        ? 'Create Content'
+                        ? 'Create Bundle'
                         : isEditMode
-                        ? 'Edit Content'
-                        : 'Content Information'
+                        ? 'Edit Bundle'
+                        : 'Bundle Information'
                 }
                 body={renderBody}
                 footer={renderFooter}
                 message={message}
-                handleClose={handleClose}
+                onClose={handleClose}
             />
             <ModalPopup
                 isOpen={isOpenSelectContent}
@@ -557,7 +533,7 @@ const BundleDetail = props => {
                 body={renderContentSelectBody}
                 footer={renderContentSelectFooter}
                 message={message}
-                handleClose={handleClose}
+                onClose={handleClose}
             />
         </>
     );

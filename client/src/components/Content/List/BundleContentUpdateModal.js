@@ -12,7 +12,7 @@ import ChevronRight from '../../Common/Icon/ChevronRight';
 import ContentSearch from '../ContentCommon/ContentSearch';
 import { useSelector } from 'react-redux';
 import { formatDiskSize } from '../../../utils/numberFormatter';
-import ContentIcon from '../../Common/ETC/ContentIcon';
+import ContentIcon from '../../Common/Icon/ContentIcon';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import TreeCheckBox from '../../Common/ETC/TreeCheckBox';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';

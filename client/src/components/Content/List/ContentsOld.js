@@ -18,7 +18,7 @@ import {
 } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
-import * as commonTypes from '../typeNew';
+import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import OptionDropDown from '../../Common/ETC/OptionDropDown';
 import ContentUpdateModal from './ContentUpdateModal';

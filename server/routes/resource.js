@@ -426,10 +426,9 @@ module.exports = (app) => {
         }
     });
 
-    app.delete("/api/resource", AUTHENTICATE, async (req, res) => {
-        const { id } = req.body;
-
+    app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
         try {
+            const { id } = req.body;
             if (!id) {
                 return res.status(200).send({
                     is_success: false,
@@ -463,7 +462,7 @@ module.exports = (app) => {
 
     app.post("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
         const { id, company_id } = req.user;
-        const {
+        let {
             sub_resource,
             title,
             description,
@@ -472,6 +471,15 @@ module.exports = (app) => {
             groups,
         } = req.body;
         try {
+            if (!apiFilter.validateUUIDFilter(privacy_level)) {
+                privacy_level = apiFilter.validateFilter(privacy_level);
+                const privacy_level_id = await query.get_privacy_id(
+                    privacy_level
+                );
+                if (privacy_level_id.rows.length > 0)
+                    privacy_level = privacy_level_id.rows[0].id;
+            }
+            
             const bundle_content = await query.insert_bundle_content(
                 title,
                 description,

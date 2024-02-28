@@ -18,7 +18,7 @@ import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -478,10 +478,7 @@ const TopMenu = props => {
                                 return (
                                     <button
                                         key={element.feature_id}
-                                        className={
-                                            'Menu ' +
-                                            (active ? 'ButtonText1 Active' : 'ButtonText2')
-                                        }
+                                        className={active ? 'Level1Menu Active': 'Level1Menu'}
                                         onClick={() =>
                                             handleMenuClick(element.feature_id, element.url)
                                         }

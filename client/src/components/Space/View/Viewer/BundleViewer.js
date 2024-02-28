@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { notifyOpenContent, notifyOpenContents } from '../../socket';
 import { useDispatch } from 'react-redux';
 

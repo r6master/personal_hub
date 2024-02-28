@@ -81,8 +81,6 @@ const Spaces = () => {
 
     }, [companyCustomSettings]);
 
-    
-
     useEffect(() => {
         //검색 파라메터가 업데이트 검색 수행
         handleSearchSpaceList();
@@ -138,13 +136,15 @@ const Spaces = () => {
             const totalPage = Math.ceil(data.total_count / parseInt(data.limit));
 
             setSearchResult({
+                ...searchResult,
                 spaces: data.spaces,
                 totalCount: data.total_count,
-                totalPage,
-                page: parseInt(data.page),
+                totalPage: totalPage,
+                page: data.page,
             });
         } else {
             setSearchResult({
+                ...searchResult,
                 spaces: [],
                 totalCount: 0,
                 totalPage: 0,

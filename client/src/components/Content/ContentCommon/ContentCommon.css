@@ -1,4 +1,10 @@
 /* content관련 공통 스타일, Taehun Choi, 02062024 */
+.FileBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 .FileSelectBlock {
     display: flex;
     justify-content: flex-start;
@@ -16,6 +22,16 @@
     color: #7f7f7f;
     text-transform: capitalize;
     height: 24px;
+}
+
+.FileRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    background: #F2F2F2;
+    border-radius: 4px;
+    padding: 8px;
 }
 
 .SubContentsBlock {

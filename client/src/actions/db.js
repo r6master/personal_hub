@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
+import { checkTokenExpire, fetchToken } from '../utils/auth';
 
 /*
     DB I/O 리턴
@@ -233,6 +233,23 @@ export const updateContent = async content => {
     return { success: is_success, message };
 };
 
+export const createBundleContent = async content => {
+    const request = await axios.post('/api/bundle_resource', content, await checkTokenExpire());
+
+    const { is_success, result, message } = request.data;
+
+    if (is_success) {
+        return {
+            success: true,
+            contentID: result,
+            message,
+        };
+    } else {
+        return { success: false, message };
+    }
+};
+
+
 export const updateBundleContent = async data => {
     const request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
 
@@ -241,11 +258,10 @@ export const updateBundleContent = async data => {
 };
 
 export const deleteContent = async contentID => {
-    const request = await axios.delete(
-        '/api/resource',
-        { id: contentID },
-        await checkTokenExpire(),
-    );
+    const request = await axios.delete('/api/resource', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: contentID },
+    });
 
     const { is_success, message } = request.data;
     return { success: is_success, message };
@@ -253,10 +269,10 @@ export const deleteContent = async contentID => {
 
 export const deleteBundleContent = async contentID => {
     const request = await axios.delete(
-        '/api/bundle_resource',
-        { id: contentID },
-        await checkTokenExpire(),
-    );
+        '/api/bundle_resource', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: contentID },
+    });
 
     const { is_success, message } = request.data;
     return { success: is_success, message };
@@ -264,7 +280,7 @@ export const deleteBundleContent = async contentID => {
 
 export const getContentGroups = async contentID => {
     const request = await axios.get(
-        `/api/space_groups?space_id=${contentID}`,
+        `/api/content_groups?content_id=${contentID}`,
         await checkTokenExpire(),
     );
 

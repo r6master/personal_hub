@@ -84,6 +84,36 @@ export function contentValidation (content) {
     }
 };
 
+export function bundleValidation (content) {
+    let isVaild = true;
+    let validMessage = '';
+
+    try {
+        if(content.title.length === 0) {
+            isVaild = false;
+            validMessage = '* Title is required';
+        } else if(!content.privacy_level) {
+            isVaild = false;
+            validMessage = '* Privacy level required';
+        } else if(content.privacy_level?.toUpperCase() === 'GROUP' && content.groups.length === 0) {
+            isVaild = false;
+            validMessage = '* Please assign at least one group';
+        } else if(content.sub_resource.length === 0) {
+            isVaild = false;
+            validMessage = '* Please select a sub-content';
+        }
+    } catch (error) {
+        console.log(error.message);
+        isVaild = false;
+        validMessage = error.message;
+    }
+
+    return {
+        isVaild,
+        validMessage
+    }
+};
+
 const getRatio = (width, height, viewWidth, viewHeight) => {
     let ratio = 1;
 
@@ -155,7 +185,7 @@ export const createThumbnailFromPdf = async file => {
 
     try {
         const pdfUrl = URL.createObjectURL(file);
-        const pdf = await pdfjs.getDocument(pdfUrl);
+        const pdf = await pdfjs.getDocument(pdfUrl).promise;
         const page = await pdf.getPage(1);
         const originViewport = page.getViewport({ scale: 1 });
         const ratio = getRatio(
@@ -170,9 +200,9 @@ export const createThumbnailFromPdf = async file => {
         const context = canvas.getContext('2d');
         canvas.height = viewport.height;
         canvas.width = viewport.width;
-        await page.render({ canvasContext: context, viewport });
+        await page.render({ canvasContext: context, viewport }).promise;
         const thumbnail = canvas.toDataURL('image/png');
-        const thumbnailBlob = await thumbnail.blob();
+        const thumbnailBlob = await fetch(thumbnail).then(response => response.blob());
     
         return thumbnailBlob;
     } catch (error) {

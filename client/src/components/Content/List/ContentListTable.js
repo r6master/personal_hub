@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { getLocalTime } from '../../../utils/getLocalTime';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import { updateContent, updateBundleContent, deleteContent, deleteBundleContent } from '../../../actions/db';
-import { formatDiskSize } from '../../../utils/numberFormatter';
+import { deleteContent, deleteBundleContent } from '../../../actions/db';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
-import * as types from '../typeNew';
-import TableLayout from '../../Common/ETC/TableLayoutNew';
-import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
+import * as types from '../type';
+import Table from '../../Common/ETC/Table';
+import ContentInfo from '../../Common/Info/ContentInfo';
+import ModalConfirm from '../../Common/Modal/Confirm';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
-import { extractRequiredTableColumns, applyCustomTableColumns, findCustomSetting, extractStyleFromColumnSettings } from '../../../utils/custom'
+import { extractRequiredTableColumns, applyCustomTableColumns, findCustomSetting } from '../../../utils/custom'
 
 function ContentListTable(props) {
     const {
         contents,
         onRowClick,
+        onDetailClick,
         selectedRow,
         onRefresh,
         pageParam,
@@ -60,11 +59,12 @@ function ContentListTable(props) {
         setColumns(displayColumns);
     }, []);
 
-    const handleDetailClick = data => {
-        onRowClick(data);
+    const handleDeleteClick = data => {
+        setSelectedContent(data);
+        setIsDeleteModalOpen(true);
     };
 
-    const handleDeleteClick = data => {
+    const handleUpdateClick = data => {
         setSelectedContent(data);
         setIsDeleteModalOpen(true);
     };
@@ -73,13 +73,19 @@ function ContentListTable(props) {
         setIsDeleteModalOpen(false);
     }
 
-    const handleRowClick = (data) => {
-        onRowClick(data);
-    };
-
     const handleDelete = async data => {
-        const {success, message} = await deleteContent(data.id);
+        let success, message;
 
+        if(data.type === 'bundle') {
+            const result = await deleteBundleContent(data.id);
+            success = result.success;
+            message = result.message;
+        } else {
+            const result = await deleteContent(data.id);
+            success = result.success;
+            message = result.message;
+        }
+        
         if (success) {
             onRefresh();
         } else {
@@ -88,83 +94,28 @@ function ContentListTable(props) {
         setIsDeleteModalOpen(false);
     };
 
-    const renderTableColumn = (column, data) => {
-        switch (column.name) {
-            case 'owner':
-                return (
-                    <UserAvatar
-                        user={{
-                            first_name: data.first_name,
-                            last_name: data.last_name,
-                            profile_url: data.profile_url,
-                        }}
-                        size={40}
-                    />
-                );
-            case 'time_created':
-                return (
-                    <span>
-                        {getLocalTime(data.time_created).daysAgo}
-                    </span>
-                );
-            case 'size':
-                let size = formatDiskSize(data['size'], 1);
-                return (
-                    <div className="ContentSize isOverFlow">
-                        <p className="TextEllipsis Body1">{data['size'] ? size : '-'}</p>
-                    </div>
-                );
-            case 'more_option':
-                return (
-                    <MoreOptionDropDown
-                        onMoreOptionClick={() => onRowClick(data)}
-                        childNodes={renderMoreOption(data)}
-                    />
-                );
-            default:
-                return (
-                <span title={data[column.name]}>
-                    {data[column.name]}
-                </span>
-                );
-        }
-    }
-
-    const renderRow = (columns, data) => {
-        const row = columns.map(column => {
+    const renderRow = () => {
+        const rows = contents.map(content => {
             return (
-                <div
-                    key={column.name + data.id}
-                    className="CommonTableCell"
-                    style={extractStyleFromColumnSettings(column)}
-                >
-                    {renderTableColumn(column, data)}
+                <div className="Row" key={content.id} onClick={()=>onRowClick(content)}>
+                    <ContentInfo 
+                        content={content}
+                        optionalColumns={columns}
+                    />
+                    <MoreOptionDropDown
+                        childNodes={rowOptions(content)}
+                    />
                 </div>
             );
         });
-        return row;
+        return rows;
     };
 
-    const renderHeader = columns => {
-        return (
-            columns.map(column => {
-                return (
-                <div
-                    key={column.label}
-                    style={extractStyleFromColumnSettings(column)}
-                >
-                    <label className="Body_14pt">{column.label}</label>
-                </div>
-                );
-            })
-        );
-    }
-
-    const renderMoreOption = data => {
+    const rowOptions = data => {
         let result = [];
         result.push({
-            title: <span className="Body1">Detail</span>,
-            onClick: () => handleDetailClick(data),
+            title: <span className="OptionTitle">Detail</span>,
+            onClick: () => onRowClick(data),
         });
         if (
             currentUser.data.is_system_admin ||
@@ -172,7 +123,11 @@ function ContentListTable(props) {
             data.creator_id === currentUser.data.id
         ) {
             result.push({
-                title: <span className="Body1 DeleteBtn">Delete</span>,
+                title: <span className="OptionTitle">Update</span>,
+                onClick: () => onDetailClick(data),
+            });
+            result.push({
+                title: <span className="OptionTitleRed">Delete</span>,
                 onClick: () => handleDeleteClick(data),
             });
         }
@@ -181,21 +136,18 @@ function ContentListTable(props) {
 
     return (
         <>
-            <TableLayout
+            <Table
                 columns={columns}
-                selectedRow={selectedRow}
+                renderRow={renderRow}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}
-                dataSet={contents}
-                onRowClick={handleRowClick}
-                renderHeader={renderHeader}
-                renderRow={renderRow}
-                emptyMessage={'There is no content yet. Please add content.'}
             />
-            <ConfirmMessage isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
-                title="Delete" message="Would you like to delete the content?"
+            <ModalConfirm isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
+                title='Delete'
+                message='Would you like to delete the content?'
+                type='delete'
                 onCancel={handleDeleteModalClose} onConfirm={() => handleDelete(selecteContent)}
-                confirmButtonText="Delete"
+                confirmButtonText='Delete'
             />
         </>
     );

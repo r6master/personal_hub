@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../Style/Contents.css';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import ContentIcon from '../../Common/ETC/ContentIcon';
+import ContentIcon from '../../Common/Icon/ContentIcon';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
