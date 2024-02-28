@@ -3,12 +3,26 @@ import styles from '../Style/SpaceResponsive.module.css';
 import { resetSpaceSelectedNote } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import ContentListItem from '../View/Contents/ContentListItem';
-function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpenLocal,onOpenCamera }) {
+function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpenLocal,onOpenCamera, onOpenScreenShare }) {
     const dispatch = useDispatch();
 
     const currentUser = useSelector(state => state.current_user);
     const spaceContents = useSelector(state => state.space.contents);
     const spaceController = useSelector(state => state.space.controller);
+
+    const [isMobileDevice, setIsMobileDevice] = React.useState(false)
+
+    React.useEffect(() => {
+        if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)){
+          // true for mobile device
+          setIsMobileDevice(true)
+          console.log(true)
+        }else{
+          // false for not mobile device
+          setIsMobileDevice(false)
+          console.log(false)
+        }
+            }, []);
 
     const handleCloudOpen = () => {
         onOpenCloud()
@@ -41,6 +55,7 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                                         key={element.info.id}
                                         content={element}
                                         isControl={spaceController === currentUser.data.id}
+                                        onContentListOpen={onContentListOpen}
                                     />
                                 );
                             })}
@@ -52,6 +67,7 @@ function ContentListMobile({ isContentList, onContentListOpen, onOpenCloud,onOpe
                     <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={handleCloudOpen}>Cloud</div>
                     <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={onOpenLocal}>Local</div>
                     <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={onOpenCamera}>Camera</div>
+                    {!isMobileDevice && <div className={`ButtonText1 ${styles.SpaceMenuItemMobile} ${spaceController !== currentUser.data.id ? styles.MenuItemMobileDisabled : ''}`} onClick={onOpenScreenShare}>Screen Share</div>}
                     </div>
                 </div>
             )}

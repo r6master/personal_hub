@@ -10,9 +10,18 @@ import '../Style/Spaces.css';
 import '../../../zinnoSPACE.css';
 import { createDummySpace } from '../SpaceCommon/SpaceHelper';
 import { decrypt } from '../../../utils/cipher';
-import { calculateAvailableTableRowCount } from '../../../utils/domElement'
-import { createPrivacyLevelItem, createDateItem, createGroupItem, convertDateDurationToUTC } from '../../../utils/filter'
-import { findCustomSetting, findAlternativeName, findUserCustomSetting } from '../../../utils/custom'
+import { calculateAvailableTableRowCount } from '../../../utils/domElement';
+import {
+    createPrivacyLevelItem,
+    createDateItem,
+    createGroupItem,
+    convertDateDurationToUTC,
+} from '../../../utils/filter';
+import {
+    findCustomSetting,
+    findAlternativeName,
+    findUserCustomSetting,
+} from '../../../utils/custom';
 import { getSpaces } from '../../../actions/db';
 import DigitalExpert from './DigitalExpert';
 import Chat from '../../Chat/Chat';
@@ -42,14 +51,14 @@ const Spaces = () => {
         sort_key: 'time_created',
         sort_order: 'DESC',
         is_invited: null,
-        limit: null,       //limit는 조회와 출력을 위해 모두 필요함
+        limit: null, //limit는 조회와 출력을 위해 모두 필요함
     });
     const [searchResult, setSearchResult] = useState({
         spaces: [],
         totalCount: 0,
         totalPage: 0,
         page: 0,
-        limit: null,       //limit는 조회와 출력을 위해 모두 필요함
+        limit: null, //limit는 조회와 출력을 위해 모두 필요함
     });
 
     useEffect(() => {
@@ -67,18 +76,17 @@ const Spaces = () => {
     }, []);
 
     useEffect(() => {
-        if(!companyCustomSettings) return;
+        if (!companyCustomSettings) return;
         //회사 레벨에서 custom settings 존재하는 경우 적용
         const dateFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'date');
-        if(dateFilter.length > 0) {
+        if (dateFilter.length > 0) {
             setDate(createDateItem());
         }
 
         const groupFilter = findCustomSetting(companyCustomSettings, 'space', 'filter', 'group');
-        if(groupFilter.length > 0) {
+        if (groupFilter.length > 0) {
             setGroup(createGroupItem(currentUser.assigned_groups));
         }
-
     }, [companyCustomSettings]);
 
     useEffect(() => {
@@ -110,8 +118,13 @@ const Spaces = () => {
             digitalExpertAppAddress.current = app_address;
 
             //커스텀 메뉴 있으면 적용
-            const customTitle = findUserCustomSetting(currentUser.menu, 'main_menus', 'url', '/space/lobby');
-            if(customTitle) {
+            const customTitle = findUserCustomSetting(
+                currentUser.menu,
+                'main_menus',
+                'url',
+                '/space/lobby',
+            );
+            if (customTitle) {
                 setPageTitle(customTitle.feature_name);
             }
         } catch (error) {
@@ -126,7 +139,7 @@ const Spaces = () => {
 
     const handleSearchSpaceList = async () => {
         //아직 초기화가 안되있으면 검색 생략
-        if(!searchParam.limit) return;
+        if (!searchParam.limit) return;
 
         // 스페이스 리스트 검색조건에 맞게 가져오기
         const request = await getSpaces(searchParam);
@@ -213,11 +226,11 @@ const Spaces = () => {
     };
 
     const handleChangeDateFilter = element => {
-        let duartion = {}
-        if(element.type) {
+        let duartion = {};
+        if (element.type) {
             duartion = convertDateDurationToUTC(element.type);
         }
-        
+
         setSearchParam({
             ...searchParam,
             start_date_time: duartion.start ?? null,
@@ -237,7 +250,7 @@ const Spaces = () => {
     };
 
     return (
-        <div className="ListMainLayout">
+        <div className="ListMainLayout" style={{ padding: display === 'mobile' ? '4px' : '' }}>
             <div className="TitleLayout">
                 <label className="LargeTitle Title">{pageTitle}</label>
                 <Button
@@ -254,18 +267,34 @@ const Spaces = () => {
             </div>
             <div className="ListHeaderFilterBox">
                 <div className="FilterLayout">
-                    {date.length > 0 &&
+                    {date.length > 0 && (
                         <BaseSelectBox
-                            title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'date') ?? 'Date'}
+                            title={
+                                findAlternativeName(
+                                    companyCustomSettings,
+                                    'space',
+                                    'filter',
+                                    'date',
+                                ) ?? 'Date'
+                            }
                             item={date}
                             onChange={handleChangeDateFilter}
-                    />}
-                    {group.length > 0 &&
+                        />
+                    )}
+                    {group.length > 0 && (
                         <BaseSelectBox
-                            title={findAlternativeName(companyCustomSettings, 'space', 'filter', 'group') ?? 'Group'}
+                            title={
+                                findAlternativeName(
+                                    companyCustomSettings,
+                                    'space',
+                                    'filter',
+                                    'group',
+                                ) ?? 'Group'
+                            }
                             item={group}
                             onChange={handleChangeGroupFilter}
-                    />}
+                        />
+                    )}
                     <BaseSelectBox
                         title="Privacy level"
                         item={privacyLevel}

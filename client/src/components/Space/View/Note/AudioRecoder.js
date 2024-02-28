@@ -1,22 +1,17 @@
 import React, { useState } from 'react';
 import '../../Style/Spaces.css';
-import { checkTokenExpire } from '../../../../utils/auth';
-import axios from 'axios';
+import styles from '../../Style/Space.module.css';
 import Microphone from '../../../Common/Icon/Microphone';
 import StopCircle from '../../../Common/Icon/StopCircle';
-import Trash2 from '../../../Common/Icon/Trash2';
-import BaseFrame from '../../../Common/Button/BaseFrame';
 
-const MAX_RECORD_TIME = 10;
+// const MAX_RECORD_TIME = 10;
 
-const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disableSaveButton, transcriptLang }) => {
+const AudioRecorder = ({ setAudioUrl, handleAudioBlob }) => {
     const [stream, setStream] = useState();
     const [media, setMedia] = useState();
     const [onRec, setOnRec] = useState(false);
     const [source, setSource] = useState();
     const [analyser, setAnalyser] = useState();
-    // const [audioBlob, setAudioBlob] = useState(null);
-    const [audioUrl, setAudioUrl] = useState(null);
 
     const onRecAudio = () => {
         console.log(`start recording: ${onRec}`);
@@ -43,7 +38,6 @@ const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disabl
 
             setOnRec(true);
         });
-        disableSaveButton(false)
     };
 
     // 사용자가 음성 녹음을 중지했을 때
@@ -73,75 +67,27 @@ const AudioRecoder = ({ handleAudioBlob, audioBlob, handleTranscriptText, disabl
         // 메서드가 호출 된 노드 연결 해제
         analyser.disconnect();
         source.disconnect();
-        disableSaveButton(true)
-    };
-
-    const handleDelete = () => {
-        //음성 녹음 파일 제거
-        handleAudioBlob(null);
-        setAudioUrl(null);
-    };
-
-    const handleTranscript = async () => {
-        disableSaveButton(false)
-
-        // 폼데이터 구성
-        let formData = new FormData();
-
-        formData.append('audio_file', audioBlob);
-        formData.append('language', transcriptLang);
-        
-        const request = await axios.post('/api/transcript', formData, await checkTokenExpire());
-        const { is_success, result, message } = request.data;
-
-        if (is_success) {
-            handleTranscriptText(result.text);
-            //메모 텍스트 상태 저장로직
-
-            disableSaveButton(true)
-        } else {
-            //오류 팝업 출력
-            console.error(message)
-        }
+        // disableSaveButton(true)
     };
 
     return (
-        <div className="RecorderContainer">
-            {!audioUrl ? (
-                <>
-                    <button onClick={!onRec ? onRecAudio : offRecAudio}>
+        // <div className={styles.RecorderContainer}>
+        <div className={styles.NoteMenuItem}>
+            {
+                <div className={styles.RecorderContainer} onClick={!onRec ? onRecAudio : offRecAudio}>
+                 
                         {/* <span className="AudioIcon"> */}
                         {onRec ? (
-                            <StopCircle color="#000000" size={24} />
+                            <StopCircle color="#000000" size={20} />
                         ) : (
-                            <Microphone color="#000000" size={24} />
+                            <Microphone color="#000000" size={20} />
                         )}
-                    </button>
-                    <label>{onRec ? 'Recording' : 'Voice Record'}</label>
-                </>
-            ) : (
-                <>
-                    <audio src={audioUrl ? audioUrl : ''} controls></audio>
-                    <button onClick={handleDelete} disabled={audioUrl ? false : true}>
-                        <Trash2 size={24} />
-                    </button>
-                    {/* <button onClick={handleTranscript} disabled={audioUrl ? false : true}>
-                            Transcript
-                        </button> */}
-                    <BaseFrame
-                        title="Transcript"
-                        isOutlined={true}
-                        isLoading={false}
-                        onClick={handleTranscript}
-                        baseColor="#3E7BFA"
-                        width="100px"
-                        height="34px"
-                        fontSize="0.8rem"
-                        isDisabled={audioUrl ? false : true}
-                    />
-                </>
-            )}
+                  
+                    <span>{onRec ? 'Recording' : 'Voice Recorder'}</span>
+                </div>
+            }
         </div>
+
     );
 };
-export default AudioRecoder;
+export default AudioRecorder;

@@ -12,7 +12,7 @@ const ModalPopup = props => {
         handleMessage,
         onClose,
     } = props;
-
+    
     return (
         <Modal open={isOpen} onClose={onClose}>
             <div className="ModalPopup General">

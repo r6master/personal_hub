@@ -16,6 +16,9 @@ async function translateText(
     sourceLanguageCode,
     targetLanguageCode
 ) {
+    let source_language = sourceLanguageCode
+
+
     // 번역 요청 설정
     const request = {
         parent: `projects/${cloudKey.project_id}/locations/global`,
@@ -26,10 +29,26 @@ async function translateText(
     };
 
     try {
+           // source language code가 없을때 language detect
+           if(!source_language){
+            const requestLanguageDetection = {
+                parent: `projects/${cloudKey.project_id}/locations/global`,
+                content: [originalText],
+              };
+    
+              const [response] = await translationClient.detectLanguage(requestLanguageDetection);
+
+            //   if(response.languages[0].confidence > 0.7){
+                source_language = response.languages[0].languageCode
+            //   }
+        }
+
+
+
         const response = await translationClient.translateText(request);
         const translatedText = response[0].translations[0].translatedText;
         console.log(`translate result: ${translatedText}`);
-        return translatedText;
+        return {translatedText, language_from:source_language};
     } catch (error) {
         console.error(`translate error: ${error}`);
         return null;

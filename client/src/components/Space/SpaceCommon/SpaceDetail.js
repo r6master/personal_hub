@@ -11,11 +11,22 @@ import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import '../../Common/Common.css';
 import './SpaceCommon.css';
+import { useSelector } from 'react-redux';
 
 const SpaceDetail = props => {
-    const { space, userPrivacyLevels, userAssignedGroups, isOpen, isOwner, isDisableJoin, handleClose, setIsRefresh} = props;
-    
+    const {
+        space,
+        userPrivacyLevels,
+        userAssignedGroups,
+        isOpen,
+        isOwner,
+        isDisableJoin,
+        handleClose,
+        setIsRefresh,
+    } = props;
+
     const history = useHistory();
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [isCreateNew, setIsCreateNew] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
@@ -30,7 +41,7 @@ const SpaceDetail = props => {
     const [tmpSpace, setTmpSpace] = React.useState(space);
 
     React.useEffect(() => {
-        if(!userPrivacyLevels) return;
+        if (!userPrivacyLevels) return;
 
         //privacy level 콤보 데이터 생성
         const { levels, defaultLevel } = makePrivacyLevelItems(userPrivacyLevels);
@@ -45,10 +56,13 @@ const SpaceDetail = props => {
 
             currentLevel = defaultLevel;
 
-            //디폴트 privacy level 설정
+            //디폴트 privacy level, title 설정
             setTmpSpace({
                 ...tmpSpace,
-                privacy_level: currentLevel.name
+                privacy_level: currentLevel.name,
+                title: `${currentUser.first_name} ${
+                    currentUser.last_name
+                }'s space ${new Date().toLocaleString()}`,
             });
         } else {
             //뷰잉 모드 진입
@@ -62,9 +76,9 @@ const SpaceDetail = props => {
 
     React.useEffect(() => {
         //수정모드에서 GROUP privacy level일 경우 표시
-        if(!isEditMode || tmpSpace.privacy_level?.toUpperCase() !== 'GROUP') return;
+        if (!isEditMode || tmpSpace.privacy_level?.toUpperCase() !== 'GROUP') return;
 
-        if(userAssignedGroups.length > 0 && groupsTreeData.length === 0) {
+        if (userAssignedGroups.length > 0 && groupsTreeData.length === 0) {
             const result = createTreeNodes(userAssignedGroups, null);
             setGroupsTreeData(result);
         }
@@ -72,17 +86,17 @@ const SpaceDetail = props => {
         async function fetchGroupData() {
             //선택된 그룹 목록 가져오기
             const result = await getSpaceGroups(tmpSpace.id);
-            if(result.success) {
+            if (result.success) {
                 setSelectedGroups(result.groupIDs);
                 setOriginalGroups(result.groupIDs);
-            }    
+            }
         }
         fetchGroupData();
-    }, [isEditMode, tmpSpace.privacy_level]); 
+    }, [isEditMode, tmpSpace.privacy_level]);
 
     const handleEditMode = () => {
         //캔슬모드이면 데이터 되돌리기
-        if(isEditMode) {
+        if (isEditMode) {
             setTmpSpace(space);
 
             setMessage(null);
@@ -101,13 +115,16 @@ const SpaceDetail = props => {
         setSelectedGroups(result);
     };
 
-    const handleSave = async() => {
+    const handleSave = async () => {
         //필수요소 점검
-        const {isVaild, validMessage} = spaceValidation({...tmpSpace, groups: selectedGroups});
+        const { isVaild, validMessage } = spaceValidation({ ...tmpSpace, groups: selectedGroups });
 
-        if(isVaild) {
+        if (isVaild) {
             //변경값이 있는지 점검
-            if(JSON.stringify({...space, groups: originalGroups}) === JSON.stringify({...tmpSpace, groups: selectedGroups})) {
+            if (
+                JSON.stringify({ ...space, groups: originalGroups }) ===
+                JSON.stringify({ ...tmpSpace, groups: selectedGroups })
+            ) {
                 setMessage('No changes to save.');
                 return;
             }
@@ -117,22 +134,22 @@ const SpaceDetail = props => {
             setMessage(null);
             let request;
 
-            if(isCreateNew) {
+            if (isCreateNew) {
                 //신규 생성
-                request = await createSpace({...tmpSpace, groups: selectedGroups});
+                request = await createSpace({ ...tmpSpace, groups: selectedGroups });
             } else {
                 //저장
-                request = await updateSpace({...tmpSpace, groups: selectedGroups});
+                request = await updateSpace({ ...tmpSpace, groups: selectedGroups });
             }
 
-            if(request.success) {
+            if (request.success) {
                 //새로고침 활성화
                 setIsRefresh(true);
 
                 //팝업 종료
                 handleClose();
 
-                if(isCreateNew) {
+                if (isCreateNew) {
                     //새로 생성된 스페이스로 이동
                     handleJoin(request.spaceID);
                 }
@@ -144,8 +161,8 @@ const SpaceDetail = props => {
         }
     };
 
-    const handleJoin = (spaceID) => {
-        if(!spaceID) return;
+    const handleJoin = spaceID => {
+        if (!spaceID) return;
 
         history.push({
             pathname: `/space/view`,
@@ -155,28 +172,30 @@ const SpaceDetail = props => {
 
     const handleChangeTitle = event => {
         setTmpSpace({
-            ...tmpSpace, 
-            title: event.target.value
+            ...tmpSpace,
+            title: event.target.value,
         });
     };
 
     const handleChangeDesc = event => {
         setTmpSpace({
-            ...tmpSpace, 
-            description: event.target.value
+            ...tmpSpace,
+            description: event.target.value,
         });
     };
 
     const handleChangePrivacyLevel = event => {
-        const selectedLevel = privacyLevels.filter(level=>level.name === event.name.toLowerCase());
-        if(selectedLevel.length > 0) {
+        const selectedLevel = privacyLevels.filter(
+            level => level.name === event.name.toLowerCase(),
+        );
+        if (selectedLevel.length > 0) {
             //디스플레이용 그룹 변경
             setPrivacyLevel(selectedLevel[0]);
 
             //상태값 변경
             setTmpSpace({
-                ...tmpSpace, 
-                privacy_level: selectedLevel[0].name
+                ...tmpSpace,
+                privacy_level: selectedLevel[0].name,
             });
         }
     };
@@ -185,17 +204,18 @@ const SpaceDetail = props => {
         <div className="DetailBody">
             <div className="TextBlock">
                 <input
+                    className="SpaceDetailInput"
                     disabled={!isEditMode}
                     onChange={handleChangeTitle}
                     value={tmpSpace.title}
-                    placeholder='Title (*)'
+                    placeholder="Title (*)"
                 ></input>
                 <input
                     className='Description'
                     disabled={!isEditMode}
                     onChange={handleChangeDesc}
                     value={tmpSpace.description}
-                    placeholder='Description'
+                    placeholder="Description"
                 ></input>
             </div>
             <div className="PrivacyLevelBlock">
@@ -221,7 +241,7 @@ const SpaceDetail = props => {
                     <label>{formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}</label>
                 </div>
             </div>
-            <div className="UserBlock">
+            {!isCreateNew &&<div className="UserBlock">
                 <div>
                     <label className='TextBoldDark'>Owner</label>
                     <UserAvatar user={tmpSpace.creator} size={40} />
@@ -234,7 +254,7 @@ const SpaceDetail = props => {
                         )}
                     </div>
                 </div>
-            </div>
+            </div>}
         </div>
     );
 

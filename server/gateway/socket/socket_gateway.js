@@ -173,7 +173,8 @@ io.on("connection", async (socket) => {
                 
                 data = {
                     ...transaction.data,
-                    id: !transaction.data ?? v4(),
+                    id: v4(),
+                    // id: !transaction.data ?? v4(),
                     sender,
                 };
             }

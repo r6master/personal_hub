@@ -61,7 +61,10 @@ module.exports = (app) => {
             audio_size = apiFilter.validateFilter(audio_size, false);
             groups = apiFilter.validateFilter(groups, false);
 
-            //노트 첨부 이미지 핸들링
+            // space_content_id가 string "null"인 경우 처리
+            if(space_content_id === 'null') space_content_id = null;
+
+            // 노트 첨부 이미지 핸들링
             if(files.file) {
                 const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
@@ -109,6 +112,74 @@ module.exports = (app) => {
                     note_item_id: noteItemID
                 },
                 message: "note created",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        } 
+    });
+
+    app.put("/api/note", AUTHENTICATE, async (req, res) => {
+        try {
+            const company_id = req.user.company_id;
+            const creator_id = req.user.id;
+        
+            const { fields, files } = await form.parseFormData(req, true, MAX_FILE_SIZE);
+            let isFail = false;
+
+            if (!fields) {
+                message = 'Data fields missing';
+                isFail = true;
+            }
+
+            let contentID = null;
+            let audioContentID = null;
+            let { note_item_id, privacy_level, groups, space_content_id, title, capture_title, description, size, audio_size } = fields;
+            title = apiFilter.validateFilter(title, false);
+            description = apiFilter.validateFilter(description, false);
+            privacy_level = apiFilter.validateFilter(privacy_level, false);
+            size = apiFilter.validateFilter(size, false);
+            audio_size = apiFilter.validateFilter(audio_size, false);
+            groups = apiFilter.validateFilter(groups, false);
+
+            // 노트 첨부 이미지 핸들링
+            if(files.file) {
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                contentID = uploadResult.contentID;
+            }
+            
+            //노트 첨부 음성 핸들링
+            if(files.audio_file) {
+                const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                audioContentID = uploadResult.contentID;
+            }
+
+            //노트 아이템 저장
+            await query.update_note_item(
+                note_item_id,
+                space_content_id,
+                contentID,
+                audioContentID,
+                title,
+                description
+            );
+
+            //최종 에러 검사
+            if (isFail) {
+                throw new Error(message);
+            }
+
+            logger.info(`note updated successful`);
+            return res.status(201).send({
+                is_success: true,
+                data: {
+                    note_item_id
+                },
+                message: "note updated",
             });
         } catch (error) {
             logger.error(error.message);

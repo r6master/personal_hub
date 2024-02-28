@@ -7,6 +7,7 @@ import ArrowLeft from '../../Common/Button/ArrowLeft';
 import Cross from '../../Common/Button/Cross';
 import UserAvatar from '../../Common/Info/UserAvatar';
 import SearchIcon from '../../Common/Icon/Search';
+import { debounce  } from 'lodash';
 
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
@@ -55,7 +56,7 @@ function UserInviteModal(props) {
     };
 
     const handleKeyUp = async e => {
-        if (e.key == 'Enter' || e.key == ' ') {
+        if (e.key === 'Enter' || e.key === ' ') {
             const request = await axios.get(
                 `/api/assign_user_domain_user?email=${e.target.value}&space_id=${spaceID}`,
                 await checkTokenExpire(),
@@ -86,11 +87,11 @@ function UserInviteModal(props) {
         }
     };
 
-    const handleUserSearch = async event => {
+    const debouncedHandleUserSearch = debounce(async event => {
         let searchParamCopy = searchParam;
         searchParamCopy = { ...searchParamCopy, keyword: event.target.value };
         await fetchUsers(searchParamCopy);
-    };
+    },300);
 
     const handleInvite = async () => {
         if (inviteList.length === 0) return;
@@ -103,7 +104,7 @@ function UserInviteModal(props) {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             setNotificationStatus({ open: true, success: true, text: 'Space Invitation sent successfully' });
             handleModalClose();
@@ -190,10 +191,10 @@ function UserInviteModal(props) {
                         className="UserSearchInput"
                         placeholder={inviteList.length === 0 ? 'Search' : ''}
                         value={searchParam.keyword}
-                        onKeyUp={e => handleKeyUp(e)}
+                        onKeyUp={handleKeyUp}
                         onChange={e => {
                             handleChange(e);
-                            handleUserSearch(e);
+                            debouncedHandleUserSearch(e);
                         }}
                         onFocus={() => {
                             setIsActivateSearch(true);

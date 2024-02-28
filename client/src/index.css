@@ -221,6 +221,13 @@ img, video {
   line-height: 1.277rem;
 }
 
+.ButtonTextSmall {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1rem;
+}
 .ButtonText {
   font-family: 'Inter';
   font-style: normal;

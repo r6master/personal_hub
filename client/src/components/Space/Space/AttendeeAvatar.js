@@ -5,6 +5,13 @@ import styles from '../Style/Space.module.css';
 import { useSelector } from 'react-redux';
 import Mute from '../../Common/Icon/Mute';
 
+const compareProps = (prev, next) => {
+    return (
+        prev.userId === next.userId &&
+        prev.size === next.size 
+    );
+};
+
 function AttendeeAvatar({userId, size}) {
     const spaceController = useSelector(state => state.space.controller);
     const spaceAttendees = useSelector(state => state.space.attendees);
@@ -15,7 +22,7 @@ function AttendeeAvatar({userId, size}) {
 
     React.useEffect(()=> {
         if(userId){
-            setUser({mute: spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId].info})
+            setUser({mute: spaceAttendeesStatus[userId]?.mute, ...spaceAttendees[userId]?.info})
         }
     },[userId])
 
@@ -64,4 +71,4 @@ function AttendeeAvatar({userId, size}) {
     );
 }
 
-export default AttendeeAvatar;
+export default React.memo(AttendeeAvatar,compareProps);

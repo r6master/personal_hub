@@ -57,12 +57,15 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
 
 
       //가로핏, 세로핏에 따른 줌배율 계산
-      const fitRatio =  calculateFitRatio(types.FIT_WIDTH, screenSize, contentSize);
-      zoomRatio = fitRatio / syncRatio.width;
+      const zoomRatio =  adaptiveFitRatio( screenSize, contentSize, syncRatio);
+  
+    //   zoomRatio = fitRatio / syncRatio.width;
 
         console.log(`calculated zoom value from sync ratio: ${zoomRatio}`);
 
         //calculate rendering size
+        // renderSizeWidth = contentSize.width ;
+        // renderSizeHeight = contentSize.height ;
         renderSizeWidth = contentSize.width * zoomRatio;
         renderSizeHeight = contentSize.height * zoomRatio;
 
@@ -75,12 +78,14 @@ export const calculateAudienceCoordSync = (screenSize, contentSize, syncRatio) =
         //calculate pan
         panTop = areaOfInterestCenterTop - screenSize.height * 0.5;
         panLeft = areaOfInterestCenterLeft - screenSize.width * 0.5;
+
+        return { top: panTop, left: panLeft, zoom: zoomRatio };
     } catch (error) {
         console.log(error.message);
     }
 
     console.log(`audience coord sync : top, left(${panTop}, ${panLeft}) `);
-    return { top: panTop, left: panLeft, zoom: zoomRatio };
+    // return { top: panTop, left: panLeft, zoom: zoomRatio };
 };
 
 const calculateAreaOfInterestCenter = (screenSize, pan) => {
@@ -301,6 +306,20 @@ export const calculateFitRatio = (mode, screenSize, contentSize) => {
     }
 
     logger.debug(`fit ratio calculated : ${zoomRatio}`);
+
+    return zoomRatio;
+}
+
+export const adaptiveFitRatio = (screenSize, contentSize, syncRatio) => {
+    //fit mode: width, height, size
+
+    let zoomRatio = 1.0;
+
+    const zoomRatioX = screenSize.width / (contentSize.width * syncRatio.width)
+    const zoomRatioY = screenSize.height / (contentSize.height * syncRatio.height)
+    zoomRatio = Math.min(zoomRatioX, zoomRatioY);
+
+    logger.debug(`zoom ratio calculated : ${zoomRatio}`);
 
     return zoomRatio;
 }

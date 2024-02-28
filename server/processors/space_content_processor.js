@@ -468,7 +468,7 @@ const spaceNoteAdd = async (data) => {
 
 const spaceNoteAddV2 = async (data,user_id) => {
     try {
-        let addedNote = await query.get_note_item_by_id(data.note_item_id,user_id);
+        let addedNote = await query.get_note_item_by_id(data.note_item_id, user_id);
 
         const result = {
             description: addedNote.rows[0].description,
@@ -511,17 +511,43 @@ const spaceNoteAddV2 = async (data,user_id) => {
 
 const spaceNoteEdit = async (data, user_id) => {
     try {
-        const note = await query.update_note_edit(data.description, data.id);
-        await query.delete_note_read(note.rows[0].id, user_id);
+        // 노트 기본정보 가져오기
+        let addedNote = await query.get_note_item_by_id(data.note_item_id, user_id);
+
+        //쓰레드 정보 가져오기
+        const threadResult = await query.get_note_thread(data.note_item_id, user_id);
+
         const result = {
-            ...note.rows[0],
+            description: addedNote.rows[0].description,
+            id: addedNote.rows[0].id,
+            time_created: addedNote.rows[0].time_created,
+            title: addedNote.rows[0].title,
+            url: await storage.convertResourceAddress(addedNote.rows[0].url),
+            thumbnail_url: await storage.convertResourceAddress(addedNote.rows[0].thumbnail_url),
+            audio_url: await storage.convertResourceAddress(addedNote.rows[0].audio_url),
+            type: addedNote.rows[0].type,
+            create_by: {
+                id: addedNote.rows[0].creator_id,
+                first_name: addedNote.rows[0].first_name,
+                last_name: addedNote.rows[0].last_name,
+                email: addedNote.rows[0].email,
+                profile_url: await storage.convertResourceAddress(
+                    addedNote.rows[0].profile_url
+                ),
+            },
+            thread: {
+                data: threadResult.rows,
+                count: threadResult.rowCount,
+                count_unread: threadResult.rows.filter((row) => row.is_read === false).length,
+                time_last_thread: null,
+            },
             is_read: false,
         };
         return result;
     } catch (error) {
         logger.error(error.message);
         return {
-            [commonTypes.NOTE_ADD]: {
+            [commonTypes.NOTE_EDIT]: {
                 is_success: false,
                 result: null,
                 message: error.message,

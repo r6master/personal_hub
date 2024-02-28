@@ -10,9 +10,11 @@ import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../../utils/auth';
 import * as types from '../../../Content/typeOld';
 import { useSelector } from 'react-redux';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 function ContentsSearch(props) {
     const { onClickContent, selectContent, onDoubleClick } = props;
+    const {display} = useDisplay()
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
@@ -165,7 +167,7 @@ function ContentsSearch(props) {
 
     return (
         <>
-            <div className="SpaceContentsSearchContainer">
+            <div className="SpaceContentsSearchContainer" style={{height:display === 'mobile' ? '100%' : ''}}>
                 <div
                     className={
                         isActivateSearch || keyword.length > 0

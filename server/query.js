@@ -903,7 +903,7 @@ const query = {
       CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
       US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size, RS.id as resource_id
       FROM resource AS RS
-      JOIN users AS US
+      LEFT JOIN users AS US
       ON RS.updator_id = US.id
       LEFT OUTER JOIN (
           SELECT resource_id, count(id) AS download_count
@@ -4973,6 +4973,36 @@ const query = {
         );
     },
 
+
+    update_note_item: (
+        note_item_id,
+        space_content_id,
+        resource_id,
+        audio_resource_id,
+        title,
+        description
+    ) => {
+        return pool.query(
+            `
+        UPDATE note_item
+        SET space_content_id = $2, 
+            resource_id = $3, 
+            audio_resource_id = $4, 
+            title = $5, 
+            description = $6,
+            time_updated = now()
+        WHERE id = $1;`,
+            [
+                note_item_id,
+                space_content_id ?? null,
+                resource_id ?? null,
+                audio_resource_id,
+                title,
+                description,
+            ]
+        );
+    },
+
     update_note_edit: (description, note_id) => {
         return pool.query(
             `UPDATE note_item SET ${
@@ -5064,7 +5094,8 @@ const query = {
       SELECT
         NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url, u.email, 
         CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-        CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+        CASE WHEN RS.id IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) ELSE NULL END AS url,
+        CT.name as type,
         CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
         CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
         FROM note_item AS NI
@@ -5092,7 +5123,7 @@ const query = {
             `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url, u.email,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CASE WHEN RS.id IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) ELSE NULL END AS url,
             CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
             CASE WHEN NI.audio_resource_id IS NOT NULL THEN CONCAT(ARS.folder, '/', ARS.id, '/', ARS.file_name) ELSE null END AS audio_url,
             CT.name as type,

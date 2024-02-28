@@ -69,7 +69,7 @@ function SpaceListTable(props) {
         );
 
         setColumns(displayColumns);
-    }, []);
+    }, [display]);
 
     const handleDeleteClick = data => {
         onRowClick(data);

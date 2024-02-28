@@ -84,7 +84,7 @@ const Profile = props => {
     };
 
     const handleImageChange = async e => {
-        if (!e.target.files) return;
+        if (e.target.files.length === 0) return;
 
         //파일 업로드 및 상태값 변경
         dispatch(

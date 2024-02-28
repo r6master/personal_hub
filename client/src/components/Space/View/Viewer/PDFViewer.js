@@ -84,6 +84,7 @@ const PDFViewer = props => {
     const command = useSelector(state => state.space.command);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
+    const capturedContentId = useSelector(state => state.space.captured_content)
 
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -396,8 +397,18 @@ const PDFViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture) && pageInfo.current.totalPage > 0) {
-            html2canvas(pdfViewerRef.current).then(function (canvas) {
+        if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture) && pageInfo.current.totalPage > 0) {
+            html2canvas(pdfViewerRef.current,{
+                onclone: function (clonedDoc) {
+                    if(isQuickCapture)return
+                    const clonedViewer = clonedDoc.getElementById(`${content.info.type}_${content.info.id}`)
+               clonedViewer.style.display = 'flex';
+                    clonedViewer.style.position = 'absolute';
+                    clonedViewer.style.zIndex = '-9999';
+                    clonedViewer.style.height = '100%';
+                    clonedViewer.style.width = '100%';
+            }}
+            ).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
                         companyID: spaceInfo.company_id,
