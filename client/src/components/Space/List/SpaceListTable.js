@@ -17,7 +17,7 @@ function SpaceListTable(props) {
     const {
         spaces,
         onRowClick,
-        selectedRow,
+        selectedSpace,
         onRefresh,
         pageParam,
         handleChangePage,
@@ -28,8 +28,6 @@ function SpaceListTable(props) {
     const currentUser = useSelector(state => state.current_user);
     const [columns, setColumns] = useState([]);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [selectedSpace, setSelectedSpace] = useState('');
-    const [isDisplayOption, setIsDisplayOption] = useState(false);
 
     useEffect(() => {
         //현재 화면에서 가용한 컬럼 구성
@@ -74,7 +72,7 @@ function SpaceListTable(props) {
     }, []);
 
     const handleDeleteClick = data => {
-        setSelectedSpace(data);
+        onRowClick(data);
         setIsDeleteModalOpen(true);
     };
 
@@ -93,20 +91,20 @@ function SpaceListTable(props) {
         setIsDeleteModalOpen(false);
     };
 
-    const renderRow = () => {
+    const MakeRows = () => {
         const rows = spaces.map(space => {
-            return (
-                <div className="Row" key={space.id} onClick={()=>onRowClick(space)}>
-                    <SpaceInfo 
-                        space={space}
-                        optionalColumns={columns}
-                    />
-                    <MoreOptionDropDown
-                        onMoreOptionClick={() => {}}
-                        childNodes={rowOptions(space)}
-                    />
-                </div>
-            );
+            return {
+                dom: (
+                    <>
+                        <SpaceInfo space={space} optionalColumns={columns} />
+                        <MoreOptionDropDown
+                            onMoreOptionClick={() => {}}
+                            childNodes={rowOptions(space)}
+                        />
+                    </>
+                ),
+                data: space,
+            };
         });
         return rows;
     };
@@ -134,7 +132,9 @@ function SpaceListTable(props) {
         <>
             <Table
                 columns={columns}
-                renderRow={renderRow}
+                rows={MakeRows()}
+                onRowClick={onRowClick}
+                selectedRow={selectedSpace}
                 pageParam={pageParam}
                 onChangePage={handleChangePage}
             />

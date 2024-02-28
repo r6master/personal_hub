@@ -12,8 +12,6 @@ import { createPrivacyLevelItem, createDateItem, convertDateDurationToUTC } from
 import { getContents } from '../../../actions/db';
 import * as contentType from '../type';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
-import { checkTokenExpire } from '../../../utils/auth';
-import axios from 'axios';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import ContentDetail from '../ContentCommon/ContentDetail';
@@ -52,9 +50,6 @@ const Contents = () => {
         limit: null,       //limit는 조회와 출력을 위해 모두 필요함
     });
 
-    //FIXME : 추후 리팩터링 필요
-    const [contentUpdateStatus, setContentUpdateStatus] = React.useState({isOpen : false, isBundleOpen : false, contentID: null});
-    const [isUploadDisabled, setIsUploadDisabled] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -64,7 +59,6 @@ const Contents = () => {
         progress: 0,
     });
     const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
-    const [isImgError, setIsImgError] = React.useState(false);
 
     useEffect(() => {
         //현재 화면에서 가용한 row의 갯수 계산
@@ -241,166 +235,6 @@ const Contents = () => {
         });
     };
 
-    const onUpdateContent = async values => {
-        try {
-            let formData = new FormData();
-
-            //파일 파트
-            formData.append('thumbnail_file', values.thumbnail_file);
-
-            //필드 파트
-            formData.append('id', values.id);
-            formData.append('type', values.type);
-            formData.append('title', values.title);
-            formData.append('description', values.description);
-            formData.append('chapters', values.chapters);
-            formData.append('privacy_level', values.privacy_level);
-            formData.append('is_edit_thumbnail', values.is_edit_thumbnail);
-            formData.append('is_edit_chapters', values.is_edit_chapters);
-            formData.append('groups', values.groups);
-
-            const request = await axios.put('/api/resource', formData,
-            await checkTokenExpire());
-
-            const { is_success, result, message } = request.data;
-            if (!is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Resource could not be updated',
-                    success: false,
-                });
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log(message);
-                }
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Updated!',
-                    success: true,
-                });
-                
-                setIsRefresh(true);
-            }
-            setIsUploadDisabled(false);
-            setContentUpdateStatus({...contentUpdateStatus, isOpen: false});
-            setIsOpenUploadOption(false);
-
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
-    }
-
-    const onUploadBundle = async values => {
-        try {
-            const request = await axios.post(
-                '/api/bundle_resource',
-                {
-                    ...values,
-                    sub_resource: values.sub_contents,
-                    privacy_level: values.privacy_level.type,
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success } = request.data;
-            setIsOpenBundleDetail(false);
-            if (is_success) {
-                setNotificationStatus({
-                    success: true,
-                    open: true,
-                    text: 'Uploaded!',
-                });
-                setIsRefresh(true);
-            } else {
-                setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
-            }
-            setIsUploadDisabled(false);
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
-    };
-
-    const onUpdateBundle = async values => {
-        try {
-            const request = await axios.put(
-                '/api/bundle_resource',
-                {
-                    ...values,
-                    sub_resource: values.sub_contents,
-                    privacy_level: values.privacy_level.type,
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success, message } = request.data;
-            if (is_success) {
-                setNotificationStatus({
-                    success: true,
-                    open: true,
-                    text: 'Updated!',
-                });
-                setIsRefresh(true);
-            } else {
-                setNotificationStatus({ open: true, success: false, text: 'Update failed' });
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log(message);
-                }
-            }
-            setIsUploadDisabled(false);
-            setContentUpdateStatus({...contentUpdateStatus, isBundleOpen: false});
-            setIsOpenUploadOption(false);
-        } catch (e) {
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                success: false,
-                failText: `${e.message}`,
-            });
-        }
-    }
-
-    const handleDetailClose = () => {
-        setIsDetailDrawerOpen(false);
-        let x = document.getElementsByClassName('ContentDetail')[0];
-        x.addEventListener(
-            'animationend',
-            e => {
-                if (e.animationName === 'in-out') {
-                    setContent(null);
-                    x.style.display = 'none';
-                }
-            },
-            false,
-        );
-    };
-
-    const getPrivacyLevelUUID = level => {
-        return privacyLevel.find(el => el.name === level).type;
-    };
-
-    // 접근할 수 있는 유저 목록 갱신
-    const fetchContentAccess = async (contentType, contentID) => {
-        // const request = await axios.get(
-        //     `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-        //     await checkTokenExpire(),
-        // );
-        // const { is_success, result } = request.data;
-        // if (is_success) {
-        //     dispatch(setUsers(result.users));
-        // }
-    };
-
     const handleNotificationStatusClose = () => {
         setNotificationStatus({
             open: false,
@@ -471,6 +305,7 @@ const Contents = () => {
                     contents={searchResult.contents}
                     onRowClick={handleRowClick}
                     onDetailClick={handleDetailClick}
+                    selectedContent={content}
                     onRefresh={handleRefresh}
                     pageParam={searchResult}
                     handleChangePage={handleChangePage}

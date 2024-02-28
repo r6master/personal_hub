@@ -267,7 +267,7 @@ const SpaceDetail = props => {
             title={isCreateNew ? 'Create Space' : isEditMode ? 'Update Space' : 'Space Information'}
             body={renderBody}
             footer={renderFooter}
-            message={message}
+            handleMessage={message}
             onClose={handleClose}
         />
     );

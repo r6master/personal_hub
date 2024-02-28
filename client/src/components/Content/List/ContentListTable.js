@@ -7,32 +7,35 @@ import Table from '../../Common/ETC/Table';
 import ContentInfo from '../../Common/Info/ContentInfo';
 import ModalConfirm from '../../Common/Modal/Confirm';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
-import { extractRequiredTableColumns, applyCustomTableColumns, findCustomSetting } from '../../../utils/custom'
+import {
+    extractRequiredTableColumns,
+    applyCustomTableColumns,
+    findCustomSetting,
+} from '../../../utils/custom';
 
 function ContentListTable(props) {
     const {
         contents,
         onRowClick,
         onDetailClick,
-        selectedRow,
+        selectedContent,
         onRefresh,
         pageParam,
         handleChangePage,
         customSettings,
     } = props;
 
-    const {display} = useDisplay()
+    const { display } = useDisplay();
     const currentUser = useSelector(state => state.current_user);
     const [columns, setColumns] = useState([]);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [selecteContent, setSelectedContent] = useState('');
-
+    
     useEffect(() => {
         //현재 화면에서 가용한 컬럼 구성
         const totalColumns = types.COLUMNS_CONTENT;
 
         let defaultColumnNames;
-        if(display === 'mobile') {
+        if (display === 'mobile') {
             defaultColumnNames = types.COLUMNS_CONTENT_DEFAULT_MOBILE;
         } else {
             defaultColumnNames = types.COLUMNS_CONTENT_DEFAULT;
@@ -40,43 +43,48 @@ function ContentListTable(props) {
 
         //필요한 컬럼 목록 구성
         let usingColumnNames;
-        if(customSettings) {
+        if (customSettings) {
             // 커스텀 컬럼 구성
             const tableCustomSettings = findCustomSetting(customSettings, 'content', 'table');
 
             usingColumnNames = applyCustomTableColumns(
-                totalColumns.map(column=>column.name), 
-                defaultColumnNames, 
-                tableCustomSettings.filter(column=>column.is_use === true).map(column=>column.field_name),
-                tableCustomSettings.filter(column=>column.is_use === false).map(column=>column.field_name));
+                totalColumns.map(column => column.name),
+                defaultColumnNames,
+                tableCustomSettings
+                    .filter(column => column.is_use === true)
+                    .map(column => column.field_name),
+                tableCustomSettings
+                    .filter(column => column.is_use === false)
+                    .map(column => column.field_name),
+            );
         } else {
-            usingColumnNames = extractRequiredTableColumns(totalColumns.map(column=>column.name), defaultColumnNames);
+            usingColumnNames = extractRequiredTableColumns(
+                totalColumns.map(column => column.name),
+                defaultColumnNames,
+            );
         }
-        
+
         //컬럼 목록을 바탕으로 컬럼 구성
-        const displayColumns = totalColumns.filter(column => usingColumnNames.indexOf(column.name) !== -1);
+        const displayColumns = totalColumns.filter(
+            column => usingColumnNames.indexOf(column.name) !== -1,
+        );
 
         setColumns(displayColumns);
     }, []);
 
     const handleDeleteClick = data => {
-        setSelectedContent(data);
-        setIsDeleteModalOpen(true);
-    };
-
-    const handleUpdateClick = data => {
-        setSelectedContent(data);
+        onRowClick(data);
         setIsDeleteModalOpen(true);
     };
 
     const handleDeleteModalClose = () => {
         setIsDeleteModalOpen(false);
-    }
+    };
 
     const handleDelete = async data => {
         let success, message;
 
-        if(data.type === 'bundle') {
+        if (data.type === 'bundle') {
             const result = await deleteBundleContent(data.id);
             success = result.success;
             message = result.message;
@@ -85,7 +93,7 @@ function ContentListTable(props) {
             success = result.success;
             message = result.message;
         }
-        
+
         if (success) {
             onRefresh();
         } else {
@@ -94,23 +102,21 @@ function ContentListTable(props) {
         setIsDeleteModalOpen(false);
     };
 
-    const renderRow = () => {
+    const MakeRows = () => {
         const rows = contents.map(content => {
-            return (
-                <div className="Row" key={content.id} onClick={()=>onRowClick(content)}>
-                    <ContentInfo 
-                        content={content}
-                        optionalColumns={columns}
-                    />
-                    <MoreOptionDropDown
-                        childNodes={rowOptions(content)}
-                    />
-                </div>
-            );
+            return {
+                dom: (
+                    <>
+                        <ContentInfo content={content} optionalColumns={columns} />
+                        <MoreOptionDropDown childNodes={rowOptions(content)} />
+                    </>
+                ),
+                data: content
+            }
         });
         return rows;
     };
-
+    
     const rowOptions = data => {
         let result = [];
         result.push({
@@ -138,16 +144,21 @@ function ContentListTable(props) {
         <>
             <Table
                 columns={columns}
-                renderRow={renderRow}
+                rows={MakeRows()}
+                onRowClick={onRowClick}
+                selectedRow={selectedContent}
                 pageParam={pageParam}
                 handleChangePage={handleChangePage}
             />
-            <ModalConfirm isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
-                title='Delete'
-                message='Would you like to delete the content?'
-                type='delete'
-                onCancel={handleDeleteModalClose} onConfirm={() => handleDelete(selecteContent)}
-                confirmButtonText='Delete'
+            <ModalConfirm
+                isOpen={isDeleteModalOpen}
+                onClose={handleDeleteModalClose}
+                title="Delete"
+                message="Would you like to delete the content?"
+                type="delete"
+                onCancel={handleDeleteModalClose}
+                onConfirm={() => handleDelete(selectedContent)}
+                confirmButtonText="Delete"
             />
         </>
     );

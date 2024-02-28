@@ -285,6 +285,7 @@ const Spaces = () => {
             <SpaceListTable
                 spaces={searchResult.spaces}
                 onRowClick={handleRowClick}
+                selectedSpace={space}
                 onRefresh={handleRefresh}
                 pageParam={searchResult}
                 handleChangePage={handleChangePage}

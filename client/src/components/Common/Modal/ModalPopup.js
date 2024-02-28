@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Modal } from '@mui/material';
-import CrossButton from '../Button/Cross';
 import Cross from '../Icon/Cross';
 import '../Common.css';
 

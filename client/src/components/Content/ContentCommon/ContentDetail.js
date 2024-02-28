@@ -237,10 +237,6 @@ const ContentDetail = props => {
         }
     };
 
-    const handleFileClick = () => {
-        document.getElementById('input-file').click();
-    };
-
     const handleChangeFile = async event => {
         const sourceFile = event.target.files[0];
         const title = sourceFile.name.normalize('NFC');
@@ -329,13 +325,13 @@ const ContentDetail = props => {
     const renderChapterButton = () => {
         return (
             <div className="AddInformationFileLayout BoxStyle">
-                <label htmlFor="input-file">
+                <label htmlFor="contained-button-file">
                     <UploadFileIcon size="24" />
                     {chapter ? 'Remove Chapter Information' : 'Add Chapter Information'}
                 </label>
                 <input
                     type="file"
-                    id="input-file"
+                    id="contained-button-file"
                     style={{ display: 'none' }}
                     accept={'.txt, .json'}
                     onChange={e => {
@@ -361,28 +357,27 @@ const ContentDetail = props => {
                         }
                         onChange={handleChangeContentType}
                         isHideAll={true}
-                        disabled={isEditMode}
+                        disabled={!(isEditMode && isCreateNew)}
                     />
                     {tmpContent.type && (
-                        <>
+                        <label htmlFor="contained-button-file" style={{cursor: 'pointer'}}>
                             <input
-                                id="input-file"
+                                id="contained-button-file"
                                 accept={getAcceptedFileTypes()}
                                 style={{ display: 'none' }}
                                 type="file"
                                 onChange={handleChangeFile}
-                                disabled={isEditMode}
+                                disabled={!(isEditMode && isCreateNew)}
                             />
                             <Button
                                 className="SelectFileButton"
                                 variant="outlined"
                                 component="span"
-                                onClick={handleFileClick}
                             >
-                                <Plus size={16} color={isEditMode ? '#AAB2BD' : null} />
-                                <span className={isEditMode ? 'Grey': null}>Select File</span>
+                                <Plus size={16} color={!(isEditMode && isCreateNew) ? '#AAB2BD' : null} />
+                                <span className={!(isEditMode && isCreateNew) ? 'Grey': null}>Select File</span>
                             </Button>
-                        </>
+                        </label>
                     )}
                 </div>
                 {tmpContent.file && (
@@ -486,7 +481,7 @@ const ContentDetail = props => {
             }
             body={renderBody}
             footer={renderFooter}
-            message={message}
+            handleMessage={message}
             onClose={handleClose}
         />
     );

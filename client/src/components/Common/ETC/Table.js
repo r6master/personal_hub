@@ -5,9 +5,8 @@ import { extractStyleFromColumnSettings } from '../../../utils/custom'
 import '../Common.css';
 
 const Table = props => {
-    const { columns, renderRow, pageParam, onChangePage } = props;
-    const [selectedRow, setSelectedRow] = React.useState(null);
-
+    const { columns, rows, selectedRow, onRowClick, pageParam, onChangePage } = props;
+    
     const renderHeader = () => {
         return columns.map(column => {
             return (
@@ -28,6 +27,24 @@ const Table = props => {
                 <label className='TextDark'>There is no matched data</label>
             </div>   
         )
+    }
+
+    const renderRow = () => {
+        const tableRow = rows.map(row => {
+            return (
+                <div className={row.data.id === selectedRow?.id ? 'Row Selected' : 'Row'}
+                    key={row.data.id} 
+                    onClick={()=>handleRowClick(row.data)}
+                >
+                    {row.dom}
+                </div>
+            );
+        });
+        return tableRow;
+    };
+
+    const handleRowClick = (data) => {
+        onRowClick(data);
     }
 
     return (

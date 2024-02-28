@@ -23,14 +23,16 @@ function ContentDetailDrawer(props) {
                 <div className="TitleLayout">
                     <ContentIcon type={content.type} size={24} />
                     <div className='Title TextBold' title={content.title}>{content.title}</div>
-                    <Cross onClick={onClose} size={24} color="#4C4C4C" />
+                    <button onClick={onClose}>
+                        <Cross/>
+                    </button>
                 </div>
                 <div className="BodyLayout">
                     <div className="BasicInfo">
                         <Thumbnail url={content.thumbnail_url}/>
                         <div>
                             <label className='TextBoldDark'>Description</label>
-                            <textarea className='DetailTextArea Text'>{content.description ?? ''}</textarea>
+                            <textarea className='DetailTextArea Text' defaultValue={content.description ?? ''}></textarea>
                         </div>
                         <div>
                             <label className='TextBoldDark'>Privacy_level</label>

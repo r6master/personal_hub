@@ -532,7 +532,7 @@ const BundleDetail = props => {
                 title={'Select Content'}
                 body={renderContentSelectBody}
                 footer={renderContentSelectFooter}
-                message={message}
+                handleMessage={message}
                 onClose={handleClose}
             />
         </>

@@ -57,8 +57,8 @@ export function createDummyBundle (availablePrivacyLevels, creator, type) {
 export function contentValidation (content) {
     let isVaild = true;
     let validMessage = '';
-
     try {
+        
         if(content.title.length === 0) {
             isVaild = false;
             validMessage = '* Title is required';
@@ -68,7 +68,10 @@ export function contentValidation (content) {
         } else if(content.privacy_level?.toUpperCase() === 'GROUP' && content.groups.length === 0) {
             isVaild = false;
             validMessage = '* Please assign at least one group';
-        } else if(!content.file || !content.file_name) {
+        } else 
+        
+        //업데이트 모드인경우 파일검사는 생략
+        if(!content.id && (!content.file || !content.file_name)) {
             isVaild = false;
             validMessage = '* Please select a file';
         }

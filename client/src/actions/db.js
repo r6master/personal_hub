@@ -13,6 +13,32 @@ import { checkTokenExpire, fetchToken } from '../utils/auth';
 
 */
 
+const buildContentFormData = content => {
+    // 폼데이터 구성
+    let formData = new FormData();
+
+    //파일 파트
+    if(content.file) {
+        formData.append('file', content.file);
+    }
+    if(content.thumbnail) {
+        formData.append('thumbnail_file', content.thumbnail);
+    }
+    
+    //필드 파트
+    if(content.id) {
+        formData.append('id', content.id);
+    }
+    formData.append('title', content.title);
+    formData.append('description', content.description);
+    formData.append('size', content.size);
+    formData.append('type', content.type);
+    formData.append('chapters', content.chapters);
+    formData.append('privacy_level', content.privacy_level);
+    formData.append('groups', content.groups);
+    return formData;
+}
+
 const createQueryString = params => {
     let query = '';
 
@@ -194,22 +220,9 @@ export const getContents = async param => {
 };
 
 export const createContent = async content => {
-    // 폼데이터 구성
-    let formData = new FormData();
-
-    //파일 파트
-    formData.append('file', content.file);
-    formData.append('thumbnail_file', content.thumbnail);
-
-    //필드 파트
-    formData.append('title', content.title);
-    formData.append('description', content.description);
-    formData.append('size', content.size);
-    formData.append('type', content.type);
-    formData.append('chapters', content.chapters);
-    formData.append('privacy_level', content.privacy_level);
-    formData.append('groups', content.groups);
-
+    //컨텐트용 폼데이터 생성
+    const formData = buildContentFormData(content);
+ 
     //업로드 요청
     const request = await axios.post('/api/resource', formData, await checkTokenExpire());
 
@@ -227,8 +240,13 @@ export const createContent = async content => {
 };
 
 export const updateContent = async content => {
-    const request = await axios.put('/api/resource', content, await checkTokenExpire());
+    //컨텐트용 폼데이터 생성
+    let formData = buildContentFormData(content);
+    formData.append('is_edit_thumbnail', false);
+    formData.append('is_edit_chapters', false);
 
+    const request = await axios.put('/api/resource', formData, await checkTokenExpire());
+    
     const { is_success, message } = request.data;
     return { success: is_success, message };
 };
