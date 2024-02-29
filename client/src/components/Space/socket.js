@@ -96,7 +96,7 @@ export const subscribeHubSocket = (
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
 
-                let isMute = store.getState().space.attendees_status[transaction.sender_id].mute
+                let isMute = store.getState().space.attendees_status[transaction.sender_id]?.mute
                 //기본 mute설정
                 dispatch(initAttendeeStatus(transaction.sender_id, isMute));
                 // dispatch(initAttendeeStatus(transaction.sender_id, false));
@@ -109,7 +109,7 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
-                    let isMute = store.getState().space.attendees_status[key].mute
+                    let isMute = store.getState().space.attendees_status[key]?.mute
                     //기본 mute설정
                     // 처음 접속 했을때 key === sender_id(본인)은 mute 해제
                     // key !== sender_id(다른 사람) 일단 mute 후 연결 완료 후 audio track 생성시 재설정 

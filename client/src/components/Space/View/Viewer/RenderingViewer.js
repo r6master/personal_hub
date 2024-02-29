@@ -443,7 +443,6 @@ const RenderingViewer = props => {
                                 isActivated={spaceContents[i].info.id === spaceActiveContent}
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
-                                targetWindow={windowInfo?.target_window}
                                 isResizing={isResizing}
                             />
                         </div>
@@ -485,7 +484,6 @@ const RenderingViewer = props => {
                                 isActivated={spaceContents[i].info.id === spaceActiveContent}
                                 style={{ flex: 1 }}
                                 isSplitMode={isSplitModeLocal}
-                                targetWindow={windowInfo?.target_window}
                                 disableScroll={disableScroll}
                                 isResizing={isResizing}
                             />

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
+// import axios from 'axios';
+// import { checkTokenExpire } from '../../../utils/auth';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 

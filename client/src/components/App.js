@@ -15,7 +15,7 @@ import {
 import { CheckStorageAllowance, checkTokenExpire } from '../utils/auth';
 import { subscribeNotification } from '../utils/firebaseStore';
 import axios from 'axios';
-import { getVersion } from '../versionInfo';
+// import { getVersion } from '../versionInfo';
 
 // 컴포넌트 import
 // const ErrorBoundary = import('./ErrorBoundary');

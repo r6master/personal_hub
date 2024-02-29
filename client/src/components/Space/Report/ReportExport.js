@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
         color: '#000000',
     },
     textBold: {
-        fontSize: '11px',
+        fontSize: '13px',
         fontWeight: 'bold',
         color: '#000000',
     },
@@ -209,7 +209,7 @@ const MyDynamicDocument = ({
                             noteItems.length
                         }`}</Text>
                         <View style={[styles.noteDetailBox, styles.text]}>
-                            <Image style={styles.image} src={item.url} className="image" />
+                            {item.url && <Image style={styles.image} src={item.url} className="image" />}
 
                             <View >
                                 <Text style={styles.textMinorGray}>
@@ -260,7 +260,7 @@ const ReportExport = props => {
                 fileName={fileName}
                 onClick={onReportExport}
             >
-                {({ blob, url, loading, error }) => (loading ? 'Loading...' : 'Report')}
+                {({ blob, url, loading, error }) => (!loading && 'Report')}
             </PDFDownloadLink>
         </ErrorBoundary>
     );

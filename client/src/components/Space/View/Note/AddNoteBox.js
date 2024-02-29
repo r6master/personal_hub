@@ -221,7 +221,10 @@ const AddNoteBox = ({
     const handleSave = async () => {
         setDisablePostButton(true);
         let formData = new FormData();
+        let tmpTitle = title
         let tmpData = text;
+   
+        
         if (selectedUser.length !== 0) {
             const li = selectedUser.reduce((acc, cur) => {
                 const x = acc.find(item => item.id === cur.id);
@@ -265,13 +268,17 @@ const AddNoteBox = ({
 
         //auto create title
         const date = new Date();
-        const captureTitle = `note-${title}-${formatTimeYYMMDDHHmmss(date)}`;
+        const captureTitle = `note-${tmpTitle}-${formatTimeYYMMDDHHmmss(date)}`;
+
+        if(!tmpTitle){
+            tmpTitle = `note-${formatTimeYYMMDDHHmmss(date)}`;
+        }
 
         formData.append('note_id', spaceInfo.id);
         formData.append('privacy_level', spaceInfo.privacy_level);
         formData.append('space_content_id', activeContentId);
         // formData.append('space_content_id', spaceNotes.temp_data.info.id)
-        formData.append('title', title);
+        formData.append('title', tmpTitle);
         formData.append('capture_title', captureTitle);
         formData.append('description', tmpData);
         if (isEditMode) {
