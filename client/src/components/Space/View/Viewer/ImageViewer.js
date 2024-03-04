@@ -112,40 +112,43 @@ const ImageViewer = props => {
 
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
-    const getRenderingSize = React.useCallback(({imageSize,zoom}) => {
-        if (!originImage.current) return;
-        return {
-            height:imageSize.height * zoom,
-            width:imageSize.width * zoom,
-        };
-    }, [originImage.current]);
+    const getRenderingSize = React.useCallback(
+        ({ imageSize, zoom }) => {
+            if (!originImage.current) return;
+            return {
+                height: imageSize.height * zoom,
+                width: imageSize.width * zoom,
+            };
+        },
+        [originImage.current],
+    );
 
+    const getScreenSize = React.useCallback(
+        contentId => {
+            if (!originImage.current) return;
 
+            //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
+            let windowIndex = findWindowContentIndex(windowInfo.contents, contentId);
 
-    const getScreenSize = React.useCallback((contentId) => {
-        if (!originImage.current) return;
+            const windowRatio = windowInfo.ratio[windowIndex] ? windowInfo.ratio[windowIndex] : 1;
+            const renderingViewer = document.querySelector(`.RenderingViewer`);
+            const widthAdjustment = windowIndex === 0 ? 0 : RESIZE_PANEL_WIDTH;
 
-        let windowIndex = findWindowContentIndex(
-            windowInfo.contents,
-            contentId,
-        );
-        
-        const windowRatio = windowInfo.ratio[windowIndex] ? windowInfo.ratio[windowIndex] : 1;
-        const renderingViewer = document.querySelector(`.RenderingViewer`);
-        const widthAdjustment = windowIndex === 0 ? 0 : RESIZE_PANEL_WIDTH;
-
-        return {
-            width: renderingViewer.clientWidth * windowRatio - widthAdjustment,
-            height:renderingViewer.clientHeight - CONTENT_TAB_HEIGHT,
-        };
-    }, [originImage.current, windowInfo]);
+            //  width는 screen2 일때 resize bar 너비 만큼 조절
+            // height top tab 높이 만큼 조절
+            return {
+                width: renderingViewer.clientWidth * windowRatio - widthAdjustment,
+                height: renderingViewer.clientHeight - CONTENT_TAB_HEIGHT,
+            };
+        },
+        [originImage.current, windowInfo],
+    );
 
     const debouncedCanvasTranslate = debounce(() => {
-        if(isActivatedRef.current){
+        if (isActivatedRef.current) {
             sendPan();
             updateLayout();
         }
- 
     }, 300);
 
     React.useEffect(() => {
@@ -189,14 +192,6 @@ const ImageViewer = props => {
         };
     }, []);
 
-    // React.useEffect(() => {
-    //     window.screen.orientation.onchange = handleResize
-
-    //    return()=> {
-    //     window.screen.orientation.onchange = null
-    //    }
-    // }, []);
-
     React.useEffect(() => {
         isEventControl.current = isControl;
         if (fabricObject && fabricObject.current) fabricObject.current.discardActiveObject();
@@ -237,44 +232,36 @@ const ImageViewer = props => {
     }, [toolbar.option]);
 
     React.useEffect(() => {
-        // if (!originImage.current || reArrangeStatus !== 'completed') return;
-        // if(!windowInfo?.ratio) return
+        if (!originImage.current || reArrangeStatusRef.current !== 'completed') return;
+        if (!windowInfoRef.current?.ratio) return;
 
-        // console.log(`applying window resize for content: ${content.info.title}->${JSON.stringify(windowInfo.ratio)}`);
-        // /*윈도우의 비율이 변경됨
-        //  -줌을 다시 맞춰야함
-        //  -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
-        // */
+        console.log(
+            `applying window resize for content: ${contentRef.current.info.title}->${JSON.stringify(
+                windowInfoRef.current.ratio,
+            )}`,
+        );
+        /*윈도우의 비율이 변경됨
+     -줌을 다시 맞춰야함
+     -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
+    */
 
-        // //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
-        // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-        // if (windowIndex < 0) return;
+        const screenSize = getScreenSize(content.info.id);
 
-        // const renderingViewer = document.querySelector(`.RenderingViewer`);
+        //새로운 줌배율 계산
+        let syncData = calculateAudienceCoordSync(
+            screenSize,
+            // screenSize,
+            { width: originImage.current.width, height: originImage.current.height },
+            contentRef.current.control.sync_ratio,
+        );
 
-        // //  width는 screen2 일때 resize bar 너비 만큼 조절
-        // // height top tab 높이 만큼 조절
-        // const screenSize = {
-        //     width: renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - 30,
-        //     height: renderingViewer.clientHeight - 44,
-        // };
+        //줌배율 반영
+        applyZoom(syncData.zoom);
 
-        //  //새로운 줌배율 계산
-        //  let syncData = calculateAudienceCoordSync(
-        //     screenSize,
-        //     // screenSize,
-        //     { width: originImage.current.width, height: originImage.current.height },
-        //     content.control.sync_ratio,
-        // );
-
-        // //줌배율 반영
-        // applyZoom(syncData.zoom);
-
-        // // dom 핸들링으로 인한 임시 딜레이
-        // setTimeout(() => {
-        //     setScrollPosition(imageRef.current, syncData);
-        // }, 10);
-        handleResize();
+        // dom 핸들링으로 인한 임시 딜레이
+        setTimeout(() => {
+            setScrollPosition(imageRef.current, syncData);
+        }, 10);
     }, [windowInfo.ratio]);
 
     //control 동기화
@@ -430,67 +417,6 @@ const ImageViewer = props => {
         setIsQuickCapture,
     });
 
-    //     if (
-    //         capturedContentId === content.info.id &&
-    //         (isQuickCapture || isNoteCapture) &&
-    //         originImage.current
-    //     ) {
-    //         html2canvas(imageRef.current, {
-    //             onclone: function (clonedDoc) {
-    //                 if (isQuickCapture) return;
-    //                 const clonedViewer = clonedDoc.getElementById(
-    //                     `${content.info.type}_${content.info.id}`,
-    //                 );
-    //                 clonedViewer.style.display = 'flex';
-    //                 clonedViewer.style.position = 'absolute';
-    //                 clonedViewer.style.zIndex = '-9999';
-    //                 clonedViewer.style.height = '100%';
-    //                 clonedViewer.style.width = '100%';
-    //             },
-    //         }).then(function (canvas) {
-    //             canvas.toBlob(async function (blob) {
-    //                 const info = {
-    //                     companyID: spaceInfo.company_id,
-    //                     privacyLevel: spaceInfo.privacy_level,
-    //                     userId: currentUserID,
-    //                     originalTitle: content.info.title,
-    //                     spaceGroup: spaceInfo.space_group,
-    //                 };
-    //                 const file = {
-    //                     size: blob.size,
-    //                     type: isQuickCapture ? 'quick_capture' : 'note',
-    //                     blob,
-    //                 };
-
-    //                 try {
-    //                     if (isQuickCapture) {
-    //                         const result = await captureUploader(info, file, {
-    //                             data: notificationStatus,
-    //                             set: setNotificationStatus,
-    //                         });
-    //                         if (result.success) {
-    //                             notifyOpenContent(targetWindow, result.contentId);
-    //                             setIsQuickCapture(false);
-    //                         }
-    //                     }
-
-    //                     if (isNoteCapture) {
-    //                         dispatch(
-    //                             updateSpaceTempNote({
-    //                                 contentId: content.info.id,
-    //                                 file: blob,
-    //                             }),
-    //                         );
-    //                     }
-    //                 } catch (error) {
-    //                     if (isQuickCapture) content = 'Quick Capture';
-    //                     if (isNoteCapture) content = 'Note';
-    //                 }
-    //             });
-    //         });
-    //     }
-    // }, [isQuickCapture, isNoteCapture]);
-
     // fabric canvas render
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
@@ -572,11 +498,10 @@ const ImageViewer = props => {
                         height: image.height,
                     };
 
-                    // const renderingSize = {
-                    //     width: image.width * localZoom.current,
-                    //     height: image.height * localZoom.current,
-                    // };
-                    const renderingSize = getRenderingSize({imageSize:originImage.current,zoom:localZoom.current})
+                    const renderingSize = getRenderingSize({
+                        imageSize: originImage.current,
+                        zoom: localZoom.current,
+                    });
 
                     canvas.setWidth(renderingSize.width);
                     canvas.setHeight(renderingSize.height);
@@ -663,84 +588,19 @@ const ImageViewer = props => {
             console.log(`content resize: ${content.info.title}`);
 
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            const renderingSize = getRenderingSize({imageSize:originImage.current,zoom:localZoom.current})
+            const renderingSize = getRenderingSize({
+                imageSize: originImage.current,
+                zoom: localZoom.current,
+            });
             const screenSize = getScreenSize(content.info.id);
-            // const windowIndex = findWindowContentIndex(
-            //     windowInfoRef.current.contents,
-            //     content.info.id,
-            // );
-            // //return if content is not in window
-            // if (windowIndex < 0) return;
 
-            // const renderingViewer = document.querySelector(`.RenderingViewer`);
-            // const widthAdjustment = windowIndex === 0 ? 0 : RESIZE_PANEL_WIDTH;
+            updateScrollDiv(screenSize, renderingSize);
 
-            // const screenSize = {
-            //     width:
-            //         renderingViewer.clientWidth * windowInfoRef.current.ratio[windowIndex] -
-            //         widthAdjustment,
-            //     height: renderingViewer.clientHeight - CONTENT_TAB_HEIGHT,
-            // };
-
-            // const renderingSize = {
-            //     height: originImage.current.height * localZoom.current,
-            //     width: originImage.current.width * localZoom.current,
-            // };
-        
-            updateScrollDiv(screenSize,renderingSize);
- 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
         } catch (error) {
             console.log(error.message);
         }
-    };
-
-    const handleResize = () => {
-        if (!originImage.current || reArrangeStatusRef.current !== 'completed') return;
-        if (!windowInfoRef.current?.ratio) return;
-
-        console.log(
-            `applying window resize for content: ${contentRef.current.info.title}->${JSON.stringify(
-                windowInfoRef.current.ratio,
-            )}`,
-        );
-        /*윈도우의 비율이 변경됨
-     -줌을 다시 맞춰야함
-     -윈도우 사이즈가 바뀐다고 관심영역이 변경되는것은 아님 -> sync ratio는 변경 안됨
-    */
-
-        //현재 컨텐트에 해당되는 윈도우 사이즈 구하기
-        // const windowIndex = findWindowContentIndex(
-        //     windowInfoRef.current.contents,
-        //     contentRef.current.info.id,
-        // );
-        // if (windowIndex < 0) return;
-
-        // const renderingViewer = document.querySelector(`.RenderingViewer`);
-                const screenSize = getScreenSize(content.info.id);
-        //  width는 screen2 일때 resize bar 너비 만큼 조절
-        // height top tab 높이 만큼 조절
-        // const screenSize = {
-        //     width: renderingViewer.clientWidth * windowInfoRef.current.ratio[windowIndex] - RESIZE_PANEL_WIDTH,
-        //     height: renderingViewer.clientHeight - CONTENT_TAB_HEIGHT,
-        // };
-
-        //새로운 줌배율 계산
-        let syncData = calculateAudienceCoordSync(
-            screenSize,
-            // screenSize,
-            { width: originImage.current.width, height: originImage.current.height },
-            contentRef.current.control.sync_ratio,
-        );
-
-        //줌배율 반영
-        applyZoom(syncData.zoom);
-
-        // dom 핸들링으로 인한 임시 딜레이
-        setTimeout(() => {
-            setScrollPosition(imageRef.current, syncData);
-        }, 10);
     };
 
     function clearIntervals() {
@@ -1605,12 +1465,10 @@ const ImageViewer = props => {
         if (!isScroll.current) {
             isScroll.current = true;
         }
-        const renderingSize = getRenderingSize({imageSize:originImage.current,zoom:targetZoom})
-        
-        // const newRenderingSize = {
-        //     width: originImage.current.width * targetZoom,
-        //     height: originImage.current.height * targetZoom,
-        // };
+        const renderingSize = getRenderingSize({
+            imageSize: originImage.current,
+            zoom: targetZoom,
+        });
 
         // control이 있는 사용자만 최대줌 값을 400%로 제한한다.
         // 즉 control이 있는 사람의 줌값이 400%라 해도 다른 사용자들의 줌값은 400%가 넘을수도 있다
@@ -1689,25 +1547,17 @@ const ImageViewer = props => {
         try {
             console.log(`content resize: ${content.info.title}`);
             let canvasDOM = document.getElementById('image-' + content.info.id);
-            
-            // const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
-            // if (windowIndex < 0) return;
 
-            // const renderingViewer = document.querySelector(`.RenderingViewer`);
-            // const widthAdjustment = windowIndex === 0 ? 0 : RESIZE_PANEL_WIDTH;
-            // const screenSize = {
-            //     width:
-            //         renderingViewer.clientWidth * windowInfo.ratio[windowIndex] - widthAdjustment,
-            //     height: renderingViewer.clientHeight - CONTENT_TAB_HEIGHT,
-            // };
-            
-            const screenSize =getScreenSize(content.info.id);
-            const renderingSize = getRenderingSize({imageSize:originImage.current,zoom:localZoom.current})
+            const screenSize = getScreenSize(content.info.id);
+            const renderingSize = getRenderingSize({
+                imageSize: originImage.current,
+                zoom: localZoom.current,
+            });
 
             //update fabric size and translate
             updateCanvasTranslate(canvasDOM, renderingSize, screenSize, null, true);
             updateFabricSize(fabricObject.current, renderingSize, localZoom.current);
-            updateScrollDiv(screenSize, renderingSize)
+            updateScrollDiv(screenSize, renderingSize);
         } catch (error) {
             console.log(error.message);
         }

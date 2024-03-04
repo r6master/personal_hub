@@ -143,8 +143,7 @@ const PDFViewer = props => {
                 height: renderingViewer.clientHeight - 44,
             };
 
-       
-
+    
             sendPan();
  
             currentRenderedPages.current.forEach(page => {
@@ -2273,16 +2272,7 @@ const PDFViewer = props => {
 
     const updateContentSize = () => {
         let canvasDOM = document.getElementsByClassName('pdf-canvas-' + content.info.id);
-
-
-        // if (pdfViewerRef.current.clientWidth && pdfViewerRef.current.clientHeight) {
-        //     screenSize = {
-        //         width: pdfViewerRef.current.clientWidth,
-        //         height: pdfViewerRef.current.clientHeight,
-        //     };
-        // } else {
-        //     screenSize = getTargetScreenSize(content.info.id);
-        // }
+        
         const windowIndex = findWindowContentIndex(windowInfo.contents, content.info.id);
         if (windowIndex < 0) return;
 
@@ -2334,21 +2324,21 @@ const PDFViewer = props => {
         });
     };
 
-    const removeLaserObject = page => {
-        if (!fabricObjects[page]) return;
-        try {
-            console.log(`deleting lasers : ${fabricObjects[page]._objects.length}`);
-            fabricObjects[page].getObjects().map(object => {
-                if (object.type == 'laser') {
-                    fabricObjects[page].remove(object);
-                }
-            });
+    // const removeLaserObject = page => {
+    //     if (!fabricObjects[page]) return;
+    //     try {
+    //         console.log(`deleting lasers : ${fabricObjects[page]._objects.length}`);
+    //         fabricObjects[page].getObjects().map(object => {
+    //             if (object.type == 'laser') {
+    //                 fabricObjects[page].remove(object);
+    //             }
+    //         });
 
-            fabricObjects[page].renderAll();
-        } catch (error) {
-            console.log(`[${page}] error while removing laser ${error}`);
-        }
-    };
+    //         fabricObjects[page].renderAll();
+    //     } catch (error) {
+    //         console.log(`[${page}] error while removing laser ${error}`);
+    //     }
+    // };
 
     const cleanObject = () => {
         try {
