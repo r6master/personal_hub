@@ -6,10 +6,14 @@ body {
 }
 
 /* color */
-:disabled label, span{
+:disabled {
     pointer-events: none;
     color: #AAB2BD;
 }
+/* :disabled label, span{
+    pointer-events: none;
+    color: #AAB2BD;
+} */
 
 .Black {
     /* 일반적인 검은색 글자 */
@@ -42,7 +46,7 @@ body {
 
 /* text */
 label, span, p, input, textarea, select, option {
-    color: black;
+    /* color: black; */
     font-size: 0.9rem;
     font-weight: 300;
 }
@@ -169,7 +173,7 @@ label, span, p, input, textarea, select, option {
 
 /* button */
 button {
-    pointer-events: auto;
+    /* pointer-events: auto; */
     cursor: pointer;
     border: none;
     background: #FFFFFF;

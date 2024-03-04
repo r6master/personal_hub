@@ -148,7 +148,7 @@ function ContentListTable(props) {
                 onRowClick={onRowClick}
                 selectedRow={selectedContent}
                 pageParam={pageParam}
-                handleChangePage={handleChangePage}
+                onChangePage={handleChangePage}
             />
             <ModalConfirm
                 isOpen={isDeleteModalOpen}

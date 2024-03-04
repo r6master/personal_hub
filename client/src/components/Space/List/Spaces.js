@@ -191,6 +191,11 @@ const Spaces = () => {
         setIsOpenDetail(true);
     };
 
+    const handleUpdateClick = (space) => {
+        setSpace(space);
+        setIsOpenDetail(true);
+    }
+
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
         setSpace(null);
@@ -248,6 +253,8 @@ const Spaces = () => {
     const handleDigitalExpertChatOpen = () => {
         setIsOpenChat(!isOpenChat);
     };
+
+
 
     return (
         <div className="ListMainLayout" style={{ padding: display === 'mobile' ? '4px' : '' }}>
@@ -314,6 +321,7 @@ const Spaces = () => {
             <SpaceListTable
                 spaces={searchResult.spaces}
                 onRowClick={handleRowClick}
+                onUpdateClick={handleUpdateClick}
                 selectedSpace={space}
                 onRefresh={handleRefresh}
                 pageParam={searchResult}
