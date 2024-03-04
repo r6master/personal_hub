@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import styles from '../Style/Contents.module.css';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import SearchIcon from '../../Common/Icon/Search';
 import TableViewOptionButton from '../../Common/Button/TableViewOption';
@@ -211,74 +212,11 @@ function ContentsSearch(props) {
                     isDisabledRipple={true}
                 />
             </div>
-            <div className='ContentsBox'>
+            <div className={` ${isTableView ? 'ContentsBox' : styles.CardView}`}>
                 {renderCardList()}
             </div>
         </div>
     )
-
-    // return (
-    //     <>
-    //         <div className="ContentsSearchContainer">
-    //             <div
-    //                 className={
-    //                     'ContentsSearchBox ' +
-    //                     (isActivateSearch || keyword.length > 0 ? 'FrameActivate' : '')
-    //                 }
-    //             >
-    //                 <SearchIcon size={24} color={'#838D99'} />
-    //                 <input
-    //                     className="InputText"
-    //                     onKeyDown={handleKeyPress}
-    //                     onChange={handleChange}
-    //                     value={keyword}
-    //                     placeholder="Search"
-    //                     onFocus={() => {
-    //                         setIsActivateSearch(true);
-    //                     }}
-    //                     onBlur={() => {
-    //                         setIsActivateSearch(false);
-    //                     }}
-    //                 />
-    //                 {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
-    //             </div>
-    //             <div className="ContentsSearchOption">
-    //                 <div className="LeftItem">
-    //                     <BaseSelectBox
-    //                         title="Type"
-    //                         item={contentType}
-    //                         onChange={handleChangeTypeOption}
-    //                     />
-    //                     <BaseSelectBox
-    //                         title="Privacy Level"
-    //                         item={privacyLevelItemList}
-    //                         onChange={handleChangePrivacyLevelOption}
-    //                     />
-    //                 </div>
-    //                 <div className="RightItem">
-    //                     <TableViewOptionButton
-    //                         isTableView={isTableView}
-    //                         onClick={handleViewMode}
-    //                         isDisabledRipple={true}
-    //                     />
-    //                 </div>
-    //             </div>
-    //             <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
-    //                 <>
-    //                     {renderCardList()}
-    //                     <div style={{ float: 'bottom', height: '10px', marginBottom: '5px' }} ref={loader} />
-    //                 </>
-    //             </div>
-    //             <div className="ActionFrame">
-    //                 <ButtonFrame
-    //                     text={'Add Content'}
-    //                     disabled={content !== null ? false : true}
-    //                     onClick={() => onDoubleClick(content)}
-    //                 />
-    //             </div>
-    //         </div>
-    //     </>
-    // );
 }
 
 export default ContentsSearch;

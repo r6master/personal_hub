@@ -159,7 +159,9 @@ const ContentDetail = props => {
 
             if (request.success) {
                 //새로고침 활성화
-                setIsRefresh(true);
+                if(setIsRefresh){
+                    setIsRefresh(true);
+                }
 
                 //팝업 종료
                 handleClose();

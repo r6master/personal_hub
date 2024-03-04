@@ -32,6 +32,8 @@ import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import SpaceHeaderMobile from '../ResponsiveComponents/SpaceHeaderMobile';
 import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
 import SpaceControlMobile from '../ResponsiveComponents/SpaceControlMobile';
+import ContentDetail from '../../Content/ContentCommon/ContentDetail';
+import { createDummyContent } from '../../Content/ContentCommon/ContentHelper';
 
 
 function SpaceHeader({
@@ -76,6 +78,7 @@ function SpaceHeader({
     const [camList, setCamList] = React.useState([]);
     const [isControlMenu,  setIsControlMenu] = React.useState(false)
     const [isOpenDetail, setIsOpenDetail] = React.useState(false)
+    const [content, setContent] = React.useState(null);
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({
         microphone: false,
         camera: false,
@@ -161,7 +164,7 @@ function SpaceHeader({
         setIsExit(!isExit);
     };
 
-    const closeContentModal = () => {
+    const closeContentUploadModal = () => {
         setIsContentUploadModal(false);
     };
 
@@ -276,6 +279,13 @@ function SpaceHeader({
             });
     };
 
+    const handleOpenUploadModal = () => {
+        const dummy = createDummyContent(currentUser.space_privacy_levels, currentUser);
+        setContent(dummy);
+        // setIsOpenDetail(true);
+        setIsContentUploadModal(true);
+    };
+
     /////////////////////
     // Rendering logic //
     /////////////////////
@@ -290,7 +300,7 @@ function SpaceHeader({
             },
             {
                 title: <span className="Body1">Local</span>,
-                onClick: () => setIsContentUploadModal(true),
+                onClick: () => handleOpenUploadModal(),
             },
         );
 
@@ -574,10 +584,19 @@ function SpaceHeader({
                 />
             ) : null}
             {isContentUploadModal ? (
-                <SpaceUpload
-                    setNotificationStatus={setNotificationStatus}
-                    isContentUploadModal={isContentUploadModal}
-                    onCloseModal={closeContentModal}
+                // <SpaceUpload
+                //     setNotificationStatus={setNotificationStatus}
+                //     isContentUploadModal={isContentUploadModal}
+                //     onCloseModal={closeContentModal}
+                // />
+                <ContentDetail
+                content={content}
+                isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
+                userPrivacyLevels={currentUser.content_privacy_levels}
+                userAssignedGroups={currentUser.assigned_groups}
+                isOpen={isContentUploadModal}
+                handleClose={closeContentUploadModal}
+
                 />
             ) : null}
             {isOpenDetail && (
