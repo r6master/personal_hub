@@ -359,7 +359,7 @@ const ContentDetail = props => {
                 <div className="FileSelectBlock">
                     <BaseSelectBox
                         title="Type"
-                        item={commonTypes.CONTENT_TYPE}
+                        item={commonTypes.CONTENT_TYPE.filter(el => el.type !== 'bundle')}
                         value={
                             tmpContent.type
                                 ? commonTypes.CONTENT_TYPE.find(el => el.type === tmpContent.type)

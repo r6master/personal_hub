@@ -23,6 +23,7 @@ const SpaceDetail = props => {
         isDisableJoin,
         handleClose,
         setIsRefresh,
+        isViewMode,
     } = props;
 
     const history = useHistory();
@@ -39,24 +40,25 @@ const SpaceDetail = props => {
 
     //정보를 수정하기 위한 로컬 변수화
     const [tmpSpace, setTmpSpace] = React.useState(space);
+    const isAdmin = currentUser?.is_system_admin || currentUser?.is_company_admin;
 
     React.useEffect(() => {
         if (!userPrivacyLevels) return;
         let currentLevel;
-
+   
         //privacy level 콤보 데이터 생성
         const { levels, defaultLevel } = makePrivacyLevelItems(userPrivacyLevels);
         setPrivacyLevels(levels);
-    
+
         const getPrivacyLevelName = () => {
             const result = levels.filter(level => level.name === space.privacy_level.toLowerCase());
             if (result.length > 0) {
                 currentLevel = result[0];
             }
-        }
+        };
 
         //신규 생성모드인지 체크
-        if (isOwner && !tmpSpace.id) {
+        if ((isOwner || isAdmin) && !tmpSpace.id) {
             //생성모드 진입
             setIsCreateNew(true);
             setIsEditMode(true);
@@ -71,16 +73,18 @@ const SpaceDetail = props => {
                     currentUser.last_name
                 }'s space ${new Date().toLocaleString()}`,
             });
-        } else if (isOwner && tmpSpace.id) {
+        } else if ((isOwner || isAdmin) && tmpSpace.id && !isViewMode) {
             //수정모드 진입
             setIsEditMode(true);
-            getPrivacyLevelName()
-        } else {
+            getPrivacyLevelName();
+        } else if (isViewMode) {
             //뷰잉 모드 진입
-            getPrivacyLevelName()
+            getPrivacyLevelName();
         }
         setPrivacyLevel(currentLevel);
     }, []);
+
+
 
     React.useEffect(() => {
         //수정모드에서 GROUP privacy level일 경우 표시
@@ -92,6 +96,7 @@ const SpaceDetail = props => {
         }
 
         async function fetchGroupData() {
+            if (!tmpSpace.id) return;
             //선택된 그룹 목록 가져오기
             const result = await getSpaceGroups(tmpSpace.id);
             if (result.success) {

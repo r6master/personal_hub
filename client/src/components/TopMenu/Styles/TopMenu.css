@@ -59,6 +59,7 @@
 
 .TopMenu .LeftContent .Logo {
     padding: 0;
+    margin: 16px;
     cursor: pointer;
     background-color: transparent;
     border: none;

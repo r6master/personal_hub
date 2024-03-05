@@ -40,6 +40,7 @@ const Spaces = () => {
     const [date, setDate] = React.useState([]);
     const [group, setGroup] = React.useState([]);
     const [isOpenChat, setIsOpenChat] = useState(null);
+    const [isViewMode, setIsViewMode] = useState(false);
     const digitalExpertAppAddress = useRef(null);
     const [searchParam, setSearchParam] = useState({
         content_type: null,
@@ -178,6 +179,7 @@ const Spaces = () => {
         setIsRefresh(true);
     };
 
+
     const handleChangePage = value => {
         //해당 페이지로 재검색
         setSearchParam({
@@ -189,6 +191,7 @@ const Spaces = () => {
     const handleRowClick = data => {
         setSpace(data);
         setIsOpenDetail(true);
+        setIsViewMode(true);
     };
 
     const handleUpdateClick = (space) => {
@@ -199,6 +202,9 @@ const Spaces = () => {
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
         setSpace(null);
+        if(isViewMode) {
+            setIsViewMode(false);
+        }
     };
 
     const handleOpenCreateSpaceClick = async () => {
@@ -338,6 +344,7 @@ const Spaces = () => {
                     isOwner={space?.creator_id === currentUser.id || !space.id ? true : false}
                     handleClose={handleCloseDetail}
                     setIsRefresh={setIsRefresh}
+                    isViewMode={isViewMode}
                 />
             )}
             {digitalExpertAppAddress.current ? (
