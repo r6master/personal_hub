@@ -6,7 +6,7 @@ import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
 import UserAvatar from '../../Common/Info/UserAvatar';
 import UserAvatarGroup from '../../Common/Info/UserAvatarGroup';
 import { createTreeNodes } from '../../../utils/createTreeNodes';
-import { spaceValidation } from './SpaceHelper'
+import { spaceValidation } from './SpaceHelper';
 import { makePrivacyLevelItems } from '../../../utils/filter';
 import { formatLocaleTimeFromTimezone } from '../../../utils/formatTime';
 import '../../Common/Common.css';
@@ -23,6 +23,7 @@ const SpaceDetail = props => {
         isDisableJoin,
         handleClose,
         setIsRefresh,
+        isViewMode,
     } = props;
 
     const history = useHistory();
@@ -39,17 +40,25 @@ const SpaceDetail = props => {
 
     //정보를 수정하기 위한 로컬 변수화
     const [tmpSpace, setTmpSpace] = React.useState(space);
+    const isAdmin = currentUser?.is_system_admin || currentUser?.is_company_admin;
 
     React.useEffect(() => {
         if (!userPrivacyLevels) return;
-
+        let currentLevel;
+   
         //privacy level 콤보 데이터 생성
         const { levels, defaultLevel } = makePrivacyLevelItems(userPrivacyLevels);
         setPrivacyLevels(levels);
-        let currentLevel;
+
+        const getPrivacyLevelName = () => {
+            const result = levels.filter(level => level.name === space.privacy_level.toLowerCase());
+            if (result.length > 0) {
+                currentLevel = result[0];
+            }
+        };
 
         //신규 생성모드인지 체크
-        if(isOwner && !tmpSpace.id) {
+        if ((isOwner || isAdmin) && !tmpSpace.id) {
             //생성모드 진입
             setIsCreateNew(true);
             setIsEditMode(true);
@@ -64,15 +73,18 @@ const SpaceDetail = props => {
                     currentUser.last_name
                 }'s space ${new Date().toLocaleString()}`,
             });
-        } else {
+        } else if ((isOwner || isAdmin) && tmpSpace.id && !isViewMode) {
+            //수정모드 진입
+            setIsEditMode(true);
+            getPrivacyLevelName();
+        } else if (isViewMode) {
             //뷰잉 모드 진입
-            const result = levels.filter(level=>level.name === space.privacy_level.toLowerCase());
-            if(result.length > 0) {
-                currentLevel = result[0];
-            }
+            getPrivacyLevelName();
         }
         setPrivacyLevel(currentLevel);
     }, []);
+
+
 
     React.useEffect(() => {
         //수정모드에서 GROUP privacy level일 경우 표시
@@ -84,6 +96,7 @@ const SpaceDetail = props => {
         }
 
         async function fetchGroupData() {
+            if (!tmpSpace.id) return;
             //선택된 그룹 목록 가져오기
             const result = await getSpaceGroups(tmpSpace.id);
             if (result.success) {
@@ -94,16 +107,16 @@ const SpaceDetail = props => {
         fetchGroupData();
     }, [isEditMode, tmpSpace.privacy_level]);
 
-    const handleEditMode = () => {
+    const handleCancelEdit = () => {
         //캔슬모드이면 데이터 되돌리기
-        if (isEditMode) {
-            setTmpSpace(space);
+        // if (isEditMode) {
+        //     setTmpSpace(space);
+        //     setMessage(null);
+        // }
 
-            setMessage(null);
-        }
-
-        //수정모드 토글
-        setIsEditMode(!isEditMode);
+        // //수정모드 토글
+        // setIsEditMode(!isEditMode);
+        handleClose();
     };
 
     const handleChangeSelectTreeItem = groupIds => {
@@ -130,8 +143,8 @@ const SpaceDetail = props => {
             }
 
             //상태 원래대로
-            setIsEditMode(false);
-            setMessage(null);
+            // setIsEditMode(false);
+            // setMessage(null);
             let request;
 
             if (isCreateNew) {
@@ -211,7 +224,7 @@ const SpaceDetail = props => {
                     placeholder="Title (*)"
                 ></input>
                 <input
-                    className='Description'
+                    className="Description"
                     disabled={!isEditMode}
                     onChange={handleChangeDesc}
                     value={tmpSpace.description}
@@ -220,7 +233,7 @@ const SpaceDetail = props => {
             </div>
             <div className="PrivacyLevelBlock">
                 <label className="TextBoldDark">Privacy Level</label>
-                <PrivacyLevelSelector 
+                <PrivacyLevelSelector
                     isEdit={isEditMode}
                     availableLevels={privacyLevels}
                     selectedLevel={privacyLevel}
@@ -233,50 +246,51 @@ const SpaceDetail = props => {
             </div>
             <div className="EtcBlock">
                 <div>
-                    <label className='TextBoldDark'>Created</label>
+                    <label className="TextBoldDark">Created</label>
                     <label>{formatLocaleTimeFromTimezone(tmpSpace.time_created)}</label>
                 </div>
                 <div>
-                    <label className='TextBoldDark'>Last Modified</label>
-                    <label>{formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}</label>
+                    <label className="TextBoldDark">Last Modified</label>
+                    <label>
+                        {formatLocaleTimeFromTimezone(tmpSpace.time_modified, 'not updated yet')}
+                    </label>
                 </div>
             </div>
-            {!isCreateNew &&<div className="UserBlock">
-                <div>
-                    <label className='TextBoldDark'>Owner</label>
-                    <UserAvatar user={tmpSpace.creator} size={40} />
-                </div>
-                <div>
-                    <label className='TextBoldDark'>Participants</label>
+            {!isCreateNew && (
+                <div className="UserBlock">
                     <div>
-                        {space.users && (
-                            <UserAvatarGroup users={tmpSpace.users} size={40} maxCnt={5} />
-                        )}
+                        <label className="TextBoldDark">Owner</label>
+                        <UserAvatar user={tmpSpace.creator} size={40} />
+                    </div>
+                    <div>
+                        <label className="TextBoldDark">Participants</label>
+                        <div>
+                            {space.users && (
+                                <UserAvatarGroup users={tmpSpace.users} size={40} maxCnt={5} />
+                            )}
+                        </div>
                     </div>
                 </div>
-            </div>}
+            )}
         </div>
     );
 
     const renderFooter = (
         <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
-                <button 
-                    className="LargeButton White"
-                    onClick={handleEditMode}
-                >Edit</button>
-                ) : null}
+                <button className="LargeButton White" onClick={handleCancelEdit}>
+                    Cancel
+                </button>
+            ) : null}
             {isEditMode ? (
-                <button 
-                    className="LargeButton BlueFilled"
-                    onClick={handleSave}
-                >{isCreateNew ? 'Create' : 'Save'}</button>
-                ) : null}
+                <button className="LargeButton BlueFilled" onClick={handleSave}>
+                    {isCreateNew ? 'Create' : 'Save'}
+                </button>
+            ) : null}
             {!isEditMode && !isDisableJoin ? (
-                <button 
-                    className="LargeButton BlueFilled"
-                    onClick={() => handleJoin(tmpSpace.id)}
-                >Join</button>
+                <button className="LargeButton BlueFilled" onClick={() => handleJoin(tmpSpace.id)}>
+                    Join
+                </button>
             ) : null}
         </div>
     );

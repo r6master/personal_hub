@@ -2,7 +2,7 @@ import * as React from 'react';
 import LeaveIcon from '../Icon/LeaveIcon';
 import { IconButton } from '@mui/material';
 
-const Mic = props => {
+const Leave = props => {
     const { BGColor, iconColor, hoverIconColor, hoverBGColor, onClick } = props;
     const [isHover, setIsHover] = React.useState(false);
 
@@ -38,4 +38,4 @@ const Mic = props => {
     );
 };
 
-export default Mic;
+export default Leave;

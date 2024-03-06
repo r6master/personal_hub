@@ -60,6 +60,15 @@ const ContentDetail = props => {
         setPrivacyLevels(levels);
         let currentLevel;
 
+        const getPrivacyLevelName = () => {
+            const result = levels.filter(
+                level => level.name === content.privacy_level.toLowerCase(),
+            );
+            if (result.length > 0) {
+                currentLevel = result[0];
+            }
+        };
+
         //신규 생성모드인지 체크
         if (isOwner && !tmpContent.id) {
             //생성모드 진입
@@ -73,16 +82,13 @@ const ContentDetail = props => {
                 ...tmpContent,
                 privacy_level: currentLevel.name,
             });
-        } else {
+        } else if (isOwner && tmpContent.id) {
             //수정모드 진입
             setIsEditMode(true);
-            
-            const result = levels.filter(
-                level => level.name === content.privacy_level.toLowerCase(),
-            );
-            if (result.length > 0) {
-                currentLevel = result[0];
-            }
+            getPrivacyLevelName();
+        } else {
+            //뷰잉 모드 진입
+            getPrivacyLevelName();
         }
         setPrivacyLevel(currentLevel);
     }, []);
@@ -109,14 +115,16 @@ const ContentDetail = props => {
 
     const handleEditMode = () => {
         //캔슬모드이면 데이터 되돌리기
-        if (isEditMode) {
-            setTmpContent(content);
+        // if (isEditMode) {
+        //     setTmpContent(content);
 
-            setMessage(null);
-        }
+        //     setMessage(null);
+        // }
 
-        //수정모드 토글
-        setIsEditMode(!isEditMode);
+        // //수정모드 토글
+        // setIsEditMode(!isEditMode);
+
+        handleClose()
     };
 
     const handleChangeSelectTreeItem = groupIds => {
@@ -159,7 +167,9 @@ const ContentDetail = props => {
 
             if (request.success) {
                 //새로고침 활성화
-                setIsRefresh(true);
+                if(setIsRefresh){
+                    setIsRefresh(true);
+                }
 
                 //팝업 종료
                 handleClose();
@@ -349,7 +359,7 @@ const ContentDetail = props => {
                 <div className="FileSelectBlock">
                     <BaseSelectBox
                         title="Type"
-                        item={commonTypes.CONTENT_TYPE}
+                        item={commonTypes.CONTENT_TYPE.filter(el => el.type !== 'bundle')}
                         value={
                             tmpContent.type
                                 ? commonTypes.CONTENT_TYPE.find(el => el.type === tmpContent.type)
@@ -360,7 +370,7 @@ const ContentDetail = props => {
                         disabled={!(isEditMode && isCreateNew)}
                     />
                     {tmpContent.type && (
-                        <label htmlFor="contained-button-file" style={{cursor: 'pointer'}}>
+                        <label htmlFor="contained-button-file" style={{ cursor: 'pointer' }}>
                             <input
                                 id="contained-button-file"
                                 accept={getAcceptedFileTypes()}
@@ -374,8 +384,13 @@ const ContentDetail = props => {
                                 variant="outlined"
                                 component="span"
                             >
-                                <Plus size={16} color={!(isEditMode && isCreateNew) ? '#AAB2BD' : null} />
-                                <span className={!(isEditMode && isCreateNew) ? 'Grey': null}>Select File</span>
+                                <Plus
+                                    size={16}
+                                    color={!(isEditMode && isCreateNew) ? '#AAB2BD' : null}
+                                />
+                                <span className={!(isEditMode && isCreateNew) ? 'Grey' : null}>
+                                    Select File
+                                </span>
                             </Button>
                         </label>
                     )}
@@ -458,7 +473,7 @@ const ContentDetail = props => {
         <div className="DetailFooter">
             {isOwner && !isCreateNew ? (
                 <button className="LargeButton White" onClick={handleEditMode}>
-                    Edit
+                    Cancel
                 </button>
             ) : null}
             {isEditMode ? (

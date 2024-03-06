@@ -23,8 +23,8 @@ function ContentDetailDrawer(props) {
                 <div className="TitleLayout">
                     <ContentIcon type={content.type} size={24} />
                     <div className='Title TextBold' title={content.title}>{content.title}</div>
-                    <button onClick={onClose}>
-                        <Cross/>
+                    <button >
+                        <Cross onClick={onClose}/>
                     </button>
                 </div>
                 <div className="BodyLayout">

@@ -17,6 +17,7 @@ function SpaceListTable(props) {
     const {
         spaces,
         onRowClick,
+        onUpdateClick,
         selectedSpace,
         onRefresh,
         pageParam,
@@ -120,6 +121,10 @@ function SpaceListTable(props) {
             currentUser.data.is_company_admin ||
             data.creator_id === currentUser.data.id
         ) {
+            result.push({
+                title: <span className="OptionTitle">Update</span>,
+                onClick: () => onUpdateClick(data),
+            });
             result.push({
                 title: <span className="OptionTitleRed">Delete</span>,
                 onClick: () => handleDeleteClick(data),
