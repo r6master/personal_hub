@@ -11,31 +11,36 @@ export const COLUMNS_CONTENT = [
     {
         name: 'title',
         label: 'Name',
-        flex: 1,
+        // flex: 1,
         textAlign: 'left',
+        width: '50%'
     },
     {
         name: 'company_name',
         label: 'Company',
-        width: 120,
+        // width: 120,
         textAlign: 'center',
+        width: '20%'
     },
     {
         name: 'owner',
         label: 'Owner',
-        width: 50,
+        // width: 50,
+        width: '10%'
     },
     {
         name: 'time_created',
         label: 'Uploaded',
-        width: 90,
+        // width: 90,
         textAlign: 'center',
+        width: '10%'
     },
     {
         name: 'size',
         label: 'Size',
-        width: 76,
+        // width: 76,
         textAlign: 'center',
+        width: '10%'
     },
     {
         name:  'more_option',

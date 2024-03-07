@@ -63,7 +63,7 @@ function SpaceHeader({
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const isStreamingAvailable = useSelector(state => state.space.status.is_streaming_available);
-    
+    const videoSource = useSelector(state => state.space.local_device.video_source);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isInputSettingsOpen, setIsInputSettingsOpen] = React.useState(false);
     const [isEndConfirmOpen, setIsEndConfirmOpen] = React.useState(false);
@@ -191,6 +191,8 @@ function SpaceHeader({
     }
 
     const handleCamOpen = () => {
+        // camera가 이미 열려 있으면 return
+        if(videoSource === 'camera')return
         closeTargetTypeContent('screen_share');
 
         setScreenShareTrack(null);
