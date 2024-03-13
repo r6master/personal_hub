@@ -1376,7 +1376,7 @@ const query = {
                 folder,
                 thumbnail_name)
             SELECT $1 as updator_id, 
-                CT.id as type, 
+                $2 as type, 
                 $3 as title, 
                 $4 as description, 
                 $5 as company_id, 
@@ -1385,8 +1385,7 @@ const query = {
                 $8 as size, 
                 $9 as folder, 
                 $10 as thumbnail_name
-            FROM   content_type AS CT 
-            WHERE CT.name = $2
+ 
             returning id`,
             [
                 updator_id,
