@@ -230,7 +230,7 @@ export const COLUMNS_SPACE = [
         name:  'title',
         label: 'Title',
         // flex: 1,
-        minWidth: 200,
+        minWidth: 150,
         width: '50%',
         textAlign: 'left',
     },

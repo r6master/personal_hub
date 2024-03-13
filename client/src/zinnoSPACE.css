@@ -398,6 +398,10 @@ button.RedFilled {
     .ListMainLayout {
         padding: 1rem 1rem 0rem 1rem;
     }
+
+    .ListHeaderFilterBox .FilterLayout {
+        flex-direction: column;
+    }
 }
 /*  END OF 리스트 뷰어 */
 

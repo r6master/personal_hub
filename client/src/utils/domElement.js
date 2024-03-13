@@ -75,7 +75,7 @@ export const calculateTableAvailableHeight = (topElementClass) => {
 export const calculateAvailableTableRowCount = (topElementClass, rowHeight) => {
     try {
         const tableHeight = calculateTableAvailableHeight(topElementClass);
-        const rowCount = parseInt(tableHeight / rowHeight);
+        const rowCount = parseInt((tableHeight / rowHeight)-1);
     
         return Math.max(rowCount, 1);
     } catch (error) {
