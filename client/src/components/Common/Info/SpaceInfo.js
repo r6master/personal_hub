@@ -16,7 +16,7 @@ const SpaceInfo = props => {
             case 'title':
                 return (
                     <div key={column.name} className='TitleBlock' style={customStyle}>
-                        <label className="TextBold">{space.title}</label>
+                        <label className="TextBold TextEllipsis">{space.title}</label>
                         <PrivacyLevel level={space.privacy_level} size={ICON_SIZE * 0.5} />
                     </div>
                 );

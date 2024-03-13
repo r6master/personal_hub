@@ -272,14 +272,15 @@ const ContentDetail = props => {
         }
 
         //파일정보 저장
-        const contentBlob = await fetch(sourceFile).then(response => response.blob());
+        // const contentBlob = await fetch(sourceFile).then(response => response.blob());
 
         setTmpContent({
             ...tmpContent,
             title,
             size: sourceFile.size,
             thumbnail,
-            file: contentBlob,
+            file: sourceFile,
+            // file: contentBlob,
             file_name: title,
         });
     };

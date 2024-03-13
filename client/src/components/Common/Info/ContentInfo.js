@@ -18,7 +18,7 @@ const ContentInfo = props => {
                 return (
                     <div key={column.name} className="TitleBlock" style={customStyle}>
                         <ContentIcon type={content.type} size={ICON_SIZE * 0.5} />
-                        <label className="TextBold">{content.title}</label>
+                        <label className="TextBold TextEllipsis">{content.title}</label>
                         <PrivacyLevel level={content.privacy_level} size={ICON_SIZE * 0.5} />
                     </div>
                 );

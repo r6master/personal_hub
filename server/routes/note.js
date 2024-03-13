@@ -62,7 +62,7 @@ module.exports = (app) => {
             groups = apiFilter.validateFilter(groups, false);
 
             // space_content_id가 string "null"인 경우 처리
-            if(space_content_id === 'null') space_content_id = null;
+            if(space_content_id === 'null' || space_content_id === "") space_content_id = null;
 
             // 노트 첨부 이미지 핸들링
             if(files.file) {

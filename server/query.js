@@ -1375,7 +1375,18 @@ const query = {
                 size,
                 folder,
                 thumbnail_name)
-            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            SELECT $1 as updator_id, 
+                CT.id as type, 
+                $3 as title, 
+                $4 as description, 
+                $5 as company_id, 
+                $6 as privacy_level, 
+                $7 as file_name, 
+                $8 as size, 
+                $9 as folder, 
+                $10 as thumbnail_name
+            FROM   content_type AS CT 
+            WHERE CT.name = $2
             returning id`,
             [
                 updator_id,

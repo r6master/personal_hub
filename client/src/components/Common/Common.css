@@ -12,9 +12,10 @@
     transform: translate(-50%, -50%);
     box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
     border-radius: 16px;
+
 }
 
-.ModalPopup.General {
+ .General {
     min-width: 600px;
     max-width: 800px;
     height: 800px;
@@ -267,11 +268,17 @@
     width: 100%;
 }
 
-.TableLayout .TableBox > label,
+/* .TableLayout .TableBox > label,
 span {
-    white-space: nowrap; /* 텍스트를 한 줄로 표시 */
-    overflow: hidden; /* 넘치는 내용은 숨김 처리 */
-    text-overflow: ellipsis; /* 넘치는 텍스트는 ...으로 표시 */
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis; 
+} */
+
+.TextEllipsis {
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis; 
 }
 
 .PaginationBox {
@@ -291,12 +298,12 @@ span {
     z-index: 1000;
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
+    /* justify-content: space-between; */
     align-items: center;
     margin: 0;
     padding: 0.5rem 0 0.5rem 0;
     border-bottom: 1px solid #e6e6e6;
-    gap: 0.5rem;
+    /* gap: 0.5rem; */
 }
 
 .TableLayout .Header > label {
@@ -313,7 +320,7 @@ span {
     border-bottom: 1px solid #e6e6e6;
     height: 56px;
     text-align: left;
-    gap: 0.5rem;
+    /* gap: 0.5rem; */
     color: #000000;
 }
 
@@ -441,4 +448,29 @@ span {
 
 .DetailFooter {
     display: flex;
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .ModalPopup .General {
+        max-width: 600px;
+        width: 100%;
+    }
+
+    .Info {
+width: 95%;
+    }
+
+    .TableBox .MoreOption{
+        width: 5%;
+    }
+    .TableBox .Info label{
+        max-width: 140px;
+    }
+
+    .ModalPopup{
+        width: 99%;
+        min-width: unset;
+    }
 }

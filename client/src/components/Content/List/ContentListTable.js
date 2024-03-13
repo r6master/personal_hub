@@ -70,7 +70,7 @@ function ContentListTable(props) {
         );
 
         setColumns(displayColumns);
-    }, []);
+    }, [display]);
 
     const handleDeleteClick = data => {
         onRowClick(data);
