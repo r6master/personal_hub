@@ -1,21 +1,53 @@
 import * as React from 'react';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { extractStyleFromColumnSettings } from '../../../utils/custom'
+import { extractStyleFromColumnSettings } from '../../../utils/custom';
 import PrivacyLevel from '../Icon/PrivacyLevel';
 import UserAvatar from './UserAvatar';
 import UserAvatarGroup from './UserAvatarGroup';
+import { debounce } from 'lodash';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const ICON_SIZE = 32;
 
 const SpaceInfo = props => {
     const { mode, space, optionalColumns } = props;
+    const FONT_WIDTH = 9;
+    const { display } = useDisplay();
+
+    const groupsRef = React.useRef(null);
+
+    const [groups, setGroups] = React.useState('');
+
+    const debouncedResizeGroupsInfo = debounce(() => {
+        if (groupsRef.current && space.groups) {
+            const groups = groupsRef.current;
+            const groupsInfo = space.groups?.toString();
+            const groupsWidth = groups.offsetWidth;
+
+            if (groupsInfo.length * FONT_WIDTH > groupsWidth) {
+                setGroups(groupsInfo.substring(0, Math.floor(groupsWidth / FONT_WIDTH)) + '...');
+            } else {
+                setGroups(groupsInfo);
+            }
+        }
+    }, 300);
+
+    React.useEffect(() => {
+        window.addEventListener('resize', debouncedResizeGroupsInfo);
+
+        return () => {
+            window.removeEventListener('resize', debouncedResizeGroupsInfo);
+        };
+    }, []);
 
     const renderOptionalColumn = column => {
+        if (display === 'mobile' && column.name === 'groups') return;
+
         const customStyle = extractStyleFromColumnSettings(column);
         switch (column.name) {
             case 'title':
                 return (
-                    <div key={column.name} className='TitleBlock' style={customStyle}>
+                    <div key={column.name} className="TitleBlock" style={customStyle}>
                         <label className="TextBold TextEllipsis">{space.title}</label>
                         <PrivacyLevel level={space.privacy_level} size={ICON_SIZE * 0.5} />
                     </div>
@@ -59,11 +91,12 @@ const SpaceInfo = props => {
                 return (
                     <label
                         key={column.name}
-                        className="Text"
+                        className="Text TextEllipsis"
                         style={customStyle}
+                        ref={groupsRef}
                         title={space.groups?.toString()}
                     >
-                        {space.groups?.toString()}
+                        {groups}
                     </label>
                 );
             default:
@@ -72,9 +105,7 @@ const SpaceInfo = props => {
     };
 
     return (
-        <div className="Info">
-            {optionalColumns.map(column => renderOptionalColumn(column))}
-        </div>
+        <div className="Info">{optionalColumns.map(column => renderOptionalColumn(column))}</div>
     );
 };
 
