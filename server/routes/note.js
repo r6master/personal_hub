@@ -64,15 +64,24 @@ module.exports = (app) => {
             // space_content_id가 string "null"인 경우 처리
             if(space_content_id === 'null' || space_content_id === "") space_content_id = null;
 
+
             // 노트 첨부 이미지 핸들링
             if(files.file) {
-                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                // note type id 가져오기
+                const result = await query.get_content_type_id('note');
+                type = result.rows[0].id;
+
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type, title: capture_title ? capture_title : title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
             }
             
             //노트 첨부 음성 핸들링
             if(files.audio_file) {
-                const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                // audio type id 가져오기
+                const result = await query.get_content_type_id('audio');
+                type = result.rows[0].id;
+
+                const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type, title, description, size: audio_size, privacy_level, groups});
                 audioContentID = uploadResult.contentID;
             }
 
@@ -146,15 +155,25 @@ module.exports = (app) => {
             audio_size = apiFilter.validateFilter(audio_size, false);
             groups = apiFilter.validateFilter(groups, false);
 
+     // space_content_id가 string "null"인 경우 처리
+     if(space_content_id === 'null' || space_content_id === "") space_content_id = null;
+
             // 노트 첨부 이미지 핸들링
             if(files.file) {
-                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type: 'note', title: capture_title ? capture_title : title, description, size, privacy_level, groups});
+                // note type id 가져오기
+                const result = await query.get_content_type_id('note');
+                type = result.rows[0].id;
+
+                const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id, type, title: capture_title ? capture_title : title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
             }
             
             //노트 첨부 음성 핸들링
             if(files.audio_file) {
-                const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type: 'audio', title, description, size: audio_size, privacy_level, groups});
+                                // audio type id 가져오기
+                                const result = await query.get_content_type_id('audio');
+                                type = result.rows[0].id;
+                const uploadResult = await content.uploadFileWithMeta(files.audio_file, null, {company_id, creator_id, type, title, description, size: audio_size, privacy_level, groups});
                 audioContentID = uploadResult.contentID;
             }
 
