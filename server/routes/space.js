@@ -1,5 +1,6 @@
 const query = require("../query");
 const { AUTHENTICATE } = require("../services/authentication");
+const spaceContentProcessor = require("../processors/space_content_processor");
 const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const storage = require("../utils/storage");
@@ -884,6 +885,33 @@ module.exports = (app) => {
 
             logger.info(`user(${id}) read thread(${thread_id})`);
 
+            res.status(200).send({
+                is_success: true,
+                message: null,
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.put("/api/open_content", AUTHENTICATE, async (req, res) => {
+        try {
+            const { id } = req.user;
+            const { space_id, content_id } = req.body;
+
+            const result = await spaceContentProcessor.spaceContentOpen(
+                space_id,
+                id,
+                {content_id, option: null, target_window: 0},
+                true
+            );
+
+            logger.info(`user(${id}) open content(${content_id})`);
+           
             res.status(200).send({
                 is_success: true,
                 message: null,

@@ -267,6 +267,19 @@ export const createBundleContent = async content => {
     }
 };
 
+export const openContent = async (spaceID, contentID) => {
+    const request = await axios.put(
+        '/api/open_content',
+        {
+            space_id: spaceID,
+            content_id: contentID,
+        },
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message };
+};
 
 export const updateBundleContent = async data => {
     const request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
