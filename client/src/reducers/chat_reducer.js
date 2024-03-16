@@ -6,7 +6,7 @@ const chatReducer = (state = initialState, { type, payload }) => {
     switch (type) {
         case 'ADD_CHAT':
             let sender;
-            if(payload.format === 'MARKDOWN') {
+            if(!payload.sender) {
                 sender = {
                     first_name: 'Zinni',
                     last_name: 'Expert',

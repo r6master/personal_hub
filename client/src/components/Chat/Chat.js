@@ -16,7 +16,7 @@ import TranslationMenu from '../Common/ETC/TranslationMenu';
 import { formatLanguageCode } from '../../utils/formatLanguage';
 import { languageList } from '../../constants/dropDownMenuItem';
 
-const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
+const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onClickReference }) => {
     const dispatch = useDispatch();
     const { display } = useDisplay();
 
@@ -28,6 +28,7 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
     const [isDisabled, setIsDisabled] = useState(true);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [enableTranslation, setEnableTranslation] = React.useState(false);
+    const format = React.useRef(null);
 
     const scrollRef = React.useRef();
 
@@ -106,6 +107,7 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
 
                 // de 질문 및 답변 수신
                 const answer = await askDigitalExpert(message);
+                
                 setIsDisabled(false);
 
                 //2-1 상태 업데이트->로컬 메시지 출력
@@ -114,13 +116,17 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
                     time: Date.now(),
                     message: answer,
                     is_read: true,
-                    format: 'MARKDOWN',
+                    format: format.current,
                 };
 
                 dispatch(addChat(data));
 
                 //2-2 답변 메시지 전송
-                notifySendChat(answer, 'MARKDOWN');
+                notifySendChat(answer, format.current);
+            } else {
+                if(format.current !== null) {
+                    format.current = null;
+                }
             }
 
             setMessage('');
@@ -129,34 +135,53 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
 
     const askDigitalExpert = async message => {
         let result;
-        //api key 복호화
-        const api_key = decrypt(currentUser.digital_expert.api_key);
+        try {
+            let response;
 
-        //헤더 구성
-        const headers = {
-            'Content-Type': 'application/json',
-            'API-KEY': api_key,
-            'OWN-USER-ID': currentUser.id,
-            // 'USER-EMAIL': currentUser.email
-        };
+            //주소가 ali 인지 zinnospace.com in-house 인지 확인
+            if(!currentUser.digital_expert.api_address.includes('alli')) {
+                format.current = 'JSON';
+                response = await axios.get(`${currentUser.digital_expert.api_address}?query=${message}`);
+    
+                result = response.data;
+            } else {
+                format.current = 'MARKDOWN';
 
-        const data = {
-            query: message,
-            llmModel: currentUser.digital_expert.model ?? 'gpt4_turbo',
-            answerFormat: 'MARKDOWN',
-        };
+                //api key 복호화
+                const api_key = decrypt(currentUser.digital_expert.api_key);
+    
+                //헤더 구성
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'API-KEY': api_key,
+                    'OWN-USER-ID': currentUser.id,
+                };
+    
+                const data = {
+                    query: message,
+                    llmModel: currentUser.digital_expert.model ?? 'gpt4_turbo',
+                    answerFormat: format.current,
+                };
+    
+                response = await axios.post(currentUser.digital_expert.api_address, data, {
+                    headers,
+                });            
+            }
 
-        const response = await axios.post(currentUser.digital_expert.api_address, data, {
-            headers,
-        });
-
-        if (response.status === 200) {
-            console.log(`received digital expert response`);
-            result = response.data.answer;
-        } else {
-            result = 'Failed to get answer from digital expert.';
-            console.log(result);
+            if (response.status !== 200 && response.status !== 201) {
+                console.log(`api error`);
+                result = 'failed to get digital expert response';
+            } else {
+                console.log(`received digital expert response`);
+                if(!result) {
+                    result = response.data.answer;
+                }
+            }
+        } catch (error) {
+            console.log('error', error.message);
+            result = error.message;
         }
+        
         return result;
     };
 
@@ -200,6 +225,7 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose }) => {
                             isSelfMessage={chat.sender.id === currentUser.id ?? true}
                             enableTranslation={enableTranslation}
                             findLanguageName={findLanguageName}
+                            onClickReference={onClickReference}
                         />
                     ))}
                 </div>

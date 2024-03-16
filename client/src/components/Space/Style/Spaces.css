@@ -43,11 +43,6 @@
   cursor: pointer;
 }
 
-.SubTitle {
-  margin-top: 1rem;
-  margin-left: 0.875rem;
-}
-
 /*Space Create Button*/
 .CreateSpaceContainer {
   display: flex;

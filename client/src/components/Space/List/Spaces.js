@@ -22,15 +22,17 @@ import {
     findAlternativeName,
     findUserCustomSetting,
 } from '../../../utils/custom';
-import { getSpaces } from '../../../actions/db';
+import { getSpaces, createSpace, openContent } from '../../../actions/db';
 import DigitalExpert from './DigitalExpert';
 import Chat from '../../Chat/Chat';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
+import { useHistory } from 'react-router-dom';
 
 const Spaces = () => {
     const companyCustomSettings = useSelector(state => state.company.data.custom_settings);
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const history = useHistory();
     const { display } = useDisplay();
     const [space, setSpace] = useState(null);
     const [pageTitle, setPageTitle] = useState('Space');
@@ -199,6 +201,11 @@ const Spaces = () => {
         setIsOpenDetail(true);
     }
 
+    const handleDeleteClick = (space) => {
+        setSpace(space);
+        setIsOpenDetail(false);
+    }
+
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
         setSpace(null);
@@ -260,6 +267,37 @@ const Spaces = () => {
         setIsOpenChat(!isOpenChat);
     };
 
+    const handleClickReference = async(metaData) => {
+        let isSuccess = false;
+
+        //스페이스를 생성
+        const dummy = createDummySpace(currentUser.space_privacy_levels, currentUser);
+        const createRequest = await createSpace({ ...dummy, privacy_level: 'PRIVATE', title: `Digital Experted Space for ${currentUser.first_name} ${currentUser.last_name}`});
+
+        isSuccess = createRequest.success;
+        
+        if(isSuccess) {
+            //대상 컨텐트 id 추출
+            const parts = metaData.source.split('/');
+            const contentID = parts[parts.length - 2];
+        
+            //컨텐트 오픈처리
+            const openRequest = await openContent(createRequest.spaceID, contentID);
+            isSuccess = openRequest.success;
+        }
+        
+        //스페이스 입장
+        if (isSuccess) {
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${createRequest.spaceID}&page=${metaData.page}`,
+            });
+         
+        } else {
+            //에러메시지 표시
+            console.log('error during create space and open content');
+        }
+    }
 
 
     return (
@@ -328,6 +366,7 @@ const Spaces = () => {
                 spaces={searchResult.spaces}
                 onRowClick={handleRowClick}
                 onUpdateClick={handleUpdateClick}
+                onDeleteClick={handleDeleteClick}
                 selectedSpace={space}
                 onRefresh={handleRefresh}
                 pageParam={searchResult}
@@ -358,6 +397,7 @@ const Spaces = () => {
                             isDigitalExpertOnlyMode={true}
                             isDisplay={isOpenChat}
                             onChatClose={handleDigitalExpertChatOpen}
+                            onClickReference={handleClickReference}
                         />
                     ) : null}
                 </>
