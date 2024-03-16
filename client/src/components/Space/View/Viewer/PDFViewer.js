@@ -642,6 +642,12 @@ const PDFViewer = props => {
             const page = parseInt(matchedPageInfo[1]);
             const scrollTop = getScrollPosition(page);
             setScrollPosition(pdfViewerRef.current, { top: scrollTop, left: 0 });
+
+            // check if the page has changed
+            if (page !== pageInfo.current.currentPage) {
+                //render page
+                renderPages(page, { type: types.WAND_TOOL, option: null });
+            }
         }
     };
 

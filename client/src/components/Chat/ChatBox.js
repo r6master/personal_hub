@@ -57,9 +57,19 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onC
                 }
             } else if (format === 'JSON') {
                 
-                const jsonMessage = JSON.parse(message);
-                setFormatTexts(jsonMessage.answer.split('\n'));
-                setFormatSrouces(jsonMessage.metadata);
+                let jsonMessage
+                if(typeof message === 'object'){
+                    jsonMessage = message;
+                } else {
+                    jsonMessage = JSON.parse(message);
+                }
+                 
+                setFormatTexts(jsonMessage.answer.split('[[n]]'));
+                if(jsonMessage.metadata?.length > 0) {
+                    const convertedText = jsonMessage.metadata.replace(/'/g, '"'); // Replace single quotes with double quotes
+                    const objArray = JSON.parse(convertedText);
+                    setFormatSrouces([objArray]);
+                }
             } else {
                 //일반 텍스트 핸들링
                 setFormatTexts([message]);
@@ -76,16 +86,18 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onC
         let elements = [];
         if(format === 'JSON') {
             formatTexts.forEach((string, index) => {
-                elements.push(<span key={`${id}-text-${index}`}>{string}</span>);
+                elements.push(<span className='JsonText' key={`${id}-text-${index}`}>{string}</span>);
             })
 
-            formatSrouces.forEach((source, index) => {
-                elements.push(
-                    <button className='RefButton'
-                        onClick={() => {onClickReference(source)}}
-                    >Ref.{index+1}</button>
-                )
-            });
+            if(formatSrouces.length > 0) {
+                formatSrouces.forEach((source, index) => {
+                    elements.push(
+                        <button className='RefButton'
+                            onClick={() => {onClickReference(source[0])}}
+                        >Ref.{index+1}</button>
+                    )
+                });
+            }
         } else if(format === 'MARKDOWN' || format === 'DRAFTJS') {
             formatTexts.forEach((string, index) => {
                 elements.push(renderStringWithLinks(string));
