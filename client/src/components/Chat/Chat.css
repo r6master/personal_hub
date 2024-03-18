@@ -141,6 +141,10 @@
     border: solid 1px #4D7AF2;
 }
 
+.TextBox .JsonText{
+    display: block;
+}
+
 .TextBox.Other{
     background-color: #E6E6E6;
 }
