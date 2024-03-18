@@ -136,6 +136,11 @@
     word-break: break-all;
 }
 
+.TextBox .RefButton{
+    display: block;
+    border: solid 1px #4D7AF2;
+}
+
 .TextBox.Other{
     background-color: #E6E6E6;
 }

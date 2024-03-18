@@ -23,7 +23,7 @@ function MessageBox(props) {
         <Modal open={isOpen} BackdropProps={{ style: { backgroundColor: 'rgba(0, 0, 0, 0.2)' } }} onClose={onCancel} >
             <div className="MessageBox" style={{ width: width ? width : '270px' }} ref={ref}>
                 <div className="MessageBoxContent">
-                    <div className="SubTitle">{title}</div>
+                    <div className="SemiTitle">{title}</div>
                     <div className="Text">{description}</div>
                 </div>
                 {buttonCount && buttonCount > 1 ? (

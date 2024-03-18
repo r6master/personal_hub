@@ -18,6 +18,7 @@ function SpaceListTable(props) {
         spaces,
         onRowClick,
         onUpdateClick,
+        onDeleteClick,
         selectedSpace,
         onRefresh,
         pageParam,
@@ -73,7 +74,7 @@ function SpaceListTable(props) {
     }, [display]);
 
     const handleDeleteClick = data => {
-        onRowClick(data);
+        onDeleteClick(data);
         setIsDeleteModalOpen(true);
     };
 

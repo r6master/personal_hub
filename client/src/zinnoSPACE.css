@@ -178,6 +178,7 @@ button {
     border: none;
     background: #FFFFFF;
     color: #4D7AF2;
+    border-radius: 20%;
 }
 
 button.Clear {

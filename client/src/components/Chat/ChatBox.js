@@ -19,12 +19,13 @@ const compareProps = (prev, next) => {
     );
 };
 
-const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) => {
+const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onClickReference }) => {
     const { id, format, sender, message, timestamp } = data;
     const dispatch = useDispatch();
     const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const [formatTexts, setFormatTexts] = React.useState([]);
     const [formatLinks, setFormatLinks] = React.useState({});
+    const [formatSrouces, setFormatSrouces] = React.useState([]);
     const { translatedTexts, handleTranslate, handleSelectSourceLanguage, handleSelectTargetLanguage,resetTranslatedTexts } = useTranslation();
 
     React.useEffect(()=>{
@@ -35,32 +36,80 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) =
 
     React.useEffect(() => {
         if (!message) return;
-        if (format === 'MARKDOWN') {
-            // markdown 핸들링
-            const { texts, links } = extractMarkdown(message);
-            if (texts.length > 0) {
-                setFormatTexts(texts);
+        try {
+            if (format === 'MARKDOWN') {
+                // markdown 핸들링
+                const { texts, links } = extractMarkdown(message);
+                if (texts.length > 0) {
+                    setFormatTexts(texts);
+                }
+                if (links) {
+                    setFormatLinks(links);
+                }
+            } else if (format === 'DRAFTJS') {
+                // draftjs 핸들링
+                const { texts, links } = extractDraftJS(message);
+                if (texts.length > 0) {
+                    setFormatTexts(texts);
+                }
+                if (links) {
+                    setFormatLinks(links);
+                }
+            } else if (format === 'JSON') {
+                
+                let jsonMessage
+                if(typeof message === 'object'){
+                    jsonMessage = message;
+                } else {
+                    jsonMessage = JSON.parse(message);
+                }
+                 
+                setFormatTexts(jsonMessage.answer.split('[[n]]'));
+                if(jsonMessage.metadata?.length > 0) {
+                    const convertedText = jsonMessage.metadata.replace(/'/g, '"'); // Replace single quotes with double quotes
+                    const objArray = JSON.parse(convertedText);
+                    setFormatSrouces([objArray]);
+                }
+            } else {
+                //일반 텍스트 핸들링
+                setFormatTexts([message]);
             }
-            if (links) {
-                setFormatLinks(links);
+    
+            //읽음 처리 상태 반영
+            dispatch(readChat(id));
+        } catch (e) {
+            setFormatTexts(['Error while handling message'])
+        }
+    }, []);
+
+    const renderMessage = () => {
+        let elements = [];
+        if(format === 'JSON') {
+            formatTexts.forEach((string, index) => {
+                elements.push(<span className='JsonText' key={`${id}-text-${index}`}>{string}</span>);
+            })
+
+            if(formatSrouces.length > 0) {
+                formatSrouces.forEach((source, index) => {
+                    elements.push(
+                        <button className='RefButton'
+                            onClick={() => {onClickReference(source[0])}}
+                        >Ref.{index+1}</button>
+                    )
+                });
             }
-        } else if (format === 'DRAFTJS') {
-            // draftjs 핸들링
-            const { texts, links } = extractDraftJS(message);
-            if (texts.length > 0) {
-                setFormatTexts(texts);
-            }
-            if (links) {
-                setFormatLinks(links);
-            }
+        } else if(format === 'MARKDOWN' || format === 'DRAFTJS') {
+            formatTexts.forEach((string, index) => {
+                elements.push(renderStringWithLinks(string));
+            })
         } else {
-            //일반 텍스트 핸들링
-            setFormatTexts([message]);
+            formatTexts.forEach((string, index) => {
+                elements.push(<span key={`${id}-text-${index}`}>{string}</span>);
+            })
         }
 
-        //읽음 처리 상태 반영
-        dispatch(readChat(id));
-    }, []);
+        return elements;
+    }
 
     const renderStringWithLinks = text => {
         const regex = /\[\.(\d+)\.\]/g;
@@ -117,43 +166,9 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName }) =
                 )}
                 <div
                     className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}
-                    // style={{ wordBreak: 'break-all' }}
                 >
-                    {formatTexts.map((string, index) => (
-                        <React.Fragment key={`${id}-text-${index}`}>
-                            {translatedTexts[id]?.translatedText && (
-                                <SelectBaseFrame
-                                    item={languageList}
-                                    value={findLanguageName(translatedTexts[id]?.sourceLanguage)}
-                                    onChange={handleSelectSourceLanguage(id)}
-                                    isHideAll={true}
-                                    size={'small'}
-                                />
-                            )}
-                            {renderStringWithLinks(string)}
-                            {index < formatTexts.length - 1 && <br />}
-                        </React.Fragment>
-                    ))}
+                    {renderMessage()}
                 </div>
-                {translatedTexts[id]?.translatedText && (
-                    <div
-                        className="TranslatedText"
-                        style={{ alignItems: isSelfMessage && 'flex-end' }}
-                    >
-                        <span className="Caption1">{`Translated`}</span>
-                        <div className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}>
-                            <SelectBaseFrame
-                                item={languageList}
-                                value={findLanguageName(translatedTexts[id]?.targetLanguage)}
-                                onChange={handleSelectTargetLanguage(id)}
-                                isHideAll={true}
-                                size={'small'}
-                            />
-                            {renderStringWithLinks(translatedTexts[id].translatedText)}
-                        </div>
-                        {}
-                    </div>
-                )}
             </div>
         </div>
     );
