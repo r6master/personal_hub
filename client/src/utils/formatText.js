@@ -45,6 +45,24 @@ export function extractMarkdown(jsonString) {
     return { texts, links };
 }
 
+export function extractZinnoJson(jsonString) {
+    const regex = /source=(.*?)&page=(\d+)/;
+
+    let jsonMessage;
+    if(typeof jsonString === 'object'){
+        jsonMessage = jsonString;
+    } else {
+        jsonMessage = JSON.parse(jsonString);
+    }
+    
+    const texts = jsonMessage.answer.split('\n').filter(text=>text.length>0);
+    const sourceQueries = jsonMessage.source.map(source=>source.match(regex)[0]);
+
+    const sources = sourceQueries.map(query=>parseQueryString(query));
+    
+    return { texts, sources };
+}
+
 export function extractDraftJS(jsonString) {
     const data = JSON.parse(jsonString);
     const { blocks, entityMap } = data;
@@ -75,4 +93,14 @@ export function makeFullName(firstName, lastName) {
     name = capitalizeFirstLetter(firstName) + ' ' + capitalizeFirstLetter(lastName);
 
     return name;
+}
+
+function parseQueryString(queryString) {
+    const params = {};
+    const pairs = queryString.split('&');
+    for (let i = 0; i < pairs.length; i++) {
+        const pair = pairs[i].split('=');
+        params[pair[0]] = pair[1];
+    }
+    return params;
 }

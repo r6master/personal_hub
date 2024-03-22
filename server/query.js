@@ -2768,6 +2768,15 @@ const query = {
         `,
             [name]
         ),
+    get_content_type_name: (id) =>
+        pool.query(
+            `
+        SELECT name
+        FROM content_type
+        WHERE id = $1
+        `,
+            [id]
+        ),
     get_accessible_user_list: (guide_id) =>
         pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
     set_user_as_company_admin: (id) =>

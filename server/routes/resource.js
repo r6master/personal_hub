@@ -828,11 +828,7 @@ module.exports = (app) => {
                     const result = await query.get_privacy_id(privacy_level);
                     privacy_level = result.rows[0].id;
                 }
-                if(!apiFilter.checkUUID(type)) {
-                    const result = await query.get_content_type_id(type);
-                    type = result.rows[0].id;
-                }
-
+          
                 const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
                 url = uploadResult.url;

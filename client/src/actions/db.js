@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../utils/auth';
+import { decrypt } from '../utils/cipher';
 
 /*
     DB I/O 리턴
@@ -18,15 +19,15 @@ const buildContentFormData = content => {
     let formData = new FormData();
 
     //파일 파트
-    if(content.file) {
+    if (content.file) {
         formData.append('file', content.file);
     }
-    if(content.thumbnail) {
+    if (content.thumbnail) {
         formData.append('thumbnail_file', content.thumbnail);
     }
-    
+
     //필드 파트
-    if(content.id) {
+    if (content.id) {
         formData.append('id', content.id);
     }
     formData.append('title', content.title);
@@ -37,7 +38,7 @@ const buildContentFormData = content => {
     formData.append('privacy_level', content.privacy_level);
     formData.append('groups', content.groups);
     return formData;
-}
+};
 
 const createQueryString = params => {
     let query = '';
@@ -222,7 +223,7 @@ export const getContents = async param => {
 export const createContent = async content => {
     //컨텐트용 폼데이터 생성
     const formData = buildContentFormData(content);
- 
+
     //업로드 요청
     const request = await axios.post('/api/resource', formData, await checkTokenExpire());
 
@@ -246,7 +247,7 @@ export const updateContent = async content => {
     formData.append('is_edit_chapters', false);
 
     const request = await axios.put('/api/resource', formData, await checkTokenExpire());
-    
+
     const { is_success, message } = request.data;
     return { success: is_success, message };
 };
@@ -299,8 +300,7 @@ export const deleteContent = async contentID => {
 };
 
 export const deleteBundleContent = async contentID => {
-    const request = await axios.delete(
-        '/api/bundle_resource', {
+    const request = await axios.delete('/api/bundle_resource', {
         headers: { Authorization: `Bearer ${fetchToken()}` },
         data: { id: contentID },
     });
@@ -321,5 +321,47 @@ export const getContentGroups = async contentID => {
         return { success: true, groupIDs };
     } else {
         return { success: false, message };
+    }
+};
+
+export const deRetrieval = async (apiAddress, query) => {
+    const request = await axios.get(`${apiAddress}?query=${query}`, await checkTokenExpire());
+
+    const result = request.data;
+    const status = request.status;
+    if (status === 200 || status === 201) {
+        return { success: true, data: result };
+    } else {
+        return { success: false };
+    }
+};
+
+export const deRetrievalAli = async (userInfo, format, query) => {
+    //api key 복호화
+    const api_key = decrypt(userInfo.digital_expert.api_key);
+
+    //헤더 구성
+    const headers = {
+        'Content-Type': 'application/json',
+        'API-KEY': api_key,
+        'OWN-USER-ID': userInfo.id,
+    };
+
+    const data = {
+        query,
+        llmModel: userInfo.digital_expert.model ?? 'gpt4_turbo',
+        answerFormat: format,
+    };
+
+    const request = await axios.post(userInfo.digital_expert.api_address, data, {
+        headers,
+    });
+
+    const result = request.data;
+    const status = request.status;
+    if (status === 200 || status === 201) {
+        return { success: true, data: result.answer };
+    } else {
+        return { success: false };
     }
 };

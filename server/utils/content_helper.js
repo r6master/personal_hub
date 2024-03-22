@@ -1,6 +1,7 @@
 const fs = require("fs");
 const storage = require("./storage");
 const query = require("../query");
+const apiFilter = require("./api_filter");
 const logger = require('./logger')('content_helper.js');
 
 const uploadFile = async (blob, info) => {
@@ -24,16 +25,23 @@ const uploadFile = async (blob, info) => {
 const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id, type, title, description, size, privacy_level, groups}) => {
     let contentID, uploadedPath;
     try {
-        //type_id를 가지고 이름을 가져옴
-        let type_name;
-        const result = await query.get_content_type_name(type);
-        type_name = result.rows[0].name;
-        
+        let type_name, type_id;
+
+        if(!apiFilter.checkUUID(type)) {
+            // 텍스트로 표현된 privacy_level에 맞는 uuid로 변환
+            const result = await query.get_content_type_id(type);
+            type_id = result.rows[0].id;
+            type_name = type;
+        } else {
+            const result = await query.get_content_type_name(type);
+            type_name = result.rows[0].name;
+            type_id = type;
+        }
 
         //메타 정보
         const fileMeta = {
             updator_id: creator_id,
-            type,
+            type: type_id,
             title,
             description,
             company_id,

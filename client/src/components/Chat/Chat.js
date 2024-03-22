@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { decrypt } from '../../utils/cipher';
 import './Chat.css';
 import useDisplay from '../../utils/CustomHooks/useDisplay';
+import { deRetrieval, deRetrievalAli } from '../../actions/db';
 import MenuHorizontal from '../Common/Icon/MenuHorizontal';
 import TranslationMenu from '../Common/ETC/TranslationMenu';
 import { formatLanguageCode } from '../../utils/formatLanguage';
@@ -136,46 +137,25 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onClickReferenc
     const askDigitalExpert = async message => {
         let result;
         try {
-            let response;
-
+            let request;
+            const apiAddress = currentUser.digital_expert.api_address;
+            
             //주소가 ali 인지 zinnospace.com in-house 인지 확인
-            if(!currentUser.digital_expert.api_address.includes('alli')) {
+            if(!apiAddress.includes('alli')) {
                 format.current = 'JSON';
-                response = await axios.get(`${currentUser.digital_expert.api_address}?query=${message}`);
-    
-                result = response.data;
+                request = await deRetrieval(apiAddress, message);
             } else {
                 format.current = 'MARKDOWN';
-
-                //api key 복호화
-                const api_key = decrypt(currentUser.digital_expert.api_key);
-    
-                //헤더 구성
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'API-KEY': api_key,
-                    'OWN-USER-ID': currentUser.id,
-                };
-    
-                const data = {
-                    query: message,
-                    llmModel: currentUser.digital_expert.model ?? 'gpt4_turbo',
-                    answerFormat: format.current,
-                };
-    
-                response = await axios.post(currentUser.digital_expert.api_address, data, {
-                    headers,
-                });            
+                request = await deRetrievalAli(currentUser, format.current, message);
             }
+            const { success, data } = request;
 
-            if (response.status !== 200 && response.status !== 201) {
-                console.log(`api error`);
-                result = 'failed to get digital expert response';
-            } else {
+            if (success) {
                 console.log(`received digital expert response`);
-                if(!result) {
-                    result = response.data.answer;
-                }
+                result = data;
+            } else {
+                result = 'failed to get digital expert response';
+                console.log(result);                
             }
         } catch (error) {
             console.log('error', error.message);

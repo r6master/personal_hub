@@ -4,7 +4,7 @@ import { readChat } from '../../actions';
 import './Chat.css';
 import UserAvatar from '../Common/Info/UserAvatar';
 import { formatTimePast } from '../../utils/formatTime';
-import { extractMarkdown, extractDraftJS } from '../../utils/formatText';
+import { extractMarkdown, extractDraftJS, extractZinnoJson } from '../../utils/formatText';
 import { languageCodeToLanguage } from '../../utils/formatLanguage';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2';
 import { languageList } from '../../constants/dropDownMenuItem';
@@ -19,20 +19,32 @@ const compareProps = (prev, next) => {
     );
 };
 
-const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onClickReference }) => {
+const ChatBox = ({
+    data,
+    isSelfMessage,
+    enableTranslation,
+    findLanguageName,
+    onClickReference,
+}) => {
     const { id, format, sender, message, timestamp } = data;
     const dispatch = useDispatch();
     const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const [formatTexts, setFormatTexts] = React.useState([]);
     const [formatLinks, setFormatLinks] = React.useState({});
     const [formatSrouces, setFormatSrouces] = React.useState([]);
-    const { translatedTexts, handleTranslate, handleSelectSourceLanguage, handleSelectTargetLanguage,resetTranslatedTexts } = useTranslation();
+    const {
+        translatedTexts,
+        handleTranslate,
+        handleSelectSourceLanguage,
+        handleSelectTargetLanguage,
+        resetTranslatedTexts,
+    } = useTranslation();
 
-    React.useEffect(()=>{
-        if(!enableTranslation){
+    React.useEffect(() => {
+        if (!enableTranslation) {
             resetTranslatedTexts({});
         }
-    },[enableTranslation,resetTranslatedTexts])
+    }, [enableTranslation, resetTranslatedTexts]);
 
     React.useEffect(() => {
         if (!message) return;
@@ -56,60 +68,60 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onC
                     setFormatLinks(links);
                 }
             } else if (format === 'JSON') {
-                
-                let jsonMessage
-                if(typeof message === 'object'){
-                    jsonMessage = message;
-                } else {
-                    jsonMessage = JSON.parse(message);
-                }
-                 
-                setFormatTexts(jsonMessage.answer.split('[[n]]'));
-                if(jsonMessage.metadata?.length > 0) {
-                    const convertedText = jsonMessage.metadata.replace(/'/g, '"'); // Replace single quotes with double quotes
-                    const objArray = JSON.parse(convertedText);
-                    setFormatSrouces([objArray]);
-                }
+                // inhouse format 핸들링
+                const { texts, sources } = extractZinnoJson(message);
+
+                setFormatTexts(texts);
+                setFormatSrouces(sources);
             } else {
                 //일반 텍스트 핸들링
                 setFormatTexts([message]);
             }
-    
+
             //읽음 처리 상태 반영
             dispatch(readChat(id));
         } catch (e) {
-            setFormatTexts(['Error while handling message'])
+            setFormatTexts(['Error while handling message']);
         }
     }, []);
 
     const renderMessage = () => {
         let elements = [];
-        if(format === 'JSON') {
-            formatTexts.forEach((string, index) => {
-                elements.push(<span className='JsonText' key={`${id}-text-${index}`}>{string}</span>);
-            })
-
-            if(formatSrouces.length > 0) {
-                formatSrouces.forEach((source, index) => {
-                    elements.push(
-                        <button className='RefButton'
-                            onClick={() => {onClickReference(source[0])}}
-                        >Ref.{index+1}</button>
-                    )
-                });
-            }
-        } else if(format === 'MARKDOWN' || format === 'DRAFTJS') {
+        if (format === 'JSON') {
+            elements = renderStringwithSources();
+        } else if (format === 'MARKDOWN' || format === 'DRAFTJS') {
             formatTexts.forEach((string, index) => {
                 elements.push(renderStringWithLinks(string));
-            })
+            });
         } else {
             formatTexts.forEach((string, index) => {
                 elements.push(<span key={`${id}-text-${index}`}>{string}</span>);
-            })
+            });
         }
 
         return elements;
-    }
+    };
+
+    const renderStringwithSources = () => {
+        const elements = [];
+
+        formatTexts.forEach((string, index) => {
+            elements.push(<span className="JsonBlock" key={`text-${index}`}>{string}</span>);
+        })
+
+        formatSrouces.forEach((source, index) => {
+            elements.push(
+            <button
+                key={`source-${index}`}
+                className="RefButton"
+                onClick={() => {
+                    onClickReference(source);
+                }}
+                >{`Ref.${index+1}`}</button>);
+        });
+
+        return elements;
+    };
 
     const renderStringWithLinks = text => {
         const regex = /\[\.(\d+)\.\]/g;
@@ -164,9 +176,7 @@ const ChatBox = ({ data, isSelfMessage, enableTranslation, findLanguageName, onC
                         >{`Translate to ${languageCodeToLanguage(currentUserLang)}`}</span>
                     </div>
                 )}
-                <div
-                    className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}
-                >
+                <div className={isSelfMessage ? 'TextBox Self' : 'TextBox Other'}>
                     {renderMessage()}
                 </div>
             </div>
