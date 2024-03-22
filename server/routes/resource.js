@@ -815,6 +815,7 @@ module.exports = (app) => {
                     isFail = true;
                 }
                 let { type, title, description, privacy_level, size, groups, chapters } = fields;
+                let type_name, type_id;
                 title = apiFilter.validateFilter(title, false);
                 description = apiFilter.validateFilter(description, false);
                 size = apiFilter.validateFilter(size, false);
@@ -827,7 +828,7 @@ module.exports = (app) => {
                     const result = await query.get_privacy_id(privacy_level);
                     privacy_level = result.rows[0].id;
                 }
-                
+          
                 const uploadResult = await content.uploadFileWithMeta(files.file, files.thumbnail_file,{company_id, creator_id: id, type, title, description, size, privacy_level, groups});
                 contentID = uploadResult.contentID;
                 url = uploadResult.url;

@@ -2750,6 +2750,15 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
+    get_content_type_name: (id) =>
+        pool.query(
+            `
+        SELECT name
+        FROM content_type
+        WHERE id = $1
+        `,
+            [id]
+        ),
     get_content_type_id: (name) =>
         pool.query(
             `
