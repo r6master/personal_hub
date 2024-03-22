@@ -1,29 +1,33 @@
 import React from 'react';
 import '../../Style/Spaces.css';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import styles from '../../Style/SpaceResponsive.module.css'
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
-import { notifyNote, notifyNoteV2, notifyOpenRequestContent } from '../../socket';
+import { notifyNoteV2 } from '../../socket';
 import * as types from '../../type';
-import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import AudioRecoder from './AudioRecoder';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const THUMBNAIL_WIDTH = 640;
 const THUMBNAIL_HEIGHT = 360;
 
 const AddNote = props => {
     const { setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
-        props;
+    props;
+    const dispatch = useDispatch();
+    const {display} = useDisplay();
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
-    const dispatch = useDispatch();
-    
+
     const spaceInfo = useSelector(state => state.space.info);
     const notes = useSelector(state => state.space.notes);
+    const currentUser = useSelector(state => state.current_user.data);
 
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
@@ -31,9 +35,6 @@ const AddNote = props => {
     const [audioBlob, setAudioBlob] = React.useState(null);
     const [tempThumbnail, setTempThumbnail] = React.useState(null);
 
-
-
-    
     React.useEffect(()=> {
         if(notes?.temp_data){
             const url = window.URL.createObjectURL(notes.temp_data.file);
@@ -56,14 +57,9 @@ const AddNote = props => {
 
     const handleCancel = async () => {
         if (!isSave) return;
-        // await axios.delete('/api/resource', {
-        //     headers: { Authorization: `Bearer ${fetchToken()}` },
-        //     data: { id: editingNote.contentId },
-        // });
         setIsAddMode(false);
         setisNoteCapture(false);
         dispatch(resetSpaceTempNote())
-        // dispatch(resetSpaceTempNote(editingNote.contentId))
     };
 
     const handleSave = async () => {
@@ -145,7 +141,7 @@ const AddNote = props => {
     }
 
     return (
-        <div className="AddNote">
+        <div className={`AddNote ${display === 'mobile' ? styles.AddNoteMobile: null}`} > 
             <div className="Header">
                 <ContentIcon type={editingNote.info.type} size={24} />
                 <label className="Caption1">{title}</label>
@@ -185,7 +181,7 @@ const AddNote = props => {
                 mentions={[]}
             />
             
-            <AudioRecoder handleAudioBlob={handleAudioBlob} handleTranscriptText={handleTranscriptText} disableSaveButton={disableSaveButton} audioBlob={audioBlob}></AudioRecoder>
+            <AudioRecoder handleAudioBlob={handleAudioBlob} handleTranscriptText={handleTranscriptText} disableSaveButton={disableSaveButton} audioBlob={audioBlob} transcriptLang={currentUser.transcript_lang}></AudioRecoder>
             
             <div className="Footer">
             {/* <img src={tempThumbnail} alt="" /> */}

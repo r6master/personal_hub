@@ -26,11 +26,15 @@ div:has(.SpaceContainer) {
 }
 
 .NoteImage {
-    overflow: auto; 
+    overflow: auto;
     object-fit: scale-down;
     background: #f4f4f4;
     display: flex;
-    flex: 1;
+    flex: 1 1;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    position: absolute;
 }
 
 #ContentsButton label {
@@ -40,8 +44,8 @@ div:has(.SpaceContainer) {
 }
 
 .SpaceContainer .ContentsContainer {
-    display: flex;
     position: relative;
+    display: flex;
     flex: 1;
     overflow-x: none;
     height: 100%;
@@ -59,6 +63,13 @@ div:has(.SpaceContainer) {
     position: relative;
     width: 100%;
     height: 100%;
+}
+
+.NoteImage{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
 }
 
 /* Space Header */
@@ -122,6 +133,10 @@ div:has(.SpaceContainer) {
 
 /* RenderingViewer */
 .RenderingViewer {
+    /* variables */
+    --content-tab-height:44px;
+    
+
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -170,15 +185,18 @@ div:has(.SpaceContainer) {
     display: flex;
     flex-direction: row;
     position: relative;
-    min-width: 20%;
 }
 
-.RenderingViewer .MultiViewer .Screen2 {
+.Screen2 {
     display: flex;
     flex-direction: row;
     position: relative;
-    flex: 1 1;
-    min-width: 20%;
+    flex: 1;
+    overflow:hidden;
+}
+
+.NonActiveZIndex{
+    z-index: 2;
 }
 
 .RenderingViewer .ContentOn .ContentFrame {
@@ -189,6 +207,8 @@ div:has(.SpaceContainer) {
     position: relative;
     align-items: flex-start;
 }
+
+
 
 .RenderingViewer .Screen2 .ContentOn .ContentFrame {
     display: flex;
@@ -225,7 +245,7 @@ div:has(.SpaceContainer) {
     justify-content: center;
     z-index: 1;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--content-tab-height);
     background: #2D3E60;
 }
 
@@ -315,48 +335,19 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
+/* RenderingViewer responsive design */
+@media (max-width : 768px) {
+    /* mobile */
+    .RenderingViewer .Screen2 .ContentOn .ContentFrame {
+        width: 100%
+    }
+
+    .Screen2 .ContentTab{
+        min-height: 30px;
+    }
+}
+
 /* End RenderingViewer */
-
-/* Chat */
-.ContentsContainer .ChatContainer {
-    /* position: absolute; */
-    display: flex;
-    flex-direction: row;
-    right: 0;
-    top: 0;
-    height: 100%;
-    z-index: 11;
-    /* animation: slideLeft 3000ms ease-in-out forwards ; */
-}
-
-.ChatBox {
-    display: flex;
-    align-items: flex-start;
-
-    gap: 8px;
-    margin: 8px 24px;
-}
-
-.ChatBoxContent {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.ContentsContainer .ChatContainer .ChatButton {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.ContentsContainer .ChatContainer .activeChatButton {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-right: 1rem;
-}
-
-/* End Chat */
 
 .ContentsContainer .Contents {
     display: flex;
@@ -694,56 +685,59 @@ div:has(.SpaceContainer) {
 
 }
 
-.ContentsContainer .ContentLeftOptionContainer {
+ .ContentLeftOptionContainer {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     padding: 0px;
     width: 320px;
-    height: 100%;
+    height: calc(100% - 88px);
     box-sizing: border-box;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
+ .ContentLeftOptionContainer .ContentTopOptionContainer {
     display: flex;
     z-index: 102;
     width: 100%;
+    
     border-right: 1px solid #E6E6E6;
     background-color: #FFFFFF;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContainerOn {
+ .ContainerOn {
     /* position: relative; */
     position: absolute;
     left: 0;
+    top:88px;
     z-index: 3;
     background-color: white;
     animation: slideUp 0.7s forwards;
 }
 
-.ContentsContainer .ContainerOff {
-    position: absolute;
+ .ContainerOff {
+    display: none;
+    /* position: absolute;
     top: 0;
-    left: 0;
+    left: 0; */
 }
 
-.ContentsContainer .ContainerOff .OnList {
+ .ContainerOff .OnList {
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContainerOff .OffList {
+ .ContainerOff .OffList {
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .OffList {
+ .ContentLeftOptionContainer .OffList {
     display: none;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
+ .ContentLeftOptionContainer .ContentListBox {
     left: 0;
-    height: 100%;
+    /* height: calc(100% - 88px); */
     overflow: auto;
     width: 100%;
     border-right: 1px solid #e6e6e6;
@@ -757,13 +751,13 @@ div:has(.SpaceContainer) {
     height: 0;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
+ .SpaceContainer .ContentActivate {
     background: #3E7BFA;
     color: #ffffff;
 }
 
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -779,34 +773,34 @@ div:has(.SpaceContainer) {
     height: 100%;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
     padding: 6px 41px;
     height: 72px;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
     display:none
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
     width: 1px;
     margin: 10px 0px;
     background-color: #E6E6E6;
     z-index: 1;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
     height: 100%;
     width: 1px;
     margin: 0;
     background-color: #E6E6E6;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
     background: #F2F2F2;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
+ .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
     text-transform: capitalize;
     white-space: nowrap;
     width: 100%;
@@ -856,7 +850,7 @@ div:has(.SpaceContainer) {
 
 .ContentListItemBox .ContentTitleContainer .UserSelect {
     width: 256px;
-    color: #ffffff;
+    color: rgba(0,0,0,.5);
 }
 
 /* .ContentCloseModal {
@@ -984,65 +978,6 @@ div:has(.SpaceContainer) {
 }
 
 
-.ChatBoxOtherText {
-    max-width: 15.5rem;
-    width: auto;
-    height: auto;
-    padding: 1rem;
-    margin-top: 0.3rem;
-    color: #000000;
-    font-family: Inter;
-    font-size: 0.75rem;
-    font-style: normal;
-    line-height: 1rem;
-    letter-spacing: 0.013rem;
-    text-align: left;
-    word-break: normal;
-    background-color: #FFFFFF;
-    border-radius: 1.25rem;
-    box-shadow: 0rem 0.25rem 0.5rem rgba(0, 0, 0, 0.08);
-}
-
-.ChatBoxOtherLabel {
-    font-family: Noto Sans;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 0.875rem;
-    line-height: 1rem;
-    display: flex;
-    align-items: center;
-    color: #535353;
-}
-
-.ChatContainerOther {
-    margin-top: 1rem;
-    margin-left: 1rem;
-    display: flex;
-    flex-direction: column;
-    flex: left;
-    justify-self: flex-start;
-    align-items: flex-start;
-}
-
-.ChatBoxMyText {
-    max-width: 15.5rem;
-    width: auto;
-    height: auto;
-    padding: 1rem;
-    margin-top: 0.3rem;
-    color: #FFFFFF;
-    font-family: Inter;
-    font-size: 0.75rem;
-    font-style: normal;
-    line-height: 1rem;
-    letter-spacing: 0.013rem;
-    text-align: left;
-    word-break: normal;
-    background: #3568D4;
-    border-radius: 1.25rem;
-    white-space: pre-line;
-    word-break: break-all;
-}
 
 .ChatContainerMy {
     margin-top: 1rem;
@@ -1182,6 +1117,7 @@ div:has(.SpaceContainer) {
     border-radius: 4px;
 }
 
+.VerticalLine,
 .ToolBarContainer .VerticalLine,
 .SubTextToolBarContainer .VerticalLine {
     border-left: 1px solid #C4C4C4;
@@ -1220,7 +1156,7 @@ div:has(.SpaceContainer) {
     pointer-events: none;
 }
 
-.ToolBarContainer .FitButton {
+ .FitButton {
     cursor: pointer;
     display: flex;
     flex-direction: row;
@@ -1466,14 +1402,14 @@ button.PenSizeFrame:nth-last-child {
     /* Internet Explorer 10+ */
 }
 
-.SpaceModalFrame .SpaceContentsSearchContainer .Card {
+/* .SpaceModalFrame .SpaceContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
     height: auto;
     flex-wrap: wrap;
     gap: 40px;
     padding-left: 4px;
-}
+} */
 
 .SpaceModalFrame .SpaceContentsSearchContainer .Table {
     display: flex;
@@ -1481,10 +1417,22 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
 }
 
+
+.SpaceModalFrame .SpaceContentsSearchContainer .Card {
+    display: flex;
+    flex-direction: row;
+    /* height: 439px; */
+    height: 100%;
+    flex-wrap: wrap;
+    gap: 40px;
+    padding-left: 4px;
+    justify-content: center;
+}
+
 @media (max-height: 1000px) {
-    .SpaceModalFrame {
+    /* .SpaceModalFrame {
         max-height: 90vh;
-    }
+    } */
 
     .SpaceModalFrame .SpaceContentsSearchContainer {
         height: 547px;
@@ -1496,13 +1444,7 @@ button.PenSizeFrame:nth-last-child {
         height: auto;
     }
 
-    .SpaceModalFrame .SpaceContentsSearchContainer .Card {
-        display: flex;
-        flex-direction: row;
-        height: 439px;
-        flex-wrap: wrap;
-        gap: 40px;
-    }
+
 
     .SpaceModalFrame .SpaceModalContent {
         max-height: 547px;
@@ -1751,6 +1693,17 @@ button.PenSizeFrame:nth-last-child {
     white-space: nowrap;
     text-overflow: ellipsis;
     margin: 0;
+}
+
+.multi-ellipsis{
+    display: block;
+    display: -webkit-box;
+    max-width: 100%;
+    line-height: 1;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
 }
 
 .ContentRowFrame label {
@@ -2024,7 +1977,8 @@ button.PenSizeFrame:nth-last-child {
     justify-content: center;
     overflow: auto;
     width: 100%;
-    height: calc(100% - 44px);
+    height: 100%;
+    /* height: calc(100% - var(--content-tab-height)); */
     touch-action: auto;
     background-color: #F4F4F4;
     touch-action: pinch-zoom;
@@ -2069,6 +2023,7 @@ button.PenSizeFrame:nth-last-child {
 
 .PointerViewer {
     position: absolute;
+    z-index: 2;
     top: 0;
     left: 0;
     right: 0;
@@ -3025,15 +2980,18 @@ button.PenSizeFrame:nth-last-child {
 
 .RightSidebarContainerOpen {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 43px;
+    right: 12px;
+}
+.RightSidebarContainerClose {
+height: 100%;
 }
 
 .ControlButtonsContainer {
     display: flex;
     gap: 16px;
     flex-direction: column;
-    padding: 16px;
+    padding: 4px;
 }
 
 .ControlButton {
@@ -3102,11 +3060,13 @@ button.PenSizeFrame:nth-last-child {
 .Notes .Header {
     display: flex;
     width: 100%;
-    height: 3.5rem;
-    justify-content: space-between;
+    height: 36px;
     align-items: center;
-    padding: 1rem;
+    padding: 7px 8px;
     border-bottom: 1px solid #E6E6E6;
+    grid-gap: 4px;
+    gap: 4px;
+    justify-content: space-between;
 }
 
 .Notes .BorderNone {
@@ -3164,7 +3124,8 @@ button.PenSizeFrame:nth-last-child {
 
 .AddNote .Thumbnail img {
     position: relative;
-    max-width: 386px;
+    /* max-width: 386px; */
+    max-width: 100%;
     height: 100%;
     object-fit: contain;
 }
@@ -3222,7 +3183,8 @@ button.PenSizeFrame:nth-last-child {
 .Notes .NoteContainer {
     display: flex;
     width: 100%;
-    height: auto;
+    height: 100%;
+    /* height: auto; */
     overflow-y: auto;
     overflow-x: hidden;
     flex-direction: column;
@@ -3235,8 +3197,8 @@ button.PenSizeFrame:nth-last-child {
 
 .Note {
     display: flex;
-    flex: 1;
-    flex-direction: column;
+    /* flex: 1; */
+    flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
     padding: 1rem;
@@ -3316,9 +3278,11 @@ button.PenSizeFrame:nth-last-child {
 
 .Note .InfoText {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    flex: 1 1;
+    flex-direction: row;
+    grid-gap: 2px;
+    gap: 8px;
+    align-items: center;
 }
 
 .Note .InfoText .NoteName {
@@ -3363,7 +3327,8 @@ button.PenSizeFrame:nth-last-child {
 
 .Note .Thumbnail img {
     position: relative;
-    max-width: 386px;
+    /* max-width: 386px; */
+    width: 100%;
     height: 100%;
     border-radius: 4px;
     background: #f2f2f2;
@@ -3380,7 +3345,6 @@ button.PenSizeFrame:nth-last-child {
     word-wrap: break-word;
     word-break: break-all;
     color: #000000;
-    cursor: pointer;
 }
 
 .ThreadContent .NoteDescription {
@@ -3449,11 +3413,10 @@ button.PenSizeFrame:nth-last-child {
 .Notes .ReplyListContainer .ReplyListItem {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     padding: 8px 16px;
     gap: 8px;
     width: 100%;
-    border-bottom: 1px solid #E6E6E6;
+
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyContent {
@@ -3466,13 +3429,16 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     padding: 8px 0px;
     gap: 10px;
+    word-break: break-word;
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    flex: 1 1;
+    flex-direction: row;
+    grid-gap: 2px;
+    gap: 4px;
+    align-items: center;
 }
 
 .Notes .ReplyListContainer .ReplyListItem .ReplyListItemInfo .InfoText .NoteName {
@@ -3486,7 +3452,7 @@ button.PenSizeFrame:nth-last-child {
 .Notes .NoteReplyContainer {
     width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     padding: 16px;
     gap: 10px;
     justify-content: center;
@@ -3497,10 +3463,9 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     flex-direction: row;
     align-items: flex-end;
-    padding: 8px;
+    grid-gap: 8px;
     gap: 8px;
-    width: 386px;
-    min-height: 40px;
+    width: 95%;
     border: 1px solid #E6E6E6;
     border-radius: 8px;
 }
@@ -3529,7 +3494,7 @@ button.PenSizeFrame:nth-last-child {
     word-wrap: break-word;
     word-break: break-all;
     vertical-align: middle;
-    z-index: 1;
+    z-index: 0;
     font-variant: tabular-nums;
 }
 
@@ -3553,7 +3518,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .Notes .ReplyInputDisplay {
-    position: absolute;
+    position: fixed;
     color: #000000;
     border: none;
     outline: none;
@@ -3776,7 +3741,7 @@ height: 28px;
 /* Invite User Modal */
 .InviteModalFrame {
     width: 100%;
-    padding: 32px 45px;
+    padding: 18px 15px;
 }
 
 .InviteModalHeader {
@@ -3948,6 +3913,16 @@ height: 28px;
     height: 12px;
 }
 
-.PointerViewer{
-    z-index: 1;
+
+/* .mentions__suggestions__list {
+    max-height: 85px;
+    overflow-y: auto;
+     } */
+
+
+@media (max-width: 768px){
+    .SpaceModalFrame{
+        padding: 0px 20px;
+    }
 }
+

@@ -1,5 +1,5 @@
 import React from 'react';
-import '../Style/Common.css';
+import '../Common.css';
 
 const DetailCardContainer = props => {
     const { title, children, isContent } = props;

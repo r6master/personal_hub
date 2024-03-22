@@ -9,6 +9,7 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import TermsOfService from './TermsOfService/TermsOfService';
 import { useLocation } from 'react-router';
 import { VALIDATE_EMAIL } from '../../../constants/regex';
+import useDisplay from '../../../utils/CustomHooks/useDisplay';
 
 const EMAIL = 'Email';
 const FIRST_NAME = 'First name';
@@ -19,6 +20,7 @@ const AGREEMENT = 'Agreement';
 
 const SignUp = props => {
     const { onChangePage } = props;
+    const {display} = useDisplay()
     const location = useLocation();
     const [agreement, setAgreement] = React.useState(false);
     const [verificationModalVisible, setVerificationModalVisible] = React.useState(null);
@@ -367,6 +369,7 @@ const SignUp = props => {
                 contents={<TermsOfService closeModal={handleTermsClose} />}
                 isOpen={isOpenTerms}
                 height={'60%'}
+                width={display === 'mobile' ? '100%' : '50%'}
                 onClick={handleTermsClose}
             />
             <Snackbar open={openAlert} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>

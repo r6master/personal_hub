@@ -1,0 +1,283 @@
+/* List */
+/* 1. common */
+/* 2. space header  */
+/* 3. content list */
+/* 4. control menu */
+/* 5. tool bar */
+/* 6. rendering viewer */
+/* 7. note */
+
+
+/* 1.common */
+.SpaceMenuMobile{
+    position: absolute;
+    left: 0;
+    top: 60px;
+    z-index: 150;
+    background-color: white;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-width: 290px;
+    padding: 0px;
+    height: calc(100% - 60px);
+    box-sizing: border-box;
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    border-top: 1px solid rgba(0,0,0,.1);
+}
+
+.ContainerOnLeft {
+    animation: fadeIn 0.7s forwards;
+}
+.ContainerOnRight {
+    animation: slideRight 0.7s forwards;
+}
+
+.MenuTitleMobile{
+    padding: 16px 12px;
+}
+
+.SpaceMenuItemMobile {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.MenuItemMobileDisabled{
+    color: #E6E6E6;
+    pointer-events: none;
+}
+
+.PulseAnimationContainer {
+    position: relative;
+}
+/* end common */
+
+/* 2.space header */
+.SpaceHeaderMobile{
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    padding: 0 8px;
+    /* gap: 8px; */
+    justify-content: space-between;
+}
+
+.SpaceButtonMobile{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 15px;
+    background: #3E7BFA;
+    border-radius: 20px;
+    border: none;
+    width: 80px;
+    height: 33px;
+    color: #FFFFFF;
+    cursor: pointer;
+    margin: 0px 4px;
+}
+
+.SpaceButtonMobile:disabled {
+    background: #E6E6E6;
+    cursor: default;
+    gap: 8px;
+}
+
+.SpaceTitleMobile{
+width:100px;
+margin: 0 auto
+}
+
+.SpaceHeaderButtonMobile{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    background: unset;
+    border: none;
+    width: 45px;
+    height: 33px;
+    cursor: pointer;
+}
+/* end space header */
+
+/* 3.content list */
+.ContentListBoxMobile{
+    width: 100%;
+    overflow: hidden;
+}
+
+.ContentListItemContainerMobile{
+        overflow: scroll;
+        height: 100%;
+}
+
+.overlay{
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 140;
+}
+
+
+
+.AddContent{
+    width: 100%;
+}
+
+
+
+/* 4.control menu */
+.ControlMenuMobile{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-width: 290px;
+    padding: 0px;
+    height: calc(100% - 60px);
+    box-sizing: border-box;
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    border-top: 1px solid rgba(0,0,0,.1);
+}
+
+.AttendeeListMobile{
+    width:100%;
+    overflow-y: hidden;
+   
+}
+
+.AttendeeListContainerMobile{
+    overflow-y: scroll;
+    width:100%;
+    height: 100%;
+    padding-top: 10px;
+}
+
+.AttendeeAvatarBox{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 4px 16px;
+}
+
+.AttendeeDescription{
+    display: flex;
+    flex-direction: column;
+}
+
+.ControlOptions{
+    width: 100%;
+}
+
+.UserMenuTitleBox{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+/* end control menu */
+
+/* 5.tool bar */
+.MoreToolbarOptions{
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    align-items: center;
+    gap: 5px;
+}
+
+.OptionContainer{
+    display: flex;
+}
+
+.OptionContainerMobile{
+    display:flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.TextAlignButtons{
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+}
+
+.ColorButtons{
+    padding: 4px;
+}
+
+.HorizontalLine{
+    border-bottom: 1px solid #C4C4C4;
+    opacity: 0.3;
+    width: 100%;
+    margin: 4px 0;
+}
+
+.MoreToolBox{
+    display:flex;
+    align-items: center;
+}
+/* end tool bar */
+
+
+/* 6.rendering viewer */
+.screen1Mobile{
+    width:100% !important;
+}
+.screen2Mobile{
+    position: absolute;
+    width:200px !important;
+    right: 15px;
+    bottom: 10%;
+    height: 150px;
+    box-shadow: 0 2px 5px 0 rgba(0,0,0,.16), 0 3px 6px 0 rgba(0,0,0,.2);
+}
+
+.Screen2{
+    &.contentTab {
+        min-height: 30px;
+    }
+}
+
+/* end rendering viewer */
+
+/* 7.note */
+.AddNoteMobile{
+    width: 100%;
+    align-items: center;
+}
+/* end note */
+
+/* animation */
+@keyframes slideRight {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: translateX(0)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+/* end animation */
+

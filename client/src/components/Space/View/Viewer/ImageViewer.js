@@ -66,7 +66,8 @@ const ImageViewer = props => {
         isActivated,
         isDisabledSplitContent,
         targetWindow,
-        pointers
+        pointers,
+        isResizing
     } = props;
     const dispatch = useDispatch();
  
@@ -74,13 +75,10 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const spaceAttendees = useSelector(state=>state.space.attendees)
-    // const activeContentId = useSelector(state=> state.space.active_content)
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
-    // const groupPrivacyLevel = useSelector(state =>
-    //     state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
-    // );
     const windowInfo = useSelector(state => state.space?.space_option?.window_info);
     const currentUser = useSelector(state => state.current_user);
+    const capturedContentId = useSelector(state => state.space.captured_content)
 
     const isEventControl = React.useRef(false);
     const imageRef = React.useRef();
@@ -124,6 +122,14 @@ const ImageViewer = props => {
               updateLayout();
         }
     },[isActivated])
+
+    React.useEffect(()=>{
+        if(isResizing){
+            imageRef.current.style.overflow = 'hidden'
+        } else {
+            imageRef.current.style.overflow = 'auto'
+        }
+    },[isResizing])
 
     const updateLayout = () => {
         try {
@@ -179,7 +185,6 @@ const ImageViewer = props => {
             console.log(error.message);
         }
     };
-
 
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
@@ -422,8 +427,20 @@ const ImageViewer = props => {
     }, [content.temp_data && content.temp_data.laser]);
 
     React.useEffect(() => {
-        if (isActivated && (isQuickCapture || isNoteCapture) && originImage.current) {
-            html2canvas(imageRef.current).then(function (canvas) {
+        if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture) && originImage.current) {
+                html2canvas(imageRef.current
+                    ,{
+                onclone: function (clonedDoc) {
+                    if(isQuickCapture)return
+                    const clonedViewer = clonedDoc.getElementById(`${content.info.type}_${content.info.id}`)
+               clonedViewer.style.display = 'flex';
+                    clonedViewer.style.position = 'absolute';
+                    clonedViewer.style.zIndex = '-9999';
+                    clonedViewer.style.height = '100%';
+                    clonedViewer.style.width = '100%';
+                }
+            }
+            ).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const info = {
                         companyID: spaceInfo.company_id,
@@ -460,7 +477,18 @@ const ImageViewer = props => {
                                 }),
                             );
                         }
+
+                        // clonedViewer.style.display = '';
+                        // clonedViewer.style.position = '';
+                        // clonedViewer.style.zIndex = '';
+                        // clonedViewer.style.height = '';
+                        // clonedViewer.style.width = '';
                     } catch (error) {
+                        // clonedViewer.style.display = '';
+                        // clonedViewer.style.position = '';
+                        // clonedViewer.style.zIndex = '';
+                        // clonedViewer.style.height = '';
+                        // clonedViewer.style.width = '';
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
                         if (isNoteCapture) content = 'Note';

@@ -2,12 +2,15 @@ import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateNotificationOnFirebase, updateAllNotificationsOnFirebase, fetchNotificationsFromFirebase } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import { useHistory } from 'react-router-dom';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
+
 
 const NotificationList = props => {
     const { userID, handleClickedJoin } = props;
     const dispatch = useDispatch();
+    const {display} = useDisplay();
     const history = useHistory();
     const notifications = useSelector(state => state.notifications.data);
     const unreadNotis = useSelector(state => state.notifications.is_remain_unread);
@@ -118,7 +121,9 @@ const NotificationList = props => {
     }
 
     return (
-        <div className="NotificationMenu">
+        <div className="NotificationMenu" 
+            style={display === 'mobile' ? {width:'100%', height:'100%'} : null}
+        >
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
                 { unreadNotis === true ?
@@ -128,7 +133,9 @@ const NotificationList = props => {
                     : ''
                 }
             </div>
-            <div className='NotificationMenuBody'>
+            <div className='NotificationMenuBody'
+            style={display === 'mobile' ? {maxHeight:'unset', height:'100%'} : null}
+            >
                 {notifications?.length > 0
                     ? notifications.map(notification => {
                         return renderNotificationItem(notification);

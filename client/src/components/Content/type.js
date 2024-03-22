@@ -7,92 +7,52 @@ export const CONTENT_TYPE = [
     { type: 'note', name: 'Note' },
 ];
 
-export const COLUMN_LIST = [
+export const COLUMNS_CONTENT = [
     {
-        id: 'title',
+        name: 'title',
         label: 'Name',
-        minWidth: 200,
-        width: '60%',
-        align: 'left',
+        // flex: 1,
+        textAlign: 'left',
+        width: '50%'
     },
     {
-        id: 'company',
+        name: 'company_name',
         label: 'Company',
-        minWidth: 100,
-        width: '10%',
-        align: 'left',
+        // width: 120,
+        textAlign: 'center',
+        width: '20%'
     },
     {
-        id: 'owner',
+        name: 'owner',
         label: 'Owner',
-        minWidth: 50,
-        width: '10%',
-        align: 'center',
+        // width: 50,
+        width: '10%'
     },
     {
-        id: 'time_created',
-        label: 'Uploaded at',
-        minWidth: 90,
-        width: '10%',
-        align: 'left',
+        name: 'time_created',
+        label: 'Uploaded',
+        // width: 90,
+        textAlign: 'center',
+        width: '10%'
     },
     {
-        id: 'size',
+        name: 'size',
         label: 'Size',
-        minWidth: 76,
-        width: '10%',
-        align: 'left',
+        // width: 76,
+        textAlign: 'center',
+        width: '10%'
     },
     {
-        id: 'more_option',
+        name:  'more_option',
         label: '',
-        minWidth: 24,
-        width: '24px',
-        align: 'center',
+        width: 24,
     },
 ];
 
-export const DETAIL_OPEN_COLUMN_LIST = [
-    {
-        id: 'title',
-        label: 'Name',
-        minWidth: 80,
-        width: '25%',
-        align: 'left',
-    },
-    {
-        id: 'company',
-        label: 'Company',
-        minWidth: 65,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'owner',
-        label: 'Owner',
-        minWidth: 40,
-        width: '40px',
-        align: 'center',
-    },
-    {
-        id: 'time_created',
-        label: 'Uploaded at',
-        minWidth: 85,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'size',
-        label: 'Size',
-        minWidth: 50,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'more_option',
-        label: '',
-        minWidth: 24,
-        width: '24px',
-        align: 'center',
-    },
+export const COLUMNS_CONTENT_DEFAULT = [
+    'title', 'company_name', 'owner', 'time_created', 'size', 'more_option'
+];
+
+export const COLUMNS_CONTENT_DEFAULT_MOBILE =  [
+    'title', 'company_name', 'owner', 'more_option'
 ];

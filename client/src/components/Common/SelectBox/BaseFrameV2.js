@@ -4,8 +4,15 @@ import ChevronDownIcon from '../Icon/ChevronDown';
 import OptionDropDown from '../ETC/OptionDropDown';
 import StyledTooltipItem from '../ETC/StyledTooltipItem';
 
+const buttonStylesSmall = {
+    minWidth:'unset',
+    padding:'0 0 0 4px',
+    height:'30px'
+}
+
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, isRefresh, isHideAll, disabled, width } = props;
+    // size = 'small'
+    const { title, item, onChange, color, value, isRefresh, isHideAll, disabled, width, size } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -93,14 +100,14 @@ const BaseFrame = props => {
         >
             <button
                 className={changeButtonCSS()}
-                style={{ borderRadius: borderRadius ? borderRadius : '' }}
+                style={size === 'small' ? buttonStylesSmall : null}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
                 }}
                 disabled={isDisabled}
             >
-                <label className="ButtonText4" style={color ? { color: color } : null}>
+                <label className={size === "small" ? "ButtonTextSmall" : "ButtonText4"} style={color ? { color: color } : null}>
                     {selectionItem && selectionItem.name ? selectionItem.name : title}
                 </label>
                 <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>

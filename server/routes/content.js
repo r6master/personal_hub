@@ -13,8 +13,6 @@ module.exports = (app) => {
     app.get("/api/contents", AUTHENTICATE, async (req, res) => {
         const {
             id,
-            is_company_admin,
-            is_system_admin,
             first_name,
             last_name,
             company_id,
@@ -25,7 +23,8 @@ module.exports = (app) => {
             creator_name,
             company_name,
             privacy_level,
-            duration,
+            start_date_time,
+            end_date_time,
             sort_key,
             sort_order,
             page,
@@ -37,7 +36,6 @@ module.exports = (app) => {
         try {
             let total_count;
             let content_list;
-            let company_data = await query.get_company_info(company_id);
 
             // validate filters
             type = apiFilter.validateTypeFilter(type);
@@ -45,14 +43,16 @@ module.exports = (app) => {
             creator_name = apiFilter.validateFilter(creator_name, false);
             type = apiFilter.validateFilter(type, false);
             keyword = apiFilter.validateFilter(keyword, false);
-            // DURATION AS MINUTE : 60 == 1HR
-            duration = apiFilter.validateFilter(duration);
+            start_date_time = apiFilter.validateFilter(start_date_time, false);
+            end_date_time = apiFilter.validateFilter(end_date_time, false);
             company_name = apiFilter.validateFilter(company_name, false);
             is_except_note = apiFilter.validateBoolFilter(
                 is_except_note,
                 false
             );
             sort_key = apiFilter.validateSortKey("content", sort_key);
+            page = apiFilter.validatePositiveNumber(page);
+            limit = apiFilter.validatePositiveNumber(limit);
 
             //get guide list
             if (is_bundle_recipe) {
@@ -61,7 +61,8 @@ module.exports = (app) => {
                     type,
                     keyword,
                     privacy_level,
-                    duration,
+                    start_date_time,
+                    end_date_time,
                     company_name,
                     creator_name,
                 });
@@ -70,7 +71,8 @@ module.exports = (app) => {
                     type,
                     keyword,
                     privacy_level,
-                    duration,
+                    start_date_time,
+                    end_date_time,
                     company_name,
                     creator_name,
                     sort_key,
@@ -84,17 +86,10 @@ module.exports = (app) => {
                     type,
                     keyword,
                     privacy_level,
-                    duration,
+                    start_date_time,
+                    end_date_time,
                     company_name,
                     creator_name,
-                    is_company_admin,
-                    is_system_admin,
-                    search_first_name: first_name,
-                    search_last_name: last_name,
-                    search_company:
-                        company_data.rows.length > 0
-                            ? company_data.rows[0].name
-                            : null,
                     isExceptNote: is_except_note,
                 });
                 content_list = await query.get_content_list({
@@ -102,21 +97,14 @@ module.exports = (app) => {
                     type,
                     keyword,
                     privacy_level,
-                    duration,
+                    start_date_time,
+                    end_date_time,
                     company_name,
                     creator_name,
                     sort_key,
                     sort_order,
                     page,
                     limit,
-                    is_company_admin,
-                    is_system_admin,
-                    search_first_name: first_name,
-                    search_last_name: last_name,
-                    search_company:
-                        company_data.rows.length > 0
-                            ? company_data.rows[0].name
-                            : null,
                     isExceptNote: is_except_note,
                 });
             }
@@ -388,6 +376,28 @@ module.exports = (app) => {
                     chapters: convertResult,
                 },
                 message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.get("/api/content_groups", AUTHENTICATE, async (req, res) => {
+        try {
+            const { content_id } = req.query;
+
+            const result = await query.get_content_assigned_groups(content_id);
+
+            res.status(200).send({
+                is_success: true,
+                message: null,
+                result: {
+                    groups: result.rows
+                }
             });
         } catch (error) {
             logger.error(error.message);

@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import { formatDiskSize } from '../../../../utils/numberFormatter';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;

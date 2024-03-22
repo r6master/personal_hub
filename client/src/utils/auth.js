@@ -1,7 +1,7 @@
 import axios from 'axios';
 import jwt_decode from 'jwt-decode';
 
-const refreshInterval = 5 * 60 * 1000; // 5min
+const refreshInterval = 5 * 60 * 60 * 1000; // 5hour
 const MENU = '__ZINNOSPACE_MENU__';
 const TOKEN = '__ZINNOSPACE_TOKEN__';
 const REFRESH_TOKEN = '__ZINNOSPACE_REFRESHTOKEN__';
@@ -111,7 +111,7 @@ export const checkTokenExpire = async () => {
     if (token) {
         //check expiration before 5min
         const decoded = jwt_decode(token);
-        const currentTime = new Date().getTime() - refreshInterval;
+        const currentTime = (new Date().getTime() - refreshInterval)/1000;
 
         if (currentTime > decoded.exp) {
             // reterieve refresh token
@@ -140,7 +140,7 @@ export const checkTokenExpire = async () => {
             }
         }
 
-        return { headers: { Authorization: `Bearer ${token}` } };
+        return { headers: { authorization: `Bearer ${token}` } };
     } else {
         if (window.location.pathname !== '/') {
             window.location.href = '/';
@@ -148,54 +148,3 @@ export const checkTokenExpire = async () => {
         return null;
     }
 };
-
-export const makePrivacyLevelItems = (originalPrivacyLevels) => {
-    try {
-        let refinedPrivacyLevels = [];
-        let defaultPrivacyLevel;
-
-        //사용가능한 privacy_level 목록 구성
-        for (let level of originalPrivacyLevels) {
-            const privacyLevel = {
-                type: level.id,
-                name: level.privacy_level.toLowerCase(),
-                description: level.description,
-            }
-
-            refinedPrivacyLevels.push(privacyLevel);
-
-            //디폴트 privacy_level 설정
-            if (level.is_default_level) {
-                defaultPrivacyLevel = {...privacyLevel};
-            }
-        }
-
-        if(!defaultPrivacyLevel) {
-            //기본 privacy_level이 없으면 가장 마지막것을 기본으로 설정
-            defaultPrivacyLevel = refinedPrivacyLevels[refinedPrivacyLevels.length-1];
-        }
-
-        return {
-            levels: refinedPrivacyLevels,
-            defaultLevel: defaultPrivacyLevel
-        }  
-    } catch (error) {
-        console.log(error);
-        return null;    
-    }
-};
-
-export const findPrivacyLevelByID = (privacyLevels, levelID) => {
-    try {
-        const matchedLevel = privacyLevels.filter(element=>element.type === levelID)
-
-        if (matchedLevel.length > 0) {
-            return matchedLevel[0].name;
-        } else {
-            return null;
-        }
-    } catch (error) {
-        console.log(error);
-        return null;
-    }
-}

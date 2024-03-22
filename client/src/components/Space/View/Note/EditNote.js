@@ -1,6 +1,6 @@
 import React from 'react';
 import '../../Style/Spaces.css';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { notifyEditNote } from '../../socket';
 import TriggerMention from './TriggerMention';
 import axios from 'axios';

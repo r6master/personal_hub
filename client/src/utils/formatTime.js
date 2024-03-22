@@ -75,3 +75,63 @@ export function extractYearMonth(date) {
 
     return {year, month};
 }
+
+export function formatLocaleTimeFromTimezone(timezoneTime, defaultTime) {
+    if(timezoneTime) {
+        try {
+            const date = new Date(timezoneTime); // Date 객체로 변환
+
+            const localTimeString = date.toLocaleString(); // 로컬 시간 문자열로 변환
+            
+            return localTimeString;
+        } catch (error) {
+            //에러인 경우 현재 시간 출력
+            return new Date().toLocaleString();
+        }
+    } else {
+        //값이 없는 경우 기본 시간 출력
+        return defaultTime;
+    }
+}
+
+export function formatTimePast(epoch) {
+    try {
+        const currentTime = new Date();
+        const givenTime = new Date(epoch); // Epoch 시간을 밀리초로 변환
+        const difference = currentTime - givenTime;
+    
+        const minute = 60 * 1000;
+        const hour = 60 * minute;
+        const day = 24 * hour;
+        const week = 7 * day;
+        const year = 365.25 * day;
+    
+        function formatAMPM(date) {
+            let hours = date.getHours();
+            let minutes = date.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // 0 시는 12로 표시
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            const strTime = hours + ':' + minutes + ' ' + ampm;
+            return strTime;
+        }
+    
+        if (difference < minute) {
+            return 'now';
+        } else if (difference < hour) {
+            return Math.round(difference / minute) + 'min ago';
+        } else if (difference < day) {
+            return formatAMPM(givenTime);
+        } else if (difference < week) {
+            return givenTime.toLocaleString('en-US', { weekday: 'short' }) + ' ' + formatAMPM(givenTime);
+        } else if (difference < year) {
+            return givenTime.toLocaleString('en-US', { month: 'short', day: 'numeric' }) + ', ' + formatAMPM(givenTime);
+        } else {
+            return givenTime.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + formatAMPM(givenTime);
+        }
+    } catch (error) {
+        console.log(error.message);
+        return 'N/A';
+    }
+}

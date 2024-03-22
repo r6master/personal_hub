@@ -18,16 +18,26 @@ import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
+import TopMenuMobile from './ResponsiveComponents/TopMenuMobile';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
     marginTop: '16px',
     position: 'absolute',
     borderRadius: '20px',
+};
+const notificationMenuMobileStyling = {
+    width:'100%',
+    maxWidth:'100%',
+    maxHeight:'calc(100% - 61px)',
+    height:'100%',
+    left:'0 !important',
+    top: '61px !important' 
 };
 
 const myMenuStyling = {
@@ -38,8 +48,9 @@ const myMenuStyling = {
 };
 
 const TopMenu = props => {
-    const { setIsRefresh, isRefresh } = props;
+    const { setIsRefresh, isRefresh, onRendered } = props;
     const history = useHistory();
+    const {display} = useDisplay()
     const dispatch = useDispatch();
     const location = useLocation();
     const [activateMenu, setActivateMenu] = React.useState(null);
@@ -73,6 +84,12 @@ const TopMenu = props => {
     React.useEffect(() => {
         dispatch(fetchCompanyData(current_user.company_id));
     }, []);
+
+    React.useEffect(() => {
+        //헤더가 렌더링 된 이후 다른 컴포넌트를 렌더링 하기 위함
+        onRendered(true);
+    }, [onRendered]);
+    
 
     React.useEffect(() => {
         const currentMenu = mainMenus.find(element => {
@@ -203,7 +220,7 @@ const TopMenu = props => {
                             handleClick(e, feature_id);
                         }}
                     >
-                        <NotificationIcon unreadNotis={unreadNotis} />
+                        <NotificationIcon unreadNotis={unreadNotis} color={openMenu.isNotificationMenu ? '#e6e6e6' : ''}/>
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -217,9 +234,10 @@ const TopMenu = props => {
                     }}
                     MenuListProps={{
                         disablePadding: true,
+                        sx: {height:'100%'}
                     }}
                     PaperProps={{
-                        sx: notificationMenuStyling,
+                        sx: display === 'mobile' ? notificationMenuMobileStyling : notificationMenuStyling,
                     }}
                     anchorEl={anchorEl}
                     open={openMenu.isNotificationMenu}
@@ -442,7 +460,7 @@ const TopMenu = props => {
 
     return (
         <>
-            {!location.pathname.includes('/space/view') && (
+            {!location.pathname.includes('/space/view') && (display !== 'mobile') && (
                 <div className="TopMenu">
                     <div className="LeftContent">
                         <button className="Logo" onClick={handleLogoClick}>
@@ -455,16 +473,12 @@ const TopMenu = props => {
                         <div className="MenuContainer">
                             {
                             
-                    
                             mainMenus.map(element => {
                                 let active = activateMenu === element.feature_id;
                                 return (
                                     <button
                                         key={element.feature_id}
-                                        className={
-                                            'Menu ' +
-                                            (active ? 'ButtonText1 Active' : 'ButtonText2')
-                                        }
+                                        className={active ? 'Level1Menu Active': 'Level1Menu'}
                                         onClick={() =>
                                             handleMenuClick(element.feature_id, element.url)
                                         }
@@ -500,8 +514,12 @@ const TopMenu = props => {
                     </div>
                 </div>
             )}
+            {!location.pathname.includes('/space/view') && (display === 'mobile') && (
+                <TopMenuMobile notificationMenuElement={renderNotificationMenu} onQrMenuOpen={handleQRMenuClick}/>
+            )}
             {renderQRModal}
         </>
     );
 };
 export default TopMenu;
+

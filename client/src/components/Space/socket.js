@@ -30,7 +30,8 @@ import {
     setScreenLoadingStatus,
     toggleAR,
     setStreamingAvailibility,
-    resetUserPointer
+    resetUserPointer,
+    addChat
 } from '../../actions';
 import * as types from './type';
 import { throttle } from 'lodash';
@@ -45,7 +46,6 @@ export const subscribeHubSocket = (
     dispatch,
     handleOpenCloseSpaceMessage,
     isAccess,
-    onSetChatData,
 ) => {
     sender_id = store.getState().current_user.data.id;
     space_id = spaceID;
@@ -95,8 +95,11 @@ export const subscribeHubSocket = (
                 dispatch(
                     updateSpaceUserWebRtcID({user_id: transaction.sender_id, uid: transaction.data[transaction.sender_id].uid}),
                 );
+
+                let isMute = store.getState().space.attendees_status[transaction.sender_id].mute
                 //기본 mute설정
-                dispatch(initAttendeeStatus(transaction.sender_id, true));
+                dispatch(initAttendeeStatus(transaction.sender_id, isMute));
+                // dispatch(initAttendeeStatus(transaction.sender_id, false));
             }
 
             // 내가 접속했을 때: 스페이스내 전체 유저의 아고라 id 가져오기
@@ -106,9 +109,12 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceUserWebRtcID({user_id: key, uid: transaction.data[key].uid})
                     );
-
+                    let isMute = store.getState().space.attendees_status[key].mute
                     //기본 mute설정
-                    dispatch(initAttendeeStatus(key, key === sender_id ? null: true));
+                    // 처음 접속 했을때 key === sender_id(본인)은 mute 해제
+                    // key !== sender_id(다른 사람) 일단 mute 후 연결 완료 후 audio track 생성시 재설정 
+                    // dispatch(initAttendeeStatus(key, isMute));
+                    dispatch(initAttendeeStatus(key, key === sender_id ? isMute: true));
                 }
             }
 
@@ -139,7 +145,8 @@ export const subscribeHubSocket = (
             }
 
             if (transaction.event === types.CHAT) {
-                onSetChatData(transaction.data);
+                //채팅 상태 업데이트
+                dispatch(addChat(transaction.data));
             }
 
             if (
@@ -168,7 +175,9 @@ export const subscribeHubSocket = (
 
                 for (let i = 0; i < contents.length; i++) {
                     const content = contents[i];
-                    dispatch(updateSpaceContent({ ...content }));
+                    if(content){
+                        dispatch(updateSpaceContent({ ...content }));
+                    }
                 }
 
                 const target_window = transaction.data.target_window;
@@ -393,8 +402,8 @@ export const nofityTakeControl = () => {
     socketSender(false, types.CONTROL_TAKE);
 };
 
-export const notifySendChat = (message, time) => {
-    socketSender(true, types.CHAT, { message, time });
+export const notifySendChat = (message, format) => {
+    socketSender(true, types.CHAT, { message, format });
 };
 
 export const notifyOpenContent = (target_window, content_id, option) => {

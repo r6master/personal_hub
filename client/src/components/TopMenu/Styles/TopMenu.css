@@ -19,7 +19,7 @@
     width: auto;
     height: fit-content;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .TopMenu .RightContent {
@@ -59,6 +59,7 @@
 
 .TopMenu .LeftContent .Logo {
     padding: 0;
+    margin: 16px;
     cursor: pointer;
     background-color: transparent;
     border: none;

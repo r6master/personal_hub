@@ -225,93 +225,60 @@ export const CONTENT_TITLE = content => {
 };
 
 // Space List
-
-export const COLUMNS = [
+export const COLUMNS_SPACE = [
     {
-        id: 'title',
+        name:  'title',
         label: 'Title',
-        minWidth: 200,
-        width: '60%',
-        align: 'left',
+        // flex: 1,
+        minWidth: 150,
+        width: '50%',
+        textAlign: 'left',
     },
     {
-        id: 'company_name',
+        name:  'company_name',
         label: 'Company',
-        minWidth: 120,
-        width: '10%',
-        align: 'left',
+        // width: 120,
+        width: '15%',
+        textAlign: 'center',
     },
     {
-        id: 'creator',
+        name:  'groups',
+        label: 'Group',
+        // width: 160,
+        width: '10%',
+        textAlign: 'center',
+    },
+    {
+        name:  'time_created',
+        label: 'Created',
+        // width: 100,
+        width: '10%',
+        textAlign: 'center',
+    },
+    {
+        name:  'creator',
         label: 'Host',
-        minWidth: 40,
-        width: '10%',
-        align: 'center',
+        // width: 50,
+        width: '5%',
+        textAlign: 'center',
     },
     {
-        id: 'time_created',
-        label: 'Created at',
-        minWidth: 73,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'users',
+        name:  'users',
         label: 'Participants',
-        minWidth: 168,
+        // width: 180,
         width: '10%',
-        align: 'left',
     },
     {
-        id: 'more_option',
+        name:  'more_option',
         label: '',
-        minWidth: 24,
-        width: '24px',
-        align: 'center',
+        width: 24,
     },
 ];
 
-export const CUSTOM_COLUMNS = [
-    {
-        id: 'title',
-        label: 'Project Name',
-        minWidth: 90,
-        width: '23%',
-        align: 'left',
-    },
-    {
-        id: 'attribute',
-        label: 'Attribute',
-        minWidth: 130,
-        width: '27%',
-        align: 'left',
-    },
-    {
-        id: 'creator',
-        label: 'Manager',
-        minWidth: 40,
-        width: '10%',
-        align: 'center',
-    },
-    {
-        id: 'time_created',
-        label: 'Created at',
-        minWidth: 73,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'users',
-        label: 'Participants',
-        minWidth: 168,
-        width: '10%',
-        align: 'left',
-    },
-    {
-        id: 'more_option',
-        label: '',
-        minWidth: 24,
-        width: '24px',
-        align: 'center',
-    },
+export const COLUMNS_SPACE_DEFAULT = [
+    'title', 'company_name', 'creator', 'time_created', 'users', 'more_option'
+];
+
+export const COLUMNS_SPACE_DEFAULT_MOBILE =  [
+    'title', 'creator', 'more_option'
 ];

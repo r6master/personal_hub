@@ -150,22 +150,14 @@ module.exports = app => {
             const system_privacy_levels = await query.get_privacy_level();
             const space_privacy_levels = await query.get_company_space_privacy_level(id);
             const content_privacy_levels = await query.get_company_content_privacy_level(id);
+            //get company custom settings
+            const custom_settings = await query.get_company_custom_settings(id);
 
             if (company_data.rows[0].logo_url) {
                 await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
                     company_data.rows[0].logo_url
                 ));
             }
-
-
-            const managers = await Promise.all(company_managers.rows.map(async (element) => {
-                if (element.profile_url !== null) {
-                    element.profile_url = await storage.convertResourceAddress(
-                        element.profile_url
-                    );
-                }
-                return element
-            }));
 
             return res.status(200).send({
                 is_success: true,
@@ -175,7 +167,8 @@ module.exports = app => {
                         managers: [... company_managers.rows],
                         system_privacy_levels: [... system_privacy_levels.rows],
                         space_privacy_levels: [... space_privacy_levels.rows],
-                        content_privacy_levels: [... content_privacy_levels.rows]
+                        content_privacy_levels: [... content_privacy_levels.rows],
+                        custom_settings: [... custom_settings.rows]
 
                     },
                 message: ''

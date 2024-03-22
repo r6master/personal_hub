@@ -1,7 +1,8 @@
 import * as React from 'react';
 import '../Style/Contents.css';
+import styles from '../Style/Contents.module.css';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import ContentIcon from '../../Common/ETC/ContentIcon';
+import ContentIcon from '../../Common/Icon/ContentIcon';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
@@ -20,7 +21,7 @@ const ContentBox = props => {
         }
         if (thumbnail && isImgError === false) {
             return (
-                <img src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
+                <img className={styles.ContentThumbnail} src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
             );
         } else {
             return (
@@ -35,14 +36,14 @@ const ContentBox = props => {
         <>
             {content && (
                 <div
-                    className={'ContentBoxFrame'}
+                    className={styles.ContentBoxFrame}
                     onClick={() => {
                         if (selectContent && selectContent.id === content.id) onClick(null);
                         else onClick(content);
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div className="ContentBox">{renderThumbnail()}</div>
+                    <div className={styles.ContentBox}>{renderThumbnail()}</div>
                     <label
                         className={
                             selectContent && selectContent.id === content.id

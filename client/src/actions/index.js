@@ -782,6 +782,11 @@ export const deleteUserProfileImage = () =>
         }
     };
 
+export const updateUserTranscriptLanguage = (langCode) => ({
+    type: types.CHANGE_USER_TRANSCRIPT_LANGUAGE,
+    payload: langCode
+});
+
 export const changeCompanyGroupLevel = level => ({
     type: types.CHANGE_COMPANY_GROUP_LEVEL,
     payload: level,
@@ -1906,6 +1911,11 @@ export const updateSpaceUser = user => ({
     payload: user,
 });
 
+export const updateSpaceInfo = info => ({
+    type: types.UPDATE_SPACE_INFO,
+    payload: info,
+});
+
 export const updateSpaceLocalDevice = value => ({
     type: types.UPDATE_SPACE_LOCAL_DEVICE,
     payload: value,
@@ -1935,6 +1945,10 @@ export const removeSpaceContent = (target_window, space_content_id) => ({
     payload: { target_window, space_content_id },
 });
 
+export const setSpaceCapturedContent = (space_content_id) => ({
+    type: types.SET_SPACE_CAPTURED_CONTENT,
+    payload: space_content_id,
+});
 export const setSpaceActivatedContent = (space_content_id, target_window) => ({
     type: types.SET_SPACE_ACTIVATED_CONTENT,
     payload: {space_content_id,target_window},
@@ -2216,4 +2230,18 @@ export const setIsMirrorMode = value => ({
 export const resetUserPointer = (user_id) => ({
     type: types.RESET_USER_POINTER,
     payload: {user_id}
+})
+
+export const addChat = (value) => ({
+    type: types.ADD_CHAT,
+    payload: value
+})
+
+export const readChat = (value) => ({
+    type: types.READ_CHAT,
+    payload: value
+})
+
+export const resetChat = (value) => ({
+    type: types.RESET_CHAT
 })

@@ -37,82 +37,10 @@
 }
 
 /*Spaces*/
-.SpacesMainLayout {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: white;
-  padding: 2rem 5.25rem 2.75rem;
-}
 
-.SpacesPageLayout {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  height: 100%;
-  margin: 0 auto;
-  position: relative;
-}
-
-.SpacesPageLayout .TitleLayout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 3rem;
-  margin-bottom: 1rem;
-  min-width: 1024px;
-}
-
-.SpacesPageLayout .TitleLayout .Title {
-  color: #000000;
-}
-
-/* .SpacesCreateBtn {
-    display: flex;
-    height: 48px;
-    border-radius: 20px;
-    background-color: #3E7BFA;
-    color: white;
-    box-shadow: none;
-    text-transform: none;
-    justify-content: center;
-    align-items: center;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-  } */
-
-.SpacesMainLayout .CreatePlusBtn {
-  float: right;
-  padding: 0.25rem;
-  display: flex;
-  margin-right: 8px;
-}
-
-.SpacesHeaderBottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-  min-width: 1024px;
-}
-
-.SpacesHeaderBottom .SpaceFilterContainer {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 0px;
-    gap: 8px;
-    margin-right: 16px;
-}
 
 .SpacesViewMode {
   cursor: pointer;
-}
-
-.SubTitle {
-  margin-top: 1rem;
-  margin-left: 0.875rem;
 }
 
 /*Space Create Button*/
@@ -139,7 +67,7 @@
   margin-top: 20%;
   background: #FFFFFF;
   box-shadow: 0px 0px 2px rgba(40, 41, 61, 0.04), 0px 4px 8px rgba(96, 97, 112, 0.16);
-  border-radius: 24px;
+  border-radius: 20px;
 }
 
 .CreateSpaceLabel {
@@ -172,7 +100,7 @@
   gap: 8px;
 }
 
-.SpaceInfoModal .SpaceInfos .SpaceAttribute {
+.SpaceInfoModal .SpaceInfos .SpaceGroup {
     display: flex;
     flex-direction: row;
     gap: 4px;
@@ -181,17 +109,17 @@
     align-items: flex-start;
     color: #4C4C4C;
 }
-.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceCustomer {
+.SpaceInfoModal .SpaceInfos .SpaceGroup .SpaceCustomer {
     white-space: nowrap;
 }
 
-.SpaceInfoModal .SpaceInfos .SpaceAttribute .SpaceMachine {
+.SpaceInfoModal .SpaceInfos .SpaceGroup .SpaceMachine {
     white-space: pre-line;
     word-wrap: break-word;
     word-break: break-all;
 }
 
-.SpaceInfoModal .SpaceInfos .SpaceAttribute .AttributeSeparator {
+.SpaceInfoModal .SpaceInfos .SpaceGroup .AttributeSeparator {
     display: flex;
     justify-content: center;
     width: 12px;
@@ -630,7 +558,7 @@
 }
 
 .SpacesModalClose {
-  left: 0px;
+  right: 0px;
   position: absolute;
 }
 
@@ -749,7 +677,7 @@
 /* End Spaces Modal*/
 
 /* Lobby Table */
-.SpaceAttribute {
+.SpaceGroup {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -757,26 +685,25 @@
     align-items: center;
 }
 
-.SpaceAttribute .Separator {
+.SpaceGroup .Separator {
     width: 6px;
 }
 
-.SpaceAttribute .Customer {
+.SpaceGroup .Customer {
     width: 240px;
     min-width: 80px;
 }
 
-.SpaceAttribute .Machine {
+.SpaceGroup .Machine {
     color: #7F7F7F;
     max-width: 310px;
 }
 
-
 /* End Lobby Table */
 
-@media(max-width: 1536px) {
+@media(min-width: 1536px) {
 
-  .SpacesMainLayout {
+  .ListMainLayout {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
   }
@@ -871,25 +798,4 @@
   .InviteFooter {
     height: 3rem;
   }
-}
-
-@media(max-width: 914px) {
-    .SpacesMainLayout {
-        padding-left : 42px;
-        padding-right : 42px;
-    }
-
-    .SpacesPageLayout{
-        .TitleLayout {
-            min-width: 800px;
-        }
-        
-        .SpacesHeaderBottom {
-            min-width: 800px;
-        }
-
-        .CommonTableLayout {
-            min-width: 800px;
-        }
-    }
 }

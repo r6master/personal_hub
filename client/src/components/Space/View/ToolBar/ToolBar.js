@@ -1,10 +1,15 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import '../../Style/Space.css';
+import styles from '../../Style/SpaceResponsive.module.css';
 import * as types from '../../type';
 import Tool from './Tool';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
+import MoreHoriz from '@mui/icons-material/MoreHoriz';
+import { Popover } from '@mui/material';
 
 const ToolBar = props => {
+    const { display } = useDisplay();
     const {
         toolType,
         content,
@@ -28,6 +33,8 @@ const ToolBar = props => {
     const toolBarRef = React.useRef();
     const notes = useSelector(state => state.space.notes);
 
+    const [moreOptionAnchor, setMoreOptionAnchor] = React.useState();
+    const openMoreOption = Boolean(moreOptionAnchor);
     const renderRemoteCam = () => {
         let result = [];
 
@@ -42,7 +49,11 @@ const ToolBar = props => {
         );
 
         result.push(
-            <Tool type={types.SHAPE_TOOL} isArOn={isArOn} key={`${content.info.id} - ${types.SHAPE_TOOL}`} />,
+            <Tool
+                type={types.SHAPE_TOOL}
+                isArOn={isArOn}
+                key={`${content.info.id} - ${types.SHAPE_TOOL}`}
+            />,
         );
 
         result.push(
@@ -50,7 +61,9 @@ const ToolBar = props => {
                 toolType={toolType}
                 type={types.AR_CLEAN_TOOL}
                 onReset={onReset}
-                markupLength={content?.markups && content.markups.length ? content.markups.length : 0 }
+                markupLength={
+                    content?.markups && content.markups.length ? content.markups.length : 0
+                }
                 is2DMode={is2DMode}
                 key={`${content.info.id} - ${types.AR_CLEAN_TOOL}`}
                 isArOn={isArOn}
@@ -62,12 +75,16 @@ const ToolBar = props => {
         );
 
         result.push(
-            <Tool isArOn={isArOn} type={types.AR_TOGGLE} key={`${content.info.id} - ${types.AR_TOGGLE}`} />,
+            <Tool
+                isArOn={isArOn}
+                type={types.AR_TOGGLE}
+                key={`${content.info.id} - ${types.AR_TOGGLE}`}
+            />,
         );
         return result;
     };
 
-    const renderImage = () => {
+    const renderImageOrPdf = () => {
         let result = [];
 
         result.push(
@@ -85,12 +102,14 @@ const ToolBar = props => {
                 type={types.PEN_TOOL}
                 is2DMode={is2DMode}
                 isPenDraw={isPenDraw}
+                isMoreOption={openMoreOption}
                 key={`${content.info.id} - ${types.PEN_TOOL}`}
             />,
         );
         result.push(
             <Tool
                 type={types.HIGHLIGHT_TOOL}
+                isMoreOption={openMoreOption}
                 key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
             />,
         );
@@ -100,6 +119,7 @@ const ToolBar = props => {
         result.push(
             <Tool
                 type={types.TEXT_TOOL}
+                isMoreOption={openMoreOption}
                 activeObject={activeObject}
                 key={`${content.info.id} - ${types.TEXT_TOOL}`}
             />,
@@ -107,143 +127,158 @@ const ToolBar = props => {
         result.push(
             <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
         );
-        result.push(
-            <Tool
-                type={types.ZOOM_TOOL}
-                toolType={toolType}
-                zoom={zoom}
-                onZoom={onZoom}
-                isZoomPlusDisable={isZoomPlusDisable}
-                key={`${content.info.id} - ${types.ZOOM_TOOL}`}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>,
-        );
-        result.push(
-            <Tool
-                type={types.UNDO_TOOL}
-                toolType={toolType}
-                onUndo={onUndo}
-                key={`${content.info.id} - ${types.UNDO_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool
-                type={types.REDO_TOOL}
-                onRedo={onRedo}
-                toolType={toolType}
-                key={`${content.info.id} - ${types.REDO_TOOL}`}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>,
-        );
-        result.push(
-            <Tool
-                toolType={toolType}
-                type={types.CLEAN_TOOL}
-                onReset={onReset}
-                markupLength={content && content.markups && content.markups.length}
-                key={`${content.info.id} - ${types.CLEAN_TOOL}`}
-            />,
-        );
-        return result;
-    };
 
-    const renderPdf = () => {
-        let result = [];
-        result.push(
-            <Tool
-                toolType={toolType}
-                type={types.HAND_TOOL}
-                key={`${content.info.id} - ${types.HAND_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool type={types.WAND_TOOL} key={`${content.info.id} - ${types.WAND_TOOL}`} />,
-        );
-        result.push(
-            <Tool
-                type={types.PEN_TOOL}
-                is2DMode={is2DMode}
-                isPenDraw={isPenDraw}
-                key={`${content.info.id} - ${types.PEN_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool
-                type={types.HIGHLIGHT_TOOL}
-                key={`${content.info.id} - ${types.HIGHLIGHT_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool type={types.ERASER_TOOL} key={`${content.info.id} - ${types.ERASER_TOOL}`} />,
-        );
-        result.push(
-            <Tool
-                type={types.TEXT_TOOL}
-                activeObject={activeObject}
-                key={`${content.info.id} - ${types.TEXT_TOOL}`}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_2`}></div>,
-        );
-        result.push(
-            <Tool
-                type={types.PAGE_TOOL}
-                toolType={toolType}
-                totalPage={totalPage}
-                currentPage={currentPage}
-                onPage={onPage}
-                key={`${content.info.id} - ${types.PAGE_TOOL}`}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>,
-        );
-        result.push(
-            <Tool
-                type={types.ZOOM_TOOL}
-                toolType={toolType}
-                zoom={zoom}
-                onZoom={onZoom}
-                key={`${content.info.id} - ${types.ZOOM_TOOL}`}
-                isZoomPlusDisable={isZoomPlusDisable}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>,
-        );
-        result.push(
-            <Tool
-                type={types.UNDO_TOOL}
-                toolType={toolType}
-                onUndo={onUndo}
-                key={`${content.info.id} - ${types.UNDO_TOOL}`}
-            />,
-        );
-        result.push(
-            <Tool
-                type={types.REDO_TOOL}
-                onRedo={onRedo}
-                toolType={toolType}
-                key={`${content.info.id} - ${types.REDO_TOOL}`}
-            />,
-        );
-        result.push(
-            <div className="VerticalLine" key={`${content.info.id} - VerticalLine_5`}></div>,
-        );
-        result.push(
-            <Tool
-                key={`${content.info.id} - ${types.CLEAN_TOOL}`}
-                toolType={toolType}
-                type={types.CLEAN_TOOL}
-                onReset={onReset}
-                markupLength={content && content.markups && content.markups.length}
-            />,
-        );
+        // mobile responsive design
+        if (display === 'mobile') {
+            result.push(
+                <React.Fragment key={`${content.info.id}-mobile`}>
+                    <div
+                        style={{ display: 'flex' }}
+                        onMouseDown={e => {
+                            setMoreOptionAnchor(e.currentTarget);
+                        }}
+                    >
+                        <MoreHoriz fontSize="medium" />
+                    </div>
+                    <Popover
+                        open={openMoreOption}
+                        anchorEl={moreOptionAnchor}
+                        onClose={e => {
+                            setMoreOptionAnchor(null);
+                        }}
+                        anchorOrigin={{
+                            vertical: 'top',
+                            horizontal: 'right',
+                        }}
+                        transformOrigin={{
+                            vertical: toolType === types.PDF_TOOL ? 150 : 105, 
+                            horizontal: 'right',
+                        }}
+                    >
+                        <div className={styles.MoreToolbarOptions}  >
+                            {toolType === types.PDF_TOOL && (
+                                <>
+                                    <div className={styles.MoreToolBox}>
+                                        <Tool
+                                            type={types.PAGE_TOOL}
+                                            toolType={toolType}
+                                            totalPage={totalPage}
+                                            currentPage={currentPage}
+                                            onPage={onPage}
+                                            key={`${content.info.id} - ${types.PAGE_TOOL}`}
+                                        />
+                                    </div>
+                                    {/* <div
+                                        className="VerticalLine"
+                                        key={`${content.info.id} - VerticalLine_2`}
+                                    ></div> */}
+                                    <div className={styles.HorizontalLine} key={`${content.info.id} - HorizontalLine`}></div>
+                                </>
+                            )}
+                            <div className={styles.MoreToolBox} >
+                                <Tool
+                                    type={types.ZOOM_TOOL}
+                                    toolType={toolType}
+                                    zoom={zoom}
+                                    onZoom={onZoom}
+                                    isZoomPlusDisable={isZoomPlusDisable}
+                                    key={`${content.info.id} - ${types.ZOOM_TOOL}`}
+                                />
+                            </div>
+                            <div className={styles.HorizontalLine} key={`${content.info.id} - HorizontalLine`}></div>
+                            <div className={styles.MoreToolBox} >
+                                <Tool
+                                    type={types.UNDO_TOOL}
+                                    toolType={toolType}
+                                    onUndo={onUndo}
+                                    key={`${content.info.id} - ${types.UNDO_TOOL}`}
+                                />
+                                <Tool
+                                    type={types.REDO_TOOL}
+                                    onRedo={onRedo}
+                                    toolType={toolType}
+                                    key={`${content.info.id} - ${types.REDO_TOOL}`}
+                                />
+                                <div
+                                    className="VerticalLine"
+                                    key={`${content.info.id} - VerticalLine_4`}
+                                ></div>
+                                <Tool
+                                    toolType={toolType}
+                                    type={types.CLEAN_TOOL}
+                                    onReset={onReset}
+                                    markupLength={
+                                        content && content.markups && content.markups.length
+                                    }
+                                    key={`${content.info.id} - ${types.CLEAN_TOOL}`}
+                                />
+                            </div>
+                        </div>
+                    </Popover>
+                </React.Fragment>,
+            );
+        } else {
+            if (toolType === types.PDF_TOOL) {
+                result.push(
+                    <Tool
+                        type={types.PAGE_TOOL}
+                        toolType={toolType}
+                        totalPage={totalPage}
+                        currentPage={currentPage}
+                        onPage={onPage}
+                        key={`${content.info.id} - ${types.PAGE_TOOL}`}
+                    />,
+                );
+                result.push(
+                    <div
+                        className="VerticalLine"
+                        key={`pdf${content.info.id} - VerticalLine_2`}
+                    ></div>,
+                );
+            }
+            result.push(
+                <Tool
+                    type={types.ZOOM_TOOL}
+                    toolType={toolType}
+                    zoom={zoom}
+                    onZoom={onZoom}
+                    isZoomPlusDisable={isZoomPlusDisable}
+                    key={`${content.info.id} - ${types.ZOOM_TOOL}`}
+                />,
+            );
+            result.push(
+                <div className="VerticalLine" key={`${content.info.id} - VerticalLine_3`}></div>,
+            );
+            result.push(
+                <Tool
+                    type={types.UNDO_TOOL}
+                    toolType={toolType}
+                    onUndo={onUndo}
+                    key={`${content.info.id} - ${types.UNDO_TOOL}`}
+                />,
+            );
+            result.push(
+                <Tool
+                    type={types.REDO_TOOL}
+                    onRedo={onRedo}
+                    toolType={toolType}
+                    key={`${content.info.id} - ${types.REDO_TOOL}`}
+                />,
+            );
+            result.push(
+                <div className="VerticalLine" key={`${content.info.id} - VerticalLine_4`}></div>,
+            );
+            result.push(
+                <Tool
+                    toolType={toolType}
+                    type={types.CLEAN_TOOL}
+                    onReset={onReset}
+                    markupLength={content && content.markups && content.markups.length}
+                    key={`${content.info.id} - ${types.CLEAN_TOOL}`}
+                />,
+            );
+        }
+
         return result;
     };
 
@@ -319,10 +354,10 @@ const ToolBar = props => {
             toolType === types.QUICK_CAPTURE_TOOL ||
             toolType === types.QUICK_NOTE_TOOL
         ) {
-            result = renderImage();
+            result = renderImageOrPdf();
         }
         if (toolType === types.PDF_TOOL) {
-            result = renderPdf();
+            result = renderImageOrPdf();
         }
         if (toolType === types.VIDEO_TOOL) {
             result = renderVideo();

@@ -11,7 +11,7 @@ import {
     TableContainer,
     Table as MUITable,
 } from '@mui/material';
-import UserAvatar from '../ETC/UserAvatar';
+import UserAvatar from '../Info/UserAvatar';
 import { visuallyHidden } from '@mui/utils';
 import Pagination from '../ETC/Pagination';
 import * as types from '../types';
@@ -59,7 +59,7 @@ function Table(props) {
                     <TableRow>
                         {columnList.map(column => (
                             <TableCell
-                                key={column.id}
+                                key={column.name}
                                 align={column.align}
                                 style={{
                                     minWidth: column.minWidth,
@@ -67,15 +67,15 @@ function Table(props) {
                                     width: column.width,
                                     color: 'white',
                                 }}
-                                sortDirection={orderBy === column.id ? order : false}
+                                sortDirection={orderBy === column.name ? order : false}
                             >
                                 <TableSortLabel
-                                    active={orderBy === column.id}
-                                    direction={orderBy === column.id ? order : types.ASC}
-                                    onClick={createSortHandler(column.id)}
+                                    active={orderBy === column.name}
+                                    direction={orderBy === column.name ? order : types.ASC}
+                                    onClick={createSortHandler(column.name)}
                                 >
                                     {column.label}
-                                    {orderBy === column.id ? (
+                                    {orderBy === column.name ? (
                                         <Box component="span" sx={visuallyHidden}>
                                             {order === types.DESC ? types.DESC : types.ASC}
                                         </Box>
@@ -91,10 +91,10 @@ function Table(props) {
     };
 
     const renderDataCell = (item, column) => {
-        switch (column.id) {
+        switch (column.name) {
             case 'creator':
                 return (
-                    <TableCell key={column.id} align="center">
+                    <TableCell key={column.name} align="center">
                         <div className="AvatarFrame">
                             <UserAvatar
                                 user={{
@@ -109,17 +109,17 @@ function Table(props) {
                 );
             case 'size':
                 return (
-                    <TableCell key={column.id} align="center">
+                    <TableCell key={column.name} align="center">
                         {formatSize(item.size)}
                     </TableCell>
                 );
 
             default:
                 return (
-                    <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
-                        {isNaN(item[column.id]) || column.id === 'title' || !item[column.id]
-                            ? item[column.id]
-                            : formatNumber(item[column.id], 1)}
+                    <TableCell key={column.name} align={column.align} sx={columnEllipsis}>
+                        {isNaN(item[column.name]) || column.name === 'title' || !item[column.name]
+                            ? item[column.name]
+                            : formatNumber(item[column.name], 1)}
                     </TableCell>
                 );
         }

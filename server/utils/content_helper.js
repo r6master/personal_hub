@@ -1,6 +1,7 @@
 const fs = require("fs");
 const storage = require("./storage");
 const query = require("../query");
+const apiFilter = require("./api_filter");
 const logger = require('./logger')('content_helper.js');
 
 const uploadFile = async (blob, info) => {
@@ -23,18 +24,31 @@ const uploadFile = async (blob, info) => {
 
 const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id, type, title, description, size, privacy_level, groups}) => {
     let contentID, uploadedPath;
-    try { 
+    try {
+        let type_name, type_id;
+
+        if(!apiFilter.checkUUID(type)) {
+            // 텍스트로 표현된 privacy_level에 맞는 uuid로 변환
+            const result = await query.get_content_type_id(type);
+            type_id = result.rows[0].id;
+            type_name = type;
+        } else {
+            const result = await query.get_content_type_name(type);
+            type_name = result.rows[0].name;
+            type_id = type;
+        }
+
         //메타 정보
         const fileMeta = {
             updator_id: creator_id,
-            type,
+            type: type_id,
             title,
             description,
             company_id,
             privacy_level,
             file_name: null,
             size: size,
-            folder: company_id ? company_id + '/' + type : type,
+            folder: company_id ? company_id + '/' + type_name : type_name,
             thumbnail_name: null,
         };
 
@@ -51,14 +65,14 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
         let fileName, thumbnailName;
 
         //경로 추출 및 스토리지 업로드
-        const uploadedFileInfo = await uploadFile(file, {type, uuid: contentID, originalName: null, isThumbnail: false, isBlob: true, company_id});
+        const uploadedFileInfo = await uploadFile(file, {type: type_name, uuid: contentID, originalName: null, isThumbnail: false, isBlob: true, company_id});
 
         uploadedPath = uploadedFileInfo.path;
         fileName = uploadedFileInfo.fileName
 
         //스토리지 썸네일 파일 저장
         if (thumbnail_file) {
-            const uploadedThumbnailInfo = await uploadFile(thumbnail_file, {type, uuid: contentID, originalName: null, isThumbnail: true, isBlob: true, company_id});
+            const uploadedThumbnailInfo = await uploadFile(thumbnail_file, {type: type_name, uuid: contentID, originalName: null, isThumbnail: true, isBlob: true, company_id});
             thumbnailName = uploadedThumbnailInfo.fileName;
         }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../Common/Info/UserAvatar';
 import Highlighter from 'react-highlight-words';
 import { TextareaAutosize } from '@mui/material';
 import axios from 'axios';

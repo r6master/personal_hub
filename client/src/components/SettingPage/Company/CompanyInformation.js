@@ -3,7 +3,7 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import TrashButton from '../../Common/Button/Trash';
 import PlanSelectBox from './Plan';
 import SearchBox from '../../Common/ETC/SearchBox';
-import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatar from '../../Common/Info/UserAvatar';
 import '../Style/Company.css';
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';

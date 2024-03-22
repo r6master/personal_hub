@@ -6,10 +6,11 @@ import { checkTokenExpire } from '../../utils/auth';
 
 import UserInfoBox from '../Common/ETC/UserInfoBox';
 import Cross from '../Common/Button/Cross';
+import useDisplay from '../../utils/CustomHooks/useDisplay';
 
 function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
     const MAX_SEARCH_LIMIT = 5;
-
+    const { display } = useDisplay();
     // const dispatch = useDispatch()
 
     const [keyword, setKeyword] = React.useState('');
@@ -133,7 +134,7 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
             (<div className={styles.AddGroupAction}>
         <span className='SmallTitle'>{`${selectedUsers.length} users`}</span>
         <div className={styles.FavoriteModalButton} onClick={handleAddUsers} style={{backgroundColor:'#3e7bfa'}}>
-            <span>{'Add'}</span>
+            <label className='AvartarTitle'>{'Add'}</label>
         </div>
     </div>)
 
@@ -144,7 +145,7 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
             isOpen={isModalOpen}
             contents={addUserFavoriteContent}
             action={addGroupAction}
-            width={500}
+            width={display === 'mobile' ? '100%' : '500px'}
             height={500}
             onClose={onClose}
         />

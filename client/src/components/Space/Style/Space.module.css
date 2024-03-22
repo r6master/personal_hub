@@ -5,6 +5,10 @@
     gap: 32px;
 }
 
+.TranslateBtn{
+    cursor:pointer;
+}
+
 /* Report */
 .ReportOptions{
     display: flex;
@@ -65,7 +69,7 @@
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 0px 24px;
+    padding: 0px 12px;
     background: #3E7BFA;
     border-radius: 20px;
     border: none;
@@ -167,6 +171,10 @@
     gap: 8px;
 }
 
+.AttendeeAvatar{
+    position: relative;
+}
+
 .AvatarList {
     display: flex;
     flex-direction: row;
@@ -223,7 +231,12 @@
     position: absolute;
     z-index: 1;
     top: -12px;
-    left: 15px;
+    /* left: 15px; */
+    left: 30%;
+}
+
+.PulseAnimationContainer {
+    position: relative;
 }
 /* End Space Header */
 
@@ -232,6 +245,261 @@
     
 } */
 /* End Exit Timer */
+
+/* Note */
+.CreatorAvatar{
+    width: 10%;
+}
+
+.MoreOption{
+    margin-left: auto;
+    width: 6%;
+}
+
+.NoteItemContainer{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 80%;
+}
+
+.NoteFooter{
+    display: flex;
+    padding: 8px;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.NoteInput{
+    display:flex;
+    color: #4C4C4C;
+    border: 1.5px solid #E6E6E6;
+    border-radius: 4px;
+    width: 85%;
+    padding: 8px 16px;
+    resize: none;
+    scrollbar-width: none;
+    position: relative;
+}
+
+.NoteInput::-webkit-scrollbar {
+    display: none;
+  }
+
+.NoteOptionButton{
+    border: unset;
+    background: unset;
+    display: flex;
+    padding: 5px;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.FooterMain{
+    width: 85%;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+
+}
+
+.NoteMenuAction{
+    gap: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.TextArea{
+    width: 100%;
+}
+
+.TextArea textarea{
+    outline:none;
+}
+
+.MentionsInput{
+    width:100%;
+    z-index: 100;
+}
+
+.Mention{
+    position: relative;
+    z-index: 1;
+    color: #3E7BFA;
+    /* left: -1px;
+    top: -1px; */
+    /* top: 2px;
+    left: 2px; */
+    /* font-style: italic;
+    text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
+      -1px -1px 1px white;
+    text-decoration: none;
+    pointer-events: none; */
+}
+
+.Suggestion{
+    display:flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.RecorderContainer{
+    display:flex;
+    /* align-items: center; */
+    /* gap: 8px; */
+    cursor: pointer;
+}
+
+.RecorderContainer audio{
+    height: 28px;
+}
+
+.RecorderContainer button{
+    background: none;
+    border: unset;
+    display: flex;
+    align-items: center;
+    padding: unset;
+    cursor: pointer;
+}
+
+.RecorderContainer audio::-webkit-media-controls-panel{
+    background-color: white;
+}
+
+.AudioControl{
+    display: flex;
+    align-items: center;
+    height: 40px;
+}
+
+.DeleteAudioBtn{
+    background: unset;
+    border: unset;
+    padding: unset;
+    display: flex;
+}
+
+.TranscriptEnabled{
+    cursor: pointer;
+}
+.TranscriptDisabled{
+    color: #E6E6E6;
+   pointer-events: none;
+   
+}
+
+.NoteMenu{
+    padding: 0 8px;
+}
+
+.NoteMenuItem{
+    width: 200px;
+    display: flex;
+    grid-gap: 4px;
+    gap: 4px;
+    cursor: pointer;
+    align-items: center;
+    padding: 2px 4px;
+}
+
+.NoteMenuItem:hover{
+    background: #e6e6e6;
+    border-radius: 8px;
+}
+
+
+.NoteMenuIcon{
+    width: 24px;
+    display: flex;
+    align-items: center;
+}
+
+.NoteImgContainer{
+    position: relative;
+    width: 150px;
+    margin: 0 8px;
+}
+
+.NoteImg{
+    width: 100%;
+}
+
+.NoteImgCancelBtn{
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.NoteSaveBtn{
+    background: unset;
+    display: flex;
+    border: unset;
+}
+
+.NoteSaveBtn:disabled{
+    background: #e6e6e6;
+    display: flex;
+    border: unset;
+    opacity: .6;
+}
+
+.ReplyTextBox{
+    background-color: #e6e6e6;
+    border-radius: 10px;
+    padding: 4px 12px 4px 4px;
+}
+
+.SelfReply{
+    align-items: flex-end;
+}
+
+.InfoTextSelf{
+    justify-content:flex-end
+}
+
+.EditButtons{
+    display: flex;
+    justify-content: flex-end;
+}
+
+.CancelEditButton{
+    background-color: unset;
+    border: unset;
+    min-width: 64px;
+    height: 32px;
+    border-radius: 8px;
+
+}
+
+.CancelEditButton:hover{
+    background-color: #EDF2FC;
+    cursor:pointer
+}
+
+.TranslatedDescription{
+    display:flex;
+    flex-direction: column;
+    margin-top: 10px
+}
+
+.NoteTextBox{
+    background-color: #f2f2f2;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.NotesOption{
+    margin-left: auto;
+    display: flex;
+}
+
+
+/* End Note */
+
 
 @keyframes pulse {
     0% {
@@ -254,4 +522,12 @@
         transform: scale(1);
         opacity: 0;
     }
+}
+
+    /* Responsive Design */
+@media (max-width: 768px) {
+ .Mention {
+    top: 2px;
+    left:-3px;
+ }
 }

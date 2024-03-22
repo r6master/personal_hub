@@ -2,16 +2,18 @@ import * as React from 'react';
 import '../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
-import ContentIcon from '../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/Icon/ContentIcon';
 import { notifyActivateContent, notifyCloseContent} from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
 import { setVideoSource, setSpaceActivatedContent } from '../../../../actions';
 import { findWindowContentIndex } from '../../../../utils/getWindowInfo';
 import { isMobile } from 'react-device-detect';
+import useDisplay from '../../../../utils/CustomHooks/useDisplay';
 
 const ContentListItem = props => {
-    const { content, isControl } = props;
+    const { content, isControl, onContentListOpen } = props;
+    const {display} = useDisplay()
     const dispatch = useDispatch();
     
     const spaceActiveContent = useSelector(state => state.space.active_content);
@@ -62,6 +64,7 @@ const ContentListItem = props => {
     const handleActivateContent = async e => {
         if (open) return;
         if (content.info.id === spaceActiveContent) {
+
             if (isIOS || isMobile) {
                 handleCloseModalOpen(e);
             }
@@ -85,7 +88,11 @@ const ContentListItem = props => {
             }
           
         }
+        if(display === 'mobile' || display ==='tablet'){
+            onContentListOpen()
+        }
             dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
+
     };
 
     

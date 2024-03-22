@@ -1,6 +1,6 @@
 export const COLUMNS = [
     {
-        id: 'first_name',
+        name: 'first_name',
         label: 'User',
         minWidth: 300,
         maxWidth: 300,
@@ -8,7 +8,7 @@ export const COLUMNS = [
         align: 'left',
     },
     {
-        id: 'time_access',
+        name: 'time_access',
         label: 'Last Activity',
         minWidth: 250,
         maxWidth: 250,
@@ -16,28 +16,28 @@ export const COLUMNS = [
         align: 'left',
     },
     {
-        id: 'company_name',
+        name: 'company_name',
         label: 'Company',
         maxWidth: 150,
         minWidth: 150,
         align: 'left',
     },
     {
-        id: 'status',
+        name: 'status',
         label: 'Status',
         maxWidth: 150,
         minWidth: 150,
         align: 'left',
     },
     {
-        id: 'role_name',
+        name: 'role_name',
         label: 'Role',
         maxWidth: 150,
         minWidth: 150,
         align: 'left',
     },
     {
-        id: '',
+        name: '',
         label: '',
         maxWidth: 100,
         minWidth: 100,

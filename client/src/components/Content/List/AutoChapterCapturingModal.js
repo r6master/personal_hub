@@ -1,7 +1,7 @@
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
 import CircleLoader from '../../Common/ETC/CircleLoader';
-import ContentIcon from '../../Common/ETC/ContentIcon';
+import ContentIcon from '../../Common/Icon/ContentIcon';
 import DownloadIcon from '../../Common/Icon/Download';
 import { formatDiskSize } from '../../../utils/numberFormatter';
 import { checkTokenExpire } from '../../../utils/auth';

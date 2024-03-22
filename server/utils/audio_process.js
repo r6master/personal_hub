@@ -1,22 +1,30 @@
-const path = require('path');
-const ffmpegInstaller = require('@ffmpeg-installer/ffmpeg');
+const path = require("path");
+const ffmpegInstaller = require("@ffmpeg-installer/ffmpeg");
 const ffmpeg = require("fluent-ffmpeg");
 const fs = require("fs");
-const storage_gcp = require("./storage_gcp");
-const LANGUAGE_SET = ['ko-KR', 'en-US', 'zh-TW', 'zh', 'ja-JP', 'es-US', 'es-ES'];
-const CHAPTER_KEYWORD = ['문단나눔', 'Chapter Split'];
+const ai = require("./ai");
+const LANGUAGE_SET = [
+    "ko-KR",
+    "en-US",
+    "zh-TW",
+    "zh",
+    "ja-JP",
+    "es-US",
+    "es-ES",
+];
+const CHAPTER_KEYWORD = ["문단나눔", "Chapter Split"];
 const CONVERT_FPS = 44100;
 
-const logger = require('../utils/logger')('audio_process.js');
+const logger = require("../utils/logger")("audio_process.js");
 
 ffmpeg.setFfmpegPath(ffmpegInstaller.path);
 
 // 오디오 저장 폴더 유무 확인
-const audioPath = path.join(__dirname,'../../', `audioMemos`);
-if (!fs.existsSync(audioPath)){
+const audioPath = path.join(__dirname, "../../", `audioMemos`);
+if (!fs.existsSync(audioPath)) {
     fs.mkdirSync(audioPath);
 
-    logger.info('audio processing dir created');
+    logger.info("audio processing dir created");
 }
 
 const checkLanguageCode = (code) => {
@@ -31,7 +39,7 @@ const checkLanguageCode = (code) => {
     }
 
     return langCode;
-}
+};
 
 async function checkStdWordCount(stdWordList, str) {
     let result = {};
@@ -51,15 +59,15 @@ async function getChapter(stdWordList, words) {
         stdWordList.map((element) => {
             for (let i = 0; i < words.length; i++) {
                 if (words[i].word.includes(element[0])) {
-                    let word = '';
+                    let word = "";
                     let index = 0;
                     while (word.length < element.length) {
-                        word = word + words[i + index].word
+                        word = word + words[i + index].word;
                         index++;
                     }
 
-                    if(word.includes(element)){
-                        result[words[i].startSecs]=words[i].word;
+                    if (word.includes(element)) {
+                        result[words[i].startSecs] = words[i].word;
                     }
                 }
             }
@@ -78,9 +86,13 @@ const speechToText = async (originalPath, targetPath, language, sourceType) => {
         //음성 처리를 위해 mp3로 변환
         await convertWebmToMp3Promise(originalPath, targetPath);
 
+        const audioContent = {
+            content: fs.readFileSync(targetPath).toString("base64"),
+        };
+
         //음성-> 텍스트 변환
-        convertResult = await storage_gcp.transcriptAudio(
-            targetPath,
+        convertResult = await ai.transcriptAudio(
+            audioContent,
             "audio/mpeg",
             CONVERT_FPS,
             langCode
@@ -94,7 +106,11 @@ const speechToText = async (originalPath, targetPath, language, sourceType) => {
     return convertResult;
 };
 
-const extractChapterFromVideo = async (originalVideoPath, targetAudioPath, language) => {
+const extractChapterFromVideo = async (
+    originalPath,
+    targetPath,
+    language
+) => {
     let chapterInfo = [];
 
     // 변환 언어 설정
@@ -106,36 +122,38 @@ const extractChapterFromVideo = async (originalVideoPath, targetAudioPath, langu
     let all_str = "";
     let words = [];
 
-    await storage_gcp
-        .transcriptChapter(
-            targetPath,
-            "audio/mpeg",
-            CONVERT_FPS,
-            langCode,
-            []
-        )
-        .then(async (response) => {
-            response.results.forEach(async (result) => {
-                all_str += result.alternatives[0].transcript;
-                await Promise.all(
-                    result.alternatives[0].words.map((element) => {
-                        const startSecs =
-                            `${element.startTime.seconds}` +
-                            "." +
-                            element.startTime.nanos / 100000000;
-                        const endSecs =
-                            `${element.endTime.seconds}` +
-                            "." +
-                            element.endTime.nanos / 100000000;
-                        words.push({
-                            word: element.word,
-                            startSecs: startSecs,
-                            endSecs: endSecs,
-                        });
-                    })
-                );
-            });
-        });
+    const audioContent = {
+        content: fs.readFileSync(targetPath).toString("base64"),
+    };
+
+    //음성-> 텍스트 변환
+    convertResult = await ai.transcriptAudio(
+        audioContent,
+        "audio/mpeg",
+        CONVERT_FPS,
+        langCode
+    );
+
+    convertResult.forEach(async (result) => {
+        all_str += result.alternatives[0].transcript;
+        await Promise.all(
+            result.alternatives[0].words.map((element) => {
+                const startSecs =
+                    `${element.startTime.seconds}` +
+                    "." +
+                    element.startTime.nanos / 100000000;
+                const endSecs =
+                    `${element.endTime.seconds}` +
+                    "." +
+                    element.endTime.nanos / 100000000;
+                words.push({
+                    word: element.word,
+                    startSecs: startSecs,
+                    endSecs: endSecs,
+                });
+            })
+        );
+    });
 
     const chapters = await getChapter(CHAPTER_KEYWORD, words);
     let timestamp = "00:00:00";
@@ -206,5 +224,5 @@ const convertWebmToMp3Promise = (input, output) => {
 
 module.exports = {
     speechToText,
-    extractChapterFromVideo
+    extractChapterFromVideo,
 };

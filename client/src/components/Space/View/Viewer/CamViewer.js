@@ -52,6 +52,8 @@ const CamViewer = props => {
     const reArrangeStatus = useSelector(state => state.space.rearrange_status);
     const currentUser = useSelector(state => state.current_user);
     const isMirrorMode = useSelector(state => state.space.local_device?.is_mirror_mode)
+    const capturedContentId = useSelector(state => state.space.captured_content)
+
     // const videoSource = useSelector(state => state.space.local_device.video_source);
     // const history = createBrowserHistory();
     const ref = React.useRef();
@@ -313,11 +315,21 @@ const CamViewer = props => {
     React.useEffect(() => {
         // 퀵캡쳐 & 노트 캡쳐 로직
         try {
-            if (isActivated && (isQuickCapture || isNoteCapture)) {
+            if (capturedContentId === content.info.id && (isQuickCapture || isNoteCapture)) {
                 const videoTrack = webrtcSessions[content.open_by.id]?.video_track;
+
+                const viewer = document.getElementById(`${content.info.type}_${content.info.id}`)
+                if(isNoteCapture){
+                    viewer.style.display = 'flex';
+                    viewer.style.position = 'absolute';
+                    viewer.style.zIndex = '-9999';
+                    viewer.style.height = '100%';
+                    viewer.style.width = '100%';
+                }
+    
                 if (
                     content &&
-                    content.info.id === spaceActiveContent &&
+                    // content.info.id === spaceActiveContent &&
                     (isQuickCapture || isNoteCapture)
                 ) {
                     let video = null;
@@ -326,7 +338,7 @@ const CamViewer = props => {
 
                     if (
                         content &&
-                        content.info.id === spaceActiveContent &&
+                        // content.info.id === spaceActiveContent &&
                         (isQuickCapture || isNoteCapture)
                     ) {
                         const ratio = getRatio(
@@ -377,10 +389,22 @@ const CamViewer = props => {
                                         }),
                                     );
                                 }
+
+                                viewer.style.display = '';
+                                viewer.style.position = '';
+                                viewer.style.zIndex = '';
+                                viewer.style.height = '';
+                                viewer.style.width = '';
                             } catch (error) {
                                 let content = '';
                                 if (isQuickCapture) content = 'Quick Capture';
                                 if (isNoteCapture) content = 'Note';
+
+                                viewer.style.display = '';
+                                viewer.style.position = '';
+                                viewer.style.zIndex = '';
+                                viewer.style.height = '';
+                                viewer.style.width = '';
                             }
                         });
                     }

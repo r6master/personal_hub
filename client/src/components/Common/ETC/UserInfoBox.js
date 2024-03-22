@@ -1,8 +1,8 @@
 import React from 'react';
-import UserAvatar from './UserAvatar';
+import UserAvatar from '../Info/UserAvatar';
 import styles from '../Style/Common.module.css';
 
-function UserInfoBox({user, size = 32}) {
+function UserInfoBox({user, size = 32, width}) {
     const {first_name, last_name, profile_url, email} = user
     return (
         <div className={styles.UserInfoBox}>
@@ -11,11 +11,11 @@ function UserInfoBox({user, size = 32}) {
                             last_name: last_name,
                             profile_url: profile_url,
                         }} />
-        <div className={styles.UserInfo}>
+        <div className={styles.UserInfo} style={{width: width}}>
             <label className="Body_16pt">
                 {first_name + ' ' + last_name}
             </label>
-            <label className="Stylized_Caption1">{email}</label>
+            <label className="TextEllipsis Stylized_Caption1">{email}</label>
         </div>
     </div>
     );

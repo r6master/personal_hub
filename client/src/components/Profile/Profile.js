@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { Badge, Button } from '@mui/material';
-import UserAvatar from '../Common/ETC/UserAvatar';
+import UserAvatar from '../Common/Info/UserAvatar';
 import EditBadge from '../Common/Button/EditBadge';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import Picture from '../Common/Icon/Picture';
@@ -12,7 +12,6 @@ import InfoNotification from '../Common/ETC/InfoNotification';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrameV2';
 import { fetchCurrentUserData, uploadUserProfileImage, deleteUserProfileImage } from '../../actions';
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
-import { getBase64Async } from '../../utils/getBase64Async';
 import { languageList } from '../../constants/dropDownMenuItem';
 import ProfileInfoItem from './ProfileComponents/ProfileInfoItem';
 import PasswordModal from './ProfileComponents/PasswordModal';
@@ -22,7 +21,7 @@ import './Style/Profile.css';
 const Profile = props => {
     const dispatch = useDispatch();
     const fileRef = React.useRef(null);
-    const current_user = useSelector(state => state.current_user.data);
+    const currentUser = useSelector(state => state.current_user.data);
     const [isSaveActivate, setIsSaveActivate] = React.useState(true);
     const [profileData, setProfileData] = React.useState({
         id: '',
@@ -51,41 +50,20 @@ const Profile = props => {
     }, []);
 
     React.useEffect(() => {
-        if (current_user) {
+        if (currentUser) {
             setProfileData({
-                id: current_user.id,
-                email: current_user.email,
-                first_name: current_user.first_name,
-                last_name: current_user.last_name,
-                title: current_user.title,
-                department: current_user.department,
-                telephone: current_user.telephone,
-                transcript_lang: current_user.transcript_lang,
-                // transcript_lang_name: findLanguageName(current_user.transcript_lang),
-                profile_url: current_user.profile_url,
+                id: currentUser.id,
+                email: currentUser.email,
+                first_name: currentUser.first_name,
+                last_name: currentUser.last_name,
+                title: currentUser.title,
+                department: currentUser.department,
+                telephone: currentUser.telephone,
+                transcript_lang: currentUser.transcript_lang,
+                profile_url: currentUser.profile_url,
             });
         }
-    }, [current_user]);
-
-    // React.useEffect(() => {
-    //     if (transcriptLang) {
-    //         const targetLang = languageList.find(language => {
-    //             return language.languageCode === transcriptLang;
-    //         });
-    //         if (targetLang) {
-    //             setSelectedLanguage(targetLang);
-    //         }
-    //     }
-    // }, [transcriptLang]);
-
-    // React.useEffect(() => {
-    //     if (transcriptLang !== selectedLanguage.languageCode) {
-    //         setIsSaveActivate(true);
-    //     } else {
-    //         setIsSaveActivate(false);
-    //     }
-    // }, [selectedLanguage]);
-
+    }, [currentUser]);
  
     const saveBtnStyle = {
         borderRadius: '21px',
@@ -106,7 +84,7 @@ const Profile = props => {
     };
 
     const handleImageChange = async e => {
-        if (!e.target.files) return;
+        if (e.target.files.length === 0) return;
 
         //파일 업로드 및 상태값 변경
         dispatch(
@@ -123,7 +101,7 @@ const Profile = props => {
 
     const handleLanguageSelect = language => {
         // const langName = findLanguageName(language);
-        setProfileData({...profileData, transcript_lang: language});
+        setProfileData({...profileData, transcript_lang: language.languageCode});
 
         setIsSaveActivate(true);
     };
@@ -142,7 +120,6 @@ const Profile = props => {
 
     const findLanguageName = languageCode => {
         const result = languageList.find(language => language.languageCode === languageCode);
-        // let langName
 
         return result;
     }
@@ -188,12 +165,16 @@ const Profile = props => {
         const { is_success, message } = request.data;
 
         if (is_success) {
+            //사용자 정보 상태 업데이트
+            dispatch(fetchCurrentUserData());
+
+            //메시지 출력
             setNotification({
                 isOpen: true,
                 isSuccess: true,
                 message: 'Profile updated successfully',
             });
-            setIsSaveActivate(false)
+            setIsSaveActivate(false);
         } else {
             console.error(message);
         }

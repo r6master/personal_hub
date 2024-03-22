@@ -1,0 +1,174 @@
+.SpaceChatContainer {
+    position: absolute;
+    display: flex;
+    top: 0;
+    right: 0;
+    height: 100%; /* 뷰포트 높이에 따라 전체 높이 설정 */
+    width: 420px;
+    background-color: white;
+    z-index: 9999; /* 다른 요소들 위에 위치하도록 설정 */
+    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 0.5rem;
+}
+
+.SpaceChatContainer .ChatHeader {
+    display: flex;
+    height: 36px;
+    justify-content: space-between;
+    flex-direction: row;
+    font-weight: 500;
+    border-bottom: 1px solid #E6E6E6;
+    font-size: 1rem;
+    align-items: center;
+}
+
+.SpaceChatContainer .ChatBody {
+    display: flex;
+    font-size: 0.8rem;
+    flex-flow: column;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.SpaceChatContainer .ChatFooter {
+    display: flex;
+    height: 36px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.NormalMode {
+    border: 1px solid #E6E6E6;
+}
+
+.DigitalExpertMode {
+    border-top: 1px solid #E6E6E6;
+    border-left: 1px solid #E6E6E6;
+    border-right: 1px solid #E6E6E6;
+    border-bottom: 3px solid #3E7BFA;
+}
+
+.ChatFooter input {
+    display: flex;
+    flex: 1;
+    /* height: 100%; */
+    font-family: Noto Sans;
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1.125rem;
+    color: #000000;
+    border: none;
+    border-radius: 0.5rem;
+    margin-right: 0.5rem;
+}
+
+.ChatFooter input:focus {
+    outline: unset;
+}
+
+
+.ChatFooter .SendButton {
+    size: 90%;
+}
+
+.ChatFooter .LLMButton {
+    display: flex;
+    background-color: transparent;
+    border: 0px;
+}
+
+.ChatBody .ChatBoxRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: top;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    margin-right: 0.5rem;
+}
+
+.ChatBody .SelfMessage {
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+.ChatBody .ChatBox {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.2rem;
+}
+
+.ChatBody .UserInfo {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #2D3E60;
+}
+
+.UserInfo .UserName{
+    margin-right: 0.5rem;
+    font-weight: bold;
+}
+
+.ChatBody .Other {
+    align-items: flex-start;
+    padding-left: 0.5rem;
+}
+
+.ChatBody .Self {
+    align-items: flex-end;
+}
+
+.ChatBody .TextBox {
+    display: inline-block;
+    box-sizing: border-box;
+    border-radius: 0.5rem;
+    padding: 0.2rem 1rem 0.2rem 1rem;
+}
+
+.TextBox{
+    word-break: break-all;
+}
+
+.JsonBlock {
+    display: block;
+}
+
+.TextBox .RefButton{
+    display: block;
+    border: solid 1px #4D7AF2;
+}
+
+.TextBox .JsonText{
+    display: block;
+}
+
+.TextBox.Other{
+    background-color: #E6E6E6;
+}
+
+.TextBox.Self{
+    background-color: #C5D7FD;
+}
+
+.ChatOption{
+        margin-left: auto;
+        display: flex;
+    
+}
+
+.TranslateBtn{
+    cursor:pointer
+}
+
+.ChatBox .TranslatedText {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+}

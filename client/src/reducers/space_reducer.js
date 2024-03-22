@@ -2,6 +2,7 @@ import {
     SET_SPACE,
     RESET_SPACE,
     UPDATE_SPACE_USER,
+    UPDATE_SPACE_INFO,
     UPDATE_SPACE_LOCAL_DEVICE,
     SET_SPACE_CONTROLLER,
     REMOVE_SPACE_USER,
@@ -57,6 +58,7 @@ import {
     COMMAND_RESET,
     SET_STREAMING_AVAILABILITY,
     IS_MIRROR_MODE,
+    SET_SPACE_CAPTURED_CONTENT,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -78,6 +80,7 @@ const INITIAL_STATE = {
     host: null,
     controller: null,
     active_content: null,
+    captured_content: null,
     attendees: {
         //USER_ID: {
             //info:{id, first_name, last_name, email, profile_url}
@@ -255,9 +258,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let attendees_status = state.attendees_status
 
             //mic 초기화
+            if(payload.attendees) {}
             const userIDs = Object.keys(payload.attendees)
             for(let i=0; i<userIDs.length; i++) {
-                attendees_status[userIDs[i]] = { mute: null, mic_volume: null };
+                attendees_status[userIDs[i]] = { mute: false, mic_volume: 0 };
             }
 
             return {
@@ -306,14 +310,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_LOCAL_DEVICE: {
-            let device = state.local_device;
+            let device = {...state.local_device}; // create a new copy of the object
 
             switch (payload.deviceType) {
                 case 'camera':
-                    device.cam = payload.data;
+                    device = {...device, cam:payload.data};
                   break;
                 case 'mic':
-                    device.mic = payload.data;
+                    device = {...device, mic:payload.data};
                   break;
                 default:
                     return {
@@ -330,24 +334,21 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_SELECTED_DEVICE_ID: {
-            let device = state.local_device;
+            let device = {...state.local_device}; // create a new copy of the object
 
             switch (payload.deviceType) {
                 case 'camera':
-                    device.selected_cam = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId;
-                  break;
+                    device = {...device, selected_cam: payload.data.deviceId ? payload.data.deviceId : device.selected_cam};
+                    break;
                 case 'mic':
-                    device.selected_mic = payload.data.deviceId ? payload.data.deviceId : device.selected_cam?.deviceId
-                  break;
+                    device = {...device, selected_mic: payload.data.deviceId ? payload.data.deviceId : device.selected_mic};
+                    break;
                 case 'speaker':
-                    device.speaker = payload.data;
-                  break;
+                    device = {...device, speaker: payload.data};
+                    break;
                 default:
-                    return {
-                        ...state,
-                        local_device: device,
-                    };
-              }
+                    break;
+            }
             return {
                 ...state,
                 local_device: device,
@@ -355,14 +356,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_VIDEO_SOURCE: {
-            let device = state.local_device;
+            let device = {...state.local_device};
 
-            if (payload) {
-                device.video_source = payload.toLocaleLowerCase();
-            } else {
-                device.video_source = null;
-            }
-            
+            device = {...device, video_source: payload ? payload.toLocaleLowerCase() : null};
+
             return {
                 ...state,
                 local_device: device,
@@ -386,8 +383,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
+        case UPDATE_SPACE_INFO: {
+            //update state.info using payload
+
+            return {
+                ...state,
+                info: {
+                    ...state.info,
+                    ...payload,
+                },
+            };
+        }
+
         case REMOVE_SPACE_USER: {
-            let attendees = state.attendees;
+            let attendees = {...state.attendees};
             delete attendees[payload];
 
             return {
@@ -398,13 +407,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case INIT_SPACE_ATTENDEE_STATUS: {
             const { user_id, mute } = payload;
-            //init state.attendees_status[USER_ID] using key from payload
             let attendees_status = state.attendees_status;
+            let prevMute
+
+            // mute가 null이면 기존의 mute값으로 지정
+            if(mute === null){
+                prevMute = attendees_status[user_id].mute
+            }
+            //init state.attendees_status[USER_ID] using key from payload
+            
 
             attendees_status = {
                 ...attendees_status,
                 [user_id]: {
-                    mute,
+                    mute: prevMute !== undefined ? prevMute : mute,
                     mic_volume: 0,
                 },
             };
@@ -644,6 +660,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
         }
 
+        case SET_SPACE_CAPTURED_CONTENT: {
+            return {
+                ...state,
+                captured_content: payload
+            }
+        
+        }
+
         case SET_SPACE_ACTIVATED_CONTENT: {
             //console.log('STATE: SET_SPACE_ACTIVATED_CONTENT');
             let targetWindow 
@@ -736,7 +760,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
         case SET_SPACE_CONTENT_CONTROL_PAGE: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
@@ -753,7 +777,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_CONTENT_CONTROL_PAN: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             if (!contents[idx]) return state;
             if(payload.current_page) contents[idx].current_page = payload.current_page
@@ -774,7 +798,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_CONTENT_CONTROL_ZOOM: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
@@ -791,7 +815,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
@@ -812,7 +836,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_CONTENT_CONTROL_TIMELINE: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
@@ -879,15 +903,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
             if (!payload || !payload.space_content_id) return state;
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(element => element.info.id === payload.space_content_id);
-            let content = contents[idx];
+            // let content = contents[idx];
 
-            let markups = content.markups
-                ? content.markups.filter(element => element.id !== payload.id)
+            let markups = contents[idx].markups
+                ? contents[idx].markups.filter(element => element.id !== payload.id)
                 : [];
-            content = {
-                ...content,
+
+            let content = {
+                ...contents[idx],
                 markups: [...markups, payload],
             };
             contents[idx] = content;
@@ -899,12 +924,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(element => element.info.id === payload.space_content_id);
-            let content = contents[idx];
-            let markups = content.markups.filter(element => element.id !== payload.id);
-            content = {
-                ...content,
+            // let content = contents[idx];
+            let markups = contents[idx].markups.filter(element => element.id !== payload.id);
+            
+            let content = {
+                ...contents[idx],
                 markups: markups,
             };
             contents[idx] = content;
@@ -916,11 +942,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case CLEAN_SPACE_CONTENT_MARKUP: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(element => element.info.id === payload);
-            let content = contents[idx];
-            content = {
-                ...content,
+            // let content = contents[idx];
+            let content = {
+                ...contents[idx],
                 markups: [],
             };
             contents[idx] = content;
@@ -932,7 +958,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_CONTENT_MARK_UP_LASER: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.space_content_id);
             if (!contents[idx]) return state;
             contents[idx].temp_data = contents[idx].temp_data ? contents[idx].temp_data : {};
@@ -954,7 +980,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case RESET_CONTENT_MARK_UP_LASER: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.space_content_id);
             contents[idx].temp_data = contents[idx].temp_data ? contents[idx].temp_data : {};
             contents[idx] = {
@@ -972,7 +998,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case SET_SPACE_CONTENT_IS_FOLLOW: {
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
@@ -1204,26 +1230,27 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case WINDOW_RESIZE: {
-            //console.log('STATE: WINDOW_RESIZE')
-            let ratio = state.space_option.window_info.ratio;
-            // let width = state.space_option.window_info.width;
-            // let height = state.space_option.window_info.height;
-
-            for (let i of Object.keys(payload.windows)) {
-                ratio = {
-                    ...ratio,
-                    [i]: payload.windows[i].ratio,
-                };
+            /*payload format
+            windows: {
+                0: { ratio, width, height},
+                1: { ratio, width, height},
             }
+            update state.space_option.window_info according to payload
+            */
 
             return {
                 ...state,
                 space_option: {
+                    ...state.space_option,
                     window_info: {
                         ...state.space_option.window_info,
-                        ratio,
-                    },
-                },
+                        ratio: {
+                            ...state.space_option.window_info.ratio,
+                            ...(payload.windows[0] && { 0: payload.windows[0].ratio }),
+                            ...(payload.windows[1] && { 1: payload.windows[1].ratio })
+                        }
+                    }
+                }
             };
         }
 
@@ -1329,7 +1356,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case TOGGLE_AR: {
             const {space_content_id, is_ar_on} = payload
-            let contents = state.contents;
+            let contents = [...state.contents]; // create a new copy of the array
             const idx = contents.findIndex(content => content.info.id === space_content_id);
 
             

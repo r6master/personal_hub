@@ -2,6 +2,7 @@ const { Storage } = require('@google-cloud/storage');
 const config = require("../../config/keys");
 const path = require('path');
 const cloudKey = require(`../../config/${config.CLOUD_STORAGE_ADMIN}`);
+const { transcriptAudio} = require('./ai');
 
 const logger = require('./logger')('storage_gcp.js');
 
@@ -46,76 +47,6 @@ async function generateV4ReadSignedUrl(file_name) {
 async function gsutilUrl(file_name) {
     let url = 'gs://' + bucket_name + '/' + file_name
     return url;
-}
-
-async function transcriptChapter(
-    audio,
-    encoding,
-    sampleRateHertz,
-    languageCode,
-    alternativeLanguageCodes
-) {
-    // [START speech_transcribe_async_word_time_offsets_gcs]
-    // Imports the Google Cloud client library
-    const speech = require('@google-cloud/speech');
-
-    // Creates a client
-    const client = new speech.SpeechClient({credentials: cloudKey});
-
-    const config = {
-        enableWordTimeOffsets: true,
-        encoding: encoding,
-        sampleRateHertz: sampleRateHertz,
-        languageCode: languageCode,
-        alternativeLanguageCodes: alternativeLanguageCodes
-    };
-
-    const request = {
-        config: config,
-        audio: audio,
-    };
-
-    // Detects speech in the audio file. This creates a recognition job that you
-    // can wait for now, or get its result later.
-    const [operation] = await client.longRunningRecognize(request);
-
-    // Get a Promise representation of the final result of the job
-    const [response] = await operation.promise();
-    return response
-    // [END speech_transcribe_async_word_time_offsets_gcs]
-}
-
-async function transcriptAudio(
-    audio,
-    encoding,
-    sampleRateHertz,
-    languageCode
-) {
-    const client = new speech.SpeechClient({credentials: cloudKey});
-
-    const config = {
-        encoding,
-        sampleRateHertz,
-        languageCode,
-    };
-
-    const audioContent = {
-        content: fs.readFileSync(audio).toString('base64'),
-      };
-
-    const request = {
-        audio: audioContent,
-        config: config,
-    };
-
-     // Detects speech in the audio file
-    const [response] = await client.recognize(request);
-    const transcription = response.results
-        .map(result => result.alternatives[0].transcript)
-        .join('\n');
-    logger.info(`Transcription: ${transcription}`);
-
-    return transcription;
 }
 
 function downloadFile(url) {
@@ -208,6 +139,4 @@ module.exports = {
     downloadFile,
     generateV4ReadSignedUrl,
     gsutilUrl,
-    transcriptChapter,
-    transcriptAudio
 }

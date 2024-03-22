@@ -2,7 +2,7 @@ import React from 'react';
 import styles from '../../../Style/GroupManagement.module.css';
 import SearchBox from '../../../../Common/ETC/SearchBox';
 import { useSelector } from 'react-redux';
-import ContentIcon from '../../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../../Common/Icon/ContentIcon';
 import { formatDiskSize } from '../../../../../utils/numberFormatter';
 import { getLocalTime } from '../../../../../utils/getLocalTime';
 import BaseSelectBox from '../../../../Common/SelectBox/BaseFrameV2';
