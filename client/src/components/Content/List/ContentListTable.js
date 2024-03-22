@@ -99,6 +99,7 @@ function ContentListTable(props) {
         } else {
             console.log(message);
         }
+        onRowClick(null);
         setIsDeleteModalOpen(false);
     };
 

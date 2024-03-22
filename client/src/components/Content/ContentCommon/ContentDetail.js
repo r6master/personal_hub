@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { createContent, updateContent, getContentGroups } from '../../../actions/db';
+import { useSelector } from 'react-redux';
+import { createContent, updateContent, getContentGroups, deVector } from '../../../actions/db';
 import { Button } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
@@ -38,7 +39,7 @@ const ContentDetail = props => {
         setIsRefresh,
     } = props;
 
-    const currentUser = React.useSelector(state => state.current_user.data);
+    const currentUser = useSelector(state => state.current_user.data);
     const [isCreateNew, setIsCreateNew] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
     const [privacyLevels, setPrivacyLevels] = React.useState([]);
@@ -164,7 +165,7 @@ const ContentDetail = props => {
 
                 // digital expert 사용시 벡터화 요청
                 if(currentUser.digital_expert.api_address.includes('rag')) {
-
+                    await deVector(currentUser.digital_expert.api_address, request.contentID);
                 }
             } else {
                 //저장

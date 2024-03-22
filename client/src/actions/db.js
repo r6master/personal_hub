@@ -365,3 +365,16 @@ export const deRetrievalAli = async (userInfo, format, query) => {
         return { success: false };
     }
 };
+
+export const deVector = async (apiAddress, path) => {
+    const convertedPath = path.url.substring(0, path.url.lastIndexOf('/'));
+
+    const request = await axios.put(`${apiAddress}?path=${convertedPath}`, await checkTokenExpire());
+
+    const status = request.status;
+    if (status === 200 || status === 201) {
+        return { success: true };
+    } else {
+        return { success: false };
+    }
+};

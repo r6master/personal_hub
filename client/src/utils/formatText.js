@@ -45,20 +45,16 @@ export function extractMarkdown(jsonString) {
     return { texts, links };
 }
 
-export function extractZinnoJson(jsonString) {
-    const regex = /source=(.*?)&page=(\d+)/;
-
-    let jsonMessage;
-    if(typeof jsonString === 'object'){
-        jsonMessage = jsonString;
-    } else {
-        jsonMessage = JSON.parse(jsonString);
+export function extractZinnoJson(jsonMessage) {
+    let texts = []
+    let sources = []
+    try {
+        texts = jsonMessage.answer.split('\n').filter(text=>text.length>0);
+        sources = jsonMessage.source;
+    } catch (e) {
+        console.log(e.message);
+        texts = jsonMessage.split('\n').filter(text=>text.length>0);;
     }
-    
-    const texts = jsonMessage.answer.split('\n').filter(text=>text.length>0);
-    const sourceQueries = jsonMessage.source.map(source=>source.match(regex)[0]);
-
-    const sources = sourceQueries.map(query=>parseQueryString(query));
     
     return { texts, sources };
 }
