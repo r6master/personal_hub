@@ -38,6 +38,7 @@ const ContentDetail = props => {
         setIsRefresh,
     } = props;
 
+    const currentUser = React.useSelector(state => state.current_user.data);
     const [isCreateNew, setIsCreateNew] = React.useState(false);
     const [isEditMode, setIsEditMode] = React.useState(false);
     const [privacyLevels, setPrivacyLevels] = React.useState([]);
@@ -160,6 +161,11 @@ const ContentDetail = props => {
             if (isCreateNew) {
                 //신규 생성
                 request = await createContent({ ...tmpContent, groups: selectedGroups });
+
+                // digital expert 사용시 벡터화 요청
+                if(currentUser.digital_expert.api_address.includes('rag')) {
+
+                }
             } else {
                 //저장
                 request = await updateContent({ ...tmpContent, groups: selectedGroups });

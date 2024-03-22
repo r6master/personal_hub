@@ -136,6 +136,10 @@
     word-break: break-all;
 }
 
+.JsonBlock {
+    display: block;
+}
+
 .TextBox .RefButton{
     display: block;
     border: solid 1px #4D7AF2;
