@@ -220,12 +220,15 @@ export const getContents = async param => {
     }
 };
 
-export const createContent = async content => {
+export const createContent = async (content, onUploadProgress) => {
     //컨텐트용 폼데이터 생성
     const formData = buildContentFormData(content);
 
     //업로드 요청
-    const request = await axios.post('/api/resource', formData, await checkTokenExpire());
+    const request = await axios.post('/api/resource', formData, {
+        onUploadProgress: onUploadProgress,
+        ...await checkTokenExpire()
+    });
 
     const { is_success, result, message } = request.data;
 

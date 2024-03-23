@@ -50,7 +50,8 @@ const ContentDetail = props => {
     const [originalGroups, setOriginalGroups] = React.useState([]);
     const [chapterFile, setChapterFile] = React.useState(null);
     const [chapter, setChapter] = React.useState(null);
-
+    const [isProcessing, setIsProcessing] = React.useState(false);
+    
     //정보를 수정하기 위한 로컬 변수화
     const [tmpContent, setTmpContent] = React.useState(content);
 
@@ -139,6 +140,7 @@ const ContentDetail = props => {
     };
 
     const handleSave = async () => {
+        setIsProcessing(true);
         //필수요소 점검
         const { isVaild, validMessage } = contentValidation({
             ...tmpContent,
@@ -161,12 +163,18 @@ const ContentDetail = props => {
 
             if (isCreateNew) {
                 //신규 생성
-                request = await createContent({ ...tmpContent, groups: selectedGroups });
-
+                request = await createContent({ ...tmpContent, groups: selectedGroups }, (progressEvent) => {
+                    const progress = parseInt((progressEvent.loaded / progressEvent.total) * 100);
+                    setMessage(`Uploading... ${progress}%`);
+                });
+    
                 // digital expert 사용시 벡터화 요청
                 if(currentUser.digital_expert.api_address.includes('rag')) {
+                    setMessage(`Vectorzing document for retrieval...`);
                     await deVector(currentUser.digital_expert.api_address, request.contentID);
                 }
+
+                setMessage(null);
             } else {
                 //저장
                 request = await updateContent({ ...tmpContent, groups: selectedGroups });
@@ -187,6 +195,8 @@ const ContentDetail = props => {
         } else {
             setMessage(validMessage);
         }
+
+        setIsProcessing(false);
     };
 
     const handleChangeTitle = event => {
@@ -279,8 +289,6 @@ const ContentDetail = props => {
         }
 
         //파일정보 저장
-        // const contentBlob = await fetch(sourceFile).then(response => response.blob());
-
         setTmpContent({
             ...tmpContent,
             title,
@@ -485,7 +493,9 @@ const ContentDetail = props => {
                 </button>
             ) : null}
             {isEditMode ? (
-                <button className="LargeButton BlueFilled" onClick={handleSave}>
+                <button className="LargeButton BlueFilled" 
+                    disabled={isProcessing}
+                    onClick={handleSave}>
                     {isCreateNew ? 'Create' : 'Save'}
                 </button>
             ) : null}
