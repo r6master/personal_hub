@@ -17,7 +17,7 @@ import TranslationMenu from '../Common/ETC/TranslationMenu';
 import { formatLanguageCode } from '../../utils/formatLanguage';
 import { languageList } from '../../constants/dropDownMenuItem';
 
-const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onClickReference }) => {
+const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onOpenSpaceWithRef, onOpenContent, isInSpace }) => {
     const dispatch = useDispatch();
     const { display } = useDisplay();
 
@@ -173,6 +173,14 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onClickReferenc
         setEnableTranslation(e.target.checked);
     };
 
+    const handleClickReference = (metaData) => {
+        if(isInSpace) {
+            onOpenContent(metaData);
+        } else {
+            onOpenSpaceWithRef(metaData);
+        }
+    }
+
     const findLanguageName = languageCode => {
         const langCode = formatLanguageCode(languageCode);
         let result = languageList.find(language => language.languageCode === langCode);
@@ -205,7 +213,7 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onClickReferenc
                             isSelfMessage={chat.sender.id === currentUser.id ?? true}
                             enableTranslation={enableTranslation}
                             findLanguageName={findLanguageName}
-                            onClickReference={onClickReference}
+                            onClickReference={handleClickReference}
                         />
                     ))}
                 </div>

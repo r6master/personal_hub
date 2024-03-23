@@ -397,7 +397,8 @@ const Spaces = () => {
                             isDigitalExpertOnlyMode={true}
                             isDisplay={isOpenChat}
                             onChatClose={handleDigitalExpertChatOpen}
-                            onClickReference={handleClickReference}
+                            onOpenSpaceWithRef={handleClickReference}
+                            isInSpace={false}
                         />
                     ) : null}
                 </>

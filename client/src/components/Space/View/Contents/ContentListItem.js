@@ -41,8 +41,6 @@ const ContentListItem = props => {
         if (content.isActivated) {
             dispatch(setSpaceActivatedContent(content.info.id));
         }
-
-   
     }, []);
 
     React.useEffect(() => {
@@ -91,11 +89,8 @@ const ContentListItem = props => {
         if(display === 'mobile' || display ==='tablet'){
             onContentListOpen()
         }
-            dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
-
+        dispatch(setSpaceActivatedContent(content.info.id, targetWindow));
     };
-
-    
 
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
