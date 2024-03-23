@@ -10,6 +10,7 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
+    notifyOpenContent
 } from '../socket';
 import Chat from '../../Chat/Chat';
 import Notes from '../View/Note';
@@ -36,7 +37,7 @@ import {
     resetChat,
     setSpaceCapturedContent
 } from '../../../actions';
-import { joinSpace, getSpace, exitSpace, readNote, quitSpace } from '../../../actions/db';
+import { joinSpace, getSpace, exitSpace, readNote, quitSpace, openContent } from '../../../actions/db';
 import RenderingViewer from '../View/Viewer/RenderingViewer';
 import SpaceHeader from './SpaceHeader';
 import ContentList from './ContentList';
@@ -83,7 +84,7 @@ const Space = props => {
     const { display } = useDisplay();
 
     React.useEffect(() => {
-        dispatch(resetChat());
+        // dispatch(resetChat());
     }, []);
 
     React.useEffect(() => {
@@ -322,6 +323,8 @@ const Space = props => {
     };
 
     const handleMoveToLobby = () => {
+        //채팅 초기화
+        dispatch(resetChat());
         history.push(mainMenus[0].url);
     };
 
@@ -410,6 +413,30 @@ const Space = props => {
         }
         return result;
     };
+
+    const handleClickReference = async (metaData) => {
+        //대상 컨텐트 id 추출
+        const parts = metaData.source.split('/');
+        const contentID = parts[parts.length - 2];
+
+        //해당 컨텐트가 열려있는지 확인
+        const content = spaceContents.find(element => element.info.content_id === contentID);
+        if (!content) {
+            //update history with metadata
+            history.replace({
+                pathname: `/space/view`,
+                search: `?space_id=${space_id}&page=${metaData.page}`,
+            });
+     
+            //컨텐트 오픈
+            notifyOpenContent(windowInfo.active_window, contentID);
+        } else {
+            //컨텐트 활성화
+            dispatch(setSpaceActivatedContent(content.info.id, windowInfo.active_window));
+        }
+    
+
+    }
 
     const renderTagButton = () => {
         let result = [];
@@ -545,6 +572,8 @@ const Space = props => {
                         isDigitalExpertOnlyMode={false}
                         isDisplay={true}
                         onChatClose={handleChatClick}
+                        onOpenContent={handleClickReference}
+                        isInSpace={true}
                     />
                 )}
                 {isOpenNote && (
