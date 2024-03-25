@@ -51,6 +51,10 @@ export function extractZinnoJson(jsonMessage) {
     try {
         texts = jsonMessage.answer.split('\n').filter(text=>text.length>0);
         sources = jsonMessage.source;
+
+        if(sources.length > 3) {
+            sources = sources.slice(0, 3);
+        }
     } catch (e) {
         console.log(e.message);
         texts = jsonMessage.split('\n').filter(text=>text.length>0);;
