@@ -171,7 +171,7 @@ const ContentDetail = props => {
                 // digital expert 사용시 벡터화 요청
                 if(currentUser.digital_expert.api_address.includes('rag')) {
                     setMessage(`Vectorzing document for retrieval...`);
-                    await deVector(currentUser.digital_expert.api_address, request.contentID);
+                    await deVector(currentUser.digital_expert.api_address, currentUser.company_id, request.contentID);
                 }
 
                 setMessage(null);

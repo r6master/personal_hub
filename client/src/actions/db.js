@@ -327,8 +327,12 @@ export const getContentGroups = async contentID => {
     }
 };
 
-export const deRetrieval = async (apiAddress, query) => {
-    const request = await axios.get(`${apiAddress}?query=${query}`, await checkTokenExpire());
+export const deRetrieval = async (apiAddress, companyID, query) => {
+    let companyIDParam = '';
+    if(companyID) {
+        companyIDParam = `&company_id=${companyID}`;
+    }
+    const request = await axios.get(`${apiAddress}?query=${query}${companyIDParam}`, await checkTokenExpire());
 
     const result = request.data;
     const status = request.status;
@@ -369,10 +373,14 @@ export const deRetrievalAli = async (userInfo, format, query) => {
     }
 };
 
-export const deVector = async (apiAddress, path) => {
+export const deVector = async (apiAddress, companyID, path) => {
+    let companyIDParam = '';
+    if(companyID) {
+        companyIDParam = `&company_id=${companyID}`;
+    }
     const convertedPath = path.url.substring(0, path.url.lastIndexOf('/'));
 
-    const request = await axios.put(`${apiAddress}?path=${convertedPath}`, await checkTokenExpire());
+    const request = await axios.put(`${apiAddress}?path=${convertedPath}${companyIDParam}`, await checkTokenExpire());
 
     const status = request.status;
     if (status === 200 || status === 201) {

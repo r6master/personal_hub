@@ -143,7 +143,7 @@ const Chat = ({ isDigitalExpertOnlyMode, isDisplay, onChatClose, onOpenSpaceWith
             //주소가 ali 인지 zinnospace.com in-house 인지 확인
             if(!apiAddress.includes('alli')) {
                 format.current = 'JSON';
-                request = await deRetrieval(apiAddress, message);
+                request = await deRetrieval(apiAddress, currentUser.company_id, message);
             } else {
                 format.current = 'MARKDOWN';
                 request = await deRetrievalAli(currentUser, format.current, message);
