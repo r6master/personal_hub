@@ -31,7 +31,7 @@ const ChatBox = ({
     const currentUserLang = useSelector(state => state.current_user.data.transcript_lang);
     const [formatTexts, setFormatTexts] = React.useState([]);
     const [formatLinks, setFormatLinks] = React.useState({});
-    const [formatSrouces, setFormatSrouces] = React.useState([]);
+    const [formatSources, setFormatSources] = React.useState([]);
     const {
         translatedTexts,
         handleTranslate,
@@ -72,7 +72,7 @@ const ChatBox = ({
                 const { texts, sources } = extractZinnoJson(message);
 
                 setFormatTexts(texts);
-                setFormatSrouces(sources);
+                setFormatSources(sources);
             } else {
                 //일반 텍스트 핸들링
                 setFormatTexts([message]);
@@ -109,7 +109,7 @@ const ChatBox = ({
             elements.push(<span className="JsonBlock" key={`text-${index}`}>{string}</span>);
         })
 
-        formatSrouces.forEach((source, index) => {
+        formatSources.forEach((source, index) => {
             elements.push(
             <button
                 key={`source-${index}`}
