@@ -373,7 +373,7 @@ export const deRetrievalAli = async (userInfo, format, query) => {
     }
 };
 
-export const deVector = async (apiAddress, companyID, path) => {
+export const deAddDocument = async (apiAddress, companyID, path) => {
     let companyIDParam = '';
     if(companyID) {
         companyIDParam = `&company_id=${companyID}`;
@@ -382,6 +382,20 @@ export const deVector = async (apiAddress, companyID, path) => {
 
     const request = await axios.put(`${apiAddress}?path=${convertedPath}${companyIDParam}`, await checkTokenExpire());
 
+    const status = request.status;
+    if (status === 200 || status === 201) {
+        return { success: true };
+    } else {
+        return { success: false };
+    }
+};
+
+export const deDeleteDocument = async (apiAddress, companyID, contentID) => {
+    const request = await axios.delete(apiAddress, {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { company_id: companyID, content_id: contentID },
+    });
+    
     const status = request.status;
     if (status === 200 || status === 201) {
         return { success: true };

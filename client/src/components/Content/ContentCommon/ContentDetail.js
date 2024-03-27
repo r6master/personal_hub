@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
-import { createContent, updateContent, getContentGroups, deVector } from '../../../actions/db';
+import { createContent, updateContent, getContentGroups, deAddDocument } from '../../../actions/db';
 import { Button } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import PrivacyLevelSelector from '../../Common/SelectBox/PrivacyLevel';
@@ -169,9 +169,9 @@ const ContentDetail = props => {
                 });
     
                 // digital expert 사용시 벡터화 요청
-                if(currentUser.digital_expert.api_address.includes('rag')) {
+                if(tmpContent.type === 'pdf' && currentUser.digital_expert.api_address.includes('rag')) {
                     setMessage(`Vectorzing document for retrieval...`);
-                    await deVector(currentUser.digital_expert.api_address, currentUser.company_id, request.contentID);
+                    await deAddDocument(currentUser.digital_expert.api_address, currentUser.company_id, request.contentID);
                 }
 
                 setMessage(null);

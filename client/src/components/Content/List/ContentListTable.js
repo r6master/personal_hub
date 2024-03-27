@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { deleteContent, deleteBundleContent } from '../../../actions/db';
+import { deleteContent, deleteBundleContent, deDeleteDocument } from '../../../actions/db';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import * as types from '../type';
 import Table from '../../Common/ETC/Table';
@@ -26,8 +26,9 @@ function ContentListTable(props) {
     } = props;
 
     const { display } = useDisplay();
-    const currentUser = useSelector(state => state.current_user);
+    const currentUser = useSelector(state => state.current_user.data);
     const [columns, setColumns] = useState([]);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     
     useEffect(() => {
@@ -83,15 +84,22 @@ function ContentListTable(props) {
 
     const handleDelete = async data => {
         let success, message;
+        setIsDeleting(true);
 
         if (data.type === 'bundle') {
             const result = await deleteBundleContent(data.id);
             success = result.success;
             message = result.message;
         } else {
+            //delete meta and file
             const result = await deleteContent(data.id);
             success = result.success;
             message = result.message;
+
+            //delete rag document
+            if(data.type === 'pdf' && currentUser.digital_expert.api_address.includes('rag')) {
+                await deDeleteDocument(currentUser.digital_expert.api_address, currentUser.company_id, data.id);
+            }
         }
 
         if (success) {
@@ -100,6 +108,7 @@ function ContentListTable(props) {
             console.log(message);
         }
         onRowClick(null);
+        setIsDeleting(false);
         setIsDeleteModalOpen(false);
     };
 
@@ -125,9 +134,9 @@ function ContentListTable(props) {
             onClick: () => onRowClick(data),
         });
         if (
-            currentUser.data.is_system_admin ||
-            currentUser.data.is_company_admin ||
-            data.creator_id === currentUser.data.id
+            currentUser.is_system_admin ||
+            currentUser.is_company_admin ||
+            data.creator_id === currentUser.id
         ) {
             result.push({
                 title: <span className="OptionTitle">Update</span>,
@@ -160,6 +169,7 @@ function ContentListTable(props) {
                 onCancel={handleDeleteModalClose}
                 onConfirm={() => handleDelete(selectedContent)}
                 confirmButtonText="Delete"
+                isDisabled={isDeleting}
             />
         </>
     );
