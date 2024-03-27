@@ -11,6 +11,7 @@ const Confirm = props => {
         message,
         onCancel,
         onConfirm,
+        isDisabled
     } = props;
 
     return (
@@ -25,7 +26,7 @@ const Confirm = props => {
                 <div className="Footer Confirm">
                     <button className='SmallButton Clear TextBlue'  onClick={onCancel}>Cancel</button>
                     {type === 'delete' ? 
-                    <button className='SmallButton Clear TextBoldRed' onClick={onConfirm}>Delete</button> :
+                    <button disabled={isDisabled} className='SmallButton Clear TextBoldRed' onClick={onConfirm}>Delete</button> :
                     <button className='SmallButton Clear TextBoldBlue' onClick={onConfirm}>OK</button>}
                 </div>
             </div>

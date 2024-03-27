@@ -69,6 +69,12 @@ label, span, p, input, textarea, select, option {
     font-weight: 500;
 }
 
+.MuiAvatar-root div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .AvartarTitle {
     color: white;
     font-size: 0.9rem;

@@ -108,29 +108,19 @@ function uploadFile(extractedFile) {
 
 async function deleteFile(url) {
     try {
-        const typeFolder = url.split('/')[0];
-        const uuid = url.split('/')[1];
+        const fileFolder = url.substring(0, url.lastIndexOf('/'));
 
-        const prefix = {
-            prefix: `${typeFolder}/${uuid}`
-        };
+        const [files] = await bucket.getFiles({prefix: fileFolder});
 
-        // 1. get file lists
-        const [files] = await bucket.getFiles(prefix);
-
-        // 2. delete files, primise/map wait untill all files are deleted
-        await Promise.all(
-            files.map(async (file) => {
-                await bucket.file(file.name).delete();
-                logger.info(`resource deleted : ${file.name}`);
-            })
-        )
+        for (const file of files) {
+          await file.delete();
+          console.log(`Deleted file: ${file.name}`);
+        }
     } catch (e) {
         logger.error(e.message);
         throw new Error(e);
     }
 }
-
 
 module.exports = {
     attachCloudUrl,
