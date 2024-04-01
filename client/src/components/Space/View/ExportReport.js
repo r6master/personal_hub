@@ -12,7 +12,6 @@ const ExportReport = props => {
     const notes = useSelector(state => state.space.notes.data);
     const [checkedNotes, setCheckedNotes] = React.useState([]);
     const [message, setMessage] = React.useState(null);
-    const [isReport, setIsReport] = React.useState(false);
     const [isAllSelected, setIsAllSelected] = React.useState(false);
     const [exportOptions, setExportOptions] = React.useState({
         'createTime': true,
@@ -21,8 +20,12 @@ const ExportReport = props => {
     })
 
     React.useEffect(() => {
+        setMessage('initializing report data');
+    }, []);
+    React.useEffect(() => {
         //모든 노트 출력 체크
         selectDeselectAll(true);
+        setMessage('initialized');
     }, [notes]);
 
     React.useEffect(() => {
@@ -80,16 +83,6 @@ const ExportReport = props => {
 
     const handleAllSelect = () => {
         selectDeselectAll(!isAllSelected);
-    }
-
-    const handleReport = () => {
-        if(checkedNotes.length === 0) {
-            setMessage('Please select notes to export');
-        } else {
-            setIsReport(true);
-            handleClose();
-            setIsReport(false);
-        }
     }
 
     const renderBody = (
@@ -165,4 +158,4 @@ const ExportReport = props => {
     );
 };
 
-export default ExportReport;
+export default React.memo(ExportReport);
