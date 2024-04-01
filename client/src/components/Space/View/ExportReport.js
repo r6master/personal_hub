@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import ModalPopup from '../../Common/Modal/ModalPopup';
 import '../Style/Space.css';
 
-const ExportReportModal = props => {
+const ExportReport = props => {
     const { isOpen, handleClose, spaceInfo, attendees, contents } = props;
     const currentUser = useSelector(state => state.current_user.data);
     const notes = useSelector(state => state.space.notes.data);
@@ -161,16 +161,8 @@ const ExportReportModal = props => {
                 handleMessage={message}
                 onClose={handleClose}
             />
-            <ReportExport
-                exportOptions={exportOptions}
-                spaceInfo={spaceInfo}
-                contents={contents}
-                userInfo={attendees}
-                creator={currentUser}
-                exportingNotes={notes.filter(note => checkedNotes.includes(note.id))}
-            />
         </>
     );
 };
 
-export default ExportReportModal;
+export default ExportReport;
