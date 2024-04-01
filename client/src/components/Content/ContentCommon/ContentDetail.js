@@ -169,7 +169,7 @@ const ContentDetail = props => {
                 });
     
                 // digital expert 사용시 벡터화 요청
-                if(tmpContent.type === 'pdf' && currentUser.digital_expert.api_address.includes('rag')) {
+                if(tmpContent.type === 'pdf' && currentUser.digital_expert.api_address?.includes('rag')) {
                     setMessage(`Vectorzing document for retrieval...`);
                     await deAddDocument(currentUser.digital_expert.api_address, currentUser.company_id, request.contentID);
                 }

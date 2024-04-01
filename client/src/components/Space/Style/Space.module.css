@@ -39,21 +39,6 @@
     justify-content: space-between;
     align-items: center;
 }
-
-.ReportButton{
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    padding: 0px 24px;
-    background: #3E7BFA;
-    border-radius: 20px;
-    border: none;
-    width: 103px;
-    height: 40px;
-    color: #FFFFFF;
-    cursor: pointer;
-}
 /* End Report */
 
 /* Space Header */

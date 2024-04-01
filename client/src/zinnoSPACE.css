@@ -187,24 +187,24 @@ button {
     border-radius: 20%;
 }
 
-button.Clear {
+.Clear {
     background: none;
 }
 
-button.White {
+.White {
     border: none;
     background: white;
     border: solid 1px #4D7AF2;
     color: #4D7AF2;
 }
 
-button.GrayFilled {
+.GrayFilled {
     border: none;
     background: #CCD1D9;
     color: #FFFFFF;
 }
 
-button.BlueFilled {
+.BlueFilled {
     border: none;
     background: #4D7AF2;
     color: #FFFFFF;
@@ -214,7 +214,7 @@ button.Active {
     background: #CCD1D9;
 }
 
-button.RedFilled {
+.RedFilled {
     border: none;
     background: #ED5565;
     color: #FFFFFF;
@@ -297,7 +297,7 @@ button.RedFilled {
     display: flex;
     flex: 1;
     background-color: #FFFFFF;
-    overflow-y: false;
+    overflow-y: auto;
 }
 
 .BodyLayout {
@@ -533,4 +533,9 @@ button.RedFilled {
     resize: none;
     font-size: 0.8rem;
     width: 100%;
+}
+
+.NonShowingULBullet {
+    list-style-type: none;
+    padding-left: 1rem;
 }

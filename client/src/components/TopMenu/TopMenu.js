@@ -426,7 +426,7 @@ const TopMenu = props => {
         >
             <div className="QRModal">
                 <div className="QRHeader">
-                    <div className="ButtonText1 Title">QR Code</div>
+                    <div className="SubTitle">QR Code</div>
                     <div className="QRClose">
                         <CrossButton onClick={() => setIsQROpen(false)} size={24} />
                     </div>

@@ -1,44 +1,31 @@
 import React from 'react';
-import BaseFrameModal from './SpaceModalFrame';
 import { Checkbox, FormControlLabel } from '@mui/material';
 import ReportExport from '../Report/ReportExport';
-import { useSelector } from 'react-redux';
-import styles from '../Style/Space.module.css';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import { useSelector } from 'react-redux';
+import ModalPopup from '../../Common/Modal/ModalPopup';
+import '../Style/Space.css';
 
-const ExportReportModal = ({ isOpen, onClose }) => {
-    const contents = useSelector(state => state.space.contents);
-    const spaceInfo = useSelector(state => state.space.info);
-    const userInfo = useSelector(state => state.space.attendees);
+const ExportReportModal = props => {
+    const { isOpen, handleClose, spaceInfo, attendees, contents } = props;
     const currentUser = useSelector(state => state.current_user.data);
     const notes = useSelector(state => state.space.notes.data);
-
-    const [checkedNotes, setCheckedNotes] = React.useState({});
+    const [checkedNotes, setCheckedNotes] = React.useState([]);
+    const [message, setMessage] = React.useState(null);
+    const [isReport, setIsReport] = React.useState(false);
     const [isAllSelected, setIsAllSelected] = React.useState(false);
-    const [exportingNotes, setExportingNote] = React.useState([]);
     const [exportOptions, setExportOptions] = React.useState({
-        'createTime':true,
-        'attendees':true,
-        'contents':true,
+        'createTime': true,
+        'attendees': true,
+        'contents': true,
     })
-    React.useEffect(() => {
-        if (notes?.length > 0) {
-            // default: check all notes
-            notes.forEach(note => {
-                setCheckedNotes(prevState => {
-                    return {
-                        ...prevState,
-                        [note.id]: true,
-                    };
-                });
-            });
-        }
-    }, []);
 
     React.useEffect(() => {
-        // 선택된 note정보 filter
-        filterNotes();
+        //모든 노트 출력 체크
+        selectDeselectAll(true);
+    }, [notes]);
 
+    React.useEffect(() => {
         // 전체 체크 되어있는지 확인
         if (checkIsAllSelected()) {
             setIsAllSelected(true);
@@ -47,23 +34,18 @@ const ExportReportModal = ({ isOpen, onClose }) => {
         }
     }, [checkedNotes]);
 
-    const filterNotes = () => {
-        const tempNotes = [];
+    const selectDeselectAll = (isSelectAll) => {
+        let allNotes = [];
+        //모든 노트 출력 체크
+        if (isSelectAll) {
+            notes.forEach(note => {
+                allNotes.push(note.id);
+            });
+        }
 
-        Object.keys(checkedNotes).forEach(noteId => {
-            if (checkedNotes[noteId] === true) {
-                const noteData = notes.find(note => {
-                    return note.id === noteId;
-                });
+        setCheckedNotes(allNotes)
+    }
 
-                if (noteData) {
-                    tempNotes.push(noteData);
-                }
-            }
-        });
-
-        setExportingNote(tempNotes);
-    };
 
     const checkIsAllSelected = () => {
         // check 안된 체크박스가 하나라도 있으면 false
@@ -79,10 +61,14 @@ const ExportReportModal = ({ isOpen, onClose }) => {
     };
 
     const handleNoteCheck = event => {
-        setCheckedNotes({
-            ...checkedNotes,
-            [event.target.value]: event.target.checked,
-        });
+        const noteID = event.target.value;
+
+        //노트 체크 반영
+        if (checkedNotes.includes(noteID)) {
+            setCheckedNotes(checkedNotes.filter(note => note !== noteID));
+        } else {
+            setCheckedNotes([...checkedNotes, noteID]);
+        }
     };
 
     const handleOptionCheck = event => {
@@ -92,24 +78,24 @@ const ExportReportModal = ({ isOpen, onClose }) => {
         });
     };
 
-
-
     const handleAllSelect = () => {
-        let tempCheckedNotes 
-        Object.keys(checkedNotes).forEach(noteId => {
-            tempCheckedNotes = {
-                ...tempCheckedNotes,
-                [noteId]: isAllSelected ? false : true
-            }
-
-            setCheckedNotes(tempCheckedNotes);
-              
-        });
+        selectDeselectAll(!isAllSelected);
     }
 
-    const content = (
-        <div className={styles.ReportExportModalContent}>
-            <div className={styles.ReportOptions}>
+    const handleReport = () => {
+        if(checkedNotes.length === 0) {
+            setMessage('Please select notes to export');
+        } else {
+            setIsReport(true);
+            handleClose();
+            setIsReport(false);
+        }
+    }
+
+    const renderBody = (
+        <div className="DetailBody">
+            <label className='SemiTitle'>Export Options</label>
+            <div className="ExportInfo">
                 <FormControlLabel control={<Checkbox value={'createTime'} size="small" checked={exportOptions['createTime']}
                                             onChange={handleOptionCheck}/>} label="Space Created" />
                 <FormControlLabel control={<Checkbox value={'attendees'} size="small" checked={exportOptions['attendees']}
@@ -117,9 +103,9 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                 <FormControlLabel control={<Checkbox value={'contents'} size="small" checked={exportOptions['contents']}
                                             onChange={handleOptionCheck}/>} label="Contents" />
             </div>
-            <div className="NotesSelectBox">
-                <div className={styles.NotesSelectBoxHeader}>
-                    <span className="Label_L4">Notes</span>
+            <div className="ExportNote">
+                <div className='AlignBothEnd'>
+                    <label className='SemiTitle'>Notes</label>
                     <ButtonBaseFrame
                         title={isAllSelected ? 'Deselect All' : 'Select All'}
                         isOutlined={true}
@@ -130,8 +116,8 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                         fontSize="0.8rem"
                     />
                 </div>
-                <ul className={styles.NoteList}>
-                    {notes?.map(note => {
+                <ul className='NonShowingULBullet'>
+                    {notes.map(note => {
                         return (
                             <li key={note.id}>
                                 <FormControlLabel
@@ -139,11 +125,11 @@ const ExportReportModal = ({ isOpen, onClose }) => {
                                         <Checkbox
                                             value={note.id}
                                             size="small"
-                                            checked={checkedNotes[note.id]}
+                                            checked={checkedNotes.indexOf(note.id) !== -1 ? true : false}
                                             onChange={handleNoteCheck}
                                         />
                                     }
-                                    label={note.title}
+                                    label={note.title ? note.title : note.description.substring(0,10)}
                                 />
                             </li>
                         );
@@ -153,32 +139,35 @@ const ExportReportModal = ({ isOpen, onClose }) => {
         </div>
     );
 
-    const action = (
-        // <button>
-            <ReportExport
-                exportOptions={{ createTime: exportOptions['createTime'], attendees: exportOptions['attendees'], contents: exportOptions['contents'] }}
+    const renderFooter = (
+        <ReportExport
+                exportOptions={exportOptions}
                 spaceInfo={spaceInfo}
                 contents={contents}
-                userInfo={userInfo}
+                userInfo={attendees}
                 creator={currentUser}
-                exportingNotes={exportingNotes}
-                // onReportExport={handleReportExport}
-            />
-        // </button>
+                exportingNotes={notes.filter(note => checkedNotes.includes(note.id))}
+        />
     );
+
 
     return (
         <>
-            <BaseFrameModal
-                title={'Export Report'}
+            <ModalPopup
                 isOpen={isOpen}
-                isRightClose={true}
-                onClick={onClose}
-                // isHeader={isInviteModalOpen ? false : true}
-                contents={content}
-                action={action}
-                width={'450px'}
-                height={'480px'}
+                title={'Export Report'}
+                body={renderBody}
+                footer={renderFooter}
+                handleMessage={message}
+                onClose={handleClose}
+            />
+            <ReportExport
+                exportOptions={exportOptions}
+                spaceInfo={spaceInfo}
+                contents={contents}
+                userInfo={attendees}
+                creator={currentUser}
+                exportingNotes={notes.filter(note => checkedNotes.includes(note.id))}
             />
         </>
     );

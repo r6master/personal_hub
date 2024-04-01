@@ -97,7 +97,7 @@ function ContentListTable(props) {
             message = result.message;
 
             //delete rag document
-            if(data.type === 'pdf' && currentUser.digital_expert.api_address.includes('rag')) {
+            if(data.type === 'pdf' && currentUser.digital_expert.api_address?.includes('rag')) {
                 await deDeleteDocument(currentUser.digital_expert.api_address, currentUser.company_id, data.id);
             }
         }
