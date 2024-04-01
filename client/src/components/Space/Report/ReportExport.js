@@ -39,11 +39,11 @@ const styles = StyleSheet.create({
         padding: '8px',
     },
     noteDetailBox: {
-        display:'flex',
+        display: 'flex',
         flexDirection: 'column',
         gap: '8px',
         lineHeight: '1.5',
-        marginBottom:'16px'
+        marginBottom: '16px',
     },
     image: {
         width: '50%',
@@ -203,29 +203,40 @@ const MyDynamicDocument = ({
                 ) : null}
                 <View style={styles.hr}></View>
                 <Text style={styles.subTitle}>Notes</Text>
-                {noteItems.map((item, index) => (
-                    <View key={item.id}>
-                        <Text style={styles.textGreyBold}>{`#${index + 1} out of ${
-                            noteItems.length
-                        }`}</Text>
-                        <View style={[styles.noteDetailBox, styles.text]}>
-                            <Image style={styles.image} src={item.url} className="image" />
+                {noteItems.map((item, index) => {
+                    // 에러 핸들링: item이 유효한 객체인지 확인
+                    if (!item || typeof item !== 'object' || !item.id || !item.create_by) {
+                        return null; // 유효하지 않은 항목은 무시
+                    }
 
-                            <View >
-                                <Text style={styles.textMinorGray}>
-                                    {convertTimestampToLocalString(item.time_created)}{' '}
-                                    {`by ${item.create_by.first_name} ${item.create_by.last_name}`}
-                                </Text>
-                                <Text style={styles.textBold}>{item.title}</Text>
-                                <Text>{item.description}</Text>
+                    return (
+                        <View key={item.id}>
+                            <Text style={styles.textGreyBold}>{`#${index + 1} out of ${
+                                noteItems.length
+                            }`}</Text>
+                            <View style={[styles.noteDetailBox, styles.text]}>
+                                {item.url ? (
+                                    <Image style={styles.image} src={item.url} className="image" />
+                                ) : (
+                                    <Text style={styles.textMinorGray}>No image available</Text>
+                                )}
+
+                                <View>
+                                    <Text style={styles.textMinorGray}>
+                                        {convertTimestampToLocalString(item.time_created)}{' '}
+                                        {`by ${item.create_by.first_name} ${item.create_by.last_name}`}
+                                    </Text>
+                                    <Text style={styles.textBold}>
+                                        {item.title ? item.title : 'N/A'}
+                                    </Text>
+                                    <Text>{item.description ? item.description : 'N/A'}</Text>
+                                </View>
                             </View>
                         </View>
-                    </View>
-                ))}
+                    );
+                })}
             </Page>
         </Document>
-
-        
     );
 };
 
@@ -246,7 +257,7 @@ const ReportExport = props => {
     return (
         <ErrorBoundary>
             <PDFDownloadLink
-                className={ReportButton}
+                className="LargeButton BlueFilled"
                 document={
                     <MyDynamicDocument
                         exportOptions={exportOptions}
@@ -267,4 +278,3 @@ const ReportExport = props => {
 };
 
 export default ReportExport;
-

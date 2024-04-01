@@ -23,6 +23,7 @@ import OpenFile from '../../Common/Icon/OpenFile';
 import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import ExportReportModal from '../View/ExportReportModal';
+import ExportReport from '../View/ExportReport';
 import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
@@ -561,9 +562,12 @@ function SpaceHeader({
                 />
             ) : null}
             {isExportReportModal ? (
-                <ExportReportModal
+                <ExportReport
                     isOpen={isExportReportModal}
-                    onClose={() => setIsExportReportModal(false)}
+                    handleClose={() => setIsExportReportModal(false)}
+                    spaceInfo={spaceInfo}
+                    attendees={spaceAttendees}
+                    contents={contents}
                 />
             ) : null}
             {renderExitMessageBox()}

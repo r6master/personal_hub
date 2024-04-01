@@ -3926,3 +3926,12 @@ height: 28px;
     }
 }
 
+.ExportInfo {
+    display: flex;
+    flex-direction: column;
+    padding-left: 1rem;
+}
+
+.ExportNote {
+    overflow-y: auto;
+}
