@@ -5,11 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import Leave from '../../Common/Button/Leave';
-import {
-    setVideoSource,
-    setSpaceSelectedDeviceID,
-    updateSpaceLocalDevice,
-} from '../../../actions';
+import { setVideoSource, setSpaceSelectedDeviceID, updateSpaceLocalDevice } from '../../../actions';
 import AttendeesModal from '../View/AttendeesModal';
 import InputSettingModal from '../View/InputSettingModal';
 import MessageBox from '../../Common/Modal/MessageBox';
@@ -22,9 +18,7 @@ import Microphone from '../../Common/Icon/Microphone';
 import OpenFile from '../../Common/Icon/OpenFile';
 import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
-import ExportReportModal from '../View/ExportReportModal';
 import ExportReport from '../View/ExportReport';
-import SpaceUpload from './SpaceUpload';
 import { notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
@@ -35,7 +29,6 @@ import ContentListMobile from '../ResponsiveComponents/ContentListMobile';
 import SpaceControlMobile from '../ResponsiveComponents/SpaceControlMobile';
 import ContentDetail from '../../Content/ContentCommon/ContentDetail';
 import { createDummyContent } from '../../Content/ContentCommon/ContentHelper';
-
 
 function SpaceHeader({
     onClickSpeakerButton,
@@ -52,7 +45,7 @@ function SpaceHeader({
     setScreenShareTrack,
 }) {
     const dispatch = useDispatch();
-    const {display} = useDisplay()
+    const { display } = useDisplay();
     const spaceInfo = useSelector(state => state.space.info);
     const spaceController = useSelector(state => state.space.controller);
     const spaceHost = useSelector(state => state.space.host);
@@ -77,8 +70,8 @@ function SpaceHeader({
     const [spacePrivacyLevel, setSpacePrivacyLevel] = React.useState('');
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [camList, setCamList] = React.useState([]);
-    const [isControlMenu,  setIsControlMenu] = React.useState(false)
-    const [isOpenDetail, setIsOpenDetail] = React.useState(false)
+    const [isControlMenu, setIsControlMenu] = React.useState(false);
+    const [isOpenDetail, setIsOpenDetail] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isDeviceGranted, setIsDeviceGranted] = React.useState({
         microphone: false,
@@ -118,9 +111,9 @@ function SpaceHeader({
 
     React.useEffect(() => {
         // mobile breakpoint를 벗어나면 모바일 메뉴 닫기
-       if(display !== 'mobile'){
-        setIsControlMenu(false)
-       }
+        if (display !== 'mobile') {
+            setIsControlMenu(false);
+        }
     }, [display]);
 
     React.useEffect(() => {
@@ -170,30 +163,30 @@ function SpaceHeader({
     };
 
     const toggleControlMenuOpen = () => {
-        if(isContentList){
+        if (isContentList) {
             onContentListOpen();
         }
-        setIsControlMenu(!isControlMenu)
-    }
+        setIsControlMenu(!isControlMenu);
+    };
 
     const handleMobileContentListOpen = () => {
-        if(isControlMenu){
-            setIsControlMenu(false)
+        if (isControlMenu) {
+            setIsControlMenu(false);
         }
         onContentListOpen();
-    }
+    };
 
     const handleTitleClick = () => {
         setIsOpenDetail(true);
-    }
+    };
 
     const handleCloseDetail = () => {
         setIsOpenDetail(false);
-    }
+    };
 
     const handleCamOpen = () => {
         // camera가 이미 열려 있으면 return
-        if(videoSource === 'camera')return
+        if (videoSource === 'camera') return;
         closeTargetTypeContent('screen_share');
 
         setScreenShareTrack(null);
@@ -332,7 +325,7 @@ function SpaceHeader({
         });
         return result;
     };
-    
+
     const renderExitMessageBox = () => {
         if (!isExit && !isEndSpace) return;
         if (isExit) {
@@ -380,174 +373,186 @@ function SpaceHeader({
     };
 
     // isController가 true인 사용자와 아닌 사용자를 분리
-    const controllersID = Object.keys(spaceAttendees).filter(userID=>userID === spaceController);
-    const nonControllersID = Object.keys(spaceAttendees).filter(userID=>userID !== spaceController);
+    const controllersID = Object.keys(spaceAttendees).filter(userID => userID === spaceController);
+    const nonControllersID = Object.keys(spaceAttendees).filter(
+        userID => userID !== spaceController,
+    );
 
     return (
         <>
-        {(display === 'desktop' ) && <div className="TopBarContainer">
-            <div className={styles.ContentControl}>
-                <StyledToolTip title="Content List" arrow>
-                    <button
-                        className={
-                            styles.SideButton + ' ' + (isContentList ? styles.SideButtonOn : '')
-                        }
-                        onClick={onContentListOpen}
-                        disabled={isSplitView && spaceController !== currentUser.id}
-                    >
-                        {isContentList ? (
-                            <SidebarLeftIcon size={32} color={'#2D3E60'} />
-                        ) : (
-                            <SidebarRightIcon size={32} color={'#2D3E60'} />
-                        )}
-                    </button>
-                </StyledToolTip>
-                <StyledToolTip title="Content" arrow>
-                    <div
-                        className={`${
-                            spaceController !== currentUser.id ? styles.BtnDisabled : ''
-                        } ${styles.ContentOption}`}
-                        onClick={e => e.stopPropagation()}
-                    >
+            {display === 'desktop' && (
+                <div className="TopBarContainer">
+                    <div className={styles.ContentControl}>
+                        <StyledToolTip title="Content List" arrow>
+                            <button
+                                className={
+                                    styles.SideButton +
+                                    ' ' +
+                                    (isContentList ? styles.SideButtonOn : '')
+                                }
+                                onClick={onContentListOpen}
+                                disabled={isSplitView && spaceController !== currentUser.id}
+                            >
+                                {isContentList ? (
+                                    <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                                ) : (
+                                    <SidebarRightIcon size={32} color={'#2D3E60'} />
+                                )}
+                            </button>
+                        </StyledToolTip>
+                        <StyledToolTip title="Content" arrow>
+                            <div
+                                className={`${
+                                    spaceController !== currentUser.id ? styles.BtnDisabled : ''
+                                } ${styles.ContentOption}`}
+                                onClick={e => e.stopPropagation()}
+                            >
+                                <button
+                                    onClick={e => {
+                                        handleContentOptionsClick(e);
+                                    }}
+                                >
+                                    <OpenFile size={28} color={'#2D3E60'} />
+                                </button>
+                            </div>
+                        </StyledToolTip>
+                        {isContentOptions ? (
+                            <OptionDropDown
+                                isMoreOptions={isContentOptions}
+                                closeMoreOptions={handleContentOptionsClose}
+                                childNodes={renderContentOptions()}
+                                anchorEl={anchorEl}
+                                margin={'12px'}
+                                horizontalBoxPosition="left"
+                            />
+                        ) : null}
+                        <StyledToolTip title="Control" arrow>
+                            <button
+                                className={styles.SpaceButton}
+                                onClick={onTakeControl}
+                                disabled={spaceController === currentUser.id}
+                            >
+                                <span className="ButtonText2">Control</span>
+                            </button>
+                        </StyledToolTip>
+                    </div>
+                    <div className={styles.SpaceInfo} onClick={handleTitleClick}>
+                        <div className={`isOverFlow TextEllipsis ButtonText1`}>
+                            {spaceInfo.title}
+                        </div>
+                        <div className={`Stylized_Caption1`}>
+                            Privacy Level : {spacePrivacyLevel}
+                        </div>
+                    </div>
+
+                    <div className={styles.Attendees}>
+                        <div className={styles.AvatarList}>
+                            {[...controllersID, ...nonControllersID].map(attendeeID => (
+                                <div key={attendeeID} className="pulse-animation-container">
+                                    {/* <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
+                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/> */}
+                                    <AttendeeAvatar userId={attendeeID} />
+                                </div>
+                            ))}
+                        </div>
                         <button
-                            onClick={e => {
-                                handleContentOptionsClick(e);
-                            }}
+                            className={styles.SpaceButton}
+                            onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                         >
-                            <OpenFile size={28} color={'#2D3E60'} />
+                            <span className="ButtonText2">Share</span>
                         </button>
                     </div>
-                </StyledToolTip>
-                {isContentOptions ? (
-                    <OptionDropDown
-                        isMoreOptions={isContentOptions}
-                        closeMoreOptions={handleContentOptionsClose}
-                        childNodes={renderContentOptions()}
-                        anchorEl={anchorEl}
-                        margin={'12px'}
-                        horizontalBoxPosition="left"
-                    />
-                ) : null}
-                <StyledToolTip title="Control" arrow>
-                    <button
-                        className={styles.SpaceButton}
-                        onClick={onTakeControl}
-                        disabled={spaceController === currentUser.id}
-                    >
-                        <span className="ButtonText2">Control</span>
-                    </button>
-                </StyledToolTip>
-            </div>
-            <div className={styles.SpaceInfo} onClick={handleTitleClick}>
-                <div className={`isOverFlow TextEllipsis ButtonText1`}>{spaceInfo.title}</div>
-                <div className={`Stylized_Caption1`}>Privacy Level : {spacePrivacyLevel}</div>
-            </div>
-
-            <div className={styles.Attendees}>
-                <div className={styles.AvatarList}>
-                    {[...controllersID, ...nonControllersID].map((attendeeID) => 
-                        <div key={attendeeID} className="pulse-animation-container">
-                            {/* <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
-                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/> */}
-                            <AttendeeAvatar userId={attendeeID} />
+                    <div className={styles.SpaceControl}>
+                        <StyledToolTip title="Speaker" arrow>
+                            <button
+                                className={`SpaceSettingButton ${
+                                    isPlaySound ? '' : 'SpaceSettingButtonDisabled'
+                                }`}
+                                onClick={() => handleSelfSpeakerButtonClick()}
+                            >
+                                <span className={styles.SoundIcon}>
+                                    {isPlaySound ? (
+                                        <Speaker2 color="#4c4c4c" size={24} />
+                                    ) : (
+                                        <SpeakerDisabled color="#ea3423" size={24} />
+                                    )}
+                                </span>
+                            </button>
+                        </StyledToolTip>
+                        <StyledToolTip title="Mic" arrow>
+                            <button
+                                className={`SpaceSettingButton ${
+                                    spaceAttendeesStatus[currentUser.id]?.mute
+                                        ? 'SpaceSettingButtonDisabled'
+                                        : ''
+                                }`}
+                                onClick={() => handleSelfMuteButtonClick()}
+                            >
+                                <span className={styles.SoundIcon}>
+                                    {spaceAttendeesStatus[currentUser.id]?.mute ? (
+                                        <MicrophoneDisabled color="#ea3423" size={24} />
+                                    ) : (
+                                        <Microphone color="#4c4c4c" size={24} />
+                                    )}
+                                </span>
+                            </button>
+                        </StyledToolTip>
+                        <div className={`SpaceSettingButton`}>
+                            <MoreOptionDropDown
+                                margin={'12px'}
+                                onMoreOptionClick={() => {}}
+                                childNodes={renderMoreOption()}
+                                disableButtonRipple={true}
+                            />
                         </div>
-                    )}
-                </div>
-                <button
-                    className={styles.SpaceButton}
-                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                >
-                    <span className="ButtonText2">Share</span>
-                </button>
-            </div>
-            <div className={styles.SpaceControl}>
-                <StyledToolTip title="Speaker" arrow>
-                    <button
-                        className={`SpaceSettingButton ${
-                            isPlaySound ? '' : 'SpaceSettingButtonDisabled'
-                        }`}
-                        onClick={() => handleSelfSpeakerButtonClick()}
-                    >
-                        <span className={styles.SoundIcon}>
-                            {isPlaySound ? (
-                                <Speaker2 color="#4c4c4c" size={24} />
-                            ) : (
-                                <SpeakerDisabled color="#ea3423" size={24} />
-                            )}
-                        </span>
-                    </button>
-                </StyledToolTip>
-                <StyledToolTip title="Mic" arrow>
-                    <button
-                        className={`SpaceSettingButton ${
-                            spaceAttendeesStatus[currentUser.id]?.mute
-                                ? 'SpaceSettingButtonDisabled'
-                                : ''
-                        }`}
-                        onClick={() => handleSelfMuteButtonClick()}
-                    >
-                        <span className={styles.SoundIcon}>
-                            {spaceAttendeesStatus[currentUser.id]?.mute ? (
-                                <MicrophoneDisabled color="#ea3423" size={24} />
-                            ) : (
-                                <Microphone color="#4c4c4c" size={24} />
-                            )}
-                        </span>
-                    </button>
-                </StyledToolTip>
-                <div className={`SpaceSettingButton`}>
-                    <MoreOptionDropDown
-                        margin={'12px'}
-                        onMoreOptionClick={() => {}}
-                        childNodes={renderMoreOption()}
-                        disableButtonRipple={true}
-                    />
-                </div>
 
-                <StyledToolTip title={'Exit'} arrow>
-                    <div className="ExitContainer">
-                        <Leave
-                            onClick={toggleExitModal}
-                            BGColor={'#F2F2F2'}
-                            iconColor={'#4C4C4C'}
-                            hoverIconColor={'#FFFFFF'}
-                            hoverBGColor={'#E12046'}
-                        />
+                        <StyledToolTip title={'Exit'} arrow>
+                            <div className="ExitContainer">
+                                <Leave
+                                    onClick={toggleExitModal}
+                                    BGColor={'#F2F2F2'}
+                                    iconColor={'#4C4C4C'}
+                                    hoverIconColor={'#FFFFFF'}
+                                    hoverBGColor={'#E12046'}
+                                />
+                            </div>
+                        </StyledToolTip>
                     </div>
-                </StyledToolTip>
-            </div>
-        </div>}
-        {/* mobile responsive component*/}
-        {(display === 'mobile' || display ==='tablet') &&
-        <>
+                </div>
+            )}
+            {/* mobile responsive component*/}
+            {(display === 'mobile' || display === 'tablet') && (
+                <>
                     <SpaceHeaderMobile
-                    onContentListOpen={handleMobileContentListOpen}
-                    isContentList={isContentList}
-                    isControlMenu={isControlMenu}
-                    onControlMenuOpen={toggleControlMenuOpen}
-                    onTakeControl={onTakeControl}
+                        onContentListOpen={handleMobileContentListOpen}
+                        isContentList={isContentList}
+                        isControlMenu={isControlMenu}
+                        onControlMenuOpen={toggleControlMenuOpen}
+                        onTakeControl={onTakeControl}
                     />
-                            {
-                    <ContentListMobile
-                    isContentList={isContentList}
-                    onContentListOpen={onContentListOpen}
-                    onOpenCloud={()=>setIsOpenContentSearch(true)}
-                    onOpenLocal={()=>setIsContentUploadModal(true)}
-                    onOpenCamera={handleCamOpen}
-                    onOpenScreenShare={handleScreenShareOpen}
-                    
-                    />}
-                    {isControlMenu && <SpaceControlMobile
-                        onInputSettingsOpen={handleInputSettingsModalOpen}
-                        onExportReportOpen={handleExportReportOpen}
-                        onClickSpeakerButton={handleSelfSpeakerButtonClick}
-                        onClickMicButton={handleSelfMuteButtonClick}
-                        onClickExit={toggleExitModal}
-                        onClickShareButton={() => setIsAttendeesModal(!isAttendeesModal)}
-                    />}
-</>
+                    {
+                        <ContentListMobile
+                            isContentList={isContentList}
+                            onContentListOpen={onContentListOpen}
+                            onOpenCloud={() => setIsOpenContentSearch(true)}
+                            onOpenLocal={() => setIsContentUploadModal(true)}
+                            onOpenCamera={handleCamOpen}
+                            onOpenScreenShare={handleScreenShareOpen}
+                        />
                     }
-        {isAttendeesModal ? (
+                    {isControlMenu && (
+                        <SpaceControlMobile
+                            onInputSettingsOpen={handleInputSettingsModalOpen}
+                            onExportReportOpen={handleExportReportOpen}
+                            onClickSpeakerButton={handleSelfSpeakerButtonClick}
+                            onClickMicButton={handleSelfMuteButtonClick}
+                            onClickExit={toggleExitModal}
+                            onClickShareButton={() => setIsAttendeesModal(!isAttendeesModal)}
+                        />
+                    )}
+                </>
+            )}
+            {isAttendeesModal ? (
                 <AttendeesModal
                     isOpen={isAttendeesModal}
                     onClose={() => setIsAttendeesModal(!isAttendeesModal)}
@@ -561,7 +566,7 @@ function SpaceHeader({
                     isDeviceGranted={isDeviceGranted}
                 />
             ) : null}
-            {isExportReportModal ? (
+            {isExportReportModal === true ? (
                 <ExportReport
                     isOpen={isExportReportModal}
                     handleClose={() => setIsExportReportModal(false)}
@@ -590,24 +595,18 @@ function SpaceHeader({
                 />
             ) : null}
             {isContentUploadModal ? (
-                // <SpaceUpload
-                //     setNotificationStatus={setNotificationStatus}
-                //     isContentUploadModal={isContentUploadModal}
-                //     onCloseModal={closeContentModal}
-                // />
                 <ContentDetail
-                content={content}
-                isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
-                userPrivacyLevels={currentUser.content_privacy_levels}
-                userAssignedGroups={currentUser.assigned_groups}
-                isOpen={isContentUploadModal}
-                handleClose={closeContentUploadModal}
-
+                    content={content}
+                    isOwner={content?.creator_id === currentUser.id || !content?.id ? true : false}
+                    userPrivacyLevels={currentUser.content_privacy_levels}
+                    userAssignedGroups={currentUser.assigned_groups}
+                    isOpen={isContentUploadModal}
+                    handleClose={closeContentUploadModal}
                 />
             ) : null}
             {isOpenDetail && (
                 <SpaceDetail
-                    space={{...spaceInfo, privacy_level: spacePrivacyLevel, creator: spaceHost}}
+                    space={{ ...spaceInfo, privacy_level: spacePrivacyLevel, creator: spaceHost }}
                     userPrivacyLevels={currentUser.space_privacy_levels}
                     userAssignedGroups={currentUser.assigned_groups}
                     isOpen={isOpenDetail}

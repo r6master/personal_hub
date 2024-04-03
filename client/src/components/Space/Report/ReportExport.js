@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
     Page,
     Text,
@@ -12,7 +12,6 @@ import {
 import ErrorBoundary from '../../ErrorBoundary';
 import { convertTimestampToLocalString } from '../../../utils/formatTime';
 import * as types from '../type';
-import { ReportButton } from '../Style/Space.module.css';
 import ReactPdfIcon from './ReactPdfIcon';
 
 import NotoSansKRRegularMac from '../../../library/fonts/NotoSansKRRegularMac.ttf';
@@ -122,14 +121,20 @@ const styles = StyleSheet.create({
 });
 
 // PDF를 동적으로 생성하는 컴포넌트
-const MyDynamicDocument = ({
-    exportOptions,
-    spaceInfo,
-    creator,
-    userInfo,
-    contents,
-    noteItems,
-}) => {
+const MyDynamicDocument = props => {
+    const {
+        exportOptions,
+        spaceInfo,
+        creator,
+        userInfo,
+        contents,
+        noteItems,
+    } = props;
+
+    React.useEffect(() => {
+        console.log('MyDynamicDocument mounted');
+    }, []);
+
     //헤더
     const title = `${spaceInfo.title} Report`;
     const attendees = Object.keys(userInfo).map(uid => userInfo[uid]);
@@ -252,29 +257,37 @@ const ReportExport = props => {
         exportOptions,
     } = props;
 
+    React.useEffect(() => {
+        console.log('Report mounted');
+    }, []);
+
     const fileName = spaceInfo.title + '-report.pdf';
+
+    // useMemo를 사용하여 MyDynamicDocument 컴포넌트를 메모이제이션
+    const memoizedDocument = useMemo(() => (
+        <MyDynamicDocument
+            exportOptions={exportOptions}
+            spaceInfo={spaceInfo}
+            creator={creator}
+            userInfo={userInfo}
+            contents={contents}
+            noteItems={exportingNotes}
+        />
+    ), [exportOptions, spaceInfo, creator, userInfo, contents, exportingNotes]);
+
 
     return (
         <ErrorBoundary>
             <PDFDownloadLink
                 className="LargeButton BlueFilled"
-                document={
-                    <MyDynamicDocument
-                        exportOptions={exportOptions}
-                        spaceInfo={spaceInfo}
-                        creator={creator}
-                        userInfo={userInfo}
-                        contents={contents}
-                        noteItems={exportingNotes}
-                    />
-                }
+                document={memoizedDocument}
                 fileName={fileName}
                 onClick={onReportExport}
             >
-                {({ blob, url, loading, error }) => (loading ? 'Loading...' : 'Report')}
+                Report
             </PDFDownloadLink>
         </ErrorBoundary>
     );
-};
+}
 
-export default ReportExport;
+export default React.memo(ReportExport);

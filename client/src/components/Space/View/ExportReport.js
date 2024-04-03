@@ -6,13 +6,12 @@ import { useSelector } from 'react-redux';
 import ModalPopup from '../../Common/Modal/ModalPopup';
 import '../Style/Space.css';
 
-const ExportReportModal = props => {
+const ExportReport = props => {
     const { isOpen, handleClose, spaceInfo, attendees, contents } = props;
     const currentUser = useSelector(state => state.current_user.data);
     const notes = useSelector(state => state.space.notes.data);
     const [checkedNotes, setCheckedNotes] = React.useState([]);
     const [message, setMessage] = React.useState(null);
-    const [isReport, setIsReport] = React.useState(false);
     const [isAllSelected, setIsAllSelected] = React.useState(false);
     const [exportOptions, setExportOptions] = React.useState({
         'createTime': true,
@@ -21,8 +20,12 @@ const ExportReportModal = props => {
     })
 
     React.useEffect(() => {
+        setMessage('initializing report data');
+    }, []);
+    React.useEffect(() => {
         //모든 노트 출력 체크
         selectDeselectAll(true);
+        setMessage('initialized');
     }, [notes]);
 
     React.useEffect(() => {
@@ -80,16 +83,6 @@ const ExportReportModal = props => {
 
     const handleAllSelect = () => {
         selectDeselectAll(!isAllSelected);
-    }
-
-    const handleReport = () => {
-        if(checkedNotes.length === 0) {
-            setMessage('Please select notes to export');
-        } else {
-            setIsReport(true);
-            handleClose();
-            setIsReport(false);
-        }
     }
 
     const renderBody = (
@@ -161,16 +154,8 @@ const ExportReportModal = props => {
                 handleMessage={message}
                 onClose={handleClose}
             />
-            <ReportExport
-                exportOptions={exportOptions}
-                spaceInfo={spaceInfo}
-                contents={contents}
-                userInfo={attendees}
-                creator={currentUser}
-                exportingNotes={notes.filter(note => checkedNotes.includes(note.id))}
-            />
         </>
     );
 };
 
-export default ExportReportModal;
+export default React.memo(ExportReport);
