@@ -257,6 +257,8 @@ const ReportExport = props => {
         exportOptions,
     } = props;
 
+    const [isInit, setIsInit] = React.useState(null);
+
     React.useEffect(() => {
         console.log('Report mounted');
     }, []);
@@ -284,7 +286,14 @@ const ReportExport = props => {
                 fileName={fileName}
                 onClick={onReportExport}
             >
-                Report
+                {({ blob, url, loading, error }) => {
+                    if(loading && isInit === null) {
+                        setIsInit(false);
+                    } else if(loading === false && isInit === false) {
+                        setIsInit(true);
+                    }
+                    return isInit ? 'Export' : 'Loading';
+                }}
             </PDFDownloadLink>
         </ErrorBoundary>
     );
