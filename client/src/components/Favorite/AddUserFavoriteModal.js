@@ -11,8 +11,7 @@ import useDisplay from '../../utils/CustomHooks/useDisplay';
 function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
     const MAX_SEARCH_LIMIT = 5;
     const { display } = useDisplay();
-    // const dispatch = useDispatch()
-
+    
     const [keyword, setKeyword] = React.useState('');
     const [searchedUsers, setSearchedUsers] = React.useState([]);
     const [selectedUsers, setSelectedUsers] = React.useState([]);
@@ -112,8 +111,7 @@ function AddUserFavoriteModal({isModalOpen, onClose, onAddUser}) {
                 <span>You need to select at least one user to proceed</span>
             </div> : null}
             {searchedUsers.length > 0 ? (
-                <div className={styles.SearchResultBox}>
-                    {/* render searched users info */}
+                <div className='SearchExpandBox'>
                     {searchedUsers.map(user => {
                         return renderUserInfo(user);
                     })}

@@ -3712,15 +3712,15 @@ const query = {
         `,
             [company_id, user_id]
         ),
-    update_company_manager_user: (user_id, is_company_admin) =>
+    update_company_manager_users: (user_ids, is_company_admin) =>
         pool.query(
             `
         UPDATE users
         SET is_company_admin = $2
-        WHERE id = $1
+        WHERE id = ANY($1::uuid[])
         returning *
         `,
-            [user_id, is_company_admin]
+            [user_ids, is_company_admin]
         ),
     get_space_users_invitable: (user_id, company_id, space_id, limit, keyword) =>
         pool.query(`
