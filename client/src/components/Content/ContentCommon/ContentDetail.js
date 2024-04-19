@@ -36,6 +36,7 @@ const ContentDetail = props => {
         isOpen,
         isOwner,
         handleClose,
+        handleAutoOpenContent,
         setIsRefresh,
     } = props;
 
@@ -117,16 +118,6 @@ const ContentDetail = props => {
     }, [isEditMode, tmpContent.privacy_level]);
 
     const handleEditMode = () => {
-        //캔슬모드이면 데이터 되돌리기
-        // if (isEditMode) {
-        //     setTmpContent(content);
-
-        //     setMessage(null);
-        // }
-
-        // //수정모드 토글
-        // setIsEditMode(!isEditMode);
-
         handleClose()
     };
 
@@ -140,7 +131,6 @@ const ContentDetail = props => {
     };
 
     const handleSave = async () => {
-        setIsProcessing(true);
         //필수요소 점검
         const { isVaild, validMessage } = contentValidation({
             ...tmpContent,
@@ -148,6 +138,8 @@ const ContentDetail = props => {
         });
 
         if (isVaild) {
+            setIsProcessing(true);
+
             //변경값이 있는지 점검
             if (
                 JSON.stringify({ ...content, groups: originalGroups }) ===
@@ -180,6 +172,8 @@ const ContentDetail = props => {
                 request = await updateContent({ ...tmpContent, groups: selectedGroups });
             }
 
+            setIsProcessing(false);
+
             if (request.success) {
                 //새로고침 활성화
                 if(setIsRefresh){
@@ -188,6 +182,11 @@ const ContentDetail = props => {
 
                 //팝업 종료
                 handleClose();
+
+                if(handleAutoOpenContent) {
+                    //스페이스내 자동 오픈이 필요한 경우
+                    handleAutoOpenContent(request.contentID.id);
+                }
             } else {
                 //에러메시지 표시
                 setMessage(request.message);
@@ -195,8 +194,6 @@ const ContentDetail = props => {
         } else {
             setMessage(validMessage);
         }
-
-        setIsProcessing(false);
     };
 
     const handleChangeTitle = event => {
@@ -507,7 +504,7 @@ const ContentDetail = props => {
             isOpen={isOpen}
             title={
                 isCreateNew
-                    ? 'Create Content'
+                    ? 'New Content'
                     : isEditMode
                     ? 'Update Content'
                     : 'Content Information'

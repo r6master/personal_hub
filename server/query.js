@@ -4699,9 +4699,10 @@ const query = {
       UPDATE space_users
       SET time_exit = now(), time_disconnect = null
       WHERE id in (SELECT id
-        FROM   space_users
-        WHERE (time_exit is NULL OR time_entry > time_exit)
-        	AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
+        FROM space_users
+        WHERE ((time_exit is NULL OR time_entry > time_exit)
+            AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
+            OR (now() - time_entry >= INTERVAL '6 HOUR' AND time_exit is NULL AND time_disconnect is NULL))
       Returning user_id, space_id`,
             []
         ),
