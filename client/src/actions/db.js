@@ -403,3 +403,50 @@ export const deDeleteDocument = async (apiAddress, companyID, contentID) => {
         return { success: false };
     }
 };
+
+export const getManagerAssignableUsers = async (param) => {
+    //param: companyID, limit, keyword
+    const request = await axios.get(
+        `/api/company_manager_assignable_users?${createQueryString(param)}`,
+        await checkTokenExpire(),
+    );
+
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        return { success: true, users: result.users };
+    } else {
+        return { success: false, message };
+    }
+}
+
+export const setManagers = async (userIDs) => {
+    const request = await axios.put(
+        '/api/company_manager_user',
+        {user_ids: userIDs},
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message };
+}
+
+export const removeManager = async (userIDs) => {
+    const request = await axios.delete('/api/company_manager_user', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: {user_id: userIDs},
+    });
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message };
+}
+
+export const updateCompanyInfo = async (companyInfo) => {
+    const request = await axios.put(
+        '/api/company',
+        companyInfo,
+        await checkTokenExpire(),
+    );
+
+    const { is_success, message } = request.data;
+    return { success: is_success, message };
+}

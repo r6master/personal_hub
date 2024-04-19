@@ -1,12 +1,14 @@
 import * as React from 'react';
-import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import {
+    getManagerAssignableUsers,
+    setManagers,
+    removeManager,
+    updateCompanyInfo,
+} from '../../../actions/db';
 import TrashButton from '../../Common/Button/Trash';
 import PlanSelectBox from './Plan';
 import SearchBox from '../../Common/ETC/SearchBox';
 import UserAvatar from '../../Common/Info/UserAvatar';
-import '../Style/Company.css';
-import axios from 'axios';
-import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -17,8 +19,9 @@ import LogoEditorModal from './LogoEditorModal';
 import { IconButton } from '@mui/material';
 import Camera from '../../Common/Icon/Camera';
 import Checkbox from '../../Common/SelectBox/Checkbox';
-import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
 import PrivacyLevels from './PrivacyLevels';
+import UserSearch from '../../Common/Modal/UserSearch';
+import '../Style/Company.css';
 
 const CompanyInformation = props => {
     const { company, onFetchCompany, onNotificationOpen, isSystemAdmin } = props;
@@ -26,18 +29,12 @@ const CompanyInformation = props => {
     const history = useHistory();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [user, setUser] = React.useState(null);
-    const [keyword, setKeyword] = React.useState('');
     const [isEdit, setIsEdit] = React.useState(false);
     const [isSave, setIsSave] = React.useState(false);
+    const [isOpenAddManager, setIsOpenAddManager] = React.useState(false);
     const [isEditLogo, setIsEditLogo] = React.useState(false);
-    const [addUser, setAddUser] = React.useState({});
-    const [searchManagerList, setSearchManagerList] = React.useState([]);
-    const [searchManagerParam, setSearchManagerParam] = React.useState({
-        company_id: null,
-        keyword: null,
-        limit: 5,
-    });
-    const [values, setValues] = React.useState({
+    const [managerList, setManagerList] = React.useState([]);
+    const [companyInfo, setCompanyInfo] = React.useState({
         company_id: null,
         name: '',
         description: '',
@@ -56,11 +53,7 @@ const CompanyInformation = props => {
 
     React.useEffect(() => {
         if (company.logo_url) setThumbnailUrl(company.logo_url);
-        setSearchManagerParam({
-            ...searchManagerParam,
-            company_id: company.id,
-        });
-        setValues({
+        setCompanyInfo({
             company_id: company.id,
             is_logo_changed: false,
             name: company.name,
@@ -71,34 +64,23 @@ const CompanyInformation = props => {
             time_to: Date.parse(company.time_to),
             is_allow_onprem_function: company.is_onprem,
             space_privacy_levels: company.space_privacy_levels,
-            content_privacy_levels: company.content_privacy_levels
+            content_privacy_levels: company.content_privacy_levels,
         });
 
         systemPrivacyLevels.current = company.system_privacy_levels;
+
+        setManagerList(company.managers);
     }, [company]);
 
-    if(!values.company_id) {
+    if (!companyInfo.company_id) {
         //데이터가 초기화 되지 않았을때 렌더링 방지
         return null;
     }
 
-    const fetchCompanyManager = async paramSearch => {
-        const { headers } = await checkTokenExpire();
-        const request = await axios.get(`/api/company_manager_assignable_users`, {
-            params: {
-                company_id: paramSearch.company_id,
-                keyword: paramSearch.keyword,
-                limit: paramSearch.limit,
-            },
-            headers,
-        });
-        return request;
-    };
-
     const handleInputChange = prop => event => {
         setIsSave(true);
-        setValues({
-            ...values,
+        setCompanyInfo({
+            ...companyInfo,
             [prop]: event.target.value,
         });
     };
@@ -106,8 +88,8 @@ const CompanyInformation = props => {
     const handleChangeThumbnail = async thumbnailFile => {
         setIsSave(true);
         setThumbnailUrl(URL.createObjectURL(thumbnailFile));
-        setValues({
-            ...values,
+        setCompanyInfo({
+            ...companyInfo,
             is_logo_changed: true,
             blob: await getBase64Async(thumbnailFile),
         });
@@ -119,19 +101,19 @@ const CompanyInformation = props => {
 
     const handleThumbnailRemove = event => {
         setThumbnailUrl('/icon/image.png');
-        setValues({
-            ...values,
+        setCompanyInfo({
+            ...companyInfo,
             is_logo_changed: true,
             blob: null,
         });
         setIsSave(true);
     };
 
-    const handleOnPremFunction = (optionType) => {
+    const handleOnPremFunction = () => {
         setIsSave(true);
-        setValues({
-            ...values,
-            is_allow_onprem_function: !values.is_allow_onprem_function,
+        setCompanyInfo({
+            ...companyInfo,
+            is_allow_onprem_function: !companyInfo.is_allow_onprem_function,
         });
     };
 
@@ -144,32 +126,32 @@ const CompanyInformation = props => {
     const handleSave = async () => {
         let isValidate = true;
         //validation
-        if (values.name.length === 0) {
+        if (companyInfo.name.length === 0) {
             isValidate = false;
         }
-        if(values.space_privacy_levels.length === 0 || values.content_privacy_levels.length === 0) {
+        if (
+            companyInfo.space_privacy_levels.length === 0 ||
+            companyInfo.content_privacy_levels.length === 0
+        ) {
             isValidate = false;
         }
 
-        if(!isValidate) {
+        if (!isValidate) {
             onNotificationOpen({
                 open: true,
                 message: 'Please check all required(*) fields',
                 type: 'error',
             });
         } else {
-            const request = await axios.put(
-                '/api/company',
-                {
-                    ...values,
-                    time_from: new Date(values.time_from).toISOString(),
-                    time_to: new Date(values.time_to).toISOString(),
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success } = request.data;
-    
-            if (is_success) {
+            const result = await updateCompanyInfo({
+                ...companyInfo,
+                time_from: new Date(companyInfo.time_from).toISOString(),
+                time_to: new Date(companyInfo.time_to).toISOString(),
+            });
+
+            const { is_success: success } = result;
+
+            if (success) {
                 handleCancel();
                 onNotificationOpen({
                     open: true,
@@ -187,21 +169,18 @@ const CompanyInformation = props => {
         }
     };
 
-    const handleDelete = async user_id => {
-        const request = await axios.delete('/api/company_manager_user', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { user_id: user_id },
-        });
+    const handleUnassignManager = async user_id => {
+        const result = await removeManager([user_id]);
 
-        const { is_success } = request.data;
-
-        if (is_success) {
+        if (result.success) {
             onNotificationOpen({
                 open: true,
                 message: 'Magager deleted from company',
                 type: 'success',
             });
-            handleCancel();
+            
+            onFetchCompany(company.id);
+            setIsMoreOption(false);
         }
     };
 
@@ -219,117 +198,106 @@ const CompanyInformation = props => {
     };
 
     const handleChangeManagerKeyword = value => {
-        setKeyword(value);
-    };
-
-    const handleAddManager = async user => {
-        const request = await axios.put(
-            '/api/company_manager_user',
-            { user_id: user.id },
-            await checkTokenExpire(),
-        );
-
-        const { is_success } = request.data;
-        if (is_success) {
-            onNotificationOpen({
-                open: true,
-                message: 'Manager successfully addes',
-                type: 'success',
-            });
-            setSearchManagerList([]);
-            setKeyword('');
-            handleCancel();
+        if (value.length > 0) {
+            const keyword = value.toLowerCase();
+            //apply filter
+            const filteredManagers = managerList.filter(
+                manager =>
+                    manager.email.toLowerCase().includes(keyword) ||
+                    manager.first_name.toLowerCase().includes(keyword) ||
+                    manager.last_name.toLowerCase().includes(keyword),
+            );
+            setManagerList(filteredManagers);
+        } else {
+            setManagerList(company.managers);
         }
     };
 
-    const handleSearchManagerList = async value => {
-        setKeyword(value);
-        setSearchManagerList([]);
-        if (value === '') return;
+    const handleOpenAddManagerModal = () => {
+        setIsOpenAddManager(true);
+    };
 
-        let searchOption = searchManagerParam;
-        let resultSearchList = [];
-        searchOption = {
-            ...searchOption,
-            keyword: value,
-        };
+    const handleCloseAddManagerModal = () => {
+        setIsOpenAddManager(false);
+    };
 
-        let spacesData = await fetchCompanyManager(searchOption);
-        const { is_success, result } = spacesData.data;
-        setAddUser(result.users[0]);
-        if (is_success) {
-            result.users.map(element => {
-                resultSearchList.push(
-                    <button className="SearchList" onClick={() => handleAddManager(element)}>
-                        <UserAvatar user={element} />
-                        <div className="SearchTitle UserSearchTitle">
-                            <div className="UserName SmallTitle">
-                                {element.first_name + ' ' + element.last_name}
-                            </div>
-                            <div className="Email Caption2">{element.email}</div>
-                        </div>
-                    </button>,
-                );
-            });
+    const fetchUserList = async keyword => {
+        const result = await getManagerAssignableUsers({
+            keyword,
+            company_id: company.id,
+            limit: 5,
+        });
+
+        if (result.success) {
+            return result.users;
+        } else {
+            return null;
         }
-        setSearchManagerList(resultSearchList);
     };
 
-    const handleOnPressAddManager = () => {
-        if (!addUser) return;
-        setKeyword(addUser.email);
-        setSearchManagerList([]);
+    const AddManagers = async users => {
+        const userIDs = users.map(user => user.id);
+        const result = await setManagers(userIDs);
+
+        onFetchCompany(company.id);
+
+        return result.success;
     };
-    
+
     const handlePrivacyLevelChange = (type, updatedValue) => {
-        setValues({
-            ...values,
-            [type]: updatedValue
+        setCompanyInfo({
+            ...companyInfo,
+            [type]: updatedValue,
         });
         setIsSave(true);
-    }
+    };
 
     const renderManagerItems = managerList => {
         return (
             <ul className="ManagerList">
                 {managerList.map(manager => (
                     <li key={manager.id} className="ManagerListUser">
-                        <div className="UserInfo">
-                            <div className="Avatar">
-                                <UserAvatar user={manager} />
-                            </div>
-                            <div className="UserLabel">
-                                <label className="UserName SmallTitle">{`${manager.first_name} ${manager.last_name}`}</label>
-                                <label className="Email Caption2">{`${manager.email}`}</label>
-                            </div>
-                        </div>
-                        <div className="MoreOption">
-                            <HorizontalMenu
-                                onClick={e => {
-                                    setUser(manager);
-                                    handleFilterOpenClick();
-                                }}
-                            />
-                            {user && user.id === manager.id && isMoreOption && (
-                                <div
-                                    className={
-                                        isMoreOption ? 'OptionDropDown' : 'OptionDropDownNone'
-                                    }
-                                >
-                                    <div className="DropBox" onMouseLeave={handleFilterOpenClick}>
-                                        <a
-                                            key="UserRemove"
-                                            data-value="UserRemove"
-                                            id="UserRemove"
-                                            onClick={() => {
-                                                handleDelete(manager.id);
-                                            }}
-                                        >
-                                            Unassign Manager
-                                        </a>
-                                    </div>
+                        <div className="UserRow">
+                            <div className="UserInfo">
+                                <div className="Avatar">
+                                    <UserAvatar user={manager} />
                                 </div>
-                            )}
+                                <div className="UserLabel">
+                                    <label className="TextBold">{`${manager.first_name} ${manager.last_name}`}</label>
+                                    <label className="SmallText">{`${manager.email}`}</label>
+                                </div>
+                            </div>
+                            <div className="MoreOption">
+                                <HorizontalMenu
+                                    onClick={e => {
+                                        setUser(manager);
+                                        handleFilterOpenClick();
+                                    }}
+                                />
+                                {user && user.id === manager.id && isMoreOption && (
+                                    <div
+                                        className={
+                                            isMoreOption ? 'OptionDropDown' : 'OptionDropDownNone'
+                                        }
+                                    >
+                                        <div
+                                            className="DropBox"
+                                            onMouseLeave={handleFilterOpenClick}
+                                        >
+                                            <button
+                                                key="UserRemove"
+                                                data-value="UserRemove"
+                                                id="UserRemove"
+                                                onClick={() => {
+                                                    handleUnassignManager(manager.id);
+                                                }}
+                                            >
+                                                Unassign Manager
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </li>
                 ))}
@@ -338,191 +306,176 @@ const CompanyInformation = props => {
     };
 
     return (
-        <div className="CompanyInformationContainer">
+        <div className="CompanyContainer">
             {isSystemAdmin && (
-                <div className="Container">
+                <div>
                     <ArrowLeft size={34} onClick={() => history.go(0)} />
                 </div>
             )}
-            <div className="CompanyContainer Container">
-                <div className="Content">
-                    <div className="InformationContainer">
-                        <label className="SmallTitle">Basic Information</label>
-                        <div className="Information">
-                            <div className="InputBox">
-                                <input
-                                    disabled={!isEdit}
-                                    type="text"
-                                    id="name"
-                                    name="name"
-                                    placeholder="name(*)"
-                                    value={values.name}
-                                    onChange={handleInputChange('name')}
-                                />
-                                <input
-                                    disabled={!isEdit}
-                                    type="text"
-                                    id="description"
-                                    name="description"
-                                    placeholder="description"
-                                    value={values.description}
-                                    onChange={handleInputChange('description')}
-                                />
-                            </div>
+            <div className="CompanyInfoBox">
+                <div className="TextInfoBox">
+                    <div>
+                        <label className="SubTitle">Company</label>
+                        <div className="TitleDescBox">
+                            <input
+                                disabled={!isEdit}
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="name(*)"
+                                value={companyInfo.name}
+                                onChange={handleInputChange('name')}
+                            />
+                            <input
+                                disabled={!isEdit}
+                                type="text"
+                                id="description"
+                                name="description"
+                                placeholder="description"
+                                value={companyInfo.description}
+                                onChange={handleInputChange('description')}
+                            />
                         </div>
                     </div>
-                    <div className="PlanContainer">
-                        <label className="SmallTitle">Plan</label>
-                        <div className="SelectBox">
+                    <div>
+                        <label className="SubTitle">Plan</label>
+                        <div className="PlanSelectBox">
                             <PlanSelectBox
                                 disabled={!isEdit || !isSystemAdmin}
-                                planID={values.plan_id}
+                                planID={companyInfo.plan_id}
                                 onClick={(prop, value) => {
                                     handleInputChange(prop)({ target: { value: value } });
                                 }}
                             />
                         </div>
-                        <div className="DatePicker">
+
+                        <div className="PlanDateSelectionBox">
                             <DatePicker
+                                className="DatePicker"
                                 disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="From"
-                                selected={values.time_from}
+                                selected={companyInfo.time_from}
                                 onChange={date => {
                                     return (
-                                        setValues({ ...values, time_from: date }), setIsSave(true)
+                                        setCompanyInfo({ ...companyInfo, time_from: date }),
+                                        setIsSave(true)
                                     );
                                 }}
                             />
-                            <label className="SmallTitle"> ~ </label>
+                            <label className="Text"> ~ </label>
                             <DatePicker
                                 disabled={!isEdit || !isSystemAdmin}
                                 placeholderText="To"
-                                selected={values.time_to}
+                                selected={companyInfo.time_to}
                                 onChange={date => {
-                                    return setValues({ ...values, time_to: date }), setIsSave(true);
+                                    return (
+                                        setCompanyInfo({ ...companyInfo, time_to: date }),
+                                        setIsSave(true)
+                                    );
                                 }}
                             />
                         </div>
                     </div>
                     <div>
-                        <label className="SmallTitle">Features</label>
-                        <div className='SettingGroup'>
+                        <label className="SubTitle">Features</label>
+                        <div className="SettingGroup">
                             <PrivacyLevels
                                 disabled={!isEdit}
                                 title={'Space'}
                                 systemPrivacyLevels={systemPrivacyLevels.current}
-                                privacyLevels={values.space_privacy_levels}
+                                privacyLevels={companyInfo.space_privacy_levels}
                                 onPrivacyLevelChange={handlePrivacyLevelChange}
                             />
                         </div>
-                        <div className='SettingGroup'>
+                        <div className="SettingGroup">
                             <PrivacyLevels
                                 disabled={!isEdit}
                                 title={'Content'}
                                 systemPrivacyLevels={systemPrivacyLevels.current}
-                                privacyLevels={values.content_privacy_levels}
+                                privacyLevels={companyInfo.content_privacy_levels}
                                 onPrivacyLevelChange={handlePrivacyLevelChange}
                             />
                         </div>
+                    </div>
 
-                        <div className='SettingGroup'>
-                            <label className='SettingSubTitle'>On-Premise Functions</label>
-                            <Checkbox
-                                disabled={!isEdit || !isSystemAdmin} 
-                                checked={values.is_allow_onprem_function}
-                                onChange={handleOnPremFunction}
-                                optionType="is_allow_onprem_function"
-                            >
-                                Allow
-                            </Checkbox>
-                        </div>
+                    <div className="SettingGroup">
+                        <label className="SettingSubTitle">On-Premise Functions</label>
+                        <Checkbox
+                            disabled={!isEdit || !isSystemAdmin}
+                            checked={companyInfo.is_allow_onprem_function}
+                            onChange={handleOnPremFunction}
+                            optionType="is_allow_onprem_function"
+                        >
+                            Allow
+                        </Checkbox>
                     </div>
                 </div>
-                <div className="ThumbnailBox">
-                    <img alt="resource-thumbnail" src={thumbnailUrl} />
+                <div className="ThumbnailInfoBox">
+                    <img className="Thumbnail" alt="resource-thumbnail" src={thumbnailUrl} />
                     {isEdit && (
-                        <div>
-                            {/* <CameraButton onChange={handleChangeThumbnail} /> */}
+                        <div className="ThumbnailButtonBox">
                             <IconButton component="span" onClick={handleLogoEditorOpen}>
                                 <Camera />
                             </IconButton>
-                            {values.blob !== null && (
+                            {companyInfo.blob !== null && (
                                 <TrashButton color="#FF3B3B" onClick={handleThumbnailRemove} />
                             )}
                         </div>
                     )}
                 </div>
             </div>
-            <div className="ButtonFrame">
+            <div className="EditButtonBox">
                 {isEdit && (
-                    <ButtonBaseFrame
-                        title="Cancel"
-                        isOutlined={true}
-                        isLoading={false}
-                        onClick={handleCancel}
-                        baseColor="#979797"
-                        width="1rem"
-                        height="30px"
-                        fontSize="0.8rem"
-                    />
+                    <button className="MediumButton Grey" onClick={handleCancel}>
+                        Cancel
+                    </button>
                 )}
                 {!isEdit && (
-                    <ButtonBaseFrame
-                        title="Edit"
-                        isOutlined={true}
-                        isLoading={false}
-                        onClick={() => {
-                            setIsEdit(true);
-                        }}
-                        baseColor="#3E7BFA"
-                        width="1rem"
-                        height="30px"
-                        fontSize="0.8rem"
-                    />
+                    <button className="MediumButton White" onClick={() => setIsEdit(true)}>
+                        Edit
+                    </button>
                 )}
                 {isEdit && (
-                    <ButtonBaseFrame
+                    <button
                         isDisabled={!isSave}
-                        title="Save"
-                        isOutlined={true}
-                        isLoading={false}
+                        className="MediumButton White"
                         onClick={handleSave}
-                        baseColor="#3E7BFA"
-                        width="1rem"
-                        height="30px"
-                        fontSize="0.8rem"
-                    />
+                    >
+                        Save
+                    </button>
                 )}
             </div>
-            <div className="Container">
-                <label className="SmallTitle">Manager</label>
-                <div className="ManagerSelectBox">
+            <div className="ManagerBox">
+                <label className="SubTitle">Manager</label>
+                <div className="AlignBothEnd">
                     <SearchBox
                         width={'20rem'}
                         searchType={'User'}
-                        onSearchList={handleSearchManagerList}
-                        searchList={searchManagerList}
-                        keyword={keyword}
                         onChangeKeyword={handleChangeManagerKeyword}
-                        onKeyPress={handleOnPressAddManager}
-                        dropBoxTopPosition="37rem"
                     />
-                    {company.managers && (
-                        <div className="SelectSearchItem">
-                            {renderManagerItems(company.managers)}
-                        </div>
-                    )}
+                    <button className="MediumButton White" onClick={handleOpenAddManagerModal}>
+                        Add
+                    </button>
                 </div>
+
+                {renderManagerItems(managerList)}
             </div>
-            <div className="Container">
-                <label className="SmallTitle">{`User: ${company.user_count}`}</label>
-            </div>
+            <label className="SubTitle">{`User: ${company.user_count}`}</label>
             <LogoEditorModal
                 isOpen={isEditLogo}
                 onClose={handleLogoEditorOpen}
                 onChangeThumbnail={handleChangeThumbnail}
                 currentLogo={company.logo_url}
             />
+            {isOpenAddManager && (
+                <UserSearch
+                    title={'Add Manager'}
+                    isOpen={isOpenAddManager}
+                    handleClose={handleCloseAddManagerModal}
+                    handleFetchUsers={fetchUserList}
+                    handleAdd={AddManagers}
+                />
+            )}
         </div>
     );
 };

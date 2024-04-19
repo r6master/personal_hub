@@ -5,7 +5,6 @@ import {
     BaseButtonBorderNoneButtonStyle,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
-// import { ThemeProvider } from '@mui/material/styles';
 
 const BaseFrame = props => {
     const handleClick = event => {
@@ -18,7 +17,6 @@ const BaseFrame = props => {
     }
 
     const buttonStyle = () => {
-        // if (!props.isDisabled) {
         if (props.isBorderNone) {
             return BaseButtonBorderNoneButtonStyle(
                 props.isDisabled ? '#d9d9d9cc' : props.baseColor,
@@ -44,28 +42,21 @@ const BaseFrame = props => {
                 defaultFontSize,
             );
         }
-        // }
     };
 
     return (
-        <>
-     
-            {/* <ThemeProvider theme={baseButtonTheme}> */}
-            <LoadingButton
-                type={props.type}
-                onClick={handleClick}
-                loadingPosition={props.loadingPosition}
-                loading={props.isLoading}
-                // loading={props.isLoading}
-                startIcon={props.icon}
-                variant={props.isOutlined ? 'outlined' : 'contained'}
-                disabled={props.isDisabled}
-                style={buttonStyle()}
-            >
-                {props.title}
-            </LoadingButton>
-            {/* </ThemeProvider> */}
-        </>
+        <LoadingButton
+            type={props.type}
+            onClick={handleClick}
+            loadingPosition={props.loadingPosition}
+            loading={props.isLoading}
+            startIcon={props.icon}
+            variant={props.isOutlined ? 'outlined' : 'contained'}
+            disabled={props.isDisabled}
+            style={buttonStyle()}
+        >
+            {props.title}
+        </LoadingButton>
     );
 };
 
