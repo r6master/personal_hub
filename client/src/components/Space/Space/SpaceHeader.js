@@ -19,7 +19,7 @@ import OpenFile from '../../Common/Icon/OpenFile';
 import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import ContentsSearchModal from '../View/Contents/ContentsSearchModal';
 import ExportReport from '../View/ExportReport';
-import { notifyCloseContent } from '../socket';
+import { notifyOpenContent, notifyCloseContent } from '../socket';
 import { findWindowContentIndex } from '../../../utils/getWindowInfo';
 import { getDevicesList } from '../../../utils/getDevicesList';
 import AttendeeAvatar from './AttendeeAvatar';
@@ -160,6 +160,10 @@ function SpaceHeader({
 
     const closeContentUploadModal = () => {
         setIsContentUploadModal(false);
+    };
+
+    const handleAutoOpenContent = (contentID) => {
+        notifyOpenContent(windowInfo.active_window, contentID);
     };
 
     const toggleControlMenuOpen = () => {
@@ -602,6 +606,7 @@ function SpaceHeader({
                     userAssignedGroups={currentUser.assigned_groups}
                     isOpen={isContentUploadModal}
                     handleClose={closeContentUploadModal}
+                    handleAutoOpenContent={handleAutoOpenContent}
                 />
             ) : null}
             {isOpenDetail && (

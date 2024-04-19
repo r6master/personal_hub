@@ -3712,15 +3712,15 @@ const query = {
         `,
             [company_id, user_id]
         ),
-    update_company_manager_user: (user_id, is_company_admin) =>
+    update_company_manager_users: (user_ids, is_company_admin) =>
         pool.query(
             `
         UPDATE users
         SET is_company_admin = $2
-        WHERE id = $1
+        WHERE id = ANY($1::uuid[])
         returning *
         `,
-            [user_id, is_company_admin]
+            [user_ids, is_company_admin]
         ),
     get_space_users_invitable: (user_id, company_id, space_id, limit, keyword) =>
         pool.query(`
@@ -4699,9 +4699,10 @@ const query = {
       UPDATE space_users
       SET time_exit = now(), time_disconnect = null
       WHERE id in (SELECT id
-        FROM   space_users
-        WHERE (time_exit is NULL OR time_entry > time_exit)
-        	AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
+        FROM space_users
+        WHERE ((time_exit is NULL OR time_entry > time_exit)
+            AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
+            OR (now() - time_entry >= INTERVAL '6 HOUR' AND time_exit is NULL AND time_disconnect is NULL))
       Returning user_id, space_id`,
             []
         ),

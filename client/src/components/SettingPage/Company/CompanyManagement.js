@@ -60,7 +60,7 @@ const CompanyManagement = () => {
         <div className="CompanyManagementContainer">
             {isInformation ? (
                 <>
-                    {companies.company !== {} && (
+                    {Object.keys(companies.company).length !== 0 && (
                         <CompanyInformation
                             company={companies.company}
                             onFetchCompany={fetchCompany}

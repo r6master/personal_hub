@@ -184,7 +184,7 @@ button {
     border: none;
     background: #FFFFFF;
     color: #4D7AF2;
-    border-radius: 20%;
+    border-radius: 0.5rem;
 }
 
 .Clear {
@@ -196,6 +196,13 @@ button {
     background: white;
     border: solid 1px #4D7AF2;
     color: #4D7AF2;
+}
+
+.Grey {
+    border: none;
+    background: white;
+    border: solid 1px #313E5D;
+    color: #313E5D;
 }
 
 .GrayFilled {
@@ -232,7 +239,7 @@ button.Active {
 .MediumButton {
     min-width: 96px;
     max-width: 128px;
-    height: 24px;
+    height: 30px;
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 500;
@@ -327,10 +334,30 @@ button.Active {
     border-radius: 8px;
 }
 
-.FilterBox {
+.SearchExpandBox {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: white;
+    padding: 10px;
+    left: 0;
+    width: 100%;
+    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
+    border-radius: 8px;
+    animation: slideDown 300ms ease-in-out forwards;
+    overflow-y: auto;
+    max-height: 240px;
+    z-index: 10;
+}
+
+.FlexBoxRow {
     display: flex;
     flex-direction: row;
+}
 
+.FlexBoxColumn {
+    display: flex;
+    flex-direction: column;
 }
 
 .SearchBox input {

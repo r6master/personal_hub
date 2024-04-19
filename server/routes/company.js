@@ -39,11 +39,11 @@ module.exports = app => {
 
     app.put('/api/company_manager_user', AUTHENTICATE, async (req, res) => {
         let {
-            user_id
+            user_ids
         } = req.body;
 
         try {
-            const result = await query.update_company_manager_user(user_id, true);
+            const result = await query.update_company_manager_users(user_ids, true);
 
             return res.status(200).send({
                 is_success: true,
@@ -64,13 +64,14 @@ module.exports = app => {
         } = req.body;
 
         try {
-            const result = await query.update_company_manager_user(user_id, false);
+            const result = await query.update_company_manager_users(user_id, false);
             return res.status(200).send({
                 is_success: true,
                 result: result.rows[0].id,
                 message: "",
             });
         } catch (err) {
+            logger.error(err.message);
             return res.status(200).send({
                 is_success: false,
                 message: err.message
