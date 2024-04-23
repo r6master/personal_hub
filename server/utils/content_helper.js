@@ -38,6 +38,14 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             type_id = type;
         }
 
+        let folder;
+
+        if (config.storage_type === "CLOUD") {
+            folder = company_id ? company_id + '/' + type_name : type_name;
+        } else {
+            folder = `resource/${company_id ? company_id : ''}/${type_name}`;
+        }
+
         //메타 정보
         const fileMeta = {
             updator_id: creator_id,
@@ -48,7 +56,7 @@ const uploadFileWithMeta = async (file, thumbnail_file, {company_id, creator_id,
             privacy_level,
             file_name: null,
             size: size,
-            folder: company_id ? company_id + '/' + type_name : type_name,
+            folder,
             thumbnail_name: null,
         };
 

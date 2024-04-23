@@ -20,7 +20,8 @@ const Thumbnail = ({ url, blob, type }) => {
         setImageLoaded(true);
     };
 
-    const handleImageError = () => {
+    const handleImageError = (event) => {
+        console.error('Failed to load the image.');
         setError(true);
         setSrc(EmptyImage);
     };
