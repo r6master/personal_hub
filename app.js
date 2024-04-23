@@ -51,15 +51,7 @@ app.use((req, res, next) => {
         "Content-Type, Authorization, user-email"
     );
     next();
-});
-
-// //사용자 액티비티 관리용 미들웨어
-// app.use((req, res, next) => {
-//     console.log(`클라이언트가 ${req.method} 요청했습니다. 경로: ${req.path}`);
-  
-//     next(); // 다음 미들웨어로 이동
-//   });
-  
+});  
   
 app.use("/api/login", apiLimiter);
 app.use(
