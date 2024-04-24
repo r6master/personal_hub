@@ -14,7 +14,12 @@ const UserAvatar = props => {
     const [isTooltip, setIsTooltip] = React.useState(true);
 
     React.useEffect(() => {
-        setIconSize(size);
+        if (size) {
+            setIconSize(size);
+        } else {
+            setIconSize(32);
+        }
+        
         if (isAvatarTooltip === false) {
             setIsTooltip(false);
         }

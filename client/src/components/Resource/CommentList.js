@@ -228,10 +228,10 @@ const CommentList = () => {
                     <Avatar
                         className={styles.InputAvatar}
                         src={`/${current_user.data.profile_url}`}
-                        size={36}
+                        size={32}
                     />
                 ) : (
-                    <Avatar className={styles.InputAvatar} size={36}>
+                    <Avatar className={styles.InputAvatar} size={32}>
                         {current_user.data.first_name[0].toUpperCase()}
                         {current_user.data.last_name[0].toUpperCase()}
                     </Avatar>
@@ -332,10 +332,10 @@ const CommentList = () => {
                                         <Avatar
                                             className={styles.InputAvatar}
                                             src={`/${current_user.data.profile_url}`}
-                                            size={24}
+                                            size={32}
                                         />
                                     ) : (
-                                        <Avatar className={styles.InputAvatar} size={24}>
+                                        <Avatar className={styles.InputAvatar} size={32}>
                                             {current_user.data.first_name[0].toUpperCase()}
                                             {current_user.data.last_name[0].toUpperCase()}
                                         </Avatar>

@@ -432,11 +432,11 @@ function SpaceHeader({
                         ) : null}
                         <StyledToolTip title="Control" arrow>
                             <button
-                                className={styles.SpaceButton}
+                                className="LargeButtonRound BlueFilled"
                                 onClick={onTakeControl}
                                 disabled={spaceController === currentUser.id}
                             >
-                                <span className="ButtonText2">Control</span>
+                                <span className="SemiTitleWhite">Control</span>
                             </button>
                         </StyledToolTip>
                     </div>
@@ -453,17 +453,15 @@ function SpaceHeader({
                         <div className={styles.AvatarList}>
                             {[...controllersID, ...nonControllersID].map(attendeeID => (
                                 <div key={attendeeID} className="pulse-animation-container">
-                                    {/* <AttendeePulse volume={spaceAttendeesStatus[attendeeID]?.mic_volume}/>
-                            <AttendeeAvatar user={spaceAttendees[attendeeID].info}/> */}
                                     <AttendeeAvatar userId={attendeeID} />
                                 </div>
                             ))}
                         </div>
                         <button
-                            className={styles.SpaceButton}
+                            className="LargeButtonRound BlueFilled"
                             onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                         >
-                            <span className="ButtonText2">Share</span>
+                            <span className="SemiTitleWhite">Share</span>
                         </button>
                     </div>
                     <div className={styles.SpaceControl}>

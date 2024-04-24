@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Input, Modal, notification } from 'antd';
+import { Input, Modal, notification } from 'antd';
 import { addUserToGroup } from '../../actions';
 import { checkTokenExpire } from '../../utils/auth';
 import styles from './Modals.module.css';
+import '../../zinnoSPACE.css';
 
 class AssignUserModal extends Component {
     constructor(props) {
@@ -78,14 +79,11 @@ class AssignUserModal extends Component {
                         type="email"
                         value={this.state.email}
                     />
-                    <Button
-                        icon="mail"
-                        loading={this.state.isSubmitting}
+                    <button
+                        className='MediumButton White'
+                        disabled={this.state.isSubmitting}
                         onClick={this.handleInviteUser}
-                        type="primary"
-                    >
-                        Invite
-                    </Button>
+                    >Invite</button>
                 </div>
             </Modal>
         );

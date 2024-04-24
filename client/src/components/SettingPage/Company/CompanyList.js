@@ -439,8 +439,8 @@ const CompanyList = props => {
                                                                 <Avatar
                                                                     alt={row.manager_count - 1}
                                                                     sx={{
-                                                                        width: `${30}px`,
-                                                                        height: `${30}px`,
+                                                                        width: `${32}px`,
+                                                                        height: `${32}px`,
                                                                     }}
                                                                 >
                                                                     +{row.manager_count - 1}

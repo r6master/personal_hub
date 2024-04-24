@@ -29,7 +29,6 @@ function AttendeeAvatar({userId, size}) {
     React.useEffect(()=> {
         if(spaceAttendeesStatus?.[userId]?.mic_volume !== volume){
             setVolume(spaceAttendeesStatus[userId]?.mic_volume)
-            // console.log(`${userId} :`,spaceAttendeesStatus[userId].mic_volume)
         }
    
         if(spaceAttendeesStatus?.[userId]?.mute !== user?.mute){
@@ -38,12 +37,11 @@ function AttendeeAvatar({userId, size}) {
         }
 
     },[spaceAttendeesStatus, userId])
-    // },[spaceAttendeesStatus?.[userId]?.mic_volume])
 
     return (
         <>
         {user ?<> <div
-        className={`Avatar ${styles.AttendeeAvatar}`}
+        className='AttendeeAvatar'
     >
         {spaceController === userId ? (
         <div className={styles.ControllerCrown}>
@@ -51,13 +49,12 @@ function AttendeeAvatar({userId, size}) {
         </div>) : null}
         
         <UserAvatar
-            // className={styles.PulseAnimationContainer}
             user={{
                 first_name: user.first_name,
                 last_name: user.last_name,
                 profile_url: user.profile_url,
             }}
-            size={size ? size : 48}
+            size={40}
             borderColor={user.border_color}
         />
         {user?.mute ? (

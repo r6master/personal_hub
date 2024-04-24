@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import Button from '@mui/material/Button';
 import ContentListTable from './ContentListTable';
 import SearchBox from '../../Common/ETC/SearchBox';
-import ThickPlus from '../../Common/Icon/ThickPlus';
 import Dropdown from '../../Common/ETC/Dropdown';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import { createDummyBundle, createDummyContent } from '../ContentCommon/ContentHelper';
@@ -19,13 +17,13 @@ import BundleDetail from '../ContentCommon/BundleDetail';
 import '../Style/Contents.css';
 import '../../../zinnoSPACE.css';
 
-const Contents = () => {
+const Contents = props => {
+    const { setIsRefresh, isRefresh } = props;
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const { display } = useDisplay();
     const [content, setContent] = useState(null);
     const [pageTitle, setPageTitle] = useState('Content');
-    const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenUploadOption, setIsOpenUploadOption] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
     const [isOpenBundleDetail, setIsOpenBundleDetail] = useState(false);
@@ -254,17 +252,10 @@ const Contents = () => {
                     <Dropdown
                         isOpen={isOpenUploadOption}
                         parentButton={(
-                            <Button
-                                variant="contained"
-                                className="AddBtn"
-                                disableElevation
+                            <button
+                                className="LargeButtonRound BlueFilled" 
                                 onClick={handleAddContentClick}
-                            >
-                                <div className="CreatePlusBtn">
-                                    <ThickPlus color="#fff" size="16" />
-                                </div>
-                                <div className="ButtonText1 CreateText">Content</div>
-                            </Button>
+                            >+ New</button>
                         )}
                         options={[
                             { value: 'content', label: 'Upload Content'},

@@ -350,10 +350,10 @@ const Space = props => {
     const handleEndSpace = async () => {
         // 스페이스 종료 처리
         const { success, message } = await quitSpace(space_id);
-        // const { success, message } = await endSpace(space_id);
-
+        
         if (success) {
             nofityCloseSpace();
+            handleMoveToLobby();
         } else {
             console.log('failed to end space.' + message);
         }

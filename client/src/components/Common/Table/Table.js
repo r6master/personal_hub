@@ -102,7 +102,7 @@ function Table(props) {
                                     last_name: item.last_name,
                                     profile_url: item.profile_url,
                                 }}
-                                size={24}
+                                size={32}
                             />
                         </div>
                     </TableCell>
