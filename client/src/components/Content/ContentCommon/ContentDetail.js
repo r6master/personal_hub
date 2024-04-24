@@ -471,7 +471,7 @@ const ContentDetail = props => {
                             last_name: tmpContent.last_name,
                             thumbnail_url: tmpContent.thumbnail_url,
                         }}
-                        size={40}
+                        size={32}
                     />
                 </div>
             </div>

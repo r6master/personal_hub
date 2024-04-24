@@ -8,6 +8,7 @@ import Cross from '../../Common/Button/Cross';
 import UserAvatar from '../../Common/Info/UserAvatar';
 import SearchIcon from '../../Common/Icon/Search';
 import { debounce  } from 'lodash';
+import '../../../zinnoSPACE.css';
 
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
@@ -211,12 +212,11 @@ function UserInviteModal(props) {
                         </div>
                     ) : null}
                 </div>
-                {/* 임시 div */}
                 <div className="SearchedUserListSpace"></div>
             </div>
             <div className="InviteModalAction">
                 <button
-                    className="SpaceModalButton ButtonText2"
+                    className='MediumButton White'
                     disabled={inviteList.length === 0 || isInviteDisabled}
                     onClick={handleInvite}
                 >

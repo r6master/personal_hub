@@ -260,13 +260,13 @@ const SpaceDetail = props => {
                 <div className="UserBlock">
                     <div>
                         <label className="TextBoldDark">Owner</label>
-                        <UserAvatar user={tmpSpace.creator} size={40} />
+                        <UserAvatar user={tmpSpace.creator} size={32} />
                     </div>
                     <div>
                         <label className="TextBoldDark">Participants</label>
                         <div>
                             {space.users && (
-                                <UserAvatarGroup users={tmpSpace.users} size={40} maxCnt={5} />
+                                <UserAvatarGroup users={tmpSpace.users} size={32} maxCnt={5} />
                             )}
                         </div>
                     </div>

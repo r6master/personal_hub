@@ -1,6 +1,4 @@
-import { Button } from '@mui/material';
 import React from 'react';
-import ThickPlus from '../Common/Icon/ThickPlus';
 import BaseSelectBox from '../Common/SelectBox/BaseFrameV2';
 import styles from './Favorite.module.css';
 import FavoriteTable from './FavoriteTable';
@@ -8,7 +6,8 @@ import AddUserFavoriteModal from './AddUserFavoriteModal';
 import * as constants from './constants';
 import SearchBox from '../Common/ETC/SearchBox';
 import useDisplay from '../../utils/CustomHooks/useDisplay';
-// import constants
+import '../../zinnoSPACE.css';
+
 const spaceCreateBtnStyle = {
     display: 'flex',
     height: '36px',
@@ -68,41 +67,31 @@ function Favorite(props) {
     };
 
     return (
-        <main className={styles.FavoriteContainer}>
-            <header className="FavoriteHeader">
-                <div className={styles.HeaderTop}>
-                    <label className="LargeTitle Title" style={{ color: '#000000' }}>
-                        Partners
-                    </label>
-                    <Button
-                        variant="contained"
-                        disableElevation
-                        onClick={() => handleModalOpen(true)}
-                        sx={spaceCreateBtnStyle}
-                    >
-                        <div className={styles.AddButton}>
-                            <ThickPlus color="#fff" size="12" />
-                        </div>
-                        <div className="ButtonText1 CreateText">ADD</div>
-                    </Button>
-                </div>
-                <div className={styles.HeaderBottom}>
-                    <SearchBox
-                        width={display === 'mobile' ? '9rem' : '20rem'}
-                        searchType={display === 'mobile' ? 'Search' : 'Search User'}
-                        onKeyPress={handleSearchKeyword}
-                        keyword={searchKeyword}
-                        onChangeKeyword={handleChangeKeyword}
-                    />
-                    <BaseSelectBox
-                        title="Show All"
-                        item={constants.FAVORITE_FILTER_OPTIONS}
-                        isRefresh={isRefresh}
-                        isHideAll={true}
-                        onChange={handleFilterOptionChange}
-                    />
-                </div>
-            </header>
+        <div className="ListMainLayout" style={{ padding: display === 'mobile' ? '4px' : '' }}>
+            <div className="TitleLayout">
+                <label className="LargeTitle Title">Partners</label>
+                <button 
+                    className="LargeButtonRound BlueFilled" 
+                    onClick={() => handleModalOpen(true)}>
+                    + New
+                </button>
+            </div>
+            <div className={styles.HeaderBottom}>
+                <SearchBox
+                    width={display === 'mobile' ? '9rem' : '20rem'}
+                    searchType={display === 'mobile' ? 'Search' : 'Search User'}
+                    onKeyPress={handleSearchKeyword}
+                    keyword={searchKeyword}
+                    onChangeKeyword={handleChangeKeyword}
+                />
+                <BaseSelectBox
+                    title="Show All"
+                    item={constants.FAVORITE_FILTER_OPTIONS}
+                    isRefresh={isRefresh}
+                    isHideAll={true}
+                    onChange={handleFilterOptionChange}
+                />
+            </div>
             <div className="PartnersTable" style={{ width: '90%', margin: '0 auto' }}>
                 <FavoriteTable
                     isReloadList={isReloadList}
@@ -121,7 +110,7 @@ function Favorite(props) {
                     onAddUser={handleReloadList}
                 />
             )}
-        </main>
+        </div>
     );
 }
 

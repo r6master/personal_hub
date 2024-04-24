@@ -158,6 +158,7 @@ function InputSettingModal({ isOpen, onClose, isDeviceGranted }) {
             contents={content}
             action={null}
             width={'400px'}
+            height={'400px'}
         />
     );
 }

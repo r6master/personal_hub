@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import Button from '@mui/material/Button';
 import SpaceDetail from '../SpaceCommon/SpaceDetail';
 import SpaceListTable from './SpaceListTable';
 import SearchBox from '../../Common/ETC/SearchBox';
-import ThickPlus from '../../Common/Icon/ThickPlus';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import '../Style/Spaces.css';
 import '../../../zinnoSPACE.css';
@@ -28,7 +26,8 @@ import Chat from '../../Chat/Chat';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import { useHistory } from 'react-router-dom';
 
-const Spaces = () => {
+const Spaces = props => {
+    const { setIsRefresh, isRefresh } = props;
     const companyCustomSettings = useSelector(state => state.company.data.custom_settings);
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -36,7 +35,6 @@ const Spaces = () => {
     const { display } = useDisplay();
     const [space, setSpace] = useState(null);
     const [pageTitle, setPageTitle] = useState('Space');
-    const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [date, setDate] = React.useState([]);
@@ -304,17 +302,11 @@ const Spaces = () => {
         <div className="ListMainLayout" style={{ padding: display === 'mobile' ? '4px' : '' }}>
             <div className="TitleLayout">
                 <label className="LargeTitle Title">{pageTitle}</label>
-                <Button
-                    variant="contained"
-                    className="AddBtn"
-                    disableElevation
+                <button
+                    className="LargeButtonRound BlueFilled"
                     onClick={handleOpenCreateSpaceClick}
-                >
-                    <div className="CreatePlusBtn">
-                        <ThickPlus color="#fff" size="16" />
-                    </div>
-                    <div className="ButtonTitleWhite">Space</div>
-                </Button>
+                >+ New
+                </button>
             </div>
             <div className="ListHeaderFilterBox">
                 <div className="FilterLayout">
