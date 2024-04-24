@@ -17,13 +17,13 @@ import BundleDetail from '../ContentCommon/BundleDetail';
 import '../Style/Contents.css';
 import '../../../zinnoSPACE.css';
 
-const Contents = () => {
+const Contents = props => {
+    const { setIsRefresh, isRefresh } = props;
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const { display } = useDisplay();
     const [content, setContent] = useState(null);
     const [pageTitle, setPageTitle] = useState('Content');
-    const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenUploadOption, setIsOpenUploadOption] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
     const [isOpenBundleDetail, setIsOpenBundleDetail] = useState(false);

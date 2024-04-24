@@ -26,7 +26,8 @@ import Chat from '../../Chat/Chat';
 import useDisplay from '../../../utils/CustomHooks/useDisplay';
 import { useHistory } from 'react-router-dom';
 
-const Spaces = () => {
+const Spaces = props => {
+    const { setIsRefresh, isRefresh } = props;
     const companyCustomSettings = useSelector(state => state.company.data.custom_settings);
     const currentUser = useSelector(state => state.current_user.data);
     const entirePrivacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -34,7 +35,6 @@ const Spaces = () => {
     const { display } = useDisplay();
     const [space, setSpace] = useState(null);
     const [pageTitle, setPageTitle] = useState('Space');
-    const [isRefresh, setIsRefresh] = useState(false);
     const [isOpenDetail, setIsOpenDetail] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [date, setDate] = React.useState([]);
