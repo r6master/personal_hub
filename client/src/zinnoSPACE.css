@@ -88,6 +88,12 @@ label, span, p, input, textarea, select, option {
     font-weight: 500;
 }
 
+.SemiTitleWhite {
+    color: white;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
 .SemiTitleRed {
     color: #ED5565;
     font-size: 1rem;
@@ -179,12 +185,18 @@ label, span, p, input, textarea, select, option {
 
 /* button */
 button {
-    /* pointer-events: auto; */
     cursor: pointer;
     border: none;
     background: #FFFFFF;
     color: #4D7AF2;
     border-radius: 0.5rem;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    color: #AAB2BD;
+    border: solid 1px #AAB2BD;
+    background-color: #F2F2F2;
 }
 
 .Clear {
@@ -261,6 +273,20 @@ button.Active {
     align-items: center;
     justify-content: space-evenly;
 }
+
+.LargeButtonRound {
+    min-width: 100px;
+    max-width: 160px;
+    height: 36px;
+    border-radius: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
 /* end of button */
 .DetailTextArea {
     min-height: 3rem;
@@ -391,7 +417,7 @@ button.Active {
     margin-bottom: 1rem;
 }
 
-.ListMainLayout .TitleLayout .AddBtn {
+.AddBtn {
     height: 36px;
     display: flex;
     flex-direction: row;

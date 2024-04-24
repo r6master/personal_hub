@@ -12,6 +12,7 @@ import { useHistory } from 'react-router-dom';
 import Notification from '../Common/ETC/Notification';
 import RequestConfirmModal from './RequestConfirmModal';
 import useDisplay from '../../utils/CustomHooks/useDisplay';
+import '../../zinnoSPACE.css'; 
 
 const initSearchParam = {
         sort_key: 'first_name',
@@ -168,7 +169,7 @@ function FavoriteTable({ searchKeyword, isReloadList, onReload, availability, on
     const renderMoreOption = user => {
         let result = [];
         result.push({
-            title: <span className="Body1">Remove</span>,
+            title: <span className="OptionTitleRed">Remove</span>,
             onClick: () => handleDeleteFavorite(user.id),
         });
 
